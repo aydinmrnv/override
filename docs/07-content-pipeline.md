@@ -104,4 +104,4 @@ Every generated item runs through automated checks in a **Docker sandbox** (no n
 
 ## Cost estimate
 
-A unit of ~120 generated items with a strong model via Batch API costs roughly $1 to $5 depending on the model. The full MVP curriculum (10 units) is under $50 to generate, likely much less. Regenerations included.
+A unit of ~120 generated items with a strong model via Batch API costs roughly $1 to $5 depending on the model. The full MVP curriculum (11 units) is under $50 to generate, likely much less. Regenerations included.

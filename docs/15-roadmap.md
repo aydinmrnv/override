@@ -48,7 +48,8 @@ The launch build is a **lean MVP** (decided 2026-12-03, see `00-decisions.md`): 
 
 ## Phase 4: Launch content + polish (weeks 12 to 16)
 **M8. Launch curriculum**
-- Units 2 to 10 (see `04-curriculum.md` MVP scope), all through the pipeline and 100% reviewed.
+- Units 2 to 11 (see `04-curriculum.md` MVP scope), all through the pipeline and 100% reviewed.
+- Git sandbox in the pipeline so Git exercises (Unit 6) are verified by running real `git` commands.
 - Content pack publishing to Supabase Storage; the app downloads new and updated packs.
 
 **M9. Daily Bug, widget, notifications**
