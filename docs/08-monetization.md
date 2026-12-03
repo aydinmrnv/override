@@ -7,6 +7,18 @@
 - **Cheap.** Override is the most affordable serious option. Prices can rise later for new users once there is traction.
 - **All digital purchases through Apple IAP** (StoreKit 2). Organizations may be billed directly (Apple allows apps sold directly to organizations to use other payment methods).
 
+## At launch (lean MVP)
+
+Decided 2026-12-03. The launch build has no live AI, so there are no Sparks yet.
+
+- **Free:** every lesson and every exercise (including the pre-generated Spot the Bug and Code Review pools), streaks, XP, Daily Bug, widget. 5 hearts, 1 refills every 4 hours. At 0 hearts: review mode, wait, or upgrade.
+- **Paid** (monthly, annual with 14-day trial, founding lifetime): unlimited hearts, and everything paid that ships later (Sparks allowance, live AI, boss levels, weak-spot review).
+- **Not at launch:** Sparks, Spark packs, the Spark ledger.
+- Paywall moments at launch: end of onboarding (skippable) and out of hearts.
+- Open question: whether unlimited hearts alone is enough paid value at launch (see `00-decisions.md`).
+
+The sections below describe the full model once live AI ships.
+
 ## Plans
 
 | Plan | Price | Notes |
@@ -35,7 +47,7 @@ Apple Small Business Program: 15% commission. Net per paying user is roughly $25
 | On-device hints | Yes | Yes |
 | Spark packs | Can buy | Can buy |
 
-Lifetime users get the same monthly Spark allowance as subscribers (open question to confirm).
+Lifetime users get the same monthly Spark allowance as subscribers once Sparks exist (open question to confirm).
 
 ## Sparks
 

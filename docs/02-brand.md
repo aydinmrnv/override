@@ -4,7 +4,7 @@
 
 **Working name: Override.** Everything must be built so the name can change with a one-line edit.
 
-- App Store name: `Override: Learn to Code with AI` (31 characters, over Apple's 30 limit). Options: `Override: Code with AI` (22) or `Override: Learn AI Coding` (25). Open question in `00-decisions.md`.
+- App Store name: `Override: Code with AI` (22 characters, decided 2026-12-03).
 - Subtitle (draft): `Catch the AI's bugs. Daily.` (keep under 30 characters, keyword-rich).
 
 ### Why Override
@@ -44,6 +44,9 @@ Localized strings reference these through interpolation, for example `"Welcome t
 **There is no mascot.** The AI is simply "the AI". When the AI writes code, it is labeled as AI-written. When it explains something, it explains it in the app's voice.
 
 ### Two modes
+
+The AI appears as a small "AI" badge with an "AI wrote this" label next to the code it wrote. No avatar.
+
 1. **Teacher mode** (lessons, explanations, hints): calm, clear, encouraging, precise.
 2. **Confident mode** (bug exercises, code reviews, prompt duels): sure of itself, writes code fast and sometimes wrong. Good-natured when caught.
 

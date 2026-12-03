@@ -45,7 +45,7 @@ The owner doesn't want to show his face or talk. The puzzle format doesn't need 
 - Daily puzzle videos pointing to the App Store.
 
 ## App Store Optimization
-- Name: "Override" (App Store name TBD, see 02-brand.md)
+- Name: "Override: Code with AI"
 - Subtitle: keyword-rich, under 30 characters.
 - Keywords: learn coding, AI coding, vibe coding, programming, JavaScript, code, debugging, prompt.
 - Screenshots: real puzzle screens with short benefit captions. First screenshot = the core promise.

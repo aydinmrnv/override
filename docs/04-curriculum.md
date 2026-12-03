@@ -6,7 +6,7 @@
 - **Hand + AI, always together.** Every unit follows the 4-step rhythm below.
 - **Grounded in real standards.** Every lesson cites the source it is based on.
 - **Bite-sized.** A lesson is 3 to 8 minutes. A unit is 5 to 8 lessons plus a checkpoint.
-- **Web first.** JavaScript, HTML, and CSS are the primary languages for v1 because most AI-built apps are web apps and learner builds can render in-app. Python comes later.
+- **Concepts, not a language.** The app teaches how code and AI-built apps work, not a language's syntax. Each exercise uses the language that fits the topic: JavaScript and HTML/CSS for web topics (most AI-built apps are web apps, and learner builds can render in-app later), Python for scripts and data. No language picker.
 
 ## The 4-step unit rhythm
 
@@ -19,6 +19,8 @@ Every unit is built around one concept and follows this arc:
 
 A unit ends with a **checkpoint** (mixed review). Later, units end with a **boss level** (mini build).
 
+**In the launch build (no live AI):** "Direct the AI" uses Pick the better prompt, and "Fix it by hand" means picking the correct fix from options. Prompt Duel and typed fixes join these steps after launch.
+
 ## Standards sources
 
 | Area | Source |
@@ -27,7 +29,7 @@ A unit ends with a **checkpoint** (mixed review). Later, units end with a **boss
 | Accessibility | WCAG 2.2 |
 | Security | OWASP Top 10, OWASP Cheat Sheet Series |
 | JavaScript style | Consistent lint rules (ESLint recommended config) |
-| Python (later) | Official Python docs, PEP 8 |
+| Python | Official Python docs, PEP 8 |
 | Swift (later) | Swift.org docs, Swift API Design Guidelines |
 | Git | Official Git documentation |
 
@@ -100,13 +102,22 @@ Lessons link to sources. They never copy source text verbatim.
 
 ## MVP scope
 
-Launch with:
-- **Track 1** units 1 to 4 (free)
-- **Track 2** units 1 to 3
-- **Track 3** units 1 and 3
-- **Track 6** unit 1 (secrets)
+Decided 2026-12-03 for the lean MVP: **10 units, AI-first, with basics woven in.** Vibe coders already build with AI, so the path starts with AI-written code and brings in foundations (variables, conditions, loops, functions) when a unit needs them to understand a bug. The tracks above stay the long-term map; launch units draw from Tracks 1, 2, 3, 4, 5, and 6.
 
-That is roughly 10 units, 60 lessons. Quality over quantity.
+| # | Unit | Area | Basics woven in |
+|---|---|---|---|
+| 1 | AI code looks right (but isn't) | How AI writes code | values, variables |
+| 2 | Reading code you didn't write | Reading AI code | tracing values, structure |
+| 3 | Edge cases AI forgets | Reading AI code | if/else, truthy/falsy, empty input |
+| 4 | Loops and off-by-one | Reading AI code | loops, arrays |
+| 5 | Functions: what goes in, what comes out | Reading AI code | return vs log, parameters |
+| 6 | Asking well | How AI writes code | specs, constraints, small steps, context |
+| 7 | How apps talk | How apps work | frontend/backend, HTTP, JSON (JS and Python) |
+| 8 | Why your data shows up empty | Reading AI code | async, promises, await |
+| 9 | Reading errors | Debugging | error messages, stack traces, targeted fix prompts |
+| 10 | Secrets and trust | Security | API keys, env vars, never trust the client, database rules |
+
+About 60 lessons. Quality over quantity. The existing sample content (`t1-u2`, "Values and variables") becomes source material for Unit 1.
 
 ## Unit 1 detailed outline (template for all units)
 
