@@ -91,12 +91,13 @@ This round **replaces the "no live AI at launch" part of the Lean MVP** above. E
 5. **Tab icons (M1 placeholders).** Learn uses `point.topleft.down.to.point.bottomright.curvepath.fill`, Daily uses `ladybug.fill`, Profile uses `person.crop.circle.fill`. Confirm or replace with custom symbols.
 6. **AI cap tuning.** The free ($1.25/day) and paid ($2.00/day) caps are first guesses. Tune them from real `ai_calls` data during TestFlight.
 7. **Legal text.** Privacy policy and terms are drafted from templates. Decide whether to pay for a legal review before launch.
-8. **Pool exercises and Sparks.** `08-monetization.md` (approved "as designed") charges free users 1 Spark per pre-generated Spot the Bug or Code Review item. With 10 Sparks a day that ends a free learner's day after about 2 lessons. `18-lesson-plan.md` assumes pool items cost 0 Sparks and only live calls cost Sparks. Recommended: pool items cost 0. Needs the owner's call.
+8. **Out of Sparks on a pool item.** Pool items have no fallback, so `19-screens.md` lets a free learner skip the item (no XP, no heart lost). Confirm, or pick another behavior.
 9. **Lesson plan assumptions.** `18-lesson-plan.md` ends with 13 assumptions (6 lessons per unit, new bug tags, Build Challenge fix mode and `fetch` stub, boss pass rule, checkpoint rounding, and more). Confirm or change them before authoring Unit 1.
 10. **Screen spec assumptions.** `19-screens.md` Part 4 lists 36 choices made to finish the spec. The ones that matter most: the paid plan is called "{appName} Pro" in copy (needs `Brand.paidPlanName`), boss levels never gate progress, quitting a lesson loses its progress, Daily Bug notification at 9:00 local on top of the once-a-day streak reminder, signing in to an Apple ID with existing progress merges it. Confirm or change.
 11. **Android.** Not planned for v1.
 12. **Web version.** Not planned for v1. Revisit for school licenses.
 
 ## Resolved questions
+- **Pool exercises and Sparks** (2026-12-03): kept as designed. Pre-generated Spot the Bug and Code Review items cost free users 1 Spark each; paid users draw from the monthly grant. About 2 full lessons a day on the free allowance.
 - **Paid value at launch** (was open question 1): resolved by planning round 2. Live AI, Sparks, boss levels, streak freezes, Daily Bug archive, and early access are all paid value at launch.
 - **Exercise ids and units** (was open question 6): units are `u01` to `u11`, lessons `u01-l01`, checkpoints `u01-cp`, boss levels `u01-boss`. Exercise ids keep the type prefix and use the unit id: `po_u01_0001`. See `18-lesson-plan.md`.

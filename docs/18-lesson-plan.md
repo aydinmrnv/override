@@ -53,7 +53,7 @@ A lesson can repeat steps 1 and 2 for a second idea. Lessons unlock in order. An
 
 ### Sparks reminder
 
-Prompt Duel 1, Teach It Back 1, Spot the Bug Explain 1, Build Challenge 3 per attempt. Free: 10 Sparks per day. Paid: 1,500 per month. When the learner has no Sparks, or the free daily AI cap is hit, the exercise runs its pre-generated fallback and no Spark is charged. Pool items (stb, cr without Explain) cost 0 Sparks here (see open question 1). Checkpoints never use live AI.
+Prompt Duel 1, Teach It Back 1, Spot the Bug Explain 1, Build Challenge 3 per attempt. Free: 10 Sparks per day. Paid: 1,500 per month. When the learner has no Sparks, or the free daily AI cap is hit, the exercise runs its pre-generated fallback and no Spark is charged. Pool items (stb, cr) cost free users 1 Spark each, as designed in `08-monetization.md` (confirmed 2026-12-03); paid users draw them from the monthly grant. A free learner out of Sparks can skip a pool item (no XP, no heart lost). Checkpoints never use live AI.
 
 ### How the pipeline consumes this doc
 
@@ -414,7 +414,7 @@ Graded counts exclude teach cards and Code X-ray. Live Sparks assume one attempt
 | **Total** | **68** | **558** | **133** | **147** | **49** | **754** | **38** | **42** | **69** |
 
 Notes:
-- A free learner with 10 Sparks a day can do a whole unit's live exercises in one day (most units need 3 to 7 Sparks). Units u06, u09, and u10 have Sparks-free boss levels.
+- The Sparks columns count live calls only. Free learners also spend 1 Spark per pool item (stb, cr), about 3 per lesson, so with 10 Sparks a day a free learner does about 2 lessons with full AI exercises per day. Units u06, u09, and u10 have boss levels with no live AI.
 - Pools are sized from these counts (3 times the slots, never below the `07-content-pipeline.md` targets), so the generated item count is well above the 754 graded slots.
 
 ## Content production order
@@ -431,7 +431,7 @@ Notes:
 
 Decided here to keep moving (simplest option). Each needs the owner's confirmation and should be added to `00-decisions.md`.
 
-1. **Pool items and Sparks.** Spot the Bug and Code Review pool items cost 0 Sparks in lessons (round 2 lists only Prompt Duel, Teach It Back, Explain, and Build Challenge). `08-monetization.md` still says pool items count against daily Sparks.
+1. **Pool items and Sparks.** Resolved 2026-12-03: kept as designed. Pool items cost free users 1 Spark each (see `08-monetization.md`).
 2. **6 lessons per unit** (8 for Git), giving 68. Each lesson has 8 or 9 graded items plus 1 to 3 teach cards (about 10 screens, 4 to 6 minutes; lessons with a Build Challenge run closer to 8).
 3. **Teach cards and Code X-ray do not count** toward the 8 to 15 exercises per lesson. A lesson is capped at 15 screens in total.
 4. **Teach card is a new type** (`teachCard`, prefix `tc`): title, 2 to 3 sentences, code lines, language, optional verified output. It needs a schema in `05-exercise-types.md` and `12-data-models.md`.

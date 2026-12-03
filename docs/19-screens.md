@@ -738,11 +738,11 @@ Folder `Features/Paywall/`. Prices from StoreKit only. Product ids are owned by 
 - **A11y:** countdown is a static label refreshed each minute for VoiceOver (no per-second announcements).
 
 ### S43. Out of Sparks
-- **View:** `OutOfSparksSheet` (sheet, medium). Entry: a live step appears and the balance is below its cost, or a call returns `OUT_OF_SPARKS`.
+- **View:** `OutOfSparksSheet` (sheet, medium). Entry: a live step or a pool item (Spot the Bug, Code Review: 1 {Spark} for free users) appears and the balance is below its cost, or a call returns `OUT_OF_SPARKS`.
 - **Layout:**
   1. Bolt glyph, title "Out of {Sparks}".
   2. Body: "The AI is out of energy for today. Get more {Sparks} or come back tomorrow." (paid: "You've used this month's {Sparks}. Get a pack or wait for {date}.")
-  3. `PrimaryButton` "Use the saved version" (fallback mode for this step, no {Sparks}).
+  3. `PrimaryButton` "Use the saved version" (live steps: fallback mode, no {Sparks}). For pool items the button reads "Skip this one" (no XP, no heart lost, lesson continues). *(decision: skip, since pool items have no fallback)*
   4. `SecondaryButton` "Get {Sparks}" (dismiss, then `SparkStoreView`).
   5. Free only: text button "Try {appName} Pro" (dismiss, then paywall, trigger `sparks`).
 - **States:** after a pack or plan purchase, return to the same step in live mode.
@@ -961,7 +961,7 @@ Each is the simplest option that fits the docs. Mirror the confirmed ones into `
 14. **Fallbacks are also used offline and on AI errors**, not only at the cap, always with an honest note and no {Spark} charged.
 15. **Out of {Sparks} shows a sheet whose main button is "Use the saved version"**, so a lesson is never blocked and the {Spark} store and paywall still get their moment. (`18-lesson-plan.md` says the fallback runs automatically; this adds the sheet in front of it.)
 16. **Fallback shapes:** Prompt Duel and Build Challenge fallbacks let the learner pick one of 2 to 3 stored prompts with stored AI output (Build still runs the real tests); Teach It Back and the Explain step fall back to "pick the right explanation".
-17. **Pool exercises (Spot the Bug, Code Review find/diagnose/fix) cost 0 {Sparks}.** Only live calls spend {Sparks}. This follows the round 2 cost list; `08-monetization.md` still says pool exercises count against daily {Sparks} and should be updated if confirmed.
+17. **Pool exercises cost {Sparks} as designed** (owner confirmed 2026-12-03): 1 {Spark} each for free users, from the monthly grant for paid. Out of {Sparks}, a free learner can skip the pool item (S43).
 18. **The daily free {Sparks} grant is silent** (the pill updates; no toast).
 19. **`/me` should include live AI availability** (`liveAI: { available, reason }`) so a capped learner opens straight into the fallback instead of typing a prompt first.
 20. **Live calls time out at 20 seconds** and fall back.
