@@ -5,7 +5,7 @@
 - **Generous free plan.** Anyone can learn the core curriculum for free. Paid unlocks AI coaching, speed, and depth.
 - **Never block mid-lesson.** Paywalls appear at natural moments, never in the middle of an exercise.
 - **Cheap.** Override is the most affordable serious option. Prices can rise later for new users once there is traction.
-- **All digital purchases through Apple IAP** (StoreKit 2). Organizations may be billed directly (Apple allows apps sold directly to organizations to use other payment methods).
+- **All digital purchases through Apple IAP**, handled by **RevenueCat** (decided 2026-12-03; free up to $2,500 monthly tracked revenue, then 1%). Organizations may be billed directly (Apple allows apps sold directly to organizations to use other payment methods).
 
 ## At launch
 
@@ -77,16 +77,18 @@ Sparks are the in-app currency for AI-powered exercises. Never call them tokens 
 Purchased Sparks never expire. Granted Sparks follow the rules above.
 
 ### Ledger
-Append-only `spark_ledger` with reasons (`daily_grant`, `monthly_grant`, `purchase`, `referral`, `streak_bonus`, `spend_prompt_duel`, `refund`...). Balance = sum. Purchases are recorded only after server-side transaction verification.
+Append-only `spark_ledger` with reasons (`daily_grant`, `monthly_grant`, `purchase`, `referral`, `streak_bonus`, `spend_prompt_duel`, `refund`...). Balance = sum. Purchased Sparks are credited only by the backend when RevenueCat's webhook reports the purchase (idempotent by transaction id), never by the app.
 
 ## Trial
 
-- 14-day free trial on the annual plan via StoreKit introductory offer.
+- 14-day free trial on the annual plan via an App Store introductory offer, configured in App Store Connect and shown through RevenueCat.
 - Shown: at the end of onboarding (with a clear "Continue for free" option) and at moments of desire (out of Sparks, out of hearts, boss level).
 - Trial users get the full paid experience.
 - Local notification 2 days before the trial ends (respect notification permission). Reduces refunds and bad reviews.
 
 ## Paywall design rules
+
+The paywall is a **RevenueCat Paywall** (built in the RevenueCat dashboard, styled with our colors and fonts), so copy, layout, and plan order can change without an app update and can be A/B tested with RevenueCat Experiments. These rules apply to whatever is configured there:
 - Headline about outcome, not features: "Learn to build with AI. And actually understand it."
 - Annual plan preselected, showing per-month equivalent ($2.50/month).
 - Clear trial terms and renewal price (App Store requirement).

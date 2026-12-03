@@ -65,8 +65,8 @@ Milestones are ordered so a playable vertical slice exists early (M5), live AI i
 
 ## Phase 4: Money and onboarding (weeks 18 to 20)
 **M10. Purchases**
-- StoreKit 2 products: monthly, annual with 14-day trial, founding lifetime, standard lifetime, 3 Spark packs.
-- `/iap/verify`, App Store Server Notifications, entitlements, paywalls, founding spots counter.
+- RevenueCat: products in App Store Connect (monthly, annual with 14-day trial, founding lifetime, standard lifetime, 3 Spark packs), entitlement `pro`, offerings, and a RevenueCat Paywall.
+- `/revenuecat/webhook` for purchase state and Spark crediting, founding spots counter.
 - Paid perks: unlimited hearts, monthly Sparks, streak freezes, Daily Bug archive, early access, full boss levels.
 
 **M11. Onboarding and analytics**

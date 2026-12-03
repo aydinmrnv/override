@@ -54,9 +54,8 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 ### Purchases
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| POST | `/iap/verify` | JWT | Body: signed transaction (JWS) from StoreKit 2. Verifies with Apple, records purchase, grants entitlement or Sparks. Idempotent by transaction id. |
-| POST | `/iap/notifications` | Apple signature | App Store Server Notifications V2 receiver. Renewals, expirations, refunds (refund of a Spark pack inserts a negative ledger entry). |
-| GET | `/iap/founding-remaining` | Public | Remaining founding lifetime spots (also read by the website, cached 5 minutes) |
+| POST | `/revenuecat/webhook` | Shared secret | RevenueCat webhook receiver (decided 2026-12-03, replaces `/iap/verify` and `/iap/notifications`). Handles `INITIAL_PURCHASE`, `RENEWAL`, `NON_RENEWING_PURCHASE`, `CANCELLATION`, `EXPIRATION`, `BILLING_ISSUE`, `PRODUCT_CHANGE`. Records purchases, updates subscription state, credits Spark packs and monthly grants, debits refunds. Idempotent by event id and transaction id. |
+| GET | `/founding-remaining` | Public | Remaining founding lifetime spots, counted from founding purchases minus refunds (also read by the website, cached 5 minutes) |
 
 ### Referrals (V1.1)
 | Method | Path | Description |

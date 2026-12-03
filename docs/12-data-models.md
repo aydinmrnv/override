@@ -190,7 +190,7 @@ Every exercise item:
 | `streaks` | `user_id`, `current`, `longest`, `last_active_date`, `freezes`, `freezes_granted_month` |
 | `xp_events` | `user_id`, `amount`, `reason`, `created_at` |
 | `spark_ledger` | `id`, `user_id`, `delta (int)`, `reason`, `ref_id`, `created_at` (append-only) |
-| `purchases` | `user_id`, `product_id`, `original_transaction_id`, `type`, `expires_at`, `status`, `environment` |
+| `purchases` | `user_id`, `product_id`, `transaction_id`, `original_transaction_id`, `type`, `expires_at`, `status`, `environment`, `revenuecat_event_id` (unique) |
 | `entitlements` (view) | computed: `is_paid`, `plan`, `expires_at` |
 | `ai_calls` | `id`, `user_id`, `tier (free/paid)`, `use_case`, `provider`, `model`, `input_tokens`, `output_tokens`, `cost_usd`, `latency_ms`, `success`, `prompt_version`, `created_at` |
 | `daily_bugs` | `date (pk)`, `item_id` |

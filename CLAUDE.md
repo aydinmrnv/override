@@ -23,7 +23,7 @@ Read these before starting any task:
 
 ## Tech stack (decided, see docs/09-architecture.md)
 
-- **iOS:** Swift 6, SwiftUI, Observation (`@Observable`), SwiftData for local persistence, StoreKit 2, Sign in with Apple, WidgetKit, ActivityKit, Foundation Models framework (on-device AI, gated by availability), Swift Testing.
+- **iOS:** Swift 6, SwiftUI, Observation (`@Observable`), SwiftData for local persistence, StoreKit 2 through RevenueCat (`purchases-ios` + `RevenueCatUI` paywalls), Sign in with Apple, WidgetKit, ActivityKit, Foundation Models framework (on-device AI, gated by availability), Swift Testing.
 - **Minimum iOS:** 26.0.
 - **Backend:** Supabase (Postgres, Auth with Sign in with Apple, Row Level Security, Storage, Edge Functions in TypeScript/Deno). The app must never depend on the owner's server (see `docs/17-operations.md`).
 - **Analytics:** PostHog Cloud, anonymous ids only. Crashes: Xcode Organizer + MetricKit.

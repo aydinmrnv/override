@@ -7,7 +7,7 @@ Read with: `10-ios-app.md` (structure), `11-design.md` (tokens and components), 
 ## Conventions in this doc
 
 - `{appName}` = `Brand.appName`. `{Sparks}` / `{Spark}` = `Brand.currencyName(for:)`. Never type the product or currency name in a string. All strings go in `Localizable.xcstrings`.
-- Prices are never hardcoded. `{annualPrice}`, `{monthlyPrice}`, `{lifetimePrice}`, `{packPrice}` come from StoreKit `Product.displayPrice`. `{annualPerMonth}` is computed from the annual price with the locale's currency format.
+- Prices are never hardcoded. `{annualPrice}`, `{monthlyPrice}`, `{lifetimePrice}`, `{packPrice}` come from RevenueCat `StoreProduct.localizedPriceString` (inside the RevenueCat Paywall, its own price variables). `{annualPerMonth}` is computed from the annual price with the locale's currency format.
 - `{n}`, `{streak}`, `{time}` etc. are interpolated values.
 - **Paid** means any active entitlement (monthly, annual, trial, founding or standard lifetime). **Free** means no entitlement. **Guest** means an anonymous Supabase session (not signed in with Apple). Guests can be free or paid.
 - Analytics names come from the event list in `17-operations.md`. Events marked *(new)* are not in that list yet; add them there when the screen ships. Properties never contain text the learner typed.
@@ -659,7 +659,7 @@ Folder `Features/Profile/`.
 | Reminders | (footer when permission denied) | Button "Turn on notifications in Settings" | | Opens `UIApplication.openNotificationSettingsURLString` |
 | Feedback | Haptics | Toggle | On | Existing key `settings.hapticsEnabled` |
 | Feedback | Sounds | Toggle | Off | |
-| Purchases | Restore purchases | Button | | `AppStore.sync()`, then `/iap/verify`. Result alert: "Purchases restored." or "No purchases found for this Apple ID." |
+| Purchases | Restore purchases | Button | | `Purchases.shared.restorePurchases()`. Result alert: "Purchases restored." or "No purchases found for this Apple ID." |
 | Purchases | Manage subscription | Button | | Paid subscribers only |
 | Privacy | Share anonymous usage data | Toggle | On | From `17-operations.md` |
 | Account | Signed in with Apple / Guest | Label | | |
@@ -677,10 +677,11 @@ Folder `Features/Profile/`.
 
 ## Money
 
-Folder `Features/Paywall/`. Prices from StoreKit only. Product ids are owned by `PurchaseService`.
+Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03). Prices come from RevenueCat products only. Product ids, offerings, and the `pro` entitlement are owned by `PurchaseService`.
 
 ### S40. Paywall
-- **View:** `PaywallView`. Presented as `fullScreenCover` (except onboarding, where it is the last pushed step). Never shown to paid users.
+- **View:** `PaywallView` (our wrapper) around `RevenueCatUI.PaywallView(offering:)`. Presented as `fullScreenCover` (except onboarding, where it is the last pushed step). Never shown to paid users.
+- **Built in the RevenueCat dashboard.** The layout, copy, and plan cards below are the spec for the RevenueCat Paywall template; they can change later without an app update and be A/B tested with Experiments. Our wrapper owns: picking the offering (a `founding` offering while spots remain, `standard` after), the trigger subline (one offering per trigger, or RevenueCat placements), the founding spots strip (native, above the paywall, unless RevenueCat custom variables can show it), "Continue for free" in onboarding, and analytics.
 - **Triggers (`paywall_view.trigger`):** `onboarding`, `hearts`, `sparks`, `boss`, `settings` (existing), plus `early_access`, `archive`, `profile` *(new values)*.
 - **Layout:**
   1. Close button (top trailing, always visible, 44pt, label "Close"). In onboarding, `SecondaryButton` "Continue for free" also sits under the main button.
@@ -696,20 +697,20 @@ Folder `Features/Paywall/`. Prices from StoreKit only. Product ids are owned by 
   5. Plan cards (`OptionCard` plan variant), annual preselected:
      - Annual: "Yearly", "{annualPrice}/year", "{annualPerMonth}/month", badge "14 days free" when the user is eligible for the intro offer.
      - Monthly: "Monthly", "{monthlyPrice}/month".
-  6. Founding lifetime card (separate, below, while the offer is live): "Founding lifetime", "{lifetimePrice} once. Yours forever.", count line "{remaining} of 500 founding spots left" from `GET /iap/founding-remaining`. When remaining is 0 or the offer window ends: card becomes "Lifetime", standard lifetime product, no count.
+  6. Founding lifetime card (separate, below, while the offer is live): "Founding lifetime", "{lifetimePrice} once. Yours forever.", count line "{remaining} of 500 founding spots left" from `GET /founding-remaining`. When remaining is 0 or the offer window ends: card becomes "Lifetime", standard lifetime product, no count.
   7. `PrimaryButton`: annual + eligible: "Start 14-day free trial"; otherwise "Continue".
   8. Terms line under the button (required): annual trial: "Free for 14 days, then {annualPrice}/year. Cancel any time in Settings."; annual: "{annualPrice}/year. Renews automatically. Cancel any time."; monthly: "{monthlyPrice}/month. Renews automatically. Cancel any time."; lifetime: "One payment. No subscription."
   9. Footer links: "Restore", "Terms", "Privacy".
 - **States:**
   - Products loading: plan cards as skeletons; main button disabled. Never block the close button.
-  - Products failed to load (offline or StoreKit error): `PlaceholderContent` "Plans couldn't load. Check your connection." with Retry. Close still works.
+  - Offerings failed to load (offline or RevenueCat error): `PlaceholderContent` "Plans couldn't load. Check your connection." with Retry. Close still works.
   - Founding count failed: show the founding card without the count line.
   - Purchasing: main button shows inline progress; plan cards disabled.
   - Success: brief check state "You're in." (under 1 second), dismiss, then resume what triggered it (lesson continues, boss step 2 starts, archive opens).
   - Pending (Ask to Buy): alert "Waiting for approval. We'll unlock everything as soon as it's approved."
   - User cancelled: nothing.
   - Failed: alert "The purchase didn't go through. You weren't charged." OK.
-  - Backend verify failed or offline after a successful StoreKit transaction: trust the verified StoreKit entitlement locally, queue `/iap/verify`, unlock now.
+  - Success is read from RevenueCat `CustomerInfo` (`pro` entitlement active): unlock now. The backend learns about it from RevenueCat's webhook, not from the app.
 - **Analytics:** `paywall_view` (trigger), `purchase` (product_id, is_trial) on success.
 - **A11y:** plan cards are selectable buttons: "Yearly, 29 dollars 99 per year, 2 dollars 50 per month, 14 days free, selected". Terms line is read after the button. Close is the first element in reading order.
 
@@ -721,7 +722,7 @@ Folder `Features/Paywall/`. Prices from StoreKit only. Product ids are owned by 
   3. "What costs {Sparks}": Prompt Duel 1, Teach It Back 1, Explain a bug 1, Build Challenge 3 per try.
   4. Three pack rows: "150 {Sparks}", "500 {Sparks}", "1,500 {Sparks}", each with a price button `{packPrice}`. Small label "Bought {Sparks} never expire."
   5. Free only: `SecondaryButton` "Get {monthly} {Sparks} a month with {appName} Pro" (paywall, trigger `sparks`).
-- **States:** loading skeleton rows; products failed: "Packs couldn't load." Retry. Purchasing: that row's button shows progress. Success: balance ticks up after `/iap/verify` returns; if verify is slow, show "Adding your {Sparks}..." and keep the transaction unfinished until verified (StoreKit `finish()` only after the backend records it). Failed: alert as in S40.
+- **States:** loading skeleton rows; products failed: "Packs couldn't load." Retry. Purchasing: that row's button shows progress. Success: RevenueCat completes the purchase and the backend credits the pack from RevenueCat's webhook. The app shows "Adding your {Sparks}..." and polls `GET /sparks` (every 2s, up to 30s) until the balance rises; after that: "Your {Sparks} are on the way. They'll appear shortly." Failed: alert as in S40.
 - **Analytics:** `spark_pack_purchase` (product_id).
 - **A11y:** price buttons read "Buy 500 {Sparks} for 2 dollars 99".
 
@@ -836,7 +837,7 @@ Local notifications only at launch (`Services/Notifications.swift`). The system 
 | Streak reminder (streak 0) | Same | "Got 5 minutes?" | "One short lesson starts a new streak." | `learn://path` |
 | Streak at risk, freeze ready | Same, if a freeze is available | "Your streak misses you." | "You have a freeze, but a lesson is better." | `learn://path` |
 | Daily Bug | 9:00 AM local, if enabled and today's bug is unsolved | "Today's bug is live." | "Can you catch it faster than everyone else?" | `learn://daily/play` |
-| Trial ending | 2 days before the trial ends (scheduled at purchase from the transaction's expiry) | "Your free trial ends in 2 days." | "After that it's {annualPrice}/year. Manage it any time in Settings." | `learn://path` |
+| Trial ending | 2 days before the trial ends (scheduled at purchase from the `pro` entitlement's expiration date in RevenueCat `CustomerInfo`) | "Your free trial ends in 2 days." | "After that it's {annualPrice}/year. Manage it any time in Settings." | `learn://path` |
 
 - Reminders are rescheduled on app launch, lesson complete, and settings change. Completing the goal cancels today's reminder.
 - **Analytics:** `notification_open` (kind: `streak`, `daily_bug`, `trial_end`).
