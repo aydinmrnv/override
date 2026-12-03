@@ -19,8 +19,19 @@ Every exercise is one screen, one task. Exercise data is structured JSON (schema
 | Build Challenge | live | Yes | 3 | Automated tests in WKWebView (deterministic) |
 | Teach It Back | live | Yes | 1 | AI against a fixed rubric (allowed) |
 | Code X-ray | authored | No | 0 | Not graded (interactive) |
+| Teach Card | authored | No | 0 | Not graded (read, then Continue) |
+| Spot the Bug: Explain | live | Yes | 1 | AI against the bug's stored explanation (allowed) |
+
+Every live type ships with a pre-generated fallback (see `06-ai-system.md`). Checkpoints never use live AI.
 
 > Note on Sparks for pool exercises: pool exercises cost the business almost nothing, but they are the "AI-powered" experience. Free users get a daily allowance of AI exercises (pool or live). Paid users get a large monthly allowance. See `08-monetization.md` and `06-ai-system.md`.
+
+## Teach Card
+
+Teach cards are woven into lessons: one appears right before each new idea, anywhere in a lesson.
+- 2 to 3 short sentences plus an optional tiny code example (max 6 lines) and an optional glossary term.
+- One primary action: Continue. No grading, no hearts, no XP.
+- Can be reopened from the result banner of the exercises that follow it ("Review the idea").
 
 ## Static types
 
@@ -98,7 +109,7 @@ The AI submits a "pull request": title, description (what it claims), code.
 
 Self-judging is fine here: the lesson is noticing the gap between what you asked and what you meant.
 
-### Build Challenge (live, V1.1)
+### Build Challenge (live)
 1. Challenge: "Build a signup form that rejects invalid emails and shows an error message."
 2. Learner writes a prompt. The AI generates a single-file HTML page (HTML + CSS + JS inline, no external network).
 3. Page renders in a sandboxed `WKWebView` (JavaScript enabled, no network, no navigation).
@@ -111,7 +122,7 @@ Self-judging is fine here: the lesson is noticing the gap between what you asked
 
 Challenge definitions (requirements + test script) are authored and verified in the pipeline against a known-good reference solution and known-bad solutions.
 
-### Teach It Back (live, V1.1)
+### Teach It Back (live)
 - "Explain in one or two sentences why this loop never stops."
 - AI compares the answer to a stored reference explanation and rubric (key ideas that must appear, misconceptions to flag).
 - Returns: pass/partial/fail, the key idea missed, one-sentence correction.
@@ -119,6 +130,12 @@ Challenge definitions (requirements + test script) are authored and verified in 
 
 ### Confused Client (Later)
 - The AI plays someone with a vague app idea. Learner picks (or writes) clarifying questions. Ends by choosing the best spec.
+
+## Boss level (paid, free preview)
+- One per unit, after the checkpoint. A multi-step mini project (3 to 5 steps) where the learner guides the AI and checks each piece.
+- Web units use Build Challenge steps that build on each other. Other units chain verifiable steps (Code Review, Hand Fix, Order the Steps, Predict the Output) around one mini project.
+- Free users can play step 1 as a preview. Steps 2 onward need a paid plan.
+- Outlined per unit in `18-lesson-plan.md`.
 
 ## Code X-ray (interactive, not graded)
 - Step through code with a scrubber. Variables panel shows values changing. Current line highlighted.

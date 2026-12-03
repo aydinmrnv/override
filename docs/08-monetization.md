@@ -7,17 +7,14 @@
 - **Cheap.** Override is the most affordable serious option. Prices can rise later for new users once there is traction.
 - **All digital purchases through Apple IAP** (StoreKit 2). Organizations may be billed directly (Apple allows apps sold directly to organizations to use other payment methods).
 
-## At launch (lean MVP)
+## At launch
 
-Decided 2026-12-03. The launch build has no live AI, so there are no Sparks yet.
+Decided 2026-12-03 (planning round 2). The full model below ships at launch, including live AI, Sparks, and Spark packs. It replaces the earlier lean MVP plan (hearts and subscription only).
 
-- **Free:** every lesson and every exercise (including the pre-generated Spot the Bug and Code Review pools), streaks, XP, Daily Bug, widget. 5 hearts, 1 refills every 4 hours. At 0 hearts: review mode, wait, or upgrade.
-- **Paid** (monthly, annual with 14-day trial, founding lifetime): unlimited hearts, and everything paid that ships later (Sparks allowance, live AI, boss levels, weak-spot review).
-- **Not at launch:** Sparks, Spark packs, the Spark ledger.
-- Paywall moments at launch: end of onboarding (skippable) and out of hearts.
-- Open question: whether unlimited hearts alone is enough paid value at launch (see `00-decisions.md`).
-
-The sections below describe the full model once live AI ships.
+- **Free:** every lesson, streaks, XP, Daily Bug, widget, 5 hearts (1 refills every 4 hours), 10 Sparks per day, a preview of each boss level.
+- **Paid** (monthly, annual with 14-day trial, founding lifetime): unlimited hearts, 1,500 Sparks per month, 2 streak freezes per month, the Daily Bug archive, early access to new units (1 to 2 weeks before free users), full boss levels.
+- **AI spend caps:** when the free daily cap is hit, free users get pre-generated fallbacks for live exercises (no Spark charged). Paid users keep live AI up to a separate paid cap. See `06-ai-system.md`.
+- Paywall moments: end of onboarding (skippable), out of hearts, out of Sparks, boss levels.
 
 ## Plans
 
@@ -41,7 +38,11 @@ Apple Small Business Program: 15% commission. Net per paying user is roughly $25
 | AI exercises (Spot the Bug pool, Code Review pool) | Counted against daily Sparks | Included in monthly Sparks |
 | Sparks | 10/day (don't accumulate past 10) | 1,500/month (roll over up to 1 month) |
 | Prompt Duel, Build Challenge, Teach It Back | Uses Sparks | Uses Sparks |
-| Boss levels | Preview only | Yes |
+| Boss levels | Preview of step 1 | Yes |
+| Streak freezes | Earn 1 at 7 and 30 days | 2 per month |
+| Daily Bug archive | No | Yes |
+| New units | When released | 1 to 2 weeks early |
+| Live AI when the free daily cap is hit | Pre-generated fallback, no Spark charged | Live AI continues (separate cap) |
 | Adaptive weak-spot review | No | Yes |
 | Explain My Project (later) | No | Yes |
 | On-device hints | Yes | Yes |
@@ -63,6 +64,7 @@ Sparks are the in-app currency for AI-powered exercises. Never call them tokens 
 - Pool AI exercise: 1 (free users), included (paid users, still decremented but from a large grant)
 - Prompt Duel: 1
 - Teach It Back: 1
+- Spot the Bug Explain step: 1
 - Build Challenge: 3 per attempt
 
 ### Packs (consumable IAP)
@@ -89,7 +91,7 @@ Append-only `spark_ledger` with reasons (`daily_grant`, `monthly_grant`, `purcha
 - Annual plan preselected, showing per-month equivalent ($2.50/month).
 - Clear trial terms and renewal price (App Store requirement).
 - Restore purchases link. Terms and Privacy links.
-- Founding lifetime shown as a separate card while the offer is live, with remaining count if feasible (server-tracked).
+- Founding lifetime shown as a separate card while the offer is live, with the remaining count (server-tracked, also shown on the website).
 - Close button always visible.
 
 ## App Store rules to respect

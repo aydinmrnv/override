@@ -25,9 +25,10 @@ Read these before starting any task:
 
 - **iOS:** Swift 6, SwiftUI, Observation (`@Observable`), SwiftData for local persistence, StoreKit 2, Sign in with Apple, WidgetKit, ActivityKit, Foundation Models framework (on-device AI, gated by availability), Swift Testing.
 - **Minimum iOS:** 26.0.
-- **Backend:** Supabase (Postgres, Auth with Sign in with Apple, Row Level Security, Storage, Edge Functions in TypeScript/Deno).
+- **Backend:** Supabase (Postgres, Auth with Sign in with Apple, Row Level Security, Storage, Edge Functions in TypeScript/Deno). The app must never depend on the owner's server (see `docs/17-operations.md`).
+- **Analytics:** PostHog Cloud, anonymous ids only. Crashes: Xcode Organizer + MetricKit.
 - **AI:** Provider-agnostic interface in the backend. Default model: Claude Haiku (cheapest current Haiku). Fallback provider supported (for example Gemini). Content generation uses a stronger model via Batch API.
-- **Pipeline:** TypeScript (Node 22+), runs locally on a Mac. Code execution in Docker sandboxes with no network. Playwright + axe-core for web checks.
+- **Pipeline:** TypeScript (Node 22+), runs on the owner's server (Dell R720xd) or a Mac. Code execution in Docker sandboxes with no network. Playwright + axe-core for web checks.
 
 ## Repo layout
 
@@ -36,6 +37,8 @@ ios/        Xcode project. App target + Widget extension.
 backend/    supabase/ (migrations, functions, config)
 pipeline/   Content generation + verification CLI
 content/    Authored curriculum JSON (tracks, units, lessons, static exercises)
+server/     Docker Compose for the owner's server (Cloudflare Tunnel, website, waitlist, review tool, backups)
+web/        Static website (landing, waitlist, privacy, terms, support)
 docs/       Documentation
 reference/  Prototypes. Do not import from here.
 ```

@@ -17,9 +17,9 @@ Every unit is built around one concept and follows this arc:
 3. **Check the AI.** Spot the Bug and Code Review on AI-written code that uses the concept.
 4. **Fix it by hand.** Correct the bug or extend the code yourself with the code keyboard.
 
-A unit ends with a **checkpoint** (mixed review). Later, units end with a **boss level** (mini build).
+A unit ends with a **checkpoint** (mixed review) and a **boss level** (mini build).
 
-**In the launch build (no live AI):** "Direct the AI" uses Pick the better prompt, and "Fix it by hand" means picking the correct fix from options. Prompt Duel and typed fixes join these steps after launch.
+**At launch** all four steps use their full exercise types, including live AI (Prompt Duel, Build Challenge, Teach It Back) and typed fixes with the code keyboard (decided 2026-12-03, planning round 2). Teach cards are woven in before each new idea. A unit ends with a checkpoint (80% to pass, also used to test out) and a boss level. The lesson-by-lesson outline for all 11 units is in `18-lesson-plan.md`.
 
 ## Standards sources
 
@@ -102,7 +102,7 @@ Lessons link to sources. They never copy source text verbatim.
 
 ## MVP scope
 
-Decided 2026-12-03 for the lean MVP: **11 units, AI-first, with basics woven in.** Each unit pairs a real software engineering concept taught by trusted intro courses with what AI gets wrong about it. Vibe coders already build with AI, so the path starts with AI-written code and brings in foundations when a unit needs them.
+Decided 2026-12-03: **11 units, AI-first, with basics woven in.** Each unit pairs a real software engineering concept taught by trusted intro courses with what AI gets wrong about it. Vibe coders already build with AI, so the path starts with AI-written code and brings in foundations when a unit needs them.
 
 | # | Unit | Software concept | AI angle | Languages |
 |---|---|---|---|---|
@@ -158,7 +158,7 @@ The units follow what trusted courses agree on (researched 2026-12-03). Lessons 
 
 Course pages: [CS50x](https://cs50.harvard.edu/x/), [CS50P](https://cs50.harvard.edu/python/), [MIT Missing Semester](https://missing.csail.mit.edu/), [Git documentation](https://git-scm.com/doc), [The Odin Project](https://www.theodinproject.com/paths/foundations/courses/foundations), [freeCodeCamp](https://www.freecodecamp.org/learn), [Full Stack Open](https://fullstackopen.com/en/), [Anthropic prompt tutorial](https://github.com/anthropics/prompt-eng-interactive-tutorial), [GitHub: Review AI-generated code](https://docs.github.com/en/copilot/tutorials/review-ai-generated-code), [Willison](https://simonwillison.net/2025/Mar/11/using-llms-for-code/), [OWASP LLM Top 10](https://genai.owasp.org/llm-top-10/).
 
-## Unit 1 detailed outline (template for all units)
+## Old sample outline (superseded by `18-lesson-plan.md`)
 
 **Unit: Values and variables (Track 1, Unit 2)**
 
