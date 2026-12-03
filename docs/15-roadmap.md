@@ -30,7 +30,7 @@ The launch build is a **lean MVP** (decided 2026-12-03, see `00-decisions.md`): 
 - Remaining static exercise views: multiple choice, fill the blank, order the steps, pick the better prompt.
 - Spot the Bug and Code Review views (fixes are picked from options, no typing in v1).
 - Pipeline: Python sandbox runner, Spot the Bug and Code Review generation, and a fast review tool (approve, reject, edit, keyboard shortcuts).
-- Author and review Unit 1 ("AI code looks right (but isn't)").
+- Author and review Unit 1 ("Code that runs vs code that looks right").
 
 **M5. Progress, path, and accounts**
 - Home path, SwiftData progress, streaks, daily goal.
