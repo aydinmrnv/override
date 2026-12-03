@@ -31,7 +31,7 @@ A unit ends with a **checkpoint** (mixed review). Later, units end with a **boss
 | JavaScript style | Consistent lint rules (ESLint recommended config) |
 | Python | Official Python docs, PEP 8 |
 | Swift (later) | Swift.org docs, Swift API Design Guidelines |
-| Git | Official Git documentation |
+| Git | Official Git documentation (Pro Git book), GitHub Docs |
 
 Lessons link to sources. They never copy source text verbatim.
 
@@ -102,7 +102,7 @@ Lessons link to sources. They never copy source text verbatim.
 
 ## MVP scope
 
-Decided 2026-12-03 for the lean MVP: **10 units, AI-first, with basics woven in.** Each unit pairs a real software engineering concept taught by trusted intro courses with what AI gets wrong about it. Vibe coders already build with AI, so the path starts with AI-written code and brings in foundations when a unit needs them.
+Decided 2026-12-03 for the lean MVP: **11 units, AI-first, with basics woven in.** Each unit pairs a real software engineering concept taught by trusted intro courses with what AI gets wrong about it. Vibe coders already build with AI, so the path starts with AI-written code and brings in foundations when a unit needs them.
 
 | # | Unit | Software concept | AI angle | Languages |
 |---|---|---|---|---|
@@ -111,15 +111,32 @@ Decided 2026-12-03 for the lean MVP: **10 units, AI-first, with basics woven in.
 | 3 | Loops and collections | Loops, arrays/lists, objects/dicts, JSON | Off-by-one, changing a list while looping over it | JS, Python |
 | 4 | Functions and code you didn't write | Parameters, return vs print, tracing values, reading structure | Understand a function the AI wrote before you use it | JS |
 | 5 | Telling the AI what to build | Requirements and specs, constraints, breaking work down | Context, examples, iterating in small steps | JS |
-| 6 | Errors and debugging | Error messages, stack traces, exceptions, logging, reproducing a bug | Asking for a targeted fix, not "fix it" | JS, Python |
-| 7 | How apps talk | Client and server, HTTP, APIs, JSON, async and fetch | Why your data shows up empty (missing `await`, unhandled errors) | JS |
-| 8 | Packages and dependencies | Libraries, installing packages, versions | Made-up packages and outdated APIs | JS, Python |
-| 9 | Tests: proof it works | Unit tests, test cases, tests as a spec | AI deletes or skips tests; verify before you ship | JS, Python |
-| 10 | Data, logins, and secrets | Databases, SQL injection, sessions and auth, API keys and env vars | Insecure defaults, leaked keys, trusting the client | JS, HTML, SQL |
+| 6 | Save points: Git | Repos, commits, status, diffs, `.gitignore`, undo (restore, revert), branches, merging, conflicts, pull requests, GitHub | Commit before the AI changes things, read its diff, undo what it broke, never commit secrets | Git |
+| 7 | Errors and debugging | Error messages, stack traces, exceptions, logging, reproducing a bug | Asking for a targeted fix, not "fix it" | JS, Python |
+| 8 | How apps talk | Client and server, HTTP, APIs, JSON, async and fetch | Why your data shows up empty (missing `await`, unhandled errors) | JS |
+| 9 | Packages and dependencies | Libraries, installing packages, versions | Made-up packages and outdated APIs | JS, Python |
+| 10 | Tests: proof it works | Unit tests, test cases, tests as a spec | AI deletes or skips tests; verify before you ship | JS, Python |
+| 11 | Data, logins, and secrets | Databases, SQL injection, sessions and auth, API keys and env vars | Insecure defaults, leaked keys, trusting the client | JS, HTML, SQL |
 
-About 60 lessons. Quality over quantity. The existing sample content (`t1-u2`, "Values and variables") becomes source material for Unit 1.
+About 68 lessons (Unit 6, Git, has 8). Quality over quantity. The existing sample content (`t1-u2`, "Values and variables") becomes source material for Unit 1.
 
-**After launch (first update):** Git and undoing changes, deploying and environment variables, databases in depth, code quality and overcomplication.
+**After launch (first update):** deploying and environment variables, databases in depth, code quality and overcomplication.
+
+### Unit 6 (Git) lesson plan
+
+Git exercises are verified by running real `git` commands in the pipeline sandbox. Terminal output shown in lessons is real output.
+
+| Lesson | Goal | Exercise types |
+|---|---|---|
+| 1. Save points | What a repo and a commit are, and why you commit before the AI changes things | Concept checks, order the steps |
+| 2. status, add, commit | The everyday loop | Predict what `git status` shows, order the steps |
+| 3. Reading a diff | What did the AI actually change? | Tap the line in a diff, Code Review |
+| 4. `.gitignore` and secrets | Keep keys and junk out of the repo | Spot the Bug (committed `.env`), pick the right `.gitignore` |
+| 5. Undo | `restore`, `revert`, and when to use which | Pick the right undo, predict the result |
+| 6. Branches | Try AI changes safely on a branch | Order the steps, predict which branch you're on |
+| 7. Merging and conflicts | Read a conflict and pick the right resolution | Tap the conflict markers, pick the resolution |
+| 8. Pull requests and GitHub | Push, open a PR, review the AI's PR before merging | Code Review, order the steps |
+| Checkpoint | Mixed review | All of the above |
 
 ### Course sources per unit
 
@@ -132,13 +149,14 @@ The units follow what trusted courses agree on (researched 2026-12-03). Lessons 
 | 3 | CS50P week 2, freeCodeCamp JS (arrays, objects, loops), The Odin Project | DeepLearning.AI, AI Python for Beginners (module 2) |
 | 4 | CS50P week 0, freeCodeCamp JS (functions) | DeepLearning.AI, Pair Programming with an LLM (technical debt: explaining unfamiliar code); Google, Gemini Code Assist (explain code) |
 | 5 | (requirements and specs: not a unit in intro courses) | Anthropic prompt engineering tutorial; DeepLearning.AI, ChatGPT Prompt Engineering for Developers; Coursera, Generative AI for Software Development (pair-coding with an LLM); GitHub Copilot prompt engineering (Microsoft Learn); Willison |
-| 6 | CS50P week 3 (exceptions), MIT Missing Semester (debugging and profiling), The Odin Project (understanding errors), freeCodeCamp (debugging JavaScript) | DeepLearning.AI, Pair Programming with an LLM (debugging) |
-| 7 | CS50x week 8 (HTTP), Full Stack Open parts 0 and 2, freeCodeCamp (asynchronous JavaScript) | Willison (training cut-offs, outdated APIs) |
-| 8 | CS50P week 4 (libraries), MIT Missing Semester (packaging and shipping code) | Coursera, Generative AI for Software Development, course 2 (dependency management); GitHub Docs, "Review AI-generated code" (check packages exist); USENIX Security 2025 package hallucination study ("slopsquatting") |
-| 9 | CS50P week 5 (unit tests), Full Stack Open parts 4 and 5 | Testing AI output is the most-taught skill across AI coding courses (GitHub, Anthropic, DeepLearning.AI, Microsoft Learn, Google, Willison) |
-| 10 | CS50x weeks 7 (SQL, SQL injection) and 9 (sessions), Full Stack Open parts 3, 4 (token auth), 13 | OWASP Top 10 and OWASP Top 10 for LLM Applications (LLM05 improper output handling); Veracode 2025 GenAI code security report and GitGuardian 2025 secrets report (vendor studies: cite as "one study found") |
+| 6 | MIT Missing Semester (version control: Git), The Odin Project (Git basics, commit messages), Full Stack Open part 11 (CI/CD) | DeepLearning.AI and Anthropic, Claude Code course (git worktrees, GitHub integration); Anthropic Academy, Claude Code in Action (GitHub code review); GitHub Docs, "Review AI-generated code" (review the diff) |
+| 7 | CS50P week 3 (exceptions), MIT Missing Semester (debugging and profiling), The Odin Project (understanding errors), freeCodeCamp (debugging JavaScript) | DeepLearning.AI, Pair Programming with an LLM (debugging) |
+| 8 | CS50x week 8 (HTTP), Full Stack Open parts 0 and 2, freeCodeCamp (asynchronous JavaScript) | Willison (training cut-offs, outdated APIs) |
+| 9 | CS50P week 4 (libraries), MIT Missing Semester (packaging and shipping code) | Coursera, Generative AI for Software Development, course 2 (dependency management); GitHub Docs, "Review AI-generated code" (check packages exist); USENIX Security 2025 package hallucination study ("slopsquatting") |
+| 10 | CS50P week 5 (unit tests), Full Stack Open parts 4 and 5 | Testing AI output is the most-taught skill across AI coding courses (GitHub, Anthropic, DeepLearning.AI, Microsoft Learn, Google, Willison) |
+| 11 | CS50x weeks 7 (SQL, SQL injection) and 9 (sessions), Full Stack Open parts 3, 4 (token auth), 13 | OWASP Top 10 and OWASP Top 10 for LLM Applications (LLM05 improper output handling); Veracode 2025 GenAI code security report and GitGuardian 2025 secrets report (vendor studies: cite as "one study found") |
 
-Course pages: [CS50x](https://cs50.harvard.edu/x/), [CS50P](https://cs50.harvard.edu/python/), [MIT Missing Semester](https://missing.csail.mit.edu/), [The Odin Project](https://www.theodinproject.com/paths/foundations/courses/foundations), [freeCodeCamp](https://www.freecodecamp.org/learn), [Full Stack Open](https://fullstackopen.com/en/), [Anthropic prompt tutorial](https://github.com/anthropics/prompt-eng-interactive-tutorial), [GitHub: Review AI-generated code](https://docs.github.com/en/copilot/tutorials/review-ai-generated-code), [Willison](https://simonwillison.net/2025/Mar/11/using-llms-for-code/), [OWASP LLM Top 10](https://genai.owasp.org/llm-top-10/).
+Course pages: [CS50x](https://cs50.harvard.edu/x/), [CS50P](https://cs50.harvard.edu/python/), [MIT Missing Semester](https://missing.csail.mit.edu/), [Git documentation](https://git-scm.com/doc), [The Odin Project](https://www.theodinproject.com/paths/foundations/courses/foundations), [freeCodeCamp](https://www.freecodecamp.org/learn), [Full Stack Open](https://fullstackopen.com/en/), [Anthropic prompt tutorial](https://github.com/anthropics/prompt-eng-interactive-tutorial), [GitHub: Review AI-generated code](https://docs.github.com/en/copilot/tutorials/review-ai-generated-code), [Willison](https://simonwillison.net/2025/Mar/11/using-llms-for-code/), [OWASP LLM Top 10](https://genai.owasp.org/llm-top-10/).
 
 ## Unit 1 detailed outline (template for all units)
 

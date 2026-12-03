@@ -36,7 +36,7 @@ A running log. Update it whenever something is decided or a new question comes u
 - **Languages:** The app teaches concepts and working with AI, not a language. Each exercise uses the language that fits: JavaScript and HTML/CSS for web topics, Python for scripts and data. No language picker. Exercise answers are verified in the pipeline (Docker), so Python needs no on-device runtime.
 - **Scope:** A lean MVP ships first. In: learning path, lessons, Predict the Output, Tap the Line, Spot the Bug, Code Review, Pick the better prompt, multiple choice, fill the blank, order the steps (all pre-generated or static, no live AI), streaks, XP, daily goal, hearts, notifications, Daily Bug, Home Screen widget, subscription and founding lifetime. Out until after launch: live AI (Prompt Duel, Build Challenge, Teach It Back), Sparks and Spark packs, the AI backend, typed fixes and the code keyboard.
 - **Money at launch:** Hearts plus subscription. Free: every lesson, 5 hearts, 1 heart refills every 4 hours. Paid (monthly, annual with trial, founding lifetime): unlimited hearts. See `08-monetization.md`.
-- **Curriculum:** 10 units at launch, AI-first with basics woven in. The unit list is in `04-curriculum.md`.
+- **Curriculum:** 11 units at launch, AI-first with basics woven in, each grounded in trusted course syllabi. Unit 6 teaches Git, including branches and pull requests (added 2026-12-03). The unit list is in `04-curriculum.md`.
 - **Content review:** 100% owner review, made fast by a review tool in the pipeline (approve, reject, edit, keyboard shortcuts).
 - **Accounts and backend:** Guest-first. Sign in with Apple to save and sync progress through Supabase. The backend also serves content packs and verifies purchases.
 - **Content delivery:** Launch units are bundled in the app (works offline from first launch). New units and fixes download as versioned packs from Supabase Storage.
@@ -61,6 +61,6 @@ A running log. Update it whenever something is decided or a new question comes u
 3. **Name availability.** Check App Store, trademark, and domain availability for "Override" and reserve the App Store name early.
 4. **Visual design.** Color palette (M1 placeholders: indigo accent `#3B4FD8` light, `#8C9BFF` dark, warm orange/yellow `celebration`), app icon concept, and the AI badge. One design issue before polish. M1 also added `border` and `textOnAccent` tokens (not in `11-design.md`) because buttons and pills need them.
 5. **Tab icons (M1 placeholders).** Learn uses `point.topleft.down.to.point.bottomright.curvepath.fill`, Daily uses `ladybug.fill`, Profile uses `person.crop.circle.fill`. Confirm or replace with custom symbols.
-6. **Exercise ids and file layout.** Sample static exercises use one file per item named after the id (`po_t1u2_0001`, `ttl_t1u2_0001`). The verifier also accepts a file holding an array of items. Confirm the id prefix scheme per type, and update unit ids for the new 10-unit path.
+6. **Exercise ids and file layout.** Sample static exercises use one file per item named after the id (`po_t1u2_0001`, `ttl_t1u2_0001`). The verifier also accepts a file holding an array of items. Confirm the id prefix scheme per type, and update unit ids for the new 11-unit path.
 7. **Android.** Not planned for v1.
 8. **Web version.** Not planned for v1. Revisit for school licenses.
