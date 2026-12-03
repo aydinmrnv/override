@@ -2,7 +2,7 @@
 
 ## One sentence
 
-Ducky teaches people to build software with AI and actually understand what the AI built, in five minutes a day, on their phone.
+Override teaches people to build software with AI and actually understand what the AI built, in five minutes a day, on their phone.
 
 ## The problem
 
@@ -44,26 +44,26 @@ After the core path, a learner can:
 
 ## Competitors (researched November 2026)
 
-| App | What it does | Price signal | How Ducky differs |
+| App | What it does | Price signal | How Override differs |
 |---|---|---|---|
-| **Coddy** | Markets itself as "Duolingo for coding." 18+ languages, AI tutor "Bugsy," prompt engineering, token packs. | Plus/Pro subscriptions, Pro monthly up to $19.99, token packs | Its AI is a helper; Ducky's AI is the exercise. Coddy has you type code on your phone. Ducky is tap-first and far cheaper. |
-| **Mimo** | Largest coding app, moving toward AI-assisted building and careers. | Pro up to $79.99/year | Mimo teaches writing code. Ducky teaches directing and checking AI. |
-| **Sololearn** | Casual coding lessons, AI assistant "Kodie," separate "Learn AI" app for prompting. | Pro/Max tiers | Prompting is separate from coding there. Ducky combines them. |
-| **Brilliant** | Interactive problem solving, "Thinking in Code," strong on understanding over syntax. | Premium subscription | Brilliant teaches CS thinking. Ducky teaches building with AI tools specifically. |
-| **Codecademy** | Web courses, now has an "AI Builder" for working with AI-generated code. | Premium subscription | Desktop-first. Ducky is mobile-native and bite-sized. |
-| **Indie "understand your AI code" tools** | Vibely, vibecheck, UnVibe, redoCebiv | Small, early | They assume developer knowledge. Ducky starts from zero. |
+| **Coddy** | Markets itself as "Duolingo for coding." 18+ languages, AI tutor "Bugsy," prompt engineering, token packs. | Plus/Pro subscriptions, Pro monthly up to $19.99, token packs | Its AI is a helper; Override's AI is the exercise. Coddy has you type code on your phone. Override is tap-first and far cheaper. |
+| **Mimo** | Largest coding app, moving toward AI-assisted building and careers. | Pro up to $79.99/year | Mimo teaches writing code. Override teaches directing and checking AI. |
+| **Sololearn** | Casual coding lessons, AI assistant "Kodie," separate "Learn AI" app for prompting. | Pro/Max tiers | Prompting is separate from coding there. Override combines them. |
+| **Brilliant** | Interactive problem solving, "Thinking in Code," strong on understanding over syntax. | Premium subscription | Brilliant teaches CS thinking. Override teaches building with AI tools specifically. |
+| **Codecademy** | Web courses, now has an "AI Builder" for working with AI-generated code. | Premium subscription | Desktop-first. Override is mobile-native and bite-sized. |
+| **Indie "understand your AI code" tools** | Vibely, vibecheck, UnVibe, redoCebiv | Small, early | They assume developer knowledge. Override starts from zero. |
 | **Duolingo** | Has considered coding, launched math, music, chess instead. | n/a | The biggest risk if they ever enter. Move fast. |
 
 ## Positioning
 
-**For** people who build (or want to build) with AI **who** feel lost when the code breaks, **Ducky is** a bite-sized learning app **that** teaches you to direct, read, and check AI-written code. **Unlike** Coddy or Mimo, the AI in Ducky is the exercise itself, every answer is verified by running real code, and it costs $4.99/month.
+**For** people who build (or want to build) with AI **who** feel lost when the code breaks, **Override is** a bite-sized learning app **that** teaches you to direct, read, and check AI-written code. **Unlike** Coddy or Mimo, the AI in Override is the exercise itself, every answer is verified by running real code, and it costs $4.99/month.
 
 ## Key selling points (use in marketing)
 
 1. "Learn to build with AI, and actually understand what it built."
 2. "You never type code on your phone." (Tap-first.)
 3. "Every answer is run and checked against real standards." (No AI slop.)
-4. "Catch the AI's mistakes." (Ducky writes buggy code on purpose.)
+4. "Catch the AI's mistakes." (The AI writes buggy code on purpose.)
 5. "$4.99/month." (Cheapest serious option.)
 
 ## Risks

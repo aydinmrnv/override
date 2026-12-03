@@ -28,7 +28,7 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
 {
   "id": "t1-u2-l5",
   "unitId": "t1-u2",
-  "title": "Catch Ducky",
+  "title": "Catch the AI",
   "step": "checkAI",                 // learnByHand | directAI | checkAI | fixByHand | checkpoint
   "estimatedMinutes": 5,
   "exercises": [
@@ -102,7 +102,7 @@ Every exercise item:
   "fixOptions": ["  for (let i = 0; i < items.length; i++) {", "  for (let i = 1; i <= items.length; i++) {", "  for (let i = 0; i <= items.length; i++) {"],
   "fixAnswerIndex": 0,
   "fixedCode": ["..."],
-  "ducky": { "claim": "Trust me, this totals the cart.", "caughtLine": "Ok fine. I skipped the first item." }
+  "ai": { "claim": "Trust me, this totals the cart.", "caughtLine": "Ok fine. I skipped the first item." }
 }
 ```
 

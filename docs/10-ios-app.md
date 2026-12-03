@@ -9,7 +9,7 @@
 | `LearnKit` (Swift package, local) | Shared models, design system, brand, content decoding, grading logic (used by app and widgets) |
 | `LearnAppTests` | Swift Testing |
 
-Bundle ID: `one.nullstack.learn` (neutral, permanent). Display name from build settings (`Ducky`).
+Bundle ID: `one.nullstack.learn` (neutral, permanent). Display name from build settings (`Override`).
 
 ## Folder structure
 
@@ -60,7 +60,7 @@ Lessons and paywalls present full screen (`fullScreenCover`). Glossary and expla
 ## Key screens
 
 ### Onboarding (goal: solve a real puzzle within 60 seconds)
-1. Welcome: Ducky intro, one line ("Ducky writes code. You catch its mistakes.")
+1. Welcome: one line ("The AI writes code. You catch its mistakes.")
 2. **Immediately** a first Spot the Bug (very easy). Win it.
 3. Quick questions: experience level (never coded / used AI tools / some coding), goal (build my own app / understand AI code / school / career), daily goal (5/10/15 min).
 4. Notification permission (with a clear reason: streak reminders, Daily Bug).
@@ -77,7 +77,7 @@ Lessons and paywalls present full screen (`fullScreenCover`). Glossary and expla
 - Progress bar at top, close button, hearts.
 - One exercise per screen. Primary button at bottom: Check → Continue.
 - Result banner slides up from the bottom (correct/incorrect), with short explanation and "Explain differently" (on-device AI or alternate text).
-- End of lesson: XP earned, accuracy, streak extended animation, Ducky reaction.
+- End of lesson: XP earned, accuracy, streak extended animation, AI reaction line.
 
 ### Exercise views (one per type)
 Each conforms to a protocol:

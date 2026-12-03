@@ -4,7 +4,7 @@
 
 - **Generous free plan.** Anyone can learn the core curriculum for free. Paid unlocks AI coaching, speed, and depth.
 - **Never block mid-lesson.** Paywalls appear at natural moments, never in the middle of an exercise.
-- **Cheap.** Ducky is the most affordable serious option. Prices can rise later for new users once there is traction.
+- **Cheap.** Override is the most affordable serious option. Prices can rise later for new users once there is traction.
 - **All digital purchases through Apple IAP** (StoreKit 2). Organizations may be billed directly (Apple allows apps sold directly to organizations to use other payment methods).
 
 ## Plans

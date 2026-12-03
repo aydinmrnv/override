@@ -4,7 +4,7 @@ The biggest driver of revenue is downloads. Start marketing before the app exist
 
 ## Positioning lines
 - "Learn to build with AI, and actually understand what it built."
-- "Ducky writes code. You catch its mistakes."
+- "The AI writes code. You catch its mistakes."
 - "Every answer is run and checked. No AI slop."
 - "You never type code on your phone."
 - "$4.99/month."
@@ -19,7 +19,7 @@ The owner doesn't want to show his face or talk. The puzzle format doesn't need 
 3. **AI confidently wrong:** "I asked AI for X. It said 'trust me.' Find the problem." Reveal the bug.
 4. **Vibe coding disasters:** "This app leaked its API key in 3 lines. Where?" (security bugs get strong reactions).
 5. **Build in public:** screen recordings of building the app, captioned. "Day 12 building a Duolingo for coding as a student."
-6. **Duck reactions:** the mascot reacting to bad code (once the art exists).
+6. **AI reactions:** the AI owning its bad code ("Ok fine. That was a bug.") as a recurring bit.
 
 ### Rules
 - Hook in the first 1 to 2 seconds as on-screen text.
@@ -35,7 +35,7 @@ The owner doesn't want to show his face or talk. The puzzle format doesn't need 
 
 ## Reddit
 - Don't automate. Post genuine build-in-public updates and useful puzzles in relevant communities, following each subreddit's rules.
-- Answer questions from people stuck on AI-built apps. Mention Ducky only when it actually helps.
+- Answer questions from people stuck on AI-built apps. Mention Override only when it actually helps.
 
 ## Launch plan (launch week)
 - Founding lifetime offer: $49.99, first 500.
@@ -45,7 +45,7 @@ The owner doesn't want to show his face or talk. The puzzle format doesn't need 
 - Daily puzzle videos pointing to the App Store.
 
 ## App Store Optimization
-- Name: "Ducky: Learn to Code with AI"
+- Name: "Override" (App Store name TBD, see 02-brand.md)
 - Subtitle: keyword-rich, under 30 characters.
 - Keywords: learn coding, AI coding, vibe coding, programming, JavaScript, code, debugging, prompt.
 - Screenshots: real puzzle screens with short benefit captions. First screenshot = the core promise.

@@ -43,7 +43,7 @@ struct StreakWidgetView: View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             Image(systemName: "flame.fill")
                 .font(LearnFont.title)
-                .foregroundStyle(LearnColor.mascot)
+                .foregroundStyle(LearnColor.celebration)
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
             Text(entry.streak, format: .number)

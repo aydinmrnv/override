@@ -20,8 +20,8 @@ public enum LearnColor {
     public static let accent = token("accent")
     public static let textOnAccent = token("textOnAccent")
 
-    /// The mascot's color. Mascot, streak flame, celebrations. Not for UI controls.
-    public static let mascot = token("mascot")
+    /// Warm highlight for streak flame and celebrations. Not for UI controls.
+    public static let celebration = token("celebration")
 
     // Feedback. Always pair with an icon and text, never color alone.
     public static let success = token("success")

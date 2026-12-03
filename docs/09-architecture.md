@@ -41,7 +41,7 @@
 - **Storage:** content packs bucket (public read).
 - **Cron (pg_cron or scheduled functions):** daily grants reset logic, Daily Bug rotation, league rollover, cost alerts.
 
-Why Supabase: one vendor for auth, database, storage, and functions; generous free tier; Postgres with RLS; TypeScript functions. Swappable later because the app only talks to Ducky's own endpoints.
+Why Supabase: one vendor for auth, database, storage, and functions; generous free tier; Postgres with RLS; TypeScript functions. Swappable later because the app only talks to Override's own endpoints.
 
 ### Pipeline
 - TypeScript CLI on the owner's Mac. Uses provider Batch APIs, Docker for sandboxed execution, Playwright + axe-core for web checks.

@@ -13,7 +13,7 @@
 Every unit is built around one concept and follows this arc:
 
 1. **Learn it by hand.** Small tap-based exercises: predict output, fill the blank, order steps, tap the line.
-2. **Direct the AI.** Prompt Ducky to produce something that uses the concept (Prompt Duel, pick-the-better-prompt).
+2. **Direct the AI.** Prompt the AI to produce something that uses the concept (Prompt Duel, pick-the-better-prompt).
 3. **Check the AI.** Spot the Bug and Code Review on AI-written code that uses the concept.
 4. **Fix it by hand.** Correct the bug or extend the code yourself with the code keyboard.
 
@@ -117,8 +117,8 @@ That is roughly 10 units, 60 lessons. Quality over quantity.
 | 1. What is a variable | concept check, predict output x4, fill blank x3 | A variable is a named box for a value |
 | 2. Changing values | predict output x5, order steps x2, tap the line x2 | Reassignment, `let` vs `const` |
 | 3. Types of values | multiple choice x3, predict output x4 (string + number gotchas) | Strings vs numbers, `"2" + 2` |
-| 4. Ask Ducky | pick the better prompt x3, Prompt Duel x1 | Directing AI to write variable code clearly |
-| 5. Catch Ducky | Spot the Bug x4, Code Review x2 | AI mistakes with variables (const reassignment, wrong type) |
+| 4. Ask the AI | pick the better prompt x3, Prompt Duel x1 | Directing AI to write variable code clearly |
+| 5. Catch the AI | Spot the Bug x4, Code Review x2 | AI mistakes with variables (const reassignment, wrong type) |
 | 6. Fix it yourself | hand-fix with code keyboard x4 | Correct bugs by typing small fixes |
 | Checkpoint | mixed x12 | Mastery check, earns unit badge |
 

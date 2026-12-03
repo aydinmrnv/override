@@ -18,7 +18,8 @@ A running log. Update it whenever something is decided or a new question comes u
 - **AI budget:** Owner has $100/month in Claude API credits through the Claude Max plan. Treat it as a monthly ceiling. Verify terms (rollover, commercial use) in the Claude Console.
 
 ### Brand
-- **Working name:** Ducky. The duck mascot is the face of the AI. "Quack" is the mascot's signature sound used in copy.
+- **Working name:** Override (renamed from Ducky on 2026-12-03).
+- **No mascot.** The duck was dropped. The AI is presented as "the AI" with its own voice (teacher mode and confident mode). See `02-brand.md`.
 - **The name must stay easy to change.** Bundle ID and internal names are neutral. See `02-brand.md`.
 
 ### Business
@@ -37,15 +38,15 @@ A running log. Update it whenever something is decided or a new question comes u
 1. **Primary target user.** Complete beginners, vibe coders who build with AI but feel lost, or students? Current leaning: AI-curious beginners and vibe coders. Affects onboarding, first unit, and marketing.
 2. **End goal of the curriculum.** "Ship your own app with AI," "understand what AI writes," or "get a tech job"? Current leaning: ship your own app with AI and understand it.
 3. **Languages.** Current plan: JavaScript + HTML/CSS first (web, renderable in Build Challenges), Python later. Confirm.
-4. **Mascot model.** One duck with two modes (teacher in lessons, show-off who slips up in bug exercises) vs two characters. Current leaning: one duck, two modes.
-5. **Final name.** Ducky is the working name. Revisit after living with it for a few weeks.
+4. **AI presentation without a mascot.** How the AI looks next to its code (badge, avatar, plain label) and how teacher mode and confident mode differ visually. App icon concept also open now that the duck is gone.
+5. **Final name.** Override is the working name. Check App Store, trademark, and domain availability. The App Store name `Override: Learn to Code with AI` is 31 characters (limit 30); pick a shorter form.
 6. **Lifetime users and Sparks.** Lifetime users get the same monthly Spark allowance as subscribers. Confirm.
 7. **Android.** Not planned for v1.
 8. **Web version.** Not planned for v1. Revisit for school licenses.
 9. **Predict the Output for code that throws.** The pipeline treats "throws before printing anything" as the answer `Error` (matching the `"Error"` option in the `12-data-models.md` example). Code that prints and then throws fails verification. Confirm this convention, or add an explicit field (for example `expectsError: true`).
 10. **`pnpm pipeline` vs pnpm 12.** pnpm 12 ships a built-in `pipeline` command, so the documented `pnpm pipeline verify ...` runs pnpm's command instead of ours. Current workaround: `pnpm run pipeline verify ...`. Option: rename the script (for example `pnpm content verify`) and update `07-content-pipeline.md`.
 11. **Exercise ids and file layout.** Sample static exercises use one file per item named after the id (`po_t1u2_0001`, `ttl_t1u2_0001`). The verifier also accepts a file holding an array of items. Confirm the id prefix scheme per type.
-12. **Color palette (M1 placeholders).** `ios/LearnKit/DesignSystem/Resources/Colors.xcassets` uses placeholder values: an indigo UI accent (`#3B4FD8` light, `#8C9BFF` dark) and a duck-bill orange/yellow `mascot`. All text and syntax tokens pass 4.5:1 on their backgrounds. Needs a real palette decision. M1 also added `border` and `textOnAccent` tokens (not in `11-design.md`) because buttons and pills need them.
+12. **Color palette (M1 placeholders).** `ios/LearnKit/DesignSystem/Resources/Colors.xcassets` uses placeholder values: an indigo UI accent (`#3B4FD8` light, `#8C9BFF` dark) and a warm orange/yellow `celebration` (renamed from `mascot` when the duck was dropped). All text and syntax tokens pass 4.5:1 on their backgrounds. Needs a real palette decision. M1 also added `border` and `textOnAccent` tokens (not in `11-design.md`) because buttons and pills need them.
 13. **Tab icons (M1 placeholders).** Learn uses `point.topleft.down.to.point.bottomright.curvepath.fill`, Daily uses `ladybug.fill`, Profile uses `person.crop.circle.fill`. Confirm or replace with custom symbols.
 14. **Haptics default.** On by default, toggle in Profile > Settings (`@AppStorage` key `settings.hapticsEnabled`). Confirm the default.
 15. **LearnKit module split.** `Brand`, `DesignSystem`, `Models`, `Grading` are separate Swift package products (the widget links only `Brand` and `DesignSystem`). Confirm, or merge into fewer modules.
