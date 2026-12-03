@@ -6,7 +6,7 @@
 - **Hand + AI, always together.** Every unit follows the 4-step rhythm below.
 - **Grounded in real standards.** Every lesson cites the source it is based on.
 - **Bite-sized.** A lesson is 3 to 8 minutes. A unit is 5 to 8 lessons plus a checkpoint.
-- **Web first.** JavaScript, HTML, and CSS are the primary languages for v1 because most AI-built apps are web apps and learner builds can render in-app. Python comes later.
+- **Concepts, not a language.** The app teaches how code and AI-built apps work, not a language's syntax. Each exercise uses the language that fits the topic: JavaScript and HTML/CSS for web topics (most AI-built apps are web apps, and learner builds can render in-app later), Python for scripts and data. No language picker.
 
 ## The 4-step unit rhythm
 
@@ -19,6 +19,8 @@ Every unit is built around one concept and follows this arc:
 
 A unit ends with a **checkpoint** (mixed review). Later, units end with a **boss level** (mini build).
 
+**In the launch build (no live AI):** "Direct the AI" uses Pick the better prompt, and "Fix it by hand" means picking the correct fix from options. Prompt Duel and typed fixes join these steps after launch.
+
 ## Standards sources
 
 | Area | Source |
@@ -27,7 +29,7 @@ A unit ends with a **checkpoint** (mixed review). Later, units end with a **boss
 | Accessibility | WCAG 2.2 |
 | Security | OWASP Top 10, OWASP Cheat Sheet Series |
 | JavaScript style | Consistent lint rules (ESLint recommended config) |
-| Python (later) | Official Python docs, PEP 8 |
+| Python | Official Python docs, PEP 8 |
 | Swift (later) | Swift.org docs, Swift API Design Guidelines |
 | Git | Official Git documentation |
 
@@ -100,13 +102,43 @@ Lessons link to sources. They never copy source text verbatim.
 
 ## MVP scope
 
-Launch with:
-- **Track 1** units 1 to 4 (free)
-- **Track 2** units 1 to 3
-- **Track 3** units 1 and 3
-- **Track 6** unit 1 (secrets)
+Decided 2026-12-03 for the lean MVP: **10 units, AI-first, with basics woven in.** Each unit pairs a real software engineering concept taught by trusted intro courses with what AI gets wrong about it. Vibe coders already build with AI, so the path starts with AI-written code and brings in foundations when a unit needs them.
 
-That is roughly 10 units, 60 lessons. Quality over quantity.
+| # | Unit | Software concept | AI angle | Languages |
+|---|---|---|---|---|
+| 1 | Code that runs vs code that looks right | Programs, order, variables, types | AI sounds sure even when it is wrong. Predict before you trust. | JS |
+| 2 | Decisions and edge cases | Conditionals, booleans, comparison, truthy/falsy | AI forgets empty, null, and zero | JS |
+| 3 | Loops and collections | Loops, arrays/lists, objects/dicts, JSON | Off-by-one, changing a list while looping over it | JS, Python |
+| 4 | Functions and code you didn't write | Parameters, return vs print, tracing values, reading structure | Understand a function the AI wrote before you use it | JS |
+| 5 | Telling the AI what to build | Requirements and specs, constraints, breaking work down | Context, examples, iterating in small steps | JS |
+| 6 | Errors and debugging | Error messages, stack traces, exceptions, logging, reproducing a bug | Asking for a targeted fix, not "fix it" | JS, Python |
+| 7 | How apps talk | Client and server, HTTP, APIs, JSON, async and fetch | Why your data shows up empty (missing `await`, unhandled errors) | JS |
+| 8 | Packages and dependencies | Libraries, installing packages, versions | Made-up packages and outdated APIs | JS, Python |
+| 9 | Tests: proof it works | Unit tests, test cases, tests as a spec | AI deletes or skips tests; verify before you ship | JS, Python |
+| 10 | Data, logins, and secrets | Databases, SQL injection, sessions and auth, API keys and env vars | Insecure defaults, leaked keys, trusting the client | JS, HTML, SQL |
+
+About 60 lessons. Quality over quantity. The existing sample content (`t1-u2`, "Values and variables") becomes source material for Unit 1.
+
+**After launch (first update):** Git and undoing changes, deploying and environment variables, databases in depth, code quality and overcomplication.
+
+### Course sources per unit
+
+The units follow what trusted courses agree on (researched 2026-12-03). Lessons cite primary standards (MDN, Python docs, OWASP) and never copy course text.
+
+| Unit | Foundation courses | AI-assisted coding sources |
+|---|---|---|
+| 1 | CS50P week 0, freeCodeCamp JS (variables, strings, booleans, numbers), The Odin Project JS basics | Simon Willison, "Here's how I use LLMs to help me write code" (2025): "If you haven't seen it run, it's not a working system"; Anthropic prompt engineering tutorial ch. 8 (avoiding hallucinations) |
+| 2 | CS50P week 1, freeCodeCamp JS, The Odin Project | GitHub Docs, "Review AI-generated code" (ignored constraints, code that looks right but misses intent) |
+| 3 | CS50P week 2, freeCodeCamp JS (arrays, objects, loops), The Odin Project | DeepLearning.AI, AI Python for Beginners (module 2) |
+| 4 | CS50P week 0, freeCodeCamp JS (functions) | DeepLearning.AI, Pair Programming with an LLM (technical debt: explaining unfamiliar code); Google, Gemini Code Assist (explain code) |
+| 5 | (requirements and specs: not a unit in intro courses) | Anthropic prompt engineering tutorial; DeepLearning.AI, ChatGPT Prompt Engineering for Developers; Coursera, Generative AI for Software Development (pair-coding with an LLM); GitHub Copilot prompt engineering (Microsoft Learn); Willison |
+| 6 | CS50P week 3 (exceptions), MIT Missing Semester (debugging and profiling), The Odin Project (understanding errors), freeCodeCamp (debugging JavaScript) | DeepLearning.AI, Pair Programming with an LLM (debugging) |
+| 7 | CS50x week 8 (HTTP), Full Stack Open parts 0 and 2, freeCodeCamp (asynchronous JavaScript) | Willison (training cut-offs, outdated APIs) |
+| 8 | CS50P week 4 (libraries), MIT Missing Semester (packaging and shipping code) | Coursera, Generative AI for Software Development, course 2 (dependency management); GitHub Docs, "Review AI-generated code" (check packages exist); USENIX Security 2025 package hallucination study ("slopsquatting") |
+| 9 | CS50P week 5 (unit tests), Full Stack Open parts 4 and 5 | Testing AI output is the most-taught skill across AI coding courses (GitHub, Anthropic, DeepLearning.AI, Microsoft Learn, Google, Willison) |
+| 10 | CS50x weeks 7 (SQL, SQL injection) and 9 (sessions), Full Stack Open parts 3, 4 (token auth), 13 | OWASP Top 10 and OWASP Top 10 for LLM Applications (LLM05 improper output handling); Veracode 2025 GenAI code security report and GitGuardian 2025 secrets report (vendor studies: cite as "one study found") |
+
+Course pages: [CS50x](https://cs50.harvard.edu/x/), [CS50P](https://cs50.harvard.edu/python/), [MIT Missing Semester](https://missing.csail.mit.edu/), [The Odin Project](https://www.theodinproject.com/paths/foundations/courses/foundations), [freeCodeCamp](https://www.freecodecamp.org/learn), [Full Stack Open](https://fullstackopen.com/en/), [Anthropic prompt tutorial](https://github.com/anthropics/prompt-eng-interactive-tutorial), [GitHub: Review AI-generated code](https://docs.github.com/en/copilot/tutorials/review-ai-generated-code), [Willison](https://simonwillison.net/2025/Mar/11/using-llms-for-code/), [OWASP LLM Top 10](https://genai.owasp.org/llm-top-10/).
 
 ## Unit 1 detailed outline (template for all units)
 
