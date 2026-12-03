@@ -18,7 +18,7 @@ public struct StatPill: View {
 
         var tint: Color {
             switch self {
-            case .streak: LearnColor.mascot
+            case .streak: LearnColor.celebration
             case .sparks: LearnColor.accent
             case .hearts: LearnColor.error
             }

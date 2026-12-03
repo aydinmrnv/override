@@ -4,7 +4,7 @@ Instructions for Claude Code working in this repo. Read this file fully before w
 
 ## What you are building
 
-Ducky: a native iOS app (SwiftUI) that teaches people to code with AI, Duolingo-style. Plus a small Supabase backend and an offline content pipeline. Full context lives in `docs/`. **The docs are the source of truth.** If code and docs disagree, ask the owner (Aydin) before changing either.
+Override: a native iOS app (SwiftUI) that teaches people to code with AI, Duolingo-style. Plus a small Supabase backend and an offline content pipeline. Full context lives in `docs/`. **The docs are the source of truth.** If code and docs disagree, ask the owner (Aydin) before changing either.
 
 Read these before starting any task:
 1. `docs/00-decisions.md` (what is decided, what is open)
@@ -13,8 +13,8 @@ Read these before starting any task:
 ## Hard rules
 
 1. **Native only.** The iOS app is 100% SwiftUI. No React Native, Flutter, or web views for app UI. `WKWebView` is allowed ONLY for rendering learner-built pages inside Build Challenges (see `docs/05-exercise-types.md`).
-2. **Never ship an API key in the app.** All AI calls go through the backend (`backend/`). The app talks to Ducky's API only.
-3. **The product name is a variable.** Never hardcode "Ducky" (or the mascot name, or the "quack" copy) in views. Use the brand constants described in `docs/02-brand.md`. The bundle ID and internal module names must stay neutral (no "ducky").
+2. **Never ship an API key in the app.** All AI calls go through the backend (`backend/`). The app talks to the product's own API only.
+3. **The product name is a variable.** Never hardcode the product name ("Override") in views. Use the brand constants described in `docs/02-brand.md`. The bundle ID and internal module names must stay neutral (never the product name).
 4. **No em dashes in user-facing copy.** Use commas, colons, periods, or parentheses. This applies to app strings, App Store text, and docs.
 5. **Correctness over cleverness.** Every exercise answer must be verifiable. Never let a live AI response decide whether a learner is right unless the exercise type explicitly allows AI grading (see `docs/05-exercise-types.md`).
 6. **Cost discipline.** Live AI calls must use structured output (forced tool use / JSON schema), small `max_tokens`, input length caps, and the Spark gate. See `docs/06-ai-system.md`.

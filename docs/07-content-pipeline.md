@@ -1,6 +1,6 @@
 # Content pipeline
 
-The pipeline is how Ducky avoids AI slop. AI drafts content cheaply. **Code execution, linters, and the owner's review decide what ships.**
+The pipeline is how Override avoids AI slop. AI drafts content cheaply. **Code execution, linters, and the owner's review decide what ships.**
 
 ## Overview
 

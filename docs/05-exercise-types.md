@@ -52,7 +52,7 @@ Every exercise is one screen, one task. Exercise data is structured JSON (schema
 ## AI-powered types
 
 ### Spot the Bug
-Ducky (show-off mode) presents code with "Trust me, this works."
+The AI (confident mode) presents code with "Trust me, this works."
 
 **Answer modes (difficulty ramps):**
 1. **Find:** tap the broken line.
@@ -63,7 +63,7 @@ Ducky (show-off mode) presents code with "Trust me, this works."
 **Twists:**
 - **No bug:** about 1 in 5 exercises has no bug. Learner must tap "Looks correct."
 - **Two bugs:** harder levels.
-- **"Trust me" pushback:** Ducky argues it's fine. Learner must disagree.
+- **"Trust me" pushback:** The AI argues it's fine. Learner must disagree.
 - **Timed:** Daily Bug and duels.
 
 **Bug taxonomy** (each bug is tagged so it maps to curriculum):
@@ -77,12 +77,12 @@ Ducky (show-off mode) presents code with "Trust me, this works."
 - `overcomplicated` (not a bug: a quality issue, used in Code Review)
 
 ### Code Review
-Ducky submits a "pull request": title, description (what it claims), code.
+The AI submits a "pull request": title, description (what it claims), code.
 
 - Learner picks verdict: **Approve**, **Bug**, **Security issue**, **Overcomplicated**.
 - If not approve, tap the problem line.
 - About 1 in 4 PRs are genuinely fine.
-- Feedback explains, and Ducky reacts in character.
+- Feedback explains, and the AI reacts in its own voice.
 
 ### Hand Fix
 - Shows broken code with the bug highlighted (or not, at higher levels).
@@ -100,7 +100,7 @@ Self-judging is fine here: the lesson is noticing the gap between what you asked
 
 ### Build Challenge (live, V1.1)
 1. Challenge: "Build a signup form that rejects invalid emails and shows an error message."
-2. Learner writes a prompt. Ducky generates a single-file HTML page (HTML + CSS + JS inline, no external network).
+2. Learner writes a prompt. The AI generates a single-file HTML page (HTML + CSS + JS inline, no external network).
 3. Page renders in a sandboxed `WKWebView` (JavaScript enabled, no network, no navigation).
 4. The app injects the challenge's **hidden test script** and runs it:
    - Functional checks (DOM queries, simulated events, assertions)
@@ -118,7 +118,7 @@ Challenge definitions (requirements + test script) are authored and verified in 
 - Allowed to be AI-graded because the rubric is fixed and stored.
 
 ### Confused Client (Later)
-- Ducky plays someone with a vague app idea. Learner picks (or writes) clarifying questions. Ends by choosing the best spec.
+- The AI plays someone with a vague app idea. Learner picks (or writes) clarifying questions. Ends by choosing the best spec.
 
 ## Code X-ray (interactive, not graded)
 - Step through code with a scrubber. Variables panel shows values changing. Current line highlighted.

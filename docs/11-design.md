@@ -22,7 +22,7 @@ Tokens (exact values TBD in the design system; keep everything token-based):
 | `background`, `surface`, `surfaceElevated` | Neutrals, light and dark variants |
 | `textPrimary`, `textSecondary`, `textTertiary` | Text, all must meet 4.5:1 on their backgrounds |
 | `accent` | Primary buttons, current path node, links. One accent only. |
-| `mascot` | The duck's yellow/orange. Used for Ducky, streak flame, celebrations. Not for UI controls. |
+| `celebration` | Warm yellow/orange. Streak flame and celebrations. Not for UI controls. |
 | `success`, `error`, `warning` | Feedback. Always paired with an icon and text, never color alone. Choose a pair that differs in lightness, not only hue. |
 | `codeBackground`, syntax tokens (`keyword`, `string`, `number`, `comment`, `function`, `punctuation`) | Code theme, tuned for light and dark |
 
@@ -47,7 +47,7 @@ Tokens (exact values TBD in the design system; keep everything token-based):
 - Authored for phone width (~38 characters). Horizontal scroll only as fallback, with a fade edge hint.
 - **Tappable lines:** full-width row hit area, clear selected state (accent outline + subtle fill), haptic tick on select.
 - **Highlight states:** bug line (error tint + icon), fixed line (success tint), current execution line in Code X-ray (full-row accent tint).
-- Ducky avatar appears next to AI-written code with a small "Ducky wrote this" label.
+- AI-written code carries a small "AI wrote this" label with an AI badge.
 
 ## Key components (design system)
 
@@ -58,14 +58,13 @@ Tokens (exact values TBD in the design system; keep everything token-based):
 - `ResultBanner` (correct/incorrect sheet from bottom)
 - `PathNode` (locked, available, current, complete, checkpoint)
 - `StatPill` (streak, Sparks, hearts)
-- `MascotView` (Ducky in poses: teacher, show-off, celebrating, sad, sleeping)
 - `ProgressHeader` (lesson progress bar + close + hearts)
 
 ## Motion and feedback
 
 - Correct: quick scale/bounce on the banner, success haptic, XP number ticks up.
 - Wrong: gentle shake of the selected option (disabled under Reduce Motion), error haptic, calm banner. No harsh red full-screen flashes.
-- Lesson complete: one celebration moment (Ducky + XP + streak). Keep it under 2 seconds and skippable.
+- Lesson complete: one celebration moment (XP + streak). Keep it under 2 seconds and skippable.
 - Spring animations, short durations. Respect Reduce Motion everywhere.
 
 ## Sound
@@ -90,8 +89,8 @@ Optional, off by default. Subtle UI sounds for correct/wrong/complete.
 
 If these four feel great, every other screen follows their patterns.
 
-## Mascot art
+## App icon and AI badge
 
 - Simple, geometric, recognizable at 20pt and at 200pt.
-- Works without text. Poses listed above.
-- Commission or draw once the name is final; use a simple placeholder shape until then.
+- Works without text.
+- Concept TBD now that there is no mascot (open question in `00-decisions.md`). Use a simple placeholder shape until then.

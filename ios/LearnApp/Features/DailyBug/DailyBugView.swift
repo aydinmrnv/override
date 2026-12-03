@@ -10,7 +10,7 @@ struct DailyBugView: View {
                 PlaceholderContent(
                     systemImage: "ladybug",
                     title: Text("Daily Bug"),
-                    message: Text("\(Brand.mascotName) is picking today's bug. Check back soon.")
+                    message: Text("Today's bug is on its way. Check back soon.")
                 )
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.sm)

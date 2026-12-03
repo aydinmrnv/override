@@ -28,13 +28,13 @@ Goal: bring people back daily without feeling manipulative. Keep it honest and c
 ## Daily Bug
 - One Spot the Bug item per day, same for everyone, chosen from verified pool items of moderate difficulty.
 - Timed. Result shows time and percentile.
-- **Share card** (Wordle style, no spoilers): "Ducky Daily Bug #42 · 🦆 caught in 14s · Top 12%". Shareable image + text.
+- **Share card** (Wordle style, no spoilers): "Override Daily Bug #42 · caught in 14s · Top 12%". Shareable image + text.
 - Appears in the widget and as a notification (optional, user chosen time).
 - Archive of past Daily Bugs for paid users.
 
 ## Leagues (V1.1)
 - Weekly XP leagues of ~30 learners with similar activity.
-- Top 5 promote, bottom 5 demote. Tiers named after ducks or code concepts (TBD, keep it tasteful).
+- Top 5 promote, bottom 5 demote. Tiers named after code concepts (TBD, keep it tasteful).
 - Opt-out available.
 
 ## Achievements (V1.1)
@@ -51,4 +51,4 @@ Small, meaningful set (no badge spam):
 - Streak reminder at the learner's usual time (learned from activity) if not done today.
 - Daily Bug available (if opted in).
 - Trial ending in 2 days.
-- Copy uses Ducky's voice, never shames: "Quack. Your streak misses you."
+- Copy uses the app's voice, never shames: "Your streak misses you."

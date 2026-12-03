@@ -10,9 +10,9 @@ Priority legend: **MVP** (needed for launch), **V1.1** (first months after launc
 | Lessons | MVP | 3 to 8 minute sessions of 8 to 15 exercises. Mix of static and AI-powered exercise types. |
 | Static exercise types | MVP | Predict the output, tap the bug, fill the blank, order the steps, pick the better prompt, multiple choice concept checks. See `05-exercise-types.md`. |
 | Spot the Bug (AI) | MVP | Pre-generated, verified pool. Find, diagnose, fix, explain. |
-| Prompt Duel (AI, live) | MVP | Learner writes or picks a prompt, Ducky builds literally, learner judges. |
-| Code Review (AI) | MVP | Ducky submits a pull request. Approve or reject with a reason. |
-| Build Challenge (AI, live) | V1.1 | Prompt Ducky to build a web page, it renders in-app, graded by real tests. |
+| Prompt Duel (AI, live) | MVP | Learner writes or picks a prompt, the AI builds literally, learner judges. |
+| Code Review (AI) | MVP | The AI submits a pull request. Approve or reject with a reason. |
+| Build Challenge (AI, live) | V1.1 | Prompt the AI to build a web page, it renders in-app, graded by real tests. |
 | Teach It Back (AI, live) | V1.1 | Explain a concept in 1 to 2 sentences, AI grades against a rubric. |
 | Confused Client (AI, live) | Later | Ask the right questions to turn a vague idea into a spec. |
 | Code X-ray | V1.1 | Step through code line by line, watch variables change. |
@@ -20,7 +20,7 @@ Priority legend: **MVP** (needed for launch), **V1.1** (first months after launc
 | Tap-to-define glossary | MVP | Any underlined term opens a short definition sheet. |
 | Placement test | V1.1 | Skip units you already know. |
 | Weak-spot review | V1.1 | Spaced repetition generated from the learner's mistakes. |
-| Boss levels | V1.1 | End-of-unit project: guide Ducky to build a mini app, check each piece. |
+| Boss levels | V1.1 | End-of-unit project: guide the AI to build a mini app, check each piece. |
 | Story mode | Later | You're a new hire at a fake startup. Weekly tasks, broken deploys, PRs, bug reports. |
 | Explain My Project | Later | Connect GitHub or paste code, get personalized lessons from your own project. Paid. |
 | "Based on" source tags | MVP | Each lesson shows the standard it's based on (MDN, WCAG, OWASP...) with a link. |

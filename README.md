@@ -1,18 +1,18 @@
-# Ducky
+# Override
 
 > Working name. The name is not final and is designed to be easy to change. See [docs/02-brand.md](docs/02-brand.md).
 
-**Ducky is a native iOS app that teaches people how to code with AI, and actually understand what the AI built.**
+**Override is a native iOS app that teaches people how to code with AI, and actually understand what the AI built.**
 
-It works like Duolingo: short daily lessons, streaks, XP, and a mascot. But instead of memorizing syntax, learners build real understanding by reading code, predicting what it does, catching the AI's mistakes, directing the AI to build things, and fixing code by hand.
+It works like Duolingo: short daily lessons, streaks, and XP. But instead of memorizing syntax, learners build real understanding by reading code, predicting what it does, catching the AI's mistakes, directing the AI to build things, and fixing code by hand.
 
-The AI is not a chatbot on the side. **The AI is the exercise.** Ducky (the duck mascot) writes code for you, confidently, and is sometimes wrong. Your job is to catch it.
+The AI is not a chatbot on the side. **The AI is the exercise.** The AI writes code for you, confidently, and is sometimes wrong. Your job is to catch it.
 
 ## Why this exists
 
 More people than ever are building software with AI tools like Cursor, Claude Code, Lovable, and Replit. Most of them cannot read, judge, debug, or secure what the AI produces. When something breaks, they are stuck.
 
-Existing learn-to-code apps either teach syntax the old way (typing code on a phone keyboard) or bolt an AI chatbot onto traditional lessons. Ducky teaches the skill that matters now: **understanding, directing, and checking AI-written code**, grounded in real standards, with every answer verified by actually running the code.
+Existing learn-to-code apps either teach syntax the old way (typing code on a phone keyboard) or bolt an AI chatbot onto traditional lessons. Override teaches the skill that matters now: **understanding, directing, and checking AI-written code**, grounded in real standards, with every answer verified by actually running the code.
 
 ## The pitch
 
@@ -35,8 +35,8 @@ Read in order if you are new to the project.
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | Instructions for Claude Code: how to build this repo, conventions, rules |
 | [docs/00-decisions.md](docs/00-decisions.md) | Decisions made so far and open questions |
-| [docs/01-product-vision.md](docs/01-product-vision.md) | What Ducky is, who it is for, competitors, positioning |
-| [docs/02-brand.md](docs/02-brand.md) | Name, mascot, voice, copy, how to rename |
+| [docs/01-product-vision.md](docs/01-product-vision.md) | What Override is, who it is for, competitors, positioning |
+| [docs/02-brand.md](docs/02-brand.md) | Name, the AI's voice, copy, how to rename |
 | [docs/03-features.md](docs/03-features.md) | Full feature list, MVP vs later |
 | [docs/04-curriculum.md](docs/04-curriculum.md) | Tracks, units, lesson structure, standards |
 | [docs/05-exercise-types.md](docs/05-exercise-types.md) | Every exercise type: interaction, data, grading |
@@ -56,7 +56,7 @@ Read in order if you are new to the project.
 ## Repo layout (target)
 
 ```
-ducky/
+override/
 ├── README.md
 ├── CLAUDE.md
 ├── docs/                 # Product and engineering documentation (this is the source of truth)
