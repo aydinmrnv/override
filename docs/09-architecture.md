@@ -20,7 +20,7 @@
 └───────────▲──────────────┘                                          ▲
             │ publish                                                 │ App Store Server
 ┌───────────┴──────────────┐                              ┌───────────┴───────────────┐
-│ Pipeline (Mac, TS CLI)   │ ── Batch API ──► AI provider │ App Store Server          │
+│ Pipeline (server, TS CLI)│ ── Batch API ──► AI provider │ App Store Server          │
 │ generate/verify/publish  │                              │ Notifications V2 → /iap   │
 │ Docker sandbox, Playwright│                             └───────────────────────────┘
 └──────────────────────────┘
@@ -44,7 +44,17 @@
 Why Supabase: one vendor for auth, database, storage, and functions; generous free tier; Postgres with RLS; TypeScript functions. Swappable later because the app only talks to Override's own endpoints.
 
 ### Pipeline
-- TypeScript CLI on the owner's Mac. Uses provider Batch APIs, Docker for sandboxed execution, Playwright + axe-core for web checks.
+- TypeScript CLI. Runs on the owner's server (Dell R720xd) for batch generation and verification, and on the owner's Mac during development. Uses provider Batch APIs, Docker for sandboxed execution, Playwright + axe-core for web checks.
+- The review tool runs on the server as a small web app behind Cloudflare Access (owner only).
+
+### Owner's server (Dell R720xd, hybrid hosting)
+Decided 2026-12-03. Reached through a Cloudflare Tunnel (no open router ports, home IP hidden). Runs everything that is **not** on the app's critical path:
+- Website: landing page, waitlist, `/privacy`, `/terms`, `/support`, founding spots counter (reads `/iap/founding-remaining`).
+- Waitlist storage (small API + Postgres or SQLite on the server).
+- Content pipeline, review tool, Docker sandboxes (JS, Python, Git, web).
+- Nightly backups of the Supabase database (`pg_dump`, kept 30 days, restore tested monthly).
+
+Supabase cloud runs everything the app needs to be online: auth, database, Edge Functions, content pack storage. If the home server or home internet is down, the app keeps working. Details in `17-operations.md`.
 - Shares JSON schemas with backend and (mirrored) iOS models.
 
 ## Shared schemas
@@ -86,12 +96,16 @@ Why Supabase: one vendor for auth, database, storage, and functions; generous fr
 
 ## Analytics
 
-Privacy-respecting, first-party: events table in Postgres (or TelemetryDeck as an optional third-party). Track:
-- onboarding_step, lesson_start, lesson_complete, exercise_answer (type, correct, time), paywall_view, purchase, trial_start, trial_convert, spark_spend, daily_bug_complete, share_tap, streak_lost.
-No personal data in events beyond user id.
+PostHog Cloud, free tier (decided 2026-12-03). Anonymous distinct id (random UUID, not the Supabase user id), no personal data, no session replay. The event list lives in `17-operations.md`.
+
+## Crash reporting
+
+Apple only: Xcode Organizer crash reports and MetricKit diagnostics. No third-party crash SDK.
 
 ## Costs (monthly, early stage)
-- Supabase: free tier initially, Pro ($25) when needed.
+- Supabase: free tier initially, Pro ($25) when needed (open question for launch).
+- Owner's server: already owned (electricity only). Cloudflare Tunnel and Access: free.
+- PostHog: free tier (1M events/month).
 - AI: covered by $100 Claude credits initially, capped.
 - Apple Developer: $99/year.
 - Domain: optional.

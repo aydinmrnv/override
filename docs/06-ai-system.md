@@ -18,6 +18,7 @@
 | Prompt Duel | Live | Cheapest Haiku | Realtime, structured |
 | Build Challenge page generation | Live | Cheapest Haiku | Realtime, structured |
 | Teach It Back grading | Live | Cheapest Haiku | Realtime, structured |
+| Spot the Bug Explain grading | Live | Cheapest Haiku | Realtime, structured (Teach It Back grader with the bug's stored explanation as reference) |
 | Pool fallback (pool exhausted) | Live | Cheapest Haiku | Realtime, then verified async |
 | Hints, rephrasing | Live on-device | Apple Foundation Models | On device, free, when available |
 
@@ -101,6 +102,15 @@ Rules:
 
 Pipeline prompts (Spot the Bug, Code Review generation) are in `07-content-pipeline.md`.
 
+## Fallbacks (required)
+
+Every live exercise ships with a pre-generated, verified fallback in its content pack, used when the learner is offline, out of Sparks and chooses not to buy, or the tier's daily cap is reached:
+- Prompt Duel: pick the best of 3 authored prompts, then judge pre-generated code.
+- Build Challenge: pick the prompt that passes, then see the pre-built page pass or fail the same tests.
+- Teach It Back and Spot the Bug Explain: pick the best explanation from 3 to 4 options.
+
+Fallbacks cost no Sparks and give normal XP. The app says so honestly ("The AI is resting. Here's a practice version.").
+
 ## Structured output schemas
 
 All live responses are validated against JSON schemas (see `12-data-models.md`). Invalid output: retry once with the same provider, then fall back provider, then return a friendly error and **refund the Spark**.
@@ -111,11 +121,11 @@ Every live AI request:
 1. Authenticate user.
 2. Check entitlement and Spark balance (`SELECT sum(delta) FROM spark_ledger WHERE user_id = ...`).
 3. Check per-user rate limits: max 30 live calls per hour, plus a per-day hard cap (free 20, paid 200).
-4. Check global daily spend cap (config, for example $5/day). If exceeded, live features pause gracefully.
+4. Check the global daily spend cap for the user's tier. There are two caps (config): free users share one (default $1.25/day), paid users share another (default $2.00/day). If the free cap is exceeded, the endpoint returns `DAILY_CAP_REACHED` and the app shows the exercise's pre-generated fallback (no Spark charged). If the paid cap is exceeded, paid users get the same fallback. Together the defaults stay inside the $100/month budget.
 5. Call the provider.
 6. On success, insert a negative ledger entry. On failure, no charge.
 
-Spark costs: Prompt Duel 1, Teach It Back 1, Build Challenge 3 per attempt, pool fallback 0 (the pool exercise itself is counted against the daily AI-exercise allowance, see `08-monetization.md`).
+Spark costs: Prompt Duel 1, Teach It Back 1, Spot the Bug Explain 1, Build Challenge 3 per attempt, pool fallback 0 (the pool exercise itself is counted against the daily AI-exercise allowance, see `08-monetization.md`).
 
 ## Safety and abuse
 

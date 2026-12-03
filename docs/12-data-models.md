@@ -4,6 +4,8 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
 
 ## Content
 
+> **Ids (decided 2026-12-03):** units `u01` to `u11`, lessons `u01-l01`, checkpoints `u01-cp`, boss levels `u01-boss`, exercises `<prefix>_u01_0001`. The examples below still use the older `t1-u2` style ids; new content uses the new scheme. Prefix table in `18-lesson-plan.md`.
+
 ### Track
 ```json
 { "id": "t1", "title": "Foundations", "summary": "How code works", "order": 1, "isFree": true, "unitIds": ["t1-u1", "t1-u2"] }
@@ -29,12 +31,13 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
   "id": "t1-u2-l5",
   "unitId": "t1-u2",
   "title": "Catch the AI",
-  "step": "checkAI",                 // learnByHand | directAI | checkAI | fixByHand | checkpoint
+  "step": "checkAI",                 // learnByHand | directAI | checkAI | fixByHand | checkpoint | boss
   "estimatedMinutes": 5,
   "exercises": [
     { "kind": "static", "id": "ex_8f2a" },
     { "kind": "pool", "pool": "spotTheBug", "concept": "variables", "difficulty": 1 },
-    { "kind": "live", "type": "promptDuel", "goalId": "goal_counter_reset" }
+    { "kind": "teachCard", "id": "tc_u01_0003" },
+    { "kind": "live", "type": "promptDuel", "goalId": "goal_counter_reset", "fallbackId": "pd_u01_0002_fb" }
   ]
 }
 ```
@@ -141,6 +144,18 @@ Every exercise item:
 }
 ```
 
+**teachCard**
+```json
+{ "title": "Strings and numbers", "body": "Text in quotes is a string, even when it looks like a number. Adding a string and a number joins them.", "code": ["\"2\" + 2  // \"22\""], "glossaryTerm": "string" }
+```
+
+**bossLevel** (lesson with `step: "boss"`)
+```json
+{ "unitId": "u01", "title": "Ship a tip calculator", "freePreviewSteps": 1, "steps": [ { "kind": "live", "type": "buildChallenge", "challengeId": "bc_u01_boss_1", "fallbackId": "bc_u01_boss_1_fb" } ] }
+```
+
+**Fallbacks.** Every `live` exercise reference carries a `fallbackId` pointing to a static, verified item (usually `multipleChoice` or `pickTheBetterPrompt` shaped). The app uses it offline, when out of Sparks, or on `DAILY_CAP_REACHED`.
+
 **teachItBack**
 ```json
 { "question": "Why does this loop never stop?", "code": ["..."], "referenceExplanation": "...", "keyIdeas": ["i never changes", "condition stays true"], "misconceptions": ["the loop is too long"] }
@@ -167,16 +182,17 @@ Every exercise item:
 
 | Table | Key columns |
 |---|---|
-| `profiles` | `id (uuid, = auth.users.id)`, `display_name`, `experience_level`, `goal`, `daily_goal_minutes`, `timezone`, `created_at` |
-| `lesson_progress` | `user_id`, `lesson_id`, `completed_at`, `xp`, `accuracy` |
+| `profiles` | `id (uuid, = auth.users.id)`, `display_name`, `experience_level`, `goal`, `daily_goal_minutes`, `timezone`, `reminder_time`, `reminder_auto (bool)`, `created_at` |
+| `lesson_progress` | `user_id`, `lesson_id`, `completed_at`, `xp`, `accuracy`, `is_replay` |
+| `unit_progress` | `user_id`, `unit_id`, `checkpoint_passed_at`, `tested_out (bool)`, `boss_steps_passed` |
 | `exercise_attempts` | `user_id`, `exercise_id`, `type`, `correct`, `time_ms`, `created_at` |
 | `seen_items` | `user_id`, `item_id`, `seen_at` |
-| `streaks` | `user_id`, `current`, `longest`, `last_active_date`, `freezes` |
+| `streaks` | `user_id`, `current`, `longest`, `last_active_date`, `freezes`, `freezes_granted_month` |
 | `xp_events` | `user_id`, `amount`, `reason`, `created_at` |
 | `spark_ledger` | `id`, `user_id`, `delta (int)`, `reason`, `ref_id`, `created_at` (append-only) |
 | `purchases` | `user_id`, `product_id`, `original_transaction_id`, `type`, `expires_at`, `status`, `environment` |
 | `entitlements` (view) | computed: `is_paid`, `plan`, `expires_at` |
-| `ai_calls` | `id`, `user_id`, `use_case`, `provider`, `model`, `input_tokens`, `output_tokens`, `cost_usd`, `latency_ms`, `success`, `prompt_version`, `created_at` |
+| `ai_calls` | `id`, `user_id`, `tier (free/paid)`, `use_case`, `provider`, `model`, `input_tokens`, `output_tokens`, `cost_usd`, `latency_ms`, `success`, `prompt_version`, `created_at` |
 | `daily_bugs` | `date (pk)`, `item_id` |
 | `daily_bug_results` | `user_id`, `date`, `solved`, `time_ms` |
 | `referrals` | `inviter_id`, `invitee_id`, `status`, `created_at` |
@@ -184,4 +200,4 @@ Every exercise item:
 | `leagues` (V1.1) | `week`, `tier`, `user_id`, `xp` |
 
 ## Spark reasons (enum)
-`daily_grant`, `monthly_grant`, `purchase`, `referral_inviter`, `referral_invitee`, `streak_bonus`, `unit_complete`, `spend_pool`, `spend_prompt_duel`, `spend_teach_back`, `spend_build`, `refund`, `admin_adjust`.
+`daily_grant`, `monthly_grant`, `purchase`, `referral_inviter`, `referral_invitee`, `streak_bonus`, `unit_complete`, `spend_pool`, `spend_prompt_duel`, `spend_teach_back`, `spend_explain_bug`, `spend_build`, `refund`, `admin_adjust`.

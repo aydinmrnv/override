@@ -6,7 +6,8 @@ Goal: bring people back daily without feeling manipulative. Keep it honest and c
 - A day counts when the learner earns their daily XP goal (default: complete 1 lesson).
 - Day boundaries use the learner's timezone (stored in profile, updated from device).
 - **Streak freeze:** paid users get 2 per month automatically; free users earn 1 at 7-day and 30-day milestones. A freeze is consumed automatically on a missed day.
-- Streak milestones grant Sparks (see `08-monetization.md`).
+- **Milestones (7, 30, 100 days):** a short celebration screen and a shareable card for everyone, Sparks (+20, +50, +150, see `08-monetization.md`), and free users earn 1 streak freeze at 7 and 30 days.
+- Replays count toward the daily goal and the streak.
 - Losing a streak: gentle copy, offer to start again. No guilt-trips.
 
 ## XP
@@ -19,15 +20,23 @@ Goal: bring people back daily without feeling manipulative. Keep it honest and c
 | Lesson complete bonus | 10 |
 | Perfect lesson (no mistakes) | +10 |
 | Daily Bug solved | 20 |
+| Hand Fix correct | 15 |
+| Teach It Back / Spot the Bug Explain pass | 15 (partial 5) |
+| Checkpoint passed | 50 |
+| Boss level step passed | 20 |
+| Replay of a completed lesson | Half of the normal XP |
+| Teach card, Code X-ray | 0 |
+| Pre-generated fallback of a live exercise | Same XP as a static exercise (10) |
 
 ## Hearts (free users)
 - 5 hearts. Lose 1 per wrong answer. Refill 1 every 4 hours.
-- At 0 hearts: can practice in review mode (no hearts needed, reduced XP), wait, or upgrade. Never fully locked out of learning.
+- At 0 hearts: replay completed lessons (review mode: no hearts lost, half XP), wait, or upgrade. Never fully locked out of learning.
+- Checkpoints and test-out attempts use no hearts (the 80% pass mark is the gate). Live AI exercises never cost hearts.
 - Paid: unlimited.
 
 ## Daily Bug
 - One Spot the Bug item per day, same for everyone, chosen from verified pool items of moderate difficulty.
-- Timed. Result shows time and percentile.
+- Timed. Result shows time and percentile (computed by the backend from all solve times that day).
 - **Share card** (Wordle style, no spoilers): "Override Daily Bug #42 · caught in 14s · Top 12%". Shareable image + text.
 - Appears in the widget and as a notification (optional, user chosen time).
 - Archive of past Daily Bugs for paid users.
@@ -48,7 +57,7 @@ Small, meaningful set (no badge spam):
 
 ## Notifications (respectful)
 - Max 1 per day by default.
-- Streak reminder at the learner's usual time (learned from activity) if not done today.
+- Streak reminder: default 7pm local, then shifts to the learner's usual practice time (median of the last 7 active days, rounded to 15 minutes). Fires only if today's goal isn't done. Editable in Settings.
 - Daily Bug available (if opted in).
 - Trial ending in 2 days.
 - Copy uses the app's voice, never shames: "Your streak misses you."

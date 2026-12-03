@@ -51,6 +51,9 @@ Read in order if you are new to the project.
 | [docs/14-gamification.md](docs/14-gamification.md) | Streaks, XP, hearts, leagues, Daily Bug |
 | [docs/15-roadmap.md](docs/15-roadmap.md) | Phases, milestones, validation, launch, metrics |
 | [docs/16-marketing.md](docs/16-marketing.md) | Faceless puzzle videos, launch plan, growth |
+| [docs/17-operations.md](docs/17-operations.md) | Hosting, owner's server, analytics events, privacy, CI, backups, launch checklist |
+| [docs/18-lesson-plan.md](docs/18-lesson-plan.md) | Lesson-by-lesson outline for all 11 launch units |
+| [docs/19-screens.md](docs/19-screens.md) | Screen-by-screen spec: layout, states, copy, events, accessibility |
 | [reference/lessons.ts](reference/lessons.ts) | Early sketch of the AI lesson backend (reference only) |
 
 ## Repo layout (target)
@@ -63,7 +66,9 @@ override/
 ├── reference/            # Sketches and prototypes, not production code
 ├── ios/                  # SwiftUI app (Xcode project)
 ├── backend/              # Supabase project: SQL migrations + Edge Functions (TypeScript)
-├── pipeline/             # Content generation + verification scripts (TypeScript, runs on a Mac)
+├── pipeline/             # Content generation + verification scripts (TypeScript, runs on the owner's server)
+├── server/               # Docker Compose for the owner's server (tunnel, website, waitlist, review tool, backups)
+├── web/                  # Static website: landing, waitlist, privacy, terms, support
 └── content/              # Authored curriculum (JSON), reviewed in git
 ```
 

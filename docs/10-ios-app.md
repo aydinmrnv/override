@@ -24,9 +24,13 @@ ios/
 │   │   │   ├── Exercises/      # One view per exercise type
 │   │   │   └── CodeView/       # Code rendering, tappable lines, highlighting
 │   │   ├── DailyBug/
+│   │   ├── BossLevel/          # Multi-step boss levels
+│   │   ├── CodeXray/           # Execution trace player
+│   │   ├── Sparks/             # Balance, daily claim, Spark store
 │   │   ├── BuildChallenge/     # WKWebView host + test runner
 │   │   ├── Paywall/
 │   │   ├── Profile/            # Streak, XP, stats, settings
+│   │   ├── Settings/           # Reminder, haptics, privacy, account deletion
 │   │   ├── Leagues/            # V1.1
 │   │   └── Glossary/
 │   ├── Services/
@@ -37,6 +41,7 @@ ios/
 │   │   ├── PurchaseService.swift # StoreKit 2
 │   │   ├── SparkService.swift
 │   │   ├── OnDeviceAI.swift    # Foundation Models wrapper (availability-gated)
+│   │   ├── Analytics.swift     # PostHog wrapper, anonymous id, opt-out
 │   │   ├── Haptics.swift
 │   │   └── Notifications.swift
 │   └── Resources/              # Localizable.xcstrings, assets, bundled starter pack
@@ -58,6 +63,8 @@ Tab bar (3 tabs, keep it minimal):
 Lessons and paywalls present full screen (`fullScreenCover`). Glossary and explanations as sheets with detents.
 
 ## Key screens
+
+The full screen-by-screen spec (layout, states, copy, events, accessibility) is `19-screens.md`. This section is the summary.
 
 ### Onboarding (goal: solve a real puzzle within 60 seconds)
 1. Welcome: one line ("The AI writes code. You catch its mistakes.")

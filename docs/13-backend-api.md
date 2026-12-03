@@ -24,7 +24,8 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 | Method | Path | Description |
 |---|---|---|
 | GET | `/me` | Profile, streak, XP totals, entitlement, Spark balance |
-| PATCH | `/me` | Update onboarding answers, daily goal, timezone |
+| PATCH | `/me` | Update onboarding answers, daily goal, timezone, reminder time |
+| DELETE | `/me` | Deletes the account and all server data (required by Apple). Revokes the Sign in with Apple token. Purchases stay with the Apple ID. |
 | POST | `/progress/sync` | Batch upload: lesson completions, exercise attempts, seen items, XP events. Idempotent via client-generated ids. Returns updated streak, XP, Spark balance. |
 
 ### Sparks
@@ -40,12 +41,14 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 | POST | `/ai/prompt-duel` | `{ goalId, prompt (≤400), language }` | `PromptDuelResponse` |
 | POST | `/ai/build` | `{ challengeId, prompt (≤600), attempt }` | `BuildResponse` |
 | POST | `/ai/teach-back` | `{ exerciseId, answer (≤300) }` | `TeachItBackResponse` |
+| POST | `/ai/explain-bug` | `{ itemId, answer (≤300) }` | `TeachItBackResponse` (graded against the bug's stored explanation) |
 | POST | `/ai/pool-fallback` | `{ type, unitId, concept, difficulty }` | Exercise item (flagged `unverified`) |
 
 ### Daily Bug
 | Method | Path | Description |
 |---|---|---|
 | GET | `/daily-bug` | Today's item (by user timezone) + whether solved |
+| GET | `/daily-bug/archive` | Past Daily Bugs (paid only, `NOT_ENTITLED` otherwise) |
 | POST | `/daily-bug/result` | `{ date, solved, timeMs }` → returns percentile and share text |
 
 ### Purchases
@@ -53,7 +56,7 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 |---|---|---|---|
 | POST | `/iap/verify` | JWT | Body: signed transaction (JWS) from StoreKit 2. Verifies with Apple, records purchase, grants entitlement or Sparks. Idempotent by transaction id. |
 | POST | `/iap/notifications` | Apple signature | App Store Server Notifications V2 receiver. Renewals, expirations, refunds (refund of a Spark pack inserts a negative ledger entry). |
-| GET | `/iap/founding-remaining` | Public | Remaining founding lifetime spots |
+| GET | `/iap/founding-remaining` | Public | Remaining founding lifetime spots (also read by the website, cached 5 minutes) |
 
 ### Referrals (V1.1)
 | Method | Path | Description |
@@ -73,4 +76,8 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 - Idempotency: client sends `clientEventId` for every event; unique constraint prevents double counting.
 - Rate limits: AI endpoints 30/hour/user and burst 5/minute; sync 60/hour.
 - Logging: structured logs with request id. No prompt text in logs except in `ai_calls` when needed for debugging (truncated, and only for errors).
-- Global AI daily spend cap enforced in the AI gate using `ai_calls` sum for today.
+- Two global AI daily spend caps (free and paid tiers) enforced in the AI gate using the `ai_calls` sum for today per tier. Over the cap the endpoint returns `DAILY_CAP_REACHED` and the app uses the pre-generated fallback.
+
+## Not in this API
+
+The waitlist lives on the owner's server with the website (see `17-operations.md`), not in Supabase.

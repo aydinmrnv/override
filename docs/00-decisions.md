@@ -34,8 +34,8 @@ A running log. Update it whenever something is decided or a new question comes u
 - **Audience:** Vibe coders: people already building with AI tools who feel lost when the code breaks.
 - **End goal:** Ship your own small app with AI, and understand (read, judge, fix) what the AI wrote.
 - **Languages:** The app teaches concepts and working with AI, not a language. Each exercise uses the language that fits: JavaScript and HTML/CSS for web topics, Python for scripts and data. No language picker. Exercise answers are verified in the pipeline (Docker), so Python needs no on-device runtime.
-- **Scope:** A lean MVP ships first. In: learning path, lessons, Predict the Output, Tap the Line, Spot the Bug, Code Review, Pick the better prompt, multiple choice, fill the blank, order the steps (all pre-generated or static, no live AI), streaks, XP, daily goal, hearts, notifications, Daily Bug, Home Screen widget, subscription and founding lifetime. Out until after launch: live AI (Prompt Duel, Build Challenge, Teach It Back), Sparks and Spark packs, the AI backend, typed fixes and the code keyboard.
-- **Money at launch:** Hearts plus subscription. Free: every lesson, 5 hearts, 1 heart refills every 4 hours. Paid (monthly, annual with trial, founding lifetime): unlimited hearts. See `08-monetization.md`.
+- **Scope** (live AI part superseded by planning round 2 below): A lean MVP ships first. In: learning path, lessons, Predict the Output, Tap the Line, Spot the Bug, Code Review, Pick the better prompt, multiple choice, fill the blank, order the steps (all pre-generated or static, no live AI), streaks, XP, daily goal, hearts, notifications, Daily Bug, Home Screen widget, subscription and founding lifetime. Out until after launch: live AI (Prompt Duel, Build Challenge, Teach It Back), Sparks and Spark packs, the AI backend, typed fixes and the code keyboard.
+- **Money at launch** (superseded by planning round 2 below): Hearts plus subscription. Free: every lesson, 5 hearts, 1 heart refills every 4 hours. Paid (monthly, annual with trial, founding lifetime): unlimited hearts. See `08-monetization.md`.
 - **Curriculum:** 11 units at launch, AI-first with basics woven in, each grounded in trusted course syllabi. Unit 6 teaches Git, including branches and pull requests (added 2026-12-03). The unit list is in `04-curriculum.md`.
 - **Content review:** 100% owner review, made fast by a review tool in the pipeline (approve, reject, edit, keyboard shortcuts).
 - **Accounts and backend:** Guest-first. Sign in with Apple to save and sync progress through Supabase. The backend also serves content packs and verifies purchases.
@@ -44,6 +44,34 @@ A running log. Update it whenever something is decided or a new question comes u
 - **The AI's look:** A small "AI" badge with an "AI wrote this" label next to AI-written code. Teacher and confident modes differ by copy tone and a subtle badge change. No avatar.
 - **Visual design:** Placeholder colors while building. Palette, app icon, and AI badge get one design issue, done before the polish milestone.
 - **Planning:** GitHub milestones with small issues (one sitting each), labels by area, and a GitHub Project board. Launch and marketing tasks live there too, under a `launch` label.
+
+### Full launch scope (planning round 2, 2026-12-03)
+
+This round **replaces the "no live AI at launch" part of the Lean MVP** above. Everything else in the Lean MVP section still stands.
+
+- **Live AI at launch:** Prompt Duel, Build Challenge, Teach It Back, and the Spot the Bug Explain step all ship at launch. The AI backend (provider abstraction, Spark gate, append-only ledger, rate limits, cost logging) is launch scope.
+- **More at launch:** Boss levels (paid, free users get a preview), the code keyboard with typed fixes (Hand Fix), and Code X-ray.
+- **Sparks at launch, as designed in `08-monetization.md`:** free 10 per day, paid 1,500 per month (rolls over up to 1 month), Spark packs at $0.99 / $2.99 / $6.99. Prompt Duel 1, Teach It Back 1, Spot the Bug Explain 1, Build Challenge 3 per attempt. Hearts stay (5, 1 refills every 4 hours).
+- **AI spend caps (two global daily caps):** free users share one cap, paid users have a separate, higher cap. When the free cap is hit, free users get the exercise's pre-generated fallback (no Spark charged). Paid users keep live AI until the paid cap. Defaults: free $1.25/day, paid $2.00/day (about $97/month worst case, inside the $100 budget). Every live exercise ships with a pre-generated fallback.
+- **Paid perks at launch:** unlimited hearts, monthly Sparks, 2 streak freezes per month, Daily Bug archive, early access to new units (1 to 2 weeks before free), full boss levels.
+- **Streak milestones (7, 30, 100 days):** a celebration screen and a share card for everyone, Sparks as designed (+20, +50, +150), and free users earn 1 streak freeze at 7 and 30 days.
+- **Lessons:** teach cards are woven into lessons (a short teach card before each new idea, anywhere in a lesson, not only at the start).
+- **Path:** lessons unlock in order. Any unit can be skipped by passing its checkpoint ("test out").
+- **Replay:** any completed lesson can be replayed for half XP. Replays count toward the daily goal and streak. Replay is also the review mode at 0 hearts (no hearts lost while replaying).
+- **Checkpoint:** 12 to 15 mixed questions from the whole unit, pass at 80% correct, retry any time.
+- **Daily Bug:** percentile ("Top 12%") computed by the backend from everyone's solve times.
+- **Streak reminder:** default 7pm local, then shifts to the learner's usual practice time. Fires only if today's goal isn't done. Editable in Settings.
+- **Timeline:** launch moves to about week 25 to 28 (around June 2027 at 5 to 8 hours a week). One launch with everything above.
+- **Language:** English only at launch. All strings in the String Catalog.
+
+### Operations (planning round 2, 2026-12-03)
+- **Hosting (hybrid):** the owner's Dell R720xd (256 GB RAM, at home), reached through a **Cloudflare Tunnel** (no open router ports, home IP hidden, free TLS), runs: the website (landing page, waitlist, `/privacy`, `/terms`, `/support`), waitlist storage, the content pipeline and review tool, the Docker sandboxes, and nightly backups of the Supabase database. **Supabase cloud** runs everything the app needs to be up: auth, database, Edge Functions (AI, IAP, Daily Bug, sync), and content pack storage. The app never depends on the home server being online.
+- **Analytics:** PostHog Cloud (free tier, 1M events/month). Anonymous ids only, no personal data in events. Event list in `17-operations.md`.
+- **Crashes:** Apple only (Xcode Organizer and MetricKit). No crash SDK.
+- **CI:** GitHub Actions builds the app and runs Swift Testing, pipeline tests, and backend tests on every PR. Xcode Cloud builds and uploads TestFlight builds.
+- **Website stats:** only the founding lifetime count is public ("312 of 500 founding spots left"), on the website and the paywall.
+- **Domain:** bought after the name check (issue #10). Until then the site runs on a temporary hostname.
+- **Age:** 13+ (no accounts for under-13s).
 
 ### Technical conventions
 - **Predict the Output and errors:** Code that throws before printing anything has the answer `Error`. Code that prints and then throws fails verification.
@@ -56,11 +84,20 @@ A running log. Update it whenever something is decided or a new question comes u
 
 ## Open questions
 
-1. **What paid unlocks at launch.** With live AI deferred, paid at launch is only unlimited hearts (plus everything that comes later). Is that enough to sell the founding lifetime and trial, or should something else be paid at launch (for example review mode with full XP, or early access to new units)?
+1. **Supabase plan at launch.** The free tier pauses inactive projects and has no daily backups. Nightly `pg_dump` to the R720xd covers backups. Decide before launch whether to move prod to Pro ($25/month).
 2. **Lifetime users and Sparks.** Lifetime users get the same monthly Spark allowance as subscribers once Sparks exist. Confirm before live AI ships.
 3. **Name availability.** Check App Store, trademark, and domain availability for "Override" and reserve the App Store name early.
 4. **Visual design.** Color palette (M1 placeholders: indigo accent `#3B4FD8` light, `#8C9BFF` dark, warm orange/yellow `celebration`), app icon concept, and the AI badge. One design issue before polish. M1 also added `border` and `textOnAccent` tokens (not in `11-design.md`) because buttons and pills need them.
 5. **Tab icons (M1 placeholders).** Learn uses `point.topleft.down.to.point.bottomright.curvepath.fill`, Daily uses `ladybug.fill`, Profile uses `person.crop.circle.fill`. Confirm or replace with custom symbols.
-6. **Exercise ids and file layout.** Sample static exercises use one file per item named after the id (`po_t1u2_0001`, `ttl_t1u2_0001`). The verifier also accepts a file holding an array of items. Confirm the id prefix scheme per type, and update unit ids for the new 11-unit path.
-7. **Android.** Not planned for v1.
-8. **Web version.** Not planned for v1. Revisit for school licenses.
+6. **AI cap tuning.** The free ($1.25/day) and paid ($2.00/day) caps are first guesses. Tune them from real `ai_calls` data during TestFlight.
+7. **Legal text.** Privacy policy and terms are drafted from templates. Decide whether to pay for a legal review before launch.
+8. **Out of Sparks on a pool item.** Pool items have no fallback, so `19-screens.md` lets a free learner skip the item (no XP, no heart lost). Confirm, or pick another behavior.
+9. **Lesson plan assumptions.** `18-lesson-plan.md` ends with 13 assumptions (6 lessons per unit, new bug tags, Build Challenge fix mode and `fetch` stub, boss pass rule, checkpoint rounding, and more). Confirm or change them before authoring Unit 1.
+10. **Screen spec assumptions.** `19-screens.md` Part 4 lists 36 choices made to finish the spec. The ones that matter most: the paid plan is called "{appName} Pro" in copy (needs `Brand.paidPlanName`), boss levels never gate progress, quitting a lesson loses its progress, Daily Bug notification at 9:00 local on top of the once-a-day streak reminder, signing in to an Apple ID with existing progress merges it. Confirm or change.
+11. **Android.** Not planned for v1.
+12. **Web version.** Not planned for v1. Revisit for school licenses.
+
+## Resolved questions
+- **Pool exercises and Sparks** (2026-12-03): kept as designed. Pre-generated Spot the Bug and Code Review items cost free users 1 Spark each; paid users draw from the monthly grant. About 2 full lessons a day on the free allowance.
+- **Paid value at launch** (was open question 1): resolved by planning round 2. Live AI, Sparks, boss levels, streak freezes, Daily Bug archive, and early access are all paid value at launch.
+- **Exercise ids and units** (was open question 6): units are `u01` to `u11`, lessons `u01-l01`, checkpoints `u01-cp`, boss levels `u01-boss`. Exercise ids keep the type prefix and use the unit id: `po_u01_0001`. See `18-lesson-plan.md`.
