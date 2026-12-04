@@ -1,0 +1,247 @@
+import Foundation
+import Models
+import Testing
+@testable import LearnApp
+
+/// The repo's `content/` folder, read straight from the source tree (tests run in the Simulator,
+/// which can read the Mac's file system).
+private let repoContent = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent()   // LearnAppTests
+    .deletingLastPathComponent()   // ios
+    .deletingLastPathComponent()   // repo root
+    .appending(path: "content")
+
+private func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
+    try ContentLibrary.decoder().decode(T.self, from: Data(json.utf8))
+}
+
+private func allJSONFiles(in folder: URL) -> [URL] {
+    let enumerator = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)
+    return (enumerator?.compactMap { $0 as? URL } ?? [])
+        .filter { $0.pathExtension == "json" }
+        .sorted { $0.path < $1.path }
+}
+
+struct ContentFolderTests {
+    @Test func contentFolderIsReachable() {
+        #expect(FileManager.default.fileExists(atPath: repoContent.path), "content/ not found at \(repoContent.path)")
+    }
+
+    /// Acceptance: every JSON file in content/ decodes.
+    @Test func everyJSONFileInContentDecodes() throws {
+        let files = allJSONFiles(in: repoContent)
+        #expect(!files.isEmpty)
+        for file in files {
+            let relative = file.path.replacingOccurrences(of: repoContent.path + "/", with: "")
+            let folder = relative.split(separator: "/").first.map(String.init) ?? ""
+            let data = try Data(contentsOf: file)
+            do {
+                switch folder {
+                case ContentLibrary.Folder.units: _ = try ContentLibrary.decoder().decode(Unit.self, from: data)
+                case ContentLibrary.Folder.lessons: _ = try ContentLibrary.decoder().decode(Lesson.self, from: data)
+                case ContentLibrary.Folder.exercises: _ = try ContentLibrary.decoder().decode(ContentItem.self, from: data)
+                default: Issue.record("\(relative): no decoder for content/\(folder) yet. Add one to ContentLibrary.")
+                }
+            } catch {
+                Issue.record("\(relative) failed to decode: \(error)")
+            }
+        }
+    }
+
+    @Test func fileNamesMatchIds() throws {
+        let library = ContentLibrary.load(from: repoContent)
+        #expect(library.issues.isEmpty, "\(library.issues)")
+        for file in allJSONFiles(in: repoContent) {
+            let id = file.deletingPathExtension().lastPathComponent
+            let known = library.units[id] != nil || library.lessons[id] != nil || library.exercises[id] != nil
+            #expect(known, "\(file.lastPathComponent) should contain id \"\(id)\"")
+        }
+    }
+
+    @Test func referencesResolve() {
+        let library = ContentLibrary.load(from: repoContent)
+        for lesson in library.lessons.values {
+            #expect(library.units[lesson.unitId] != nil, "\(lesson.id) points at a missing unit")
+            #expect(library.units[lesson.unitId]?.lessonIds.contains(lesson.id) == true, "\(lesson.id) is not listed in its unit")
+            for ref in lesson.exercises {
+                if case .staticExercise(let id, _) = ref {
+                    #expect(library.exercises[id] != nil, "\(lesson.id) references missing exercise \(id)")
+                }
+            }
+        }
+        for exercise in library.exercises.values {
+            if case .predictOutput(let item) = exercise {
+                #expect(library.units[item.unitId] != nil, "\(item.id) points at a missing unit")
+            }
+            if case .tapTheLine(let item) = exercise {
+                #expect(library.units[item.unitId] != nil, "\(item.id) points at a missing unit")
+            }
+            if case .sortIt(let item) = exercise {
+                #expect(library.units[item.unitId] != nil, "\(item.id) points at a missing unit")
+            }
+        }
+    }
+
+    @Test func exerciseIdsFollowTheIdScheme() {
+        // docs/18-lesson-plan.md: <prefix>_<unit>_<nnnn>
+        let library = ContentLibrary.load(from: repoContent)
+        let prefixes: [ExerciseType: String] = [.predictOutput: "po", .tapTheLine: "ttl", .sortIt: "srt"]
+        for exercise in library.exercises.values {
+            let parts = exercise.id.split(separator: "_").map(String.init)
+            #expect(parts.count == 3, "\(exercise.id)")
+            #expect(parts.first == prefixes[exercise.type], "\(exercise.id) prefix")
+            #expect(parts.last?.count == 4 && parts.last?.allSatisfy(\.isNumber) == true, "\(exercise.id) number")
+        }
+    }
+
+    @Test func sampleLessonHasTheExpectedItems() throws {
+        let library = ContentLibrary.load(from: repoContent)
+        let lesson = try #require(library.lessons["u01-l01"])
+        let exercises = library.playableExercises(in: lesson)
+        #expect(exercises.count == lesson.exercises.count)
+        #expect(exercises.filter { $0.type == .predictOutput }.count >= 4)
+        #expect(exercises.filter { $0.type == .tapTheLine }.count >= 2)
+        #expect(exercises.allSatisfy { $0.item.language == .javascript })
+    }
+
+    @Test func appBundlesTheSameContent() {
+        let bundled = ContentLibrary.bundled()
+        let repo = ContentLibrary.load(from: repoContent)
+        #expect(bundled.issues.isEmpty, "\(bundled.issues)")
+        #expect(Set(bundled.units.keys) == Set(repo.units.keys))
+        #expect(Set(bundled.lessons.keys) == Set(repo.lessons.keys))
+        #expect(bundled.exercises == repo.exercises)
+    }
+}
+
+struct ExerciseDecodingTests {
+    private let predictOutputJSON = """
+    {
+      "id": "po_u01_9999", "type": "predictOutput", "unitId": "u01", "concepts": ["types"],
+      "difficulty": 1, "language": "javascript",
+      "basedOn": [{ "label": "MDN", "url": "https://developer.mozilla.org/" }],
+      "explanation": "One.", "altExplanation": "Two.",
+      "verification": { "passed": true, "checks": ["runs"], "verifiedAt": "2026-12-01T10:00:00.123Z", "pipelineVersion": "1.0.0" },
+      "payload": { "code": ["console.log(1);"], "options": ["1", "2", "Error"], "answerIndex": 0 }
+    }
+    """
+
+    @Test func decodesTheFullEnvelope() throws {
+        let exercise = try decode(Exercise.self, predictOutputJSON)
+        guard case .predictOutput(let item) = exercise else {
+            Issue.record("Expected predictOutput")
+            return
+        }
+        #expect(item.id == "po_u01_9999")
+        #expect(item.altExplanation == "Two.")
+        #expect(item.verification?.passed == true)
+        #expect(item.basedOn.first?.url.host() == "developer.mozilla.org")
+        #expect(item.payload.options == ["1", "2", "Error"])
+    }
+
+    @Test func roundTripsThroughEncoding() throws {
+        let exercise = try decode(Exercise.self, predictOutputJSON)
+        let data = try JSONEncoder().encode(exercise)
+        #expect(try ContentLibrary.decoder().decode(Exercise.self, from: data) == exercise)
+    }
+
+    @Test func unknownTypeIsAContentError() {
+        let json = #"{ "id": "cc_u01_0001", "type": "confusedClient", "payload": {} }"#
+        #expect(throws: ContentError.unknownExerciseType(id: "cc_u01_0001", type: "confusedClient")) {
+            try decode(Exercise.self, json)
+        }
+    }
+
+    @Test func knownButUnplayableTypeIsAContentError() {
+        let json = #"{ "id": "stb_u01_0001", "type": "spotTheBug", "payload": {} }"#
+        #expect(throws: ContentError.unsupportedExerciseType(id: "stb_u01_0001", type: .spotTheBug)) {
+            try decode(Exercise.self, json)
+        }
+    }
+
+    @Test func typedEnvelopeRejectsAnotherType() {
+        let json = predictOutputJSON.replacingOccurrences(of: "\"predictOutput\"", with: "\"tapTheLine\"")
+        #expect(throws: DecodingError.self) { try decode(PredictOutput.self, json) }
+    }
+
+    @Test(arguments: [-1, 3])
+    func answerIndexOutsideTheOptionsFailsToDecode(answerIndex: Int) {
+        let json = predictOutputJSON.replacingOccurrences(of: "\"answerIndex\": 0", with: "\"answerIndex\": \(answerIndex)")
+        #expect(throws: DecodingError.self) { try decode(Exercise.self, json) }
+    }
+
+    @Test(arguments: ["[]", "[3]", "[0, 0]"])
+    func invalidAnswerLinesFailToDecode(answerLines: String) {
+        let json = """
+        { "prompt": "Tap it.", "code": ["a", "b", "c"], "answerLines": \(answerLines) }
+        """
+        #expect(throws: DecodingError.self) { try decode(TapTheLinePayload.self, json) }
+    }
+
+    @Test func unknownLanguageStillDecodes() throws {
+        let json = predictOutputJSON.replacingOccurrences(of: "\"javascript\"", with: "\"rust\"")
+        let exercise = try decode(Exercise.self, json)
+        #expect(exercise.item.language?.rawValue == "rust")
+        if case .predictOutput(let item) = exercise {
+            #expect(item.language.codeLanguage == .plainText)
+        }
+    }
+
+    @Test func libraryLoadSkipsBadFilesWithoutCrashing() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        let exercises = root.appending(path: "exercises/static")
+        try FileManager.default.createDirectory(at: exercises, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data(predictOutputJSON.utf8).write(to: exercises.appending(path: "po_u01_9999.json"))
+        try Data(#"{ "id": "x", "type": "confusedClient" }"#.utf8).write(to: exercises.appending(path: "x.json"))
+        try Data("not json".utf8).write(to: exercises.appending(path: "broken.json"))
+
+        let library = ContentLibrary.load(from: root)
+        #expect(library.exercises.keys.sorted() == ["po_u01_9999"])
+        #expect(library.issues.map(\.path).sorted() == ["broken.json", "x.json"])
+    }
+}
+
+struct LessonDecodingTests {
+    @Test func decodesEveryRefKind() throws {
+        let json = """
+        {
+          "id": "u01-l05", "unitId": "u01", "title": "Trust me, it works", "step": "checkAI", "estimatedMinutes": 5,
+          "exercises": [
+            { "kind": "static", "id": "po_u01_0001" },
+            { "kind": "static", "id": "stb_u01_0002", "explain": true },
+            { "kind": "pool", "pool": "spotTheBug", "concept": "variables", "difficulty": 1 },
+            { "kind": "teachCard", "id": "tc_u01_0003" },
+            { "kind": "live", "type": "promptDuel", "goalId": "goal_counter_reset", "fallbackId": "pd_u01_0002_fb" },
+            { "kind": "hologram", "id": "h1" }
+          ]
+        }
+        """
+        let lesson = try decode(Lesson.self, json)
+        #expect(lesson.step == .checkAI)
+        #expect(lesson.basedOn == nil)
+        #expect(lesson.exercises == [
+            .staticExercise(id: "po_u01_0001"),
+            .staticExercise(id: "stb_u01_0002", explain: true),
+            .pool(.init(pool: "spotTheBug", concept: "variables", difficulty: 1)),
+            .teachCard(id: "tc_u01_0003"),
+            .live(.init(type: "promptDuel", goalId: "goal_counter_reset", fallbackId: "pd_u01_0002_fb")),
+            .unknown(kind: "hologram"),
+        ])
+
+        let roundTripped = try ContentLibrary.decoder().decode(Lesson.self, from: JSONEncoder().encode(lesson))
+        #expect(roundTripped.exercises.prefix(5) == lesson.exercises.prefix(5))
+    }
+
+    @Test func playableExercisesSkipRefsThisBuildCannotPlay() throws {
+        let root = repoContent
+        var lessonJSON = try String(contentsOf: root.appending(path: "lessons/u01-l01.json"), encoding: .utf8)
+        lessonJSON = lessonJSON.replacingOccurrences(
+            of: #""exercises": ["#,
+            with: #""exercises": [ { "kind": "teachCard", "id": "tc_u01_0001" }, { "kind": "static", "id": "missing_u01_0001" },"#
+        )
+        let lesson = try decode(Lesson.self, lessonJSON)
+        let library = ContentLibrary.load(from: root)
+        #expect(library.playableExercises(in: lesson).count == lesson.exercises.count - 2)
+    }
+}
