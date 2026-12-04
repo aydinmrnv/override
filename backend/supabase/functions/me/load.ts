@@ -1,19 +1,43 @@
 import { ApiError } from "../_shared/errors.ts";
 import type { AuthUser } from "../_shared/auth.ts";
 import type { Db } from "../_shared/db.ts";
-import type { MeResponse } from "../_shared/schemas/me.ts";
+import type { MePatch, MeResponse } from "../_shared/schemas/me.ts";
 
-interface ProfileRow {
+type Profile = MeResponse["profile"];
+
+export interface ProfileRow {
   id: string;
   display_name: string | null;
-  experience_level: string | null;
-  goal: string | null;
   daily_goal_minutes: number | null;
   timezone: string;
   reminder_time: string | null;
   reminder_auto: boolean;
   created_at: string;
+  shipped_level: Profile["shippedLevel"];
+  git_level: Profile["gitLevel"];
+  ai_tools: Profile["aiTools"];
+  build_goal: Profile["buildGoal"];
+  learner_profile: Profile["learnerProfile"];
+  tool_family: Profile["toolFamily"];
+  setup_completed_at: string | null;
 }
+
+const PROFILE_COLUMNS = [
+  "id",
+  "display_name",
+  "daily_goal_minutes",
+  "timezone",
+  "reminder_time",
+  "reminder_auto",
+  "created_at",
+  "shipped_level",
+  "git_level",
+  "ai_tools",
+  "build_goal",
+  "learner_profile",
+  "tool_family",
+  "setup_completed_at",
+].join(", ");
 
 interface StreakRow {
   current: number;
@@ -45,14 +69,19 @@ export function toMeResponse(
     profile: {
       id: profile.id,
       displayName: profile.display_name,
-      experienceLevel: profile.experience_level,
-      goal: profile.goal,
       dailyGoalMinutes: profile.daily_goal_minutes,
       timezone: profile.timezone,
       reminderTime: toHourMinute(profile.reminder_time),
       reminderAuto: profile.reminder_auto,
       isGuest: user.isAnonymous,
       createdAt: profile.created_at,
+      shippedLevel: profile.shipped_level,
+      gitLevel: profile.git_level,
+      aiTools: profile.ai_tools,
+      buildGoal: profile.build_goal,
+      learnerProfile: profile.learner_profile,
+      toolFamily: profile.tool_family,
+      setupCompletedAt: profile.setup_completed_at,
     },
     streak: {
       current: streak?.current ?? 0,
@@ -74,9 +103,7 @@ export function toMeResponse(
 export async function loadMe(db: Db, user: AuthUser): Promise<MeResponse> {
   const [profile, streak, entitlement, xp, sparks] = await Promise.all([
     db.from("profiles")
-      .select(
-        "id, display_name, experience_level, goal, daily_goal_minutes, timezone, reminder_time, reminder_auto, created_at",
-      )
+      .select(PROFILE_COLUMNS)
       .eq("id", user.id)
       .maybeSingle<ProfileRow>(),
     db.from("streaks")
@@ -106,4 +133,38 @@ export async function loadMe(db: Db, user: AuthUser): Promise<MeResponse> {
     Number(xp.data ?? 0),
     Number(sparks.data ?? 0),
   );
+}
+
+/**
+ * Maps a validated PATCH /me body to `profiles` columns. Writing the setup
+ * group also sets `setup_completed_at` to `now` (docs/13-backend-api.md).
+ */
+export function toProfileUpdate(patch: MePatch, now: Date): Record<string, unknown> {
+  const update: Record<string, unknown> = {};
+  if (patch.dailyGoalMinutes !== undefined) update.daily_goal_minutes = patch.dailyGoalMinutes;
+  if (patch.timezone !== undefined) update.timezone = patch.timezone;
+  if (patch.reminderTime !== undefined) update.reminder_time = patch.reminderTime;
+  if (patch.reminderAuto !== undefined) update.reminder_auto = patch.reminderAuto;
+  if (patch.shippedLevel !== undefined) {
+    update.shipped_level = patch.shippedLevel;
+    update.git_level = patch.gitLevel;
+    update.ai_tools = patch.aiTools;
+    update.build_goal = patch.buildGoal;
+    update.learner_profile = patch.learnerProfile;
+    update.tool_family = patch.toolFamily;
+    update.setup_completed_at = now.toISOString();
+  }
+  return update;
+}
+
+/** Applies PATCH /me to the caller's own profile row. The id comes from the JWT only. */
+export async function updateMe(db: Db, user: AuthUser, patch: MePatch): Promise<void> {
+  const { data, error } = await db.from("profiles")
+    .update(toProfileUpdate(patch, new Date()))
+    .eq("id", user.id)
+    .select("id");
+  if (error) throw new Error(error.message);
+  if (!data || data.length === 0) {
+    throw new ApiError("NOT_FOUND", "Profile not found.");
+  }
 }
