@@ -13,10 +13,10 @@ authored specs (content/) ──► generate (Batch API) ──► verify (sandb
 Runs locally on a Mac: `pipeline/` is a TypeScript CLI.
 
 ```
-pnpm pipeline generate --unit t1-u2 --type spot-the-bug --count 25
-pnpm pipeline verify   --batch <batchId>
-pnpm pipeline review   --unit t1-u2          # opens a local review UI / prints samples
-pnpm pipeline publish  --unit t1-u2 --version 3
+pnpm content generate --unit t1-u2 --type spot-the-bug --count 25
+pnpm content verify   --batch <batchId>
+pnpm content review   --unit t1-u2          # opens a local review UI / prints samples
+pnpm content publish  --unit t1-u2 --version 3
 ```
 
 ## Inputs: authored content (`content/`)
