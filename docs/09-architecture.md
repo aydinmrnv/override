@@ -7,8 +7,8 @@
 │ iOS app (SwiftUI)        │ ────────────────────────► │ Supabase Edge Functions (TS)  │
 │ - Lessons, exercises     │                           │ - /ai/* (Prompt Duel, Build,  │
 │ - SwiftData cache        │ ◄──────────────────────── │   Teach It Back, fallback)    │
-│ - StoreKit 2             │                           │ - /sparks, /progress, /daily  │
-│ - Foundation Models      │                           │ - /iap (transaction verify)   │
+│ - RevenueCat SDK         │                           │ - /sparks, /progress, /daily  │
+│ - Foundation Models      │                           │ - /revenuecat/webhook         │
 │ - WidgetKit, ActivityKit │                           └──────────────┬────────────────┘
 │ - WKWebView (builds)     │                                          │
 └───────────┬──────────────┘                                          ▼
@@ -21,7 +21,7 @@
             │ publish                                                 │ App Store Server
 ┌───────────┴──────────────┐                              ┌───────────┴───────────────┐
 │ Pipeline (server, TS CLI)│ ── Batch API ──► AI provider │ App Store Server          │
-│ generate/verify/publish  │                              │ Notifications V2 → /iap   │
+│ generate/verify/publish  │                              │ RevenueCat → webhook      │
 │ Docker sandbox, Playwright│                             └───────────────────────────┘
 └──────────────────────────┘
                                    AI providers: Anthropic (primary), Gemini (fallback)
@@ -49,7 +49,7 @@ Why Supabase: one vendor for auth, database, storage, and functions; generous fr
 
 ### Owner's server (Dell R720xd, hybrid hosting)
 Decided 2026-12-03. Reached through a Cloudflare Tunnel (no open router ports, home IP hidden). Runs everything that is **not** on the app's critical path:
-- Website: landing page, waitlist, `/privacy`, `/terms`, `/support`, founding spots counter (reads `/iap/founding-remaining`).
+- Website: landing page, waitlist, `/privacy`, `/terms`, `/support`, founding spots counter (reads `/founding-remaining`).
 - Waitlist storage (small API + Postgres or SQLite on the server).
 - Content pipeline, review tool, Docker sandboxes (JS, Python, Git, web).
 - Nightly backups of the Supabase database (`pg_dump`, kept 30 days, restore tested monthly).
@@ -75,10 +75,11 @@ Supabase cloud runs everything the app needs to be online: auth, database, Edge 
 3. App renders code, assumptions, question. Learner answers. App sends result to progress sync.
 
 ### Purchase
-1. App purchases via StoreKit 2 → gets signed transaction.
-2. App → `POST /iap/verify` with the signed transaction (JWS). Backend verifies with Apple's App Store Server API library, records purchase, grants entitlements or Sparks.
-3. App Store Server Notifications V2 → `/iap/notifications` keeps subscription state current (renewals, refunds, expirations).
-4. App checks entitlement locally via `Transaction.currentEntitlements` for instant UI, backend is the source of truth for Sparks.
+RevenueCat handles purchases (decided 2026-12-03). It validates receipts, receives Apple's server notifications, and tracks subscription state.
+1. The RevenueCat SDK is configured with the Supabase user id as the app user id (guests already have an anonymous Supabase user, and linking to Sign in with Apple keeps the same id, so no aliasing is needed).
+2. The app shows a RevenueCat Paywall (`RevenueCatUI`) or calls `Purchases.shared.purchase(package:)` for Spark packs.
+3. RevenueCat sends a webhook to `POST /revenuecat/webhook` (shared secret in the `Authorization` header). The backend records the event in `purchases`, updates subscription state, and for Spark packs inserts a `purchase` ledger entry, idempotent by transaction id. Refunds (`CANCELLATION` with refund reason) insert a negative entry.
+4. The app reads the `pro` entitlement from `CustomerInfo` for instant UI. The backend is the source of truth for Sparks and for paid checks on the server (AI tier, archive, monthly grant), using the state written by the webhook.
 
 ## Security
 
@@ -92,7 +93,7 @@ Supabase cloud runs everything the app needs to be online: auth, database, Edge 
 
 - `dev` and `prod` Supabase projects.
 - App build configurations: Debug (dev backend), Release (prod backend). Base URL and anon key from xcconfig, not hardcoded in Swift.
-- StoreKit testing with a local `.storekit` configuration file in Debug.
+- Purchases testing: a local `.storekit` configuration file in Debug (RevenueCat supports StoreKit testing) and RevenueCat's sandbox for TestFlight. Separate RevenueCat projects or API keys per environment, keys in xcconfig (RevenueCat public SDK keys are safe to ship).
 
 ## Analytics
 

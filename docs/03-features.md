@@ -50,7 +50,7 @@ Live AI ships at launch (planning round 2, 2026-12-03, see `00-decisions.md`). I
 | Feature | Priority | Description |
 |---|---|---|
 | Sign in with Apple | MVP | Primary sign-in. Allow starting as guest, prompt to sign in to save progress. |
-| Subscriptions (StoreKit 2) | MVP | Monthly, annual with 14-day trial. |
+| Subscriptions (RevenueCat) | MVP | Monthly, annual with 14-day trial. Purchases, entitlements, and paywalls through RevenueCat. |
 | Founding lifetime | MVP | Non-consumable, limited offer. |
 | Sparks | MVP | Free 10 per day, paid 1,500 per month. See `08-monetization.md`. |
 | Spark packs | MVP | Consumable IAP: $0.99, $2.99, $6.99. |

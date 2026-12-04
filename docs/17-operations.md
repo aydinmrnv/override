@@ -12,6 +12,7 @@ How Override runs outside the app: hosting, the owner's server, analytics, priva
 | Content pipeline, review tool, Docker sandboxes | Owner's server | Heavy jobs, lots of RAM, runs batches unattended. |
 | Supabase database backups | Owner's server | Nightly copy outside Supabase. |
 | Analytics | PostHog Cloud (free tier) | Funnels and retention without running ClickHouse. |
+| Purchases and paywalls | RevenueCat (free up to $2,500 monthly tracked revenue, then 1%) | Receipt validation, subscription state, remote paywalls, A/B tests. |
 | Crash reports | Xcode Organizer + MetricKit | No SDK, no privacy label impact. |
 | CI | GitHub Actions (tests), Xcode Cloud (TestFlight) | See CI below. |
 
@@ -41,7 +42,7 @@ Rule: **the app must never depend on the owner's server.** If the home server or
 
 - Static pages, built from `web/` in this repo, served by the `web` container.
 - **Pages:** `/` (landing with waitlist form and founding spots counter), `/privacy`, `/terms`, `/support` (FAQ + contact email), `/delete-account` (how to delete, links to the in-app flow).
-- **Founding spots counter:** the only public number. Read from Supabase `/iap/founding-remaining`, cached 5 minutes.
+- **Founding spots counter:** the only public number. Read from Supabase `/founding-remaining`, cached 5 minutes.
 - **Waitlist:** double opt-in. Store email, signup time, source (UTM), confirmed flag. Export for the launch email. No third-party form tool.
 - **Domain:** bought after the name check (issue #10). Until then a temporary hostname on a domain the owner already has, or the tunnel's hostname.
 - Brand words come from one config file so a rename is one edit.
@@ -91,10 +92,10 @@ Funnels to build first: onboarding (open → first puzzle solved → onboarding 
 ## Privacy and legal
 
 - **Privacy policy** and **terms** at `/privacy` and `/terms` on the website, linked from the paywall, Settings, and App Store Connect. Drafted from templates; legal review is an open question.
-- **What is collected:** Sign in with Apple id (and relay email if shared), progress, XP, streak, Spark ledger, purchases, AI call logs (truncated prompt text only on errors), anonymous analytics.
+- **What is collected:** purchase history through RevenueCat (keyed by the Supabase user id), Sign in with Apple id (and relay email if shared), progress, XP, streak, Spark ledger, purchases, AI call logs (truncated prompt text only on errors), anonymous analytics.
 - **What is sent to AI providers:** only the text the learner typed for a live exercise, plus the exercise context. No names, emails, or ids.
 - **Age:** 13+. Terms say so; no data knowingly collected from under-13s.
-- **Account deletion (Apple requirement):** Settings > Account > Delete account. Calls `DELETE /me`, which deletes all rows for the user, revokes the Sign in with Apple token, and keeps only legally required purchase records (anonymized). Guests: "Reset progress" deletes local data and the anonymous session.
+- **Account deletion (Apple requirement):** Settings > Account > Delete account. Calls `DELETE /me`, which deletes all rows for the user, deletes the RevenueCat customer (REST API), revokes the Sign in with Apple token, and keeps only legally required purchase records (anonymized). Guests: "Reset progress" deletes local data and the anonymous session.
 - **Data export:** on request by email (support page). Not automated at launch.
 
 ## CI
@@ -113,7 +114,7 @@ Funnels to build first: onboarding (open → first puzzle solved → onboarding 
 ## Environments and secrets
 
 - Supabase `dev` and `prod`. App Debug uses `dev`, Release uses `prod` (xcconfig).
-- Secrets: AI provider keys, Apple App Store Server API key, and the service role key live in Supabase secrets. Server secrets (Cloudflare tunnel token, backup credentials) in `server/.env` on the server only, never committed. CI secrets in GitHub Actions secrets.
+- Secrets: AI provider keys, the RevenueCat webhook secret and REST API key, and the service role key live in Supabase secrets. The RevenueCat public SDK key goes in the xcconfig. Server secrets (Cloudflare tunnel token, backup credentials) in `server/.env` on the server only, never committed. CI secrets in GitHub Actions secrets.
 - PostHog project key is a public client key; it goes in the xcconfig.
 
 ## Backups and restore
@@ -129,7 +130,7 @@ Funnels to build first: onboarding (open → first puzzle solved → onboarding 
 |---|---|---|
 | AI spend | `ai_calls` daily sum per tier | Email when either tier passes 80% of its daily cap; daily summary |
 | Edge Function errors | Supabase logs, error-rate query | Email when error rate > 5% over 15 minutes |
-| Purchases | App Store Server Notifications landing in `/iap/notifications` | Email on refund spikes |
+| Purchases | RevenueCat dashboard and webhook deliveries to `/revenuecat/webhook` | RevenueCat webhook failure emails; email on refund spikes |
 | Website up | Cloudflare health check or Uptime Kuma on the server, checking from outside | Email when down > 5 minutes |
 | Backups | Backup job writes a status row | Email if no successful backup in 26 hours |
 | Crashes | Xcode Organizer | Weekly check |
@@ -145,11 +146,11 @@ Funnels to build first: onboarding (open → first puzzle solved → onboarding 
 
 - [ ] Name cleared, App Store name reserved, domain bought, website moved to the domain.
 - [ ] Privacy policy, terms, support page live. URLs in App Store Connect.
-- [ ] App Privacy labels filled in (PostHog usage data, purchases, user content for live AI).
+- [ ] App Privacy labels filled in (PostHog usage data, purchases via RevenueCat, user content for live AI).
 - [ ] Age rating questionnaire (13+ intent; live AI user-generated text: moderation described).
 - [ ] Account deletion works end to end (signed-in and guest).
 - [ ] StoreKit products approved: monthly, annual with trial, founding lifetime, standard lifetime, 3 Spark packs.
-- [ ] Server notifications URL set for prod.
+- [ ] App Store server notifications URL points to RevenueCat; RevenueCat webhook points to prod `/revenuecat/webhook`; App Store Connect API key added to RevenueCat.
 - [ ] AI caps set, alerts tested, fallbacks present for every live exercise.
 - [ ] Backups running for 7 days, one restore tested.
 - [ ] Review notes for Apple: guest mode needs no login; how to reach a live AI exercise and a boss level.

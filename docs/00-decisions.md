@@ -73,6 +73,12 @@ This round **replaces the "no live AI at launch" part of the Lean MVP** above. E
 - **Domain:** bought after the name check (issue #10). Until then the site runs on a temporary hostname.
 - **Age:** 13+ (no accounts for under-13s).
 
+### Purchases (2026-12-03)
+- **RevenueCat** handles all purchases: subscriptions, lifetime, and Spark packs. Free up to $2,500 monthly tracked revenue, then 1% (a strong founding launch month could cost about $250).
+- **Paywall:** a RevenueCat Paywall, editable from the dashboard and A/B testable with Experiments. The Spark store stays custom SwiftUI.
+- **App user id:** the Supabase user id (guests included).
+- **Server truth:** RevenueCat webhooks to `/revenuecat/webhook` record purchases and credit Sparks. The app never credits Sparks.
+
 ### Technical conventions
 - **Predict the Output and errors:** Code that throws before printing anything has the answer `Error`. Code that prints and then throws fails verification.
 - **Pipeline command:** The pnpm script is renamed to `content` (`pnpm content verify ...`) because pnpm 12 has a built-in `pipeline` command.

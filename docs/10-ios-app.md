@@ -38,7 +38,7 @@ ios/
 │   │   ├── AuthService.swift   # Sign in with Apple + Supabase session
 │   │   ├── ContentStore.swift  # pack download, cache, lookup
 │   │   ├── ProgressStore.swift # SwiftData + sync queue
-│   │   ├── PurchaseService.swift # StoreKit 2
+│   │   ├── PurchaseService.swift # RevenueCat (purchases, CustomerInfo, entitlements)
 │   │   ├── SparkService.swift
 │   │   ├── OnDeviceAI.swift    # Foundation Models wrapper (availability-gated)
 │   │   ├── Analytics.swift     # PostHog wrapper, anonymous id, opt-out
@@ -114,7 +114,7 @@ Grading is pure and lives in `LearnKit/Grading` (`func grade(_ item: SpotTheBug,
 - Test script and axe-core bundled in the app, injected with `WKUserScript`; results returned via `WKScriptMessageHandler` as JSON.
 
 ### Paywall
-- See `08-monetization.md` for rules. Built with StoreKit 2 (custom SwiftUI, or `SubscriptionStoreView` customized to the design system).
+- See `08-monetization.md` for rules. A RevenueCat Paywall (`RevenueCatUI.PaywallView`) configured in the RevenueCat dashboard, wrapped in our own `PaywallScreen` for triggers, the founding spots strip, and analytics. The Spark store stays custom SwiftUI.
 
 ## Platform features
 
@@ -123,7 +123,7 @@ Grading is pure and lives in `LearnKit/Grading` (`func grade(_ item: SpotTheBug,
 - **Foundation Models:** `OnDeviceAI` service checks availability; used for "Explain differently" and hints. Fallback to authored alternate text.
 - **Haptics:** `.sensoryFeedback` modifiers (success, error, impact) routed through settings toggle.
 - **Notifications:** local notifications for streak reminders and trial ending; remote push optional later.
-- **StoreKit 2:** products loaded at launch, `Transaction.updates` listener started at app launch, entitlements cached.
+- **RevenueCat:** `Purchases.configure` at launch with the Supabase user id, `customerInfoStream` drives the `pro` entitlement in the app, offerings prefetched for the paywall.
 
 ## Persistence
 
