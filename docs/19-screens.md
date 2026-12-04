@@ -122,7 +122,7 @@ Components live in `LearnKit/DesignSystem/Components` unless they need app servi
 | `SkeletonCodeLines` | No | No | Live AI loading |
 | `FallbackNote` | No | No | Small note on live exercises running in fallback mode |
 | `SparkCost` | No | No | Cost label on live AI buttons ("1 {Spark}") |
-| `CodeKeyboard` | No (in `10-ios-app.md`) | No | Hand Fix, Spot the Bug typed fix |
+| `CodeKeyboard` | No (in `10-ios-app.md`) | No | Later: Hand Fix, Spot the Bug typed fix (not in launch scope) |
 | `OfflineBanner` | No | No | Tab roots |
 | `PlaceholderContent` | No | Yes (app) | Empty states. Rename to `EmptyStateView` when M10 polish lands (optional) |
 | `ErrorStateView` | No | No | Full-area errors with Retry |
@@ -178,6 +178,8 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **A11y:** same as `SpotTheBugView` (S22).
 
 ### S3. Quick questions
+> **Being replaced (2026-12-04).** The questions below are the old coding-first set. The concept-first plan (`04-curriculum.md`, "Learner profiles and start points") replaces them with setup questions that place each learner on a profile (Starter, Builder, Shipper) and a start unit. Issue #109 rewrites S3 with those questions and the exact answer-to-profile rule, and adds the quick check screen and the struggling rule.
+
 - **View:** `OnboardingQuestionsView` (three pages, one question each).
 - **Purpose:** collect experience, goal, daily goal for `PATCH /me` (queued if offline).
 - **Layout (each page):** progress bar, question in `.title3` semibold, 3 to 4 `OptionCard`s, `PrimaryButton` "Continue" (disabled until a choice). Tapping a card selects it; no auto-advance (avoids accidental taps).
@@ -396,7 +398,7 @@ XP and hearts follow `14-gamification.md` unless a section says otherwise. Every
 |---|---|---|---|
 | Find | "Tap the line with the bug." | Tappable code + text button "Looks correct" (no-bug twist) | Line index (or "no bug") |
 | Diagnose | "What's wrong with line {n}?" | 3 to 4 `OptionCard`s (taxonomy-based) | Option |
-| Fix | "Pick the fix." | 2 to 4 `OptionCard`s with code; at higher levels a "Type it" toggle opens `CodeKeyboard` on the bug line (Hand Fix behavior) | Option or normalized match |
+| Fix | "Pick the fix." | 2 to 4 `OptionCard`s with a code fix or a follow-up prompt. (Later: a "Type it" toggle that opens `CodeKeyboard` on the bug line.) | Option |
 | Explain (live, 1 {Spark}) | "In one sentence, why does it break?" | Text field (300 chars max, counter at 250+) | AI against the stored explanation (`/ai/explain-bug`) |
 
 - **Twists:**
@@ -421,7 +423,8 @@ XP and hearts follow `14-gamification.md` unless a section says otherwise. Every
 - **Copy:** approve correct: "Good call. Ship it."; AI reaction when caught: "Ok, fair. I'll fix it before merging."
 - **A11y:** verdict grid becomes a single column at accessibility sizes. After choosing a non-approve verdict, announce "Now tap the problem line" and move focus to the first code line.
 
-### S24. Hand Fix and the code keyboard
+### S24. Hand Fix and the code keyboard (Later)
+- **Status:** cut from launch on 2026-12-04 (see `00-decisions.md`, "Concept-first adaptive path"). Kept here for when it returns.
 - **View:** `HandFixView`, component `CodeKeyboard`.
 - **Layout:**
   1. Prompt: "Fix line {n}." (or "Find and fix the bug." at higher levels, no highlight).
@@ -540,7 +543,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 - **Layout:**
   1. Flag glyph, title "Unit {n} checkpoint".
   2. Body (normal): "{count} questions from the whole unit. Get 80% right to pass."
-  3. Body (test out, node is ahead of the learner): "Already know this? Pass to skip ahead. Every unit up to here will be marked complete."
+  3. Body (test out, node is ahead of the learner): "Already know this? Pass to skip this unit."
   4. Facts row: "About {m} min", "No hearts needed", "Retry any time".
   5. `PrimaryButton` "Start checkpoint"; `SecondaryButton` "Not now".
 - **States:** early access unit (free): never reached (paywall first). Pack not downloaded: Start downloads first (progress in the button).
@@ -549,7 +552,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 
 ### S31. Checkpoint result
 - **View:** `CheckpointResultView` (inside the lesson cover).
-- **Layout (pass):** title "Checkpoint passed", score "{right} of {total} ({pct}%)", XP earned, test out only: "Units {a} to {b} marked complete.", `PrimaryButton` "Continue" (next unit's first lesson becomes current).
+- **Layout (pass):** title "Checkpoint passed", score "{right} of {total} ({pct}%)", XP earned, test out only: "Unit {n} skipped.", `PrimaryButton` "Continue" (next unit's first lesson becomes current).
 - **Layout (fail):** title "Not this time", "{right} of {total} ({pct}%). You need 80%.", list of the concepts missed (max 3, from item concepts), `PrimaryButton` "Try again", `SecondaryButton` "Back to the path". Normal (not test out) fail also suggests "Replay lesson {n}" for the weakest concept.
 - **Analytics:** `checkpoint_result` (unit_id, score, passed, is_test_out).
 - **A11y:** result announced with the percentage.
@@ -874,7 +877,8 @@ Milestones: M2 CodeView + exercises, M3 lesson runner, M4 first unit, M5 path + 
 |---|---|
 | `AI` | AI backend + {Sparks} (gate, ledger, caps, Spark store, out of {Sparks}) |
 | `LIVE` | Live AI exercises (Prompt Duel, Build Challenge, Teach It Back, Spot the Bug Explain, fallbacks) |
-| `BOSS` | Boss levels + Code X-ray + code keyboard |
+| `BOSS` | Boss levels + Code X-ray |
+| `Later` | After launch (Hand Fix, code keyboard, Spot the Bug typed fix) |
 | `DAILY` | Daily Bug, widgets, notifications |
 | `POLISH` | Design and polish (celebrations, share cards, empty and error states, accessibility pass) |
 
@@ -901,9 +905,9 @@ Milestones: M2 CodeView + exercises, M3 lesson runner, M4 first unit, M5 path + 
 | S19 | Order the Steps | `OrderStepsView` | Exercise | In runner | M4 |
 | S20 | Multiple Choice | `MultipleChoiceView` | Exercise | In runner | M4 |
 | S21 | Pick the Better Prompt | `PickPromptView` | Exercise | In runner | M4 |
-| S22 | Spot the Bug (find, diagnose, fix) | `SpotTheBugView` | Exercise | In runner | M4 (Explain step: `LIVE`, typed fix: `BOSS`) |
+| S22 | Spot the Bug (find, diagnose, fix) | `SpotTheBugView` | Exercise | In runner | M4 (Explain step: `LIVE`, typed fix: Later) |
 | S23 | Code Review | `CodeReviewView` | Exercise | In runner | M4 |
-| S24 | Hand Fix + code keyboard | `HandFixView`, `CodeKeyboard` | Exercise | In runner | `BOSS` |
+| S24 | Hand Fix + code keyboard | `HandFixView`, `CodeKeyboard` | Exercise | In runner | Later |
 | S25 | Code X-ray | `CodeXrayView` | Exercise | In runner | `BOSS` |
 | S26 | Prompt Duel | `PromptDuelView` | Exercise (live) | In runner | `LIVE` |
 | S27 | Build Challenge | `BuildChallengeView` | Exercise (live) | In runner | `LIVE` |
@@ -944,9 +948,9 @@ Total: 53 screens and states, plus the notification copy table.
 Each is the simplest option that fits the docs. Mirror the confirmed ones into `00-decisions.md`.
 
 **Path and lessons**
-1. **Single path, no track switcher at launch.** The 11 launch units form one path; the track switcher in `10-ios-app.md` waits for a second track.
+1. **Single path, no track switcher at launch.** The 12 launch units (`04-curriculum.md`) form one path; the track switcher in `10-ios-app.md` waits for a second track.
 2. **The checkpoint is the unit gate.** The next unit unlocks when this unit's checkpoint is passed (it unlocks after the unit's last lesson). Boss levels are optional and never gate progress.
-3. **Test out completes everything before it.** Passing a future unit's checkpoint marks that unit and every earlier unit complete. Those lessons can be replayed (half XP).
+3. **Test out skips only that unit.** Passing a unit's checkpoint (80%) marks that unit as skipped (see `04-curriculum.md`, "Learner profiles and start points"). Earlier units stay as they are: open, offered as quick checks if they come before the start point, and never blocking. A skipped unit's lessons can still be played any time.
 4. **Checkpoints use no hearts.** They are score-based (80%) and can be retried any time.
 5. **No "retry your mistakes" round** at the end of a lesson at launch.
 6. **Leaving a lesson loses its progress.** Only completed lessons are saved (attempts are still logged).

@@ -4,7 +4,9 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
 
 ## Content
 
-> **Ids (decided 2026-12-03):** units `u01` to `u11`, lessons `u01-l01`, checkpoints `u01-cp`, boss levels `u01-boss`, exercises `<prefix>_u01_0001`. The examples below still use the older `t1-u2` style ids; new content uses the new scheme. Prefix table in `18-lesson-plan.md`.
+> **Ids (decided 2026-12-03):** units `u01` to `u12` (since the 2026-12-04 unit graph in `04-curriculum.md`), lessons `u01-l01`, checkpoints `u01-cp`, boss levels `u01-boss`, exercises `<prefix>_u01_0001`. The examples below still use the older `t1-u2` style ids; new content uses the new scheme. Prefix table in `18-lesson-plan.md` (until #110 rewrites it, the list below is complete).
+
+**Type prefixes** (`type` field in parentheses): `tc` (`teachCard`), `po` (`predictOutput`), `ttl` (`tapTheLine`), `fb` (`fillBlank`), `ord` (`orderSteps`), `mc` (`multipleChoice`), `pbp` (`pickBetterPrompt`), `srt` (`sortIt`), `ptf` (`pickTheFile`), `stb` (`spotTheBug`), `cr` (`codeReview`), `pd` (`promptDuel`), `bc` (`buildChallenge`), `tib` (`teachItBack`), `xr` (`codeXray`), and `hf` (`handFix`, Later). Example: `srt_u02_0001`.
 
 ### Track
 ```json
@@ -60,6 +62,8 @@ Every exercise item:
 }
 ```
 
+`language` is required for every type that shows code. Types with no code (`sortIt`, `pickTheFile`) omit it, so `language` is optional in the envelope. The app's current envelope decoder still requires it; making it optional there is part of implementing those types (see open questions 29 and 30 in `00-decisions.md`).
+
 ### Payloads by type
 
 **predictOutput**
@@ -86,6 +90,41 @@ Every exercise item:
 ```json
 { "prompt": "...", "options": ["...", "..."], "answerIndex": 0 }
 ```
+
+**sortIt** (added 2026-12-04, see `05-exercise-types.md`)
+```json
+{
+  "prompt": "Where does each piece live?",
+  "groups": ["Frontend", "Backend", "Database"],
+  "items": [
+    { "text": "Sign up button", "group": 0 },
+    { "text": "Password check", "group": 1 },
+    { "text": "Saved orders", "group": 2 },
+    { "text": "Error message under the email field", "group": 0 },
+    { "text": "Sending the welcome email", "group": 1 }
+  ]
+}
+```
+`groups`: 2 to 4 unique labels. `items`: 4 to 8, each `text` unique and at most 40 characters, `group` is a zero-based index into `groups`. Every group has at least one item. The app shuffles `items` for display. Sort It uses the common envelope without `language` (see the note under the envelope).
+
+**pickTheFile** (added 2026-12-04, see `05-exercise-types.md`)
+```json
+{
+  "goal": "Change the color of the Sign up button.",
+  "rootName": "my-app",
+  "files": [
+    "package.json",
+    ".env",
+    "src/App.jsx",
+    "src/components/Header.jsx",
+    "src/components/SignupButton.jsx",
+    "src/lib/api.js",
+    "supabase/migrations/001_users.sql"
+  ],
+  "answerFiles": [4]
+}
+```
+`files`: unique relative paths (max 15, max 4 folders deep, no leading `/`, no `..`, no empty segments, each path segment at most 32 characters), shown as a tree in the given order with folders built from the paths. `answerFiles`: 1 to 3 unique zero-based indices into `files`, and at least 2 files are not answers. `rootName` is the label of the top folder (optional, default "project"). Pick the File uses the common envelope without `language` (see the note under the envelope).
 
 **pickBetterPrompt**
 ```json
@@ -121,7 +160,7 @@ Every exercise item:
 }
 ```
 
-**handFix**
+**handFix** (Later: Hand Fix is cut from launch, see `00-decisions.md`)
 ```json
 { "code": ["..."], "editableLine": 2, "showBugHighlight": true, "acceptedFixes": ["for (let i = 0; i < items.length; i++) {"], "tests": "/* JS test source run in JavaScriptCore */" }
 ```

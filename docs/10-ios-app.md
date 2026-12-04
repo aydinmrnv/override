@@ -100,11 +100,12 @@ Grading is pure and lives in `LearnKit/Grading` (`func grade(_ item: SpotTheBug,
 
 ### CodeView (most important component)
 - Renders `[String]` lines in SF Mono with syntax highlighting (lightweight tokenizer for JS/HTML/CSS; no web view).
-- Modes: read-only, tappable lines (single/multi select), highlight line(s) with reason, inline blank slots, editable line (code keyboard).
+- Modes: read-only, tappable lines (single/multi select), highlight line(s) with reason, inline blank slots, editable line (code keyboard, Later).
 - Line numbers, phone-width design (content authored to fit; horizontal scroll as a fallback only).
 - Fully accessible: each line is an accessibility element ("Line 3: total equals total plus item dot price"), with symbol names spoken clearly.
 
-### Code keyboard
+### Code keyboard (Later)
+- Cut from launch on 2026-12-04 with Hand Fix (see `00-decisions.md`, "Concept-first adaptive path"). Kept here for when it returns.
 - Custom input view above the system keyboard: symbol row `{ } ( ) [ ] ; = " ' < > + - . , ! & |`, and identifier chips (variables in scope from exercise data).
 - Used in Hand Fix and short typing exercises only.
 
