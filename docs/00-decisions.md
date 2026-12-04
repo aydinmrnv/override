@@ -112,7 +112,18 @@ Decided by Aydin on 2026-12-04. This **replaces the Lean MVP audience, end goal,
 6. **AI cap tuning.** The free ($1.25/day) and paid ($2.00/day) caps are first guesses. Tune them from real `ai_calls` data during TestFlight.
 7. **Legal text.** Privacy policy and terms are drafted from templates. Decide whether to pay for a legal review before launch.
 8. **Out of Sparks on a pool item.** Pool items have no fallback, so `19-screens.md` lets a free learner skip the item (no XP, no heart lost). Confirm, or pick another behavior.
-9. **Lesson plan assumptions.** `18-lesson-plan.md` ends with 13 assumptions (6 lessons per unit, new bug tags, Build Challenge fix mode and `fetch` stub, boss pass rule, checkpoint rounding, and more). Confirm or change them before authoring Unit 1.
+9. **Lesson plan assumptions.** `18-lesson-plan.md` (12 units, 74 lessons) ends with 14 assumptions. Confirm or change them before authoring `u01`:
+   - 8 graded items and 2 teach cards per lesson; checkpoints of 12 to 15 items pass at 80%, rounded up.
+   - `L` and `F` map to `learnByHand` and `fixByHand` until open question 28 renames them; Git (`u05`) has no `D` lesson.
+   - `stb+ex` sits in `C` lessons and `tib` in `F` lessons (open question 32); Build Challenge is used only in boss levels.
+   - Tool family variants are two separate items with the same goal, with a proposed `variants` lesson ref (needs `12-data-models.md`); learners with no tool family get the app builder variant; checkpoints, quick checks, and bosses never vary.
+   - Quick check pools: 10 items per unit `u01` to `u08`, flagged `quickCheck: true` in the checkpoint, only types that never cost Sparks; the app draws 5.
+   - 18 new bug tags for the `05-exercise-types.md` taxonomy, and new verification checks for `07-content-pipeline.md` (`git check-ignore`, viewport width, Node route runner, SQLite runs, environment variable runs, captured deploy logs).
+   - Sort It and Pick the File pools are 3 times their slots, with no per-unit minimum.
+   - Seven boss levels (`u02`, `u04`, `u05`, `u08`, `u09`, `u11`, `u12`) have no live AI and cost 0 Sparks; every step must pass; free preview is step 1.
+   - No Build Challenge fix mode (the `u11` boss reviews the AI's patch instead).
+   - Row-level security is taught without Postgres in the sandbox; real package names are allowed in `u04` and `u10` examples; old Unit 1 content moves to `u04-l02` (open question 27).
+   - A lesson costs a free learner at most 6 Sparks, and any two lessons in a row at most 10, so the free allowance covers 2 full lessons a day.
 10. **Screen spec assumptions.** `19-screens.md` Part 4 lists 36 choices made to finish the spec. The ones that matter most: the paid plan is called "{appName} Pro" in copy (needs `Brand.paidPlanName`), boss levels never gate progress, quitting a lesson loses its progress, Daily Bug notification at 9:00 local on top of the once-a-day streak reminder, signing in to an Apple ID with existing progress merges it. Confirm or change.
 11. **Android.** Not planned for v1.
 12. **Web version.** Not planned for v1. Revisit for school licenses.

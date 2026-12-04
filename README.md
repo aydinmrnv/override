@@ -52,7 +52,7 @@ Read in order if you are new to the project.
 | [docs/15-roadmap.md](docs/15-roadmap.md) | Phases, milestones, validation, launch, metrics |
 | [docs/16-marketing.md](docs/16-marketing.md) | Faceless puzzle videos, launch plan, growth |
 | [docs/17-operations.md](docs/17-operations.md) | Hosting, owner's server, analytics events, privacy, CI, backups, launch checklist |
-| [docs/18-lesson-plan.md](docs/18-lesson-plan.md) | Lesson-by-lesson outline for all 11 launch units |
+| [docs/18-lesson-plan.md](docs/18-lesson-plan.md) | Lesson-by-lesson outline for all 12 launch units |
 | [docs/19-screens.md](docs/19-screens.md) | Screen-by-screen spec: layout, states, copy, events, accessibility |
 | [reference/lessons.ts](reference/lessons.ts) | Early sketch of the AI lesson backend (reference only) |
 

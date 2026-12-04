@@ -170,7 +170,7 @@ Verified by hidden test scripts per `bc` step, a pre-authored `cr` item, and an 
 | u02-l02 | L | What runs where | Frontend code runs on the user's device and anyone can read it; backend code runs on a server | TC, srt×2, mc×2, TC, ttl×2, mc×2 | none | the frontend can safely hold a key; users can't see frontend code | MDN: Client-server overview |
 | u02-l03 | L | The journey of one tap | Trace the request: button, request, server, database, response, screen update | TC, ord×3, TC, mc×2, ord×1, srt×2 | none | the button talks to the database directly | Full Stack Open part 0 |
 | u02-l04 | D | Name the part | Tell the AI which part to change, and say what the other parts already do | TC, pbp×3, pd×1, TC, pbp×2, srt×1, mc×1 | pd (fallback: pick-from-3 prompts, pre-generated AI replies) | "make it save" with no part named | CS50x week 8 |
-| u02-l05 | C | Which part did the AI touch? | Catch changes made in the wrong part (a database call or a key in the frontend) | TC, cr×3, stb×2, stb+ex×1, TC, ptf×1, mc×1 | stb+ex (fallback: pick the reason from 3) | `wrong-layer*`, `exposed-secret` | MDN: Client-server overview |
+| u02-l05 | C | Which part did the AI touch? | Catch changes made in the wrong part (a database call or a key in the frontend) | TC, cr×2, stb×2, stb+ex×1, TC, ptf×2, mc×1 | stb+ex (fallback: pick the reason from 3) | `wrong-layer*`, `exposed-secret` | MDN: Client-server overview |
 | u02-l06 | F | Point the fix at the right part | Diagnose which part broke from the symptom, then pick the follow-up that names it | TC, mc×3, TC, stb×2, pbp×2, tib×1 | tib (fallback: pick the best explanation from 4) | fixing the screen when the data was never saved | MDN: How the web works |
 
 **Checkpoint u02-cp:** 12 items: srt×3, ord×2, mc×3, ptf×1, pbp×1, stb×1, cr×1. Pass at 80% (10 of 12).
@@ -238,7 +238,7 @@ Each step's hidden tests include all earlier steps' tests, so a regression fails
 | u04-l02 | L | Functions: in and out | Parameters take values in, `return` hands one value back; trace a value through calls | TC, po×3, xr×1, TC, ttl×2, ord×1, fb×1, mc×1 | none | `console.log` returns the value; `scope-bug` | MDN: Functions |
 | u04-l03 | L | Packages and imports | An import pulls in your own file or an installed package; `package.json` lists what is installed | TC, mc×2, srt×2, TC, ttl×2, ptf×1, fb×1 | none | packages are part of the language; installing means importing | npm docs: package.json |
 | u04-l04 | D | Ask for a function, then read it | Prompt for a function, then skim it: name, inputs, return, edge cases | TC, pbp×3, pd×1, TC, mc×2, ttl×2 | pd (fallback: pick-from-3 prompts, pre-generated AI replies) | reading every line before the shape; `overcomplicated` | DeepLearning.AI: Pair Programming with an LLM |
-| u04-l05 | C | Real or made up? | Check that a function or package exists before you keep the code | TC, stb×3, stb+ex×1, TC, cr×2, mc×2 | stb+ex (fallback: pick the reason from 3) | `hallucinated-api`, `hallucinated-package*`, `overcomplicated` | USENIX Security 2025: package hallucinations |
+| u04-l05 | C | Real or made up? | Check that a function or package exists before you keep the code | TC, stb×2, ttl×1, stb+ex×1, TC, cr×2, mc×2 | stb+ex (fallback: pick the reason from 3) | `hallucinated-api`, `hallucinated-package*`, `overcomplicated` | USENIX Security 2025: package hallucinations |
 | u04-l06 | F | Keep it or send it back | Pick the right fix or follow-up, and point it at the right file | TC, stb×3, TC, pbp×2, ptf×1 [TF], mc×1, tib×1 | tib (fallback: pick the best explanation from 4) | `hallucinated-package*`, `scope-bug`, return vs log | MDN: return |
 
 **Checkpoint u04-cp:** 13 items: po×2, ttl×2, ptf×2, srt×1, mc×2, fb×1, pbp×1, stb×1, cr×1. Pass at 80% (11 of 13). Checkpoint `ptf` items use a generic web project tree (no variants).
@@ -288,8 +288,7 @@ Follows the Unit 5 outline in `04-curriculum.md`.
 2. `cr`: read the AI's diff and tap the unrelated change it slipped in.
 3. `stb`: find the committed `.env` and pick the fix (untrack it, add it to `.gitignore`, rotate the key).
 4. `mc`: pick the right undo for a bad commit already pushed (`revert`, not a history rewrite).
-5. `mc`: pick the right resolution for the merge conflict.
-6. `cr`: approve or reject the final PR.
+5. `cr`: review the final PR, which still holds a merge conflict marker, and reject it with the right resolution.
 
 Verified by running each answer's commands on the scripted repo snapshot in the sandbox and comparing the resulting tree and log with the expected state. Free preview: step 1.
 
@@ -311,7 +310,7 @@ Verified by running each answer's commands on the scripted repo snapshot in the 
 | u06-l02 | L | Layout and small screens | Flexible layouts fit any width; fixed widths break on phones | TC, mc×3, ttl×2, TC, srt×2, mc×1 | none | `fixed-width-layout*`; "it looks fine on my laptop" | MDN: CSS layout |
 | u06-l03 | L | State | State is what the screen remembers; when it resets, what you typed is gone | TC, po×3, TC, ord×2, mc×2, ttl×1 | none | `lost-state*`; the screen remembers on its own | Full Stack Open part 1 (state) |
 | u06-l04 | D | Ask for a UI that works everywhere | Ask for small screens, labels, and error states up front | TC, pbp×3, pd×1, TC, pbp×2, mc×2 | pd (fallback: pick-from-3 prompts, pre-generated AI replies) | asking only for how it looks | MDN: Responsive design |
-| u06-l05 | C | Looks right, breaks | Catch missing labels, missing alt text, fixed widths, and lost state | TC, stb×3, stb+ex×1, TC, cr×3, mc×1 | stb+ex (fallback: pick the reason from 3) | `a11y-missing-label`, `a11y-missing-alt`, `fixed-width-layout*`, `lost-state*` | WCAG 2.2: Labels or Instructions |
+| u06-l05 | C | Looks right, breaks | Catch missing labels, missing alt text, fixed widths, and lost state | TC, stb×2, ttl×1, stb+ex×1, TC, cr×2, mc×2 | stb+ex (fallback: pick the reason from 3) | `a11y-missing-label`, `a11y-missing-alt`, `fixed-width-layout*`, `lost-state*` | WCAG 2.2: Labels or Instructions |
 | u06-l06 | F | Fix the form | Pick the fix or follow-up that makes a form usable for everyone | TC, stb×3, pbp×2, TC, mc×2, tib×1 | tib (fallback: pick the best explanation from 4) | `a11y-missing-label`, `missing-edge-case` | MDN: Web forms |
 
 **Checkpoint u06-cp:** 13 items: srt×2, mc×3, ttl×2, po×2, ord×1, pbp×1, stb×1, cr×1. Pass at 80% (11 of 13).
@@ -344,7 +343,7 @@ Verified by hidden DOM tests, the axe subset, a viewport width check in the test
 | u07-l02 | L | Status codes and JSON | Read 2xx, 4xx, and 5xx codes and a JSON body | TC, mc×3, srt×1, TC, po×2, fb×1, ttl×1 | none | 200 means the data is right; 404 vs 500 | MDN: HTTP response status codes |
 | u07-l03 | L | Waiting for data | `await` waits for the response; code after it runs later | TC, po×3, TC, ord×2, fb×2, stb×1 | none | `missing-await`; code runs in the order written | MDN: async function |
 | u07-l04 | D | Ask the AI to fetch data | Tell the AI the endpoint, the response shape, the loading state, and the error case | TC, pbp×3, pd×1, TC, mc×2, pbp×2 | pd (fallback: pick-from-3 prompts, pre-generated AI replies) | forgetting the error case in the prompt | MDN: Using the Fetch API |
-| u07-l05 | C | Why is my data empty? | Catch missing `await`, unchecked `response.ok`, invented endpoints, and old patterns | TC, stb×3, stb+ex×1, TC, cr×3, mc×1 | stb+ex (fallback: pick the reason from 3) | `missing-await`, `unhandled-promise`, `hallucinated-api`, `outdated-api*` | MDN: Response.ok |
+| u07-l05 | C | Why is my data empty? | Catch missing `await`, unchecked `response.ok`, invented endpoints, and old patterns | TC, stb×2, ttl×1, stb+ex×1, TC, cr×2, mc×2 | stb+ex (fallback: pick the reason from 3) | `missing-await`, `unhandled-promise`, `hallucinated-api`, `outdated-api*` | MDN: Response.ok |
 | u07-l06 | F | Handle loading and errors | Diagnose the empty screen, then pick the fix or follow-up | TC, stb×3, mc×2, TC, pbp×2, tib×1 | tib (fallback: pick the best explanation from 4) | `missing-await`, `unhandled-promise` | MDN: Promise.prototype.catch() |
 
 **Checkpoint u07-cp:** 13 items: ord×2, mc×3, po×2, srt×1, fb×1, pbp×1, stb×2, cr×1. Pass at 80% (11 of 13).
@@ -377,7 +376,7 @@ Verified by hidden tests that swap the `fetch` stub per scenario. Free preview: 
 | u08-l02 | L | Routes | A route matches a method and a path and runs one handler | TC, mc×2, po×3, TC, ttl×2, fb×1 | none | one route handles every request | MDN: Express routes |
 | u08-l03 | L | Serverless and hosting | A serverless function runs only when called; static hosting serves files only | TC, mc×3, ptf×2, TC, srt×2, ord×1 | none | serverless means no server at all | Supabase docs: Edge Functions |
 | u08-l04 | D | Tell the AI where code runs | Say which part runs on the server and what the frontend may see | TC, pbp×3, pd×1, TC, srt×1, pbp×2, mc×1 | pd (fallback: pick-from-3 prompts, pre-generated AI replies) | "add a discount" with no place named | MDN: Server-side web frameworks |
-| u08-l05 | C | Logic in the wrong place | Catch prices, permissions, and keys the AI put in the frontend | TC, cr×3, stb×2, stb+ex×1, TC, srt×1, mc×1 | stb+ex (fallback: pick the reason from 3) | `trusting-client*`, `exposed-secret`, `wrong-layer*` | MDN: Website security |
+| u08-l05 | C | Logic in the wrong place | Catch prices, permissions, and keys the AI put in the frontend | TC, cr×2, stb×2, stb+ex×1, TC, srt×2, mc×1 | stb+ex (fallback: pick the reason from 3) | `trusting-client*`, `exposed-secret`, `wrong-layer*` | MDN: Website security |
 | u08-l06 | F | Move it to the server | Pick the fix or follow-up that moves the logic, and the file it goes in | TC, stb×3, ptf×1, TC, pbp×2, mc×1, tib×1 | tib (fallback: pick the best explanation from 4) | `trusting-client*`, `wrong-layer*` | Full Stack Open part 3 |
 
 **Checkpoint u08-cp:** 13 items: mc×3, srt×2, po×2, ttl×1, ptf×1, ord×1, pbp×1, stb×1, cr×1. Pass at 80% (11 of 13).
@@ -411,7 +410,7 @@ Verified by running the route in Node with scripted requests (step 4), Code Revi
 | u09-l02 | L | Relations | Tables point at each other with ids; a join reads both | TC, mc×2, po×2, TC, srt×2, ttl×1, fb×1 | none | copy the same data into every table | PostgreSQL docs: Joins between tables |
 | u09-l03 | L | Migrations | A migration is a saved, ordered change to the database shape | TC, ord×3, mc×2, TC, po×2, ttl×1 | none | editing the live database by hand is fine; the app changes the database on its own | PostgreSQL docs: Modifying tables |
 | u09-l04 | D | Ask for the right shape | Describe the data and how it relates; ask for a migration, not just code | TC, pbp×3, pd×1, TC, mc×2, pbp×2 | pd (fallback: pick-from-3 prompts, pre-generated AI replies) | "save the orders" with no shape | PostgreSQL docs: Data definition |
-| u09-l05 | C | Data the AI drops | Catch missing migrations, wrong relations, and changes that lose data | TC, stb×3, stb+ex×1, TC, cr×3, po×1 | stb+ex (fallback: pick the reason from 3) | `missing-migration*`, `wrong-relation*`, `silent-data-loss*`, `missing-edge-case` | SQLite docs: ALTER TABLE |
+| u09-l05 | C | Data the AI drops | Catch missing migrations, wrong relations, and changes that lose data | TC, stb×2, ttl×1, stb+ex×1, TC, cr×2, po×2 | stb+ex (fallback: pick the reason from 3) | `missing-migration*`, `wrong-relation*`, `silent-data-loss*`, `missing-edge-case` | SQLite docs: ALTER TABLE |
 | u09-l06 | F | Fix it with a migration | Pick the fix or follow-up that changes the shape safely | TC, stb×3, ord×1, TC, pbp×2, mc×1, tib×1 | tib (fallback: pick the best explanation from 4) | `missing-migration*`, `silent-data-loss*` | PostgreSQL docs: Modifying tables |
 
 **Checkpoint u09-cp:** 14 items: po×3, fb×1, srt×2, ord×1, mc×2, ttl×1, pbp×1, stb×2, cr×1. Pass at 80% (12 of 14).
@@ -474,7 +473,7 @@ Verified by hidden DOM tests, the secret-pattern quality check, the axe subset, 
 | u11-l02 | L | Stack traces and logs | A stack trace lists the calls that led to the error; logs show what was really there | TC, ttl×3, TC, ord×2, mc×2, po×1 (Py) | none | the top line is always the cause; logging the wrong value | MIT Missing Semester: Debugging and profiling |
 | u11-l03 | L | Reproduce it | Write the exact steps that make the bug happen, every time | TC, ord×3, mc×2, TC, srt×2, po×1 | none | "it works on my machine"; "it breaks sometimes" | The Odin Project: Understanding errors |
 | u11-l04 | D | Describe the bug | A bug report for the AI has the error, the steps, what you expected, and what happened | TC, pbp×3, pd×1, TC, mc×2, pbp×2 | pd (fallback: pick-from-3 prompts, pre-generated AI replies) | "fix it" prompts; pasting only the error | DeepLearning.AI: Pair Programming with an LLM |
-| u11-l05 | C | Fixes that hide the bug | Catch AI fixes that swallow errors or invent functions | TC, po×2, TC, stb×2, stb+ex×1, cr×3 | stb+ex (fallback: pick the reason from 3) | `swallowed-error*`, `hallucinated-api`, `scope-bug` | MDN: try...catch |
+| u11-l05 | C | Fixes that hide the bug | Catch AI fixes that swallow errors or invent functions | TC, po×2, TC, stb×2, stb+ex×1, cr×2, ttl×1 | stb+ex (fallback: pick the reason from 3) | `swallowed-error*`, `hallucinated-api`, `scope-bug` | MDN: try...catch |
 | u11-l06 | F | Prove the fix | A test that fails before the fix and passes after it proves the fix | TC, po×3, cr×2, TC, stb×1, pbp×1, tib×1 | tib (fallback: pick the best explanation from 4) | `skipped-test*`, `weak-assertion*`, changed expected value | CS50P week 5: Unit tests |
 
 **Checkpoint u11-cp:** 13 items: mc×3, ttl×3, po×2, ord×1, srt×1, pbp×1, stb×1, cr×1. Pass at 80% (11 of 13).
@@ -506,7 +505,7 @@ Verified by real console output and test runs in the Node sandbox (steps 1, 2, a
 | u12-l02 | L | Dev, preview, production | Each environment has its own settings and its own data | TC, srt×3, mc×2, TC, ord×1, ttl×2 | none | testing on the live database; one set of keys for everything | The Twelve-Factor App: Dev/prod parity |
 | u12-l03 | L | Variables, domains, HTTPS | Production needs its own environment variables; a domain points at the host; HTTPS is required | TC, mc×3, ptf×1 [TF], TC, stb×2, srt×2 | none | `missing-env-var*`; `.env` is uploaded with the app | The Twelve-Factor App: Config |
 | u12-l04 | D | Get it ready to ship | Ask the AI for a deploy checklist, production settings, and spending limits | TC, pbp×3, pd×1, TC, mc×2, ord×1 [TF], srt×1 | pd (fallback: pick-from-3 prompts, pre-generated AI replies) | "deploy it" with no environment named | GitHub Docs: About continuous deployment |
-| u12-l05 | C | Works on my machine | Catch keys missing in production, dev URLs left in, and code that runs up a bill | TC, stb×3, stb+ex×1, TC, cr×2, mc×1, pbp×1 | stb+ex (fallback: pick the reason from 3) | `missing-env-var*`, `exposed-secret`, `runaway-cost*` | The Twelve-Factor App: Config |
+| u12-l05 | C | Works on my machine | Catch keys missing in production, dev URLs left in, and code that runs up a bill | TC, stb×2, ttl×1, stb+ex×1, TC, cr×2, mc×1, pbp×1 | stb+ex (fallback: pick the reason from 3) | `missing-env-var*`, `exposed-secret`, `runaway-cost*` | The Twelve-Factor App: Config |
 | u12-l06 | F | Fix the broken deploy | Read the deploy log, diagnose the cause, and pick the fix or follow-up | TC, mc×2, stb×2, TC, pbp×2, ptf×1 [TF], tib×1 | tib (fallback: pick the best explanation from 4) | `missing-env-var*`; the build fails on a missing package | Full Stack Open part 11 |
 
 **Checkpoint u12-cp:** 13 items: srt×3, mc×3, ord×1, ttl×1, ptf×1, pbp×1, stb×2, cr×1. Pass at 80% (11 of 13). Tool-neutral: deploy steps are described in plain words that fit any host.
@@ -532,7 +531,7 @@ Graded counts exclude teach cards and Code X-ray. Live Sparks assume one attempt
 | u02 | 6 | 48 | 12 | 12 | 10 | 5 | 65 | 3 (pd, stb+ex, tib) | 3 | 0 |
 | u03 | 6 | 48 | 12 | 13 | 10 | 4 | 65 | 4 (pd×2, stb+ex, tib) | 4 | 12 |
 | u04 | 6 | 48 | 12 | 13 | 10 | 5 | 66 | 3 (pd, stb+ex, tib) | 3 | 0 |
-| u05 | 8 | 64 | 16 | 15 | 10 | 6 | 85 | 2 (stb+ex, tib) | 2 | 0 |
+| u05 | 8 | 64 | 16 | 15 | 10 | 5 | 84 | 2 (stb+ex, tib) | 2 | 0 |
 | u06 | 6 | 48 | 12 | 13 | 10 | 4 | 65 | 3 (pd, stb+ex, tib) | 3 | 9 |
 | u07 | 6 | 48 | 12 | 13 | 10 | 4 | 65 | 3 (pd, stb+ex, tib) | 3 | 12 |
 | u08 | 6 | 48 | 12 | 13 | 10 | 5 | 66 | 3 (pd, stb+ex, tib) | 3 | 0 |
@@ -540,14 +539,14 @@ Graded counts exclude teach cards and Code X-ray. Live Sparks assume one attempt
 | u10 | 6 | 48 | 12 | 14 | none | 4 | 66 | 3 (pd, stb+ex, tib) | 3 | 6 |
 | u11 | 6 | 48 | 12 | 13 | none | 5 | 66 | 3 (pd, stb+ex, tib) | 3 | 0 |
 | u12 | 6 | 48 | 12 | 13 | none | 5 | 66 | 3 (pd, stb+ex, tib) | 3 | 0 |
-| **Total** | **74** | **592** | **148** | **159** | **80** | **56** | **807** | **36** | **36** | **45** |
+| **Total** | **74** | **592** | **148** | **159** | **80** | **55** | **806** | **36** | **36** | **45** |
 
 Notes:
 - **74 lessons:** 11 units of 6 plus Git with 8, matching `04-curriculum.md`. Every lesson has 8 graded items and 2 teach cards (10 screens; `u04-l02` adds one Code X-ray, 11 screens).
 - **[TF] items** add authoring work, not graded slots. Each needs a second item: `u04` has 5 (Pick the File), `u05` has 6 (teach cards), `u12` has 7 (1 teach card, 4 Order the Steps, 2 Pick the File).
-- The Sparks columns count live calls only. Free learners also spend 1 Spark per pool item (`stb`, `cr`), about 3 to 5 per lesson, so with 10 Sparks a day a free learner does about 2 lessons with full AI exercises per day.
+- The Sparks columns count live calls only. Free learners also spend 1 Spark per pool item (`stb`, `cr`); an `stb+ex` item is a pool item plus the live Explain step, so it costs a free learner 2. With pool items, a lesson costs a free learner 0 to 2 Sparks for `L` and `D` lessons, at most 4 for `F` lessons (`u10-l06` costs 6 and follows a `D` lesson that costs 1), and at most 6 for `C` lessons. Any two lessons in a row therefore cost at most 10 Sparks, so the 10 free Sparks a day always cover 2 full lessons, matching the decision in `00-decisions.md`. A whole unit's lessons cost a free learner 10 to 14 Sparks.
 - Boss levels with no live AI (0 Sparks): `u02`, `u04`, `u05`, `u08`, `u09`, `u11`, `u12`.
-- Pools are sized from these counts (3 times the slots, never below the `07-content-pipeline.md` targets), so the generated item count is well above the 807 graded slots.
+- Pools are sized from these counts (3 times the slots, never below the `07-content-pipeline.md` targets), so the generated item count is well above the 806 graded slots.
 
 ## Content production order
 
@@ -581,3 +580,4 @@ Decided here to keep moving (simplest option). Each needs the owner's confirmati
 11. **Row-level security** is taught with `mc`, `srt`, and `ttl` only, so the sandbox needs SQLite but not Postgres.
 12. **Real package names** (`u04`, `u10`) are allowed in examples even though the pipeline bans brand names, because the lesson is about real registries. Host and builder names never appear in graded items (`u12`).
 13. **Old Unit 1 content** (open question 27) moves to `u04-l02`, which uses `po` and `ttl` on JavaScript functions and values.
+14. **Free Spark cost per lesson.** To keep the "about 2 full lessons a day" decision, a lesson costs a free learner at most 6 Sparks (pool items plus live items, with `stb+ex` counted as 2), and any two lessons in a row cost at most 10. `C` lessons therefore hold at most 4 pool items next to their `stb+ex`, with Tap the Line or Multiple Choice filling the other slots.
