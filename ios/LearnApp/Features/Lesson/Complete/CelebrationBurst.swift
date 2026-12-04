@@ -8,7 +8,7 @@ import SwiftUI
 /// The burst starts when `isActive` turns `true`, including when it is already `true` on
 /// first appearance, so a parent may flip it in its own `onAppear`.
 struct CelebrationBurst: View {
-    /// `false` hides the sparkles at once (the learner skipped).
+    /// `false` removes the sparkles at once (the learner skipped). Turn it off without animation.
     let isActive: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -16,15 +16,19 @@ struct CelebrationBurst: View {
 
     var body: some View {
         ZStack {
-            ForEach(0..<CelebrationTiming.sparkleCount, id: \.self) { index in
-                Image(systemName: index.isMultiple(of: 2) ? "sparkle" : "star.fill")
-                    .font(index.isMultiple(of: 2) ? LearnFont.title : LearnFont.headline)
-                    .foregroundStyle(LearnColor.celebration)
-                    .offset(offset(for: index))
-                    .scaleEffect(hasBurst || reduceMotion ? 1 : CelebrationTiming.startScale)
+            // Removing the sparkles (not only fading them) is what makes a skip visible: the
+            // running fly-out and fade animations end with the views.
+            if isActive {
+                ForEach(0..<CelebrationTiming.sparkleCount, id: \.self) { index in
+                    Image(systemName: index.isMultiple(of: 2) ? "sparkle" : "star.fill")
+                        .font(index.isMultiple(of: 2) ? LearnFont.title : LearnFont.headline)
+                        .foregroundStyle(LearnColor.celebration)
+                        .offset(offset(for: index))
+                        .scaleEffect(hasBurst || reduceMotion ? 1 : CelebrationTiming.startScale)
+                }
             }
         }
-        .opacity(isActive && !hasBurst ? 1 : 0)
+        .opacity(hasBurst ? 0 : 1)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .onChange(of: isActive, initial: true) { burst() }

@@ -15,6 +15,9 @@ struct LessonCompleteView: View {
     @State private var displayedXP: Double = 0
     @State private var displayedStreak: Double = 0
     @State private var isCelebrating = false
+    /// Set by a tap during the celebration. The counting views take it as their identity, so
+    /// flipping it drops the running count-up and shows the final numbers at once.
+    @State private var isSkipped = false
     @State private var hasAppeared = false
 
     var body: some View {
@@ -22,8 +25,10 @@ struct LessonCompleteView: View {
             VStack(spacing: Spacing.md) {
                 header
                 LessonCompleteStats(summary: summary, displayedXP: displayedXP)
+                    .id(isSkipped)
                 if let streak = summary.streak {
                     streakRow(streak)
+                        .id(isSkipped)
                 }
                 reactionLine
             }
@@ -138,6 +143,7 @@ struct LessonCompleteView: View {
         transaction.disablesAnimations = true
         withTransaction(transaction) {
             isCelebrating = false
+            isSkipped = true
             displayedXP = Double(summary.xp.total)
             displayedStreak = Double(summary.streak?.to ?? 0)
         }
