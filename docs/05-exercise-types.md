@@ -35,9 +35,11 @@ Every unit follows the 4-step rhythm in `04-curriculum.md` (decided 2026-12-04, 
 | Step | Types |
 |---|---|
 | 1. Learn the idea | Teach Card, Sort It, Pick the File, Order the Steps (for example "trace the request"), Multiple Choice (for example "diagnose the symptom"), and Predict the Output, Tap the Line, Fill the Blank, or Code X-ray where reading a few lines of code helps |
-| 2. Direct the AI | Pick the Better Prompt, Prompt Duel, Build Challenge |
+| 2. Direct the AI | Pick the Better Prompt, Prompt Duel |
 | 3. Check the AI | Spot the Bug (Find, Diagnose), Code Review |
-| 4. Fix it with the AI | Spot the Bug Fix mode (pick the right fix or follow-up prompt), Pick the Better Prompt for the follow-up request, Teach It Back, Spot the Bug Explain |
+| 4. Fix it with the AI | Spot the Bug Fix mode (pick the right fix or follow-up prompt), Pick the Better Prompt for the follow-up request |
+
+`04-curriculum.md` does not place Build Challenge, Teach It Back, or Spot the Bug Explain in a rhythm step. Build Challenge is used in the boss level (see "Boss level" below). Where the other two go is open question 32 in `00-decisions.md`.
 
 Step 4 used to be "fix it by hand". Typing code (Hand Fix and the code keyboard) moved to Later on 2026-12-04, so every fix at launch is picked from options.
 

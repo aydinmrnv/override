@@ -62,6 +62,8 @@ Every exercise item:
 }
 ```
 
+`language` is required for every type that shows code. Types with no code (`sortIt`, `pickTheFile`) omit it, so `language` is optional in the envelope. The app's current envelope decoder still requires it; making it optional there is part of implementing those types (see open questions 29 and 30 in `00-decisions.md`).
+
 ### Payloads by type
 
 **predictOutput**
@@ -103,7 +105,7 @@ Every exercise item:
   ]
 }
 ```
-`groups`: 2 to 4 unique labels. `items`: 4 to 8, each `text` unique and at most 40 characters, `group` is a zero-based index into `groups`. Every group has at least one item. The app shuffles `items` for display. Sort It uses the common envelope; `language` is omitted.
+`groups`: 2 to 4 unique labels. `items`: 4 to 8, each `text` unique and at most 40 characters, `group` is a zero-based index into `groups`. Every group has at least one item. The app shuffles `items` for display. Sort It uses the common envelope without `language` (see the note under the envelope).
 
 **pickTheFile** (added 2026-12-04, see `05-exercise-types.md`)
 ```json
@@ -122,7 +124,7 @@ Every exercise item:
   "answerFiles": [4]
 }
 ```
-`files`: unique relative paths (max 15, max 4 folders deep, no leading `/`, no `..`, no empty segments, each path segment at most 32 characters), shown as a tree in the given order with folders built from the paths. `answerFiles`: 1 to 3 unique zero-based indices into `files`, and at least 2 files are not answers. `rootName` is the label of the top folder (optional, default "project"). Pick the File uses the common envelope; `language` is omitted.
+`files`: unique relative paths (max 15, max 4 folders deep, no leading `/`, no `..`, no empty segments, each path segment at most 32 characters), shown as a tree in the given order with folders built from the paths. `answerFiles`: 1 to 3 unique zero-based indices into `files`, and at least 2 files are not answers. `rootName` is the label of the top folder (optional, default "project"). Pick the File uses the common envelope without `language` (see the note under the envelope).
 
 **pickBetterPrompt**
 ```json
