@@ -318,3 +318,35 @@ export const TeachCardSchema = z
   })
   .strict();
 export type TeachCard = z.infer<typeof TeachCardSchema>;
+
+/** Learner profiles (docs/12-data-models.md, "Setup answers and learner profile"). */
+export const LearnerProfileSchema = z.enum(["starter", "builder", "shipper"]);
+export type LearnerProfile = z.infer<typeof LearnerProfileSchema>;
+
+const noRepeats = (values: readonly unknown[]) => new Set(values).size === values.length;
+
+/**
+ * A unit (docs/12-data-models.md, Unit) with the unit graph fields `prerequisites` and `skippableBy`
+ * (docs/04-curriculum.md, "Launch unit graph"). Both graph fields are required in authored content; the
+ * app decodes a missing one as empty so older packs still load. Checks that need every unit (earlier
+ * prerequisites, `skippableBy` runs, quick check pool size) live in `checkUnitGraph` in pack.ts.
+ */
+export const UnitSchema = z
+  .object({
+    id: z.string().min(1),
+    trackId: z.string().min(1).optional(),
+    title: z.string().min(1),
+    concepts: z.array(z.string().min(1)),
+    basedOn: z.array(BasedOnSchema),
+    lessonIds: z.array(z.string().min(1)),
+    checkpointLessonId: z.string().min(1).optional(),
+    bossLessonId: z.string().min(1).optional(),
+    prerequisites: z.array(z.string().min(1)).refine(noRepeats, { message: "prerequisites must not repeat" }),
+    skippableBy: z.array(LearnerProfileSchema).refine(noRepeats, { message: "skippableBy must not repeat" }),
+  })
+  .strict()
+  .refine((u) => !u.prerequisites.includes(u.id), {
+    message: "a unit can't be its own prerequisite",
+    path: ["prerequisites"],
+  });
+export type Unit = z.infer<typeof UnitSchema>;

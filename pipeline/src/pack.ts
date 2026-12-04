@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { ExerciseEnvelopeSchema, ExerciseSchema, TeachCardSchema } from "./schemas.ts";
+import { ExerciseEnvelopeSchema, ExerciseSchema, LearnerProfileSchema, TeachCardSchema, UnitSchema } from "./schemas.ts";
 
 /** Bump when the pack or manifest shape changes in a way older apps can't read. */
 export const PACK_FORMAT_VERSION = 1;
@@ -83,6 +83,8 @@ export async function readAuthoredContent(contentDir: string): Promise<AuthoredC
   for (const file of await jsonFiles(path.join(contentDir, "units"))) {
     const unit = await readObject(file);
     const id = requireString(unit, "id", file);
+    const parsed = UnitSchema.safeParse(unit);
+    if (!parsed.success) throw new Error(`${file}: ${parsed.error.message}`);
     if (units.has(id)) throw new Error(`${file}: duplicate unit id "${id}"`);
     units.set(id, unit);
   }
@@ -159,6 +161,59 @@ export function buildPack(content: AuthoredContent, unitId: string, version: num
   return { formatVersion: PACK_FORMAT_VERSION, unitId, version, tracks: [], units: [unit], lessons, exercises };
 }
 
+/** Items a quick check draws from a skippable unit's checkpoint (docs/19-screens.md, S54). */
+export const QUICK_CHECK_ITEM_COUNT = 5;
+
+/**
+ * Unit graph checks across all units (docs/12-data-models.md, "Unit graph fields"). Path order is unit
+ * id order (`u01` to `u12`).
+ * - Every prerequisite is an earlier unit on the path that exists in content/units.
+ * - For each learner profile, the units whose `skippableBy` lists it form one run at the start of the
+ *   path, with no gaps (the start unit is the first unit that does not list the profile).
+ * - A unit with a non-empty `skippableBy` has at least 5 static graded items in its checkpoint, once the
+ *   checkpoint lesson is authored (lessons are authored one at a time).
+ */
+export function checkUnitGraph(content: AuthoredContent): void {
+  const order = [...content.units.keys()].sort();
+  const position = new Map(order.map((id, i) => [id, i]));
+  const gradedIds = new Set(content.exercises.filter((e) => e.type !== "teachCard").map((e) => String(e.id)));
+  for (const [i, unitId] of order.entries()) {
+    const unit = content.units.get(unitId)!;
+    for (const prerequisite of (unit.prerequisites as string[] | undefined) ?? []) {
+      const at = position.get(prerequisite);
+      if (at === undefined) throw new Error(`Unit ${unitId}: prerequisite ${prerequisite} is not in content/units`);
+      if (at >= i) throw new Error(`Unit ${unitId}: prerequisite ${prerequisite} must come earlier on the path`);
+    }
+    const skippableBy = (unit.skippableBy as string[] | undefined) ?? [];
+    if (skippableBy.length > 0 && typeof unit.checkpointLessonId === "string") {
+      const checkpoint = content.lessons.find((l) => l.id === unit.checkpointLessonId);
+      if (checkpoint) {
+        const refs = checkpoint.exercises as { kind?: unknown; id?: unknown }[];
+        const items = new Set(
+          refs.filter((r) => r.kind === "static" && gradedIds.has(String(r.id))).map((r) => String(r.id)),
+        );
+        if (items.size < QUICK_CHECK_ITEM_COUNT) {
+          throw new Error(
+            `Unit ${unitId}: skippable units need at least ${QUICK_CHECK_ITEM_COUNT} static graded items in checkpoint ${String(unit.checkpointLessonId)} (found ${items.size})`,
+          );
+        }
+      }
+    }
+  }
+  for (const profile of LearnerProfileSchema.options) {
+    let runEnded = false;
+    for (const unitId of order) {
+      const listed = ((content.units.get(unitId)!.skippableBy as string[] | undefined) ?? []).includes(profile);
+      if (!listed) runEnded = true;
+      else if (runEnded) {
+        throw new Error(
+          `Unit ${unitId}: skippableBy lists ${profile}, but an earlier unit does not (units skippable by a profile must come first on the path, with no gaps)`,
+        );
+      }
+    }
+  }
+}
+
 export function serializePack(pack: ContentPack): string {
   return JSON.stringify(pack, null, 2) + "\n";
 }
@@ -189,6 +244,7 @@ export function bundle(content: AuthoredContent, previous: ContentManifest | und
       throw new Error(`${String(item.id)} has unitId "${String(item.unitId)}", which is not in content/units`);
     }
   }
+  checkUnitGraph(content);
   for (const unitId of [...content.units.keys()].sort()) {
     const prior = previous?.packs.find((p) => p.unitId === unitId);
     let text = serializePack(buildPack(content, unitId, prior?.version ?? 1));

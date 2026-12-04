@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   bundle,
   bundleContent,
+  checkUnitGraph,
   MANIFEST_FILE,
   packFileName,
   readAuthoredContent,
@@ -139,6 +140,87 @@ describe("content packs", () => {
     const unit = content.units.get("u01")!;
     unit.lessonIds = ["u01-typo", ...(unit.lessonIds as string[])];
     expect(() => bundle(content, undefined, NOW)).toThrow(/u01-typo/);
+  });
+
+  it("packs the unit graph fields", async () => {
+    const { files } = bundle(await readAuthoredContent(CONTENT), undefined, NOW);
+    const pack = JSON.parse(files.get(packFileName("u01"))!) as ContentPack;
+    expect(pack.units[0]!.prerequisites).toEqual([]);
+    expect(pack.units[0]!.skippableBy).toEqual(["builder", "shipper"]);
+  });
+
+  it("rejects a unit file without the unit graph fields or with bad values", async () => {
+    const bad: ((u: Record<string, unknown>) => void)[] = [
+      (u) => delete u.prerequisites,
+      (u) => delete u.skippableBy,
+      (u) => (u.skippableBy = ["expert"]),
+      (u) => (u.skippableBy = ["builder", "builder"]),
+      (u) => (u.prerequisites = ["u01"]),
+    ];
+    for (const edit of bad) {
+      const dir = await mkdtemp(path.join(tmpdir(), "content-"));
+      await cp(CONTENT, dir, { recursive: true });
+      const file = path.join(dir, "units", "u01.json");
+      const unit = JSON.parse(await readFile(file, "utf8"));
+      edit(unit);
+      await writeFile(file, JSON.stringify(unit));
+      await expect(readAuthoredContent(dir)).rejects.toThrow(/u01\.json/);
+    }
+  });
+
+  describe("unit graph", () => {
+    const unit = (id: string, prerequisites: string[], skippableBy: string[]) => ({
+      id,
+      title: id,
+      concepts: [],
+      basedOn: [],
+      lessonIds: [],
+      checkpointLessonId: `${id}-cp`,
+      prerequisites,
+      skippableBy,
+    });
+    const graph = (...units: ReturnType<typeof unit>[]): AuthoredContent => ({
+      units: new Map(units.map((u) => [u.id, u])),
+      lessons: [],
+      exercises: [],
+    });
+
+    it("accepts the launch shape: runs of skippable units at the start", () => {
+      const content = graph(
+        unit("u01", [], ["builder", "shipper"]),
+        unit("u02", [], ["shipper"]),
+        unit("u03", ["u01", "u02"], ["shipper"]),
+        unit("u09", ["u03"], []),
+      );
+      expect(() => checkUnitGraph(content)).not.toThrow();
+    });
+
+    it("rejects a prerequisite that is later on the path, itself, or missing", () => {
+      expect(() => checkUnitGraph(graph(unit("u01", ["u02"], []), unit("u02", [], [])))).toThrow(/earlier/);
+      expect(() => checkUnitGraph(graph(unit("u01", ["u07"], [])))).toThrow(/u07/);
+    });
+
+    it("rejects a gap in a profile's skippable run", () => {
+      const content = graph(unit("u01", [], ["builder"]), unit("u02", [], []), unit("u03", [], ["builder"]));
+      expect(() => checkUnitGraph(content)).toThrow(/u03.*builder/);
+    });
+
+    it("needs 5 static graded checkpoint items for a skippable unit once the checkpoint exists", () => {
+      const content = graph(unit("u01", [], ["builder"]));
+      expect(() => checkUnitGraph(content)).not.toThrow();
+      const ids = ["a", "b", "c", "d", "e"];
+      content.exercises = ids.map((id) => ({ id, type: "sortIt", unitId: "u01" }));
+      content.exercises.push({ id: "tc", type: "teachCard", unitId: "u01" });
+      const refs = (n: number) => [
+        { kind: "teachCard", id: "tc" },
+        { kind: "pool", pool: "spotTheBug" },
+        ...ids.slice(0, n).map((id) => ({ kind: "static", id })),
+      ];
+      content.lessons = [{ id: "u01-cp", unitId: "u01", exercises: refs(4) }];
+      expect(() => checkUnitGraph(content)).toThrow(/at least 5.*found 4/);
+      content.lessons = [{ id: "u01-cp", unitId: "u01", exercises: refs(5) }];
+      expect(() => checkUnitGraph(content)).not.toThrow();
+    });
   });
 
   it("the packs bundled in the iOS app are up to date with content/", async () => {
