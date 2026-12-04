@@ -20,7 +20,7 @@ Goal: bring people back daily without feeling manipulative. Keep it honest and c
 | Lesson complete bonus | 10 |
 | Perfect lesson (no mistakes) | +10 |
 | Daily Bug solved | 20 |
-| Hand Fix correct | 15 |
+| Hand Fix correct (Later, not at launch) | 15 |
 | Teach It Back / Spot the Bug Explain pass | 15 (partial 5) |
 | Checkpoint passed | 50 |
 | Boss level step passed | 20 |
