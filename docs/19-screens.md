@@ -326,7 +326,7 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 - **View:** `LessonRunnerView` with `@Observable LessonSession`. Presented as `fullScreenCover`.
 - **Modes:** `.lesson`, `.replay` (half XP, no hearts lost), `.review` (a replay started from the out of hearts flow; same rules as replay), `.checkpoint` (no hearts, see S30), `.quickCheck` (no hearts, no XP, see S54), `.boss` (see S33).
 - **Purpose:** run a sequence of teach cards and exercises, one per screen.
-- **Entry:** `LessonStartCard`, `StreakStatusCard`, `OutOfHeartsSheet` ("Practice without hearts"), `CheckpointIntroView`, `BossIntroView`, `learn://lesson/{id}`.
+- **Entry:** `LessonStartCard`, `StreakStatusCard`, `OutOfHeartsSheet` ("Practice without hearts"), `CheckpointIntroView`, `QuickCheckIntroView` (mode `.quickCheck`, S54), `BossIntroView`, `learn://lesson/{id}`.
 - **Layout:**
   1. `ProgressHeader`: close button (leading, "xmark"), progress bar (teach cards and exercises both count as steps), hearts (free, mode `.lesson` only; hidden for paid, replay, checkpoint).
   2. Mode tag under the header when not a normal lesson: "Replay: half XP", "Practice: no hearts", "Checkpoint {n} of {total}", "Quick check {n} of {total}".
@@ -647,6 +647,11 @@ Added by issue #109 for the concept-first adaptive path (`04-curriculum.md`, "Le
   3. Concepts missed (max 3, from the wrong items' `concepts`).
   4. `PrimaryButton` "Play Unit {n}" (closes the cover and opens the unit's first unplayed lesson's `LessonStartCard`); `SecondaryButton` "Back to the path".
 - **What a pass saves:** unit progress `status` `skipped` with `skip_method` `quickCheck` (`12-data-models.md`, "Unit progress status"), synced as a `unitSkips` event through `POST /progress/sync`. No XP, no {Sparks}, and it doesn't count toward the daily goal or streak (`14-gamification.md`). Attempts are logged as usual. A failed quick check saves nothing but the attempts.
+- **States:**
+  - Offline at the result: same layout. A pass is saved locally first and the `unitSkips` event is queued for the next sync; the path shows the unit as skipped right away.
+  - Sync later rejects the skip (`rejectedUnitSkips`, `13-backend-api.md`; only possible after a client bug): the app drops the event and keeps the local skip; no message to the learner.
+  - Pass on a unit that became completed or skipped meanwhile (for example on another device): the server ignores the event; the result screen still shows the pass.
+  - Fail: nothing is saved but the attempts; "Play Unit {n}" works offline (content is local once downloaded).
 - **Celebration:** none beyond the success haptic (it is a placement step, not a win).
 - **Analytics:** `quick_check_result` *(new)* (unit_id, correct, total, passed).
 - **A11y:** result announced: "Unit 2 skipped. 4 of 5 correct." or "Not quite. 3 of 5 correct. You need 4 to skip." Focus lands on the title.
@@ -654,10 +659,10 @@ Added by issue #109 for the concept-first adaptive path (`04-curriculum.md`, "Le
 ### S56. Prerequisite suggestion (struggling)
 - **View:** `PrerequisiteSuggestionCard` (a `PathStatusCard` on `HomeView`, S8 layout item 3).
 - **Purpose:** when a learner struggles in a unit, point them to the unit it builds on.
-- **Struggling rule:** a lesson in `.lesson` or `.replay` mode ends (completed, quit, or ended at 0 hearts) with **3 or more wrong graded answers** (S13 "Struggling count"). Then the app looks at the lesson's unit `prerequisites` (`12-data-models.md`) in listed order and picks the first one that is not completed by playing it (skipped or never played). If there is one, the card shows the next time the path appears. If every prerequisite was completed, or the unit has none, nothing shows.
+- **Struggling rule:** a lesson in `.lesson` or `.replay` mode ends (completed, quit, or ended at 0 hearts) with **3 or more wrong graded answers** (S13 "Struggling count"). Then the app looks at the lesson's unit `prerequisites` (`12-data-models.md`) in listed order and picks the first one the learner has not played through: not every one of its lessons is completed in `lesson_progress`. This reads lesson progress, not the unit `status`, because a skipped unit stays `skipped` even after all its lessons are played (`12-data-models.md`, "Unit progress status"). So a skipped unit with unplayed lessons, a unit never played, and a partly played unit all count; a skipped unit whose lessons were all played later does not. If there is one, the card shows the next time the path appears. If every prerequisite was played through, or the unit has none, nothing shows.
 - **Limits:** at most one suggestion per unit, ever: tapping either button or the close button marks it as shown. Only one status card shows at a time (S8 priority).
 - **Layout:** icon (`lightbulb`), text "Stuck on {unit title}? It builds on Unit {m}: {prerequisite title}.", `PrimaryButton` "Try Unit {m}" (scrolls to that unit and opens the `LessonStartCard` of its first unplayed lesson), `SecondaryButton` "Keep going" (dismisses).
-- **States:** the suggested unit was skipped: the card text adds "You skipped it, so a quick review could help." Offline: same (content is local).
+- **States:** the suggested unit has `status` `skipped` (and, by the rule above, lessons not yet played): the card text adds "You skipped it, so a quick review could help." Offline: same (content is local).
 - **Analytics:** `prerequisite_suggested` *(new)* (unit_id, suggested_unit_id) when the card first shows; `prerequisite_suggestion_tap` *(new)* (unit_id, suggested_unit_id, action: `try` / `dismiss`).
 - **A11y:** one container read in order: text, then buttons. The close button reads "Dismiss suggestion". No announcement (it is not a result).
 

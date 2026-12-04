@@ -63,7 +63,7 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 { "unitSkips": [ { "clientEventId": "uuid", "unitId": "u02", "method": "quickCheck", "correct": 4, "total": 5, "at": "2026-12-04T09:05:00Z" } ] }
 ```
 - `method` is `quickCheck` or `testOut`. The server sets `unit_progress.status` to `skipped` with `skip_method` and `skipped_at`, unless the unit is already `completed` or `skipped` (then the event is accepted and ignored).
-- The server checks the pass mark: `quickCheck` needs `total` 5 and `correct` at least 4; `testOut` needs `correct / total` at least 0.8. An event that fails it makes the request fail with `VALIDATION_ERROR`, like any invalid body (the app only sends passed attempts as skips).
+- The server checks the pass mark: `quickCheck` needs `total` 5 and `correct` at least 4; `testOut` needs `correct / total` at least 0.8. An event that fails it is rejected on its own: the server does not apply it, still applies every other event in the batch, and lists it in the response as `rejectedUnitSkips: [{ "clientEventId": "uuid", "code": "VALIDATION_ERROR" }]`. The app drops rejected events from its queue and never retries them, so one bad skip never blocks the rest of the learner's progress (the app only sends passed attempts as skips, so this is a guard against client bugs). A malformed body (wrong types, unknown fields) still fails the whole request with `VALIDATION_ERROR`.
 - A quick check skip writes no XP event. A test out sends its checkpoint XP as a normal XP event.
 
 ### Sparks
