@@ -117,11 +117,12 @@ struct LessonCompleteView: View {
         displayedStreak = Double(summary.streak?.from ?? 0)
         let finalXP = Double(summary.xp.total)
         let finalStreak = Double(summary.streak?.to ?? 0)
+        // The sparkles show in both cases; CelebrationBurst only fades them under Reduce Motion.
+        isCelebrating = true
         if reduceMotion {
             displayedXP = finalXP
             displayedStreak = finalStreak
         } else {
-            isCelebrating = true
             withAnimation(.easeOut(duration: CelebrationTiming.xpCount)) {
                 displayedXP = finalXP
                 displayedStreak = finalStreak

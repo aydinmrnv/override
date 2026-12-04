@@ -2,8 +2,11 @@ import DesignSystem
 import SwiftUI
 
 /// The one celebration moment on lesson complete (docs/11-design.md, Motion): sparkles in the
-/// `celebration` color fly out from the center and fade. Under Reduce Motion they only fade.
-/// Decorative, so VoiceOver skips it.
+/// `celebration` color fly out from the center and fade. Under Reduce Motion they appear in
+/// place around the center and only fade. Decorative, so VoiceOver skips it.
+///
+/// The burst starts when `isActive` turns `true`, including when it is already `true` on
+/// first appearance, so a parent may flip it in its own `onAppear`.
 struct CelebrationBurst: View {
     /// `false` hides the sparkles at once (the learner skipped).
     let isActive: Bool
@@ -24,7 +27,7 @@ struct CelebrationBurst: View {
         .opacity(isActive && !hasBurst ? 1 : 0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onAppear(perform: burst)
+        .onChange(of: isActive, initial: true) { burst() }
     }
 
     private func burst() {
@@ -33,7 +36,8 @@ struct CelebrationBurst: View {
     }
 
     private func offset(for index: Int) -> CGSize {
-        guard hasBurst, !reduceMotion else { return .zero }
+        // Under Reduce Motion the sparkles sit at their final spot from the start: no motion.
+        guard hasBurst || reduceMotion else { return .zero }
         let angle = Double(index) / Double(CelebrationTiming.sparkleCount) * 2 * .pi
         return CGSize(
             width: cos(angle) * CelebrationTiming.radius,
