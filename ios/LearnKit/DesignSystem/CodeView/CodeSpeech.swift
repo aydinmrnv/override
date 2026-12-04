@@ -13,6 +13,16 @@ public enum CodeSpeech {
         return String(localized: "Line \(number): \(spoken)", bundle: .module, comment: "VoiceOver label for a code line. The second value is the spoken code.")
     }
 
+    /// VoiceOver label for a line a teach card highlights: "Line 2, highlighted: ..."
+    /// (docs/19-screens.md, S14). Line numbers are one-based.
+    public static func highlightedLineLabel(number: Int, tokens: [CodeToken], language: CodeLanguage) -> String {
+        let spoken = spokenText(for: tokens, language: language)
+        if spoken.isEmpty {
+            return String(localized: "Line \(number), highlighted: empty", bundle: .module, comment: "VoiceOver label for an empty code line a teach card highlights.")
+        }
+        return String(localized: "Line \(number), highlighted: \(spoken)", bundle: .module, comment: "VoiceOver label for a code line a teach card highlights. The second value is the spoken code.")
+    }
+
     /// Spoken text for a tokenized line. Blanks read as "blank 1, empty" or "blank 1: less than".
     public static func spokenText(for tokens: [CodeToken], language: CodeLanguage, fills: [Int: String] = [:]) -> String {
         var parts: [String] = []

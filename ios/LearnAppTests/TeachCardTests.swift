@@ -161,9 +161,11 @@ struct LessonSessionTeachCardTests {
         )
     }
 
-    private func session(_ items: [LessonItem], mode: LessonSession.Mode = .lesson, hearts: Int? = 1) -> LessonSession {
+    private func session(
+        _ items: [LessonItem], mode: LessonSession.Mode = .lesson, hearts: Int? = 1, requeuesWrongAnswers: Bool = false
+    ) -> LessonSession {
         let lesson = Lesson(id: "u01-l01", unitId: "u01", title: "T", step: .learnByHand, estimatedMinutes: 3, exercises: [])
-        return LessonSession(lesson: lesson, items: items, mode: mode, hearts: hearts)
+        return LessonSession(lesson: lesson, items: items, mode: mode, hearts: hearts, requeuesWrongAnswers: requeuesWrongAnswers)
     }
 
     private func answer(_ session: LessonSession, correct: Bool) {
@@ -233,6 +235,25 @@ struct LessonSessionTeachCardTests {
         session.continuePastTeachCard()
         answer(session, correct: true)
         #expect(session.reviewableTeachCard == other)
+    }
+
+    @Test func retryReopensTheTeachCardBeforeItsOriginalPosition() {
+        let session = session([
+            .teachCard(card),
+            .exercise(.predictOutput(item(1))),
+            .teachCard(other),
+            .exercise(.predictOutput(item(2))),
+        ], hearts: nil, requeuesWrongAnswers: true)
+        session.continuePastTeachCard()
+        answer(session, correct: false)
+        session.advance()
+        session.continuePastTeachCard()
+        answer(session, correct: true)
+        #expect(session.reviewableTeachCard == other)
+        session.advance()
+        #expect(session.currentStep?.attempt == 1)
+        answer(session, correct: true)
+        #expect(session.reviewableTeachCard == card, "The retry of exercise 1 reopens the card that came before it")
     }
 
     @Test func onlyTeachCardsIsAValidLesson() {

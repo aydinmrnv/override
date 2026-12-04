@@ -42,6 +42,9 @@ final class LessonSession {
         let item: LessonItem
         /// 0 for the first time the item appears, 1 for its retry.
         let attempt: Int
+        /// The most recent teach card before this item in lesson order. A retry keeps the
+        /// card of its original position, so "Review the idea" reopens the right one.
+        var precedingTeachCard: TeachCard? = nil
 
         var id: String { "\(item.id)#\(attempt)" }
         /// The exercise, or `nil` for a teach card.
@@ -84,7 +87,11 @@ final class LessonSession {
         self.lesson = lesson
         self.mode = mode
         self.requeuesWrongAnswers = requeuesWrongAnswers
-        self.steps = items.map { Step(item: $0, attempt: 0) }
+        var lastTeachCard: TeachCard?
+        self.steps = items.map { item in
+            defer { if let card = item.teachCard { lastTeachCard = card } }
+            return Step(item: item, attempt: 0, precedingTeachCard: lastTeachCard)
+        }
         self.hearts = mode.costsHearts ? hearts.map { max(0, $0) } : nil
         self.phase = items.isEmpty ? .finished : .answering
     }
@@ -154,10 +161,11 @@ final class LessonSession {
     }
 
     /// The teach card the result banner reopens with "Review the idea": the most recent teach
-    /// card before the step on screen. `nil` when no teach card came before it.
+    /// card before the exercise on screen in lesson order (a retry uses its original position).
+    /// `nil` when no teach card came before it.
     var reviewableTeachCard: TeachCard? {
-        guard currentStep?.exercise != nil else { return nil }
-        return steps[..<index].last(where: { $0.teachCard != nil })?.teachCard
+        guard let step = currentStep, step.exercise != nil else { return nil }
+        return step.precedingTeachCard
     }
 
     /// Quitting on the first step before any answer skips the confirmation (S13).
@@ -179,7 +187,7 @@ final class LessonSession {
             onHeartLost?()
         }
         if requeuesWrongAnswers, step.attempt == 0 {
-            steps.append(Step(item: step.item, attempt: step.attempt + 1))
+            steps.append(Step(item: step.item, attempt: step.attempt + 1, precedingTeachCard: step.precedingTeachCard))
         }
     }
 

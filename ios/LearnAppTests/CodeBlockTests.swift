@@ -153,6 +153,11 @@ struct CodeSpeechTests {
         #expect(label == "Line 3: let total equals 0 semicolon")
     }
 
+    @Test func highlightedLineReadsAsHighlighted() {
+        let label = CodeSpeech.highlightedLineLabel(number: 2, tokens: tokens("let total = 0;"), language: .javascript)
+        #expect(label == "Line 2, highlighted: let total equals 0 semicolon")
+    }
+
     @Test func emptyLinesSayEmpty() {
         #expect(CodeSpeech.lineLabel(number: 2, tokens: [], language: .javascript) == "Line 2: empty")
     }

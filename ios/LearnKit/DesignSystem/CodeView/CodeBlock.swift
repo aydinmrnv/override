@@ -104,7 +104,11 @@ public struct CodeBlock: View {
             let kind = highlights.first { $0.line == index }?.kind
             CodeLineRow(number: index + 1, numberWidth: numberWidth, segments: segments, highlight: kind, showsMarkerColumn: true)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(label(index, lineTokens))
+                .accessibilityLabel(
+                    kind == .emphasis
+                        ? CodeSpeech.highlightedLineLabel(number: index + 1, tokens: lineTokens, language: language)
+                        : label(index, lineTokens)
+                )
                 .accessibilityValue(kind?.accessibilityValue ?? "")
 
         case .tappableLines(let selection, let allowsMultiple):

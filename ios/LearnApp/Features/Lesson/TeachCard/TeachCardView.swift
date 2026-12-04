@@ -61,7 +61,7 @@ struct TeachCardView: View {
 
     private var codeMode: CodeBlock.Mode {
         guard let line = card.payload.highlightLine else { return .readOnly }
-        return .highlight([.current(line)])
+        return .highlight([.emphasis(line)])
     }
 }
 

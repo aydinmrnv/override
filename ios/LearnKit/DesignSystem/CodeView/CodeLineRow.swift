@@ -10,6 +10,9 @@ public struct LineHighlight: Hashable, Sendable {
         case fixed
         /// The line being executed, for Code X-ray (accent tint + icon).
         case current
+        /// A line a teach card points at (accent tint + icon). VoiceOver reads it as
+        /// "Line 2, highlighted: ..." (docs/19-screens.md, S14).
+        case emphasis
     }
 
     public let line: Int
@@ -23,6 +26,7 @@ public struct LineHighlight: Hashable, Sendable {
     public static func bug(_ line: Int) -> LineHighlight { LineHighlight(line: line, kind: .bug) }
     public static func fixed(_ line: Int) -> LineHighlight { LineHighlight(line: line, kind: .fixed) }
     public static func current(_ line: Int) -> LineHighlight { LineHighlight(line: line, kind: .current) }
+    public static func emphasis(_ line: Int) -> LineHighlight { LineHighlight(line: line, kind: .emphasis) }
 }
 
 extension LineHighlight.Kind {
@@ -30,7 +34,7 @@ extension LineHighlight.Kind {
         switch self {
         case .bug: LearnColor.error
         case .fixed: LearnColor.success
-        case .current: LearnColor.accent
+        case .current, .emphasis: LearnColor.accent
         }
     }
 
@@ -39,15 +43,18 @@ extension LineHighlight.Kind {
         case .bug: "exclamationmark.triangle.fill"
         case .fixed: "checkmark.circle.fill"
         case .current: "arrowtriangle.right.fill"
+        case .emphasis: "arrow.right"
         }
     }
 
-    /// Spoken state, so the highlight never relies on color alone.
+    /// Spoken state, so the highlight never relies on color alone. Empty for `.emphasis`,
+    /// whose state is part of the line label instead.
     var accessibilityValue: String {
         switch self {
         case .bug: String(localized: "Bug", bundle: .module, comment: "VoiceOver state of a code line marked as the bug.")
         case .fixed: String(localized: "Fixed", bundle: .module, comment: "VoiceOver state of a corrected code line.")
         case .current: String(localized: "Current line", bundle: .module, comment: "VoiceOver state of the line being executed.")
+        case .emphasis: ""
         }
     }
 }
