@@ -20,6 +20,8 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
     @ViewBuilder let content: Content
     @ViewBuilder let answer: Answer
 
+    @AccessibilityFocusState private var promptFocused: Bool
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
@@ -28,6 +30,7 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
                     .foregroundStyle(LearnColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($promptFocused)
                 content
                 answer
             }
@@ -35,6 +38,8 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
             .padding(.vertical, Spacing.sm)
         }
         .background(LearnColor.background)
+        // VoiceOver focus moves to the prompt on each new step (docs/19-screens.md, S13).
+        .onAppear { promptFocused = true }
         .safeAreaInset(edge: .bottom) {
             if !isAnswered {
                 PrimaryButton("Check", action: onCheck)
