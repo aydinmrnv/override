@@ -11,21 +11,47 @@ struct LessonRunnerView: View {
 
     @State private var session: LessonSession?
     @State private var confirmsQuit = false
+    @State private var showsOutOfHearts = false
+
+    private let library: ContentLibrary?
+    private let heartsStore: HeartsStore?
+    /// The most recent completed lesson, for "Practice without hearts". `nil` hides the option.
+    private let reviewLessonId: String?
 
     /// Loads `lessonId` from `library`. A missing lesson shows an error state.
+    ///
+    /// - Parameters:
+    ///   - heartsStore: The learner's hearts. Supplies the starting count (`nil` when
+    ///     unlimited) and loses a heart for each wrong answer in `.lesson` mode.
+    ///   - reviewLessonId: The most recent completed lesson, offered as review mode when the
+    ///     learner runs out of hearts.
     init(
         lessonId: String,
         library: ContentLibrary = .bundled(),
         mode: LessonSession.Mode = .lesson,
-        hearts: Int? = nil
+        heartsStore: HeartsStore? = nil,
+        reviewLessonId: String? = nil
     ) {
+        self.library = library
+        self.heartsStore = heartsStore
+        self.reviewLessonId = reviewLessonId
         let session = library.lessons[lessonId].map {
-            LessonSession(lesson: $0, exercises: library.playableExercises(in: $0), mode: mode, hearts: hearts)
+            LessonSession(
+                lesson: $0,
+                exercises: library.playableExercises(in: $0),
+                mode: mode,
+                hearts: heartsStore?.available
+            )
         }
+        session?.onHeartLost = { heartsStore?.loseOne() }
         _session = State(initialValue: session)
     }
 
-    init(session: LessonSession) {
+    init(session: LessonSession, heartsStore: HeartsStore? = nil) {
+        self.library = nil
+        self.heartsStore = heartsStore
+        self.reviewLessonId = nil
+        session.onHeartLost = { heartsStore?.loseOne() }
         _session = State(initialValue: session)
     }
 
@@ -66,6 +92,16 @@ struct LessonRunnerView: View {
         } message: {
             Text("You'll lose your progress in this lesson.")
         }
+        .sheet(isPresented: $showsOutOfHearts) {
+            OutOfHeartsSheet(
+                context: .lesson,
+                nextRefill: heartsStore?.nextRefill,
+                canPractice: reviewSession() != nil,
+                onKeepGoing: { keepGoing(session) },
+                onPractice: startReview,
+                onClose: { dismiss() }
+            )
+        }
     }
 
     @ViewBuilder
@@ -85,6 +121,7 @@ struct LessonRunnerView: View {
                     .animation(animation, value: session.currentResult)
             }
         case .outOfHearts:
+            // Behind OutOfHeartsSheet, and what stays if the sheet is swiped away.
             endState(
                 systemImage: "heart.slash",
                 title: Text("Out of hearts"),
@@ -157,6 +194,32 @@ struct LessonRunnerView: View {
 
     private func advance(_ session: LessonSession) {
         withAnimation(animation) { session.advance() }
+        if session.phase == .outOfHearts {
+            heartsStore?.refresh()
+            showsOutOfHearts = true
+        }
+    }
+
+    /// "Keep going" after a heart came back while the sheet was open.
+    private func keepGoing(_ session: LessonSession) {
+        showsOutOfHearts = false
+        // Without a store (previews) one heart is back, as the sheet showed.
+        let hearts: Int? = if let heartsStore { heartsStore.available } else { 1 }
+        withAnimation(animation) { session.resume(hearts: hearts) }
+    }
+
+    /// The review session for "Practice without hearts", if a completed lesson is known.
+    private func reviewSession() -> LessonSession? {
+        guard let library, let id = reviewLessonId, let lesson = library.lessons[id] else { return nil }
+        let review = LessonSession(lesson: lesson, exercises: library.playableExercises(in: lesson), mode: .review)
+        return review.isEmpty ? nil : review
+    }
+
+    /// Ends the current lesson without saving and plays the completed lesson in review mode.
+    private func startReview() {
+        guard let review = reviewSession() else { return }
+        showsOutOfHearts = false
+        withAnimation(animation) { session = review }
     }
 
     // MARK: - Motion (fades only under Reduce Motion)
@@ -185,7 +248,9 @@ struct LessonRunnerView: View {
     }
 }
 
-#Preview("Light") { LessonRunnerView(session: LessonRunnerPreview.session()) }
+#Preview("Light") {
+    LessonRunnerView(session: LessonRunnerPreview.session(), heartsStore: HeartsStore(defaults: UserDefaults()))
+}
 
 #Preview("Dark") {
     LessonRunnerView(session: LessonRunnerPreview.session(mode: .replay)).preferredColorScheme(.dark)

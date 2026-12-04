@@ -56,6 +56,10 @@ final class LessonSession {
     private(set) var answers: [AnswerResult] = []
     /// Hearts left, or `nil` when hearts are not tracked (paid learners, replay, review).
     private(set) var hearts: Int?
+    /// XP of each graded answer at full value, in the order given (`XPRules.exercise`).
+    private(set) var exerciseXP: [Int] = []
+    /// Called once per heart lost, so the app's `HeartsStore` stays in step with the session.
+    @ObservationIgnored var onHeartLost: (() -> Void)?
 
     /// - Parameters:
     ///   - lesson: The lesson being played.
@@ -117,6 +121,14 @@ final class LessonSession {
     /// True when the lesson has no playable step.
     var isEmpty: Bool { steps.isEmpty }
 
+    var mistakes: Int { answers.count - correctCount }
+
+    /// XP for this lesson if it completes now: half on replay and review, perfect bonus
+    /// only in `.lesson` mode with no mistakes (docs/14-gamification.md, XP).
+    var lessonXP: LessonXP {
+        XPRules.lesson(exerciseXP: exerciseXP, mistakes: mistakes, isReplay: mode != .lesson)
+    }
+
     /// Quitting on the first step before any answer skips the confirmation (S13).
     var canQuitWithoutConfirmation: Bool { index == 0 && answers.isEmpty }
 
@@ -127,9 +139,13 @@ final class LessonSession {
     func record(_ result: AnswerResult) {
         guard phase == .answering, let step = currentStep, step.exercise.id == result.exerciseId else { return }
         answers.append(result)
+        exerciseXP.append(XPRules.exercise(step.exercise.type, isCorrect: result.isCorrect))
         phase = .answered(result)
         guard !result.isCorrect else { return }
-        if let hearts { self.hearts = max(0, hearts - 1) }
+        if let hearts, hearts > 0 {
+            self.hearts = hearts - 1
+            onHeartLost?()
+        }
         if requeuesWrongAnswers, step.attempt == 0 {
             steps.append(Step(exercise: step.exercise, attempt: step.attempt + 1))
         }
@@ -143,6 +159,22 @@ final class LessonSession {
             phase = .outOfHearts
             return
         }
+        moveToNextStep()
+    }
+
+    /// Picks the lesson up again after running out of hearts: a heart came back while the
+    /// out of hearts sheet was open, or the learner went unlimited. Moves to the next step
+    /// (docs/19-screens.md, S42 "Keep going"). Ignored unless out of hearts, or when
+    /// `hearts` is 0.
+    ///
+    /// - Parameter hearts: Hearts available now, or `nil` for unlimited.
+    func resume(hearts: Int?) {
+        guard phase == .outOfHearts, hearts.map({ $0 > 0 }) ?? true else { return }
+        self.hearts = hearts.map { min($0, Hearts.maximum) }
+        moveToNextStep()
+    }
+
+    private func moveToNextStep() {
         index += 1
         phase = index < steps.count ? .answering : .finished
     }
