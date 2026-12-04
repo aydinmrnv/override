@@ -1,0 +1,181 @@
+import Foundation
+import Grading
+import Models
+import Observation
+
+/// State of one lesson run (docs/19-screens.md, S13): the current step, the graded answers,
+/// hearts, and an optional retry queue for wrong answers.
+///
+/// The session never grades. Exercise views call `Grading` and the runner hands the
+/// `AnswerResult` to `record(_:)`.
+@Observable
+final class LessonSession {
+    /// How the lesson was started. Hearts are only lost in `.lesson`.
+    enum Mode: Hashable, Sendable {
+        /// A normal lesson. Wrong answers cost a heart (free learners).
+        case lesson
+        /// A completed lesson played again: half XP, no hearts lost.
+        case replay
+        /// A replay started from the out of hearts flow. Same rules as replay.
+        case review
+
+        var costsHearts: Bool { self == .lesson }
+    }
+
+    /// Where the runner is.
+    enum Phase: Hashable, Sendable {
+        /// Waiting for the learner to answer the current step.
+        case answering
+        /// The current step is graded. The result banner is showing.
+        case answered(AnswerResult)
+        /// Hearts reached 0. The lesson ends without saving.
+        case outOfHearts
+        /// Every step is done.
+        case finished
+    }
+
+    /// One screen of the lesson. A re-queued exercise is a new step with a higher `attempt`.
+    struct Step: Hashable, Sendable, Identifiable {
+        let exercise: Exercise
+        /// 0 for the first time the exercise appears, 1 for its retry.
+        let attempt: Int
+
+        var id: String { "\(exercise.id)#\(attempt)" }
+    }
+
+    let lesson: Lesson
+    let mode: Mode
+    /// When on, each wrong answer puts the exercise once more at the end of the lesson.
+    /// Off at launch (docs/19-screens.md, S13: wrong answers are not re-queued).
+    let requeuesWrongAnswers: Bool
+
+    private(set) var steps: [Step]
+    private(set) var index = 0
+    private(set) var phase: Phase
+    /// Every graded answer, in the order given (retries included).
+    private(set) var answers: [AnswerResult] = []
+    /// Hearts left, or `nil` when hearts are not tracked (paid learners, replay, review).
+    private(set) var hearts: Int?
+    /// XP of each graded answer at full value, in the order given (`XPRules.exercise`).
+    private(set) var exerciseXP: [Int] = []
+    /// Called once per heart lost, so the app's `HeartsStore` stays in step with the session.
+    @ObservationIgnored var onHeartLost: (() -> Void)?
+
+    /// - Parameters:
+    ///   - lesson: The lesson being played.
+    ///   - exercises: Its playable exercises, in lesson order.
+    ///   - mode: How the lesson was started.
+    ///   - hearts: Hearts at the start, or `nil` for unlimited. Ignored unless `mode` costs hearts.
+    ///   - requeuesWrongAnswers: Retry queue for wrong answers. Off by default.
+    init(
+        lesson: Lesson,
+        exercises: [Exercise],
+        mode: Mode = .lesson,
+        hearts: Int? = nil,
+        requeuesWrongAnswers: Bool = false
+    ) {
+        self.lesson = lesson
+        self.mode = mode
+        self.requeuesWrongAnswers = requeuesWrongAnswers
+        self.steps = exercises.map { Step(exercise: $0, attempt: 0) }
+        self.hearts = mode.costsHearts ? hearts.map { max(0, $0) } : nil
+        self.phase = exercises.isEmpty ? .finished : .answering
+    }
+
+    // MARK: - Reading
+
+    /// The step on screen, or `nil` once the lesson ended.
+    var currentStep: Step? {
+        switch phase {
+        case .answering, .answered: steps.indices.contains(index) ? steps[index] : nil
+        case .outOfHearts, .finished: nil
+        }
+    }
+
+    /// The result banner's answer, while it shows.
+    var currentResult: AnswerResult? {
+        if case .answered(let result) = phase { return result }
+        return nil
+    }
+
+    /// Steps finished, for the progress bar. The answered step counts as done.
+    var completedSteps: Int {
+        switch phase {
+        case .answering: index
+        case .answered: index + 1
+        case .outOfHearts: index + 1
+        case .finished: steps.count
+        }
+    }
+
+    /// Progress from 0 to 1. The total grows when a step is re-queued.
+    var progress: Double {
+        steps.isEmpty ? 1 : Double(completedSteps) / Double(steps.count)
+    }
+
+    /// One-based number of the step on screen, for "Step 4 of 12".
+    var stepNumber: Int { min(index + 1, steps.count) }
+
+    var correctCount: Int { answers.count(where: \.isCorrect) }
+
+    /// True when the lesson has no playable step.
+    var isEmpty: Bool { steps.isEmpty }
+
+    var mistakes: Int { answers.count - correctCount }
+
+    /// XP for this lesson if it completes now: half on replay and review, perfect bonus
+    /// only in `.lesson` mode with no mistakes (docs/14-gamification.md, XP).
+    var lessonXP: LessonXP {
+        XPRules.lesson(exerciseXP: exerciseXP, mistakes: mistakes, isReplay: mode != .lesson)
+    }
+
+    /// Quitting on the first step before any answer skips the confirmation (S13).
+    var canQuitWithoutConfirmation: Bool { index == 0 && answers.isEmpty }
+
+    // MARK: - Actions
+
+    /// Records the graded answer for the current step and shows the result.
+    /// Ignored unless the session is waiting for an answer to that exercise.
+    func record(_ result: AnswerResult) {
+        guard phase == .answering, let step = currentStep, step.exercise.id == result.exerciseId else { return }
+        answers.append(result)
+        exerciseXP.append(XPRules.exercise(step.exercise.type, isCorrect: result.isCorrect))
+        phase = .answered(result)
+        guard !result.isCorrect else { return }
+        if let hearts, hearts > 0 {
+            self.hearts = hearts - 1
+            onHeartLost?()
+        }
+        if requeuesWrongAnswers, step.attempt == 0 {
+            steps.append(Step(exercise: step.exercise, attempt: step.attempt + 1))
+        }
+    }
+
+    /// Continue on the result banner: ends the lesson when hearts ran out, otherwise moves
+    /// to the next step or finishes. Ignored while no result is showing.
+    func advance() {
+        guard case .answered = phase else { return }
+        if hearts == 0 {
+            phase = .outOfHearts
+            return
+        }
+        moveToNextStep()
+    }
+
+    /// Picks the lesson up again after running out of hearts: a heart came back while the
+    /// out of hearts sheet was open, or the learner went unlimited. Moves to the next step
+    /// (docs/19-screens.md, S42 "Keep going"). Ignored unless out of hearts, or when
+    /// `hearts` is 0.
+    ///
+    /// - Parameter hearts: Hearts available now, or `nil` for unlimited.
+    func resume(hearts: Int?) {
+        guard phase == .outOfHearts, hearts.map({ $0 > 0 }) ?? true else { return }
+        self.hearts = hearts.map { min($0, Hearts.maximum) }
+        moveToNextStep()
+    }
+
+    private func moveToNextStep() {
+        index += 1
+        phase = index < steps.count ? .answering : .finished
+    }
+}
