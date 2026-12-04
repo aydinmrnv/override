@@ -19,18 +19,18 @@ No API keys or secrets are needed.
 Run these from the repo root or from `pipeline/`:
 
 ```bash
-pnpm run pipeline verify --path content/exercises
+pnpm content verify --path content/exercises
 ```
 
 ```bash
-pnpm run pipeline verify --path content/exercises --write
+pnpm content verify --path content/exercises --write
 ```
 
 - `--path` takes a JSON file or a directory (searched recursively). Each file holds one exercise item, or an array of items.
 - `--write` writes a `verification` block (`passed`, `checks`, `verifiedAt`, `pipelineVersion`) back into every item. Without it, files are never changed.
 - The exit code is non-zero if any item fails.
 
-> Use `pnpm run pipeline`, not `pnpm pipeline`: pnpm 12 has a built-in `pipeline` command that takes precedence over the script.
+> The script is named `content`, not `pipeline`, because pnpm 12 has a built-in `pipeline` command that takes precedence over a script with that name.
 
 From `pipeline/`:
 
