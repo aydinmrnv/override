@@ -4,29 +4,33 @@ Priority legend: **MVP** (needed for launch), **V1.1** (first months after launc
 
 Live AI ships at launch (planning round 2, 2026-12-03, see `00-decisions.md`). It replaces the earlier lean MVP plan that deferred live AI.
 
+The app teaches software concepts for building with AI, not typing code, and adapts where each learner starts (concept-first adaptive path, 2026-12-04, see `00-decisions.md` and `04-curriculum.md`). Typing code by hand (Hand Fix and the code keyboard) moved to Later, and placement moved to launch.
+
 ## Learning
 
 | Feature | Priority | Description |
 |---|---|---|
-| Learning path | MVP | Duolingo-style vertical path of units and lessons per track. Locked/unlocked/completed states. |
+| Learning path | MVP | Duolingo-style vertical path of the 12 launch units and their lessons (unit graph in `04-curriculum.md`). Locked/unlocked/completed/skipped states. |
+| Setup questions and learner profiles | MVP | A few onboarding questions (shipped before, Git, AI tools, what you want to build) place the learner on a profile (Starter, Builder, Shipper) with a start unit, and pick a tool family for examples. Everyone gets the same lessons. Redo from Settings. See `04-curriculum.md` and `19-screens.md`. |
+| Quick check (placement) | MVP | Units before the learner's start point are offered as a quick check: about 4 items, no hearts, 80% marks the unit as skipped. This is the launch placement. |
 | Lessons | MVP | 3 to 8 minute sessions of 8 to 15 exercises. Teach cards woven in before each new idea. Mix of static and AI-powered exercise types. Outlined in `18-lesson-plan.md`. |
-| Static exercise types | MVP | Predict the output, tap the bug, fill the blank, order the steps, pick the better prompt, multiple choice concept checks. See `05-exercise-types.md`. |
-| Spot the Bug (AI) | MVP | Pre-generated, verified pool. Find, diagnose, fix (picked or typed), explain (live AI graded). |
+| Static exercise types | MVP | Sort It, Pick the File, order the steps, multiple choice concept checks, pick the better prompt, predict the output, tap the line, fill the blank. See `05-exercise-types.md`. |
+| Spot the Bug (AI) | MVP | Pre-generated, verified pool. Find, diagnose, fix (pick the right fix or follow-up prompt), explain (live AI graded). |
 | Prompt Duel (AI, live) | MVP | Learner writes or picks a prompt, the AI builds literally, learner judges. |
 | Code Review (AI) | MVP | The AI submits a pull request. Approve or reject with a reason. Pre-generated pool, no live AI. |
 | Build Challenge (AI, live) | MVP | Prompt the AI to build a web page, it renders in-app, graded by real tests. |
 | Teach It Back (AI, live) | MVP | Explain a concept in 1 to 2 sentences, AI grades against a rubric. |
 | Confused Client (AI, live) | Later | Ask the right questions to turn a vague idea into a spec. |
-| Code X-ray | MVP | Step through code line by line, watch variables change. |
-| Hand-fix with code keyboard | MVP | Short typing exercises with a custom symbols keyboard. |
+| Code X-ray | MVP | Step through code line by line, watch variables change. Used where following data helps (Reading what the AI wrote). Keep or defer is open in `00-decisions.md`. |
 | Tap-to-define glossary | MVP | Any underlined term opens a short definition sheet. |
-| Test out | MVP | Pass a unit's checkpoint (80%) to skip the unit. A full placement test comes in V1.1. |
+| Test out | MVP | Pass a unit's checkpoint (80%) to skip any unit. |
 | Replay | MVP | Replay any completed lesson for half XP. Doubles as review mode at 0 hearts (no hearts lost). |
-| Placement test | V1.1 | Skip several units at once from one test. |
 | Weak-spot review | V1.1 | Spaced repetition generated from the learner's mistakes. |
 | Boss levels | MVP | End-of-unit project: guide the AI to build a mini app, check each piece. Paid, free users get a preview. |
 | Story mode | Later | You're a new hire at a fake startup. Weekly tasks, broken deploys, PRs, bug reports. |
 | Explain My Project | Later | Connect GitHub or paste code, get personalized lessons from your own project. Paid. |
+| Hand Fix with code keyboard | Later | Short typing exercises with a custom symbols keyboard. Moved from launch on 2026-12-04 (concepts, not coding). |
+| Tool-specific lessons | Later | Different lessons per AI tool. At launch the tool family only changes examples in Git, deploying, and reading project files. |
 | "Based on" source tags | MVP | Each lesson shows the standard it's based on (MDN, WCAG, OWASP...) with a link. |
 
 ## Engagement

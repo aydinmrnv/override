@@ -5,10 +5,10 @@ A running log. Update it whenever something is decided or a new question comes u
 ## Decided
 
 ### Product
-- **What:** A Duolingo-style iOS app that teaches coding with AI, focused on understanding over syntax.
+- **What:** A Duolingo-style iOS app that teaches the software concepts people need to build and ship real things with AI (Git, UI, backends, servers, databases, APIs, auth, deploying), not how to write code. Updated 2026-12-04, see "Concept-first adaptive path" below.
 - **Core differentiator:** The AI is part of the exercise (spot its bug, judge its output, review its work, direct it to build), not a chatbot on the side.
-- **Learning rhythm:** Every unit combines hand coding and AI-assisted coding: learn by hand, direct the AI, check the AI, fix by hand.
-- **Interaction model:** Tap-first. v1 has no typing: fixes are chosen from options. Short typed fixes with a custom code keyboard come after launch.
+- **Learning rhythm:** Every unit follows learn the idea, direct the AI, check the AI, fix it with the AI (pick the right targeted fix or follow-up prompt). Updated 2026-12-04; it was "fix by hand".
+- **Interaction model:** Tap-first. No typing code at launch: fixes are chosen from options. Short typed fixes with a custom code keyboard (Hand Fix) are Later (planning round 2 had moved them to launch; the concept-first decision on 2026-12-04 moved them back out).
 - **Correctness:** Content is grounded in real standards and verified by executing code. Never trust AI output as the answer key without verification.
 
 ### Platform
@@ -31,12 +31,12 @@ A running log. Update it whenever something is decided or a new question comes u
 - **Goal:** $10k in year 1 (about 400 paying users).
 
 ### Lean MVP (planning interview, 2026-12-03)
-- **Audience:** Vibe coders: people already building with AI tools who feel lost when the code breaks.
-- **End goal:** Ship your own small app with AI, and understand (read, judge, fix) what the AI wrote.
+- **Audience** (superseded by the concept-first adaptive path below): Vibe coders: people already building with AI tools who feel lost when the code breaks.
+- **End goal** (superseded by the concept-first adaptive path below): Ship your own small app with AI, and understand (read, judge, fix) what the AI wrote.
 - **Languages:** The app teaches concepts and working with AI, not a language. Each exercise uses the language that fits: JavaScript and HTML/CSS for web topics, Python for scripts and data. No language picker. Exercise answers are verified in the pipeline (Docker), so Python needs no on-device runtime.
 - **Scope** (live AI part superseded by planning round 2 below): A lean MVP ships first. In: learning path, lessons, Predict the Output, Tap the Line, Spot the Bug, Code Review, Pick the better prompt, multiple choice, fill the blank, order the steps (all pre-generated or static, no live AI), streaks, XP, daily goal, hearts, notifications, Daily Bug, Home Screen widget, subscription and founding lifetime. Out until after launch: live AI (Prompt Duel, Build Challenge, Teach It Back), Sparks and Spark packs, the AI backend, typed fixes and the code keyboard.
 - **Money at launch** (superseded by planning round 2 below): Hearts plus subscription. Free: every lesson, 5 hearts, 1 heart refills every 4 hours. Paid (monthly, annual with trial, founding lifetime): unlimited hearts. See `08-monetization.md`.
-- **Curriculum:** 11 units at launch, AI-first with basics woven in, each grounded in trusted course syllabi. Unit 6 teaches Git, including branches and pull requests (added 2026-12-03). The unit list is in `04-curriculum.md`.
+- **Curriculum** (superseded by the concept-first adaptive path below: 12 units in a unit graph): 11 units at launch, AI-first with basics woven in, each grounded in trusted course syllabi. Unit 6 teaches Git, including branches and pull requests (added 2026-12-03). The unit list is in `04-curriculum.md`.
 - **Content review:** 100% owner review, made fast by a review tool in the pipeline (approve, reject, edit, keyboard shortcuts).
 - **Accounts and backend:** Guest-first. Sign in with Apple to save and sync progress through Supabase. The backend also serves content packs and verifies purchases.
 - **Content delivery:** Launch units are bundled in the app (works offline from first launch). New units and fixes download as versioned packs from Supabase Storage.
@@ -50,19 +50,33 @@ A running log. Update it whenever something is decided or a new question comes u
 This round **replaces the "no live AI at launch" part of the Lean MVP** above. Everything else in the Lean MVP section still stands.
 
 - **Live AI at launch:** Prompt Duel, Build Challenge, Teach It Back, and the Spot the Bug Explain step all ship at launch. The AI backend (provider abstraction, Spark gate, append-only ledger, rate limits, cost logging) is launch scope.
-- **More at launch:** Boss levels (paid, free users get a preview), the code keyboard with typed fixes (Hand Fix), and Code X-ray.
+- **More at launch:** Boss levels (paid, free users get a preview), the code keyboard with typed fixes (Hand Fix), and Code X-ray. (Hand Fix and the code keyboard moved to Later on 2026-12-04; Code X-ray keep or defer is open question 23.)
 - **Sparks at launch, as designed in `08-monetization.md`:** free 10 per day, paid 1,500 per month (rolls over up to 1 month), Spark packs at $0.99 / $2.99 / $6.99. Prompt Duel 1, Teach It Back 1, Spot the Bug Explain 1, Build Challenge 3 per attempt. Hearts stay (5, 1 refills every 4 hours).
 - **AI spend caps (two global daily caps):** free users share one cap, paid users have a separate, higher cap. When the free cap is hit, free users get the exercise's pre-generated fallback (no Spark charged). Paid users keep live AI until the paid cap. Defaults: free $1.25/day, paid $2.00/day (about $97/month worst case, inside the $100 budget). Every live exercise ships with a pre-generated fallback.
 - **Paid perks at launch:** unlimited hearts, monthly Sparks, 2 streak freezes per month, Daily Bug archive, early access to new units (1 to 2 weeks before free), full boss levels.
 - **Streak milestones (7, 30, 100 days):** a celebration screen and a share card for everyone, Sparks as designed (+20, +50, +150), and free users earn 1 streak freeze at 7 and 30 days.
 - **Lessons:** teach cards are woven into lessons (a short teach card before each new idea, anywhere in a lesson, not only at the start).
-- **Path:** lessons unlock in order. Any unit can be skipped by passing its checkpoint ("test out").
+- **Path:** lessons unlock in order. Any unit can be skipped by passing its checkpoint ("test out"). Since 2026-12-04 the path also starts at the learner's start unit, and units before it are offered as quick checks (see below).
 - **Replay:** any completed lesson can be replayed for half XP. Replays count toward the daily goal and streak. Replay is also the review mode at 0 hearts (no hearts lost while replaying).
 - **Checkpoint:** 12 to 15 mixed questions from the whole unit, pass at 80% correct, retry any time.
 - **Daily Bug:** percentile ("Top 12%") computed by the backend from everyone's solve times.
 - **Streak reminder:** default 7pm local, then shifts to the learner's usual practice time. Fires only if today's goal isn't done. Editable in Settings.
 - **Timeline:** launch moves to about week 25 to 28 (around June 2027 at 5 to 8 hours a week). One launch with everything above.
 - **Language:** English only at launch. All strings in the String Catalog.
+
+### Concept-first adaptive path (2026-12-04)
+
+Decided by Aydin on 2026-12-04. This **replaces the Lean MVP audience, end goal, and curriculum**, and moves Hand Fix and the code keyboard out of launch. Everything else in planning round 2 still stands.
+
+- **What the app teaches:** the software concepts people need to build with AI: what the AI is doing, the anatomy of an app, specs, reading what the AI wrote, Git, UI, how apps talk, servers and backends, databases, logins and security, debugging, shipping. Not how to write code.
+- **Learner:** no single persona. A few setup questions place each learner on a profile and adapt the path. Profiles: **Starter** (never shipped, starts at unit 1), **Builder** (uses app builders, has a prototype, starts at unit 2), **Shipper** (ships real things with an AI editor or terminal agent, starts at unit 9, Databases). Units before the start point are offered as quick checks. See `04-curriculum.md`.
+- **End goal:** build and ship real things with AI, and understand the parts they are made of.
+- **Concepts, not coding:** learners read code only as much as they need to understand what the AI wrote. Typing code by hand is cut from launch: Hand Fix and the code keyboard move to Later. Step 4 of the unit rhythm ("Fix it by hand") becomes **"Fix it with the AI"**: pick the right targeted fix or follow-up prompt.
+- **How it adapts at launch (Confirm or change, see open question 22):** only where a learner starts and which units they can skip. Every learner gets the same lessons. The learner's tool family changes examples only in Git, deploying, and reading project files. Different lessons per tool are out of scope.
+- **Placement is launch scope** (was V1.1): setup questions plus quick checks (about 4 items, no hearts, 80% skips the unit). Test out through the full checkpoint stays for every unit.
+- **Curriculum:** 12 launch units in a unit graph with prerequisites and skip rules per unit (`04-curriculum.md`). Packages and tests fold into other units. Unit ids are `u01` to `u12`. The lesson plan is rewritten in `18-lesson-plan.md` (issue #110).
+- **New exercise types:** Sort It and Pick the File (`05-exercise-types.md`, issue #108). "Trace the request" uses Order the Steps and "diagnose the symptom" uses Multiple Choice.
+- **Roadmap:** the adaptive work is milestone M3b (issues #107 to #117). M9 shrinks to Code X-ray. See `15-roadmap.md`.
 
 ### Operations (planning round 2, 2026-12-03)
 - **Hosting (hybrid):** the owner's Dell R720xd (256 GB RAM, at home), reached through a **Cloudflare Tunnel** (no open router ports, home IP hidden, free TLS), runs: the website (landing page, waitlist, `/privacy`, `/terms`, `/support`), waitlist storage, the content pipeline and review tool, the Docker sandboxes, and nightly backups of the Supabase database. **Supabase cloud** runs everything the app needs to be up: auth, database, Edge Functions (AI, IAP, Daily Bug, sync), and content pack storage. The app never depends on the home server being online.
@@ -112,7 +126,16 @@ This round **replaces the "no live AI at launch" part of the Lean MVP** above. E
 20. **Backend schema choices (issue #2).** `GET /me` shape is in `13-backend-api.md` (nested `profile`, `streak`, `xp`, `entitlement`, `sparks`). `entitlements.plan` is `free`, `subscription`, or `lifetime`. Learners can only read their own rows; every write (profile included) goes through Edge Functions. `daily_bugs` and `content_packs` are not readable directly (only through endpoints). `purchases` and `ai_calls` keep rows with `user_id` set to null after account deletion (anonymized records, correct daily caps). `unit_progress` was created too (in `12-data-models.md`, not in the issue list). Progress tables carry a `client_event_id` for idempotent sync. Edge Functions verify the JWT themselves (`verify_jwt = false`) so every error uses the standard format. Confirm or change.
 21. **CI choices (issue #62).** One workflow (`.github/workflows/ci.yml`) with a `changes` job: area jobs are skipped (which counts as passing) when their folders did not change, and any change under `.github/` runs every job. The `ios` job uses the `macos-26` runner and the iPhone 17 Pro simulator, with signing off. The `web` link check covers relative links only (external links are not fetched, to keep CI stable). The em dash scan also runs on iOS string catalogs. pnpm 12 fails install when a dependency's build script is not approved, so CI passes `--config.strict-dep-builds=false` for esbuild; approving esbuild in the pipeline's pnpm config would let CI drop that flag. Confirm or change.
 
+22. **How much the path adapts (Confirm or change).** Aydin did not explicitly pick this level. Picked the simplest: setup answers change only the start unit and which units are offered as quick checks; every learner gets the same lessons; the tool family (app builder vs editor and terminal) changes examples only in `u04` (reading project files), `u05` (Git), and `u12` (deploying). Different lessons per tool are out of scope.
+23. **Code X-ray: keep or defer.** Picked the simplest option that matches "shrink M9": keep Code X-ray at launch for following data in `u04` (Reading what the AI wrote), and M9 becomes Code X-ray only. Deferring it would drop M9 and its two issues (#83, #84). Confirm or change.
+24. **Unit graph details (issue #107).** Picked where the issue left room: 12 units in the issue's draft order; prerequisites as listed in `04-curriculum.md`; the Shipper start unit is `u09` (Databases), so `u10` (security), `u11` (When it breaks), and `u12` (Shipping) are never offered as quick checks to anyone; units before the start point stay open and never block it (prerequisites are used for struggling suggestions and content review, not as hard locks); the path is linear from the start unit. About 6 lessons per unit (Git keeps 8), around 74 in total, final count set by `18-lesson-plan.md`. Confirm or change.
+25. **Skip offers by profile only.** Quick checks are offered by profile (start point), not by single answers. For example, a Builder who answers "I use Git myself" is not offered a quick check for `u05`, but can still test out through its checkpoint. Confirm, or add answer-based offers in `19-screens.md`.
+26. **Quick check vs test out.** Both exist at launch: the quick check (about 4 items, no hearts) is offered only for units before the start point; test out (the full 12 to 15 question checkpoint, 80%) works for any unit. Confirm, or merge them into one.
+27. **Existing Unit 1 content.** The bundled `u01` pack holds the old coding-first Unit 1 items (Predict the Output and Tap the Line on JavaScript values). Until #110 and the new Unit 1 content land, the pack stays as is so the app keeps working; the items that still fit move to `u04` (Reading what the AI wrote). Content issues #27, #39 to #47, #59, and #89 describe the old 11 units and need rescoping (listed in the PR for #107). Confirm or change.
+28. **Lesson `step` values.** The data model's lesson `step` value `fixByHand` should become `fixWithAI` to match the new rhythm. That change belongs to `12-data-models.md` and `18-lesson-plan.md` (issues #108 to #110). Confirm the name.
+
 ## Resolved questions
 - **Pool exercises and Sparks** (2026-12-03): kept as designed. Pre-generated Spot the Bug and Code Review items cost free users 1 Spark each; paid users draw from the monthly grant. About 2 full lessons a day on the free allowance.
 - **Paid value at launch** (was open question 1): resolved by planning round 2. Live AI, Sparks, boss levels, streak freezes, Daily Bug archive, and early access are all paid value at launch.
-- **Exercise ids and units** (was open question 6): units are `u01` to `u11`, lessons `u01-l01`, checkpoints `u01-cp`, boss levels `u01-boss`. Exercise ids keep the type prefix and use the unit id: `po_u01_0001`. See `18-lesson-plan.md`.
+- **Primary target user and end goal** (were open questions 1 and 2 in the first version of this doc): resolved 2026-12-04 by the concept-first adaptive path. No single persona: setup questions place learners on Starter, Builder, or Shipper. End goal: build and ship real things with AI and understand the parts they are made of.
+- **Exercise ids and units** (was open question 6): units are `u01` to `u11` (`u01` to `u12` since the 2026-12-04 unit graph), lessons `u01-l01`, checkpoints `u01-cp`, boss levels `u01-boss`. Exercise ids keep the type prefix and use the unit id: `po_u01_0001`. See `18-lesson-plan.md`.
