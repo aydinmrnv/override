@@ -1,4 +1,4 @@
-import { mkdtemp, readFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -17,6 +17,22 @@ import { REPO_ROOT } from "./helpers.ts";
 const CONTENT = path.join(REPO_ROOT, "content");
 const BUNDLED = path.join(REPO_ROOT, "ios", "LearnApp", "Resources", "ContentPacks");
 const NOW = new Date("2026-12-03T00:00:00.000Z");
+
+const TEACH_CARD = {
+  id: "tc_u01_9001",
+  type: "teachCard",
+  unitId: "u01",
+  concepts: ["strings"],
+  language: "javascript",
+  basedOn: [],
+  payload: {
+    title: "Strings and numbers",
+    body: "Text in quotes is a string. Adding a string and a number joins them.",
+    code: ['"2" + 2  // "22"'],
+    glossaryTerm: "string",
+    highlightLine: 0,
+  },
+};
 
 function clone(content: AuthoredContent): AuthoredContent {
   return structuredClone(content);
@@ -60,6 +76,46 @@ describe("content packs", () => {
     const content = clone(await readAuthoredContent(CONTENT));
     (content.lessons[0]!.exercises as unknown[]).push({ kind: "static", id: "po_u01_9999" });
     expect(() => bundle(content, undefined, NOW)).toThrow(/po_u01_9999/);
+  });
+
+  it("reads a teach card from content/exercises and packs it with its lesson", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "content-"));
+    await cp(CONTENT, dir, { recursive: true });
+    await writeFile(path.join(dir, "exercises", "static", "tc_u01_9001.json"), JSON.stringify(TEACH_CARD));
+    const lessonFile = path.join(dir, "lessons", "u01-l01.json");
+    const lesson = JSON.parse(await readFile(lessonFile, "utf8"));
+    lesson.exercises.unshift({ kind: "teachCard", id: "tc_u01_9001" });
+    await writeFile(lessonFile, JSON.stringify(lesson));
+
+    const content = await readAuthoredContent(dir);
+    const { files } = bundle(content, undefined, NOW);
+    const pack = JSON.parse(files.get(packFileName("u01"))!) as ContentPack;
+    expect(pack.exercises.find((e) => e.id === "tc_u01_9001")).toEqual(TEACH_CARD);
+  });
+
+  it("rejects a teach card that breaks the teach card rules", async () => {
+    const bad = [
+      { ...TEACH_CARD, payload: { ...TEACH_CARD.payload, title: "  " } },
+      { ...TEACH_CARD, payload: { ...TEACH_CARD.payload, code: ["1", "2", "3", "4", "5", "6", "7"] } },
+      { ...TEACH_CARD, payload: { ...TEACH_CARD.payload, highlightLine: 1 } },
+      { ...TEACH_CARD, explanation: "Teach cards have no answer to explain." },
+    ];
+    for (const card of bad) {
+      const dir = await mkdtemp(path.join(tmpdir(), "content-"));
+      await cp(CONTENT, dir, { recursive: true });
+      await writeFile(path.join(dir, "exercises", "static", "tc_u01_9001.json"), JSON.stringify(card));
+      await expect(readAuthoredContent(dir)).rejects.toThrow(/tc_u01_9001/);
+    }
+  });
+
+  it("rejects a lesson that points at a missing teach card", async () => {
+    const content = clone(await readAuthoredContent(CONTENT));
+    (content.lessons[0]!.exercises as unknown[]).push({ kind: "teachCard", id: "tc_u01_9999" });
+    expect(() => bundle(content, undefined, NOW)).toThrow(/tc_u01_9999/);
+    const asStatic = clone(await readAuthoredContent(CONTENT));
+    asStatic.exercises.push(structuredClone(TEACH_CARD));
+    (asStatic.lessons[0]!.exercises as unknown[]).push({ kind: "static", id: "tc_u01_9001" });
+    expect(() => bundle(asStatic, undefined, NOW)).toThrow(/tc_u01_9001/);
   });
 
   it("rejects a lesson or exercise whose unit does not exist", async () => {

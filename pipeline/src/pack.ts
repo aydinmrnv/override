@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { ExerciseEnvelopeSchema, ExerciseSchema } from "./schemas.ts";
+import { ExerciseEnvelopeSchema, ExerciseSchema, TeachCardSchema } from "./schemas.ts";
 
 /** Bump when the pack or manifest shape changes in a way older apps can't read. */
 export const PACK_FORMAT_VERSION = 1;
@@ -97,6 +97,13 @@ export async function readAuthoredContent(contentDir: string): Promise<AuthoredC
   const exercises: JSONObject[] = [];
   for (const file of await jsonFiles(path.join(contentDir, "exercises"))) {
     const exercise = await readObject(file);
+    if (exercise.type === "teachCard") {
+      // Teach cards share the folder but not the graded envelope (no explanation or difficulty).
+      const card = TeachCardSchema.safeParse(exercise);
+      if (!card.success) throw new Error(`${file}: ${card.error.message}`);
+      exercises.push(exercise);
+      continue;
+    }
     const envelope = ExerciseEnvelopeSchema.safeParse(exercise);
     if (!envelope.success) throw new Error(`${file}: ${envelope.error.message}`);
     const full = ExerciseSchema.safeParse(exercise);
@@ -136,11 +143,16 @@ export function buildPack(content: AuthoredContent, unitId: string, version: num
     throw new Error(`Unit ${unitId}: first lesson ${String(firstLessonId)} is not in content/lessons`);
   }
 
-  const exerciseIds = new Set(exercises.map((e) => String(e.id)));
+  // `static` refs must point at an exercise and `teachCard` refs at a teach card, both in this unit.
+  const exerciseIds = new Set(exercises.filter((e) => e.type !== "teachCard").map((e) => String(e.id)));
+  const teachCardIds = new Set(exercises.filter((e) => e.type === "teachCard").map((e) => String(e.id)));
   for (const lesson of lessons) {
     for (const ref of lesson.exercises as JSONObject[]) {
       if (ref.kind === "static" && !exerciseIds.has(String(ref.id))) {
         throw new Error(`Lesson ${String(lesson.id)} references exercise ${String(ref.id)}, which is not in unit ${unitId}`);
+      }
+      if (ref.kind === "teachCard" && !teachCardIds.has(String(ref.id))) {
+        throw new Error(`Lesson ${String(lesson.id)} references teach card ${String(ref.id)}, which is not in unit ${unitId}`);
       }
     }
   }
