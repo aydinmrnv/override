@@ -28,13 +28,14 @@ LearnApp
         ├── Learn: NavigationStack(HomeView)
         │   ├── LessonStartCard ...................... popover on a path node
         │   ├── LessonRunnerView ..................... fullScreenCover (lessons, replays, checkpoints, boss levels)
-        │   │   ├── LessonCompleteView / CheckpointResultView ... inside the same cover
+        │   │   ├── LessonCompleteView / CheckpointResultView / QuickCheckResultView ... inside the same cover
         │   │   ├── StreakMilestoneView ............... inside the same cover
         │   │   ├── OutOfHeartsSheet .................. sheet (medium)
         │   │   ├── OutOfSparksSheet .................. sheet (medium)
         │   │   ├── PaywallView ....................... fullScreenCover (nested)
         │   │   └── GlossarySheet ..................... sheet (medium, large)
         │   ├── CheckpointIntroView / BossIntroView .. sheet (large)
+        │   ├── QuickCheckIntroView .................. sheet (large); the run uses LessonRunnerView (.quickCheck)
         │   ├── StreakDetailSheet, HeartsSheet ....... sheet (medium)
         │   └── SparkStoreView ....................... sheet (large)
         ├── Daily: NavigationStack(DailyBugView)
@@ -43,6 +44,7 @@ LearnApp
         │   └── DailyBugArchiveView .................. push (paid)
         └── Profile: NavigationStack(ProfileView)
             ├── SettingsView ......................... push
+            │   ├── OnboardingQuestionsView (redo) ... push
             │   └── DeleteAccountView ................ push
             ├── SparkStoreView ....................... sheet (large)
             └── PaywallView .......................... fullScreenCover
@@ -53,7 +55,7 @@ Global: SignInPromptView (sheet, medium), share sheet (system ShareLink), Offlin
 |---|---|---|
 | Push (`NavigationLink`) | Drill-down inside a tab: Settings, Delete account, Daily Bug archive | Back button, swipe back |
 | `fullScreenCover` | Anything that takes over: lessons, Daily Bug play, paywall, onboarding | Has its own close button. Never stack two covers except paywall over a lesson. |
-| Sheet (detents) | Short decisions and info: out of hearts or Sparks, sign in prompt, glossary, streak and hearts info, Spark store, checkpoint and boss intros | Drag indicator visible, swipe to dismiss allowed |
+| Sheet (detents) | Short decisions and info: out of hearts or Sparks, sign in prompt, glossary, streak and hearts info, Spark store, checkpoint, quick check, and boss intros | Drag indicator visible, swipe to dismiss allowed |
 | Popover | `LessonStartCard` on a path node | `.presentationCompactAdaptation(.popover)` |
 | `confirmationDialog` / `alert` | Quit lesson, sign out, purchase errors | System styling |
 
@@ -115,7 +117,7 @@ Components live in `LearnKit/DesignSystem/Components` unless they need app servi
 | `OptionCard` | Yes | No | Predict the Output, Multiple Choice, diagnose and fix steps, verdicts, plan cards (styled variant) |
 | `TokenChip` | Yes | No | Fill the Blank word bank, Prompt Duel chip builder, identifier chips on the code keyboard |
 | `ResultBanner` | Yes | No | Every graded exercise |
-| `PathNode` | Yes | No | `HomeView` path. States: locked, available, current, complete, checkpoint, boss, early access |
+| `PathNode` | Yes | No | `HomeView` path. States: locked, available, current, complete, skipped, checkpoint, boss, early access |
 | `ProgressHeader` | Yes | No | `LessonRunnerView`, `DailyBugPlayView` (timer variant) |
 | `AIBadge` | No (from `02-brand.md`) | No | Next to AI-written code ("AI wrote this") and AI speech. Two styles: `.teacher`, `.confident` |
 | `ExerciseScaffold` | No | No | Shared layout for exercise screens: prompt, content, answer area, bottom button |
@@ -127,6 +129,7 @@ Components live in `LearnKit/DesignSystem/Components` unless they need app servi
 | `PlaceholderContent` | No | Yes (app) | Empty states. Rename to `EmptyStateView` when M10 polish lands (optional) |
 | `ErrorStateView` | No | No | Full-area errors with Retry |
 | `CelebrationBurst` | No | No | Lesson complete, milestone (fade under Reduce Motion) |
+| `PathStatusCard` | No | No | Shared card for `StreakStatusCard`, `StartPointCard`, `PrerequisiteSuggestionCard` on `HomeView`: icon, text, up to two buttons, close button |
 
 `AIBadge` styles: `.teacher` is a neutral outline badge with the label "AI"; `.confident` is a filled accent badge with "AI" and the caption "AI wrote this". Final treatment comes from the design issue (open question 4 in `00-decisions.md`).
 
@@ -178,17 +181,40 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **A11y:** same as `SpotTheBugView` (S22).
 
 ### S3. Quick questions
-> **Being replaced (2026-12-04).** The questions below are the old coding-first set. The concept-first plan (`04-curriculum.md`, "Learner profiles and start points") replaces them with setup questions that place each learner on a profile (Starter, Builder, Shipper) and a start unit. Issue #109 rewrites S3 with those questions and the exact answer-to-profile rule, and adds the quick check screen and the struggling rule.
+- **View:** `OnboardingQuestionsView` (five pages, one question each). Folder `Features/Onboarding/`. Pure logic (`SetupAnswers`, `LearnerProfile`, `ToolFamily`, the rule below) lives in LearnKit (issue #113).
+- **Purpose:** collect the setup answers and the daily goal, place the learner on a learner profile (start unit and quick check offers, `04-curriculum.md`) and a tool family (examples only). Saved on the device first, then sent with `PATCH /me` (queued if offline). Guests work the same way.
+- **Entry:** S2 Continue. Also Settings "Redo setup" (pages 1 to 4 only, see S57).
+- **Layout (each page):** progress bar, question in `.title3` semibold, optional one-line hint in `.subheadline` secondary, 3 to 5 `OptionCard`s, `PrimaryButton` "Continue" (disabled until a choice). Tapping a card selects it; no auto-advance (avoids accidental taps). Back (system back button) returns to the previous page with its answer kept, except on page 1 (S2 can't be undone).
+- **Questions** (option keys in brackets are the stored values; fields `shippedLevel`, `gitLevel`, `aiTools`, `buildGoal` in `12-data-models.md`, "Setup answers and learner profile", sent with `PATCH /me` together with `learnerProfile` and `toolFamily`):
+  1. "Have you shipped something?" Single choice. "Never" [`never`] / "A prototype only I use" [`prototype`] / "Something real people use" [`realUsers`].
+  2. "Git?" Hint: "The tool that saves versions of your code." Single choice. "Never heard of it" [`neverHeard`] / "The AI does it for me" [`aiDoesIt`] / "I use it myself" [`usesIt`].
+  3. "Which AI tools do you use?" Hint: "Pick all that apply." Multi-select. "AI chat" [`chat`] / "App builders (Lovable, Bolt, Replit, v0)" [`appBuilder`] / "AI editors (Cursor, Windsurf)" [`aiEditor`] / "Terminal agents (Claude Code, Codex)" [`terminalAgent`] / "None yet" [`none`]. "None yet" is exclusive: selecting it clears the others, and selecting any other option clears it. Continue needs at least one selection. Tool names are lesson content, not brand strings: they live in the String Catalog like any other copy and never use `Brand`.
+  4. "What do you want to build?" Single choice. "A website" [`website`] / "A mobile app" [`mobileApp`] / "A tool for my work" [`workTool`] / "A product with logins and payments" [`product`].
+  5. "Pick a daily goal." Unchanged: "1 lesson a day (about 5 min)" / "2 lessons a day (about 10 min)" / "3 lessons a day (about 15 min)". Default selected: 1 lesson.
+- **Learner profile rule** (first matching row wins; computed on the device when page 4 is answered, stored as `learnerProfile`):
 
-- **View:** `OnboardingQuestionsView` (three pages, one question each).
-- **Purpose:** collect experience, goal, daily goal for `PATCH /me` (queued if offline).
-- **Layout (each page):** progress bar, question in `.title3` semibold, 3 to 4 `OptionCard`s, `PrimaryButton` "Continue" (disabled until a choice). Tapping a card selects it; no auto-advance (avoids accidental taps).
-- **Questions:**
-  1. "How much have you coded?" "I've never coded" / "I've built things with AI tools" / "Some coding".
-  2. "What do you want to do?" "Build my own app" / "Understand AI code" / "School" / "Career".
-  3. "Pick a daily goal." "1 lesson a day (about 5 min)" / "2 lessons a day (about 10 min)" / "3 lessons a day (about 15 min)". Default selected: 1 lesson.
-- **Analytics:** `onboarding_step` (step: `experience` / `goal` / `daily_goal`, answer: option key).
-- **A11y:** cards are buttons with `.isSelected` trait; the question is a header.
+| # | Shipped (page 1) | Git (page 2) | AI tools (page 3) | Profile | Start unit |
+|---|---|---|---|---|---|
+| 1 | `realUsers` | `usesIt` | includes `aiEditor` or `terminalAgent` | Shipper (`shipper`) | `u09` Databases |
+| 2 | `prototype` or `realUsers` | any | any | Builder (`builder`) | `u02` Anatomy of an app |
+| 3 | `never` | any | any | Starter (`starter`) | `u01` What the AI is actually doing |
+
+  - Page 4 (what to build) never changes the profile or the start unit. It is stored for later use (for example choosing boss level projects) and analytics.
+  - A Shipper needs all three signals because their start unit skips Git (`u05`), the UI, and how apps talk. Someone who ships real things but answers "Never heard of it" or "The AI does it for me" for Git, or uses only chat and app builders, is a Builder and starts at `u02`.
+- **Tool family rule** (stored as `toolFamily`, changes examples only in `u04`, `u05`, and `u12`, never which lessons run):
+
+| AI tools (page 3) | Tool family |
+|---|---|
+| Includes `aiEditor` or `terminalAgent` | Editor and terminal (`editorAndTerminal`) |
+| Anything else (`chat`, `appBuilder`, `none`) | App builder (`appBuilder`) |
+
+- **Start unit and quick check offers** come from the unit graph, not from extra rules here: the start unit is the first unit on the path whose `skippableBy` does not list the learner's profile, and every unit before it is offered as a quick check (S54). With the launch graph this gives the start units in the table above.
+- **States:**
+  - Offline: everything works; the `PATCH /me` call is queued.
+  - Returning learner who restored progress on S1: S3 still runs if the account has no setup answers (`setupCompletedAt` is null), and is skipped if it has them.
+- **Actions:** Continue on page 5 saves the answers, profile, tool family, and daily goal, then goes to S4.
+- **Analytics:** `onboarding_step` (step: `shipped` / `git` / `ai_tools` / `build_goal` / `daily_goal`, answer: option key; for `ai_tools` the selected keys joined with commas in the order listed above). `learner_profile_set` *(new)* (profile, tool_family, source: `onboarding`) when page 4 is confirmed.
+- **A11y:** the question is a header and the hint is read after it. Single-choice cards are buttons with the `.isSelected` trait. Multi-select cards on page 3 are toggles: VoiceOver reads "AI editors, Cursor, Windsurf, selected" / "not selected", and the page has the hint "Pick all that apply." Choosing "None yet" announces "Other choices cleared." when it clears selections. Cards grow with Dynamic Type (text wraps, no truncation) and keep 44pt minimum height.
 
 ### S4. Notification primer
 - **View:** `NotificationPrimerView`.
@@ -209,7 +235,9 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - Skip this step for users who are already paid (restored via sign in).
 
 ### S7. Land on the path
-- `RootView` switches to tabs, Learn selected, the first lesson node is `current` and its `LessonStartCard` opens automatically once.
+- `RootView` switches to tabs, Learn selected. The first lesson of the learner's start unit (S3) is `current`, and the path scrolls to it.
+- **Starter:** the start unit is `u01`, so the path looks as before: the current node's `LessonStartCard` opens automatically once.
+- **Builder and Shipper:** `StartPointCard` (S8, layout item 3) shows above the path, and the current node's `LessonStartCard` does not auto-open (one thing at a time). The card is the S7 entry to quick checks.
 - **Analytics:** `onboarding_complete` (duration_s).
 
 ---
@@ -223,10 +251,13 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **Layout:**
   1. Stats bar (streak, {Sparks}, hearts), see 1.2.
   2. `OfflineBanner` (when offline).
-  3. `StreakStatusCard` (only when relevant, dismissible): streak lost or freeze used (copy below).
+  3. One status card at a time, in this priority (each dismissible with a close button, 44pt):
+     - `StreakStatusCard` (only when relevant): streak lost or freeze used (copy below).
+     - `PrerequisiteSuggestionCard` (S56): the learner struggled in a unit.
+     - `StartPointCard` (Builder and Shipper, until dismissed or until every unit before the start point is completed or skipped): "You start at Unit {n}: {unit title}." / "The units before it are open. Take a quick check to skip one, or play it any time." Buttons: `PrimaryButton` "Start Unit {n}" (opens the current node's `LessonStartCard`) and `SecondaryButton` "See earlier units" (scrolls to Unit 1). After Redo setup (S57) it shows again with the new start unit.
   4. Daily goal strip: "Today: 1 of 2 lessons" with a small progress ring. Done: "Goal done. Streak safe."
   5. Scrolling path. For each unit:
-     - `PathUnitHeader`: "Unit {n}", unit title, one-line description, progress ("4 of 8").
+     - `PathUnitHeader`: "Unit {n}", unit title, one-line description, progress ("4 of 8"). Units before the start point that are not completed or skipped add a "Before your start point" tag and a `SecondaryButton` "Quick check" (opens `QuickCheckIntroView`, S54). Skipped units show a "Skipped" tag instead of the progress count.
      - Lesson nodes in a gentle zigzag, then the checkpoint node, then the boss node.
   6. Early access units at the end (see states).
 - **Node states (`PathNode`):**
@@ -234,7 +265,9 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 | State | Look | Tap |
 |---|---|---|
 | Locked | Muted, lock glyph | Small popover "Finish the lesson before this one." |
+| Available | Normal look, no ring. Lessons in units before the start point that haven't been played | `LessonStartCard` with Start (normal lesson, full XP, hearts as usual) |
 | Current | Accent, larger, pulsing ring (static under Reduce Motion) | `LessonStartCard` with Start |
+| Skipped | Muted fill with a skip glyph (`forward.end` style). Unplayed lessons in a skipped unit | `LessonStartCard` with Start (a first play: normal lesson, full XP, hearts as usual) |
 | Complete | Check glyph | `LessonStartCard` with Replay (half XP) |
 | Checkpoint | Flag glyph. Tappable even when locked (test out) | `CheckpointIntroView` |
 | Boss | Distinct shape, crown-free (use a "flag.checkered" style glyph), lock for free | `BossIntroView` |
@@ -242,8 +275,9 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 | Early access (free) | Locked with "Free on {date}" on the unit header | `PaywallView` (trigger `early_access`) |
 | Not downloaded | Cloud glyph on the unit header | Tap a node: download with progress on the node, then open |
 
+- **Which node is current:** the first lesson, in path order at or after the start unit, that is not completed and whose unit is not completed or skipped. There is only one current node. Lessons in units before the start point are `available` (or complete or skipped), never locked. A unit after the start point unlocks when the unit before it is completed or skipped (`04-curriculum.md`). A unit that has any progress is never shown locked, even if the start point moved (S57).
 - **States:**
-  - First time: auto-scroll to the current node; `LessonStartCard` opens once (S7).
+  - First time: auto-scroll to the current node; `LessonStartCard` opens once for Starters (S7).
   - Returning: scroll to the current node on appear, not on every tab switch.
   - Offline + unit not downloaded: tapping shows "Connect to download this unit." on the node popover.
   - Pack download failed: unit header shows "Couldn't download. Tap to retry."
@@ -252,8 +286,8 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **`StreakStatusCard` copy:**
   - Freeze used: "A streak freeze saved your {streak} day streak."
   - Streak lost: "Your streak reset. Start a new one today." Button "Start a lesson" (opens current node).
-- **Analytics:** `streak_lost` (when the lost card first shows), `streak_freeze_used` (when the freeze card first shows). Node taps are not tracked.
-- **A11y:** each node is a button: "Lesson 3, Reading a diff, complete. Replay." / "Lesson 4, Undo, current." / "Checkpoint, Unit 6, locked. Double tap to test out." Unit headers are headers (rotor navigation by unit). The zigzag is visual only; reading order is top to bottom.
+- **Analytics:** `streak_lost` (when the lost card first shows), `streak_freeze_used` (when the freeze card first shows), `start_point_card_tap` *(new)* (button: `start` / `earlier_units` / `dismiss`). Node taps are not tracked.
+- **A11y:** each node is a button: "Lesson 3, Reading a diff, complete. Replay." / "Lesson 4, Undo, current." / "Lesson 2, Commits, skipped. Double tap to play." / "Checkpoint, Unit 6, locked. Double tap to test out." The "Quick check" button reads "Quick check, Unit 2. Skip this unit if you already know it." `StartPointCard` is one container: its text, then its two buttons. Unit headers are headers (rotor navigation by unit). The zigzag is visual only; reading order is top to bottom.
 
 ### S9. Lesson start card
 - **View:** `LessonStartCard` (popover from a node).
@@ -290,12 +324,12 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 
 ### S13. Lesson runner
 - **View:** `LessonRunnerView` with `@Observable LessonSession`. Presented as `fullScreenCover`.
-- **Modes:** `.lesson`, `.replay` (half XP, no hearts lost), `.review` (a replay started from the out of hearts flow; same rules as replay), `.checkpoint` (no hearts, see S30), `.boss` (see S33).
+- **Modes:** `.lesson`, `.replay` (half XP, no hearts lost), `.review` (a replay started from the out of hearts flow; same rules as replay), `.checkpoint` (no hearts, see S30), `.quickCheck` (no hearts, no XP, see S54), `.boss` (see S33).
 - **Purpose:** run a sequence of teach cards and exercises, one per screen.
 - **Entry:** `LessonStartCard`, `StreakStatusCard`, `OutOfHeartsSheet` ("Practice without hearts"), `CheckpointIntroView`, `BossIntroView`, `learn://lesson/{id}`.
 - **Layout:**
   1. `ProgressHeader`: close button (leading, "xmark"), progress bar (teach cards and exercises both count as steps), hearts (free, mode `.lesson` only; hidden for paid, replay, checkpoint).
-  2. Mode tag under the header when not a normal lesson: "Replay: half XP", "Practice: no hearts", "Checkpoint {n} of {total}".
+  2. Mode tag under the header when not a normal lesson: "Replay: half XP", "Practice: no hearts", "Checkpoint {n} of {total}", "Quick check {n} of {total}".
   3. Current step view (teach card or exercise view) inside `ExerciseScaffold`.
   4. Bottom: `PrimaryButton` (Check, then Continue in the `ResultBanner`).
 - **Flow rules:**
@@ -310,7 +344,8 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
   - Loading: none (content is local). If the pack is missing (deleted cache), show `ErrorStateView` "This lesson needs a quick download." with Download (online) or "Connect to download this lesson." (offline).
   - Paywall over the lesson (from out of hearts or {Sparks}): on purchase success, dismiss paywall and resume on the same step with hearts refilled (unlimited).
   - App backgrounded: the session stays in memory; nothing is timed except Daily Bug.
-- **End:** after the last step, the cover's content transitions to `LessonCompleteView` (S29), or `CheckpointResultView` (S31).
+- **Struggling count:** in `.lesson` and `.replay` modes the session counts wrong graded answers (each wrong step of Spot the Bug counts once). The count feeds the struggling rule (S56) when the lesson ends, completed or not. Checkpoints, quick checks, boss levels, and review mode don't count.
+- **End:** after the last step, the cover's content transitions to `LessonCompleteView` (S29), `CheckpointResultView` (S31), or `QuickCheckResultView` (S55).
 - **Analytics:** `lesson_start` (lesson_id, is_replay), `lesson_quit` (lesson_id, exercise_index), `hearts_empty` (lesson_id).
 - **A11y:** close button "Quit lesson". Progress bar "Step 4 of 12". Hearts "3 hearts left". On each new step, VoiceOver focus moves to the prompt.
 
@@ -552,7 +587,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 
 ### S31. Checkpoint result
 - **View:** `CheckpointResultView` (inside the lesson cover).
-- **Layout (pass):** title "Checkpoint passed", score "{right} of {total} ({pct}%)", XP earned, test out only: "Unit {n} skipped.", `PrimaryButton` "Continue" (next unit's first lesson becomes current).
+- **Layout (pass):** title "Checkpoint passed", score "{right} of {total} ({pct}%)", XP earned, test out only: "Unit {n} skipped." (saved as unit progress `status` `skipped` with `skip_method` `testOut`, synced as a `unitSkips` event), `PrimaryButton` "Continue" (next unit's first lesson becomes current).
 - **Layout (fail):** title "Not this time", "{right} of {total} ({pct}%). You need 80%.", list of the concepts missed (max 3, from item concepts), `PrimaryButton` "Try again", `SecondaryButton` "Back to the path". Normal (not test out) fail also suggests "Replay lesson {n}" for the weakest concept.
 - **Analytics:** `checkpoint_result` (unit_id, score, passed, is_test_out).
 - **A11y:** result announced with the percentage.
@@ -574,6 +609,66 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 - **Free preview:** only the first step runs (per `18-lesson-plan.md` it is usually a Build Challenge, so it follows "Live AI rules": {Sparks} or fallback; no hearts lost). After its result, Continue opens `PaywallView` (trigger `boss`). Purchase: continue to step 2 in place. Close: the cover closes, preview progress is not saved.
 - **End:** `LessonCompleteView` variant `.boss`.
 - **Analytics:** `boss_step_result` (unit_id, step, passed) per step; `paywall_view` (trigger `boss`).
+
+## Adaptive path (quick checks, struggling, redo setup)
+
+Added by issue #109 for the concept-first adaptive path (`04-curriculum.md`, "Learner profiles and start points"). Folder `Features/Path/` for the cards, `Features/QuickCheck/` for S54 and S55. Path rules (start unit, quick check offers, prerequisites) are pure functions in LearnKit (`PathPlanner`, issue #113).
+
+### S54. Quick check intro
+- **View:** `QuickCheckIntroView` (sheet, large).
+- **Purpose:** let a learner prove they know a unit before their start point and skip it.
+- **Entry:** "Quick check" on a `PathUnitHeader` (S8) for a unit before the start point that is not completed or skipped; `StartPointCard` "See earlier units" leads to those headers. Units at or after the start point never offer a quick check (test out through the checkpoint is the way to skip them, S30).
+- **Layout:**
+  1. Glyph (`forward.end` style), title "Quick check: Unit {n}", subtitle: the unit title.
+  2. Body: "5 questions from this unit. Get 4 right to skip it."
+  3. Facts row: "About 2 min", "No hearts needed", "Retry any time".
+  4. Concepts list: "Covers: {concept}, {concept}, {concept}" (the unit's first 3 `concepts`).
+  5. `PrimaryButton` "Start quick check"; `SecondaryButton` "Not now".
+- **Items:** 5 items drawn at random from the static graded items of the unit's checkpoint lesson (`checkpointLessonId`): never teach cards, pool references, or live steps. Each attempt is a fresh draw. The pipeline checks that every unit with a non-empty `skippableBy` has at least 5 such items in its checkpoint.
+- **Run:** `LessonRunnerView` mode `.quickCheck`: progress "Question {k} of 5", no hearts (free learners at 0 hearts can still take it), no XP, `ResultBanner` as normal (no XP chip). Quitting uses the normal quit dialog and saves nothing.
+- **States:**
+  - Pack not downloaded: Start downloads first (progress in the button); offline: button disabled with "Connect to download this unit."
+  - Unit already skipped or completed: never shown (the button is gone from the header).
+- **Actions:** Start opens the runner (dismiss the sheet first, then present the cover). Not now dismisses.
+- **Analytics:** `quick_check_start` *(new)* (unit_id) on Start.
+- **A11y:** title is a header; the facts row reads as one element ("About 2 minutes. No hearts needed. Retry any time."). Start is the last element.
+
+### S55. Quick check result
+- **View:** `QuickCheckResultView` (inside the lesson cover).
+- **Pass rule:** 4 or 5 correct out of 5 (80%). Pure function in LearnKit (issue #113); the 80% boundary is tested.
+- **Layout (pass):**
+  1. Check glyph, title "Unit {n} skipped".
+  2. "{right} of 5 correct."
+  3. Body: "You can still play its lessons any time."
+  4. `PrimaryButton` "Continue" (closes the cover; the unit header shows "Skipped" and its unplayed lessons show the skipped state).
+- **Layout (fail):**
+  1. Title "Not quite".
+  2. "{right} of 5 correct. You need 4 to skip."
+  3. Concepts missed (max 3, from the wrong items' `concepts`).
+  4. `PrimaryButton` "Play Unit {n}" (closes the cover and opens the unit's first unplayed lesson's `LessonStartCard`); `SecondaryButton` "Back to the path".
+- **What a pass saves:** unit progress `status` `skipped` with `skip_method` `quickCheck` (`12-data-models.md`, "Unit progress status"), synced as a `unitSkips` event through `POST /progress/sync`. No XP, no {Sparks}, and it doesn't count toward the daily goal or streak (`14-gamification.md`). Attempts are logged as usual. A failed quick check saves nothing but the attempts.
+- **Celebration:** none beyond the success haptic (it is a placement step, not a win).
+- **Analytics:** `quick_check_result` *(new)* (unit_id, correct, total, passed).
+- **A11y:** result announced: "Unit 2 skipped. 4 of 5 correct." or "Not quite. 3 of 5 correct. You need 4 to skip." Focus lands on the title.
+
+### S56. Prerequisite suggestion (struggling)
+- **View:** `PrerequisiteSuggestionCard` (a `PathStatusCard` on `HomeView`, S8 layout item 3).
+- **Purpose:** when a learner struggles in a unit, point them to the unit it builds on.
+- **Struggling rule:** a lesson in `.lesson` or `.replay` mode ends (completed, quit, or ended at 0 hearts) with **3 or more wrong graded answers** (S13 "Struggling count"). Then the app looks at the lesson's unit `prerequisites` (`12-data-models.md`) in listed order and picks the first one that is not completed by playing it (skipped or never played). If there is one, the card shows the next time the path appears. If every prerequisite was completed, or the unit has none, nothing shows.
+- **Limits:** at most one suggestion per unit, ever: tapping either button or the close button marks it as shown. Only one status card shows at a time (S8 priority).
+- **Layout:** icon (`lightbulb`), text "Stuck on {unit title}? It builds on Unit {m}: {prerequisite title}.", `PrimaryButton` "Try Unit {m}" (scrolls to that unit and opens the `LessonStartCard` of its first unplayed lesson), `SecondaryButton` "Keep going" (dismisses).
+- **States:** the suggested unit was skipped: the card text adds "You skipped it, so a quick review could help." Offline: same (content is local).
+- **Analytics:** `prerequisite_suggested` *(new)* (unit_id, suggested_unit_id) when the card first shows; `prerequisite_suggestion_tap` *(new)* (unit_id, suggested_unit_id, action: `try` / `dismiss`).
+- **A11y:** one container read in order: text, then buttons. The close button reads "Dismiss suggestion". No announcement (it is not a result).
+
+### S57. Redo setup
+- **View:** `OnboardingQuestionsView` in redo mode (push from Settings, "Redo setup").
+- **Purpose:** re-answer the setup questions and move the start point.
+- **Layout:** pages 1 to 4 of S3 (no daily goal page; the daily goal has its own Settings row), with the current answers preselected. Same layout and rules as S3. The last page's button reads "Save".
+- **Behavior on Save:** recompute the learner profile and tool family (S3 rules), save locally, `PATCH /me` with the full set of setup answers (queued if offline), pop back to Settings, and show the inline confirmation "Your path now starts at Unit {n}." under the row. Completed and skipped units stay as they are. The current node moves by the S8 rule. Units with any progress never become locked. If the profile changed and the new start unit has units before it, `StartPointCard` shows again.
+- **States:** back from page 1 without saving: nothing changes. Unchanged answers: Save still works and changes nothing.
+- **Analytics:** `learner_profile_set` *(new)* (profile, tool_family, source: `redo`) on Save.
+- **A11y:** as S3. The confirmation is announced.
 
 ---
 
@@ -656,6 +751,7 @@ Folder `Features/Profile/`.
 | Section | Row | Control | Default | Notes |
 |---|---|---|---|---|
 | Learning | Daily goal | Picker: 1, 2, 3 lessons | From onboarding | `PATCH /me` |
+| Learning | Redo setup | Button, with the current profile as detail text ("Builder") | | Push `OnboardingQuestionsView` in redo mode (S57) |
 | Reminders | Streak reminder | Toggle | On if permission granted | Fires only if today's goal isn't done |
 | Reminders | Reminder time | Picker: "Automatic" or a custom time | Automatic | Automatic row shows "Around {time}" once learned, else "7:00 PM" |
 | Reminders | Daily Bug | Toggle | On if permission granted | Fires 9:00 AM local *(decision)* |
@@ -871,7 +967,7 @@ Use `PlaceholderContent` (existing).
 
 # Part 3: Screen inventory
 
-Milestones: M2 CodeView + exercises, M3 lesson runner, M4 first unit, M5 path + accounts, M6 purchases, M7 onboarding, and the launch milestones added in planning round 2:
+Milestones: M2 CodeView + exercises, M3 lesson runner, M3b adaptive concept-first path, M4 first unit, M5 path + accounts, M6 purchases, M7 onboarding, and the launch milestones added in planning round 2:
 
 | Code | Milestone |
 |---|---|
@@ -886,7 +982,7 @@ Milestones: M2 CodeView + exercises, M3 lesson runner, M4 first unit, M5 path + 
 |---|---|---|---|---|---|
 | S1 | Welcome | `WelcomeView` | Onboarding | Root swap | M7 |
 | S2 | First puzzle | `FirstPuzzleView` | Onboarding | Push | M7 |
-| S3 | Quick questions | `OnboardingQuestionsView` | Onboarding | Push | M7 |
+| S3 | Quick questions (setup questions) | `OnboardingQuestionsView` | Onboarding | Push | M3b (screens, issue #116), placed in the onboarding flow in M7 |
 | S4 | Notification primer | `NotificationPrimerView` | Onboarding | Push | M7 |
 | S5 | Save progress (onboarding) | `OnboardingSignInView` | Onboarding | Push | M7 |
 | S6 | Onboarding paywall | `PaywallView` (trigger `onboarding`) | Onboarding | Push | M7 |
@@ -937,9 +1033,13 @@ Milestones: M2 CodeView + exercises, M3 lesson runner, M4 first unit, M5 path + 
 | S51 | Offline banner | `OfflineBanner` | Global | Overlay | M5 |
 | S52 | Error state | `ErrorStateView` | Global | Inline | M3 |
 | S53 | Empty states | `PlaceholderContent` | Global | Inline | `POLISH` |
+| S54 | Quick check intro | `QuickCheckIntroView` | Adaptive path | Sheet | M3b |
+| S55 | Quick check result | `QuickCheckResultView` | Adaptive path | In cover | M3b |
+| S56 | Prerequisite suggestion | `PrerequisiteSuggestionCard` | Adaptive path | Card on path | M3b (logic), card on the M5 path |
+| S57 | Redo setup | `OnboardingQuestionsView` (redo) | Profile | Push | M3b |
 | | Notification copy | `Notifications` service | Global | System | `DAILY` (trial ending: M6) |
 
-Total: 53 screens and states, plus the notification copy table.
+Total: 57 screens and states, plus the notification copy table.
 
 ---
 
@@ -992,6 +1092,13 @@ Each is the simplest option that fits the docs. Mirror the confirmed ones into `
 34. **Signing in to an Apple ID that already has progress merges** using the sync conflict rule (union of completions, max XP).
 35. **Sign out clears local data and returns to Welcome.** Welcome has "I already have an account".
 36. **Deep link scheme `learn://`** (neutral, never the product name).
+
+**Adaptive path (issue #109)**
+37. **Learner profile rule** (S3): Shipper needs real users, Git used by hand, and an AI editor or terminal agent; anyone else who has shipped a prototype or more is a Builder; everyone else is a Starter. Page 4 (what to build) never changes placement.
+38. **Tool family:** editor and terminal if the learner picked an AI editor or a terminal agent (even with other tools), else app builder.
+39. **Quick check items:** 5 random static items from the unit's checkpoint, a fresh draw each attempt, 4 of 5 to skip. No XP, no {Sparks}, no daily goal or streak credit.
+40. **Struggling rule:** 3 or more wrong graded answers in one lesson (lesson or replay mode) suggest the first prerequisite not completed by playing it; at most once per unit.
+41. **Redo setup** skips the daily goal page and never locks a unit that has progress.
 
 **Backend gaps this doc assumes** (add to `13-backend-api.md`)
 - `GET /daily-bug` and `POST /daily-bug/result` should return the bug `number`.

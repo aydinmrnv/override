@@ -16,16 +16,23 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
 ### Unit
 ```json
 {
-  "id": "t1-u2",
+  "id": "u05",
   "trackId": "t1",
-  "title": "Values and variables",
-  "concepts": ["variables", "reassignment", "types"],
-  "basedOn": [{ "label": "MDN: Variables", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Variables" }],
-  "lessonIds": ["t1-u2-l1", "t1-u2-l2"],
-  "checkpointLessonId": "t1-u2-cp"
+  "title": "Save points: Git",
+  "concepts": ["commits", "diffs", "branches"],
+  "basedOn": [{ "label": "Pro Git: Git Basics", "url": "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository" }],
+  "lessonIds": ["u05-l01", "u05-l02"],
+  "checkpointLessonId": "u05-cp",
+  "prerequisites": ["u04"],
+  "skippableBy": ["shipper"]
 }
 ```
 (Verify every `basedOn` URL resolves before publishing; the pipeline checks links.)
+
+**Unit graph fields** (added 2026-12-04, issue #109; values per unit are in `04-curriculum.md`, "Launch unit graph"):
+- `prerequisites`: unit ids this unit builds on, in the order they should be suggested. Empty array for none. Used for the struggling suggestion (`19-screens.md`, S56) and content review, never as a lock. Every id must be an earlier unit on the path.
+- `skippableBy`: learner profiles (`starter`, `builder`, `shipper`) that get this unit offered as a quick check. Empty array for none. The learner's start unit is the first unit on the path whose `skippableBy` does not list their profile, so for each profile the units that list it must come first on the path, with no gaps (pipeline check). A unit with a non-empty `skippableBy` needs at least 5 static graded items in its checkpoint (the quick check draws 5 of them, S54).
+- Both fields are required in new content. A missing field decodes as an empty array, so older packs still load.
 
 ### Lesson
 ```json
@@ -221,9 +228,9 @@ Every exercise item:
 
 | Table | Key columns |
 |---|---|
-| `profiles` | `id (uuid, = auth.users.id)`, `display_name`, `experience_level`, `goal`, `daily_goal_minutes`, `timezone`, `reminder_time`, `reminder_auto (bool)`, `created_at` |
+| `profiles` | `id (uuid, = auth.users.id)`, `display_name`, `daily_goal_minutes`, `timezone`, `reminder_time`, `reminder_auto (bool)`, `created_at`, plus the setup answers below: `shipped_level`, `git_level`, `ai_tools (text[])`, `build_goal`, `learner_profile`, `tool_family`, `setup_completed_at`. `experience_level` and `goal` (the old onboarding questions) are replaced by the setup answers and dropped by the issue #111 migration. |
 | `lesson_progress` | `user_id`, `lesson_id`, `completed_at`, `xp`, `accuracy`, `is_replay` |
-| `unit_progress` | `user_id`, `unit_id`, `checkpoint_passed_at`, `tested_out (bool)`, `boss_steps_passed` |
+| `unit_progress` | `user_id`, `unit_id`, `checkpoint_passed_at`, `tested_out (bool)`, `boss_steps_passed`, `status`, `skip_method`, `skipped_at` (see "Unit progress status" below) |
 | `exercise_attempts` | `user_id`, `exercise_id`, `type`, `correct`, `time_ms`, `created_at` |
 | `seen_items` | `user_id`, `item_id`, `seen_at` |
 | `streaks` | `user_id`, `current`, `longest`, `last_active_date`, `freezes`, `freezes_granted_month` |
@@ -237,6 +244,40 @@ Every exercise item:
 | `referrals` | `inviter_id`, `invitee_id`, `status`, `created_at` |
 | `content_packs` | `unit_id`, `version`, `path`, `checksum`, `item_count`, `published_at` |
 | `leagues` (V1.1) | `week`, `tier`, `user_id`, `xp` |
+
+## Setup answers and learner profile (profiles)
+
+Added 2026-12-04 (issue #109). Collected by the setup questions (`19-screens.md`, S3) and Redo setup (S57). JSON names are camelCase in `GET /me` and `PATCH /me` (`13-backend-api.md`); the iOS model is `SetupAnswers` plus `LearnerProfile` and `ToolFamily` in LearnKit. All columns are null until setup is done.
+
+| Column (JSON) | Type | Values | From |
+|---|---|---|---|
+| `shipped_level` (`shippedLevel`) | text | `never`, `prototype`, `realUsers` | S3 page 1 |
+| `git_level` (`gitLevel`) | text | `neverHeard`, `aiDoesIt`, `usesIt` | S3 page 2 |
+| `ai_tools` (`aiTools`) | text[] | 1 or more of `chat`, `appBuilder`, `aiEditor`, `terminalAgent`; or exactly `["none"]`. No duplicates. | S3 page 3 (multi-select) |
+| `build_goal` (`buildGoal`) | text | `website`, `mobileApp`, `workTool`, `product` | S3 page 4 |
+| `learner_profile` (`learnerProfile`) | text | `starter`, `builder`, `shipper` | Derived on the device from the first three answers by the rule table in `19-screens.md`, S3 |
+| `tool_family` (`toolFamily`) | text | `appBuilder`, `editorAndTerminal` | Derived on the device from `aiTools` (S3) |
+| `setup_completed_at` (`setupCompletedAt`) | timestamptz | | Set by the server on every `PATCH /me` that carries the setup answers |
+
+- The setup answers are written together: a `PATCH /me` that sets one of them sends all six (`shippedLevel`, `gitLevel`, `aiTools`, `buildGoal`, `learnerProfile`, `toolFamily`), see `13-backend-api.md`.
+- `learner_profile` and `tool_family` are derived on the device (guest-first and offline) and stored as sent; the server checks the enum values only. The rule lives in one place: the LearnKit `PathPlanner` (issue #113).
+- `build_goal` never changes placement at launch.
+- The daily goal stays in `daily_goal_minutes` (S3 page 5 and Settings).
+
+## Unit progress status
+
+Added 2026-12-04 (issue #109). A unit has no `unit_progress` row, or a row with `status` null, until it is completed or skipped; in that case its progress comes from `lesson_progress`.
+
+| Column | Values | Meaning |
+|---|---|---|
+| `status` | null, `completed`, `skipped` | `completed`: the checkpoint was passed after the unit's lessons (normal checkpoint). `skipped`: the unit was skipped by a quick check or by testing out. |
+| `skip_method` | null, `quickCheck`, `testOut` | How a `skipped` unit was skipped. Null unless `status` is `skipped`. `testOut` replaces the old `tested_out` flag (still written as `true` for test outs so existing reads keep working; issue #111 may drop it). |
+| `skipped_at` | timestamptz | When the unit was skipped. |
+
+- **Status only moves forward:** null to `completed` or `skipped`. Once a unit is `completed` or `skipped` it stays that way (only Reset progress or Delete account clears it). Playing every lesson of a skipped unit later does not change it to `completed`.
+- **Path:** `completed` and `skipped` both unlock the next unit (`04-curriculum.md`). Lessons of a skipped unit stay playable; a first play of one is a normal lesson (full XP, hearts as usual), and a lesson completed once is a replay after that.
+- **XP, streaks, Sparks** (`14-gamification.md`): a quick check skip gives no XP, no Sparks, and no daily goal or streak credit. A test out gives the normal checkpoint XP (50) and counts like any checkpoint. Skipping never gives the unit complete Sparks (`unit_complete`).
+- **Sync:** skips are sent through `POST /progress/sync` as `unitSkips` events (`13-backend-api.md`).
 
 ## Spark reasons (enum)
 `daily_grant`, `monthly_grant`, `purchase`, `referral_inviter`, `referral_invitee`, `streak_bonus`, `unit_complete`, `spend_pool`, `spend_prompt_duel`, `spend_teach_back`, `spend_explain_bug`, `spend_build`, `refund`, `admin_adjust`.
