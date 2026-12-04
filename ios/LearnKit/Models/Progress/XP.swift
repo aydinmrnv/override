@@ -45,7 +45,7 @@ public enum XPRules {
             return aiCorrect
         case .handFix:
             return handFixCorrect
-        case .predictOutput, .tapTheLine, .fillBlank, .orderSteps, .multipleChoice,
+        case .predictOutput, .tapTheLine, .sortIt, .fillBlank, .orderSteps, .multipleChoice,
              .pickBetterPrompt, .promptDuel, .buildChallenge, .teachItBack:
             return staticCorrect
         }

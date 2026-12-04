@@ -160,6 +160,8 @@ struct LessonRunnerView: View {
             PredictOutputExerciseView(item: item, onAnswer: session.record)
         case .tapTheLine(let item):
             TapTheLineExerciseView(item: item, onAnswer: session.record)
+        case .sortIt(let item):
+            SortItExerciseView(item: item, onAnswer: session.record)
         }
     }
 

@@ -102,6 +102,12 @@ enum ResultBannerCopy {
         case .lines(let lines):
             let numbers = lines.map { String($0 + 1) }.formatted(.list(type: .and))
             return "Answer: lines \(numbers)"
+        case .groups:
+            // Each item shows the group it belongs in, right in the exercise.
+            return LocalizedStringResource(
+                "Each item now shows the group it belongs in.",
+                comment: "Result banner after a wrong Sort It answer."
+            )
         }
     }
 }

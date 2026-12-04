@@ -69,7 +69,7 @@ Every exercise item:
 }
 ```
 
-`language` is required for every type that shows code. Types with no code (`sortIt`, `pickTheFile`) omit it, so `language` is optional in the envelope. The app's current envelope decoder still requires it; making it optional there is part of implementing those types (see open questions 29 and 30 in `00-decisions.md`).
+`language` is required for every type that shows code. Types with no code (`sortIt`, `pickTheFile`) omit it, so `language` is optional in the envelope. The app's envelope decoder treats a missing `language` as none (since issue #114, see open questions 29, 30, and 47 in `00-decisions.md`).
 
 ### Payloads by type
 

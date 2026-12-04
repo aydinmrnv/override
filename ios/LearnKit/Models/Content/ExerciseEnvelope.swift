@@ -9,7 +9,8 @@ public protocol ExercisePayload: Codable, Hashable, Sendable {
 /// What every exercise view and grading function can rely on (docs/10-ios-app.md).
 public protocol ExerciseItem: Identifiable, Hashable, Sendable where ID == String {
     var type: ExerciseType { get }
-    var language: ExerciseLanguage { get }
+    /// `nil` for types with no code (`sortIt`, `pickTheFile`).
+    var language: ExerciseLanguage? { get }
     var explanation: String { get }
     var altExplanation: String? { get }
     var basedOn: [BasedOn] { get }
@@ -25,7 +26,8 @@ public struct ExerciseEnvelope<Payload: ExercisePayload>: ExerciseItem, Codable 
     public let unitId: String
     public let concepts: [String]
     public let difficulty: Int
-    public let language: ExerciseLanguage
+    /// The language of the item's code. `nil` for types with no code (docs/12-data-models.md).
+    public let language: ExerciseLanguage?
     public let basedOn: [BasedOn]
     public let explanation: String
     public let altExplanation: String?
@@ -40,7 +42,7 @@ public struct ExerciseEnvelope<Payload: ExercisePayload>: ExerciseItem, Codable 
         unitId: String,
         concepts: [String],
         difficulty: Int,
-        language: ExerciseLanguage,
+        language: ExerciseLanguage? = nil,
         basedOn: [BasedOn] = [],
         explanation: String,
         altExplanation: String? = nil,
@@ -82,7 +84,7 @@ public struct ExerciseEnvelope<Payload: ExercisePayload>: ExerciseItem, Codable 
         unitId = try container.decode(String.self, forKey: .unitId)
         concepts = try container.decode([String].self, forKey: .concepts)
         difficulty = try container.decode(Int.self, forKey: .difficulty)
-        language = try container.decode(ExerciseLanguage.self, forKey: .language)
+        language = try container.decodeIfPresent(ExerciseLanguage.self, forKey: .language)
         basedOn = try container.decodeIfPresent([BasedOn].self, forKey: .basedOn) ?? []
         explanation = try container.decode(String.self, forKey: .explanation)
         altExplanation = try container.decodeIfPresent(String.self, forKey: .altExplanation)

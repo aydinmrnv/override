@@ -140,6 +140,14 @@ struct BundledContentGradingTests {
                 for line in item.payload.code.indices where !item.payload.answerLines.contains(line) {
                     #expect(!grade(item, selectedLines: [line]).isCorrect, "\(item.id) line \(line)")
                 }
+            case .sortIt(let item):
+                let answer = Dictionary(uniqueKeysWithValues: item.payload.items.enumerated().map { ($0.offset, $0.element.group) })
+                #expect(grade(item, placements: answer).isCorrect, "\(item.id)")
+                for index in answer.keys {
+                    var moved = answer
+                    moved[index] = (answer[index]! + 1) % item.payload.groups.count
+                    #expect(!grade(item, placements: moved).isCorrect, "\(item.id) item \(index)")
+                }
             }
         }
     }

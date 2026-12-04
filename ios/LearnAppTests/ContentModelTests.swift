@@ -76,13 +76,16 @@ struct ContentFolderTests {
             if case .tapTheLine(let item) = exercise {
                 #expect(library.units[item.unitId] != nil, "\(item.id) points at a missing unit")
             }
+            if case .sortIt(let item) = exercise {
+                #expect(library.units[item.unitId] != nil, "\(item.id) points at a missing unit")
+            }
         }
     }
 
     @Test func exerciseIdsFollowTheIdScheme() {
         // docs/18-lesson-plan.md: <prefix>_<unit>_<nnnn>
         let library = ContentLibrary.load(from: repoContent)
-        let prefixes: [ExerciseType: String] = [.predictOutput: "po", .tapTheLine: "ttl"]
+        let prefixes: [ExerciseType: String] = [.predictOutput: "po", .tapTheLine: "ttl", .sortIt: "srt"]
         for exercise in library.exercises.values {
             let parts = exercise.id.split(separator: "_").map(String.init)
             #expect(parts.count == 3, "\(exercise.id)")
@@ -178,7 +181,7 @@ struct ExerciseDecodingTests {
     @Test func unknownLanguageStillDecodes() throws {
         let json = predictOutputJSON.replacingOccurrences(of: "\"javascript\"", with: "\"rust\"")
         let exercise = try decode(Exercise.self, json)
-        #expect(exercise.item.language.rawValue == "rust")
+        #expect(exercise.item.language?.rawValue == "rust")
         if case .predictOutput(let item) = exercise {
             #expect(item.language.codeLanguage == .plainText)
         }

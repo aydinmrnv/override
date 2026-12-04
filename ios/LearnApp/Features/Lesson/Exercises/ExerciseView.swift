@@ -58,3 +58,10 @@ nonisolated extension ExerciseLanguage {
         CodeLanguage(rawValue: rawValue) ?? .plainText
     }
 }
+
+nonisolated extension Optional where Wrapped == ExerciseLanguage {
+    /// Items with no `language` (types with no code) render any code as plain text.
+    var codeLanguage: CodeLanguage {
+        map(\.codeLanguage) ?? .plainText
+    }
+}

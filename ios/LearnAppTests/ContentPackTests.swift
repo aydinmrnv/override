@@ -72,6 +72,9 @@ struct BundledPackTests {
                 #expect(grade(item, answerIndex: item.payload.answerIndex).isCorrect)
             case .tapTheLine(let item):
                 #expect(grade(item, selectedLines: Set(item.payload.answerLines)).isCorrect)
+            case .sortIt(let item):
+                let answer = Dictionary(uniqueKeysWithValues: item.payload.items.enumerated().map { ($0.offset, $0.element.group) })
+                #expect(grade(item, placements: answer).isCorrect)
             }
         }
     }

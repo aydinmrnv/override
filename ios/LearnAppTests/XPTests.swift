@@ -6,7 +6,7 @@ import Testing
 
 struct XPRulesTests {
     @Test(arguments: [
-        ExerciseType.predictOutput, .tapTheLine, .fillBlank, .orderSteps, .multipleChoice, .pickBetterPrompt,
+        ExerciseType.predictOutput, .tapTheLine, .sortIt, .fillBlank, .orderSteps, .multipleChoice, .pickBetterPrompt,
     ])
     func correctStaticExerciseIsTen(type: ExerciseType) {
         #expect(XPRules.exercise(type, isCorrect: true) == 10)
