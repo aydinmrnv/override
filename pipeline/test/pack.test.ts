@@ -62,6 +62,29 @@ describe("content packs", () => {
     expect(() => bundle(content, undefined, NOW)).toThrow(/po_u01_9999/);
   });
 
+  it("rejects a lesson or exercise whose unit does not exist", async () => {
+    const base = await readAuthoredContent(CONTENT);
+    const lesson = clone(base);
+    lesson.lessons[0]!.unitId = "u99";
+    expect(() => bundle(lesson, undefined, NOW)).toThrow(/u99/);
+    const exercise = clone(base);
+    exercise.exercises[0]!.unitId = "u99";
+    expect(() => bundle(exercise, undefined, NOW)).toThrow(/u99/);
+  });
+
+  it("rejects a lesson its unit does not list", async () => {
+    const content = clone(await readAuthoredContent(CONTENT));
+    content.lessons.push({ ...content.lessons[0]!, id: "u01-l99" });
+    expect(() => bundle(content, undefined, NOW)).toThrow(/u01-l99/);
+  });
+
+  it("rejects a unit whose first lesson is missing", async () => {
+    const content = clone(await readAuthoredContent(CONTENT));
+    const unit = content.units.get("u01")!;
+    unit.lessonIds = ["u01-typo", ...(unit.lessonIds as string[])];
+    expect(() => bundle(content, undefined, NOW)).toThrow(/u01-typo/);
+  });
+
   it("the packs bundled in the iOS app are up to date with content/", async () => {
     const { stale } = await bundleContent(CONTENT, BUNDLED, { check: true });
     expect(stale, "run `pnpm bundle-packs` in pipeline/").toEqual([]);

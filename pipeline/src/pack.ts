@@ -119,6 +119,23 @@ export function buildPack(content: AuthoredContent, unitId: string, version: num
   const lessons = content.lessons.filter((l) => l.unitId === unitId).sort(byId);
   const exercises = content.exercises.filter((e) => e.unitId === unitId).sort(byId);
 
+  // Lessons are authored one at a time, so a unit may list lessons that don't exist yet. Every lesson
+  // that does exist must be listed by its unit, and the unit's first lesson must exist (it is the one
+  // the app opens first, offline).
+  const listed = new Set(
+    [...(Array.isArray(unit.lessonIds) ? unit.lessonIds : []), unit.checkpointLessonId, unit.bossLessonId]
+      .filter((id): id is string => typeof id === "string"),
+  );
+  for (const lesson of lessons) {
+    if (!listed.has(String(lesson.id))) {
+      throw new Error(`Lesson ${String(lesson.id)} is not listed in unit ${unitId} (lessonIds, checkpointLessonId, bossLessonId)`);
+    }
+  }
+  const firstLessonId = Array.isArray(unit.lessonIds) ? unit.lessonIds[0] : undefined;
+  if (typeof firstLessonId !== "string" || !lessons.some((l) => l.id === firstLessonId)) {
+    throw new Error(`Unit ${unitId}: first lesson ${String(firstLessonId)} is not in content/lessons`);
+  }
+
   const exerciseIds = new Set(exercises.map((e) => String(e.id)));
   for (const lesson of lessons) {
     for (const ref of lesson.exercises as JSONObject[]) {
@@ -154,6 +171,12 @@ export function bundle(content: AuthoredContent, previous: ContentManifest | und
   const files = new Map<string, string>();
   const packs: ManifestEntry[] = [];
   const changed: string[] = [];
+  // Anything whose unitId has no unit file would end up in no pack, so fail loudly instead.
+  for (const item of [...content.lessons, ...content.exercises]) {
+    if (!content.units.has(String(item.unitId))) {
+      throw new Error(`${String(item.id)} has unitId "${String(item.unitId)}", which is not in content/units`);
+    }
+  }
   for (const unitId of [...content.units.keys()].sort()) {
     const prior = previous?.packs.find((p) => p.unitId === unitId);
     let text = serializePack(buildPack(content, unitId, prior?.version ?? 1));
