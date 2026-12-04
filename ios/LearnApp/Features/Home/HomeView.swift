@@ -8,6 +8,9 @@ struct HomeView: View {
     private let streak = 0
     private let sparks = 0
     private let hearts = 5
+    private static let firstLessonId = "u01-l01"
+
+    @State private var showsLesson = false
 
     var body: some View {
         NavigationStack {
@@ -25,6 +28,15 @@ struct HomeView: View {
             }
             .background(LearnColor.background)
             .navigationTitle("Learn")
+            // Temporary entry until the path nodes exist: start the first lesson.
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Start lesson", systemImage: "play.fill") { showsLesson = true }
+                }
+            }
+            .fullScreenCover(isPresented: $showsLesson) {
+                LessonRunnerView(lessonId: Self.firstLessonId, hearts: hearts)
+            }
         }
     }
 

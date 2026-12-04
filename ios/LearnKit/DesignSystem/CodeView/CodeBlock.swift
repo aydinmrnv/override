@@ -1,0 +1,159 @@
+import SwiftUI
+
+/// Code is the hero of every exercise (docs/11-design.md). Renders `[String]` lines in
+/// SF Mono with line numbers and lightweight syntax highlighting, in one of four modes.
+///
+/// Lines are zero-based in every API (selection, highlights), matching exercise data.
+/// Line numbers on screen and in VoiceOver are one-based.
+public struct CodeBlock: View {
+    public enum Mode {
+        /// Just the code.
+        case readOnly
+        /// Every line is a button. Selection uses zero-based line indices.
+        case tappableLines(selection: Binding<Set<Int>>, allowsMultiple: Bool)
+        /// Full-row tint plus an icon (never color alone) on the given lines.
+        case highlight([LineHighlight])
+        /// Inline slots for `{{n}}` placeholders, filled from the binding (blank index to token).
+        /// Tapping a filled slot clears it.
+        case blanks(Binding<[Int: String]>)
+    }
+
+    private let language: CodeLanguage
+    private let mode: Mode
+    private let showsAIBadge: Bool
+    private let tokens: [[CodeToken]]
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(HapticsPreference.enabledKey) private var hapticsEnabled = HapticsPreference.enabledByDefault
+    @State private var viewportWidth: CGFloat = 0
+    @State private var canScrollForward = false
+
+    /// - Parameters:
+    ///   - lines: Code lines, authored for phone width (about 38 characters).
+    ///   - language: Drives highlighting and how symbols are spoken.
+    ///   - mode: Interaction mode.
+    ///   - showsAIBadge: Shows the "AI wrote this" header for AI-written code.
+    public init(_ lines: [String], language: CodeLanguage, mode: Mode = .readOnly, showsAIBadge: Bool = false) {
+        self.language = language
+        self.mode = mode
+        self.showsAIBadge = showsAIBadge
+        self.tokens = CodeTokenizer(language: language).tokenize(lines: lines)
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            if showsAIBadge {
+                AIWroteThisHeader()
+                    .padding(.horizontal, Spacing.card)
+            }
+            codeLines
+        }
+        .padding(.vertical, Spacing.xs)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LearnColor.codeBackground, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+        .sensoryFeedback(.selection, trigger: selection) { _, _ in hapticsEnabled }
+        .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: selection)
+    }
+
+    private var codeLines: some View {
+        ScrollView(.horizontal) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(tokens.enumerated()), id: \.offset) { index, lineTokens in
+                    row(index, lineTokens)
+                        .frame(minWidth: viewportWidth, alignment: .leading)
+                }
+            }
+            // Measure the widest line so every row (and its tint or outline) spans the same width.
+            .fixedSize(horizontal: true, vertical: false)
+        }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewportWidth = $0 }
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentSize.width - geometry.visibleRect.maxX > CodeBlockMetrics.overflowThreshold
+        } action: { _, canScroll in
+            canScrollForward = canScroll
+        }
+        .overlay(alignment: .trailing) {
+            if canScrollForward {
+                LinearGradient(
+                    colors: [LearnColor.codeBackground.opacity(0), LearnColor.codeBackground],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+                .frame(width: CodeBlockMetrics.fadeEdgeWidth)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+        }
+    }
+
+    // MARK: - Rows
+
+    @ViewBuilder
+    private func row(_ index: Int, _ lineTokens: [CodeToken]) -> some View {
+        let segments = CodeLineRow.segments(for: lineTokens)
+        let numberWidth = String(tokens.count).count
+        switch mode {
+        case .readOnly:
+            CodeLineRow(number: index + 1, numberWidth: numberWidth, segments: segments)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label(index, lineTokens))
+
+        case .highlight(let highlights):
+            let kind = highlights.first { $0.line == index }?.kind
+            CodeLineRow(number: index + 1, numberWidth: numberWidth, segments: segments, highlight: kind, showsMarkerColumn: true)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label(index, lineTokens))
+                .accessibilityValue(kind?.accessibilityValue ?? "")
+
+        case .tappableLines(let selection, let allowsMultiple):
+            let isSelected = selection.wrappedValue.contains(index)
+            Button {
+                selection.wrappedValue = CodeLineSelection.toggling(index, in: selection.wrappedValue, allowsMultiple: allowsMultiple)
+            } label: {
+                CodeLineRow(
+                    number: index + 1, numberWidth: numberWidth, segments: segments,
+                    isSelected: isSelected, minHeight: Size.minTouchTarget
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label(index, lineTokens))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+
+        case .blanks(let fills):
+            let filled = blankIndices(in: lineTokens).filter { !(fills.wrappedValue[$0] ?? "").isEmpty }
+            CodeLineRow(
+                number: index + 1, numberWidth: numberWidth, segments: segments,
+                minHeight: Size.minTouchTarget, fills: fills.wrappedValue,
+                onClearBlank: { fills.wrappedValue[$0] = nil }
+            )
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label(index, lineTokens, fills: fills.wrappedValue))
+            .accessibilityActions {
+                ForEach(filled, id: \.self) { blank in
+                    Button(String(localized: "Clear blank \(blank + 1)", bundle: .module, comment: "VoiceOver action that empties a Fill the Blank slot.")) {
+                        fills.wrappedValue[blank] = nil
+                    }
+                }
+            }
+        }
+    }
+
+    private func label(_ index: Int, _ lineTokens: [CodeToken], fills: [Int: String] = [:]) -> String {
+        CodeSpeech.lineLabel(number: index + 1, tokens: lineTokens, language: language, fills: fills)
+    }
+
+    private func blankIndices(in lineTokens: [CodeToken]) -> [Int] {
+        lineTokens.compactMap { token in
+            if case .blank(let index) = token.kind { return index }
+            return nil
+        }
+    }
+
+    /// Drives the selection haptic and animation. Empty outside tappable mode.
+    private var selection: Set<Int> {
+        if case .tappableLines(let selection, _) = mode { return selection.wrappedValue }
+        return []
+    }
+}
