@@ -14,6 +14,10 @@ struct LessonRunnerView: View {
     @State private var showsOutOfHearts = false
     /// The teach card reopened from the result banner ("Review the idea").
     @State private var reviewedCard: TeachCard?
+    /// When the current session started, for the time on lesson complete.
+    @State private var startedAt = Date.now
+    /// Frozen when the last step is done, so the lesson complete numbers never move.
+    @State private var completion: LessonCompleteSummary?
 
     private let library: ContentLibrary?
     private let heartsStore: HeartsStore?
@@ -72,18 +76,20 @@ struct LessonRunnerView: View {
 
     private func runner(_ session: LessonSession) -> some View {
         VStack(spacing: 0) {
-            ProgressHeader(
-                completedSteps: session.completedSteps,
-                totalSteps: session.steps.count,
-                currentStep: session.stepNumber,
-                hearts: session.hearts,
-                onClose: { requestQuit(session) }
-            )
-            if let tag = modeTag(session.mode) {
-                Text(tag)
-                    .font(LearnFont.footnote)
-                    .foregroundStyle(LearnColor.textSecondary)
-                    .padding(.bottom, Spacing.xxs)
+            if session.phase != .finished {
+                ProgressHeader(
+                    completedSteps: session.completedSteps,
+                    totalSteps: session.steps.count,
+                    currentStep: session.stepNumber,
+                    hearts: session.hearts,
+                    onClose: { requestQuit(session) }
+                )
+                if let tag = modeTag(session.mode) {
+                    Text(tag)
+                        .font(LearnFont.footnote)
+                        .foregroundStyle(LearnColor.textSecondary)
+                        .padding(.bottom, Spacing.xxs)
+                }
             }
             stepContent(session)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -117,6 +123,7 @@ struct LessonRunnerView: View {
             if let card = session.currentStep?.teachCard {
                 TeachCardView(card: card) {
                     withAnimation(animation) { session.continuePastTeachCard() }
+                    finishIfNeeded(session)
                 }
                 .id(session.currentStep?.id)
                 .transition(stepTransition)
@@ -141,12 +148,8 @@ struct LessonRunnerView: View {
                 button: "End lesson"
             )
         case .finished:
-            endState(
-                systemImage: "checkmark.seal",
-                title: Text("Lesson complete"),
-                message: Text("\(session.correctCount) of \(session.answers.count) correct"),
-                button: "Done"
-            )
+            LessonCompleteView(summary: completion ?? summary(of: session)) { dismiss() }
+                .transition(stepTransition)
         }
     }
 
@@ -208,12 +211,14 @@ struct LessonRunnerView: View {
 
     private func advance(_ session: LessonSession) {
         withAnimation(animation) { session.advance() }
+        finishIfNeeded(session)
         guard session.phase == .outOfHearts else { return }
         heartsStore?.refresh()
         // The session copied the count at start. A heart that came back during the lesson
         // lets the learner keep going without the sheet.
         if let available = heartsStore?.available, available > 0 {
             withAnimation(animation) { session.resume(hearts: available) }
+            finishIfNeeded(session)
         } else {
             showsOutOfHearts = true
         }
@@ -226,6 +231,18 @@ struct LessonRunnerView: View {
         // Without a store (previews) one heart is back, as the sheet showed.
         let hearts: Int? = if let heartsStore { heartsStore.available } else { 1 }
         withAnimation(animation) { session.resume(hearts: hearts) }
+        finishIfNeeded(session)
+    }
+
+    /// Freezes the lesson complete numbers once the last step is done.
+    private func finishIfNeeded(_ session: LessonSession) {
+        guard session.phase == .finished, completion == nil else { return }
+        completion = summary(of: session)
+    }
+
+    private func summary(of session: LessonSession) -> LessonCompleteSummary {
+        // Streaks arrive in M5 (docs/15-roadmap.md); the streak row stays hidden until then.
+        LessonCompleteSummary(session: session, duration: Date.now.timeIntervalSince(startedAt))
     }
 
     /// The review session for "Practice without hearts", if a completed lesson is known.
@@ -239,6 +256,8 @@ struct LessonRunnerView: View {
     private func startReview() {
         guard let review = reviewSession() else { return }
         showsOutOfHearts = false
+        startedAt = .now
+        completion = nil
         withAnimation(animation) { session = review }
     }
 
