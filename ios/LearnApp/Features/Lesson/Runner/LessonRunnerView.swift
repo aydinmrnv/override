@@ -194,8 +194,13 @@ struct LessonRunnerView: View {
 
     private func advance(_ session: LessonSession) {
         withAnimation(animation) { session.advance() }
-        if session.phase == .outOfHearts {
-            heartsStore?.refresh()
+        guard session.phase == .outOfHearts else { return }
+        heartsStore?.refresh()
+        // The session copied the count at start. A heart that came back during the lesson
+        // lets the learner keep going without the sheet.
+        if let available = heartsStore?.available, available > 0 {
+            withAnimation(animation) { session.resume(hearts: available) }
+        } else {
             showsOutOfHearts = true
         }
     }
@@ -203,6 +208,7 @@ struct LessonRunnerView: View {
     /// "Keep going" after a heart came back while the sheet was open.
     private func keepGoing(_ session: LessonSession) {
         showsOutOfHearts = false
+        heartsStore?.refresh()
         // Without a store (previews) one heart is back, as the sheet showed.
         let hearts: Int? = if let heartsStore { heartsStore.available } else { 1 }
         withAnimation(animation) { session.resume(hearts: hearts) }

@@ -57,6 +57,7 @@ struct HomeView: View {
 
     /// With 0 hearts, Start opens `OutOfHeartsSheet` instead of the lesson (S9).
     private func startLesson() {
+        heartsStore?.refresh()
         if heartsStore?.isOutOfHearts == true {
             showsOutOfHearts = true
         } else {

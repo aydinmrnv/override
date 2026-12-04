@@ -181,6 +181,41 @@ struct HeartsStoreTests {
         #expect(second.nextRefill == at(interval))
     }
 
+    @Test func clockMovedBackRestartIsStoredSoTheWaitStaysOneInterval() {
+        let defaults = makeDefaults()
+        let clock = TestClock()
+        let store = HeartsStore(defaults: defaults, now: { clock.now })
+        store.loseOne()
+        store.loseOne()
+        // Clock set back 10 hours, then the app becomes active.
+        let movedBack = at(-10 * 3600)
+        clock.now = movedBack
+        store.refresh()
+        #expect(store.available == 3)
+        #expect(store.nextRefill == movedBack.addingTimeInterval(interval))
+        // Later reads keep the stored restart instead of restarting again.
+        clock.now = movedBack.addingTimeInterval(interval - 1)
+        #expect(store.available == 3)
+        clock.now = movedBack.addingTimeInterval(interval)
+        #expect(store.available == 4)
+        // The restart survives a relaunch.
+        clock.now = movedBack.addingTimeInterval(1)
+        let relaunched = HeartsStore(defaults: defaults, now: { clock.now })
+        #expect(relaunched.nextRefill == movedBack.addingTimeInterval(interval))
+    }
+
+    @Test func launchStoresClockMovedBackRestart() {
+        let defaults = makeDefaults()
+        let clock = TestClock()
+        HeartsStore(defaults: defaults, now: { clock.now }).loseOne()
+        let movedBack = at(-10 * 3600)
+        clock.now = movedBack
+        _ = HeartsStore(defaults: defaults, now: { clock.now })
+        clock.now = movedBack.addingTimeInterval(interval)
+        let later = HeartsStore(defaults: defaults, now: { clock.now })
+        #expect(later.available == 5)
+    }
+
     @Test func unlimitedHeartsNeverLoseOrCount() {
         let store = HeartsStore(defaults: makeDefaults(), hasUnlimitedHearts: true, now: { start })
         store.loseOne()

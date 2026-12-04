@@ -34,6 +34,7 @@ final class HeartsStore {
         self.now = now
         self.hearts = defaults.data(forKey: Self.storageKey)
             .flatMap { try? JSONDecoder().decode(Hearts.self, from: $0) } ?? .full
+        refresh()
     }
 
     /// Hearts available now, or `nil` when unlimited (paid).
@@ -57,6 +58,11 @@ final class HeartsStore {
     }
 
     /// Stores the refilled state so the count and timer survive a relaunch.
+    ///
+    /// Reads (`available`, `nextRefill`) never write, so a timer restarted because the clock
+    /// moved back only sticks once it is stored here. Called at launch, when the app becomes
+    /// active, and before any hearts decision (Start, out of hearts, Keep going), so the
+    /// learner never waits more than one interval for the next heart.
     func refresh() {
         let current = hearts.refilled(at: now())
         guard current != hearts else { return }
