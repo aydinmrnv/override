@@ -50,6 +50,14 @@ pnpm schemas
 
 Tests that need Docker are skipped automatically when the Docker daemon isn't running. Everything else runs without Docker or network.
 
+## Bundled content packs
+
+```bash
+pnpm bundle-packs
+```
+
+Builds one pack per unit from `content/` (units, lessons, exercises) into `ios/LearnApp/Resources/ContentPacks`, plus `content-manifest.json` with each pack's version, item count, and SHA-256 checksum. A unit's version goes up only when its pack changes. Run it after editing anything in `content/` and commit the result. `pnpm bundle-packs --check` exits non-zero if the bundled packs are out of date, and `pnpm test` fails in that case too.
+
 ## What `verify` checks
 
 **Every item**

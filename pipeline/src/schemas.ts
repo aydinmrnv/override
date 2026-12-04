@@ -112,3 +112,45 @@ export const ExerciseSchema = z.discriminatedUnion("type", [
   }),
 ]);
 export type Exercise = z.infer<typeof ExerciseSchema>;
+
+/** Code examples on a teach card are tiny (docs/05-exercise-types.md). Matches `TeachCard.maxCodeLines` in the app. */
+export const TEACH_CARD_MAX_CODE_LINES = 6;
+
+const nonBlank = z.string().refine((s) => s.trim().length > 0, { message: "must not be blank" });
+
+/** `teachCard` payload (docs/12-data-models.md). `highlightLine` is zero-based (docs/19-screens.md, S14). */
+export const TeachCardPayloadSchema = z
+  .object({
+    title: nonBlank,
+    body: nonBlank,
+    code: z.array(z.string()).max(TEACH_CARD_MAX_CODE_LINES).optional(),
+    glossaryTerm: z.string().optional(),
+    highlightLine: z.int().nonnegative().optional(),
+  })
+  .strict()
+  .refine((p) => p.highlightLine === undefined || p.highlightLine < (p.code?.length ?? 0), {
+    message: "highlightLine must point at a line of code",
+    path: ["highlightLine"],
+  });
+export type TeachCardPayload = z.infer<typeof TeachCardPayloadSchema>;
+
+/**
+ * A teach card, stored like an exercise (`type: "teachCard"`, prefix `tc`) in content/exercises and a
+ * pack's `exercises` array. It uses the common envelope without the graded fields (`explanation`,
+ * `difficulty`), and `language` is optional (plain text when missing). See docs/00-decisions.md.
+ */
+export const TeachCardSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal("teachCard"),
+    unitId: z.string().min(1),
+    concepts: z.array(z.string().min(1)).min(1),
+    language: LanguageSchema.optional(),
+    basedOn: z.array(BasedOnSchema),
+    verification: VerificationSchema.optional(),
+    reviewedBy: z.string().min(1).optional(),
+    reviewedAt: z.iso.datetime().optional(),
+    payload: TeachCardPayloadSchema,
+  })
+  .strict();
+export type TeachCard = z.infer<typeof TeachCardSchema>;

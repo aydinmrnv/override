@@ -68,7 +68,7 @@ Every generated item runs through automated checks in a **Docker sandbox** (no n
 | Spot the Bug | Buggy code + test harness: tests must FAIL. Fixed code + same harness: tests must PASS. The diff between buggy and fixed must be on `bugLine` only. Correct fix option must equal the fixed line. Wrong fix options must fail the tests. |
 | Spot the Bug (no-bug variant) | Code passes tests. |
 | Code Review | Same as Spot the Bug for bug/security verdicts. Security verdicts also checked by a rule (for example, a secret-like string pattern present, unescaped input reaches `innerHTML` or a query). Approve verdicts must pass tests and lint. |
-| Hand Fix | Every accepted answer passes tests. |
+| Hand Fix (Later, not generated at launch) | Every accepted answer passes tests. |
 | Build Challenge definition | Reference solution passes all tests. Each known-bad solution fails at least one specific test. axe-core runs in Playwright. |
 | Code X-ray | Instrumented run produces a trace; trace stored. |
 
@@ -98,10 +98,10 @@ Every generated item runs through automated checks in a **Docker sandbox** (no n
 
 ## Pool sizing
 
-- Target per unit: 25 to 50 Spot the Bug, 15 Code Review, 30 Predict Output, 15 Hand Fix.
+- Target per unit: 25 to 50 Spot the Bug, 15 Code Review, 30 Predict Output. Hand Fix moved to Later (2026-12-04), so it has no launch target. Targets for Sort It and Pick the File come with #108 and #110.
 - A learner should rarely see a repeat. The app tracks seen item ids and serves unseen ones first.
 - If a learner exhausts a pool, use the live fallback: generate with Haiku, run lightweight on-device checks where possible, flag as `unverified` in analytics, and queue it for pipeline verification. (Never shown in the Daily Bug or graded checkpoints.)
 
 ## Cost estimate
 
-A unit of ~120 generated items with a strong model via Batch API costs roughly $1 to $5 depending on the model. The full MVP curriculum (11 units) is under $50 to generate, likely much less. Regenerations included.
+A unit of ~120 generated items with a strong model via Batch API costs roughly $1 to $5 depending on the model. The full launch curriculum (12 units, see `04-curriculum.md`) is under $50 to generate, likely much less. Regenerations included.

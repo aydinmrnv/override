@@ -13,10 +13,10 @@ backend/
     config.toml                 Local stack config (no secrets, uses env())
     seed.sql                    Empty on purpose
     migrations/                 SQL migrations. Never edit one that has been applied.
-    tests/database/             pgTAP tests (RLS, row isolation, Spark ledger, entitlements)
+    tests/database/             pgTAP tests (RLS, row isolation, Spark ledger, entitlements, setup answers, unit status)
     functions/
       _shared/                  errors.ts, auth.ts, db.ts, schemas/ (zod)
-      me/                       GET /me
+      me/                       GET /me, PATCH /me (setup answers, daily goal, timezone, reminder)
 ```
 
 ## Local setup
@@ -43,13 +43,14 @@ Stop everything with `supabase stop`.
 
 ```sh
 cd backend
-supabase test db                 # pgTAP: RLS on every table, row isolation, append-only ledger, entitlements
+supabase test db                 # pgTAP: RLS on every table, row isolation, append-only ledger, entitlements,
+                                 # setup answer values, unit status only moving forward
 deno task test                   # Edge Function unit tests (no stack needed)
 deno task lint && deno task check
 supabase db lint                 # schema lint
 ```
 
-`GET /me` end to end against the local stack (signs up a guest, checks the documented shape and balance 0):
+`GET /me` and `PATCH /me` end to end against the local stack (signs up two guests, checks the documented shape, balance 0, that setup answers are stored for the caller only, and that invalid values are rejected):
 
 ```sh
 eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY)=')"
@@ -66,6 +67,8 @@ Without those two variables the integration test is skipped.
 - `spark_ledger` is append-only: no client inserts, updates, or deletes, and a trigger blocks `UPDATE` and `TRUNCATE` for everyone. The balance is `sum(delta)` (`public.spark_balance(user_id)`, service role only). Account deletion still removes ledger rows through the cascade from `auth.users`.
 - `daily_bugs` and `content_packs` have no client policies. The app reads them through endpoints.
 - A trigger creates the `profiles` and `streaks` rows for every new auth user, guests included.
+- The six setup answers on `profiles` are all set or all null (check constraint), and each column only accepts its documented values. `ai_tools` is 1 to 4 unique tools or exactly `{none}`.
+- `unit_progress.status` only moves forward (null to `completed` or `skipped`); a trigger blocks any later change. A `skipped` row always has `skip_method` and `skipped_at`.
 - The `content-packs` Storage bucket is public read. Only the service role uploads.
 
 ## Edge Functions
