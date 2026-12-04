@@ -49,7 +49,7 @@ Per `00-decisions.md` ("Exercise ids and units") and `12-data-models.md`.
 | `fb` | Fill the Blank (`fillBlank`) | Yes | No | 0 |
 | `pbp` | Pick the Better Prompt (`pickBetterPrompt`) | Yes | No | 0 |
 | `stb` | Spot the Bug (`spotTheBug`), Find / Diagnose / Fix modes | Yes | No | Pool item (see Sparks reminder) |
-| `stb+ex` | Spot the Bug with the live Explain step (same `stb` id, `explain: true` in the lesson ref) | Yes | Yes | 1 |
+| `stb+ex` | Spot the Bug with the live Explain step (a `spotTheBug` pool ref with a proposed `explain: true` field, see assumption 16) | Yes | Yes | 1 |
 | `cr` | Code Review (`codeReview`) | Yes | No | Pool item (see Sparks reminder) |
 | `pd` | Prompt Duel (`promptDuel`), id names the goal | Self-judged + advisory score | Yes | 1 |
 | `bc` | Build Challenge (`buildChallenge`), id names the challenge definition | Yes (deterministic tests) | Yes | 3 per attempt |
@@ -74,6 +74,8 @@ A lesson can repeat steps 1 and 2 for a second idea. Lessons unlock in order ins
 
 Prompt Duel 1, Teach It Back 1, Spot the Bug Explain 1, Build Challenge 3 per attempt. Free: 10 Sparks per day. Paid: 1,500 per month. When the learner has no Sparks, or the free daily AI cap is hit, the exercise runs its pre-generated fallback and no Spark is charged. Pool items (`stb`, `cr`) cost free users 1 Spark each, as designed in `08-monetization.md` (confirmed 2026-12-03); paid users draw them from the monthly grant. A free learner out of Sparks can skip a pool item (no XP, no heart lost). Checkpoints and quick checks never use live AI.
 
+**Pool items in checkpoints.** A checkpoint is also the test-out path, so a free learner with no Sparks must still be able to pass it. This plan counts a skipped item as a wrong answer (no doc says otherwise) and caps each checkpoint's pool items (`stb`, `cr`) at the number of items it can miss and still pass at 80%: 2 in checkpoints of 12 to 14 items, 3 in the 15-item `u05` checkpoint. A learner who skips every pool item can still pass by getting every other item right. A checkpoint therefore costs a free learner at most 2 Sparks (3 for `u05`).
+
 ### Tool family variants
 
 The setup answers give each learner a tool family: **app builder** (Lovable, Bolt, Replit, v0, AI chat) or **editor and terminal** (Cursor, Windsurf, Claude Code, Codex). See `04-curriculum.md`. It changes examples only, never the lesson's goal or what counts as correct.
@@ -97,7 +99,7 @@ A quick check is offered for each unit before the learner's start unit (`04-curr
 ### How the pipeline consumes this doc
 
 1. Each unit header becomes `content/units/uNN.json` (concepts, `basedOn`, prerequisites, skippable by, lesson ids, checkpoint and boss ids).
-2. Each lesson row becomes `content/lessons/uNN-lNN.json`. The sequence expands into exercise refs: `TC` and `xr` become static ids; `srt`, `ptf`, `ord`, `mc`, `pbp` become static ids; `po`, `ttl`, `fb` become static ids or pool refs (concept + difficulty); `stb` and `cr` become pool refs; live types become goal or challenge ids with a fallback id. [TF] items become a ref with two variant ids.
+2. Each lesson row becomes `content/lessons/uNN-lNN.json`. The sequence expands into exercise refs: `TC` and `xr` become static ids; `srt`, `ptf`, `ord`, `mc`, `pbp` become static ids; `po`, `ttl`, `fb` become static ids or pool refs (concept + difficulty); `stb` and `cr` become pool refs; `stb+ex` becomes a `spotTheBug` pool ref with `explain: true` (assumption 16); live types become goal or challenge ids with a fallback id. [TF] items become a `static` or `teachCard` ref with two variant ids (assumption 4).
 3. The sequence counts per type feed `content/generation/specs/uNN.json`. Each pool is sized at 3 times the slots that use it (lessons + checkpoint), and never below the per-unit targets in `07-content-pipeline.md`, so replays rarely repeat items.
 4. Every item passes verification (`pnpm content verify`) and owner review before it ships. Each unit header says how its items are verified, using the checks in `05-exercise-types.md` and `07-content-pipeline.md`.
 5. The **Targets** column becomes the `bugType` list for generated `stb` and `cr` items in that lesson.
@@ -140,7 +142,7 @@ The concept-first units show more than JavaScript. Every graded answer is still 
 | u01-l05 | C | If you haven't seen it run | Predict, then run; a claim of "tested" is not a test | TC, po×2, stb×2, stb+ex×1, TC, cr×2, mc×1 | stb+ex (fallback: pick the reason from 3) | `hallucinated-api`, `type-coercion`, `missing-edge-case` | Willison: using LLMs to write code |
 | u01-l06 | F | Send it back with proof | A follow-up that says what you ran, what you saw, and what you expected | TC, stb×3, TC, pbp×3, mc×1, tib×1 | tib (fallback: pick the best explanation from 4) | "it doesn't work" follow-ups; regenerating everything | GitHub Docs: Review AI-generated code |
 
-**Checkpoint u01-cp:** 13 items: mc×4, po×2, srt×2, ord×1, pbp×1, stb×2, cr×1. Pass at 80% (11 of 13). No live AI.
+**Checkpoint u01-cp:** 13 items: mc×4, po×2, srt×2, ord×1, pbp×1, ttl×1, stb×1, cr×1. Pass at 80% (11 of 13). No live AI.
 
 **Quick check pool:** 10 items: mc×4 (l01, l02, l03, l06), srt×2 (l01, l02), po×2 (l03, l05), ord×1 (l02), pbp×1 (l04).
 
@@ -285,12 +287,12 @@ Follows the Unit 5 outline in `04-curriculum.md`.
 
 **Boss u05-boss: Rescue the repo.** A mini repo where the AI made a mess. No live AI, 0 Sparks.
 1. `ord`: commit the working state before letting the AI refactor.
-2. `cr`: read the AI's diff and tap the unrelated change it slipped in.
+2. `ttl`: read the AI's diff and tap the unrelated change it slipped in.
 3. `stb`: find the committed `.env` and pick the fix (untrack it, add it to `.gitignore`, rotate the key).
 4. `mc`: pick the right undo for a bad commit already pushed (`revert`, not a history rewrite).
-5. `cr`: review the final PR, which still holds a merge conflict marker, and reject it with the right resolution.
+5. `cr`: review the final PR, which still holds a merge conflict marker: pick the verdict **Bug** and tap the marker line.
 
-Verified by running each answer's commands on the scripted repo snapshot in the sandbox and comparing the resulting tree and log with the expected state. Free preview: step 1.
+Every diff and terminal output shown is real `git` output from the scripted repo snapshot. Steps 1, 3, and 4 have command answers: each is verified by running its commands on the snapshot in the sandbox and comparing the resulting tree and log with the expected state. Step 2's answer is the line the snapshot's unrelated change adds to the diff (Tap the Line checks). Step 5 uses the Code Review checks (a verdict plus a problem line), and the answer line is checked to hold a conflict marker. Free preview: step 1.
 
 ---
 
@@ -346,7 +348,7 @@ Verified by hidden DOM tests, the axe subset, a viewport width check in the test
 | u07-l05 | C | Why is my data empty? | Catch missing `await`, unchecked `response.ok`, invented endpoints, and old patterns | TC, stb×2, ttl×1, stb+ex×1, TC, cr×2, mc×2 | stb+ex (fallback: pick the reason from 3) | `missing-await`, `unhandled-promise`, `hallucinated-api`, `outdated-api*` | MDN: Response.ok |
 | u07-l06 | F | Handle loading and errors | Diagnose the empty screen, then pick the fix or follow-up | TC, stb×3, mc×2, TC, pbp×2, tib×1 | tib (fallback: pick the best explanation from 4) | `missing-await`, `unhandled-promise` | MDN: Promise.prototype.catch() |
 
-**Checkpoint u07-cp:** 13 items: ord×2, mc×3, po×2, srt×1, fb×1, pbp×1, stb×2, cr×1. Pass at 80% (11 of 13).
+**Checkpoint u07-cp:** 13 items: ord×2, mc×3, po×2, srt×1, fb×1, ttl×1, pbp×1, stb×1, cr×1. Pass at 80% (11 of 13).
 
 **Quick check pool:** 10 items: ord×2 (l01, l03), mc×3 (l02, l05, l06), po×2 (l02, l03), srt×1 (l01), fb×1 (l03), pbp×1 (l04).
 
@@ -413,7 +415,7 @@ Verified by running the route in Node with scripted requests (step 4), Code Revi
 | u09-l05 | C | Data the AI drops | Catch missing migrations, wrong relations, and changes that lose data | TC, stb×2, ttl×1, stb+ex×1, TC, cr×2, po×2 | stb+ex (fallback: pick the reason from 3) | `missing-migration*`, `wrong-relation*`, `silent-data-loss*`, `missing-edge-case` | SQLite docs: ALTER TABLE |
 | u09-l06 | F | Fix it with a migration | Pick the fix or follow-up that changes the shape safely | TC, stb×3, ord×1, TC, pbp×2, mc×1, tib×1 | tib (fallback: pick the best explanation from 4) | `missing-migration*`, `silent-data-loss*` | PostgreSQL docs: Modifying tables |
 
-**Checkpoint u09-cp:** 14 items: po×3, fb×1, srt×2, ord×1, mc×2, ttl×1, pbp×1, stb×2, cr×1. Pass at 80% (12 of 14).
+**Checkpoint u09-cp:** 14 items: po×3, fb×2, srt×2, ord×1, mc×2, ttl×1, pbp×1, stb×1, cr×1. Pass at 80% (12 of 14).
 
 **Boss u09-boss: Notes app database.** No live AI, 0 Sparks.
 1. `srt`: sort the notes app's data into the tables the AI should make.
@@ -445,7 +447,7 @@ Verified by running the migrations and queries in SQLite (steps 3 and 4) and str
 | u10-l05 | D | Ask for safe defaults | Ask for server-side checks, parameterized queries, and real, maintained packages | TC, pbp×3, pd×1, TC, mc×2, pbp×2 | pd (fallback: pick-from-3 prompts, pre-generated AI replies) | "make a login" with no rules; "add a package for that" | OWASP Top 10 for LLM Applications |
 | u10-l06 | F | Fix it safely | Review the AI's insecure code, then pick the fix or follow-up | TC, stb×3, cr×2, TC, pbp×1, mc×1, tib×1 | tib (fallback: pick the best explanation from 4) | `trusting-client*`, `hallucinated-package*`, `injection`, `exposed-secret` | OWASP Top 10: A03 Injection |
 
-**Checkpoint u10-cp:** 14 items: srt×2, mc×3, ord×1, ttl×1, po×1 (SQL), ptf×1, pbp×1, stb×3, cr×1. Pass at 80% (12 of 14).
+**Checkpoint u10-cp:** 14 items: srt×2, mc×3, ord×1, ttl×2, po×2 (SQL), ptf×1, pbp×1, stb×1, cr×1. Pass at 80% (12 of 14).
 
 **Boss u10-boss: Private notes page.**
 1. `bc`: a notes page that shows notes safely (the test adds a note containing `<img src=x onerror=...>` and checks no element is created).
@@ -508,7 +510,7 @@ Verified by real console output and test runs in the Node sandbox (steps 1, 2, a
 | u12-l05 | C | Works on my machine | Catch keys missing in production, dev URLs left in, and code that runs up a bill | TC, stb×2, ttl×1, stb+ex×1, TC, cr×2, mc×1, pbp×1 | stb+ex (fallback: pick the reason from 3) | `missing-env-var*`, `exposed-secret`, `runaway-cost*` | The Twelve-Factor App: Config |
 | u12-l06 | F | Fix the broken deploy | Read the deploy log, diagnose the cause, and pick the fix or follow-up | TC, mc×2, stb×2, TC, pbp×2, ptf×1 [TF], tib×1 | tib (fallback: pick the best explanation from 4) | `missing-env-var*`; the build fails on a missing package | Full Stack Open part 11 |
 
-**Checkpoint u12-cp:** 13 items: srt×3, mc×3, ord×1, ttl×1, ptf×1, pbp×1, stb×2, cr×1. Pass at 80% (11 of 13). Tool-neutral: deploy steps are described in plain words that fit any host.
+**Checkpoint u12-cp:** 13 items: srt×3, mc×3, ord×1, ttl×2, ptf×1, pbp×1, stb×1, cr×1. Pass at 80% (11 of 13). Tool-neutral: deploy steps are described in plain words that fit any host.
 
 **Boss u12-boss: Ship the quote card.** The learner takes the `u07` quote card to production. No live AI, 0 Sparks.
 1. `ord`: order the steps from a commit to a live page.
@@ -544,7 +546,7 @@ Graded counts exclude teach cards and Code X-ray. Live Sparks assume one attempt
 Notes:
 - **74 lessons:** 11 units of 6 plus Git with 8, matching `04-curriculum.md`. Every lesson has 8 graded items and 2 teach cards (10 screens; `u04-l02` adds one Code X-ray, 11 screens).
 - **[TF] items** add authoring work, not graded slots. Each needs a second item: `u04` has 5 (Pick the File), `u05` has 6 (teach cards), `u12` has 7 (1 teach card, 4 Order the Steps, 2 Pick the File).
-- The Sparks columns count live calls only. Free learners also spend 1 Spark per pool item (`stb`, `cr`); an `stb+ex` item is a pool item plus the live Explain step, so it costs a free learner 2. With pool items, a lesson costs a free learner 0 to 2 Sparks for `L` and `D` lessons, at most 4 for `F` lessons (`u10-l06` costs 6 and follows a `D` lesson that costs 1), and at most 6 for `C` lessons. Any two lessons in a row therefore cost at most 10 Sparks, so the 10 free Sparks a day always cover 2 full lessons, matching the decision in `00-decisions.md`. A whole unit's lessons cost a free learner 10 to 14 Sparks.
+- The Sparks columns count live calls only. Free learners also spend 1 Spark per pool item (`stb`, `cr`); an `stb+ex` item is a pool item plus the live Explain step, so it costs a free learner 2. With pool items, a lesson costs a free learner 0 to 2 Sparks for `L` and `D` lessons, at most 4 for `F` lessons (`u10-l06` costs 6 and follows a `D` lesson that costs 1), and at most 6 for `C` lessons. Any two lessons in a row therefore cost at most 10 Sparks, so the 10 free Sparks a day always cover 2 full lessons, matching the decision in `00-decisions.md`. A whole unit's lessons cost a free learner 10 to 14 Sparks. A checkpoint adds at most 2 (3 for `u05`); the lesson before it is an `F` lesson (at most 4, or 6 for `u10-l06`) or, in `u05`, a `C` lesson that costs 3, so a last lesson plus its checkpoint costs at most 8.
 - Boss levels with no live AI (0 Sparks): `u02`, `u04`, `u05`, `u08`, `u09`, `u11`, `u12`.
 - Pools are sized from these counts (3 times the slots, never below the `07-content-pipeline.md` targets), so the generated item count is well above the 806 graded slots.
 
@@ -570,7 +572,7 @@ Decided here to keep moving (simplest option). Each needs the owner's confirmati
 1. **74 lessons, 8 graded items and 2 teach cards each.** Every lesson has exactly 8 graded items (the low end of 8 to 15) so lessons stay near 5 minutes. Checkpoints have 12 to 15 items and pass at 80%, rounded up (10 of 12, 11 of 13, 12 of 14, 12 of 15).
 2. **Step letters and names.** `L` maps to `learnByHand` and `F` to `fixByHand` until open question 28 renames them to `learnIdea` and `fixWithAI`. Git (`u05`) has no `D` lesson, since Git has nothing for the AI to build; its lessons still use `pbp` for prompts.
 3. **Live type placement (open question 32).** `stb+ex` sits in `C` lessons and `tib` in `F` lessons. Build Challenge appears only in boss levels.
-4. **Tool family variants.** [TF] items are two separate items with the same goal; the lesson ref names both. Proposed lesson ref shape (needs `12-data-models.md`): `{ "kind": "static", "variants": { "appBuilder": "ptf_u04_0001", "editorTerminal": "ptf_u04_0002" } }`. Learners with no tool family get the app builder variant. In `u05` only teach cards vary. Checkpoints, quick checks, and boss levels never vary.
+4. **Tool family variants.** [TF] items are two separate items with the same goal; the lesson ref names both. Proposed lesson ref shape (needs `12-data-models.md`): the ref keeps its normal `kind` and replaces `id` with `variants`. A graded item: `{ "kind": "static", "variants": { "appBuilder": "ptf_u04_0001", "editorTerminal": "ptf_u04_0002" } }`. A teach card (all 6 in `u05` and 1 in `u12-l01`): `{ "kind": "teachCard", "variants": { "appBuilder": "tc_u05_0001", "editorTerminal": "tc_u05_0002" } }`. Only `static` and `teachCard` refs take `variants`; [TF] items are never pool or live refs. Learners with no tool family get the app builder variant. In `u05` only teach cards vary. Checkpoints, quick checks, and boss levels never vary.
 5. **Quick check pools.** 10 items per skippable unit (`u01` to `u08`), taken from the checkpoint and flagged `quickCheck: true` (needs `12-data-models.md`), covering every lesson's idea, and limited to types that never cost Sparks (no `stb`, `cr`, or live AI). The app draws 5 at random; a retake draws again.
 6. **New bug tags:** `wrong-layer`, `ignored-requirement`, `hallucinated-package`, `wrong-undo`, `conflict-left`, `fixed-width-layout`, `lost-state`, `outdated-api`, `trusting-client`, `missing-auth-check`, `missing-migration`, `wrong-relation`, `silent-data-loss`, `swallowed-error`, `skipped-test`, `weak-assertion`, `missing-env-var`, `runaway-cost`. They need adding to the taxonomy in `05-exercise-types.md`.
 7. **New verification checks** for `07-content-pipeline.md`: `git check-ignore` for `.gitignore` items, a viewport width check for layout items, a Node route runner with scripted requests, SQLite runs for injection and migrations, environment variable runs with and without the variable, and captured deploy logs.
@@ -581,3 +583,5 @@ Decided here to keep moving (simplest option). Each needs the owner's confirmati
 12. **Real package names** (`u04`, `u10`) are allowed in examples even though the pipeline bans brand names, because the lesson is about real registries. Host and builder names never appear in graded items (`u12`).
 13. **Old Unit 1 content** (open question 27) moves to `u04-l02`, which uses `po` and `ttl` on JavaScript functions and values.
 14. **Free Spark cost per lesson.** To keep the "about 2 full lessons a day" decision, a lesson costs a free learner at most 6 Sparks (pool items plus live items, with `stb+ex` counted as 2), and any two lessons in a row cost at most 10. `C` lessons therefore hold at most 4 pool items next to their `stb+ex`, with Tap the Line or Multiple Choice filling the other slots.
+15. **Pool items in checkpoints.** A skipped pool item counts as wrong. Each checkpoint holds at most as many pool items (`stb`, `cr`) as it can miss and still pass at 80% (2 in 12 to 14 items, 3 in `u05`'s 15), so a free learner out of Sparks can still pass, and the checkpoint costs a free learner at most 2 Sparks (3 for `u05`). Alternatives: leave skipped items out of the score, or make pool items free inside checkpoints (a monetization change).
+16. **Spot the Bug Explain ref.** `stb+ex` is a `spotTheBug` pool ref with a new field, `explain: true` (needs `12-data-models.md`): `{ "kind": "pool", "pool": "spotTheBug", "concept": "await", "difficulty": 2, "explain": true }`. The app draws a normal Spot the Bug item, then adds the live Explain step graded against that item's stored `explanation`. Every other live ref carries a `fallbackId`, but a pool ref cannot: the item is drawn at play time, so a fixed fallback would not match its bug. Instead, the fallback travels with the item: an `explain: true` ref only draws Spot the Bug items that carry a proposed `explainChoices` field (3 reasons, one marked correct, matching the stored `explanation`), and the app shows them as "pick the reason from 3" when the learner is out of Sparks or hits the daily AI cap. The pipeline checks that each lesson's `explain: true` pool has enough such items. Confirm or change (for example, a separate `live` ref type for Explain).
