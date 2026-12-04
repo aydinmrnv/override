@@ -1,29 +1,28 @@
 import Foundation
 import OSLog
 
-/// Units, lessons, and exercises loaded from a content folder laid out like the repo's
-/// `content/` (docs/07-content-pipeline.md): `units/`, `lessons/`, `exercises/`.
+/// Tracks, units, lessons, and exercises, loaded from content packs (`ContentStore`) or from a
+/// folder laid out like the repo's `content/` (docs/07-content-pipeline.md): `units/`,
+/// `lessons/`, `exercises/`.
 ///
-/// Loading never throws and never crashes: a file that fails to decode is skipped,
+/// Loading never throws and never crashes: anything that fails to decode is skipped,
 /// logged as a warning, and recorded in `issues`.
 public struct ContentLibrary: Sendable {
+    public private(set) var tracks: [String: Track] = [:]
     public private(set) var units: [String: Unit] = [:]
     public private(set) var lessons: [String: Lesson] = [:]
     public private(set) var exercises: [String: Exercise] = [:]
-    /// Files that were skipped, with the reason.
+    /// Files and items that were skipped, with the reason.
     public private(set) var issues: [ContentIssue] = []
+    /// The pack version loaded for each unit id (empty when loaded from a folder).
+    public private(set) var packVersions: [String: Int] = [:]
 
     public init() {}
 
-    /// The content bundled in the app (the launch units). The app target copies the repo's
-    /// `content/units`, `content/lessons`, and `content/exercises` folders into its resources.
+    /// The content packs bundled in the app (the launch units), loaded through `ContentStore`.
+    /// The packs are built from the repo's `content/` by `pnpm bundle-packs` in `pipeline/`.
     public static func bundled(in bundle: Bundle = .main) -> ContentLibrary {
-        guard let root = bundle.resourceURL else {
-            var library = ContentLibrary()
-            library.record(ContentIssue(path: bundle.bundlePath, message: "Bundle has no resources"))
-            return library
-        }
-        return load(from: root)
+        ContentStore.bundled(in: bundle).load()
     }
 
     /// Loads every JSON file under `units/`, `lessons/`, and `exercises/` in `root`.
@@ -53,6 +52,27 @@ public struct ContentLibrary: Sendable {
         }
     }
 
+    // MARK: - Packs
+
+    /// Adds a pack's items. Items the pack skipped while decoding are logged and recorded.
+    mutating func add(_ pack: ContentPack) {
+        for track in pack.tracks { tracks[track.id] = track }
+        for unit in pack.units { units[unit.id] = unit }
+        for lesson in pack.lessons { lessons[lesson.id] = lesson }
+        for exercise in pack.exercises { exercises[exercise.id] = exercise }
+        for issue in pack.skipped {
+            record(ContentIssue(path: "\(pack.unitId) v\(pack.version) \(issue.path)", message: issue.message))
+        }
+        packVersions[pack.unitId] = pack.version
+    }
+
+    /// Removes retired exercise ids (docs/17-operations.md). Lessons that reference them skip them.
+    mutating func retire(_ ids: Set<String>) {
+        for id in ids where exercises.removeValue(forKey: id) != nil {
+            Self.logger.info("Retired exercise \(id, privacy: .public)")
+        }
+    }
+
     // MARK: - Decoding
 
     /// Folder names inside a content root.
@@ -78,7 +98,7 @@ public struct ContentLibrary: Sendable {
         }
     }
 
-    private mutating func record(_ issue: ContentIssue) {
+    mutating func record(_ issue: ContentIssue) {
         Self.logger.warning("Skipped content \(issue.path, privacy: .public): \(issue.message, privacy: .public)")
         issues.append(issue)
     }
