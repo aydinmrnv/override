@@ -7,7 +7,9 @@ import { z } from "zod";
 import {
   ExerciseEnvelopeSchema,
   ExerciseSchema,
+  PickTheFilePayloadSchema,
   PredictOutputPayloadSchema,
+  SortItPayloadSchema,
   TapTheLinePayloadSchema,
   TeachCardSchema,
 } from "./schemas.ts";
@@ -19,7 +21,9 @@ export function renderSchemas(): Record<string, string> {
   const entries: Record<string, z.ZodType> = {
     "exercise-envelope.schema.json": ExerciseEnvelopeSchema,
     "exercise.schema.json": ExerciseSchema,
+    "pick-the-file.schema.json": PickTheFilePayloadSchema,
     "predict-output.schema.json": PredictOutputPayloadSchema,
+    "sort-it.schema.json": SortItPayloadSchema,
     "tap-the-line.schema.json": TapTheLinePayloadSchema,
     "teach-card.schema.json": TeachCardSchema,
   };

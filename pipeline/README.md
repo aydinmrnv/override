@@ -84,6 +84,11 @@ How the real output is read: stdout with the one trailing newline from the last 
 
 **Tap the Line**: `line-length` on code lines. Answer line bounds and duplicates are schema rules.
 
+**Sort It** and **Pick the File** have no code to run, so verification is structural (all `schema` rules) plus owner review ([docs/05-exercise-types.md](../docs/05-exercise-types.md)). Both use the envelope without `language`; an item that sets it fails.
+
+- Sort It: 2 to 4 unique, non-blank group labels; 4 to 8 items with unique, non-blank text of at most 40 characters; every item's `group` points at a group; every group has at least one item.
+- Pick the File: at most 15 unique relative paths (no leading `/`, no `.` or `..`, no empty segments, at most 4 folders deep, segments at most 32 characters, and no path used as both a file and a folder); 1 to 3 unique `answerFiles` that point at files; at least 2 files that are not answers; `rootName` (optional) is one folder name.
+
 ## Sandbox
 
 `src/sandbox.ts` runs each snippet with `docker run`:
@@ -111,4 +116,5 @@ src/
   checks/            individual checks
 test/                vitest suites
 test/fixtures/       items that must fail (wrong answer, network, infinite loop...)
+test/fixtures/concept/  valid Sort It and Pick the File samples
 ```
