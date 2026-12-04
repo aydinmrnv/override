@@ -247,7 +247,7 @@ Every exercise item:
 
 ## Setup answers and learner profile (profiles)
 
-Added 2026-12-04 (issue #109). Collected by the setup questions (`19-screens.md`, S3) and Redo setup (S57). JSON names are camelCase in `GET /me` and `PATCH /me` (`13-backend-api.md`); the iOS model is `SetupAnswers` plus `LearnerProfile` and `ToolFamily` in LearnKit. All columns are null until setup is done.
+Added 2026-12-04 (issue #109). Collected by the setup questions (`19-screens.md`, S3) and Redo setup (S57). JSON names are camelCase in `GET /me` and `PATCH /me` (`13-backend-api.md`); the iOS model is `SetupAnswers` plus `LearnerProfile` and `ToolFamily` in LearnKit. All columns are null until setup is done. A signed in learner whose account has null setup answers is sent through S3 after sign in (S1); until then the app treats a null `learnerProfile` as `starter` and a null `toolFamily` as `appBuilder` (S3, "No learner profile yet").
 
 | Column (JSON) | Type | Values | From |
 |---|---|---|---|

@@ -155,7 +155,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   5. Text button "I already have an account".
 - **States:**
   - Default.
-  - Returning user taps "I already have an account": Sign in with Apple sheet (system). Success with existing progress: restore progress, mark onboarded, go to `HomeView`. Success with no server progress: continue onboarding at S2. Failure or cancel: stay.
+  - Returning user taps "I already have an account": Sign in with Apple sheet (system). Success with existing progress: restore progress. If the account has setup answers (`setupCompletedAt` is set), mark onboarded and go to `HomeView`. If it has none (`setupCompletedAt` is null, for example an account created before the setup questions existed), go to S3 first (skipping S2), then mark onboarded and go to `HomeView` (S4 to S6 are skipped). Success with no server progress: continue onboarding at S2. Failure or cancel: stay.
   - Offline: "I already have an account" shows inline "Connect to sign in." Start works offline.
 - **Actions:** Start goes to S2. Sign in as above.
 - **Analytics:** `app_open` (is_first_open), `onboarding_step` (step: `welcome`).
@@ -183,7 +183,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 ### S3. Quick questions
 - **View:** `OnboardingQuestionsView` (five pages, one question each). Folder `Features/Onboarding/`. Pure logic (`SetupAnswers`, `LearnerProfile`, `ToolFamily`, the rule below) lives in LearnKit (issue #113).
 - **Purpose:** collect the setup answers and the daily goal, place the learner on a learner profile (start unit and quick check offers, `04-curriculum.md`) and a tool family (examples only). Saved on the device first, then sent with `PATCH /me` (queued if offline). Guests work the same way.
-- **Entry:** S2 Continue. Also Settings "Redo setup" (pages 1 to 4 only, see S57).
+- **Entry:** S2 Continue. S1 sign in that restored progress but found no setup answers (all five pages, page 1 has no back). Also Settings "Redo setup" (pages 1 to 4 only, see S57).
 - **Layout (each page):** progress bar, question in `.title3` semibold, optional one-line hint in `.subheadline` secondary, 3 to 5 `OptionCard`s, `PrimaryButton` "Continue" (disabled until a choice). Tapping a card selects it; no auto-advance (avoids accidental taps). Back (system back button) returns to the previous page with its answer kept, except on page 1 (S2 can't be undone).
 - **Questions** (option keys in brackets are the stored values; fields `shippedLevel`, `gitLevel`, `aiTools`, `buildGoal` in `12-data-models.md`, "Setup answers and learner profile", sent with `PATCH /me` together with `learnerProfile` and `toolFamily`):
   1. "Have you shipped something?" Single choice. "Never" [`never`] / "A prototype only I use" [`prototype`] / "Something real people use" [`realUsers`].
@@ -211,7 +211,8 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **Start unit and quick check offers** come from the unit graph, not from extra rules here: the start unit is the first unit on the path whose `skippableBy` does not list the learner's profile, and every unit before it is offered as a quick check (S54). With the launch graph this gives the start units in the table above.
 - **States:**
   - Offline: everything works; the `PATCH /me` call is queued.
-  - Returning learner who restored progress on S1: S3 still runs if the account has no setup answers (`setupCompletedAt` is null), and is skipped if it has them.
+  - Returning learner who restored progress on S1: S3 runs if the account has no setup answers (`setupCompletedAt` is null), and is skipped if it has them (see S1). After page 5 such a learner goes to `HomeView`, not S4. The daily goal page shows the restored goal preselected. Units already completed or skipped stay as they are, as with Redo setup (S57).
+  - No learner profile yet (`learnerProfile` is null, which only happens before S3 is saved, for example if the app is closed mid S3 after a restore): the path planner treats the learner as a Starter (start unit `u01`, no quick check offers, no start point card) and the tool family as App builder. Nothing is sent to the server for this fallback. Because S1 routes such learners back to S3, and `hasOnboarded` stays false until S3 is saved, the fallback is a safety net, not a normal state.
 - **Actions:** Continue on page 5 saves the answers, profile, tool family, and daily goal, then goes to S4.
 - **Analytics:** `onboarding_step` (step: `shipped` / `git` / `ai_tools` / `build_goal` / `daily_goal`, answer: option key; for `ai_tools` the selected keys joined with commas in the order listed above). `learner_profile_set` *(new)* (profile, tool_family, source: `onboarding`) when page 4 is confirmed.
 - **A11y:** the question is a header and the hint is read after it. Single-choice cards are buttons with the `.isSelected` trait. Multi-select cards on page 3 are toggles: VoiceOver reads "AI editors, Cursor, Windsurf, selected" / "not selected", and the page has the hint "Pick all that apply." Choosing "None yet" announces "Other choices cleared." when it clears selections. Cards grow with Dynamic Type (text wraps, no truncation) and keep 44pt minimum height.
