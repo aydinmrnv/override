@@ -167,8 +167,11 @@ create table public.purchases (
 create index purchases_user_idx on public.purchases (user_id);
 create index purchases_transaction_idx on public.purchases (transaction_id);
 
--- One row per learner. Paid when there is an active lifetime purchase, or an
--- active subscription that has not expired. `plan` is free, subscription, or lifetime.
+-- One row per learner. Paid when there is an active lifetime purchase, or a
+-- subscription that has not expired. `plan` is free, subscription, or lifetime.
+-- A 'cancelled' subscription (RevenueCat CANCELLATION: auto-renew turned off)
+-- stays paid until expires_at, so "Cancel any time" keeps access to the end of
+-- the paid period. Refunds use the separate 'refunded' status and never entitle.
 create view public.entitlements
 with (security_invoker = true)
 as
@@ -182,10 +185,13 @@ left join lateral (
   select pu.type, pu.expires_at
   from public.purchases pu
   where pu.user_id = p.id
-    and pu.status in ('active', 'billing_issue')
     and (
-      pu.type = 'lifetime'
-      or (pu.type = 'subscription' and pu.expires_at > now())
+      (pu.type = 'lifetime' and pu.status in ('active', 'billing_issue'))
+      or (
+        pu.type = 'subscription'
+        and pu.status in ('active', 'billing_issue', 'cancelled')
+        and pu.expires_at > now()
+      )
     )
   -- Lifetime wins; otherwise the subscription that runs longest.
   order by (pu.type = 'lifetime') desc, pu.expires_at desc nulls last
