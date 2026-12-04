@@ -9,6 +9,10 @@ struct HomeView: View {
     private let sparks = 0
     private let hearts = 5
 
+    #if DEBUG
+    @State private var showsSampleLesson = false
+    #endif
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -25,6 +29,17 @@ struct HomeView: View {
             }
             .background(LearnColor.background)
             .navigationTitle("Learn")
+            #if DEBUG
+            // Temporary (M2): play the bundled sample lesson until the path exists.
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Sample lesson", systemImage: "hammer") { showsSampleLesson = true }
+                }
+            }
+            .fullScreenCover(isPresented: $showsSampleLesson) {
+                SampleLessonDebugView()
+            }
+            #endif
         }
     }
 
