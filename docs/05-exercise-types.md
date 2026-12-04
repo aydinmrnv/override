@@ -14,7 +14,7 @@ Every exercise is one screen, one task. Exercise data is structured JSON (schema
 | Pick the Better Prompt | authored / pool | No | 0 | Option match |
 | Spot the Bug | generated pool | No (fallback live) | 1 if from AI fallback, 0 from pool for free users within daily allowance (see Sparks) | Verified bug line + diagnosis + fix |
 | Code Review | generated pool | No (fallback live) | Same as above | Verdict + problem line |
-| Hand Fix | pool | No | 0 | Normalized code match OR test execution |
+| Hand Fix (Later) | pool | No | 0 | Normalized code match OR test execution |
 | Prompt Duel | live | Yes | 1 | Learner self-judges + AI prompt score (advisory) |
 | Build Challenge | live | Yes | 3 | Automated tests in WKWebView (deterministic) |
 | Teach It Back | live | Yes | 1 | AI against a fixed rubric (allowed) |
@@ -68,7 +68,7 @@ The AI (confident mode) presents code with "Trust me, this works."
 **Answer modes (difficulty ramps):**
 1. **Find:** tap the broken line.
 2. **Diagnose:** choose what's wrong from options ("missing await", "exposed API key", "off by one").
-3. **Fix:** choose the correct fix, or hand-type it with the code keyboard.
+3. **Fix:** choose the correct fix or follow-up prompt. (Hand-typing the fix with the code keyboard is Later.)
 4. **Explain:** one sentence why it breaks. AI grades against the stored explanation (Teach It Back rubric).
 
 **Twists:**
@@ -95,7 +95,8 @@ The AI submits a "pull request": title, description (what it claims), code.
 - About 1 in 4 PRs are genuinely fine.
 - Feedback explains, and the AI reacts in its own voice.
 
-### Hand Fix
+### Hand Fix (Later)
+- Cut from launch on 2026-12-04 with the code keyboard (see `00-decisions.md`, "Concept-first adaptive path"). Kept here for when it returns.
 - Shows broken code with the bug highlighted (or not, at higher levels).
 - Learner edits the line using the **code keyboard**: standard keys plus a symbols row `{ } ( ) [ ] ; = " ' < > + - . ,` and autocomplete chips for identifiers in scope.
 - Graded by: normalized match against accepted fixes (whitespace/quote-insensitive) OR running the provided tests against the edited code in a JavaScriptCore sandbox on-device (no network, timeout).
@@ -133,7 +134,7 @@ Challenge definitions (requirements + test script) are authored and verified in 
 
 ## Boss level (paid, free preview)
 - One per unit, after the checkpoint. A multi-step mini project (3 to 5 steps) where the learner guides the AI and checks each piece.
-- Web units use Build Challenge steps that build on each other. Other units chain verifiable steps (Code Review, Hand Fix, Order the Steps, Predict the Output) around one mini project.
+- Web units use Build Challenge steps that build on each other. Other units chain verifiable steps (Code Review, Order the Steps, Predict the Output, Multiple Choice) around one mini project.
 - Free users can play step 1 as a preview. Steps 2 onward need a paid plan.
 - Outlined per unit in `18-lesson-plan.md`.
 

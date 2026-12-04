@@ -1,5 +1,7 @@
 # Lesson plan (launch units)
 
+> **Superseded (2026-12-04).** This outline describes the old 11-unit coding-first plan and is **not current**. The launch plan is the 12-unit concept-first graph in `04-curriculum.md` (decision in `00-decisions.md`, "Concept-first adaptive path"). Issue #110 rewrites this doc for the new graph. Until then, use it only for format (lesson table columns, sequences, prefixes) and for the existing `u01` pack; ignore its unit list, the `fixByHand` step, and the Hand Fix (`hf`) items, which moved to Later.
+
 Lesson-by-lesson outline for the 11 launch units of Override. This is the authoring spec: the pipeline turns each row into lesson JSON and generation specs. Unit list, rhythm, and course sources come from `04-curriculum.md`. Exercise types come from `05-exercise-types.md`. Spark costs come from `00-decisions.md` (planning round 2) and `08-monetization.md`.
 
 ## How to read this doc

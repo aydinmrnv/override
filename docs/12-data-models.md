@@ -4,7 +4,7 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
 
 ## Content
 
-> **Ids (decided 2026-12-03):** units `u01` to `u11`, lessons `u01-l01`, checkpoints `u01-cp`, boss levels `u01-boss`, exercises `<prefix>_u01_0001`. The examples below still use the older `t1-u2` style ids; new content uses the new scheme. Prefix table in `18-lesson-plan.md`.
+> **Ids (decided 2026-12-03):** units `u01` to `u12` (since the 2026-12-04 unit graph in `04-curriculum.md`), lessons `u01-l01`, checkpoints `u01-cp`, boss levels `u01-boss`, exercises `<prefix>_u01_0001`. The examples below still use the older `t1-u2` style ids; new content uses the new scheme. Prefix table in `18-lesson-plan.md`.
 
 ### Track
 ```json
@@ -121,7 +121,7 @@ Every exercise item:
 }
 ```
 
-**handFix**
+**handFix** (Later: Hand Fix is cut from launch, see `00-decisions.md`)
 ```json
 { "code": ["..."], "editableLine": 2, "showBugHighlight": true, "acceptedFixes": ["for (let i = 0; i < items.length; i++) {"], "tests": "/* JS test source run in JavaScriptCore */" }
 ```
