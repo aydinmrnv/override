@@ -122,7 +122,7 @@ Every exercise item:
   "answerFiles": [4]
 }
 ```
-`files`: relative paths (max 15, max 4 folders deep, no leading `/`, no `..`), shown as a tree in the given order with folders built from the paths. `answerFiles`: 1 to 3 unique zero-based indices into `files`, and at least 2 files are not answers. `rootName` is the label of the top folder (optional, default "project"). Pick the File uses the common envelope; `language` is omitted.
+`files`: unique relative paths (max 15, max 4 folders deep, no leading `/`, no `..`, no empty segments, each path segment at most 32 characters), shown as a tree in the given order with folders built from the paths. `answerFiles`: 1 to 3 unique zero-based indices into `files`, and at least 2 files are not answers. `rootName` is the label of the top folder (optional, default "project"). Pick the File uses the common envelope; `language` is omitted.
 
 **pickBetterPrompt**
 ```json
