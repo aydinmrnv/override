@@ -178,6 +178,8 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **A11y:** same as `SpotTheBugView` (S22).
 
 ### S3. Quick questions
+> **Being replaced (2026-12-04).** The questions below are the old coding-first set. The concept-first plan (`04-curriculum.md`, "Learner profiles and start points") replaces them with setup questions that place each learner on a profile (Starter, Builder, Shipper) and a start unit. Issue #109 rewrites S3 with those questions and the exact answer-to-profile rule, and adds the quick check screen and the struggling rule.
+
 - **View:** `OnboardingQuestionsView` (three pages, one question each).
 - **Purpose:** collect experience, goal, daily goal for `PATCH /me` (queued if offline).
 - **Layout (each page):** progress bar, question in `.title3` semibold, 3 to 4 `OptionCard`s, `PrimaryButton` "Continue" (disabled until a choice). Tapping a card selects it; no auto-advance (avoids accidental taps).
@@ -396,7 +398,7 @@ XP and hearts follow `14-gamification.md` unless a section says otherwise. Every
 |---|---|---|---|
 | Find | "Tap the line with the bug." | Tappable code + text button "Looks correct" (no-bug twist) | Line index (or "no bug") |
 | Diagnose | "What's wrong with line {n}?" | 3 to 4 `OptionCard`s (taxonomy-based) | Option |
-| Fix | "Pick the fix." | 2 to 4 `OptionCard`s with code; at higher levels a "Type it" toggle opens `CodeKeyboard` on the bug line (Hand Fix behavior) | Option or normalized match |
+| Fix | "Pick the fix." | 2 to 4 `OptionCard`s with a code fix or a follow-up prompt. (Later: a "Type it" toggle that opens `CodeKeyboard` on the bug line.) | Option |
 | Explain (live, 1 {Spark}) | "In one sentence, why does it break?" | Text field (300 chars max, counter at 250+) | AI against the stored explanation (`/ai/explain-bug`) |
 
 - **Twists:**
@@ -421,7 +423,8 @@ XP and hearts follow `14-gamification.md` unless a section says otherwise. Every
 - **Copy:** approve correct: "Good call. Ship it."; AI reaction when caught: "Ok, fair. I'll fix it before merging."
 - **A11y:** verdict grid becomes a single column at accessibility sizes. After choosing a non-approve verdict, announce "Now tap the problem line" and move focus to the first code line.
 
-### S24. Hand Fix and the code keyboard
+### S24. Hand Fix and the code keyboard (Later)
+- **Status:** cut from launch on 2026-12-04 (see `00-decisions.md`, "Concept-first adaptive path"). Kept here for when it returns.
 - **View:** `HandFixView`, component `CodeKeyboard`.
 - **Layout:**
   1. Prompt: "Fix line {n}." (or "Find and fix the bug." at higher levels, no highlight).
@@ -944,7 +947,7 @@ Total: 53 screens and states, plus the notification copy table.
 Each is the simplest option that fits the docs. Mirror the confirmed ones into `00-decisions.md`.
 
 **Path and lessons**
-1. **Single path, no track switcher at launch.** The 11 launch units form one path; the track switcher in `10-ios-app.md` waits for a second track.
+1. **Single path, no track switcher at launch.** The 12 launch units (`04-curriculum.md`) form one path; the track switcher in `10-ios-app.md` waits for a second track.
 2. **The checkpoint is the unit gate.** The next unit unlocks when this unit's checkpoint is passed (it unlocks after the unit's last lesson). Boss levels are optional and never gate progress.
 3. **Test out completes everything before it.** Passing a future unit's checkpoint marks that unit and every earlier unit complete. Those lessons can be replayed (half XP).
 4. **Checkpoints use no hearts.** They are score-based (80%) and can be retried any time.

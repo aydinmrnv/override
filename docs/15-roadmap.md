@@ -36,7 +36,7 @@ Milestones are ordered so a playable vertical slice exists early (M5), live AI i
 - Docs: concept-first curriculum and unit graph, Sort It and Pick the File exercise types, setup questions, learner profiles and quick checks, and the lesson plan for the new graph.
 - Path planner (pure logic in LearnKit): setup answers to learner profile and tool family, start unit, units offered as quick checks, next unit after skips, prerequisite suggestions when struggling. Unit graph fields (`prerequisites`, `skippableBy`) in unit JSON and packs.
 - Sort It and Pick the File views and grading; pipeline schemas and verification for both.
-- Setup questions screens and the quick check flow (about 4 items, no hearts, 80% skips the unit).
+- Setup questions screens and the quick check flow (5 items, no hearts, 4 of 5 correct (80%) skips the unit).
 - Backend: store setup answers, profile, and skipped units.
 
 **M4. First unit, end to end (static and pool exercises)**

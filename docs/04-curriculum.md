@@ -26,7 +26,7 @@ A unit ends with a **checkpoint** (12 to 15 mixed questions, 80% to pass, also u
 
 ## Learner profiles and start points
 
-The setup questions in onboarding (screens and the exact answer-to-profile rule are in `19-screens.md`, S3) put each learner on one of three profiles. The profile only decides **where the learner starts** and **which units are offered as quick checks**. Every learner gets the same lessons.
+The setup questions in onboarding (the screens and the exact answer-to-profile rule will be specified in `19-screens.md`, S3, by issue #109; the current S3 is the old question set) put each learner on one of three profiles. The profile only decides **where the learner starts** and **which units are offered as quick checks**. Every learner gets the same lessons.
 
 | Profile | Who | Start unit | Units offered as quick checks |
 |---|---|---|---|
@@ -34,10 +34,10 @@ The setup questions in onboarding (screens and the exact answer-to-profile rule 
 | **Builder** | Uses app builders (Lovable, Bolt, Replit, v0) or AI chat, has a prototype. | `u02` Anatomy of an app | `u01` |
 | **Shipper** | Ships real things with an AI editor (Cursor, Windsurf) or a terminal agent (Claude Code, Codex). | `u09` Databases | `u01` to `u08` |
 
-- **Quick check:** about 4 items from the unit's checkpoint pool, no hearts. 80% correct marks the unit as **skipped**. A skipped unit can still be opened and played any time. The screen is specified in `19-screens.md`.
+- **Quick check:** 5 items from the unit's checkpoint pool, no hearts. 4 of 5 correct (80%) marks the unit as **skipped**. A skipped unit can still be opened and played any time. The screen will be specified in `19-screens.md` by issue #109.
 - **Units before the start point** stay open: the learner can take the quick check, play the lessons, or leave them. They never block the start unit.
 - **Test out** stays for every unit: passing the full checkpoint (80%) skips any unit, at any point on the path.
-- **Struggling:** a learner who struggles in a unit (rule in `19-screens.md`) is offered that unit's prerequisites.
+- **Struggling:** a learner who struggles in a unit is offered that unit's prerequisites. The exact rule (for example 3 wrong answers in one lesson) will be specified in `19-screens.md` by issue #109.
 - **Redo setup** in Settings re-runs the questions and moves the start point. Completed and skipped units stay as they are.
 - **Tool family.** The setup answers also give a tool family: **app builder** (Lovable, Bolt, Replit, v0, AI chat) or **editor and terminal** (Cursor, Windsurf, Claude Code, Codex). It changes examples only in three places: reading project files (`u04`), Git (`u05`), and deploying (`u12`). Different lessons per tool are out of scope at launch.
 

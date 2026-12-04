@@ -12,7 +12,7 @@ The app teaches software concepts for building with AI, not typing code, and ada
 |---|---|---|
 | Learning path | MVP | Duolingo-style vertical path of the 12 launch units and their lessons (unit graph in `04-curriculum.md`). Locked/unlocked/completed/skipped states. |
 | Setup questions and learner profiles | MVP | A few onboarding questions (shipped before, Git, AI tools, what you want to build) place the learner on a profile (Starter, Builder, Shipper) with a start unit, and pick a tool family for examples. Everyone gets the same lessons. Redo from Settings. See `04-curriculum.md` and `19-screens.md`. |
-| Quick check (placement) | MVP | Units before the learner's start point are offered as a quick check: about 4 items, no hearts, 80% marks the unit as skipped. This is the launch placement. |
+| Quick check (placement) | MVP | Units before the learner's start point are offered as a quick check: 5 items, no hearts, 4 of 5 correct (80%) marks the unit as skipped. This is the launch placement. |
 | Lessons | MVP | 3 to 8 minute sessions of 8 to 15 exercises. Teach cards woven in before each new idea. Mix of static and AI-powered exercise types. Outlined in `18-lesson-plan.md`. |
 | Static exercise types | MVP | Sort It, Pick the File, order the steps, multiple choice concept checks, pick the better prompt, predict the output, tap the line, fill the blank. See `05-exercise-types.md`. |
 | Spot the Bug (AI) | MVP | Pre-generated, verified pool. Find, diagnose, fix (pick the right fix or follow-up prompt), explain (live AI graded). |
