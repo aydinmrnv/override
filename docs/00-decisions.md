@@ -102,6 +102,7 @@ This round **replaces the "no live AI at launch" part of the Lean MVP** above. E
 10. **Screen spec assumptions.** `19-screens.md` Part 4 lists 36 choices made to finish the spec. The ones that matter most: the paid plan is called "{appName} Pro" in copy (needs `Brand.paidPlanName`), boss levels never gate progress, quitting a lesson loses its progress, Daily Bug notification at 9:00 local on top of the once-a-day streak reminder, signing in to an Apple ID with existing progress merges it. Confirm or change.
 11. **Android.** Not planned for v1.
 12. **Web version.** Not planned for v1. Revisit for school licenses.
+13. **CodeBlock choices (M2, issue #3).** Picked the simplest option where docs are silent: line indices are zero-based in the API (like `bugLines`), one-based on screen and in VoiceOver. Tapping a filled blank clears it. Highlights have no on-screen reason text (the result banner explains). Python and other languages render as plain text until they get a tokenizer. Highlight icons: warning triangle (bug), checkmark (fixed), play arrow (current). Row height is 44pt only in interactive modes (tappable lines, blanks). CodeBlock strings live in a DesignSystem String Catalog, and its haptic reads the same `settings.hapticsEnabled` toggle. Confirm or change.
 
 ## Resolved questions
 - **Pool exercises and Sparks** (2026-12-03): kept as designed. Pre-generated Spot the Bug and Code Review items cost free users 1 Spark each; paid users draw from the monthly grant. About 2 full lessons a day on the free allowance.
