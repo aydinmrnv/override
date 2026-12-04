@@ -9,6 +9,7 @@ import {
   ExerciseSchema,
   PredictOutputPayloadSchema,
   TapTheLinePayloadSchema,
+  TeachCardSchema,
 } from "./schemas.ts";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -20,6 +21,7 @@ export function renderSchemas(): Record<string, string> {
     "exercise.schema.json": ExerciseSchema,
     "predict-output.schema.json": PredictOutputPayloadSchema,
     "tap-the-line.schema.json": TapTheLinePayloadSchema,
+    "teach-card.schema.json": TeachCardSchema,
   };
   const out: Record<string, string> = {};
   for (const [file, schema] of Object.entries(entries)) {
