@@ -12,6 +12,7 @@ public struct ContentLibrary: Sendable {
     public private(set) var units: [String: Unit] = [:]
     public private(set) var lessons: [String: Lesson] = [:]
     public private(set) var exercises: [String: Exercise] = [:]
+    public private(set) var teachCards: [String: TeachCard] = [:]
     /// Files and items that were skipped, with the reason.
     public private(set) var issues: [ContentIssue] = []
     /// The pack version loaded for each unit id (empty when loaded from a folder).
@@ -35,21 +36,36 @@ public struct ContentLibrary: Sendable {
             if let lesson = library.decode(Lesson.self, at: file) { library.lessons[lesson.id] = lesson }
         }
         for file in jsonFiles(in: root.appending(path: Folder.exercises)) {
-            if let exercise = library.decode(Exercise.self, at: file) { library.exercises[exercise.id] = exercise }
+            switch library.decode(ContentItem.self, at: file) {
+            case .exercise(let exercise): library.exercises[exercise.id] = exercise
+            case .teachCard(let card): library.teachCards[card.id] = card
+            case nil: break
+            }
         }
         return library
     }
 
-    /// The playable exercises of a lesson, in order. Refs this build can't play yet
-    /// (teach cards, pools, live items, missing ids) are skipped with a logged warning.
-    public func playableExercises(in lesson: Lesson) -> [Exercise] {
+    /// The playable steps of a lesson (teach cards and exercises), in the order the lesson lists
+    /// them. Refs this build can't play yet (pools, live items, missing ids) are skipped with a
+    /// logged warning.
+    public func playableItems(in lesson: Lesson) -> [LessonItem] {
         lesson.exercises.compactMap { ref in
-            if case .staticExercise(let id, _) = ref, let exercise = exercises[id] {
-                return exercise
+            switch ref {
+            case .staticExercise(let id, _):
+                if let exercise = exercises[id] { return .exercise(exercise) }
+            case .teachCard(let id):
+                if let card = teachCards[id] { return .teachCard(card) }
+            case .pool, .live, .unknown:
+                break
             }
             Self.logger.warning("Skipping exercise ref \(String(describing: ref), privacy: .public) in \(lesson.id, privacy: .public)")
             return nil
         }
+    }
+
+    /// The playable graded exercises of a lesson, in order (teach cards left out).
+    public func playableExercises(in lesson: Lesson) -> [Exercise] {
+        playableItems(in: lesson).compactMap(\.exercise)
     }
 
     // MARK: - Packs
@@ -60,6 +76,7 @@ public struct ContentLibrary: Sendable {
         for unit in pack.units { units[unit.id] = unit }
         for lesson in pack.lessons { lessons[lesson.id] = lesson }
         for exercise in pack.exercises { exercises[exercise.id] = exercise }
+        for card in pack.teachCards { teachCards[card.id] = card }
         for issue in pack.skipped {
             record(ContentIssue(path: "\(pack.unitId) v\(pack.version) \(issue.path)", message: issue.message))
         }
@@ -68,7 +85,7 @@ public struct ContentLibrary: Sendable {
 
     /// Removes retired exercise ids (docs/17-operations.md). Lessons that reference them skip them.
     mutating func retire(_ ids: Set<String>) {
-        for id in ids where exercises.removeValue(forKey: id) != nil {
+        for id in ids where exercises.removeValue(forKey: id) != nil || teachCards.removeValue(forKey: id) != nil {
             Self.logger.info("Retired exercise \(id, privacy: .public)")
         }
     }

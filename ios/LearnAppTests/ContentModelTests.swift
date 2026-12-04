@@ -39,7 +39,7 @@ struct ContentFolderTests {
                 switch folder {
                 case ContentLibrary.Folder.units: _ = try ContentLibrary.decoder().decode(Unit.self, from: data)
                 case ContentLibrary.Folder.lessons: _ = try ContentLibrary.decoder().decode(Lesson.self, from: data)
-                case ContentLibrary.Folder.exercises: _ = try ContentLibrary.decoder().decode(Exercise.self, from: data)
+                case ContentLibrary.Folder.exercises: _ = try ContentLibrary.decoder().decode(ContentItem.self, from: data)
                 default: Issue.record("\(relative): no decoder for content/\(folder) yet. Add one to ContentLibrary.")
                 }
             } catch {

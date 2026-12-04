@@ -6,6 +6,9 @@ import Observation
 /// State of one lesson run (docs/19-screens.md, S13): the current step, the graded answers,
 /// hearts, and an optional retry queue for wrong answers.
 ///
+/// Steps are teach cards and exercises in lesson order. Teach cards are never graded: the
+/// learner reads them and moves on with `continuePastTeachCard()` (no hearts, no XP).
+///
 /// The session never grades. Exercise views call `Grading` and the runner hands the
 /// `AnswerResult` to `record(_:)`.
 @Observable
@@ -24,7 +27,7 @@ final class LessonSession {
 
     /// Where the runner is.
     enum Phase: Hashable, Sendable {
-        /// Waiting for the learner to answer the current step.
+        /// Waiting for the learner to answer the current step (or read the current teach card).
         case answering
         /// The current step is graded. The result banner is showing.
         case answered(AnswerResult)
@@ -36,11 +39,15 @@ final class LessonSession {
 
     /// One screen of the lesson. A re-queued exercise is a new step with a higher `attempt`.
     struct Step: Hashable, Sendable, Identifiable {
-        let exercise: Exercise
-        /// 0 for the first time the exercise appears, 1 for its retry.
+        let item: LessonItem
+        /// 0 for the first time the item appears, 1 for its retry.
         let attempt: Int
 
-        var id: String { "\(exercise.id)#\(attempt)" }
+        var id: String { "\(item.id)#\(attempt)" }
+        /// The exercise, or `nil` for a teach card.
+        var exercise: Exercise? { item.exercise }
+        /// The teach card, or `nil` for an exercise.
+        var teachCard: TeachCard? { item.teachCard }
     }
 
     let lesson: Lesson
@@ -63,13 +70,13 @@ final class LessonSession {
 
     /// - Parameters:
     ///   - lesson: The lesson being played.
-    ///   - exercises: Its playable exercises, in lesson order.
+    ///   - items: Its playable teach cards and exercises, in lesson order.
     ///   - mode: How the lesson was started.
     ///   - hearts: Hearts at the start, or `nil` for unlimited. Ignored unless `mode` costs hearts.
     ///   - requeuesWrongAnswers: Retry queue for wrong answers. Off by default.
     init(
         lesson: Lesson,
-        exercises: [Exercise],
+        items: [LessonItem],
         mode: Mode = .lesson,
         hearts: Int? = nil,
         requeuesWrongAnswers: Bool = false
@@ -77,9 +84,26 @@ final class LessonSession {
         self.lesson = lesson
         self.mode = mode
         self.requeuesWrongAnswers = requeuesWrongAnswers
-        self.steps = exercises.map { Step(exercise: $0, attempt: 0) }
+        self.steps = items.map { Step(item: $0, attempt: 0) }
         self.hearts = mode.costsHearts ? hearts.map { max(0, $0) } : nil
-        self.phase = exercises.isEmpty ? .finished : .answering
+        self.phase = items.isEmpty ? .finished : .answering
+    }
+
+    /// A lesson made only of exercises.
+    convenience init(
+        lesson: Lesson,
+        exercises: [Exercise],
+        mode: Mode = .lesson,
+        hearts: Int? = nil,
+        requeuesWrongAnswers: Bool = false
+    ) {
+        self.init(
+            lesson: lesson,
+            items: exercises.map(LessonItem.exercise),
+            mode: mode,
+            hearts: hearts,
+            requeuesWrongAnswers: requeuesWrongAnswers
+        )
     }
 
     // MARK: - Reading
@@ -129,6 +153,13 @@ final class LessonSession {
         XPRules.lesson(exerciseXP: exerciseXP, mistakes: mistakes, isReplay: mode != .lesson)
     }
 
+    /// The teach card the result banner reopens with "Review the idea": the most recent teach
+    /// card before the step on screen. `nil` when no teach card came before it.
+    var reviewableTeachCard: TeachCard? {
+        guard currentStep?.exercise != nil else { return nil }
+        return steps[..<index].last(where: { $0.teachCard != nil })?.teachCard
+    }
+
     /// Quitting on the first step before any answer skips the confirmation (S13).
     var canQuitWithoutConfirmation: Bool { index == 0 && answers.isEmpty }
 
@@ -137,9 +168,10 @@ final class LessonSession {
     /// Records the graded answer for the current step and shows the result.
     /// Ignored unless the session is waiting for an answer to that exercise.
     func record(_ result: AnswerResult) {
-        guard phase == .answering, let step = currentStep, step.exercise.id == result.exerciseId else { return }
+        guard phase == .answering, let step = currentStep, let exercise = step.exercise,
+              exercise.id == result.exerciseId else { return }
         answers.append(result)
-        exerciseXP.append(XPRules.exercise(step.exercise.type, isCorrect: result.isCorrect))
+        exerciseXP.append(XPRules.exercise(exercise.type, isCorrect: result.isCorrect))
         phase = .answered(result)
         guard !result.isCorrect else { return }
         if let hearts, hearts > 0 {
@@ -147,8 +179,16 @@ final class LessonSession {
             onHeartLost?()
         }
         if requeuesWrongAnswers, step.attempt == 0 {
-            steps.append(Step(exercise: step.exercise, attempt: step.attempt + 1))
+            steps.append(Step(item: step.item, attempt: step.attempt + 1))
         }
+    }
+
+    /// "Got it" on a teach card: moves to the next step. Teach cards are never graded, so
+    /// nothing is recorded, no heart is lost, and no XP is earned. Ignored unless a teach card
+    /// is on screen.
+    func continuePastTeachCard() {
+        guard phase == .answering, currentStep?.teachCard != nil else { return }
+        moveToNextStep()
     }
 
     /// Continue on the result banner: ends the lesson when hearts ran out, otherwise moves

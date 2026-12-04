@@ -17,6 +17,8 @@ public struct ContentPack: Decodable, Sendable {
     public let units: [Unit]
     public let lessons: [Lesson]
     public let exercises: [Exercise]
+    /// Teach cards, stored in the pack's `exercises` array with `type: "teachCard"`.
+    public let teachCards: [TeachCard]
     /// Items left out while decoding, with the reason.
     public let skipped: [ContentIssue]
 
@@ -52,7 +54,9 @@ public struct ContentPack: Decodable, Sendable {
         tracks = try items(.tracks, Track.self)
         units = try items(.units, Unit.self)
         lessons = try items(.lessons, Lesson.self)
-        exercises = try items(.exercises, Exercise.self)
+        let contentItems = try items(.exercises, ContentItem.self)
+        exercises = contentItems.compactMap { if case .exercise(let item) = $0 { item } else { nil } }
+        teachCards = contentItems.compactMap { if case .teachCard(let card) = $0 { card } else { nil } }
         self.skipped = skipped
     }
 

@@ -12,6 +12,8 @@ struct LessonRunnerView: View {
     @State private var session: LessonSession?
     @State private var confirmsQuit = false
     @State private var showsOutOfHearts = false
+    /// The teach card reopened from the result banner ("Review the idea").
+    @State private var reviewedCard: TeachCard?
 
     private let library: ContentLibrary?
     private let heartsStore: HeartsStore?
@@ -38,7 +40,7 @@ struct LessonRunnerView: View {
         let session = library.lessons[lessonId].map {
             LessonSession(
                 lesson: $0,
-                exercises: library.playableExercises(in: $0),
+                items: library.playableItems(in: $0),
                 mode: mode,
                 hearts: heartsStore?.available
             )
@@ -102,14 +104,24 @@ struct LessonRunnerView: View {
                 onClose: { dismiss() }
             )
         }
+        .sheet(item: $reviewedCard) { card in
+            TeachCardView(card: card) { reviewedCard = nil }
+                .presentationDragIndicator(.visible)
+        }
     }
 
     @ViewBuilder
     private func stepContent(_ session: LessonSession) -> some View {
         switch session.phase {
         case .answering, .answered:
-            if let step = session.currentStep {
-                exerciseView(step.exercise, session: session)
+            if let card = session.currentStep?.teachCard {
+                TeachCardView(card: card) {
+                    withAnimation(animation) { session.continuePastTeachCard() }
+                }
+                .id(session.currentStep?.id)
+                .transition(stepTransition)
+            } else if let step = session.currentStep, let exercise = step.exercise {
+                exerciseView(exercise, session: session)
                     .id(step.id)
                     .transition(stepTransition)
                     .overlay(alignment: .bottom) {
@@ -150,10 +162,12 @@ struct LessonRunnerView: View {
 
     /// The banner fits at default sizes. At the largest sizes it scrolls so Continue stays reachable.
     private func banner(_ result: AnswerResult, session: LessonSession) -> some View {
-        ViewThatFits(in: .vertical) {
-            ResultBanner(result: result, variant: session.answers.count - 1) { advance(session) }
+        let card = session.reviewableTeachCard
+        let reviewIdea: (() -> Void)? = card.map { card in { reviewedCard = card } }
+        return ViewThatFits(in: .vertical) {
+            ResultBanner(result: result, variant: session.answers.count - 1, onReviewIdea: reviewIdea) { advance(session) }
             ScrollView {
-                ResultBanner(result: result, variant: session.answers.count - 1) { advance(session) }
+                ResultBanner(result: result, variant: session.answers.count - 1, onReviewIdea: reviewIdea) { advance(session) }
             }
         }
     }
@@ -217,7 +231,7 @@ struct LessonRunnerView: View {
     /// The review session for "Practice without hearts", if a completed lesson is known.
     private func reviewSession() -> LessonSession? {
         guard let library, let id = reviewLessonId, let lesson = library.lessons[id] else { return nil }
-        let review = LessonSession(lesson: lesson, exercises: library.playableExercises(in: lesson), mode: .review)
+        let review = LessonSession(lesson: lesson, items: library.playableItems(in: lesson), mode: .review)
         return review.isEmpty ? nil : review
     }
 
@@ -268,9 +282,10 @@ struct LessonRunnerView: View {
 
 private enum LessonRunnerPreview {
     static func session(mode: LessonSession.Mode = .lesson) -> LessonSession {
-        let exercises: [Exercise] = [
-            .predictOutput(ExercisePreviewData.predictOutput),
-            .tapTheLine(ExercisePreviewData.tapTheLine),
+        let items: [LessonItem] = [
+            .teachCard(TeachCardPreviewData.withCode),
+            .exercise(.predictOutput(ExercisePreviewData.predictOutput)),
+            .exercise(.tapTheLine(ExercisePreviewData.tapTheLine)),
         ]
         let lesson = Lesson(
             id: "preview",
@@ -278,8 +293,13 @@ private enum LessonRunnerPreview {
             title: "Preview",
             step: .learnByHand,
             estimatedMinutes: 3,
-            exercises: exercises.map { .staticExercise(id: $0.id) }
+            exercises: items.map {
+                switch $0 {
+                case .teachCard(let card): .teachCard(id: card.id)
+                case .exercise(let exercise): .staticExercise(id: exercise.id)
+                }
+            }
         )
-        return LessonSession(lesson: lesson, exercises: exercises, mode: mode, hearts: 5)
+        return LessonSession(lesson: lesson, items: items, mode: mode, hearts: 5)
     }
 }

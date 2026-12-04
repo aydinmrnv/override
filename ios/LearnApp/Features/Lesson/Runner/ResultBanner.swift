@@ -8,6 +8,9 @@ struct ResultBanner: View {
     let result: AnswerResult
     /// Picks one of the rotating titles. The runner passes the answer count.
     let variant: Int
+    /// Reopens the teach card before this exercise ("Review the idea",
+    /// docs/05-exercise-types.md). `nil` hides the button.
+    var onReviewIdea: (() -> Void)? = nil
     let onContinue: () -> Void
 
     @State private var showsAlternate = false
@@ -47,6 +50,12 @@ struct ResultBanner: View {
                 .font(LearnFont.callout)
                 .foregroundStyle(LearnColor.accent)
                 .frame(minHeight: Size.minTouchTarget)
+            }
+            if let onReviewIdea {
+                Button("Review the idea", action: onReviewIdea)
+                    .font(LearnFont.callout)
+                    .foregroundStyle(LearnColor.accent)
+                    .frame(minHeight: Size.minTouchTarget)
             }
             PrimaryButton("Continue", action: onContinue)
         }
@@ -114,7 +123,7 @@ private let previewRight = AnswerResult(
 )
 
 #Preview("Light") {
-    VStack { Spacer(); ResultBanner(result: previewWrong, variant: 0) {} }
+    VStack { Spacer(); ResultBanner(result: previewWrong, variant: 0, onReviewIdea: {}) {} }
         .background(LearnColor.background)
 }
 

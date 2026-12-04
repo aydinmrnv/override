@@ -52,7 +52,7 @@ struct LessonSessionAdvanceTests {
     @Test func startsOnFirstStep() {
         let (session, items) = makeSession()
         #expect(session.phase == .answering)
-        #expect(session.currentStep?.exercise.id == items[0].id)
+        #expect(session.currentStep?.exercise?.id == items[0].id)
         #expect(session.completedSteps == 0)
         #expect(session.stepNumber == 1)
         #expect(session.progress == 0)
@@ -72,7 +72,7 @@ struct LessonSessionAdvanceTests {
         answer(session, correct: true)
         session.advance()
         #expect(session.phase == .answering)
-        #expect(session.currentStep?.exercise.id == items[1].id)
+        #expect(session.currentStep?.exercise?.id == items[1].id)
         #expect(session.stepNumber == 2)
         #expect(session.currentResult == nil)
     }
@@ -80,7 +80,7 @@ struct LessonSessionAdvanceTests {
     @Test func advanceWithoutAnswerDoesNothing() {
         let (session, items) = makeSession()
         session.advance()
-        #expect(session.currentStep?.exercise.id == items[0].id)
+        #expect(session.currentStep?.exercise?.id == items[0].id)
         #expect(session.phase == .answering)
     }
 
@@ -146,12 +146,12 @@ struct LessonSessionRetryQueueTests {
         let (session, items) = makeSession(count: 2, requeue: true)
         answer(session, correct: false)
         #expect(session.steps.count == 3)
-        #expect(session.steps.last?.exercise.id == items[0].id)
+        #expect(session.steps.last?.exercise?.id == items[0].id)
         #expect(session.steps.last?.attempt == 1)
         session.advance()
         answer(session, correct: true)
         session.advance()
-        #expect(session.currentStep?.exercise.id == items[0].id)
+        #expect(session.currentStep?.exercise?.id == items[0].id)
         #expect(session.currentStep?.attempt == 1)
         answer(session, correct: true)
         session.advance()

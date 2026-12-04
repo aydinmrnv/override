@@ -80,7 +80,7 @@ struct BundledPackTests {
 // MARK: - ContentStore behavior
 
 /// Writes pack folders to a temporary directory.
-private struct PackFixture {
+struct PackFixture {
     let root: URL
 
     init() throws {
