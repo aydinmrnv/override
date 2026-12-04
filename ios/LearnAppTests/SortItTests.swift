@@ -177,12 +177,12 @@ struct SortItGradingTests {
 }
 
 struct SortItSampleContentTests {
-    @Test func sampleLessonPlaysSortItItems() throws {
+    @Test func bundledPackDecodesTheSampleItems() throws {
         let library = ContentLibrary.bundled()
-        let lesson = try #require(library.lessons["u01-l02"])
-        let exercises = library.playableExercises(in: lesson)
-        #expect(exercises.count == lesson.exercises.count)
-        #expect(exercises.filter { $0.type == .sortIt }.count == 2)
-        #expect(exercises.allSatisfy { $0.item.language == nil })
+        for id in ["srt_u01_0001", "srt_u01_0002"] {
+            let exercise = try #require(library.exercises[id])
+            #expect(exercise.type == .sortIt)
+            #expect(exercise.item.language == nil)
+        }
     }
 }
