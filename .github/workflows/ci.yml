@@ -63,11 +63,11 @@ jobs:
           echo "backend=$(area '^backend/')" >> "$GITHUB_OUTPUT"
           echo "web=$(area '^(web|server)/')" >> "$GITHUB_OUTPUT"
 
-          # Content to verify: every exercise when running everything, else only the changed files.
+          # Content to verify: every exercise when running everything, else only the changed exercise files (units and lessons are not exercises).
           if [ "$all" = true ]; then
             files="content/exercises"
           else
-            files="$(git diff --name-only --diff-filter=d "$base" HEAD -- 'content/*.json' | tr '\n' ' ')"
+            files="$(git diff --name-only --diff-filter=d "$base" HEAD -- 'content/exercises/*.json' | tr '\n' ' ')"
           fi
           echo "content_files=$files" >> "$GITHUB_OUTPUT"
 
