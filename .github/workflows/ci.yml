@@ -1,0 +1,233 @@
+# CI for every PR and every push to main. See docs/17-operations.md (CI).
+#
+# One workflow, five jobs. `changes` decides which area jobs run; a job whose area did not
+# change is skipped, and GitHub treats a skipped job as passing, so it can stay a required
+# check without blocking unrelated PRs. `ios` always runs.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      pipeline: ${{ steps.filter.outputs.pipeline }}
+      backend: ${{ steps.filter.outputs.backend }}
+      web: ${{ steps.filter.outputs.web }}
+      content_files: ${{ steps.filter.outputs.content_files }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        name: Detect changed areas
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          base=""
+          if [ "$EVENT" = "pull_request" ]; then
+            base="$(git merge-base "$PR_BASE" HEAD)"
+          elif [ "$EVENT" = "push" ] && [ -n "$PUSH_BEFORE" ] && ! echo "$PUSH_BEFORE" | grep -qE '^0+$'; then
+            base="$PUSH_BEFORE"
+          fi
+
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "No usable base commit ($EVENT): running every job."
+            all=true
+            changed=""
+          else
+            changed="$(git diff --name-only "$base" HEAD)"
+            # A change to CI itself runs every job, so the workflow proves itself.
+            if echo "$changed" | grep -qE '^\.github/'; then all=true; else all=false; fi
+          fi
+          echo "Changed files:"; echo "${changed:-(none)}"
+
+          area() { if [ "$all" = true ] || echo "$changed" | grep -qE "$1"; then echo true; else echo false; fi; }
+          echo "pipeline=$(area '^(pipeline|content|schemas)/')" >> "$GITHUB_OUTPUT"
+          echo "backend=$(area '^backend/')" >> "$GITHUB_OUTPUT"
+          echo "web=$(area '^(web|server)/')" >> "$GITHUB_OUTPUT"
+
+          # Content to verify: every exercise when running everything, else only the changed files.
+          if [ "$all" = true ]; then
+            files="content/exercises"
+          else
+            files="$(git diff --name-only --diff-filter=d "$base" HEAD -- 'content/*.json' | tr '\n' ' ')"
+          fi
+          echo "content_files=$files" >> "$GITHUB_OUTPUT"
+
+  ios:
+    name: ios
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      DERIVED_DATA: ${{ github.workspace }}/.dd
+      DESTINATION: platform=iOS Simulator,name=iPhone 17 Pro
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E 'iPhone 17 Pro' || true
+      - name: Cache SwiftPM
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm
+            ${{ env.DERIVED_DATA }}/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('ios/**/Package.resolved', 'ios/**/Package.swift', 'ios/Learn.xcodeproj/project.pbxproj') }}
+          restore-keys: spm-${{ runner.os }}-
+      - name: Em dashes in app strings
+        run: node .github/scripts/check-copy.mjs em-dash ios/LearnApp ios/LearnWidgets ios/LearnKit
+      # LearnApp embeds LearnWidgets, so building the app scheme builds both targets.
+      # Simulator builds need no signing and no secrets (Secrets.*.xcconfig are optional includes).
+      - name: Build and test (LearnApp, LearnWidgets, LearnAppTests)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Learn.xcodeproj \
+            -scheme LearnApp \
+            -destination "$DESTINATION" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E '(error|warning: .*deprecated|Test run|✔|✘|\*\* (BUILD|TEST))' || true
+          grep -q '\*\* TEST SUCCEEDED \*\*' "$RUNNER_TEMP/xcodebuild.log"
+      - name: Upload xcodebuild log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: ${{ runner.temp }}/xcodebuild.log
+          retention-days: 7
+
+  pipeline:
+    name: pipeline
+    needs: changes
+    if: needs.changes.outputs.pipeline == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pipeline/pnpm-lock.yaml
+      # esbuild (via tsx) ships prebuilt binaries, so its install script is not needed.
+      - run: pnpm install --frozen-lockfile --config.strict-dep-builds=false
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Schema files are up to date
+        run: |
+          pnpm schemas
+          git diff --exit-code -- ../schemas
+      - name: Verify changed content
+        env:
+          CONTENT_FILES: ${{ needs.changes.outputs.content_files }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CONTENT_FILES// /}" ]; then
+            echo "No content changed."
+            exit 0
+          fi
+          status=0
+          for f in $CONTENT_FILES; do
+            echo "::group::verify $f"
+            pnpm content verify --path "../$f" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+  backend:
+    name: backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      # Placeholders so the local stack starts. config.toml reads these with env(); not secrets.
+      SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID: ci-placeholder
+      SUPABASE_AUTH_EXTERNAL_APPLE_SECRET: ci-placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno task lint
+      - run: deno fmt --check supabase/functions
+      - run: deno task check
+      - name: Edge Function unit tests
+        run: deno task test
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.3.0
+      - name: Start local stack (applies every migration)
+        run: supabase start -x studio,imgproxy,logflare,vector
+      - name: Migration lint
+        run: supabase db lint --fail-on error
+      - name: Database tests (pgTAP)
+        run: supabase test db
+      - name: Edge Function integration tests (local stack)
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY)=')"
+          SUPABASE_LOCAL_URL="$API_URL" SUPABASE_LOCAL_ANON_KEY="$ANON_KEY" deno task test
+      - name: Stop local stack
+        if: always()
+        run: supabase stop --no-backup || true
+
+  web:
+    name: web
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The site is plain static files today. If web/ gains a package.json with a build script,
+      # this step builds it into web/dist and the checks below run on the output.
+      - name: Build static site
+        id: build
+        run: |
+          set -euo pipefail
+          site=web
+          if [ -f web/package.json ] && node -e 'process.exit(require("./web/package.json").scripts?.build ? 0 : 1)'; then
+            corepack enable
+            (cd web && pnpm install --frozen-lockfile && pnpm run build)
+            site=web/dist
+          fi
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+      - name: Check links
+        run: node .github/scripts/check-copy.mjs links "${{ steps.build.outputs.site }}"
+      - name: Em dashes in copy
+        run: node .github/scripts/check-copy.mjs em-dash web server
