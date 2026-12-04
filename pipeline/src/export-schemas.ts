@@ -7,8 +7,11 @@ import { z } from "zod";
 import {
   ExerciseEnvelopeSchema,
   ExerciseSchema,
+  PickTheFilePayloadSchema,
   PredictOutputPayloadSchema,
+  SortItPayloadSchema,
   TapTheLinePayloadSchema,
+  TeachCardSchema,
 } from "./schemas.ts";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -18,8 +21,11 @@ export function renderSchemas(): Record<string, string> {
   const entries: Record<string, z.ZodType> = {
     "exercise-envelope.schema.json": ExerciseEnvelopeSchema,
     "exercise.schema.json": ExerciseSchema,
+    "pick-the-file.schema.json": PickTheFilePayloadSchema,
     "predict-output.schema.json": PredictOutputPayloadSchema,
+    "sort-it.schema.json": SortItPayloadSchema,
     "tap-the-line.schema.json": TapTheLinePayloadSchema,
+    "teach-card.schema.json": TeachCardSchema,
   };
   const out: Record<string, string> = {};
   for (const [file, schema] of Object.entries(entries)) {

@@ -9,22 +9,43 @@ Every exercise is one screen, one task. Exercise data is structured JSON (schema
 | Predict the Output | authored / generated pool | No | 0 | Exact match (verified by execution) |
 | Tap the Line | authored / pool | No | 0 | Line index match |
 | Fill the Blank | authored / pool | No | 0 | Token match (accepted variants listed) |
+| Sort It | authored / pool | No | 0 | Every item in its correct group |
+| Pick the File | authored / pool | No | 0 | Exact set of correct files |
 | Order the Steps | authored | No | 0 | Sequence match |
 | Multiple Choice | authored | No | 0 | Option match |
 | Pick the Better Prompt | authored / pool | No | 0 | Option match |
 | Spot the Bug | generated pool | No (fallback live) | 1 if from AI fallback, 0 from pool for free users within daily allowance (see Sparks) | Verified bug line + diagnosis + fix |
 | Code Review | generated pool | No (fallback live) | Same as above | Verdict + problem line |
-| Hand Fix | pool | No | 0 | Normalized code match OR test execution |
+| Hand Fix (Later) | pool | No | 0 | Normalized code match OR test execution |
 | Prompt Duel | live | Yes | 1 | Learner self-judges + AI prompt score (advisory) |
 | Build Challenge | live | Yes | 3 | Automated tests in WKWebView (deterministic) |
 | Teach It Back | live | Yes | 1 | AI against a fixed rubric (allowed) |
-| Code X-ray | authored | No | 0 | Not graded (interactive) |
+| Code X-ray (launch, see open question 23) | authored | No | 0 | Not graded (interactive) |
 | Teach Card | authored | No | 0 | Not graded (read, then Continue) |
 | Spot the Bug: Explain | live | Yes | 1 | AI against the bug's stored explanation (allowed) |
 
 Every live type ships with a pre-generated fallback (see `06-ai-system.md`). Checkpoints never use live AI.
 
 > Note on Sparks for pool exercises: pool exercises cost the business almost nothing, but they are the "AI-powered" experience. Free users get a daily allowance of AI exercises (pool or live). Paid users get a large monthly allowance. See `08-monetization.md` and `06-ai-system.md`.
+
+## Types by step of the unit rhythm
+
+Every unit follows the 4-step rhythm in `04-curriculum.md` (decided 2026-12-04, "Concept-first adaptive path"). This is where each type fits. A lesson can mix steps.
+
+| Step | Types |
+|---|---|
+| 1. Learn the idea | Teach Card, Sort It, Pick the File, Order the Steps (for example "trace the request"), Multiple Choice (for example "diagnose the symptom"), and Predict the Output, Tap the Line, Fill the Blank, or Code X-ray where reading a few lines of code helps |
+| 2. Direct the AI | Pick the Better Prompt, Prompt Duel |
+| 3. Check the AI | Spot the Bug (Find, Diagnose), Code Review |
+| 4. Fix it with the AI | Spot the Bug Fix mode (pick the right fix or follow-up prompt), Pick the Better Prompt for the follow-up request |
+
+`04-curriculum.md` does not place Build Challenge, Teach It Back, or Spot the Bug Explain in a rhythm step. Build Challenge is used in the boss level (see "Boss level" below). Where the other two go is open question 32 in `00-decisions.md`.
+
+Step 4 used to be "fix it by hand". Typing code (Hand Fix and the code keyboard) moved to Later on 2026-12-04, so every fix at launch is picked from options.
+
+**No new types for these concept patterns:**
+- **Trace the request** uses **Order the Steps**: put the journey of one tap in order (button, `fetch`, route, query, response, screen update). Plain-language steps, not code lines.
+- **Diagnose the symptom** uses **Multiple Choice**: a symptom ("the list shows up empty after you sign in", optionally with an error message or a log line as a `CodeBlock`) and 3 to 4 likely causes. The options are causes, not fixes.
 
 ## Teach Card
 
@@ -52,9 +73,30 @@ Teach cards are woven into lessons: one appears right before each new idea, anyw
 ### Order the Steps
 - Drag (or tap in order) code lines or plain-language steps into the right order.
 - Use for algorithms, request/response flows, git workflows.
+- **Trace the request** is an Order the Steps item: the steps a request takes from a tap to the database and back.
 
 ### Multiple Choice (concept check)
 - Plain-language question about a concept. Use sparingly.
+- **Diagnose the symptom** is a Multiple Choice item: given what the learner sees, pick the most likely cause.
+
+### Sort It ("Where does this live?")
+- **Purpose:** learn which part of an app something belongs to. The core concept-first move: the learner sorts the pieces the AI builds into the right place (frontend, backend, database; committed or ignored; client or server; dev, preview, or production).
+- **Layout:** prompt ("Where does each piece live?"), a tray of unplaced item chips (shuffled by the app), and 2 to 4 labeled group boxes below. At default text size the groups sit side by side when 2 fit, otherwise stacked; at large Dynamic Type sizes they always stack. Items are short plain text (max 40 characters), for example "Password check", "Sign up button", "Saved orders".
+- **Interaction:** tap an item to select it, then tap a group to place it. Dragging an item onto a group also works, but is never required. Tapping a placed item sends it back to the tray. Check is enabled when the tray is empty.
+- **Grading:** correct only when every item is in its correct group. Each item has exactly one correct group. **No partial credit:** one misplaced item makes the answer wrong (1 heart, normal XP rules). The result marks each item: a check for correct, and for each misplaced item the group it belongs in ("Belongs in Backend").
+- **Sizes:** 2 to 4 groups, 4 to 8 items, every group has at least one item.
+- **Accessibility:** tap-to-place is the VoiceOver path. Each item is a button: "Password check, not placed" or "Password check, in Backend". Each item also has accessibility actions "Move to Frontend", "Move to Backend", and so on, so no drag is needed. Each group reads its label and count ("Backend, 2 items"). Under Reduce Motion, items move without the fly animation. Touch targets are at least 44pt.
+- **Verification (pipeline):** no live AI and no code to run, so verification is structural plus owner review (like Multiple Choice). The payload must pass the schema; group labels are unique and non-empty; item texts are unique, non-empty, and at most 40 characters; every item's `group` is a valid group index; every group has at least one item; the explanation is present. Every item is owner-reviewed before it ships (`00-decisions.md`, "Content review"), and the review checks that each item has only one defensible group.
+
+### Pick the File
+- **Purpose:** know where a change belongs in a project, so the learner can point the AI at the right file and read its diff.
+- **Layout:** a goal card ("Change the color of the Sign up button."), then a small project tree: folders and files from the item's paths, indented, every folder expanded. Folders are labels; only files can be tapped. Max 15 files, max 4 folder levels.
+- **Interaction:** tap a file to select it (tap again to clear). When more than one file is correct, the prompt says how many ("Tap the 2 files this change needs."), multi-select is on, and Check is enabled once that many files are selected. With one correct file it is single-select.
+- **Grading:** correct only when the selected files are exactly the correct files. The result marks the correct files (success) and any wrong pick (error).
+- **Sizes:** 1 to 3 correct files, at least 2 wrong files.
+- **Tool family:** the project tree can differ by tool family (app builder vs editor and terminal, `04-curriculum.md`) as separate items with the same goal. How a lesson picks the variant is open question 31.
+- **Accessibility:** each file is a button that reads its name and folder ("SignupButton.jsx, file, in src, components"), with the Selected trait when picked. Folders read as headers ("src folder"). The tree is a list, so VoiceOver reads it in order. File names use the monospaced font and wrap instead of truncating at large text sizes.
+- **Verification (pipeline):** structural plus owner review. Paths are relative (no leading `/`, no `..`, no empty segments), unique, at most 15, at most 4 folders deep, and each path segment fits on a phone row (max 32 characters). `answerFiles` holds 1 to 3 unique, valid indices, and at least 2 files are not answers. The explanation names why the change belongs there. Owner review checks that the tree looks like a real project of that kind and that no other file in the tree would also be a correct place for the change.
 
 ### Pick the Better Prompt
 - Two or three prompts for the same goal. Learner picks the one that would get the right result.
@@ -68,7 +110,7 @@ The AI (confident mode) presents code with "Trust me, this works."
 **Answer modes (difficulty ramps):**
 1. **Find:** tap the broken line.
 2. **Diagnose:** choose what's wrong from options ("missing await", "exposed API key", "off by one").
-3. **Fix:** choose the correct fix, or hand-type it with the code keyboard.
+3. **Fix:** choose the correct fix or follow-up prompt. (Hand-typing the fix with the code keyboard is Later.)
 4. **Explain:** one sentence why it breaks. AI grades against the stored explanation (Teach It Back rubric).
 
 **Twists:**
@@ -95,7 +137,8 @@ The AI submits a "pull request": title, description (what it claims), code.
 - About 1 in 4 PRs are genuinely fine.
 - Feedback explains, and the AI reacts in its own voice.
 
-### Hand Fix
+### Hand Fix (Later)
+- Cut from launch on 2026-12-04 with the code keyboard (see `00-decisions.md`, "Concept-first adaptive path"). Kept here for when it returns.
 - Shows broken code with the bug highlighted (or not, at higher levels).
 - Learner edits the line using the **code keyboard**: standard keys plus a symbols row `{ } ( ) [ ] ; = " ' < > + - . ,` and autocomplete chips for identifiers in scope.
 - Graded by: normalized match against accepted fixes (whitespace/quote-insensitive) OR running the provided tests against the edited code in a JavaScriptCore sandbox on-device (no network, timeout).
@@ -133,7 +176,7 @@ Challenge definitions (requirements + test script) are authored and verified in 
 
 ## Boss level (paid, free preview)
 - One per unit, after the checkpoint. A multi-step mini project (3 to 5 steps) where the learner guides the AI and checks each piece.
-- Web units use Build Challenge steps that build on each other. Other units chain verifiable steps (Code Review, Hand Fix, Order the Steps, Predict the Output) around one mini project.
+- Web units use Build Challenge steps that build on each other. Other units chain verifiable steps (Code Review, Order the Steps, Predict the Output, Multiple Choice) around one mini project.
 - Free users can play step 1 as a preview. Steps 2 onward need a paid plan.
 - Outlined per unit in `18-lesson-plan.md`.
 

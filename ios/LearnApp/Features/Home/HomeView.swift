@@ -1,5 +1,6 @@
 import Brand
 import DesignSystem
+import Models
 import SwiftUI
 
 /// Learn tab: the learning path. Placeholder until M3.
@@ -7,7 +8,11 @@ struct HomeView: View {
     // Placeholder values until ProgressStore and SparkService exist.
     private let streak = 0
     private let sparks = 0
-    private let hearts = 5
+    private static let firstLessonId = "u01-l01"
+
+    @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
+    @State private var showsLesson = false
+    @State private var showsOutOfHearts = false
 
     var body: some View {
         NavigationStack {
@@ -25,6 +30,38 @@ struct HomeView: View {
             }
             .background(LearnColor.background)
             .navigationTitle("Learn")
+            // Temporary entry until the path nodes exist: start the first lesson.
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Start lesson", systemImage: "play.fill", action: startLesson)
+                }
+            }
+            .fullScreenCover(isPresented: $showsLesson) {
+                LessonRunnerView(lessonId: Self.firstLessonId, heartsStore: heartsStore)
+            }
+            .sheet(isPresented: $showsOutOfHearts) {
+                OutOfHeartsSheet(
+                    context: .path,
+                    nextRefill: heartsStore?.nextRefill,
+                    canPractice: false,
+                    onKeepGoing: {
+                        showsOutOfHearts = false
+                        showsLesson = true
+                    },
+                    onPractice: {},
+                    onClose: { showsOutOfHearts = false }
+                )
+            }
+        }
+    }
+
+    /// With 0 hearts, Start opens `OutOfHeartsSheet` instead of the lesson (S9).
+    private func startLesson() {
+        heartsStore?.refresh()
+        if heartsStore?.isOutOfHearts == true {
+            showsOutOfHearts = true
+        } else {
+            showsLesson = true
         }
     }
 
@@ -44,11 +81,15 @@ struct HomeView: View {
             value: sparks,
             accessibilityLabel: Text("\(sparks) \(Brand.currencyName(for: sparks))")
         )
-        StatPill(.hearts, value: hearts, accessibilityLabel: Text("\(hearts) hearts"))
+        // Refreshes each minute so refilled hearts show up. Paid (unlimited) waits for M6.
+        TimelineView(.everyMinute) { _ in
+            let hearts = heartsStore?.available ?? Hearts.maximum
+            StatPill(.hearts, value: hearts, accessibilityLabel: Text("\(hearts) hearts"))
+        }
     }
 }
 
-#Preview("Light") { HomeView() }
+#Preview("Light") { HomeView().environment(HeartsStore(defaults: UserDefaults())) }
 
 #Preview("Dark") { HomeView().preferredColorScheme(.dark) }
 
