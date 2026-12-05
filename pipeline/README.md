@@ -50,6 +50,14 @@ pnpm schemas
 
 Tests that need Docker are skipped automatically when the Docker daemon isn't running. Everything else runs without Docker or network.
 
+## Bundled content packs
+
+```bash
+pnpm bundle-packs
+```
+
+Builds one pack per unit from `content/` (units, lessons, exercises) into `ios/LearnApp/Resources/ContentPacks`, plus `content-manifest.json` with each pack's version, item count, and SHA-256 checksum. A unit's version goes up only when its pack changes. Run it after editing anything in `content/` and commit the result. `pnpm bundle-packs --check` exits non-zero if the bundled packs are out of date, and `pnpm test` fails in that case too.
+
 ## What `verify` checks
 
 **Every item**
@@ -75,6 +83,11 @@ Tests that need Docker are skipped automatically when the Docker daemon isn't ru
 How the real output is read: stdout with the one trailing newline from the last `console.log` removed, compared character for character. If the code throws before printing anything, the output is the option `Error`. Code that prints and then throws has no single right answer, so it fails.
 
 **Tap the Line**: `line-length` on code lines. Answer line bounds and duplicates are schema rules.
+
+**Sort It** and **Pick the File** have no code to run, so verification is structural (all `schema` rules) plus owner review ([docs/05-exercise-types.md](../docs/05-exercise-types.md)). Both use the envelope without `language`; an item that sets it fails.
+
+- Sort It: 2 to 4 unique, non-blank group labels; 4 to 8 items with unique, non-blank text of at most 40 characters; every item's `group` points at a group; every group has at least one item.
+- Pick the File: at most 15 unique relative paths (no leading `/`, no `.` or `..`, no empty segments, at most 4 folders deep, segments at most 32 characters, and no path used as both a file and a folder); 1 to 3 unique `answerFiles` that point at files; at least 2 files that are not answers; `rootName` (optional) is one folder name.
 
 ## Sandbox
 
@@ -103,4 +116,5 @@ src/
   checks/            individual checks
 test/                vitest suites
 test/fixtures/       items that must fail (wrong answer, network, infinite loop...)
+test/fixtures/concept/  valid Sort It and Pick the File samples
 ```
