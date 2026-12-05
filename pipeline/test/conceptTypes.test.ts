@@ -135,6 +135,8 @@ describe("Pick the File rules", () => {
     ["a file used as a folder", { files: [...files, "src/App.jsx/index.js"] }, '"src/App.jsx" is a file but "src/App.jsx/index.js" uses it as a folder'],
     ["more than 15 files", { files: Array.from({ length: 16 }, (_, i) => `f${i}.js`) }, "payload.files"],
     ["a rootName with a slash", { rootName: "my/app" }, "payload.rootName"],
+    ["a rootName of ..", { rootName: ".." }, "payload.rootName"],
+    ["a rootName with a trailing space", { rootName: "my-app " }, "payload.rootName"],
     ["a blank goal", { goal: "" }, "payload.goal: must not be blank"],
   ])("fails %s with a clear message", async (_name, patch, message) => {
     expect(await schemaError(withPayload(await pickTheFile(), patch))).toContain(message);

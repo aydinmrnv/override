@@ -161,9 +161,17 @@ export const PickTheFilePayloadSchema = z
   .object({
     goal: nonBlankText,
     rootName: nonBlankText
-      .refine((s) => !s.includes("/") && displayLength(s) <= PICK_THE_FILE_MAX_SEGMENT_CHARS, {
-        message: `must be one folder name of at most ${PICK_THE_FILE_MAX_SEGMENT_CHARS} chars`,
-      })
+      .refine(
+        (s) =>
+          !s.includes("/") &&
+          s !== "." &&
+          s !== ".." &&
+          s.trim() === s &&
+          displayLength(s) <= PICK_THE_FILE_MAX_SEGMENT_CHARS,
+        {
+          message: `must be one folder name (no "/", not "." or "..", no outer spaces) of at most ${PICK_THE_FILE_MAX_SEGMENT_CHARS} chars`,
+        },
+      )
       .optional(),
     files: z.array(z.string().min(1)).min(PICK_THE_FILE_MIN_ANSWERS + PICK_THE_FILE_MIN_WRONG_FILES).max(PICK_THE_FILE_MAX_FILES),
     answerFiles: z.array(z.int().nonnegative()).min(PICK_THE_FILE_MIN_ANSWERS).max(PICK_THE_FILE_MAX_ANSWERS),
