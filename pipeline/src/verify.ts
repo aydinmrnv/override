@@ -7,7 +7,7 @@ import { checkPredictOutput, type Runner } from "./checks/predictOutput.ts";
 import { checkTapTheLine } from "./checks/tapTheLine.ts";
 import { checkExplanation } from "./checks/text.ts";
 import { fail, pass, type CheckResult } from "./checks/types.ts";
-import { ExerciseEnvelopeSchema, ExerciseSchema, isVerifiableType } from "./schemas.ts";
+import { ExerciseEnvelopeSchema, ExerciseSchema, isVerifiableType, type Exercise } from "./schemas.ts";
 
 export interface VerifyDeps {
   run: Runner;
@@ -30,6 +30,22 @@ function formatZodError(error: z.ZodError): string {
     .join("; ");
 }
 
+/**
+ * Per-type checks beyond the schema. Sort It and Pick the File have no code to run, so their
+ * verification is structural (all in the payload schema) plus owner review (docs/05-exercise-types.md).
+ */
+async function typeChecks(item: Exercise, deps: VerifyDeps): Promise<CheckResult[]> {
+  switch (item.type) {
+    case "predictOutput":
+      return checkPredictOutput(item.payload, item.language, deps.run);
+    case "tapTheLine":
+      return checkTapTheLine(item.payload);
+    case "sortIt":
+    case "pickTheFile":
+      return [];
+  }
+}
+
 /** Runs every check that applies to one raw (unparsed) item. */
 export async function verifyItem(raw: unknown, deps: VerifyDeps): Promise<CheckResult[]> {
   const envelope = ExerciseEnvelopeSchema.safeParse(raw);
@@ -48,12 +64,7 @@ export async function verifyItem(raw: unknown, deps: VerifyDeps): Promise<CheckR
   results.push(checkExplanation("explanation", item.explanation));
   if (item.altExplanation !== undefined) results.push(checkExplanation("altExplanation", item.altExplanation));
 
-  const [linkResult, typeResults] = await Promise.all([
-    deps.links.check(item.basedOn.map((b) => b.url)),
-    item.type === "predictOutput"
-      ? checkPredictOutput(item.payload, item.language, deps.run)
-      : Promise.resolve(checkTapTheLine(item.payload)),
-  ]);
+  const [linkResult, typeResults] = await Promise.all([deps.links.check(item.basedOn.map((b) => b.url)), typeChecks(item, deps)]);
   results.push(linkResult, ...typeResults);
   return results;
 }
