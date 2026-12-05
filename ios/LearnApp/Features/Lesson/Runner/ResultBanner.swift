@@ -108,6 +108,9 @@ enum ResultBannerCopy {
                 "Each item now shows the group it belongs in.",
                 comment: "Result banner after a wrong Sort It answer."
             )
+        case .files(let paths):
+            // One file path, or a list of them.
+            return "Answer: \(paths.formatted(.list(type: .and)))"
         }
     }
 }

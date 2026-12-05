@@ -67,4 +67,46 @@ enum ExercisePreviewData {
             ]
         )
     )
+
+    static let pickTheFile = PickTheFile(
+        id: "ptf_preview",
+        unitId: "u02",
+        concepts: ["project-structure"],
+        difficulty: 1,
+        explanation: "The button's look lives in its own component file. Changing it there changes it everywhere it is used.",
+        payload: PickTheFilePayload(
+            goal: "Change the color of the Sign up button.",
+            rootName: "my-app",
+            files: [
+                "package.json",
+                ".env",
+                "src/App.jsx",
+                "src/components/Header.jsx",
+                "src/components/SignupButton.jsx",
+                "src/lib/api.js",
+                "supabase/migrations/001_users.sql",
+            ],
+            answerFiles: [4]
+        )
+    )
+
+    static let pickTheFileTwoFiles = PickTheFile(
+        id: "ptf_preview_2",
+        unitId: "u02",
+        concepts: ["project-structure"],
+        difficulty: 2,
+        explanation: "A new column needs a migration for the database and a change where the screen shows it.",
+        payload: PickTheFilePayload(
+            goal: "Show each user's birthday on their profile.",
+            rootName: "my-app",
+            files: [
+                "package.json",
+                "src/App.jsx",
+                "src/pages/Profile.jsx",
+                "src/pages/Settings.jsx",
+                "supabase/migrations/002_add_birthday.sql",
+            ],
+            answerFiles: [2, 4]
+        )
+    )
 }

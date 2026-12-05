@@ -162,6 +162,8 @@ struct LessonRunnerView: View {
             TapTheLineExerciseView(item: item, onAnswer: session.record)
         case .sortIt(let item):
             SortItExerciseView(item: item, onAnswer: session.record)
+        case .pickTheFile(let item):
+            PickTheFileExerciseView(item: item, onAnswer: session.record)
         }
     }
 

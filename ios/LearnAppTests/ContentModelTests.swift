@@ -79,13 +79,16 @@ struct ContentFolderTests {
             if case .sortIt(let item) = exercise {
                 #expect(library.units[item.unitId] != nil, "\(item.id) points at a missing unit")
             }
+            if case .pickTheFile(let item) = exercise {
+                #expect(library.units[item.unitId] != nil, "\(item.id) points at a missing unit")
+            }
         }
     }
 
     @Test func exerciseIdsFollowTheIdScheme() {
         // docs/18-lesson-plan.md: <prefix>_<unit>_<nnnn>
         let library = ContentLibrary.load(from: repoContent)
-        let prefixes: [ExerciseType: String] = [.predictOutput: "po", .tapTheLine: "ttl", .sortIt: "srt"]
+        let prefixes: [ExerciseType: String] = [.predictOutput: "po", .tapTheLine: "ttl", .sortIt: "srt", .pickTheFile: "ptf"]
         for exercise in library.exercises.values {
             let parts = exercise.id.split(separator: "_").map(String.init)
             #expect(parts.count == 3, "\(exercise.id)")

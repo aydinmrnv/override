@@ -12,6 +12,7 @@ public enum ExerciseType: String, Codable, Hashable, Sendable, CaseIterable {
     case multipleChoice
     case pickBetterPrompt
     case sortIt
+    case pickTheFile
     case spotTheBug
     case codeReview
     case handFix

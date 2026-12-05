@@ -148,6 +148,12 @@ struct BundledContentGradingTests {
                     moved[index] = (answer[index]! + 1) % item.payload.groups.count
                     #expect(!grade(item, placements: moved).isCorrect, "\(item.id) item \(index)")
                 }
+            case .pickTheFile(let item):
+                let answer = Set(item.payload.answerFiles)
+                #expect(grade(item, selectedFiles: answer).isCorrect, "\(item.id)")
+                for file in item.payload.files.indices where !answer.contains(file) {
+                    #expect(!grade(item, selectedFiles: [file]).isCorrect, "\(item.id) file \(file)")
+                }
             }
         }
     }

@@ -12,6 +12,8 @@ public struct AnswerResult: Hashable, Sendable {
         case lines([Int])
         /// Sort It: the correct group label of every item, in the payload's item order.
         case groups([String])
+        /// Pick the File: the correct file paths, in the payload's file order.
+        case files([String])
     }
 
     public let exerciseId: String
@@ -79,4 +81,22 @@ public func grade(_ item: SortIt, placements: [Int: Int]) -> AnswerResult {
         isCorrect: misplacedItems(item, placements: placements).isEmpty,
         correctAnswer: .groups(labels)
     )
+}
+
+/// Pick the File: correct only when the selected files are exactly the correct files (no
+/// missing file, no extra file). An empty selection is wrong (docs/05-exercise-types.md).
+public func grade(_ item: PickTheFile, selectedFiles: Set<Int>) -> AnswerResult {
+    let payload = item.payload
+    let answer = Set(payload.answerFiles)
+    let paths = payload.files.indices.filter(answer.contains).map { payload.files[$0] }
+    return AnswerResult(
+        item,
+        isCorrect: !selectedFiles.isEmpty && selectedFiles == answer,
+        correctAnswer: .files(paths)
+    )
+}
+
+/// Pick the File: the selected files that are not correct files, for the error marks.
+public func wrongPicks(_ item: PickTheFile, selectedFiles: Set<Int>) -> Set<Int> {
+    selectedFiles.subtracting(item.payload.answerFiles)
 }

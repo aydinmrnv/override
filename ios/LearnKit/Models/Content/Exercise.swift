@@ -9,6 +9,7 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
     case predictOutput(PredictOutput)
     case tapTheLine(TapTheLine)
     case sortIt(SortIt)
+    case pickTheFile(PickTheFile)
 
     public var id: String { item.id }
     public var type: ExerciseType { item.type }
@@ -19,6 +20,7 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .predictOutput(let item): item
         case .tapTheLine(let item): item
         case .sortIt(let item): item
+        case .pickTheFile(let item): item
         }
     }
 
@@ -36,6 +38,7 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .predictOutput: self = .predictOutput(try PredictOutput(from: decoder))
         case .tapTheLine: self = .tapTheLine(try TapTheLine(from: decoder))
         case .sortIt: self = .sortIt(try SortIt(from: decoder))
+        case .pickTheFile: self = .pickTheFile(try PickTheFile(from: decoder))
         default: throw ContentError.unsupportedExerciseType(id: probe.id, type: type)
         }
     }
@@ -45,6 +48,7 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .predictOutput(let item): try item.encode(to: encoder)
         case .tapTheLine(let item): try item.encode(to: encoder)
         case .sortIt(let item): try item.encode(to: encoder)
+        case .pickTheFile(let item): try item.encode(to: encoder)
         }
     }
 }

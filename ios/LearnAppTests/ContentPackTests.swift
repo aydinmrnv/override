@@ -75,6 +75,8 @@ struct BundledPackTests {
             case .sortIt(let item):
                 let answer = Dictionary(uniqueKeysWithValues: item.payload.items.enumerated().map { ($0.offset, $0.element.group) })
                 #expect(grade(item, placements: answer).isCorrect)
+            case .pickTheFile(let item):
+                #expect(grade(item, selectedFiles: Set(item.payload.answerFiles)).isCorrect)
             }
         }
     }
