@@ -18,11 +18,18 @@ struct LessonRunnerView: View {
     @State private var startedAt = Date.now
     /// Frozen when the last step is done, so the lesson complete numbers never move.
     @State private var completion: LessonCompleteSummary?
+    /// Frozen when a quick check's last item is done (and saved once).
+    @State private var quickCheckOutcome: QuickCheckOutcome?
 
     private let library: ContentLibrary?
     private let heartsStore: HeartsStore?
     /// The most recent completed lesson, for "Practice without hearts". `nil` hides the option.
     private let reviewLessonId: String?
+    /// Set for a quick check (S54): the result screen replaces lesson complete.
+    private let quickCheck: QuickCheckRun?
+    private let unitProgressStore: UnitProgressStore?
+    /// "Play Unit {n}" on a failed quick check, called after the cover closes.
+    private let onPlayUnit: (() -> Void)?
 
     /// Loads `lessonId` from `library`. A missing lesson shows an error state.
     ///
@@ -41,6 +48,9 @@ struct LessonRunnerView: View {
         self.library = library
         self.heartsStore = heartsStore
         self.reviewLessonId = reviewLessonId
+        self.quickCheck = nil
+        self.unitProgressStore = nil
+        self.onPlayUnit = nil
         let session = library.lessons[lessonId].map {
             LessonSession(
                 lesson: $0,
@@ -57,8 +67,22 @@ struct LessonRunnerView: View {
         self.library = nil
         self.heartsStore = heartsStore
         self.reviewLessonId = nil
+        self.quickCheck = nil
+        self.unitProgressStore = nil
+        self.onPlayUnit = nil
         session.onHeartLost = { heartsStore?.loseOne() }
         _session = State(initialValue: session)
+    }
+
+    /// Plays a quick check (S54 and S55): no hearts, no XP. A pass is saved to `unitProgressStore`.
+    init(quickCheck: QuickCheckRun, unitProgressStore: UnitProgressStore?, onPlayUnit: (() -> Void)? = nil) {
+        self.library = nil
+        self.heartsStore = nil
+        self.reviewLessonId = nil
+        self.quickCheck = quickCheck
+        self.unitProgressStore = unitProgressStore
+        self.onPlayUnit = onPlayUnit
+        _session = State(initialValue: quickCheck.makeSession())
     }
 
     var body: some View {
@@ -84,7 +108,7 @@ struct LessonRunnerView: View {
                     hearts: session.hearts,
                     onClose: { requestQuit(session) }
                 )
-                if let tag = modeTag(session.mode) {
+                if let tag = modeTag(session) {
                     Text(tag)
                         .font(LearnFont.footnote)
                         .foregroundStyle(LearnColor.textSecondary)
@@ -148,8 +172,18 @@ struct LessonRunnerView: View {
                 button: "End lesson"
             )
         case .finished:
-            LessonCompleteView(summary: completion ?? summary(of: session)) { dismiss() }
+            if let quickCheck {
+                QuickCheckResultView(
+                    outcome: quickCheckOutcome ?? quickCheck.outcome(of: session),
+                    unitNumber: quickCheck.unitNumber,
+                    onClose: { dismiss() },
+                    onPlayUnit: playUnit
+                )
                 .transition(stepTransition)
+            } else {
+                LessonCompleteView(summary: completion ?? summary(of: session)) { dismiss() }
+                    .transition(stepTransition)
+            }
         }
     }
 
@@ -240,8 +274,23 @@ struct LessonRunnerView: View {
 
     /// Freezes the lesson complete numbers once the last step is done.
     private func finishIfNeeded(_ session: LessonSession) {
-        guard session.phase == .finished, completion == nil else { return }
+        guard session.phase == .finished else { return }
+        if let quickCheck {
+            guard quickCheckOutcome == nil else { return }
+            let outcome = quickCheck.outcome(of: session)
+            quickCheckOutcome = outcome
+            // A pass is saved locally first; a fail saves nothing but the attempts (S55).
+            unitProgressStore?.recordQuickCheck(outcome)
+            return
+        }
+        guard completion == nil else { return }
         completion = summary(of: session)
+    }
+
+    /// "Play Unit {n}": closes the cover, then the caller opens the unit's first lesson.
+    private func playUnit() {
+        dismiss()
+        onPlayUnit?()
     }
 
     private func summary(of session: LessonSession) -> LessonCompleteSummary {
@@ -282,11 +331,12 @@ struct LessonRunnerView: View {
         )
     }
 
-    private func modeTag(_ mode: LessonSession.Mode) -> LocalizedStringKey? {
-        switch mode {
+    private func modeTag(_ session: LessonSession) -> LocalizedStringKey? {
+        switch session.mode {
         case .lesson: nil
         case .replay: "Replay: half XP"
         case .review: "Practice: no hearts"
+        case .quickCheck: "Question \(session.stepNumber) of \(session.steps.count)"
         }
     }
 }

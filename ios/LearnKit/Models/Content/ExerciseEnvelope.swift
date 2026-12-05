@@ -9,6 +9,8 @@ public protocol ExercisePayload: Codable, Hashable, Sendable {
 /// What every exercise view and grading function can rely on (docs/10-ios-app.md).
 public protocol ExerciseItem: Identifiable, Hashable, Sendable where ID == String {
     var type: ExerciseType { get }
+    /// Concept ids the item tests (for example `variables`).
+    var concepts: [String] { get }
     /// `nil` for types with no code (`sortIt`, `pickTheFile`).
     var language: ExerciseLanguage? { get }
     var explanation: String { get }

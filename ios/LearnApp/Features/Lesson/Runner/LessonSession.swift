@@ -21,6 +21,8 @@ final class LessonSession {
         case replay
         /// A replay started from the out of hearts flow. Same rules as replay.
         case review
+        /// A quick check to skip a unit (S54): no hearts, no XP, scored by `QuickCheck`.
+        case quickCheck
 
         var costsHearts: Bool { self == .lesson }
     }
@@ -153,6 +155,14 @@ final class LessonSession {
     var isEmpty: Bool { steps.isEmpty }
 
     var mistakes: Int { answers.count - correctCount }
+
+    /// Each graded answer with its exercise, in the order given. Used to score a quick check.
+    var gradedAnswers: [(exercise: Exercise, isCorrect: Bool)] {
+        answers.compactMap { answer in
+            steps.lazy.compactMap(\.exercise).first { $0.id == answer.exerciseId }
+                .map { (exercise: $0, isCorrect: answer.isCorrect) }
+        }
+    }
 
     /// XP for this lesson if it completes now: half on replay and review, perfect bonus
     /// only in `.lesson` mode with no mistakes (docs/14-gamification.md, XP).

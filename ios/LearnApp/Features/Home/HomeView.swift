@@ -12,6 +12,9 @@ struct HomeView: View {
 
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
     @State private var showsLesson = false
+    @State private var lessonId = Self.firstLessonId
+    /// Loaded once when the tab appears.
+    @State private var library: ContentLibrary?
     @State private var showsOutOfHearts = false
 
     var body: some View {
@@ -24,6 +27,9 @@ struct HomeView: View {
                         title: Text("Your path"),
                         message: Text("Your learning path will appear here soon.")
                     )
+                    if let library {
+                        EarlierUnitsSection(library: library, onPlayLesson: startLesson)
+                    }
                 }
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.sm)
@@ -33,12 +39,13 @@ struct HomeView: View {
             // Temporary entry until the path nodes exist: start the first lesson.
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Start lesson", systemImage: "play.fill", action: startLesson)
+                    Button("Start lesson", systemImage: "play.fill") { startLesson(Self.firstLessonId) }
                 }
             }
             .fullScreenCover(isPresented: $showsLesson) {
-                LessonRunnerView(lessonId: Self.firstLessonId, heartsStore: heartsStore)
+                LessonRunnerView(lessonId: lessonId, library: library ?? .bundled(), heartsStore: heartsStore)
             }
+            .task { if library == nil { library = .bundled() } }
             .sheet(isPresented: $showsOutOfHearts) {
                 OutOfHeartsSheet(
                     context: .path,
@@ -56,7 +63,8 @@ struct HomeView: View {
     }
 
     /// With 0 hearts, Start opens `OutOfHeartsSheet` instead of the lesson (S9).
-    private func startLesson() {
+    private func startLesson(_ id: String) {
+        lessonId = id
         heartsStore?.refresh()
         if heartsStore?.isOutOfHearts == true {
             showsOutOfHearts = true
