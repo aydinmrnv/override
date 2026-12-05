@@ -11,6 +11,8 @@ public enum LearnFont {
     /// Explanations and general copy.
     public static let body = Font.body
     public static let callout = Font.callout
+    /// One-line hints under a question.
+    public static let subheadline = Font.subheadline
     public static let footnote = Font.footnote
     public static let caption = Font.caption
 

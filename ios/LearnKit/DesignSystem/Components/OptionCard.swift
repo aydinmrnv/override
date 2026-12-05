@@ -17,6 +17,14 @@ public struct OptionCard: View {
         case incorrect
     }
 
+    /// How the card's selected state is spoken.
+    public enum Selection: Sendable {
+        /// One choice among several: a button with the selected trait when chosen.
+        case single
+        /// One of several toggles (multi-select): reads "selected" or "not selected".
+        case multiple
+    }
+
     public enum Style: Sendable {
         /// Plain text, in the body font.
         case text
@@ -28,6 +36,7 @@ public struct OptionCard: View {
     private let marker: String?
     private let status: Status
     private let style: Style
+    private let selection: Selection
     private let accessibilityLabel: Text?
     private let action: () -> Void
 
@@ -38,12 +47,14 @@ public struct OptionCard: View {
     ///   - marker: A short leading marker, such as "A".
     ///   - status: Display state.
     ///   - style: `.code` for code or output.
+    ///   - selection: `.multiple` for multi-select cards, which VoiceOver reads as toggles.
     ///   - accessibilityLabel: Spoken label. Defaults to the text.
     public init(
         _ text: String,
         marker: String? = nil,
         status: Status = .idle,
         style: Style = .text,
+        selection: Selection = .single,
         accessibilityLabel: Text? = nil,
         action: @escaping () -> Void
     ) {
@@ -51,6 +62,7 @@ public struct OptionCard: View {
         self.marker = marker
         self.status = status
         self.style = style
+        self.selection = selection
         self.accessibilityLabel = accessibilityLabel
         self.action = action
     }
@@ -84,7 +96,14 @@ public struct OptionCard: View {
         .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: status)
         .accessibilityLabel(accessibilityLabel ?? Text(verbatim: text))
         .accessibilityValue(accessibilityValue)
-        .accessibilityAddTraits(status == .selected ? .isSelected : [])
+        .accessibilityAddTraits(accessibilityTraits)
+    }
+
+    private var accessibilityTraits: AccessibilityTraits {
+        switch selection {
+        case .single: status == .selected ? .isSelected : []
+        case .multiple: .isToggle
+        }
     }
 
     private var shape: RoundedRectangle {
@@ -119,12 +138,17 @@ public struct OptionCard: View {
     }
 
     private var accessibilityValue: String {
+        if selection == .multiple, status == .idle || status == .selected {
+            return status == .selected
+                ? String(localized: "Selected", bundle: .module, comment: "VoiceOver state of a chosen card in a pick all that apply list.")
+                : String(localized: "Not selected", bundle: .module, comment: "VoiceOver state of a card that is not chosen in a pick all that apply list.")
+        }
         switch status {
-        case .idle, .selected: ""
+        case .idle, .selected: return ""
         case .correct:
-            String(localized: "Correct answer", bundle: .module, comment: "VoiceOver state of the correct option after checking.")
+            return String(localized: "Correct answer", bundle: .module, comment: "VoiceOver state of the correct option after checking.")
         case .incorrect:
-            String(localized: "Your answer, incorrect", bundle: .module, comment: "VoiceOver state of the learner's wrong option after checking.")
+            return String(localized: "Your answer, incorrect", bundle: .module, comment: "VoiceOver state of the learner's wrong option after checking.")
         }
     }
 }
@@ -157,6 +181,8 @@ private struct OptionCardPreviewList: View {
                 OptionCard("5\n1", marker: "C", status: .correct, style: .code) {}
                 OptionCard("Error", marker: "D", status: .incorrect, style: .code) {}
                 OptionCard("Skips the first item", status: .idle) {}
+                OptionCard("AI chat", status: .selected, selection: .multiple) {}
+                OptionCard("None yet", selection: .multiple) {}
             }
             .padding(Spacing.screen)
         }
