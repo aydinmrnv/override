@@ -189,4 +189,33 @@ struct ProgressStoreTests {
         #expect(shared.integer(forKey: ProgressStore.widgetStreakKey) == 1)
         #expect(shared.bool(forKey: ProgressStore.widgetGoalMetKey))
     }
+
+    @Test func resetDeletesEverythingAndSurvivesRelaunch() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("reset-\(UUID().uuidString).store")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let defaults = makeDefaults()
+        let shared = makeDefaults()
+        let clock = ProgressClock("2026-12-17T09:00:00-08:00")
+        do {
+            let store = try makeStore(container: try ProgressSchema.container(url: url), defaults: defaults, shared: shared, clock: clock)
+            store.setDailyGoal(lessonsPerDay: 1)
+            complete(store)
+            #expect(store.streakDays == 1)
+            store.setDailyGoal(lessonsPerDay: 3)
+            store.reset()
+            #expect(store.streakDays == 0)
+            #expect(store.totalXP == 0)
+            #expect(store.lessonsToday == 0)
+            #expect(store.completedLessonIds.isEmpty)
+            #expect(store.mostRecentCompletedLessonId == nil)
+            #expect(store.dailyGoal == .default)
+            #expect(shared.integer(forKey: ProgressStore.widgetStreakKey) == 0)
+            #expect(!shared.bool(forKey: ProgressStore.widgetGoalMetKey))
+        }
+        let relaunched = try makeStore(container: try ProgressSchema.container(url: url), defaults: defaults, clock: clock)
+        #expect(relaunched.streakDays == 0)
+        #expect(relaunched.totalXP == 0)
+        #expect(relaunched.completedLessonIds.isEmpty)
+        #expect(relaunched.dailyGoal == .default)
+    }
 }
