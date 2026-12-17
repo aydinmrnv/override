@@ -53,6 +53,20 @@ export function checkSpotHallucination(p: SpotHallucinationPayload): CheckResult
   return [problems.length ? fail("source-tags", problems.join("; ")) : pass("source-tags")];
 }
 
+/**
+ * Fix step: which follow-up repairs the answer is a claim about how models behave, so the key
+ * must rest on a cited source (provider guidance such as "ask for a supporting quote for each
+ * claim"). Recorded runs can replace this once the runner covers follow-ups
+ * (docs/decisions/open/2026-12-17-sth-fix-keys.md). Diagnose keys follow from the source tags
+ * and the taxonomy, so the source-tags check and review cover them.
+ */
+export function checkSpotHallucinationFix(p: SpotHallucinationPayload, basedOn: unknown[]): CheckResult[] {
+  if (p.fixOptions === undefined) return [];
+  return basedOn.length > 0
+    ? [pass("fix-key")]
+    : [fail("fix-key", "Fix steps claim how models respond to a follow-up; cite the guidance in basedOn")];
+}
+
 interface Rate {
   model: string;
   option: number | string;
