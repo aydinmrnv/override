@@ -1,0 +1,63 @@
+{
+  "id": "sth_u06_0010",
+  "type": "spotHallucination",
+  "unitId": "u06",
+  "concepts": [
+    "wrong-number"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+    }
+  ],
+  "explanation": "3 + 4 + 6 is 13, not 15. The daily numbers are right, but the total the AI worked out is wrong.",
+  "payload": {
+    "task": "How many people signed up in total?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Sign-ups: Monday 3,",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " Tuesday 4,",
+        "role": "source"
+      },
+      {
+        "id": "src3",
+        "text": " Wednesday 6.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Monday had 3, Tuesday 4, Wednesday 6.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2",
+          "src3"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "That's 15 sign-ups in total.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "math-error",
+    "ai": {
+      "claim": "I added them up for you.",
+      "caughtLine": "You're right, the total is 13."
+    }
+  }
+}

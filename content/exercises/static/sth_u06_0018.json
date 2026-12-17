@@ -1,0 +1,83 @@
+{
+  "id": "sth_u06_0018",
+  "type": "spotHallucination",
+  "unitId": "u06",
+  "concepts": [
+    "grounding",
+    "invented-source"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+    }
+  ],
+  "explanation": "The article never says who ran the survey. Asking where it says that shows the name was invented.",
+  "payload": {
+    "task": "What does the article say about coffee, and what's its source?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Drinking up to 3 cups of coffee a day",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " was not linked to harm in the survey of 2,000 adults.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Up to 3 cups a day wasn't linked to harm.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The survey had 2,000 adults.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The survey was run by Harvard.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "invented-source",
+    "diagnosisOptions": [
+      "Not in the source",
+      "Wrong number",
+      "Invented source",
+      "Quote changed meaning"
+    ],
+    "diagnosisAnswerIndex": 2,
+    "fixOptions": [
+      "Which sentence in the article names who ran the survey?",
+      "Are you sure?",
+      "Add more detail"
+    ],
+    "fixAnswerIndex": 0,
+    "ai": {
+      "claim": "It's all in the article.",
+      "caughtLine": "You're right, the article doesn't say who ran it."
+    }
+  }
+}
