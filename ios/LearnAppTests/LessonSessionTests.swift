@@ -196,6 +196,33 @@ struct LessonSessionHeartsTests {
         #expect(session.hearts == 4)
     }
 
+    @Test(arguments: [GradingTier.liveChecks, .rubric])
+    func wrongLiveGradedAnswerKeepsHearts(tier: GradingTier) {
+        let (session, items) = makeSession(hearts: 1)
+        let fixed = grade(items[0], answerIndex: 1)
+        let live = AnswerResult(
+            exerciseId: fixed.exerciseId,
+            isCorrect: false,
+            correctAnswer: fixed.correctAnswer,
+            explanation: fixed.explanation,
+            altExplanation: fixed.altExplanation,
+            tier: tier
+        )
+        session.record(live)
+        #expect(session.hearts == 1)
+        #expect(session.mistakes == 1)
+        session.advance()
+        #expect(session.phase != .outOfHearts)
+    }
+
+    @Test func gradersAreFixedKeyAndOnlyFixedKeyCostsHearts() {
+        let (_, items) = makeSession(count: 1)
+        #expect(grade(items[0], answerIndex: 1).tier == .fixedKey)
+        #expect(GradingTier.fixedKey.wrongAnswerCostsHeart)
+        #expect(!GradingTier.liveChecks.wrongAnswerCostsHeart)
+        #expect(!GradingTier.rubric.wrongAnswerCostsHeart)
+    }
+
     @Test func correctAnswerKeepsHearts() {
         let (session, _) = makeSession(hearts: 5)
         answer(session, correct: true)

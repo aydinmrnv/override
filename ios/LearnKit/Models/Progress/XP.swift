@@ -9,9 +9,11 @@ public enum XPRules {
     public static let aiCorrect = 15
     /// Hand Fix correct.
     public static let handFixCorrect = 15
-    /// Prompt Duel base. Adds `promptDuelPerScorePoint` per point of `promptScore`.
+    /// Prompt Duel base. Adds `promptDuelPerRequirement` per stored requirement check passed
+    /// (tier B), at most `promptDuelMaxRequirements`. The prompt score (tier C) is advisory.
     public static let promptDuelBase = 10
-    public static let promptDuelPerScorePoint = 2
+    public static let promptDuelPerRequirement = 2
+    public static let promptDuelMaxRequirements = 5
     /// Build Challenge pass, plus a bonus on the first try.
     public static let buildChallengePass = 30
     public static let buildChallengeFirstTryBonus = 10
@@ -33,7 +35,7 @@ public enum XPRules {
 
     /// XP for one graded answer of a type whose XP depends only on being right.
     /// Teach card and Code X-ray are worth 0. Prompt Duel, Build Challenge, and Teach It Back
-    /// need extra input: use `promptDuel(score:)`, `buildChallenge(passed:firstTry:)`, and
+    /// need extra input: use `promptDuel(requirementsPassed:)`, `buildChallenge(passed:firstTry:)`, and
     /// `explain(_:)`. Called with one of those types, this returns the static amount, which is
     /// what their pre-generated fallbacks earn.
     public static func exercise(_ type: ExerciseType, isCorrect: Bool) -> Int {
@@ -51,9 +53,10 @@ public enum XPRules {
         }
     }
 
-    /// Prompt Duel: 10 + 2 × promptScore. Negative scores count as 0.
-    public static func promptDuel(score: Int) -> Int {
-        promptDuelBase + promptDuelPerScorePoint * max(0, score)
+    /// Prompt Duel: 10 + 2 per requirement passed, max 20 (docs/14-gamification.md, XP).
+    /// The count is clamped to `0...promptDuelMaxRequirements`.
+    public static func promptDuel(requirementsPassed: Int) -> Int {
+        promptDuelBase + promptDuelPerRequirement * min(max(0, requirementsPassed), promptDuelMaxRequirements)
     }
 
     /// Build Challenge: 30 on a pass, +10 on the first try. 0 when not passed.

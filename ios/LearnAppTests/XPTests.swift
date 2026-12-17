@@ -36,11 +36,12 @@ struct XPRulesTests {
         #expect(XPRules.exercise(type, isCorrect: true) == 10)
     }
 
-    @Test func promptDuelScalesWithScore() {
-        #expect(XPRules.promptDuel(score: 0) == 10)
-        #expect(XPRules.promptDuel(score: 3) == 16)
-        #expect(XPRules.promptDuel(score: 5) == 20)
-        #expect(XPRules.promptDuel(score: -1) == 10)
+    @Test func promptDuelScalesWithRequirementsPassedAndCapsAt20() {
+        #expect(XPRules.promptDuel(requirementsPassed: 0) == 10)
+        #expect(XPRules.promptDuel(requirementsPassed: 3) == 16)
+        #expect(XPRules.promptDuel(requirementsPassed: 5) == 20)
+        #expect(XPRules.promptDuel(requirementsPassed: 7) == 20)
+        #expect(XPRules.promptDuel(requirementsPassed: -1) == 10)
     }
 
     @Test func buildChallengeFirstTryBonus() {
