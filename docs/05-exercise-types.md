@@ -12,7 +12,7 @@ Every graded type uses one of three tiers. A live AI response never decides alon
 |---|---|---|---|
 | **A. Fixed key** | The learner's choice is compared to a stored key (option, span, group, sequence, chip set). The key is verified in the pipeline before publishing. | Most types | Yes |
 | **B. Fixed checks on live output** | A live model answers the learner's prompt. Deterministic checks stored with the exercise (word count, bullet count, required facts present, valid JSON, forbidden content absent) score that answer. The AI produces the thing being checked; it does not grade it. | Prompt Duel | No |
-| **C. Fixed rubric** | A model compares the learner's text to a stored reference answer and rubric (key ideas required, misconceptions to flag) with forced structured output and temperature 0. Returns pass, partial, or fail plus the missed idea. | Teach It Back, Explain steps, Prompt Duel prompt score | No |
+| **C. Fixed rubric** | A model compares the learner's text to a stored reference answer and rubric (key ideas required, misconceptions to flag) with forced structured output. The model only marks each stored key idea present or missing and lists stated misconceptions; pass, partial, or fail is computed from those marks in code. (The cheapest current Haiku rejects non-default temperature, so consistency comes from the fixed rubric and per-item checks, not temperature 0.) | Teach It Back, Explain steps, Prompt Duel prompt score | No |
 
 Rules for tier C:
 - The rubric and reference answer are authored, reviewed, and stored with the exercise. The live model never invents the criteria.

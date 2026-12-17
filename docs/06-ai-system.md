@@ -24,26 +24,32 @@
 
 ## Provider abstraction (backend)
 
+Built in issue #67. Code: `backend/supabase/functions/_shared/ai/`.
+
 ```ts
 interface AIProvider {
-  name: "anthropic" | "gemini" | string;
-  generateStructured<T>(req: {
-    system: string;            // cached when the provider supports it
-    user: string;
-    schema: JSONSchema;        // forced tool / response schema
+  name: string;   // "anthropic" | "gemini"
+  model: string;
+  generateStructured(req: {
+    system: string;      // fixed per prompt version, sent first so it can be cached
+    user: string;        // learner text inside tags, after input caps
+    schema: JSONSchema;  // forced output format
     maxTokens: number;
-    temperature?: number;
-  }): Promise<{ data: T; usage: { inputTokens: number; outputTokens: number; cachedTokens?: number }; costUSD: number }>;
+    signal?: AbortSignal;
+  }): Promise<{ json: unknown; usage: { inputTokens; outputTokens; cachedTokens; cacheWriteTokens } }>;
 }
 ```
 
-- Config chooses provider + model per use case (`PROMPT_DUEL_MODEL`, `BUILD_MODEL`, `GRADER_MODEL`).
-- If the primary provider errors or exceeds latency (> 8s), fall back once to the secondary provider.
-- Every call logs: use case, provider, model, tokens, cost, latency, user id (hashed), success. Stored in `ai_calls` table for cost tracking.
+- `runStructured(runtime, useCase, input, { userId, tier })` is the only entry point. It checks input caps, calls the primary provider, validates the JSON with zod, retries or falls back, logs every attempt to `ai_calls`, and returns the data with cost and latency. Errors come back as `AI_UNAVAILABLE` or `AI_INVALID_OUTPUT`, so the caller charges no Spark.
+- Primary: Anthropic Messages API with `output_config.format` (JSON schema), the system prompt marked for caching, thinking off, effort `low`, no temperature (Haiku 5.5 rejects non-default sampling parameters). Fallback: Gemini `generateContent` with `responseJsonSchema`.
+- Use cases (`use-cases.ts`): `prompt_duel` (400 max tokens), `prompt_score` (300), `teach_back` and `explain` (250). For tier C the model only marks each stored rubric item; the score or pass/partial/fail is computed in code (`promptScore`, `teachBackResult`).
+- Config (Supabase secrets, never committed): `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` (optional; no fallback without it), `AI_PRIMARY_MODEL` (default `claude-haiku-5-5`), `AI_FALLBACK_MODEL` (default `gemini-2.5-flash-lite`), per-use-case overrides `PROMPT_DUEL_MODEL` and `GRADER_MODEL`, `AI_PRICES_JSON`, `AI_TIMEOUT_MS` (default 8000).
+- Retry policy: invalid output retries once on the same provider, then the fallback. An error or a call slower than 8 s goes straight to the fallback, once. A refusal is never retried elsewhere.
+- Every attempt logs: use case, tier, provider, model, input tokens (cached ones included), cached input tokens, output tokens, cost, latency, user id, success, prompt version. Stored in `ai_calls`.
 
 ## Pricing reference (check current prices before launch)
 
-As of November 2026, Claude Haiku 5.5 (prompts up to 100K tokens): $0.10 per million input tokens, $0.50 per million output tokens, $0.01 per million cached input tokens. Batch API: 50% off input and output. Source: Claude pricing docs. **Prices change: the backend reads per-model prices from config, never hardcoded in logic.**
+As of November 2026, Claude Haiku 5.5 (prompts up to 100K tokens): $0.10 per million input tokens, $0.50 per million output tokens, $0.01 per million cached input tokens. Fallback Gemini 2.5 Flash-Lite (December 2026): $0.10 input, $0.40 output, $0.01 cached. Defaults live in `_shared/ai/pricing.ts`; `AI_PRICES_JSON` overrides them without a deploy. Batch API: 50% off input and output. Source: Claude pricing docs. **Prices change: the backend reads per-model prices from config, never hardcoded in logic.**
 
 ### Cost per live call (estimates)
 
@@ -58,7 +64,7 @@ A heavy user doing 10 live AI exercises a day costs about $0.09/month. The $100/
 
 ## Prompts
 
-System prompts live in `backend/supabase/functions/_shared/prompts/` as versioned files (`prompt-duel.v1.md`). Each response stores the prompt version used.
+System prompts live in `backend/supabase/functions/_shared/ai/prompts/` as versioned TypeScript files (`prompt-duel.v1.ts`) so they ship inside the Edge Function bundle. A changed prompt is a new file and version. Each `ai_calls` row stores the prompt version used. The prompts there (Prompt Duel answer, prompt score, Teach It Back grader) are the post-pivot versions and win over the coding-era prompts below.
 
 ### Prompt Duel system prompt (v1)
 
