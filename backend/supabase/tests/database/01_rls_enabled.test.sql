@@ -22,7 +22,7 @@ select tables_are(
   array[
     'profiles', 'lesson_progress', 'unit_progress', 'exercise_attempts', 'seen_items',
     'streaks', 'xp_events', 'spark_ledger', 'purchases', 'ai_calls', 'daily_bugs',
-    'daily_bug_results', 'referrals', 'content_packs'
+    'daily_bug_results', 'referrals', 'content_packs', 'spark_allowance_claims'
   ],
   'All core tables from docs/12-data-models.md exist'
 );
