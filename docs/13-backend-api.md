@@ -67,7 +67,7 @@ Built in issue #68 (zod schemas in `backend/supabase/functions/_shared/schemas/s
 | Method | Path | Body | Response |
 |---|---|---|---|
 | POST | `/ai/prompt-duel` | `{ goalId, prompt (≤ the goal's cap, at most 400), language? }` (`language` accepted and ignored) | `PromptDuelResponse` (pivot shape in `12-data-models.md`, built in issue #72): the literal assistant's `answer`, `requirementResults` from the goal's stored checks (tier B), and the advisory `promptScore`, `missingIdeas`, `betterPrompt` (tier C). Two model calls, 1 Spark through the AI gate. |
-| POST | `/ai/teach-back` | `{ exerciseId, answer (≤300) }` | `TeachItBackResponse` (fixed stored rubric) |
+| POST | `/ai/teach-back` | `{ exerciseId, answer (≤300) }` | `TeachItBackResponse` (fixed stored rubric; built, issue #73; costs 1 Spark through the AI gate) |
 | POST | `/ai/explain-bug` | `{ itemId, answer (≤300) }` | `TeachItBackResponse`, graded against the item's stored explanation. Used by the Spot the Hallucination Explain step and, in AI for Coding, Spot the Bug. Path kept. |
 
 The server looks up the goal, source, and requirements by `goalId` from its live definitions (today `_shared/content/live.json`, later pipeline output); the app never sends them. Removed: `/ai/pool-fallback` (a live call can't produce a reviewed key, see `06-ai-system.md`; an exhausted pool repeats seen items, oldest first). Later: `/ai/build` (`{ challengeId, prompt (≤600), attempt }` → `BuildResponse`) returns with Build Challenge.

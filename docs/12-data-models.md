@@ -384,6 +384,7 @@ Database tables and Spark reasons keep their names (`daily_bugs`, `daily_bug_res
 ```json
 { "result": "partial", "missingIdea": "i never changes", "correction": "The loop needs i to grow each time, or the condition stays true forever." }
 ```
+As built (issue #73), the response also has `referenceExplanation` (the stored reference, `null` on pass), `promptVersion`, and `sparksRemaining`. `result` is computed in code from the grader's per-item marks; `missingIdea` is the first stored key idea the answer missed (`null` on pass); `correction` is the grader's one sentence of advice and never changes `result`. Prompting items can put a prompt or AI answer in an optional `context` string instead of `code`.
 
 ## User data (Postgres)
 
