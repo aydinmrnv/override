@@ -72,6 +72,23 @@ describe("spotHallucination (source in exercise)", () => {
   it("fails when hasHallucination disagrees", () => {
     expect(fails(check({ ...hallucination(), hasHallucination: false, hallucinationType: undefined })).length).toBe(1);
   });
+  it("accepts a Diagnose step on an item with a made-up claim", () => {
+    expect(fails(check({ ...hallucination(), diagnosisOptions: ["Not in the article", "Wrong number"], diagnosisAnswerIndex: 0 }))).toEqual([]);
+  });
+  it("rejects Diagnose or Fix steps on an item with nothing made up", () => {
+    const clean = { ...hallucination(), hasHallucination: false, hallucinationSpanIds: [], hallucinationType: undefined };
+    clean.answer[1]!.supportedBy = ["src2"];
+    expect(() => check({ ...clean, diagnosisOptions: ["A", "B"], diagnosisAnswerIndex: 0 })).toThrow(/made-up claim/);
+  });
+  it("rejects repeated diagnosis options", () => {
+    expect(() => check({ ...hallucination(), diagnosisOptions: ["A", "A"], diagnosisAnswerIndex: 0 })).toThrow(/distinct/);
+  });
+  it("needs a cited source for a Fix step", async () => {
+    const payload = { ...hallucination(), fixOptions: ["Are you sure?", "Quote the supporting sentence"], fixAnswerIndex: 1 };
+    const item = { ...base, id: "sth_u01_0009", type: "spotHallucination", payload };
+    expect(fails(await verifyItem(item, deps()))).toEqual([]);
+    expect(fails(await verifyItem({ ...item, basedOn: [] }, deps())).map((r) => r.id)).toEqual(["fix-key"]);
+  });
   it("runs through verifyItem with no language", async () => {
     const results = await verifyItem({ ...base, id: "sth_u01_0001", type: "spotHallucination", payload: hallucination() }, deps());
     expect(fails(results)).toEqual([]);
