@@ -41,12 +41,13 @@ public enum XPRules {
         switch type {
         case .teachCard, .codeXray:
             return 0
-        case .spotTheBug, .codeReview:
+        case .spotTheBug, .codeReview, .spotHallucination:
             return aiCorrect
         case .handFix:
             return handFixCorrect
         case .predictOutput, .tapTheLine, .fillBlank, .orderSteps, .multipleChoice,
-             .pickBetterPrompt, .promptDuel, .buildChallenge, .teachItBack:
+             .pickBetterPrompt, .promptDuel, .buildChallenge, .teachItBack,
+             .sortIt, .tapThePart, .buildThePrompt, .predictAISays:
             return staticCorrect
         }
     }

@@ -72,6 +72,8 @@ struct BundledPackTests {
                 #expect(grade(item, answerIndex: item.payload.answerIndex).isCorrect)
             case .tapTheLine(let item):
                 #expect(grade(item, selectedLines: Set(item.payload.answerLines)).isCorrect)
+            default:
+                #expect(storedAnswerGradesCorrect(exercise))
             }
         }
     }
