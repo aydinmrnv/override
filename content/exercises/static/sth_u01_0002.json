@@ -1,0 +1,69 @@
+{
+  "id": "sth_u01_0002",
+  "type": "spotHallucination",
+  "unitId": "u01",
+  "concepts": [
+    "hallucination"
+  ],
+  "difficulty": 1,
+  "basedOn": [
+    {
+      "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+    }
+  ],
+  "explanation": "The email caps travel at $5,000. The AI changed the number but kept the confident tone.",
+  "payload": {
+    "task": "What does this email say about the budget?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Hi team, the Q3 budget is approved at $48,000.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " Travel is capped at $5,000 of that.",
+        "role": "source"
+      },
+      {
+        "id": "src3",
+        "text": " Send receipts to Dana by the 30th.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The Q3 budget is approved at $48,000.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "Travel can use up to $15,000.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "Receipts go to Dana by the 30th.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "wrong-number",
+    "ai": {
+      "claim": "Trust me, I read it carefully.",
+      "caughtLine": "Oops. The email says $5,000 for travel, not $15,000."
+    }
+  }
+}
