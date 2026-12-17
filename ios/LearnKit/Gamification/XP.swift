@@ -1,4 +1,5 @@
-/// XP rules from docs/14-gamification.md. Pure and deterministic: the lesson runner
+/// XP rules from docs/14-gamification.md. Hand Fix and Build Challenge moved to Later
+/// (docs/00-decisions.md), so they have no XP event yet. Pure and deterministic: the lesson runner
 /// reports what happened, this decides how much XP it earns.
 public enum XPEvent: Sendable, Equatable {
     /// Correct authored exercise graded by a fixed key (multiple choice, fill the blank,
@@ -13,9 +14,7 @@ public enum XPEvent: Sendable, Equatable {
     case promptDuel(promptScore: Int)
     /// Rubric-graded text (Teach It Back, Explain steps).
     case rubric(RubricResult)
-    /// A Build Challenge pass.
-    case buildChallengePass(firstTry: Bool)
-    case handFixCorrect
+    /// The daily puzzle (Daily Catch) solved.
     case dailyPuzzleSolved
     case checkpointPassed
     case bossStepPassed
@@ -23,7 +22,7 @@ public enum XPEvent: Sendable, Equatable {
     case lessonComplete
     /// Extra bonus when the lesson had no mistakes.
     case perfectLesson
-    /// Teach Card, Code X-ray, or a wrong answer.
+    /// A Teach Card or a wrong answer.
     case none
 }
 
@@ -43,8 +42,6 @@ public enum XPRules {
         case .rubric(.pass): 15
         case .rubric(.partial): 5
         case .rubric(.fail): 0
-        case .buildChallengePass(let firstTry): firstTry ? 40 : 30
-        case .handFixCorrect: 15
         case .dailyPuzzleSolved: 20
         case .checkpointPassed: 50
         case .bossStepPassed: 20
