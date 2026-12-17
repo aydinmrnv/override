@@ -45,7 +45,8 @@ Rule: **the app must never depend on the owner's server.** If the home server or
 - **Founding spots counter:** the only public number. Read from Supabase `/founding-remaining`, cached 5 minutes.
 - **Waitlist:** double opt-in. Store email, signup time, source (UTM), confirmed flag. Export for the launch email. No third-party form tool.
 - **Domain:** bought after the name check (issue #10). Until then a temporary hostname on a domain the owner already has, or the tunnel's hostname.
-- Brand words come from one config file so a rename is one edit.
+- Brand words come from one config file so a rename is one edit: the build reads them from `ios/LearnKit/Brand/Brand.swift`. Site facts (contact email, legal entity, governing law, effective date) are in `web/site.config.json`.
+- **Build:** `pnpm build` in `web/` renders `web/src` into `web/dist`, one folder per page (`/privacy/`, `/terms/`, `/support/`, `/delete-account/`). Use `pnpm build:release` for anything that goes live: it fails while a site fact is unset. CI builds the site and checks links and em dashes.
 
 ## Analytics (PostHog Cloud)
 
