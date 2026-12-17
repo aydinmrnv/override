@@ -62,7 +62,7 @@ A small "AI" badge sits next to every piece of AI output. No avatar.
 1. **Teacher mode** (teach cards, explanations, hints): calm, clear, encouraging, precise. This is the app talking, so it has no badge.
 2. **Confident mode** (Spot the Hallucination, Predict What the AI Will Say, Prompt Duel, Code Review): sure of itself, fluent, and sometimes wrong. It answers prompts literally and never admits doubt until it is caught. Good-natured when caught.
 
-The modes make it clear when the app is teaching (trust it) versus when the AI is being tested (check it). Visually: the AI badge and a subtle style difference between the two modes. Exact treatment is part of the design issue (open question 4).
+The modes make it clear when the app is teaching (trust it) versus when the AI is being tested (check it). Visually: confident mode carries the AI badge and, for longer output, a dashed outline; teacher mode has neither (see `11-design.md`, "AI badge and the two modes").
 
 **Recorded and live outputs are real.** The AI's confident mode is a voice for intros and reactions ("Trust me, it's all in there."). The answers learners judge are real model outputs from recorded runs or live calls, lightly trimmed, never invented to sound like a model (see `05-exercise-types.md`).
 
@@ -98,6 +98,7 @@ The modes make it clear when the app is teaching (trust it) versus when the AI i
 | Paywall headline | "Get better answers from AI. Know when to trust them." |
 
 ## Visual identity (summary, details in 11-design.md)
-- One accent color plus neutrals. Accent TBD. A warm `celebration` color is reserved for the streak flame and celebrations.
+- One accent color (cobalt) plus neutrals. A warm amber `celebration` color is reserved for the streak flame and celebrations.
 - SF Pro for UI, SF Mono for code.
-- App icon: simple, recognizable at small sizes, no text. Concept TBD (open question).
+- App icon: "the open loop", a white ring open at the top right with an amber dot in the gap, on cobalt. No text.
+- AI badge: an ink "AI" chip. Teacher mode has no badge; confident mode has the badge and, for longer output, a dashed outline.
