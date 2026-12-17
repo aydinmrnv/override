@@ -121,6 +121,8 @@ This round **replaces the "no live AI at launch" part of the Lean MVP** above. E
 
 ## Open questions
 
+> New open questions go in their own file under [`decisions/open/`](decisions/open/README.md), not here. The numbered list below is closed, so parallel PRs never collide on a number.
+
 1. **Supabase plan at launch.** The free tier pauses inactive projects and has no daily backups. Nightly `pg_dump` to the R720xd covers backups. Decide before launch whether to move prod to Pro ($25/month).
 2. **Lifetime users and Sparks.** Lifetime users get the same monthly Spark allowance as subscribers once Sparks exist. Confirm before live AI ships.
 3. **Name availability.** Check App Store, trademark, and domain availability for "Override" and reserve the App Store name early.

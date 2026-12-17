@@ -19,7 +19,7 @@ Read these before starting any task:
 5. **Correctness over cleverness.** Every exercise answer must be verifiable. Grading is deterministic (a fixed key, or fixed checks run in code on live output) or uses a fixed, stored rubric. A live AI response never decides alone whether a learner is right. Only a wrong fixed-key answer can cost a heart. Keys that depend on model behavior come from recorded runs on pinned models, never from what we think models do. See the grading tiers in `docs/05-exercise-types.md`.
 6. **Cost discipline.** Live AI calls must use structured output (forced tool use / JSON schema), small `max_tokens`, input length caps, and the Spark gate. See `docs/06-ai-system.md`.
 7. **Accessibility is not optional.** Dynamic Type, VoiceOver labels, Reduce Motion, 44pt touch targets, 4.5:1 contrast for text.
-8. **Don't invent product decisions.** If something isn't specified in docs, pick the simplest option that matches the principles, note it in your summary, and add it to the "Open questions" section of `docs/00-decisions.md`.
+8. **Don't invent product decisions.** If something isn't specified in docs, pick the simplest option that matches the principles, note it in your summary, and add it as a new file under `docs/decisions/open/` (one file per question, see its README). Don't add numbered entries to `docs/00-decisions.md`.
 
 ## Tech stack (decided, see docs/09-architecture.md)
 
