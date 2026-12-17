@@ -66,7 +66,7 @@ Built in issue #68 (zod schemas in `backend/supabase/functions/_shared/schemas/s
 |---|---|---|---|
 | POST | `/ai/prompt-duel` | `{ goalId, prompt (≤ the goal's cap, at most 400), language? }` | `PromptDuelResponse` (built, issue #72; costs 1 Spark through the AI gate) |
 | POST | `/ai/build` | `{ challengeId, prompt (≤600), attempt }` | `BuildResponse` |
-| POST | `/ai/teach-back` | `{ exerciseId, answer (≤300) }` | `TeachItBackResponse` |
+| POST | `/ai/teach-back` | `{ exerciseId, answer (≤300) }` | `TeachItBackResponse` (built, issue #73; costs 1 Spark through the AI gate) |
 | POST | `/ai/explain-bug` | `{ itemId, answer (≤300) }` | `TeachItBackResponse` (graded against the bug's stored explanation) |
 | POST | `/ai/pool-fallback` | `{ type, unitId, concept, difficulty }` | Exercise item (flagged `unverified`) |
 
