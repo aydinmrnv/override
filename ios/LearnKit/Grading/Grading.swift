@@ -2,6 +2,21 @@
 /// Views never decide correctness themselves: they call `grade` and show the result.
 import Models
 
+/// What decided whether an answer was right (docs/05-exercise-types.md, Grading tiers).
+public enum GradingTier: Hashable, Sendable {
+    /// A. Compared to a stored, pipeline-verified key. Every grader in this module.
+    case fixedKey
+    /// B. Fixed checks on live model output (Prompt Duel).
+    case liveChecks
+    /// C. A fixed rubric applied by a model (Teach It Back, Explain steps).
+    case rubric
+
+    /// Only a wrong fixed-key answer costs a heart. Live output can vary, so tiers B and C
+    /// give XP only (docs/14-gamification.md, Hearts). A pre-generated fallback of a live
+    /// exercise is graded by a fixed key, so it follows tier A.
+    public var wrongAnswerCostsHeart: Bool { self == .fixedKey }
+}
+
 /// The outcome of one answer, with everything the result banner needs.
 public struct AnswerResult: Hashable, Sendable {
     /// The correct answer, for the reveal.
@@ -17,8 +32,18 @@ public struct AnswerResult: Hashable, Sendable {
     public let correctAnswer: CorrectAnswer
     public let explanation: String
     public let altExplanation: String?
+    /// How this answer was graded. Decides whether a wrong answer costs a heart.
+    public let tier: GradingTier
 
-    public init(exerciseId: String, isCorrect: Bool, correctAnswer: CorrectAnswer, explanation: String, altExplanation: String?) {
+    public init(
+        exerciseId: String,
+        isCorrect: Bool,
+        correctAnswer: CorrectAnswer,
+        explanation: String,
+        altExplanation: String?,
+        tier: GradingTier = .fixedKey
+    ) {
+        self.tier = tier
         self.exerciseId = exerciseId
         self.isCorrect = isCorrect
         self.correctAnswer = correctAnswer
