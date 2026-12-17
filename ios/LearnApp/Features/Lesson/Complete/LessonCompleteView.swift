@@ -1,0 +1,209 @@
+import DesignSystem
+import Models
+import SwiftUI
+
+/// Lesson complete (docs/19-screens.md, S29), shown inside the lesson cover after the last step.
+///
+/// One celebration moment under 2 seconds: sparkles in the `celebration` color and the XP
+/// ticking up. Tapping anywhere skips to the final numbers. Under Reduce Motion the sparkles
+/// only fade and the XP shows its final value at once.
+struct LessonCompleteView: View {
+    let summary: LessonCompleteSummary
+    let onContinue: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var displayedXP: Double = 0
+    @State private var displayedStreak: Double = 0
+    @State private var isCelebrating = false
+    /// Set by a tap during the celebration. The counting views take it as their identity, so
+    /// flipping it drops the running count-up and shows the final numbers at once.
+    @State private var isSkipped = false
+    @State private var hasAppeared = false
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: Spacing.md) {
+                header
+                LessonCompleteStats(summary: summary, displayedXP: displayedXP)
+                    .id(isSkipped)
+                if let streak = summary.streak {
+                    streakRow(streak)
+                        .id(isSkipped)
+                }
+                reactionLine
+            }
+            .padding(Spacing.screen)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            PrimaryButton("Continue", action: onContinue)
+                .padding(.horizontal, Spacing.screen)
+                .padding(.bottom, Spacing.xs)
+                .background(LearnColor.background)
+        }
+        .overlay(alignment: .top) {
+            CelebrationBurst(isActive: isCelebrating)
+                .padding(.top, Spacing.xl)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { skipCelebration() }
+        .background(LearnColor.background)
+        .haptic(.success, trigger: hasAppeared)
+        .onAppear(perform: celebrate)
+        .task(id: hasAppeared) {
+            guard hasAppeared else { return }
+            try? await Task.sleep(for: .seconds(CelebrationTiming.total))
+            isCelebrating = false
+        }
+    }
+
+    // MARK: - Sections
+
+    private var header: some View {
+        VStack(spacing: Spacing.xs) {
+            Image(systemName: "checkmark.seal.fill")
+                .font(LearnFont.largeTitle)
+                .foregroundStyle(LearnColor.celebration)
+                .accessibilityHidden(true)
+            Text("Lesson complete")
+                .font(LearnFont.largeTitle)
+                .foregroundStyle(LearnColor.textPrimary)
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            if summary.isReplay {
+                Text("Replay: half XP")
+                    .font(LearnFont.footnote)
+                    .foregroundStyle(LearnColor.textSecondary)
+            }
+        }
+        .padding(.top, Spacing.lg)
+    }
+
+    /// Streak row (S29, item 3). Only shown when this lesson grew the streak; the flame counts
+    /// from the old value to the new one.
+    private func streakRow(_ streak: LessonCompleteSummary.StreakChange) -> some View {
+        HStack(spacing: Spacing.xs) {
+            Image(systemName: "flame.fill")
+                .foregroundStyle(LearnColor.celebration)
+            StreakCountText(value: displayedStreak)
+                .monospacedDigit()
+        }
+        .font(LearnFont.headline)
+        .foregroundStyle(LearnColor.textPrimary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Streak: \(streak.to) days"))
+    }
+
+    private var reactionLine: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+            AIBadge()
+                .accessibilityHidden(true)
+            Text(reactionText)
+                .font(LearnFont.callout)
+                .foregroundStyle(LearnColor.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var reactionText: LocalizedStringKey {
+        switch summary.reaction {
+        case .perfect: "I couldn't sneak a single bug past you."
+        case .good: "You caught most of my bugs. I'll try harder."
+        case .rough: "Tough one. Replays are half XP and free of hearts."
+        }
+    }
+
+    // MARK: - Celebration
+
+    private func celebrate() {
+        guard !hasAppeared else { return }
+        hasAppeared = true
+        displayedStreak = Double(summary.streak?.from ?? 0)
+        let finalXP = Double(summary.xp.total)
+        let finalStreak = Double(summary.streak?.to ?? 0)
+        // The sparkles show in both cases; CelebrationBurst only fades them under Reduce Motion.
+        isCelebrating = true
+        if reduceMotion {
+            displayedXP = finalXP
+            displayedStreak = finalStreak
+        } else {
+            withAnimation(.easeOut(duration: CelebrationTiming.xpCount)) {
+                displayedXP = finalXP
+                displayedStreak = finalStreak
+            }
+        }
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+
+    /// Jumps to the final numbers and hides the sparkles. Taps after the celebration do nothing.
+    private func skipCelebration() {
+        guard isCelebrating else { return }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            isCelebrating = false
+            isSkipped = true
+            displayedXP = Double(summary.xp.total)
+            displayedStreak = Double(summary.streak?.to ?? 0)
+        }
+    }
+
+    /// "Lesson complete. 120 XP. 92 percent. Streak 8 days." (S29, A11y)
+    private var announcement: String {
+        var text = String(localized: "Lesson complete. \(summary.xp.total) XP. \(summary.accuracyPercent) percent.")
+        if let streak = summary.streak {
+            text += " " + String(localized: "Streak \(streak.to) days.")
+        }
+        return text
+    }
+}
+
+/// "Streak: 8 days", with the number ticking up as `value` animates.
+private struct StreakCountText: View, Animatable {
+    var value: Double
+
+    var animatableData: Double {
+        get { value }
+        set { value = newValue }
+    }
+
+    var body: some View {
+        Text("Streak: \(Int(value.rounded(.down))) days")
+    }
+}
+
+#Preview("Light") {
+    LessonCompleteView(summary: LessonCompletePreview.perfect) {}
+}
+
+#Preview("Dark, replay") {
+    LessonCompleteView(summary: LessonCompletePreview.replay) {}
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Largest Dynamic Type") {
+    LessonCompleteView(summary: LessonCompletePreview.perfect) {}
+        .dynamicTypeSize(.accessibility5)
+}
+
+private enum LessonCompletePreview {
+    static let perfect = LessonCompleteSummary(
+        xp: XPRules.lesson(exerciseXP: [10, 10, 10, 10, 10, 10], mistakes: 0, isReplay: false),
+        correctCount: 6,
+        answerCount: 6,
+        duration: 252,
+        heartsLeft: 5,
+        isReplay: false,
+        streak: .init(from: 7, to: 8)
+    )
+
+    static let replay = LessonCompleteSummary(
+        xp: XPRules.lesson(exerciseXP: [10, 0, 10, 0, 10, 0], mistakes: 3, isReplay: true),
+        correctCount: 3,
+        answerCount: 6,
+        duration: 301,
+        heartsLeft: nil,
+        isReplay: true
+    )
+}

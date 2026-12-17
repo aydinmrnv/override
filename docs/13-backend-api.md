@@ -53,7 +53,7 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 | Method | Path | Body | Response |
 |---|---|---|---|
 | POST | `/ai/prompt-duel` | `{ goalId, prompt (≤400) }` | `PromptDuelResponse` (pivot shape in `12-data-models.md`): the literal assistant's `answer`, `requirementResults` from the goal's stored checks (tier B), and the advisory `promptScore`, `missingIdeas`, `betterPrompt` (tier C). Two model calls, 1 Spark. |
-| POST | `/ai/teach-back` | `{ exerciseId, answer (≤300) }` | `TeachItBackResponse` (fixed stored rubric, temperature 0) |
+| POST | `/ai/teach-back` | `{ exerciseId, answer (≤300) }` | `TeachItBackResponse` (fixed stored rubric) |
 | POST | `/ai/explain-bug` | `{ itemId, answer (≤300) }` | `TeachItBackResponse`, graded against the item's stored explanation. Used by the Spot the Hallucination Explain step and, in AI for Coding, Spot the Bug. Path kept. |
 
 The server looks up the goal, source, and requirements by `goalId` from the published pack; the app never sends them. Removed: `/ai/pool-fallback` (a live call can't produce a reviewed key, see `06-ai-system.md`; an exhausted pool repeats seen items, oldest first). Later: `/ai/build` (`{ challengeId, prompt (≤600), attempt }` → `BuildResponse`) returns with Build Challenge.
