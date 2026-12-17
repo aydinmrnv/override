@@ -79,6 +79,13 @@ Purchased Sparks never expire. Granted Sparks follow the rules above.
 ### Ledger
 Append-only `spark_ledger` with reasons (`daily_grant`, `monthly_grant`, `purchase`, `referral`, `streak_bonus`, `spend_prompt_duel`, `refund`...). Balance = sum. Purchased Sparks are credited only by the backend when RevenueCat's webhook reports the purchase (idempotent by transaction id), never by the app.
 
+How the caps work (issue #68, migration `20261217000100_spark_grants.sql`):
+- **Allowance Sparks** are `daily_grant` and `monthly_grant`. Everything else positive (purchases, bonuses, referrals, refunds) is **kept** and never expires.
+- Spending uses allowance Sparks first, so a learner never loses purchased or earned Sparks to a cap.
+- Caps are applied by topping up, never by changing or expiring rows: a free claim tops allowance up to 10 once per local day; a paid claim adds up to 1,500 once per local calendar month and caps allowance at 3,000 (one month of rollover).
+- Each grant period is recorded in `spark_allowance_claims`, so claiming twice in a period never tops up twice. Bonuses are once per event (unique on user, reason, ref id): streak milestones use `streak-7`, `streak-30`, `streak-100`; unit completion uses the unit id.
+- Nobody can UPDATE or DELETE ledger rows, the service role included. The only delete is the cascade when the account itself is deleted.
+
 ## Store setup
 
 Ids must match in App Store Connect, RevenueCat, and `ios/Config/Products.storekit`. The app keeps them in `StoreCatalog` (`ios/LearnApp/Services/StoreCatalog.swift`).

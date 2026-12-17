@@ -102,6 +102,10 @@ enum ResultBannerCopy {
         case .lines(let lines):
             let numbers = lines.map { String($0 + 1) }.formatted(.list(type: .and))
             return "Answer: lines \(numbers)"
+        case .text(let text):
+            return "Answer: \(text)"
+        case .allSupported:
+            return "Answer: every claim is in the source."
         }
     }
 }
