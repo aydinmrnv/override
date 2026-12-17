@@ -125,6 +125,12 @@ final class AuthService {
         setSession(try await client.signInWithApple(idToken: credential.idToken, nonce: nonce))
     }
 
+    /// The Spark calls with this account's token, or nil in builds without an API.
+    func sparksAPI() -> (any SparksAPI)? {
+        guard let api else { return nil }
+        return SessionSparksAPI(api: api) { [self] in try await self.accessToken() }
+    }
+
     /// Ends the session on this device. The account and its progress stay on the server.
     func signOut() async {
         if let client, let token = session?.accessToken {

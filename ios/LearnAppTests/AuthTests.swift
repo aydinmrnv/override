@@ -319,3 +319,60 @@ struct AuthSupportTests {
         #expect(!config.authURL.absoluteString.contains("//auth"))
     }
 }
+
+@MainActor
+struct SessionSparksTests {
+    @Test func sparksCallsUseTheAccountToken() async throws {
+        let transport = StubTransport()
+        transport.on(
+            "POST /functions/v1/sparks/claim-daily",
+            .init(status: 200, body: #"{"granted":10,"reason":"daily_grant","period":"2026-12-20","alreadyClaimed":false,"balance":38}"#)
+        )
+        transport.on(
+            "GET /functions/v1/sparks",
+            .init(status: 200, body: """
+            {"balance":38,"allowance":{"kind":"daily","amount":10,"period":"2026-12-20","claimed":true},\
+            "entries":[{"id":"e1","delta":10,"reason":"daily_grant","refId":"2026-12-20","createdAt":"2026-12-20T08:00:00Z"}]}
+            """)
+        )
+        let (auth, _) = makeService(stored: session(), transport: transport)
+        let api = try #require(auth.sparksAPI())
+
+        let claim = try await api.claimDaily()
+        let summary = try await api.fetchSparks()
+
+        #expect(claim.granted == 10)
+        #expect(summary.balance == 38)
+        #expect(summary.entries.count == 1)
+        #expect(transport.requests.allSatisfy { $0.value(forHTTPHeaderField: "Authorization") == "Bearer old-access" })
+        #expect(transport.requests.allSatisfy { $0.httpBody == nil })
+    }
+
+    @Test func storeRefreshesThroughTheSession() async throws {
+        let transport = StubTransport()
+        transport.on(
+            "POST /functions/v1/sparks/claim-daily",
+            .init(status: 200, body: #"{"granted":0,"reason":"daily_grant","period":"2026-12-20","alreadyClaimed":true,"balance":5}"#)
+        )
+        transport.on(
+            "GET /functions/v1/sparks",
+            .init(status: 200, body: #"{"balance":5,"allowance":{"kind":"daily","amount":10,"period":"2026-12-20","claimed":true},"entries":[]}"#)
+        )
+        let (auth, _) = makeService(stored: session(), transport: transport)
+        let name = "tests.sparks.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        let store = SparksStore(defaults: defaults, api: auth.sparksAPI())
+
+        await store.refresh()
+        #expect(store.balance == 5)
+
+        store.reset()
+        #expect(store.balance == nil)
+        #expect(SparksStore(defaults: defaults).balance == nil)
+        defaults.removePersistentDomain(forName: name)
+    }
+
+    @Test func noAPIWithoutConfiguration() {
+        #expect(AuthService(client: nil, api: nil, store: InMemorySessionStore()).sparksAPI() == nil)
+    }
+}

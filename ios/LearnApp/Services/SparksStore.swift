@@ -66,6 +66,14 @@ final class SparksStore {
         setBalance(0)
     }
 
+    /// Forgets the cached balance (sign out, account switch, deletion), so the next
+    /// account never shows the previous one's number.
+    func reset() {
+        balance = nil
+        allowance = nil
+        defaults.removeObject(forKey: Self.balanceKey)
+    }
+
     private func setBalance(_ value: Int) {
         balance = max(0, value)
         defaults.set(balance, forKey: Self.balanceKey)
