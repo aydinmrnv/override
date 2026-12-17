@@ -1,5 +1,7 @@
 # Backend API
 
+> Updated 2026-12-17 for the pivot to teaching AI prompting and use: Prompt Duel takes a prompt for a text goal and returns requirement checks, the live pool fallback is removed, `/ai/build` moved to Later with Build Challenge, and the daily puzzle is the Daily Catch in copy. Paths, tables, and event names keep their `daily-bug` names.
+
 Supabase Edge Functions. Base URL from app config. All endpoints require `Authorization: Bearer <supabase JWT>` unless noted. JSON in, JSON out.
 
 ## Error format
@@ -24,7 +26,7 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 | Method | Path | Description |
 |---|---|---|
 | GET | `/me` | Profile, streak, XP totals, entitlement, Spark balance |
-| PATCH | `/me` | Update onboarding answers, daily goal, timezone, reminder time |
+| PATCH | `/me` | Update onboarding answers (AI frequency, AI use), daily goal, timezone, reminder time |
 | DELETE | `/me` | Deletes the account and all server data (required by Apple). Revokes the Sign in with Apple token. Purchases stay with the Apple ID. |
 | POST | `/progress/sync` | Batch upload: lesson completions, exercise attempts, seen items, XP events. Idempotent via client-generated ids. Returns updated streak, XP, Spark balance. |
 
@@ -38,7 +40,7 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
   "sparks": { "balance": 0 }
 }
 ```
-`plan` is `free`, `subscription`, or `lifetime`. `liveAI` availability and the next monthly grant date (`19-screens.md` gaps) are added when the AI gate and grants exist.
+`plan` is `free`, `subscription`, or `lifetime`. After the pivot the two onboarding answers reuse the existing fields: `experienceLevel` holds how often the learner uses AI (`daily`, `weekly`, `sometimes`, `rarely`) and `goal` holds what they use it for most (`work`, `school`, `writing`, `coding`, `everyday`). Both only change example wording, never the path. Added when the AI gate and grants exist (`19-screens.md` backend gaps): `liveAI: { "available": true, "reason": null }` so a capped learner opens straight into the fallback, and `sparks.nextGrantAt` (the next monthly grant date).
 
 ### Sparks
 | Method | Path | Description |
@@ -50,18 +52,20 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 ### AI (all pass the Spark gate, see 06-ai-system.md)
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/ai/prompt-duel` | `{ goalId, prompt (≤400), language }` | `PromptDuelResponse` |
-| POST | `/ai/build` | `{ challengeId, prompt (≤600), attempt }` | `BuildResponse` |
-| POST | `/ai/teach-back` | `{ exerciseId, answer (≤300) }` | `TeachItBackResponse` |
-| POST | `/ai/explain-bug` | `{ itemId, answer (≤300) }` | `TeachItBackResponse` (graded against the bug's stored explanation) |
-| POST | `/ai/pool-fallback` | `{ type, unitId, concept, difficulty }` | Exercise item (flagged `unverified`) |
+| POST | `/ai/prompt-duel` | `{ goalId, prompt (≤400) }` | `PromptDuelResponse` (pivot shape in `12-data-models.md`): the literal assistant's `answer`, `requirementResults` from the goal's stored checks (tier B), and the advisory `promptScore`, `missingIdeas`, `betterPrompt` (tier C). Two model calls, 1 Spark. |
+| POST | `/ai/teach-back` | `{ exerciseId, answer (≤300) }` | `TeachItBackResponse` (fixed stored rubric, temperature 0) |
+| POST | `/ai/explain-bug` | `{ itemId, answer (≤300) }` | `TeachItBackResponse`, graded against the item's stored explanation. Used by the Spot the Hallucination Explain step and, in AI for Coding, Spot the Bug. Path kept. |
 
-### Daily Bug
+The server looks up the goal, source, and requirements by `goalId` from the published pack; the app never sends them. Removed: `/ai/pool-fallback` (a live call can't produce a reviewed key, see `06-ai-system.md`; an exhausted pool repeats seen items, oldest first). Later: `/ai/build` (`{ challengeId, prompt (≤600), attempt }` → `BuildResponse`) returns with Build Challenge.
+
+### Daily Catch (paths keep the `daily-bug` name)
 | Method | Path | Description |
 |---|---|---|
-| GET | `/daily-bug` | Today's item (by user timezone) + whether solved |
-| GET | `/daily-bug/archive` | Past Daily Bugs (paid only, `NOT_ENTITLED` otherwise) |
-| POST | `/daily-bug/result` | `{ date, solved, timeMs }` → returns percentile and share text |
+| GET | `/daily-bug` | Today's item (by user timezone), its `number` and `kind` (`hallucination` or `prompt`), and whether solved |
+| GET | `/daily-bug/archive` | Past Daily Catches with `number`, `kind`, and the learner's result (paid only, `NOT_ENTITLED` otherwise) |
+| POST | `/daily-bug/result` | `{ date, solved, timeMs }` → returns `number`, `kind`, percentile, and share text |
+
+The Daily Catch rotates between Spot the Hallucination (Find mode) and Pick the Better Prompt, from verified pool items (`14-gamification.md`).
 
 ### Purchases
 | Method | Path | Auth | Description |
