@@ -15,7 +15,7 @@ struct RootView: View {
                 HomeView()
             }
             Tab("Daily", systemImage: "sparkle.magnifyingglass", value: .daily) {
-                DailyCatchView()
+                DailyBugView()
             }
             Tab("Profile", systemImage: "person.crop.circle.fill", value: .profile) {
                 ProfileView()

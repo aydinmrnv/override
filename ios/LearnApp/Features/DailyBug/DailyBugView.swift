@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Daily tab: the daily puzzle (`Brand.dailyPuzzleName`, M10), leagues and friends (V1.1).
 /// Placeholder for now.
-struct DailyCatchView: View {
+struct DailyBugView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -22,8 +22,8 @@ struct DailyCatchView: View {
     }
 }
 
-#Preview("Light") { DailyCatchView() }
+#Preview("Light") { DailyBugView() }
 
-#Preview("Dark") { DailyCatchView().preferredColorScheme(.dark) }
+#Preview("Dark") { DailyBugView().preferredColorScheme(.dark) }
 
-#Preview("Largest Dynamic Type") { DailyCatchView().dynamicTypeSize(.accessibility5) }
+#Preview("Largest Dynamic Type") { DailyBugView().dynamicTypeSize(.accessibility5) }
