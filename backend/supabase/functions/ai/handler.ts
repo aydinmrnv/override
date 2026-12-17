@@ -2,16 +2,17 @@ import type { AuthUser } from "../_shared/auth.ts";
 import { ApiError, errorResponse, jsonResponse } from "../_shared/errors.ts";
 import { type GateDeps, type GateRequest, withAIGate } from "../_shared/ai/gate.ts";
 import type { AIRuntime, Tier } from "../_shared/ai/run.ts";
-import { TEACH_BACK } from "../_shared/ai/use-cases.ts";
+import { EXPLAIN, TEACH_BACK } from "../_shared/ai/use-cases.ts";
 import type { LiveCatalog } from "../_shared/live-content.ts";
 import {
+  ExplainRequestSchema,
   PromptDuelRequestSchema,
   PromptDuelResponseSchema,
   TeachItBackRequestSchema,
   TeachItBackResponseSchema,
 } from "../_shared/schemas/ai.ts";
 import { checkPrompt, PROMPT_DUEL_SPARK_COST, runPromptDuel } from "./prompt-duel.ts";
-import { checkAnswer, runRubric, TEACH_BACK_SPARK_COST } from "./teach-back.ts";
+import { checkAnswer, EXPLAIN_SPARK_COST, runRubric, TEACH_BACK_SPARK_COST } from "./teach-back.ts";
 import type { z } from "npm:zod@3.25.76";
 
 export interface AIDeps {
@@ -70,9 +71,23 @@ const ROUTES: Record<string, AnyRoute> = {
       };
     },
   }),
+  "explain-bug": route({
+    request: ExplainRequestSchema,
+    response: TeachItBackResponseSchema,
+    prepare(deps, body: z.infer<typeof ExplainRequestSchema>) {
+      // Graded only against the item's stored explanation and rubric, never the model's own idea.
+      const item = deps.catalog.explain(body.itemId);
+      if (!item) throw new ApiError("NOT_FOUND", "This exercise is not available.", { itemId: body.itemId });
+      const answer = checkAnswer(body.answer);
+      return {
+        gate: { useCase: "explain", cost: EXPLAIN_SPARK_COST, reason: "spend_explain_bug", refId: item.id },
+        work: (ai, ctx) => runRubric(ai, EXPLAIN, item, answer, ctx),
+      };
+    },
+  }),
 };
 
-/** `/ai` endpoint group: POST /ai/prompt-duel, POST /ai/teach-back. */
+/** `/ai` endpoint group: POST /ai/prompt-duel, /ai/teach-back, /ai/explain-bug. */
 export function createAIHandler(deps: AIDeps): (req: Request) => Promise<Response> {
   return async (req: Request): Promise<Response> => {
     try {

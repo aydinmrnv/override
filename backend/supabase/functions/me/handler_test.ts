@@ -23,6 +23,8 @@ function handler(overrides: Partial<Parameters<typeof createMeHandler>[0]> = {})
   return createMeHandler({
     authenticate: () => Promise.resolve(USER),
     loadMe: (user) => Promise.resolve(toMeResponse(user, NEW_PROFILE, null, null, 0, 0)),
+    revokeApple: () => Promise.resolve(true),
+    deleteUser: () => Promise.resolve(),
     ...overrides,
   });
 }
@@ -69,7 +71,7 @@ Deno.test("GET /me rejects unknown query parameters", async () => {
 });
 
 Deno.test("Other methods are rejected with the standard error format", async () => {
-  const res = await handler()(new Request("http://localhost/me", { method: "POST", body: "{}" }));
+  const res = await handler()(new Request("http://localhost/me", { method: "PUT", body: "{}" }));
   assertEquals(res.status, 405);
   assertEquals((await res.json()).error.code, "NOT_FOUND");
 });
@@ -125,4 +127,96 @@ Deno.test("Spark balance, XP, streak, and entitlement are mapped", () => {
 Deno.test("toHourMinute trims seconds", () => {
   assertEquals(toHourMinute("07:30:00"), "07:30");
   assertEquals(toHourMinute(null), null);
+});
+
+const SIGNED_IN: AuthUser = { id: USER.id, isAnonymous: false };
+
+function deleteRequest(body?: string): Request {
+  return new Request("http://localhost/me", { method: "DELETE", body });
+}
+
+Deno.test("DELETE /me revokes Apple, then deletes the user", async () => {
+  const calls: string[] = [];
+  const res = await handler({
+    authenticate: () => Promise.resolve(SIGNED_IN),
+    revokeApple: (code) => {
+      calls.push(`revoke:${code}`);
+      return Promise.resolve(true);
+    },
+    deleteUser: (user) => {
+      calls.push(`delete:${user.id}`);
+      return Promise.resolve();
+    },
+  })(deleteRequest(JSON.stringify({ appleAuthorizationCode: "c0de" })));
+  assertEquals(res.status, 200);
+  assertEquals(await res.json(), { deleted: true, appleTokenRevoked: true });
+  assertEquals(calls, ["revoke:c0de", `delete:${USER.id}`]);
+});
+
+Deno.test("DELETE /me still deletes when Apple revocation fails", async () => {
+  let deleted = false;
+  const res = await handler({
+    authenticate: () => Promise.resolve(SIGNED_IN),
+    revokeApple: () => Promise.resolve(false),
+    deleteUser: () => {
+      deleted = true;
+      return Promise.resolve();
+    },
+  })(deleteRequest(JSON.stringify({ appleAuthorizationCode: "c0de" })));
+  assertEquals(res.status, 200);
+  assertEquals(await res.json(), { deleted: true, appleTokenRevoked: false });
+  assertEquals(deleted, true);
+});
+
+Deno.test("DELETE /me for a guest needs no body and never calls Apple", async () => {
+  let revoked = false;
+  let deleted = false;
+  const res = await handler({
+    revokeApple: () => {
+      revoked = true;
+      return Promise.resolve(true);
+    },
+    deleteUser: () => {
+      deleted = true;
+      return Promise.resolve();
+    },
+  })(deleteRequest());
+  assertEquals(res.status, 200);
+  assertEquals(await res.json(), { deleted: true, appleTokenRevoked: false });
+  assertEquals(revoked, false);
+  assertEquals(deleted, true);
+});
+
+Deno.test("DELETE /me rejects unknown fields and bad JSON", async () => {
+  const unknown = await handler()(deleteRequest(JSON.stringify({ everything: true })));
+  assertEquals(unknown.status, 400);
+  assertEquals((await unknown.json()).error.code, "VALIDATION_ERROR");
+  const bad = await handler()(deleteRequest("{nope"));
+  assertEquals(bad.status, 400);
+  assertEquals((await bad.json()).error.code, "VALIDATION_ERROR");
+});
+
+Deno.test("DELETE /me without a valid token deletes nothing", async () => {
+  let deleted = false;
+  const res = await handler({
+    authenticate: () => Promise.reject(new ApiError("UNAUTHORIZED", "Sign in to continue.")),
+    deleteUser: () => {
+      deleted = true;
+      return Promise.resolve();
+    },
+  })(deleteRequest());
+  assertEquals(res.status, 401);
+  assertEquals(deleted, false);
+});
+
+Deno.test("DELETE /me failing to delete returns INTERNAL", async () => {
+  const original = console.error;
+  console.error = () => {};
+  try {
+    const res = await handler({ deleteUser: () => Promise.reject(new Error("db down")) })(deleteRequest());
+    assertEquals(res.status, 500);
+    assertEquals((await res.json()).error.code, "INTERNAL");
+  } finally {
+    console.error = original;
+  }
 });

@@ -13,6 +13,7 @@ import type { RubricItem } from "../_shared/live-content.ts";
 import type { TeachItBackResponse } from "../_shared/schemas/ai.ts";
 
 export const TEACH_BACK_SPARK_COST = 1;
+export const EXPLAIN_SPARK_COST = 1;
 export const MAX_ANSWER_CHARS = 300;
 
 export type TeachBackResult = Omit<TeachItBackResponse, "sparksRemaining">;

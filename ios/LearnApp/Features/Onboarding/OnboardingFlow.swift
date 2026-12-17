@@ -3,7 +3,7 @@ import Observation
 
 /// One screen of onboarding, in order (docs/19-screens.md, S1 to S6).
 ///
-/// Sign in with Apple (S5) joins this list when accounts (issue #30) ship.
+/// Every step through S6 is listed; flags skip the ones a learner does not see.
 enum OnboardingStep: Hashable, Sendable, CaseIterable {
     case welcome
     case firstPuzzle
@@ -11,6 +11,8 @@ enum OnboardingStep: Hashable, Sendable, CaseIterable {
     case purpose
     case dailyGoal
     case notifications
+    /// S5. Sign in with Apple or continue as guest.
+    case saveProgress
     /// S6: the paywall with "Continue for free". Skipped for learners who are already paid.
     case paywall
 }
@@ -25,6 +27,9 @@ final class OnboardingFlow {
     let includesFirstPuzzle: Bool
     /// False when notification permission was already decided (a reinstall): S4 is skipped.
     var includesNotifications = true
+    /// False when accounts are unavailable in this build or the learner already signed in
+    /// (from Welcome): S5 is skipped.
+    var includesSignIn = true
     /// False when the learner is already paid (restored a purchase): S6 is skipped.
     var includesPaywall = true
 
@@ -38,6 +43,7 @@ final class OnboardingFlow {
             switch step {
             case .firstPuzzle: includesFirstPuzzle
             case .notifications: includesNotifications
+            case .saveProgress: includesSignIn
             case .paywall: includesPaywall
             default: true
             }

@@ -103,8 +103,14 @@ The app reads the project URL and the anon (publishable) key from an xcconfig pe
 1. Apple Developer > Certificates, Identifiers & Profiles > Identifiers: open the app's App ID (the neutral bundle id) and enable **Sign in with Apple**.
 2. In Xcode, the app target already needs the **Sign in with Apple** capability (part of the accounts milestone).
 3. Supabase dashboard (dev project) > Authentication > Sign In / Providers > **Apple**: enable it and put the bundle id in **Client IDs**. Leave the secret key empty (native sign-in uses `signInWithIdToken`, which does not need it).
-4. Same page > **Anonymous sign-ins**: enable (guests).
-5. Repeat for the prod project before launch.
+4. Same page > **Anonymous sign-ins**: enable (guests). Authentication > Sign In / Providers (or Settings) > **Allow manual linking**: enable (guests link Apple to their account; `enable_manual_linking` in `config.toml`, applied by `supabase config push`).
+5. Token revocation at account deletion (App Store requirement): Apple Developer > Keys > create a key with **Sign in with Apple** for the App ID and download the `.p8`. Then set the secrets:
+   ```sh
+   supabase secrets set APPLE_TEAM_ID=<team id> APPLE_KEY_ID=<key id> APPLE_CLIENT_ID=<bundle id> \
+     APPLE_PRIVATE_KEY="$(cat AuthKey_<key id>.p8)"
+   ```
+   Without them `DELETE /me` still deletes the account, logs `apple_revoke_not_configured`, and returns `appleTokenRevoked: false`.
+6. Repeat for the prod project before launch.
 
 Guests sign in anonymously. Linking Sign in with Apple to that session keeps the same user id, so progress, Sparks, and the RevenueCat app user id carry over.
 

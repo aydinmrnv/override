@@ -49,21 +49,30 @@ export const LiveContentSchema = z.object({
   formatVersion: z.literal(1),
   promptDuel: z.array(PromptDuelGoalSchema),
   teachItBack: z.array(RubricItemSchema),
+  /** Spot the Hallucination Explain steps, keyed by the hallucination item's id. */
+  explain: z.array(RubricItemSchema),
 }).strict()
   .refine((c) => unique(c.promptDuel.map((g) => g.id)), "promptDuel ids must be unique")
-  .refine((c) => unique(c.teachItBack.map((g) => g.id)), "teachItBack ids must be unique");
+  .refine((c) => unique(c.teachItBack.map((g) => g.id)), "teachItBack ids must be unique")
+  .refine((c) => unique(c.explain.map((g) => g.id)), "explain ids must be unique");
 export type LiveContent = z.infer<typeof LiveContentSchema>;
 
 export interface LiveCatalog {
   promptDuelGoal(id: string): PromptDuelGoal | undefined;
   teachItBack(id: string): RubricItem | undefined;
+  explain(itemId: string): RubricItem | undefined;
 }
 
 export function catalogFrom(content: unknown): LiveCatalog {
   const parsed = LiveContentSchema.parse(content);
   const goals = new Map(parsed.promptDuel.map((g) => [g.id, g]));
   const teach = new Map(parsed.teachItBack.map((t) => [t.id, t]));
-  return { promptDuelGoal: (id) => goals.get(id), teachItBack: (id) => teach.get(id) };
+  const explain = new Map(parsed.explain.map((t) => [t.id, t]));
+  return {
+    promptDuelGoal: (id) => goals.get(id),
+    teachItBack: (id) => teach.get(id),
+    explain: (id) => explain.get(id),
+  };
 }
 
 let bundled: LiveCatalog | undefined;

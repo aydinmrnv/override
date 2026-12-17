@@ -239,7 +239,10 @@ export const SpotHallucinationPayloadSchema = z
   .refine((p) => p.diagnosisAnswerIndex === undefined || p.diagnosisAnswerIndex < (p.diagnosisOptions?.length ?? 0), { message: "diagnosisAnswerIndex must point at an option", path: ["diagnosisAnswerIndex"] })
   .refine((p) => (p.fixOptions === undefined) === (p.fixAnswerIndex === undefined), { message: "fixOptions and fixAnswerIndex go together", path: ["fixAnswerIndex"] })
   .refine((p) => p.fixAnswerIndex === undefined || p.fixAnswerIndex < (p.fixOptions?.length ?? 0), { message: "fixAnswerIndex must point at an option", path: ["fixAnswerIndex"] })
-  .refine((p) => !p.hasHallucination || p.hallucinationType !== undefined, { message: "items with a hallucination need hallucinationType", path: ["hallucinationType"] });
+  .refine((p) => !p.hasHallucination || p.hallucinationType !== undefined, { message: "items with a hallucination need hallucinationType", path: ["hallucinationType"] })
+  .refine((p) => p.hasHallucination || (p.diagnosisOptions === undefined && p.fixOptions === undefined), { message: "Diagnose and Fix steps need a made-up claim to follow", path: ["hasHallucination"] })
+  .refine((p) => p.diagnosisOptions === undefined || unique(p.diagnosisOptions), { message: "diagnosisOptions must be distinct", path: ["diagnosisOptions"] })
+  .refine((p) => p.fixOptions === undefined || unique(p.fixOptions), { message: "fixOptions must be distinct", path: ["fixOptions"] });
 export type SpotHallucinationPayload = z.infer<typeof SpotHallucinationPayloadSchema>;
 
 /** The common envelope every exercise item shares. `payload` is validated per type. */

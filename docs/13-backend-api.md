@@ -40,6 +40,8 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
   "sparks": { "balance": 0 }
 }
 ```
+**`DELETE /me`** (built in issue #30): body `{ "appleAuthorizationCode"?: string }` (from a fresh Sign in with Apple prompt; guests send `{}` or no body), response `{ "deleted": true, "appleTokenRevoked": boolean }`. The server revokes the Apple token first (when the `APPLE_*` secrets are set), then deletes the auth user; every learner table cascades, and `purchases`, `ai_calls`, and `ai_requests` keep their rows with `user_id` set to null. A failed revocation never blocks deletion.
+
 `plan` is `free`, `subscription`, or `lifetime`. After the pivot the two onboarding answers reuse the existing fields: `experienceLevel` holds how often the learner uses AI (`daily`, `weekly`, `sometimes`, `rarely`) and `goal` holds what they use it for most (`work`, `school`, `writing`, `coding`, `everyday`). Both only change example wording, never the path. Added when the AI gate and grants exist (`19-screens.md` backend gaps): `liveAI: { "available": true, "reason": null }` so a capped learner opens straight into the fallback, and `sparks.nextGrantAt` (the next monthly grant date).
 
 ### Sparks
@@ -68,7 +70,7 @@ Built in issue #68 (zod schemas in `backend/supabase/functions/_shared/schemas/s
 |---|---|---|---|
 | POST | `/ai/prompt-duel` | `{ goalId, prompt (≤ the goal's cap, at most 400), language? }` (`language` accepted and ignored) | `PromptDuelResponse` (pivot shape in `12-data-models.md`, built in issue #72): the literal assistant's `answer`, `requirementResults` from the goal's stored checks (tier B), and the advisory `promptScore`, `missingIdeas`, `betterPrompt` (tier C). Two model calls, 1 Spark through the AI gate. |
 | POST | `/ai/teach-back` | `{ exerciseId, answer (≤300) }` | `TeachItBackResponse` (fixed stored rubric; built, issue #73; costs 1 Spark through the AI gate) |
-| POST | `/ai/explain-bug` | `{ itemId, answer (≤300) }` | `TeachItBackResponse`, graded against the item's stored explanation. Used by the Spot the Hallucination Explain step and, in AI for Coding, Spot the Bug. Path kept. |
+| POST | `/ai/explain-bug` | `{ itemId, answer (≤300) }` | `TeachItBackResponse`, graded against the item's stored explanation. Used by the Spot the Hallucination Explain step and, in AI for Coding, Spot the Bug. Path kept. Built, issue #74; costs 1 Spark through the AI gate. |
 
 The server looks up the goal, source, and requirements by `goalId` from its live definitions (today `_shared/content/live.json`, later pipeline output); the app never sends them. Removed: `/ai/pool-fallback` (a live call can't produce a reviewed key, see `06-ai-system.md`; an exhausted pool repeats seen items, oldest first). Later: `/ai/build` (`{ challengeId, prompt (≤600), attempt }` → `BuildResponse`) returns with Build Challenge.
 
