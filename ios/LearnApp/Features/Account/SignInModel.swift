@@ -1,5 +1,6 @@
 import AuthenticationServices
 import Observation
+import SwiftUI
 
 /// Drives one Sign in with Apple attempt (S5, S44, and Welcome's "I already have an account").
 @Observable
