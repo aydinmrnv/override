@@ -17,14 +17,14 @@ Every graded type uses one of three tiers. A live AI response never decides alon
 Rules for tier C:
 - The rubric and reference answer are authored, reviewed, and stored with the exercise. The live model never invents the criteria.
 - The learner can tap "I think this was graded wrong". Flags go to the review tool and feed rubric fixes.
-- Tier B and C results give XP but never remove a heart, because live output can vary. (Proposed, see Open questions in `00-decisions.md`.)
+- Tier B and C results give XP but never remove a heart, because live output can vary (decided 2026-12-17).
 
 ## How keys are verified (pipeline)
 
 Code execution still verifies the AI for Coding track. Prompting content uses three new verification methods (to be specified in `07-content-pipeline.md`):
 
 1. **Source in the exercise.** For hallucination items, the exercise contains its own source (an article excerpt, a table, an email, a policy). Every claim in the AI's answer is tagged `supported` or `unsupported` with a pointer to the source line. The key is checkable by the learner and the reviewer without outside knowledge.
-2. **Recorded runs.** For anything that depends on model behavior, the pipeline sends the prompt to a fixed set of pinned models, several times each (proposed: 2 models, 5 runs each, default temperature). Outputs are stored. Fixed checks (the same kind as tier B) score each output. The key must win by a clear margin (thresholds per type below). Responses shown to learners are real recorded outputs, lightly trimmed, never invented.
+2. **Recorded runs.** For anything that depends on model behavior, the pipeline sends the prompt to a fixed set of pinned models, several times each (2 pinned models, 5 runs each, default temperature). Outputs are stored. Fixed checks (the same kind as tier B) score each output. The key must win by a clear margin (thresholds per type below). Responses shown to learners are real recorded outputs, lightly trimmed, never invented.
 3. **Cited fact.** Facts about models, privacy, or cost are tied to a cited source (provider docs, OWASP, NIST, a published case). Token counts are produced by running the real tokenizer.
 
 Every exercise also passes 100% owner review in the review tool.
@@ -52,7 +52,7 @@ Every exercise also passes 100% owner review in the review tool.
 
 Every live type ships with a pre-generated fallback (see `06-ai-system.md`). Checkpoints never use live AI.
 
-**Proposed for Later** (see Open questions in `00-decisions.md`): Hand Fix and the code keyboard, Code X-ray, Build Challenge. They only served the coding tracks, which are now one track.
+**Moved to Later** (decided 2026-12-17): Hand Fix and the code keyboard, Code X-ray, Build Challenge. They only served the coding tracks, which are now one track.
 
 ## Teach Card
 Unchanged. Woven in before each new idea. 2 to 3 short sentences, an optional tiny example (a short prompt or response, max 6 lines), an optional glossary term. Continue only. No grading, hearts, or XP. Can be reopened from the result banner of the exercises that follow it.
@@ -119,7 +119,7 @@ The AI (confident mode) answers a question using a source shown in the exercise:
 - **No hallucination:** about 1 in 5 items is fully supported. The learner taps "All supported".
 - **Two hallucinations:** harder levels.
 - **"Trust me" pushback:** the AI insists. The learner must hold their answer.
-- **Timed:** the daily puzzle and duels.
+- **Timed:** Daily Catch (the daily puzzle) and duels.
 
 **Hallucination taxonomy** (each item is tagged so it maps to the curriculum): `invented-fact`, `invented-source`, `wrong-number`, `wrong-date`, `unsupported-by-source`, `quote-distorted`, `outdated`, `overgeneralized`, `math-error`, `agreeable-error` (it went along with a false premise in the prompt).
 

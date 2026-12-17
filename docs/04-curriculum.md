@@ -1,6 +1,6 @@
 # Curriculum
 
-> **Proposal (2026-12-17), for the pivot to teaching AI prompting and use.** It replaces the 11-unit coding-first path. Nothing here is final until Aydin confirms it; open points are listed at the end and in `00-decisions.md`. The old coding-first plan is in git history (and in `18-lesson-plan.md` until that doc is rewritten).
+> **Decided 2026-12-17, for the pivot to teaching AI prompting and use.** It replaces the 11-unit coding-first path (see `00-decisions.md`, Pivot follow-ups). The old coding-first plan is in git history.
 
 ## Philosophy
 
@@ -95,7 +95,7 @@ Each job is its own short track of 3 to 6 units that applies Tracks 1 to 6 to on
 - **AI for Studying:** explanations at your level, practice questions, flashcards, using it to learn rather than to skip learning
 - **AI for Coding** (the old coding tracks, condensed): specs and small steps, reading what the AI wrote, spotting its bugs and made-up packages, secrets and security basics, Git save points, testing before you trust it
 
-## Launch path (proposed)
+## Launch path
 
 12 units, about 66 lessons. Tracks 1 to 6 are the core path everyone follows. Two job units close the path. Units unlock in order and can be skipped by passing the checkpoint ("test out").
 
@@ -118,7 +118,7 @@ Each job is its own short track of 3 to 6 units that applies Tracks 1 to 6 to on
 
 ## Learner adaptation
 
-Out of scope for this proposal. The M3b plan (setup questions, learner profiles, quick checks to skip units) was written for the coding-first path. Whether to keep placement at launch is an open question in `00-decisions.md`. Until then, "test out" through the unit checkpoint is the only way to skip.
+No placement or learner profiles at launch (decided 2026-12-17). "Test out" through each unit checkpoint is the only way to skip.
 
 ## Model-dependent content
 
@@ -127,9 +127,6 @@ Some answers depend on how real models behave today. Rules for that content:
 - Copy says "most likely" or "usually", never "always", for model behavior.
 - Each model-dependent exercise stores the models and date it was verified on. When a pinned model is retired or updated, its exercises are re-run and re-reviewed before the next content pack.
 
-## Open questions for this curriculum
+## Pinned models
 
-1. Which job units ship at launch (proposed: Writing and Coding).
-2. Whether 12 units is the right launch size, given the June 2027 target.
-3. Which models are pinned for recorded runs (proposed: one cheap and one large model from two providers).
-4. Whether placement and learner profiles (M3b) stay in launch scope.
+Recorded runs use the app's live model (cheapest current Claude Haiku) and one small model from a second provider (default: Gemini Flash tier). See `00-decisions.md`.
