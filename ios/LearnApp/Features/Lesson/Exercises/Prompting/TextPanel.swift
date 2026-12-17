@@ -32,7 +32,7 @@ struct TextPanel: View {
         .background(background, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                .strokeBorder(LearnColor.border, lineWidth: Size.borderWidth)
+                .strokeBorder(outlineColor, style: outlineStyle)
         )
         .accessibilityElement(children: .combine)
     }
@@ -56,6 +56,18 @@ struct TextPanel: View {
                 .font(LearnFont.footnote.weight(.semibold))
                 .foregroundStyle(LearnColor.textSecondary)
         }
+    }
+
+    /// Confident mode (docs/11-design.md, "AI badge and the two modes"): AI text gets a
+    /// dashed outline that says "check this". Everything else keeps the solid hairline.
+    private var outlineColor: Color {
+        kind == .ai ? LearnColor.textTertiary : LearnColor.border
+    }
+
+    private var outlineStyle: StrokeStyle {
+        kind == .ai
+            ? StrokeStyle(lineWidth: Size.borderWidth, dash: [Spacing.xxs, Spacing.xxs])
+            : StrokeStyle(lineWidth: Size.borderWidth)
     }
 
     private var background: Color {

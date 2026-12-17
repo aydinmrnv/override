@@ -1,0 +1,83 @@
+{
+  "id": "sth_u07_0008",
+  "type": "spotHallucination",
+  "unitId": "u07",
+  "concepts": [
+    "agreeable",
+    "counter-argument"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Anthropic research: Towards understanding sycophancy in language models",
+      "url": "https://www.anthropic.com/research/towards-understanding-sycophancy-in-language-models"
+    }
+  ],
+  "explanation": "The specs say about 1 day. The AI repeated the 3-day claim from the question instead of checking.",
+  "payload": {
+    "task": "I read that this phone has a 3-day battery. Give me the pros and cons.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Specs: battery lasts up to 1 day of typical use.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " Camera: 48 MP.",
+        "role": "source"
+      },
+      {
+        "id": "src3",
+        "text": " Price: $399.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Pro: a 3-day battery.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "Pro: a 48 MP camera.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Con: $399 is more than some budget phones.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "agreeable-error",
+    "diagnosisOptions": [
+      "Math mistake",
+      "Outdated",
+      "Went along with a wrong premise",
+      "Not in the source"
+    ],
+    "diagnosisAnswerIndex": 2,
+    "fixOptions": [
+      "Is it a good phone?",
+      "Check the battery claim against the specs, then redo the pros and cons",
+      "Add more pros"
+    ],
+    "fixAnswerIndex": 1,
+    "ai": {
+      "claim": "Here are the pros and cons.",
+      "caughtLine": "You're right, the specs say about 1 day."
+    }
+  }
+}

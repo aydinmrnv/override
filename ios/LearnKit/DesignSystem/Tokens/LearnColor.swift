@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Semantic color tokens (docs/11-design.md). Light and dark values live in
-/// `Resources/Colors.xcassets`. Values are placeholders until the final palette is set.
+/// `Resources/Colors.xcassets` (final palette, issue #52). CI checks their contrast
+/// with `.github/scripts/check-contrast.mjs`.
 ///
 /// Views must use these tokens. Never use raw hex or system colors for brand surfaces.
 public enum LearnColor {
