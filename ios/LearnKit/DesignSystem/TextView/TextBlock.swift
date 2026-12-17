@@ -11,7 +11,7 @@ public struct TextBlock: View {
     public enum Style: Sendable, CaseIterable {
         /// A prompt someone wrote to an AI.
         case prompt
-        /// An answer the AI gave. Shows the "AI wrote this" header.
+        /// An answer the AI gave. Shows the "AI said this" header and a dashed outline.
         case aiAnswer
         /// A source the answer should be based on (an article, a table, an email).
         case source
@@ -38,7 +38,7 @@ public struct TextBlock: View {
     ///   - spans: The text, in reading order. Read-only mode joins spans with a space.
     ///   - style: Prompt, AI answer, or source. Sets the header and font.
     ///   - mode: Interaction mode.
-    ///   - showsHeader: Shows the "Prompt", "AI wrote this", or "Source" label.
+    ///   - showsHeader: Shows the "Prompt", "AI said this", or "Source" label.
     public init(_ spans: [TextBlockSpan], style: Style, mode: Mode = .readOnly, showsHeader: Bool = true) {
         self.spans = spans
         self.style = style
@@ -62,9 +62,21 @@ public struct TextBlock: View {
         .padding(Spacing.xs)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(style.background, in: cardShape)
-        .overlay(cardShape.strokeBorder(LearnColor.border, lineWidth: Size.borderWidth))
+        .overlay(cardShape.strokeBorder(outlineColor, style: outlineStyle))
         .sensoryFeedback(.selection, trigger: selection) { _, _ in hapticsEnabled }
         .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: selection)
+    }
+
+    /// Confident mode (docs/11-design.md, "AI badge and the two modes"): an AI answer gets a
+    /// dashed outline that says "check this". Prompts and sources keep the solid hairline.
+    private var outlineColor: Color {
+        style == .aiAnswer ? LearnColor.textTertiary : LearnColor.border
+    }
+
+    private var outlineStyle: StrokeStyle {
+        style == .aiAnswer
+            ? StrokeStyle(lineWidth: Size.borderWidth, dash: [Spacing.xxs, Spacing.xxs])
+            : StrokeStyle(lineWidth: Size.borderWidth)
     }
 
     private var cardShape: RoundedRectangle {
@@ -74,7 +86,7 @@ public struct TextBlock: View {
     @ViewBuilder private var header: some View {
         switch style {
         case .aiAnswer:
-            AIWroteThisHeader()
+            AIOutputHeader(.text)
         case .prompt:
             TextBlockLabel(text: Text("Prompt", bundle: .module, comment: "Label above a prompt written to an AI."))
         case .source:
@@ -144,7 +156,7 @@ extension TextBlock.Style {
     }
 }
 
-/// The small label above a prompt or source, styled like `AIWroteThisHeader`'s label.
+/// The small label above a prompt or source, styled like `AIOutputHeader`'s label.
 private struct TextBlockLabel: View {
     let text: Text
 
