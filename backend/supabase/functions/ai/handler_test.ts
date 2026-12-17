@@ -225,3 +225,31 @@ Deno.test("teach-back: a failed grade charges nothing", async () => {
   const res = await handler(teach("It guesses."));
   assertEquals([res.status, (await res.json()).error.code, store.spent], [502, "AI_INVALID_OUTPUT", 0]);
 });
+
+const explain = (answer: string, itemId = "sh_u05_0001") =>
+  post({ itemId, answer }, "POST", "http://localhost/functions/v1/ai/explain-bug");
+
+Deno.test("explain-bug: graded against the item's stored explanation, charged as spend_explain_bug", async () => {
+  const { handler, provider, store, logs } = setup(null, null, grade(true, false));
+  const res = await handler(explain("The source never says anything about costs."));
+  const body = await res.json();
+  assertEquals([res.status, body.result, store.reasons], [200, "partial", ["spend_explain_bug"]]);
+  assertEquals(body.missingIdea, "the AI added a claim the source does not support");
+  const user = provider.users[0];
+  assertEquals(user.includes("<reference>\nThe source never mentions costs or any percentage."), true);
+  assertEquals(user.includes("Staff said checkout felt faster."), true);
+  assertEquals(logs[0].useCase, "explain");
+});
+
+Deno.test("explain-bug: unknown items and over-long answers cost nothing", async () => {
+  const { handler, store } = setup(null, null, grade(true, true));
+  assertEquals((await handler(explain("x", "sh_nope"))).status, 404);
+  assertEquals((await handler(explain("x".repeat(301)))).status, 400);
+  assertEquals(
+    (await handler(
+      post({ exerciseId: "sh_u05_0001", answer: "x" }, "POST", "http://localhost/functions/v1/ai/explain-bug"),
+    )).status,
+    400,
+  );
+  assertEquals(store.spent, 0);
+});

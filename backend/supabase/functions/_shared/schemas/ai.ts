@@ -43,3 +43,9 @@ export const TeachItBackResponseSchema = z.object({
   sparksRemaining: z.number().int().min(0),
 }).strict();
 export type TeachItBackResponse = z.infer<typeof TeachItBackResponseSchema>;
+
+export const ExplainRequestSchema = z.object({
+  itemId: z.string().min(1).max(100),
+  answer: z.string().max(2000),
+}).strict();
+export type ExplainRequest = z.infer<typeof ExplainRequestSchema>;

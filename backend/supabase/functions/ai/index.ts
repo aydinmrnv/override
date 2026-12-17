@@ -1,4 +1,4 @@
-// POST /ai/prompt-duel. Every call passes the AI gate (auth, Sparks, limits, caps).
+// POST /ai/prompt-duel, /ai/teach-back, /ai/explain-bug. Every call passes the AI gate (auth, Sparks, limits, caps).
 import { requireUser } from "../_shared/auth.ts";
 import { adminClient } from "../_shared/db.ts";
 import { createGateDeps } from "../_shared/ai/gate-store.ts";
