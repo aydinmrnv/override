@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { LinkChecker } from "./checks/links.ts";
 import { ensureSandboxReady, runJavaScript, SandboxUnavailableError } from "./sandbox.ts";
+import { fileRecordStore } from "./records.ts";
 import { verifyPath, type ItemReport } from "./verify.ts";
 
 const PIPELINE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -64,6 +65,7 @@ async function verify(args: string[]): Promise<number> {
   const reports = await verifyPath(target, {
     run: (code) => runJavaScript(code),
     links,
+    records: fileRecordStore(path.join(REPO_ROOT, "content", "records"), REPO_ROOT),
     write: values.write,
     pipelineVersion: PIPELINE_VERSION,
   });
