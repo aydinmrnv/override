@@ -5,12 +5,11 @@ import SwiftUI
 
 /// Learn tab: the learning path. Placeholder until M3.
 struct HomeView: View {
-    // Placeholder value until ProgressStore exists.
-    private let streak = 0
     private static let firstLessonId = "u01-l01"
 
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
     @Environment(SparksStore.self) private var sparksStore: SparksStore?
+    @Environment(ProgressStore.self) private var progressStore: ProgressStore?
     @State private var showsLesson = false
     @State private var showsOutOfHearts = false
 
@@ -19,6 +18,9 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     stats
+                    if let progressStore {
+                        DailyGoalStrip(progress: progressStore.goalProgress)
+                    }
                     PlaceholderContent(
                         systemImage: "point.topleft.down.to.point.bottomright.curvepath",
                         title: Text("Your path"),
@@ -37,7 +39,12 @@ struct HomeView: View {
                 }
             }
             .fullScreenCover(isPresented: $showsLesson) {
-                LessonRunnerView(lessonId: Self.firstLessonId, heartsStore: heartsStore)
+                LessonRunnerView(
+                    lessonId: Self.firstLessonId,
+                    heartsStore: heartsStore,
+                    progressStore: progressStore,
+                    reviewLessonId: progressStore?.mostRecentCompletedLessonId
+                )
             }
             .sheet(isPresented: $showsOutOfHearts) {
                 OutOfHeartsSheet(
@@ -75,6 +82,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private var pills: some View {
+        let streak = progressStore?.streakDays ?? 0
         StatPill(.streak, value: streak, accessibilityLabel: Text("\(streak) day streak"))
         let sparks = sparksStore?.balance ?? 0
         StatPill(
@@ -95,12 +103,21 @@ struct HomeView: View {
     }
 }
 
-#Preview("Light") { HomeView().environment(HeartsStore(defaults: UserDefaults())) }
+#Preview("Light") {
+    HomeView()
+        .environment(HeartsStore(defaults: UserDefaults()))
+        .environment(ProgressStore.preview())
+}
 
 #Preview("Dark, paid") {
     HomeView()
         .environment(HeartsStore(defaults: UserDefaults(), hasUnlimitedHearts: true))
+        .environment(ProgressStore.preview())
         .preferredColorScheme(.dark)
 }
 
-#Preview("Largest Dynamic Type") { HomeView().dynamicTypeSize(.accessibility5) }
+#Preview("Largest Dynamic Type") {
+    HomeView()
+        .environment(ProgressStore.preview())
+        .dynamicTypeSize(.accessibility5)
+}

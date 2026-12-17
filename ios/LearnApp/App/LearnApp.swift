@@ -5,6 +5,7 @@ import SwiftUI
 struct LearnApp: App {
     @State private var purchases: PurchaseService
     @State private var heartsStore = HeartsStore()
+    @State private var progressStore = ProgressStore.live()
     @State private var onboardingStore = OnboardingStore()
     @State private var authService = AuthService.live()
     // Its API follows the account (see `.onChange(of: authService.userId)` below).
@@ -25,6 +26,7 @@ struct LearnApp: App {
                 .environment(onboardingStore)
                 .environment(authService)
                 .environment(sparksStore)
+                .environment(progressStore)
                 .tint(LearnColor.accent)
                 // Every install starts as a guest (anonymous session), retried when offline.
                 .task { await authService.start() }
@@ -33,6 +35,12 @@ struct LearnApp: App {
                     heartsStore.hasUnlimitedHearts = isPaid
                     // A new plan brings the monthly Spark grant.
                     Task { await sparksStore.refresh() }
+                    // Paid learners get 2 streak freezes a month instead of milestone freezes.
+                    progressStore?.setPaid(isPaid)
+                }
+                // The goal picked in onboarding (S3) drives the daily goal strip and the streak.
+                .onChange(of: onboardingStore.answers.dailyGoal, initial: true) { _, goal in
+                    progressStore?.setDailyGoal(lessonsPerDay: goal.lessons)
                 }
                 // RevenueCat follows the account: guest, signed in, or signed out.
                 // So do Sparks: the store calls the API with this account's token.
@@ -47,6 +55,8 @@ struct LearnApp: App {
             guard phase == .active else { return }
             // Stores refilled hearts and keeps a clock-moved-back timer restart.
             heartsStore.refresh()
+            // Settles the streak for days missed while the app was away and recounts today's goal.
+            progressStore?.refresh()
             Task { await authService.start() }
             // A subscription can expire or renew while the app is in the background.
             Task { await purchases.refresh() }

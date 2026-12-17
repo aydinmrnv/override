@@ -15,8 +15,8 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
         case rough
     }
 
-    /// The streak before and after this lesson. Real streaks arrive in M5; until then the
-    /// runner passes `nil` and the streak row stays hidden.
+    /// The streak before and after this lesson, from `ProgressStore`. `nil` (the goal was not
+    /// met yet, or was already met today) hides the streak row.
     struct StreakChange: Hashable, Sendable {
         let from: Int
         let to: Int
