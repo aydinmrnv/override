@@ -2,15 +2,16 @@ import Brand
 import DesignSystem
 import SwiftUI
 
-/// Daily tab: Daily Bug (M10), leagues and friends (V1.1). Placeholder for now.
+/// Daily tab: the daily puzzle (`Brand.dailyPuzzleName`, M10), leagues and friends (V1.1).
+/// Placeholder for now.
 struct DailyBugView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
                 PlaceholderContent(
-                    systemImage: "ladybug",
-                    title: Text("Daily Bug"),
-                    message: Text("Today's bug is on its way. Check back soon.")
+                    systemImage: "sparkle.magnifyingglass",
+                    title: Text(Brand.dailyPuzzleName),
+                    message: Text("Today's puzzle is on its way. Check back soon.")
                 )
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.sm)
