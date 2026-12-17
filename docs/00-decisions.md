@@ -4,8 +4,19 @@ A running log. Update it whenever something is decided or a new question comes u
 
 ## Decided
 
+### Pivot: teach AI prompting and use (2026-12-17)
+
+Decided by Aydin. This **replaces the product focus** in the Product and Lean MVP sections below where they disagree.
+
+- **What:** The app mainly teaches people to prompt AI well and use it efficiently and responsibly. Coding with AI is one track (AI for Coding), not the core.
+- **Kept:** the Duolingo format (short daily lessons, streaks, XP, hearts, tap-first), "the AI is the exercise", the tech stack (SwiftUI on iOS 26, Supabase, RevenueCat, TypeScript pipeline), pricing, Sparks, and the operations plan.
+- **Grading:** deterministic or a fixed, stored rubric. A live AI response never decides alone whether a learner is right. Three tiers (fixed key, fixed checks on live output, fixed rubric) are defined in `05-exercise-types.md`.
+- **Curriculum (proposal, not yet confirmed):** 7 tracks (How AI models work, Writing clear prompts, Context and follow-ups, Checking AI output, Using AI efficiently, Using AI responsibly, AI for specific jobs). Old Track 2 "How AI writes code" is generalized and becomes the core. The coding tracks shrink to one AI for Coding track. Proposed launch path: 12 units. See `04-curriculum.md`.
+- **Exercise types (proposal):** keep Pick the Better Prompt (plus a follow-up mode), Prompt Duel, and Teach It Back. Spot the Bug becomes Spot the Hallucination (Spot the Bug stays as its code variant in AI for Coding). New: Predict What the AI Will Say, Build the Prompt, Tap the Part (generalized Tap the Line), Sort It (from issue #108).
+- **Docs updated so far:** `01-product-vision.md`, `04-curriculum.md`, `05-exercise-types.md`, this file, and the README pitch. **Not yet updated** (they still describe the coding-first app): `02-brand.md`, `03-features.md`, `06-ai-system.md`, `07-content-pipeline.md`, `08-monetization.md` (Daily Bug naming), `12-data-models.md`, `14-gamification.md`, `15-roadmap.md`, `16-marketing.md`, `18-lesson-plan.md`, `19-screens.md`, and `CLAUDE.md`. Where they disagree with the pivot, the pivot wins.
+
 ### Product
-- **What:** A Duolingo-style iOS app that teaches coding with AI, focused on understanding over syntax.
+- **What** (superseded by the 2026-12-17 pivot above): A Duolingo-style iOS app that teaches coding with AI, focused on understanding over syntax.
 - **Core differentiator:** The AI is part of the exercise (spot its bug, judge its output, review its work, direct it to build), not a chatbot on the side.
 - **Learning rhythm:** Every unit combines hand coding and AI-assisted coding: learn by hand, direct the AI, check the AI, fix by hand.
 - **Interaction model:** Tap-first. v1 has no typing: fixes are chosen from options. Short typed fixes with a custom code keyboard come after launch.
@@ -31,6 +42,9 @@ A running log. Update it whenever something is decided or a new question comes u
 - **Goal:** $10k in year 1 (about 400 paying users).
 
 ### Lean MVP (planning interview, 2026-12-03)
+
+Audience, end goal, languages, and curriculum below are superseded by the 2026-12-17 pivot. Accounts, content delivery, and planning still stand.
+
 - **Audience:** Vibe coders: people already building with AI tools who feel lost when the code breaks.
 - **End goal:** Ship your own small app with AI, and understand (read, judge, fix) what the AI wrote.
 - **Languages:** The app teaches concepts and working with AI, not a language. Each exercise uses the language that fits: JavaScript and HTML/CSS for web topics, Python for scripts and data. No language picker. Exercise answers are verified in the pipeline (Docker), so Python needs no on-device runtime.
@@ -104,6 +118,17 @@ This round **replaces the "no live AI at launch" part of the Lean MVP** above. E
 12. **Web version.** Not planned for v1. Revisit for school licenses.
 13. **Backend schema choices (issue #2).** `GET /me` shape is in `13-backend-api.md` (nested `profile`, `streak`, `xp`, `entitlement`, `sparks`). `entitlements.plan` is `free`, `subscription`, or `lifetime`. Learners can only read their own rows; every write (profile included) goes through Edge Functions. `daily_bugs` and `content_packs` are not readable directly (only through endpoints). `purchases` and `ai_calls` keep rows with `user_id` set to null after account deletion (anonymized records, correct daily caps). `unit_progress` was created too (in `12-data-models.md`, not in the issue list). Progress tables carry a `client_event_id` for idempotent sync. Edge Functions verify the JWT themselves (`verify_jwt = false`) so every error uses the standard format. Confirm or change.
 14. **CI choices (issue #62).** One workflow (`.github/workflows/ci.yml`) with a `changes` job: area jobs are skipped (which counts as passing) when their folders did not change, and any change under `.github/` runs every job. The `ios` job uses the `macos-26` runner and the iPhone 17 Pro simulator, with signing off. The `web` link check covers relative links only (external links are not fetched, to keep CI stable). The em dash scan also runs on iOS string catalogs. pnpm 12 fails install when a dependency's build script is not approved, so CI passes `--config.strict-dep-builds=false` for esbuild; approving esbuild in the pipeline's pnpm config would let CI drop that flag. Confirm or change.
+
+15. **Pivot: launch curriculum size and job units.** Proposed 12 units: 10 core units plus AI for Writing and AI for Coding. AI for Studying and AI for Research come after launch. Confirm the size against the June 2027 target and pick the job units.
+16. **Pivot: pinned models for recorded runs.** Proposed: one cheap and one large model, from two providers, 5 runs each per prompt. Thresholds: Pick the Better Prompt and Build the Prompt correct option passes 80% or more, others 40% or less; Predict What the AI Will Say correct option 70% or more on every pinned model, distractors 10% or less; Prompt Duel reference prompt passes all checks 80% or more. Confirm, and decide how often to re-run when models change. Recorded runs add pipeline API cost (estimate before M12).
+17. **Pivot: hearts on live grading.** Proposed: tier B and C results (Prompt Duel, Teach It Back, Explain steps) give XP but never cost a heart, because live output varies. Confirm.
+18. **Pivot: types moved to Later.** Proposed: Hand Fix, the code keyboard, Code X-ray, and Build Challenge move to Later because they only served the coding tracks. Confirm, or keep Build Challenge for the AI for Coding boss level.
+19. **Pivot: placement and learner profiles (M3b).** The M3b plan (setup questions, Starter/Builder/Shipper profiles, quick checks) was designed for the coding-first path. Proposed: drop profiles for launch and keep only "test out" through checkpoints. Confirm, or redesign setup questions around how people use AI.
+20. **Pivot: App Store name, subtitle, and tagline.** `Override: Code with AI`, the subtitle `Catch the AI's bugs. Daily.`, and `Brand.tagline` ("Learn to code with AI") no longer fit. Proposed direction: name `Override: Get Better at AI`, subtitle `Prompt smarter in 5 min a day`. Also reconsider whether the name "Override" still fits.
+21. **Pivot: Daily Bug.** Proposed: rename it to a daily puzzle that rotates Spot the Hallucination and Pick the Better Prompt (working name "Daily Catch"). The backend percentile logic stays. Confirm the name and mix.
+22. **Pivot: audience and age.** Proposed primary audience: everyday AI users (weekly users at work) and students 13+. Vibe coders become secondary. Confirm, including whether school use changes the 13+ rule or privacy needs.
+23. **Pivot: tool names in content.** Lessons mention ChatGPT, Claude, Gemini, and Copilot as examples but never depend on one vendor's UI. Confirm that lessons stay tool-neutral (no per-tool paths like some competitors offer).
+24. **Pivot: Phase 0 videos.** Puzzle videos were coding puzzles ("Spot the bug", "What does this print?"). Proposed: switch to "Spot what the AI made up" and "Which prompt wins?" with real recorded outputs.
 
 ## Resolved questions
 - **Pool exercises and Sparks** (2026-12-03): kept as designed. Pre-generated Spot the Bug and Code Review items cost free users 1 Spark each; paid users draw from the monthly grant. About 2 full lessons a day on the free allowance.
