@@ -164,6 +164,21 @@ final class ProgressStore {
         )
     }
 
+    /// Deletes every lesson, XP event and the streak on this device, and puts the daily goal
+    /// back to the default (account deletion and guest reset, S45). Sync rows go with them.
+    func reset() {
+        try? context.delete(model: LessonCompletionRecord.self)
+        try? context.delete(model: XPEventRecord.self)
+        try? context.delete(model: StreakRecord.self)
+        try? context.save()
+        defaults.removeObject(forKey: Self.dailyGoalKey)
+        dailyGoal = .default
+        streak = .empty
+        lastSettlement = nil
+        reload(today: today)
+        publishToWidget()
+    }
+
     // MARK: - Private
 
     enum XPReason {
