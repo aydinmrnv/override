@@ -6,12 +6,15 @@ import SwiftUI
 /// Learn tab: the learning path. Placeholder until M3.
 struct HomeView: View {
     private static let firstLessonId = "u01-l01"
+    private static let library = ContentLibrary.bundled()
 
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
     @Environment(SparksStore.self) private var sparksStore: SparksStore?
     @Environment(ProgressStore.self) private var progressStore: ProgressStore?
-    @State private var showsLesson = false
+    @State private var launch: LessonLaunch?
     @State private var showsOutOfHearts = false
+    /// Opened once `OutOfHeartsSheet` is gone, so a cover never opens over a sheet.
+    @State private var launchAfterSheet: LessonLaunch?
 
     var body: some View {
         NavigationStack {
@@ -32,44 +35,91 @@ struct HomeView: View {
             }
             .background(LearnColor.background)
             .navigationTitle("Learn")
-            // Temporary entry until the path nodes exist: start the first lesson.
+            // Temporary entries until the path nodes exist (#28): start the first lesson, or
+            // replay a completed one.
             .toolbar {
+                if !replayableLessons.isEmpty {
+                    ToolbarItem(placement: .secondaryAction) { replayMenu }
+                }
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Start lesson", systemImage: "play.fill", action: startLesson)
+                    Button("Start lesson", systemImage: "play.fill") {
+                        open(Self.firstLessonId, mode: .lesson)
+                    }
                 }
             }
-            .fullScreenCover(isPresented: $showsLesson) {
+            .fullScreenCover(item: $launch) { launch in
                 LessonRunnerView(
-                    lessonId: Self.firstLessonId,
+                    lessonId: launch.lessonId,
+                    library: Self.library,
+                    mode: launch.mode,
                     heartsStore: heartsStore,
                     progressStore: progressStore,
                     reviewLessonId: progressStore?.mostRecentCompletedLessonId
                 )
             }
-            .sheet(isPresented: $showsOutOfHearts) {
+            .sheet(isPresented: $showsOutOfHearts, onDismiss: openPendingLaunch) {
                 OutOfHeartsSheet(
                     context: .path,
                     nextRefill: heartsStore?.nextRefill,
-                    canPractice: false,
+                    canPractice: practiceLaunch != nil,
                     onKeepGoing: {
+                        launchAfterSheet = LessonLaunch(lessonId: Self.firstLessonId, mode: .lesson)
                         showsOutOfHearts = false
-                        showsLesson = true
                     },
-                    onPractice: {},
+                    onPractice: {
+                        launchAfterSheet = practiceLaunch
+                        showsOutOfHearts = false
+                    },
                     onClose: { showsOutOfHearts = false }
                 )
             }
         }
     }
 
-    /// With 0 hearts, Start opens `OutOfHeartsSheet` instead of the lesson (S9).
-    private func startLesson() {
-        heartsStore?.refresh()
-        if heartsStore?.isOutOfHearts == true {
-            showsOutOfHearts = true
-        } else {
-            showsLesson = true
+    /// Completed lessons that are in the bundled content, in path order.
+    private var replayableLessons: [Lesson] {
+        (progressStore?.completedLessonIds ?? [])
+            .compactMap { Self.library.lessons[$0] }
+            .sorted { $0.id < $1.id }
+    }
+
+    /// "Practice without hearts": the most recent completed lesson in review mode.
+    private var practiceLaunch: LessonLaunch? {
+        LessonLaunchRule.practice(mostRecentCompletedLessonId: progressStore?.mostRecentCompletedLessonId)
+            .flatMap { Self.library.lessons[$0.lessonId] == nil ? nil : $0 }
+    }
+
+    private var replayMenu: some View {
+        Menu {
+            ForEach(replayableLessons, id: \.id) { lesson in
+                Button(lesson.title) { open(lesson.id, mode: .replay) }
+            }
+        } label: {
+            Label("Replay (half XP)", systemImage: "arrow.counterclockwise")
         }
+    }
+
+    /// Start with 0 hearts opens `OutOfHeartsSheet` instead of the lesson (S9). Replay never
+    /// needs hearts (S10).
+    private func open(_ lessonId: String, mode: LessonSession.Mode) {
+        heartsStore?.refresh()
+        let outcome = LessonLaunchRule.outcome(
+            lessonId: lessonId,
+            mode: mode,
+            isOutOfHearts: heartsStore?.isOutOfHearts == true,
+            completedLessonIds: progressStore?.completedLessonIds ?? []
+        )
+        switch outcome {
+        case .open(let launch): self.launch = launch
+        case .outOfHearts: showsOutOfHearts = true
+        case nil: break
+        }
+    }
+
+    private func openPendingLaunch() {
+        guard let pending = launchAfterSheet else { return }
+        launchAfterSheet = nil
+        launch = pending
     }
 
     private var stats: some View {
