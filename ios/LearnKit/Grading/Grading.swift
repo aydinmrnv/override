@@ -25,6 +25,10 @@ public struct AnswerResult: Hashable, Sendable {
         case option(index: Int, text: String)
         /// The correct zero-based code lines, ascending.
         case lines([Int])
+        /// A readable answer for text exercises (the parts to tap, the sorted groups, the prompt).
+        case text(String)
+        /// Spot the Hallucination with no made-up claim: the answer is "All supported".
+        case allSupported
     }
 
     public let exerciseId: String

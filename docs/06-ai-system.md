@@ -157,6 +157,8 @@ Every live AI request:
 5. Call the provider.
 6. On success, insert a negative ledger entry. On failure, no charge.
 
+Built in `_shared/ai/gate.ts` (`withAIGate`): steps 2 to 4 run in one SQL function, `ai_gate_admit`, under the learner's lock, and also enforce a burst limit of 5 requests a minute (`docs/13-backend-api.md`). The minute and hour limits return `RATE_LIMITED`; the per-user daily cap and the tier cap return `DAILY_CAP_REACHED` (`details.scope` is `user` or `tier`). Limits count admitted learner requests (`ai_requests`), so one Prompt Duel is one request even though it makes two calls. Both daily caps reset at midnight UTC. See open question 27 in `00-decisions.md`.
+
 Spark costs: Prompt Duel 1 (covers both calls), Teach It Back 1, Spot the Hallucination Explain 1. Pool exercises are counted against the daily AI-exercise allowance, see `08-monetization.md`.
 
 ## Safety and abuse
@@ -176,4 +178,4 @@ Spark costs: Prompt Duel 1 (covers both calls), Teach It Back 1, Spot the Halluc
 ## Monitoring
 
 - Dashboard (Supabase SQL or simple admin page): daily cost by use case, calls per user percentiles, error rate, fallback rate, average latency.
-- Alert when daily cost > 80% of cap.
+- Alert when daily cost > 80% of cap: one email per tier per UTC day (`ai_spend_alerts`), sent through Resend when its secrets are set, always logged.

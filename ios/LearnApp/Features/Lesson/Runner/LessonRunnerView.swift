@@ -166,6 +166,20 @@ struct LessonRunnerView: View {
             PredictOutputExerciseView(item: item, onAnswer: session.record)
         case .tapTheLine(let item):
             TapTheLineExerciseView(item: item, onAnswer: session.record)
+        case .multipleChoice(let item):
+            MultipleChoiceExerciseView(item: item, onAnswer: session.record)
+        case .sortIt(let item):
+            SortItExerciseView(item: item, onAnswer: session.record)
+        case .tapThePart(let item):
+            TapThePartExerciseView(item: item, onAnswer: session.record)
+        case .pickBetterPrompt(let item):
+            PickBetterPromptExerciseView(item: item, onAnswer: session.record)
+        case .buildThePrompt(let item):
+            BuildThePromptExerciseView(item: item, onAnswer: session.record)
+        case .predictAISays(let item):
+            PredictAISaysExerciseView(item: item, onAnswer: session.record)
+        case .spotHallucination(let item):
+            SpotHallucinationExerciseView(item: item, onAnswer: session.record)
         }
     }
 

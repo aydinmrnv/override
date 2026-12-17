@@ -82,7 +82,7 @@ public struct ExerciseEnvelope<Payload: ExercisePayload>: ExerciseItem, Codable 
         unitId = try container.decode(String.self, forKey: .unitId)
         concepts = try container.decode([String].self, forKey: .concepts)
         difficulty = try container.decode(Int.self, forKey: .difficulty)
-        language = try container.decode(ExerciseLanguage.self, forKey: .language)
+        language = try container.decodeIfPresent(ExerciseLanguage.self, forKey: .language) ?? .text
         basedOn = try container.decodeIfPresent([BasedOn].self, forKey: .basedOn) ?? []
         explanation = try container.decode(String.self, forKey: .explanation)
         altExplanation = try container.decodeIfPresent(String.self, forKey: .altExplanation)
