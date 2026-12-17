@@ -3,8 +3,7 @@ import Observation
 
 /// One screen of onboarding, in order (docs/19-screens.md, S1 to S5).
 ///
-/// Sign in with Apple (S5) and the onboarding paywall (S6) join this list when accounts
-/// (issue #30) and the paywall (issue #36) ship.
+/// The onboarding paywall (S6) joins this list when the paywall (issue #36) ships.
 enum OnboardingStep: Hashable, Sendable, CaseIterable {
     case welcome
     case firstPuzzle
@@ -12,6 +11,8 @@ enum OnboardingStep: Hashable, Sendable, CaseIterable {
     case purpose
     case dailyGoal
     case notifications
+    /// S5. Sign in with Apple or continue as guest.
+    case saveProgress
 }
 
 /// Which step is showing and what comes next. `OnboardingFlowView` binds its
@@ -24,6 +25,9 @@ final class OnboardingFlow {
     let includesFirstPuzzle: Bool
     /// False when notification permission was already decided (a reinstall): S4 is skipped.
     var includesNotifications = true
+    /// False when accounts are unavailable in this build or the learner already signed in
+    /// (from Welcome): S5 is skipped.
+    var includesSignIn = true
 
     init(includesFirstPuzzle: Bool = true) {
         self.includesFirstPuzzle = includesFirstPuzzle
@@ -35,6 +39,7 @@ final class OnboardingFlow {
             switch step {
             case .firstPuzzle: includesFirstPuzzle
             case .notifications: includesNotifications
+            case .saveProgress: includesSignIn
             default: true
             }
         }

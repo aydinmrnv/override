@@ -38,3 +38,32 @@ Deno.test({
     assertEquals(unauthorized.status, 401, JSON.stringify(error));
   },
 });
+
+Deno.test({
+  name: "DELETE /me removes a guest and their Spark ledger (local stack)",
+  ignore: !baseUrl || !anonKey,
+  async fn() {
+    const signUp = await fetch(`${baseUrl}/auth/v1/signup`, {
+      method: "POST",
+      headers: { apikey: anonKey!, "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    assertEquals(signUp.status, 200, await signUp.clone().text());
+    const session = await signUp.json();
+    const headers = { Authorization: `Bearer ${session.access_token}`, apikey: anonKey! };
+
+    // A ledger row exists, so the cascade must get past the append-only triggers.
+    const claim = await fetch(`${baseUrl}/functions/v1/sparks/claim-daily`, { method: "POST", headers });
+    const claimBody = await claim.json();
+    assertEquals(claim.status, 200, JSON.stringify(claimBody));
+
+    const del = await fetch(`${baseUrl}/functions/v1/me`, { method: "DELETE", headers });
+    const delBody = await del.json();
+    assertEquals(del.status, 200, JSON.stringify(delBody));
+    assertEquals(delBody, { deleted: true, appleTokenRevoked: false });
+
+    const after = await fetch(`${baseUrl}/functions/v1/me`, { headers });
+    const afterBody = await after.json();
+    assertEquals(after.status, 401, JSON.stringify(afterBody));
+  },
+});

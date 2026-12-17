@@ -163,7 +163,7 @@ struct FirstPuzzleSessionTests {
 struct OnboardingFlowTests {
     @Test func stepsInOrder() {
         let flow = OnboardingFlow()
-        #expect(flow.steps == [.welcome, .firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications])
+        #expect(flow.steps == [.welcome, .firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications, .saveProgress])
         #expect(flow.currentStep == .welcome)
     }
 
@@ -183,15 +183,23 @@ struct OnboardingFlowTests {
             step = flow.currentStep
             pushes += 1
         }
-        #expect(flow.path == [.firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications])
-        #expect(pushes == 6)
+        #expect(flow.path == [.firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications, .saveProgress])
+        #expect(pushes == 7)
     }
 
     @Test func skipsNotificationsWhenAlreadyDecided() {
         let flow = OnboardingFlow()
         flow.includesNotifications = false
+        #expect(flow.next(after: .dailyGoal) == .saveProgress)
+    }
+
+    @Test func skipsSignInWhenUnavailableOrSignedIn() {
+        let flow = OnboardingFlow()
+        flow.includesSignIn = false
+        #expect(flow.next(after: .notifications) == nil)
+        #expect(flow.advance(from: .notifications))
+        flow.includesNotifications = false
         #expect(flow.next(after: .dailyGoal) == nil)
-        #expect(flow.advance(from: .dailyGoal))
     }
 
     @Test func skipsAMissingPuzzle() {

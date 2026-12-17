@@ -7,6 +7,7 @@ import SwiftUI
 /// place of the tabs until `OnboardingStore.hasOnboarded` is true.
 struct OnboardingFlowView: View {
     @Environment(OnboardingStore.self) private var store
+    @Environment(AuthService.self) private var auth: AuthService?
     @State private var flow: OnboardingFlow
     private let puzzle: FirstPuzzle?
     private let permission: any NotificationPermission
@@ -23,7 +24,7 @@ struct OnboardingFlowView: View {
     var body: some View {
         @Bindable var flow = flow
         NavigationStack(path: $flow.path) {
-            WelcomeView { advance(from: .welcome) }
+            WelcomeView(onStart: { advance(from: .welcome) }, onSignedIn: { advance(from: .welcome) })
                 .navigationDestination(for: OnboardingStep.self) { step in
                     destination(for: step)
                         .navigationBarBackButtonHidden(OnboardingFlow.hidesBackButton(on: step))
@@ -32,6 +33,9 @@ struct OnboardingFlowView: View {
         .task {
             // Skip S4 when the system prompt was already answered (a reinstall).
             flow.includesNotifications = await permission.isUndetermined()
+        }
+        .onChange(of: auth?.status, initial: true) { _, _ in
+            flow.includesSignIn = auth?.isAvailable == true && auth?.isSignedIn != true
         }
     }
 
@@ -80,6 +84,8 @@ struct OnboardingFlowView: View {
                 },
                 onNotNow: { advance(from: step) }
             )
+        case .saveProgress:
+            OnboardingSignInView(progress: flow.progress(at: step)) { advance(from: step) }
         }
     }
 
