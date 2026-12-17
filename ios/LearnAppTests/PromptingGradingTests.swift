@@ -56,7 +56,7 @@ struct ChoiceGradingTests {
 }
 
 struct TapThePartGradingTests {
-    private let item = PromptingPreviewData.tapThePart
+    private var item: TapThePart { PromptingPreviewData.tapThePart }
 
     @Test func exactSelectionOnly() {
         #expect(grade(item, selectedSpanIds: ["s1"]).isCorrect)
@@ -71,7 +71,7 @@ struct TapThePartGradingTests {
 }
 
 struct SpotHallucinationGradingTests {
-    private let item = PromptingPreviewData.spotHallucination
+    private var item: SpotHallucination { PromptingPreviewData.spotHallucination }
 
     @Test func findTheMadeUpClaim() {
         #expect(grade(item, selectedSpanIds: ["a3"], allSupported: false).isCorrect)
@@ -104,7 +104,7 @@ struct SpotHallucinationGradingTests {
 }
 
 struct SortItGradingTests {
-    private let item = PromptingPreviewData.sortIt
+    private var item: SortIt { PromptingPreviewData.sortIt }
 
     @Test func everyItemInItsGroup() {
         let right = ["i1": "safe", "i2": "never", "i3": "safe", "i4": "never"]
@@ -119,7 +119,7 @@ struct SortItGradingTests {
 }
 
 struct BuildThePromptGradingTests {
-    private let item = PromptingPreviewData.buildThePrompt
+    private var item: BuildThePrompt { PromptingPreviewData.buildThePrompt }
 
     @Test func requiredSlotsFilledWithAcceptedChips() {
         #expect(grade(item, placements: ["goal": "c1", "audience": "c2", "format": "c4"]).isCorrect)
