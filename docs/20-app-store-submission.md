@@ -75,7 +75,7 @@ Age Suitability URL: leave empty (optional).
 
 ## App Review notes
 
-Paste into App Review Information > Notes. Replace `[site]` with the live domain and the brand placeholders with the real words before submitting. Reaching unit 3 takes a reviewer several lessons or checkpoints: see open question 31.
+Paste into App Review Information > Notes. Replace `[site]` with the live domain and the brand placeholders with the real words before submitting. Reaching unit 3 takes a reviewer several lessons or checkpoints: see open question 32.
 
 ```
 {appName} teaches people to prompt AI well, in short daily lessons.
