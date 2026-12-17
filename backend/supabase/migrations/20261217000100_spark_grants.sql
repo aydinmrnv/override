@@ -21,9 +21,11 @@
 create function public.spark_ledger_block_delete()
 returns trigger
 language plpgsql
+security definer
 set search_path = ''
 as $$
 begin
+  -- Security definer so the check can read auth.users whatever role deletes.
   -- An account deletion (DELETE /me) removes auth.users first, then cascades here.
   -- Any other delete, by any role, is refused.
   if exists (select 1 from auth.users where id = old.user_id) then
