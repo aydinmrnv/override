@@ -31,6 +31,7 @@ func storedAnswerGradesCorrect(_ exercise: Exercise) -> Bool {
     }
 }
 
+@MainActor
 struct ChoiceGradingTests {
     @Test func multipleChoiceKeyAndOutOfRange() {
         let item = PromptingPreviewData.multipleChoice
@@ -55,6 +56,7 @@ struct ChoiceGradingTests {
     }
 }
 
+@MainActor
 struct TapThePartGradingTests {
     private var item: TapThePart { PromptingPreviewData.tapThePart }
 
@@ -70,6 +72,7 @@ struct TapThePartGradingTests {
     }
 }
 
+@MainActor
 struct SpotHallucinationGradingTests {
     private var item: SpotHallucination { PromptingPreviewData.spotHallucination }
 
@@ -103,6 +106,7 @@ struct SpotHallucinationGradingTests {
     }
 }
 
+@MainActor
 struct SortItGradingTests {
     private var item: SortIt { PromptingPreviewData.sortIt }
 
@@ -118,6 +122,7 @@ struct SortItGradingTests {
     }
 }
 
+@MainActor
 struct BuildThePromptGradingTests {
     private var item: BuildThePrompt { PromptingPreviewData.buildThePrompt }
 
@@ -142,6 +147,7 @@ struct BuildThePromptGradingTests {
     }
 }
 
+@MainActor
 struct PromptingDecodingTests {
     @Test func textItemsDecodeWithoutLanguage() throws {
         let json = """
