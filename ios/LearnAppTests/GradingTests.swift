@@ -140,6 +140,8 @@ struct BundledContentGradingTests {
                 for line in item.payload.code.indices where !item.payload.answerLines.contains(line) {
                     #expect(!grade(item, selectedLines: [line]).isCorrect, "\(item.id) line \(line)")
                 }
+            default:
+                #expect(storedAnswerGradesCorrect(exercise), "\(exercise.id)")
             }
         }
     }

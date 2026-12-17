@@ -18,6 +18,11 @@ public enum ExerciseType: String, Codable, Hashable, Sendable, CaseIterable {
     case buildChallenge
     case teachItBack
     case codeXray
+    case sortIt
+    case tapThePart
+    case buildThePrompt
+    case predictAISays
+    case spotHallucination
 }
 
 /// The language an exercise's code is written in (`language` in the envelope).
@@ -44,4 +49,6 @@ public struct ExerciseLanguage: RawRepresentable, Codable, Hashable, Sendable {
     public static let html = ExerciseLanguage(rawValue: "html")
     public static let css = ExerciseLanguage(rawValue: "css")
     public static let python = ExerciseLanguage(rawValue: "python")
+    /// Text-only items (prompts, AI answers) have no `language`; they decode as this.
+    public static let text = ExerciseLanguage(rawValue: "text")
 }

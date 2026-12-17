@@ -8,6 +8,13 @@ import Foundation
 public enum Exercise: Codable, Hashable, Sendable, Identifiable {
     case predictOutput(PredictOutput)
     case tapTheLine(TapTheLine)
+    case multipleChoice(MultipleChoice)
+    case sortIt(SortIt)
+    case tapThePart(TapThePart)
+    case pickBetterPrompt(PickBetterPrompt)
+    case buildThePrompt(BuildThePrompt)
+    case predictAISays(PredictAISays)
+    case spotHallucination(SpotHallucination)
 
     public var id: String { item.id }
     public var type: ExerciseType { item.type }
@@ -17,6 +24,13 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         switch self {
         case .predictOutput(let item): item
         case .tapTheLine(let item): item
+        case .multipleChoice(let item): item
+        case .sortIt(let item): item
+        case .tapThePart(let item): item
+        case .pickBetterPrompt(let item): item
+        case .buildThePrompt(let item): item
+        case .predictAISays(let item): item
+        case .spotHallucination(let item): item
         }
     }
 
@@ -33,6 +47,13 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         switch type {
         case .predictOutput: self = .predictOutput(try PredictOutput(from: decoder))
         case .tapTheLine: self = .tapTheLine(try TapTheLine(from: decoder))
+        case .multipleChoice: self = .multipleChoice(try MultipleChoice(from: decoder))
+        case .sortIt: self = .sortIt(try SortIt(from: decoder))
+        case .tapThePart: self = .tapThePart(try TapThePart(from: decoder))
+        case .pickBetterPrompt: self = .pickBetterPrompt(try PickBetterPrompt(from: decoder))
+        case .buildThePrompt: self = .buildThePrompt(try BuildThePrompt(from: decoder))
+        case .predictAISays: self = .predictAISays(try PredictAISays(from: decoder))
+        case .spotHallucination: self = .spotHallucination(try SpotHallucination(from: decoder))
         default: throw ContentError.unsupportedExerciseType(id: probe.id, type: type)
         }
     }
@@ -41,6 +62,13 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         switch self {
         case .predictOutput(let item): try item.encode(to: encoder)
         case .tapTheLine(let item): try item.encode(to: encoder)
+        case .multipleChoice(let item): try item.encode(to: encoder)
+        case .sortIt(let item): try item.encode(to: encoder)
+        case .tapThePart(let item): try item.encode(to: encoder)
+        case .pickBetterPrompt(let item): try item.encode(to: encoder)
+        case .buildThePrompt(let item): try item.encode(to: encoder)
+        case .predictAISays(let item): try item.encode(to: encoder)
+        case .spotHallucination(let item): try item.encode(to: encoder)
         }
     }
 }
