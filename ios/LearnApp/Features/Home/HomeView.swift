@@ -8,10 +8,9 @@ struct HomeView: View {
     private let streak = 0
     private let sparks = 0
     private let hearts = 5
+    private static let firstLessonId = "u01-l01"
 
-    #if DEBUG
-    @State private var showsSampleLesson = false
-    #endif
+    @State private var showsLesson = false
 
     var body: some View {
         NavigationStack {
@@ -29,17 +28,15 @@ struct HomeView: View {
             }
             .background(LearnColor.background)
             .navigationTitle("Learn")
-            #if DEBUG
-            // Temporary (M2): play the bundled sample lesson until the path exists.
+            // Temporary entry until the path nodes exist: start the first lesson.
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Sample lesson", systemImage: "hammer") { showsSampleLesson = true }
+                    Button("Start lesson", systemImage: "play.fill") { showsLesson = true }
                 }
             }
-            .fullScreenCover(isPresented: $showsSampleLesson) {
-                SampleLessonDebugView()
+            .fullScreenCover(isPresented: $showsLesson) {
+                LessonRunnerView(lessonId: Self.firstLessonId, hearts: hearts)
             }
-            #endif
         }
     }
 

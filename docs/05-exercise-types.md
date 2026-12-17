@@ -1,147 +1,165 @@
 # Exercise types
 
-Every exercise is one screen, one task. Exercise data is structured JSON (schemas in `12-data-models.md`). **The app checks answers itself** using the data, except where AI grading is explicitly allowed.
+> Updated 2026-12-17 for the pivot to teaching AI prompting and use. Prompting answers can't be checked by running code, so every type now states exactly how it is graded and how its key is verified before publishing. See "Grading tiers" first.
+
+Every exercise is one screen, one task. Exercise data is structured JSON (schemas in `12-data-models.md`, which still needs the new payloads). **The app checks answers itself** from the data, except where a type explicitly allows rubric grading.
+
+## Grading tiers
+
+Every graded type uses one of three tiers. A live AI response never decides alone whether a learner is right.
+
+| Tier | What decides "correct" | Used by | Can cost a heart? |
+|---|---|---|---|
+| **A. Fixed key** | The learner's choice is compared to a stored key (option, span, group, sequence, chip set). The key is verified in the pipeline before publishing. | Most types | Yes |
+| **B. Fixed checks on live output** | A live model answers the learner's prompt. Deterministic checks stored with the exercise (word count, bullet count, required facts present, valid JSON, forbidden content absent) score that answer. The AI produces the thing being checked; it does not grade it. | Prompt Duel | No |
+| **C. Fixed rubric** | A model compares the learner's text to a stored reference answer and rubric (key ideas required, misconceptions to flag) with forced structured output and temperature 0. Returns pass, partial, or fail plus the missed idea. | Teach It Back, Explain steps, Prompt Duel prompt score | No |
+
+Rules for tier C:
+- The rubric and reference answer are authored, reviewed, and stored with the exercise. The live model never invents the criteria.
+- The learner can tap "I think this was graded wrong". Flags go to the review tool and feed rubric fixes.
+- Tier B and C results give XP but never remove a heart, because live output can vary (decided 2026-12-17).
+
+## How keys are verified (pipeline)
+
+Code execution still verifies the AI for Coding track. Prompting content uses three new verification methods (to be specified in `07-content-pipeline.md`):
+
+1. **Source in the exercise.** For hallucination items, the exercise contains its own source (an article excerpt, a table, an email, a policy). Every claim in the AI's answer is tagged `supported` or `unsupported` with a pointer to the source line. The key is checkable by the learner and the reviewer without outside knowledge.
+2. **Recorded runs.** For anything that depends on model behavior, the pipeline sends the prompt to a fixed set of pinned models, several times each (2 pinned models, 5 runs each, default temperature). Outputs are stored. Fixed checks (the same kind as tier B) score each output. The key must win by a clear margin (thresholds per type below). Responses shown to learners are real recorded outputs, lightly trimmed, never invented.
+3. **Cited fact.** Facts about models, privacy, or cost are tied to a cited source (provider docs, OWASP, NIST, a published case). Token counts are produced by running the real tokenizer.
+
+Every exercise also passes 100% owner review in the review tool.
 
 ## Summary
 
-| Type | Source | Live AI? | Spark cost | Grading |
-|---|---|---|---|---|
-| Predict the Output | authored / generated pool | No | 0 | Exact match (verified by execution) |
-| Tap the Line | authored / pool | No | 0 | Line index match |
-| Fill the Blank | authored / pool | No | 0 | Token match (accepted variants listed) |
-| Order the Steps | authored | No | 0 | Sequence match |
-| Multiple Choice | authored | No | 0 | Option match |
-| Pick the Better Prompt | authored / pool | No | 0 | Option match |
-| Spot the Bug | generated pool | No (fallback live) | 1 if from AI fallback, 0 from pool for free users within daily allowance (see Sparks) | Verified bug line + diagnosis + fix |
-| Code Review | generated pool | No (fallback live) | Same as above | Verdict + problem line |
-| Hand Fix | pool | No | 0 | Normalized code match OR test execution |
-| Prompt Duel | live | Yes | 1 | Learner self-judges + AI prompt score (advisory) |
-| Build Challenge | live | Yes | 3 | Automated tests in WKWebView (deterministic) |
-| Teach It Back | live | Yes | 1 | AI against a fixed rubric (allowed) |
-| Code X-ray | authored | No | 0 | Not graded (interactive) |
-| Teach Card | authored | No | 0 | Not graded (read, then Continue) |
-| Spot the Bug: Explain | live | Yes | 1 | AI against the bug's stored explanation (allowed) |
+| Type | Source | Live AI? | Spark cost | Tier | Key verified by |
+|---|---|---|---|---|---|
+| Teach Card | authored | No | 0 | Not graded | Owner review |
+| Multiple Choice | authored | No | 0 | A | Cited fact |
+| Order the Steps | authored | No | 0 | A | Cited fact |
+| Fill the Blank | authored | No | 0 | A | Cited fact or recorded runs |
+| Sort It | authored | No | 0 | A | Cited fact |
+| Tap the Part | authored / pool | No | 0 | A | Source in exercise or cited fact |
+| Pick the Better Prompt | authored / pool | No | 0 | A | Recorded runs |
+| Build the Prompt | authored | No | 0 | A | Recorded runs |
+| Predict What the AI Will Say | generated pool | No | 0 | A | Recorded runs |
+| Spot the Hallucination | generated pool | No | Pool rules (see Sparks) | A | Source in exercise |
+| Spot the Hallucination: Explain | live | Yes | 1 | C | Stored explanation and rubric |
+| Prompt Duel | live | Yes | 1 | B (+ C for prompt score) | Requirement checks verified against reference prompts |
+| Teach It Back | live | Yes | 1 | C | Stored reference and rubric |
+| Spot the Bug (AI for Coding) | generated pool | No | Pool rules | A | Code execution (unchanged) |
+| Code Review (AI for Coding) | generated pool | No | Pool rules | A | Code execution (unchanged) |
+| Predict the Output (AI for Coding) | authored / pool | No | 0 | A | Code execution (unchanged) |
 
 Every live type ships with a pre-generated fallback (see `06-ai-system.md`). Checkpoints never use live AI.
 
-> Note on Sparks for pool exercises: pool exercises cost the business almost nothing, but they are the "AI-powered" experience. Free users get a daily allowance of AI exercises (pool or live). Paid users get a large monthly allowance. See `08-monetization.md` and `06-ai-system.md`.
+**Moved to Later** (decided 2026-12-17): Hand Fix and the code keyboard, Code X-ray, Build Challenge. They only served the coding tracks, which are now one track.
 
 ## Teach Card
-
-Teach cards are woven into lessons: one appears right before each new idea, anywhere in a lesson.
-- 2 to 3 short sentences plus an optional tiny code example (max 6 lines) and an optional glossary term.
-- One primary action: Continue. No grading, no hearts, no XP.
-- Can be reopened from the result banner of the exercises that follow it ("Review the idea").
+Unchanged. Woven in before each new idea. 2 to 3 short sentences, an optional tiny example (a short prompt or response, max 6 lines), an optional glossary term. Continue only. No grading, hearts, or XP. Can be reopened from the result banner of the exercises that follow it.
 
 ## Static types
 
-### Predict the Output
-- Shows a short code snippet (max ~12 lines, phone-width lines).
-- Learner picks the output from 3 to 4 options (or types it for short outputs, later levels).
-- Distractors are the common misconceptions (for example `"22"` vs `4` for `"2" + 2`).
-- **Every correct answer is produced by actually running the code in the pipeline.**
-
-### Tap the Line
-- "Tap the line that makes the counter start at 1."
-- Code lines are tappable rows. Selection is clear, then Check.
-
-### Fill the Blank
-- Code with one or more blanks. Learner taps tokens from a word bank.
-- Accepted answers list all valid variants.
+### Multiple Choice (concept check)
+- A plain-language question with 3 or 4 options. Use sparingly.
+- Example: "Why might the AI give a different answer to the same question tomorrow?"
+- **Grading:** option match. **Verified by:** cited fact.
 
 ### Order the Steps
-- Drag (or tap in order) code lines or plain-language steps into the right order.
-- Use for algorithms, request/response flows, git workflows.
+- Put steps in order: a good research workflow, the steps to check a citation, the order to build up a long prompt.
+- **Grading:** sequence match (accepted alternative orders listed). **Verified by:** cited fact.
 
-### Multiple Choice (concept check)
-- Plain-language question about a concept. Use sparingly.
+### Fill the Blank
+- A prompt with one or more blanks. The learner taps chips from a word bank ("in 3 bullets", "for a 10-year-old", "under 100 words").
+- **Grading:** chip match, accepted variants listed. **Verified by:** cited fact, or recorded runs when the blank changes the output.
 
-### Pick the Better Prompt
-- Two or three prompts for the same goal. Learner picks the one that would get the right result.
-- Explanation highlights what made it better (constraints, examples, context).
+### Sort It (carried over from M3b issue #108)
+- Drag or tap items into 2 to 4 groups: "Safe to paste / Never paste", "Good job for AI / Use a calculator / Use search", "Fact / Opinion / Made up".
+- VoiceOver alternative: each item has a group picker instead of dragging.
+- **Grading:** every item in its correct group. No partial credit at launch. **Verified by:** cited fact per item.
+
+### Tap the Part (generalized from Tap the Line)
+- Text (a prompt, an AI answer, a document) is split into tappable spans (sentences or phrases).
+- "Tap the part of this prompt that leaks private data." "Tap the sentence that makes this prompt vague."
+- Code snippets in AI for Coding use the same view with lines as spans.
+- **Grading:** span id match (one or more correct spans). **Verified by:** source in exercise or cited fact.
+
+### Pick the Better Prompt (kept)
+- Two or three prompts for the same goal. The learner picks the one most likely to get the right result.
+- **Follow-up mode** (new): a short chat where the AI's answer missed. The learner picks the best next message ("Shorter, and keep the second point" vs "Try again" vs starting a new chat).
+- Explanation highlights what made it better (goal, context, constraints, example, format).
+- **Grading:** option match.
+- **Verified by recorded runs:** each option is run on the pinned models. Each output is scored by the exercise's fixed checks (for example: 3 bullets, under 60 words, mentions the deadline). The correct option must pass in at least 80% of runs and every other option in at most 40%. If not, the exercise is rejected or rewritten. The best recorded output of each option can be shown after answering ("Here is what each prompt actually got").
+
+### Build the Prompt (new)
+- Tap-first prompt writing. A goal card ("Get a polite reply to a client who is late paying"), and labeled slots: Goal, Audience, Context, Constraints, Format. The learner fills slots from chips, including distractor chips (vague, irrelevant, or unsafe ones such as pasting the client's bank details).
+- Also the easy level of Prompt Duel.
+- **Grading:** every required slot holds an accepted chip, and no "never" chip is used. Optional slots can be left empty.
+- **Verified by recorded runs:** the assembled correct prompt passes the fixed checks in at least 80% of runs; a prompt built from the main distractor chips passes in at most 40%.
+
+### Predict What the AI Will Say (new)
+- Shows a prompt (and any context the AI sees). The learner picks what the AI will most likely do, from 3 or 4 options.
+- Options describe behavior, not exact words: "Gives a confident answer with a made-up source", "Asks what format you want", "Ignores the 50-word limit", "Says it can't know today's date".
+- After answering, the app shows a real recorded response.
+- **Grading:** option match.
+- **Verified by recorded runs:** the pipeline runs the prompt on the pinned models. A reviewer (helped by fixed checks where possible) labels each recorded output with the option it matches. The correct option must match at least 70% of runs on every pinned model, and each distractor at most 10%. Copy always says "most likely".
+- Each item stores the models and date it was verified on, and is re-run when a pinned model changes.
 
 ## AI-powered types
 
-### Spot the Bug
-The AI (confident mode) presents code with "Trust me, this works."
+### Spot the Hallucination (was Spot the Bug)
+The AI (confident mode) answers a question using a source shown in the exercise: "Here's a summary of the article. Trust me, it's all in there."
 
 **Answer modes (difficulty ramps):**
-1. **Find:** tap the broken line.
-2. **Diagnose:** choose what's wrong from options ("missing await", "exposed API key", "off by one").
-3. **Fix:** choose the correct fix, or hand-type it with the code keyboard.
-4. **Explain:** one sentence why it breaks. AI grades against the stored explanation (Teach It Back rubric).
+1. **Find:** tap the claim that is not supported by the source (Tap the Part view).
+2. **Diagnose:** choose what's wrong: "invented source", "wrong number", "not in the document", "outdated", "quote changed meaning".
+3. **Fix:** choose the follow-up that gets a correct answer ("Quote the sentence that supports each point" vs "Are you sure?").
+4. **Explain** (live, tier C): one sentence on why it's wrong, graded against the stored explanation.
 
 **Twists:**
-- **No bug:** about 1 in 5 exercises has no bug. Learner must tap "Looks correct."
-- **Two bugs:** harder levels.
-- **"Trust me" pushback:** The AI argues it's fine. Learner must disagree.
-- **Timed:** Daily Bug and duels.
+- **No hallucination:** about 1 in 5 items is fully supported. The learner taps "All supported".
+- **Two hallucinations:** harder levels.
+- **"Trust me" pushback:** the AI insists. The learner must hold their answer.
+- **Timed:** Daily Catch (the daily puzzle) and duels.
 
-**Bug taxonomy** (each bug is tagged so it maps to curriculum):
-- `hallucinated-api`: method/function that doesn't exist
-- `off-by-one`, `wrong-condition`, `missing-edge-case` (empty, null, zero)
-- `missing-await`, `unhandled-promise`
-- `type-coercion` (`"2" + 2`)
-- `exposed-secret`, `unvalidated-input`, `injection`
-- `a11y-missing-label`, `a11y-missing-alt`
-- `mutation-bug`, `scope-bug`
-- `overcomplicated` (not a bug: a quality issue, used in Code Review)
+**Hallucination taxonomy** (each item is tagged so it maps to the curriculum): `invented-fact`, `invented-source`, `wrong-number`, `wrong-date`, `unsupported-by-source`, `quote-distorted`, `outdated`, `overgeneralized`, `math-error`, `agreeable-error` (it went along with a false premise in the prompt).
 
-### Code Review
-The AI submits a "pull request": title, description (what it claims), code.
+**Grading:** span match for Find, option match for Diagnose and Fix.
+**Verified by:** source in the exercise. Every claim is tagged with its supporting source line or `unsupported`. Generated answers are produced by a strong model and then edited so that exactly the tagged claims are unsupported; the reviewer confirms each tag.
 
-- Learner picks verdict: **Approve**, **Bug**, **Security issue**, **Overcomplicated**.
-- If not approve, tap the problem line.
-- About 1 in 4 PRs are genuinely fine.
-- Feedback explains, and the AI reacts in its own voice.
+**AI for Coding variant (Spot the Bug):** the same view on code. Answer modes and bug taxonomy stay as before (`hallucinated-api`, `missing-await`, `exposed-secret`, and so on), and keys are verified by running code in the sandbox.
 
-### Hand Fix
-- Shows broken code with the bug highlighted (or not, at higher levels).
-- Learner edits the line using the **code keyboard**: standard keys plus a symbols row `{ } ( ) [ ] ; = " ' < > + - . ,` and autocomplete chips for identifiers in scope.
-- Graded by: normalized match against accepted fixes (whitespace/quote-insensitive) OR running the provided tests against the edited code in a JavaScriptCore sandbox on-device (no network, timeout).
+### Code Review (AI for Coding only)
+Unchanged from the coding-first plan: the AI submits a "pull request"; the learner picks Approve, Bug, Security issue, or Overcomplicated, then taps the problem line. Verified by code execution.
 
-### Prompt Duel (live)
-1. Goal card: "Make a button that counts clicks and resets at 10."
-2. Learner writes a prompt (max 400 chars) or assembles one from chips (easier levels).
-3. Backend sends it to the "very literal junior developer" prompt. Response: code, assumptions made, a question to check intent, prompt score 1 to 5, better prompt.
-4. App shows code and assumptions. Learner answers "Does this do what you wanted?"
-5. Reveal: prompt score and better prompt. XP scales with score.
+### Prompt Duel (live, kept)
+1. Goal card with a small source if needed: "Turn this email into 3 bullet points for your boss. Under 50 words. Keep the deadline."
+2. The learner writes a prompt (max 400 characters) or builds it from chips (easier levels).
+3. The backend sends it to a real model (cheap default model, small `max_tokens`) acting as a helpful but literal assistant. It returns the answer.
+4. **Requirement checks (tier B):** the exercise's stored checks run on the answer: bullet count, word count, required facts present (string or pattern match against the source), forbidden content absent, format valid. Each requirement shows pass or fail.
+5. **Prompt score (tier C, advisory):** a structured call scores the prompt 1 to 5 against a stored rubric (goal, audience, constraints, format, context) and returns one better prompt.
+6. The learner answers "Did you get what you wanted?" (not graded: the lesson is noticing the gap).
+7. XP scales with requirements passed. Retry costs another Spark.
 
-Self-judging is fine here: the lesson is noticing the gap between what you asked and what you meant.
+**Verified before publishing:** each Prompt Duel ships with a reference good prompt and reference weak prompts. In recorded runs, the good prompt must pass all requirement checks in at least 80% of runs and the weak prompts must fail at least one check in at least 60%. This proves the checks measure the skill.
 
-### Build Challenge (live)
-1. Challenge: "Build a signup form that rejects invalid emails and shows an error message."
-2. Learner writes a prompt. The AI generates a single-file HTML page (HTML + CSS + JS inline, no external network).
-3. Page renders in a sandboxed `WKWebView` (JavaScript enabled, no network, no navigation).
-4. The app injects the challenge's **hidden test script** and runs it:
-   - Functional checks (DOM queries, simulated events, assertions)
-   - Accessibility checks (axe-core bundled in-app, subset of rules)
-   - Basic quality checks (no inline secrets, no `eval`)
-5. Results: each requirement pass/fail, total score, attempts used. Learner can refine the prompt (each attempt costs Sparks).
-6. Optional: AI rubric for "layout is reasonable" only, clearly labeled as advisory.
+**Fallback:** when live AI is unavailable or the cap is hit, the duel becomes a Build the Prompt item with the same goal, and the recorded output for the learner's chip combination is shown.
 
-Challenge definitions (requirements + test script) are authored and verified in the pipeline against a known-good reference solution and known-bad solutions.
-
-### Teach It Back (live)
-- "Explain in one or two sentences why this loop never stops."
-- AI compares the answer to a stored reference explanation and rubric (key ideas that must appear, misconceptions to flag).
-- Returns: pass/partial/fail, the key idea missed, one-sentence correction.
-- Allowed to be AI-graded because the rubric is fixed and stored.
+### Teach It Back (live, kept)
+- "In one sentence, why should you check a citation the AI gives you?"
+- Tier C: a structured call compares the answer to the stored reference explanation and rubric (key ideas that must appear, misconceptions to flag).
+- Returns pass, partial, or fail, the key idea missed, and a one-sentence correction.
+- Allowed because the rubric is fixed and stored. Fallback: a multiple choice version of the same question.
 
 ### Confused Client (Later)
-- The AI plays someone with a vague app idea. Learner picks (or writes) clarifying questions. Ends by choosing the best spec.
+- The AI plays someone with a vague request. The learner picks clarifying questions, then the best brief. Fits Track 3 well; candidate for the first update.
 
 ## Boss level (paid, free preview)
-- One per unit, after the checkpoint. A multi-step mini project (3 to 5 steps) where the learner guides the AI and checks each piece.
-- Web units use Build Challenge steps that build on each other. Other units chain verifiable steps (Code Review, Hand Fix, Order the Steps, Predict the Output) around one mini project.
-- Free users can play step 1 as a preview. Steps 2 onward need a paid plan.
-- Outlined per unit in `18-lesson-plan.md`.
-
-## Code X-ray (interactive, not graded)
-- Step through code with a scrubber. Variables panel shows values changing. Current line highlighted.
-- Execution traces are pre-computed in the pipeline (instrumented run), so the app just plays them back.
+- One per unit, after the checkpoint. A short scenario of 3 to 5 steps around one real task ("Plan a team offsite with AI", "Write a cover letter without inventing experience").
+- Steps chain Build the Prompt, Pick the Better Prompt (follow-up mode), Spot the Hallucination, and one Prompt Duel.
+- Free users play step 1 as a preview. Steps 2 onward need a paid plan.
 
 ## Feedback rules (all types)
-- Correct: short positive line, haptic, XP animation. Show explanation only if useful.
-- Wrong: calm state, highlight the relevant line, short explanation, lose a heart (free users). Never shame.
+- Correct: short positive line, haptic, XP animation. Show the explanation only if useful.
+- Wrong: calm state, highlight the relevant part, short explanation, lose a heart (free users, tier A only). Never shame.
+- After any prompt exercise, show what the prompt actually got (a recorded or live output) when it helps.
 - Every explanation is max 2 short sentences, with a "Learn more" link to the source when relevant.

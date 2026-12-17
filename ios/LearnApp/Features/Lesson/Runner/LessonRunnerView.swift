@@ -1,0 +1,214 @@
+import DesignSystem
+import Grading
+import Models
+import SwiftUI
+
+/// Plays a lesson one step at a time (docs/19-screens.md, S13). Presented as a
+/// `fullScreenCover`. Exercise views grade through `Grading`; this view only routes results.
+struct LessonRunnerView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var session: LessonSession?
+    @State private var confirmsQuit = false
+
+    /// Loads `lessonId` from `library`. A missing lesson shows an error state.
+    init(
+        lessonId: String,
+        library: ContentLibrary = .bundled(),
+        mode: LessonSession.Mode = .lesson,
+        hearts: Int? = nil
+    ) {
+        let session = library.lessons[lessonId].map {
+            LessonSession(lesson: $0, exercises: library.playableExercises(in: $0), mode: mode, hearts: hearts)
+        }
+        _session = State(initialValue: session)
+    }
+
+    init(session: LessonSession) {
+        _session = State(initialValue: session)
+    }
+
+    var body: some View {
+        Group {
+            if let session, !session.isEmpty {
+                runner(session)
+            } else {
+                unavailable
+            }
+        }
+        .background(LearnColor.background)
+    }
+
+    // MARK: - Runner
+
+    private func runner(_ session: LessonSession) -> some View {
+        VStack(spacing: 0) {
+            ProgressHeader(
+                completedSteps: session.completedSteps,
+                totalSteps: session.steps.count,
+                currentStep: session.stepNumber,
+                hearts: session.hearts,
+                onClose: { requestQuit(session) }
+            )
+            if let tag = modeTag(session.mode) {
+                Text(tag)
+                    .font(LearnFont.footnote)
+                    .foregroundStyle(LearnColor.textSecondary)
+                    .padding(.bottom, Spacing.xxs)
+            }
+            stepContent(session)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .confirmationDialog("Quit this lesson?", isPresented: $confirmsQuit, titleVisibility: .visible) {
+            Button("Quit", role: .destructive) { dismiss() }
+            Button("Keep going", role: .cancel) {}
+        } message: {
+            Text("You'll lose your progress in this lesson.")
+        }
+    }
+
+    @ViewBuilder
+    private func stepContent(_ session: LessonSession) -> some View {
+        switch session.phase {
+        case .answering, .answered:
+            if let step = session.currentStep {
+                exerciseView(step.exercise, session: session)
+                    .id(step.id)
+                    .transition(stepTransition)
+                    .overlay(alignment: .bottom) {
+                        if let result = session.currentResult {
+                            banner(result, session: session)
+                                .transition(bannerTransition)
+                        }
+                    }
+                    .animation(animation, value: session.currentResult)
+            }
+        case .outOfHearts:
+            endState(
+                systemImage: "heart.slash",
+                title: Text("Out of hearts"),
+                message: Text("This lesson ends here and is not saved. A heart comes back every 4 hours."),
+                button: "End lesson"
+            )
+        case .finished:
+            endState(
+                systemImage: "checkmark.seal",
+                title: Text("Lesson complete"),
+                message: Text("\(session.correctCount) of \(session.answers.count) correct"),
+                button: "Done"
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func exerciseView(_ exercise: Exercise, session: LessonSession) -> some View {
+        switch exercise {
+        case .predictOutput(let item):
+            PredictOutputExerciseView(item: item, onAnswer: session.record)
+        case .tapTheLine(let item):
+            TapTheLineExerciseView(item: item, onAnswer: session.record)
+        }
+    }
+
+    /// The banner fits at default sizes. At the largest sizes it scrolls so Continue stays reachable.
+    private func banner(_ result: AnswerResult, session: LessonSession) -> some View {
+        ViewThatFits(in: .vertical) {
+            ResultBanner(result: result, variant: session.answers.count - 1) { advance(session) }
+            ScrollView {
+                ResultBanner(result: result, variant: session.answers.count - 1) { advance(session) }
+            }
+        }
+    }
+
+    private func endState(systemImage: String, title: Text, message: Text, button: LocalizedStringKey) -> some View {
+        ScrollView {
+            VStack(spacing: Spacing.md) {
+                PlaceholderContent(systemImage: systemImage, title: title, message: message)
+                PrimaryButton(button) { dismiss() }
+            }
+            .padding(Spacing.screen)
+        }
+        .transition(stepTransition)
+    }
+
+    private var unavailable: some View {
+        VStack(spacing: Spacing.md) {
+            PlaceholderContent(
+                systemImage: "exclamationmark.triangle",
+                title: Text("Lesson unavailable"),
+                message: Text("This lesson could not be loaded.")
+            )
+            PrimaryButton("Close") { dismiss() }
+        }
+        .padding(Spacing.screen)
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    // MARK: - Actions
+
+    private func requestQuit(_ session: LessonSession) {
+        if session.canQuitWithoutConfirmation {
+            dismiss()
+        } else {
+            confirmsQuit = true
+        }
+    }
+
+    private func advance(_ session: LessonSession) {
+        withAnimation(animation) { session.advance() }
+    }
+
+    // MARK: - Motion (fades only under Reduce Motion)
+
+    private var animation: Animation {
+        reduceMotion ? .easeInOut(duration: Motion.quick) : .spring(duration: Motion.quick * 2)
+    }
+
+    private var bannerTransition: AnyTransition {
+        reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity)
+    }
+
+    private var stepTransition: AnyTransition {
+        reduceMotion ? .opacity : .asymmetric(
+            insertion: .move(edge: .trailing).combined(with: .opacity),
+            removal: .opacity
+        )
+    }
+
+    private func modeTag(_ mode: LessonSession.Mode) -> LocalizedStringKey? {
+        switch mode {
+        case .lesson: nil
+        case .replay: "Replay: half XP"
+        case .review: "Practice: no hearts"
+        }
+    }
+}
+
+#Preview("Light") { LessonRunnerView(session: LessonRunnerPreview.session()) }
+
+#Preview("Dark") {
+    LessonRunnerView(session: LessonRunnerPreview.session(mode: .replay)).preferredColorScheme(.dark)
+}
+
+#Preview("Largest Dynamic Type") {
+    LessonRunnerView(session: LessonRunnerPreview.session()).dynamicTypeSize(.accessibility5)
+}
+
+private enum LessonRunnerPreview {
+    static func session(mode: LessonSession.Mode = .lesson) -> LessonSession {
+        let exercises: [Exercise] = [
+            .predictOutput(ExercisePreviewData.predictOutput),
+            .tapTheLine(ExercisePreviewData.tapTheLine),
+        ]
+        let lesson = Lesson(
+            id: "preview",
+            unitId: "u01",
+            title: "Preview",
+            step: .learnByHand,
+            estimatedMinutes: 3,
+            exercises: exercises.map { .staticExercise(id: $0.id) }
+        )
+        return LessonSession(lesson: lesson, exercises: exercises, mode: mode, hearts: 5)
+    }
+}
