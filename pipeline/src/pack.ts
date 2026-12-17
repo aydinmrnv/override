@@ -119,6 +119,37 @@ const byId = (a: JSONObject, b: JSONObject) => {
   return x < y ? -1 : x > y ? 1 : 0;
 };
 
+/**
+ * Live steps and the field that names their stored definition (docs/12-data-models.md, Lesson).
+ * The backend grades against that definition; see backend/supabase/functions/_shared/live-content.ts.
+ */
+export const LIVE_REF_ID_FIELDS = {
+  promptDuel: "goalId",
+  teachItBack: "exerciseId",
+  explain: "itemId",
+} as const;
+
+/**
+ * Every live step needs a static fallback in the same unit (docs/06-ai-system.md, Fallbacks): the app
+ * shows it offline, out of Sparks, or when the daily AI cap is reached. A lesson without one is rejected.
+ */
+function checkLiveRef(lessonId: string, unitId: string, ref: JSONObject, exerciseIds: Set<string>): void {
+  const type = String(ref.type);
+  if (!Object.hasOwn(LIVE_REF_ID_FIELDS, type)) {
+    throw new Error(`Lesson ${lessonId} has a live step of unknown type "${type}"`);
+  }
+  const idField = LIVE_REF_ID_FIELDS[type as keyof typeof LIVE_REF_ID_FIELDS];
+  if (typeof ref[idField] !== "string" || ref[idField] === "") {
+    throw new Error(`Lesson ${lessonId} has a live ${type} step without "${idField}"`);
+  }
+  if (typeof ref.fallbackId !== "string" || ref.fallbackId === "") {
+    throw new Error(`Lesson ${lessonId} has a live ${type} step without a fallbackId`);
+  }
+  if (!exerciseIds.has(ref.fallbackId)) {
+    throw new Error(`Lesson ${lessonId} live ${type} fallback ${ref.fallbackId} is not a static exercise in unit ${unitId}`);
+  }
+}
+
 /** The pack for one unit. Lessons and exercises are sorted by id so the output is stable. */
 export function buildPack(content: AuthoredContent, unitId: string, version: number): ContentPack {
   const unit = content.units.get(unitId);
@@ -154,6 +185,7 @@ export function buildPack(content: AuthoredContent, unitId: string, version: num
       if (ref.kind === "teachCard" && !teachCardIds.has(String(ref.id))) {
         throw new Error(`Lesson ${String(lesson.id)} references teach card ${String(ref.id)}, which is not in unit ${unitId}`);
       }
+      if (ref.kind === "live") checkLiveRef(String(lesson.id), unitId, ref, exerciseIds);
     }
   }
   return { formatVersion: PACK_FORMAT_VERSION, unitId, version, tracks: [], units: [unit], lessons, exercises };
