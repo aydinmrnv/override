@@ -2,17 +2,17 @@
 
 ## Principles
 
-- **Generous free plan.** Anyone can learn the core curriculum for free. Paid unlocks AI coaching, speed, and depth.
+- **Generous free plan.** Anyone can learn the core curriculum for free. Paid unlocks more live AI practice, speed, and depth.
 - **Never block mid-lesson.** Paywalls appear at natural moments, never in the middle of an exercise.
 - **Cheap.** Override is the most affordable serious option. Prices can rise later for new users once there is traction.
 - **All digital purchases through Apple IAP**, handled by **RevenueCat** (decided 2026-12-03; free up to $2,500 monthly tracked revenue, then 1%). Organizations may be billed directly (Apple allows apps sold directly to organizations to use other payment methods).
 
 ## At launch
 
-Decided 2026-12-03 (planning round 2). The full model below ships at launch, including live AI, Sparks, and Spark packs. It replaces the earlier lean MVP plan (hearts and subscription only).
+Decided 2026-12-03 (planning round 2). The full model below ships at launch, including live AI, Sparks, and Spark packs. It replaces the earlier lean MVP plan (hearts and subscription only). Prices and plans are unchanged by the 2026-12-17 pivot; only exercise names and the daily puzzle name changed (Daily Bug is now Daily Catch).
 
-- **Free:** every lesson, streaks, XP, Daily Bug, widget, 5 hearts (1 refills every 4 hours), 10 Sparks per day, a preview of each boss level.
-- **Paid** (monthly, annual with 14-day trial, founding lifetime): unlimited hearts, 1,500 Sparks per month, 2 streak freezes per month, the Daily Bug archive, early access to new units (1 to 2 weeks before free users), full boss levels.
+- **Free:** every lesson, streaks, XP, Daily Catch, widget, 5 hearts (1 refills every 4 hours), 10 Sparks per day, a preview of each boss level.
+- **Paid** (monthly, annual with 14-day trial, founding lifetime): unlimited hearts, 1,500 Sparks per month, 2 streak freezes per month, the Daily Catch archive, early access to new units (1 to 2 weeks before free users), full boss levels.
 - **AI spend caps:** when the free daily cap is hit, free users get pre-generated fallbacks for live exercises (no Spark charged). Paid users keep live AI up to a separate paid cap. See `06-ai-system.md`.
 - Paywall moments: end of onboarding (skippable), out of hearts, out of Sparks, boss levels.
 
@@ -33,14 +33,14 @@ Apple Small Business Program: 15% commission. Net per paying user is roughly $25
 | Feature | Free | Paid |
 |---|---|---|
 | All core lessons (static exercises) | Yes | Yes |
-| Streaks, XP, Daily Bug, widget | Yes | Yes |
+| Streaks, XP, Daily Catch, widget | Yes | Yes |
 | Hearts | 5, refill 1 per 4 hours | Unlimited |
-| AI exercises (Spot the Bug pool, Code Review pool) | Counted against daily Sparks | Included in monthly Sparks |
+| Pool AI exercises (Spot the Hallucination; Spot the Bug and Code Review in AI for Coding) | Counted against daily Sparks | Included in monthly Sparks |
 | Sparks | 10/day (don't accumulate past 10) | 1,500/month (roll over up to 1 month) |
-| Prompt Duel, Build Challenge, Teach It Back | Uses Sparks | Uses Sparks |
+| Prompt Duel, Teach It Back, Spot the Hallucination Explain | Uses Sparks | Uses Sparks |
 | Boss levels | Preview of step 1 | Yes |
 | Streak freezes | Earn 1 at 7 and 30 days | 2 per month |
-| Daily Bug archive | No | Yes |
+| Daily Catch archive | No | Yes |
 | New units | When released | 1 to 2 weeks early |
 | Live AI when the free daily cap is hit | Pre-generated fallback, no Spark charged | Live AI continues (separate cap) |
 | Adaptive weak-spot review | No | Yes |
@@ -64,8 +64,8 @@ Sparks are the in-app currency for AI-powered exercises. Never call them tokens 
 - Pool AI exercise: 1 (free users), included (paid users, still decremented but from a large grant)
 - Prompt Duel: 1
 - Teach It Back: 1
-- Spot the Bug Explain step: 1
-- Build Challenge: 3 per attempt
+- Spot the Hallucination Explain step: 1
+- Build Challenge (Later, moved out of launch on 2026-12-17): 3 per attempt
 
 ### Packs (consumable IAP)
 | Pack | Price | AI cost to us (est.) |
@@ -107,7 +107,7 @@ Ids must match in App Store Connect, RevenueCat, and `ios/Config/Products.storek
 ## Paywall design rules
 
 The paywall is a **RevenueCat Paywall** (built in the RevenueCat dashboard, styled with our colors and fonts), so copy, layout, and plan order can change without an app update and can be A/B tested with RevenueCat Experiments. These rules apply to whatever is configured there:
-- Headline about outcome, not features: "Learn to build with AI. And actually understand it."
+- Headline about outcome, not features: "Get better answers from AI. Know when to trust them."
 - Annual plan preselected, showing per-month equivalent ($2.50/month).
 - Clear trial terms and renewal price (App Store requirement).
 - Restore purchases link. Terms and Privacy links.
@@ -122,8 +122,8 @@ The paywall is a **RevenueCat Paywall** (built in the RevenueCat dashboard, styl
 - Restore purchases must work.
 
 ## Additional revenue (later)
-1. **Sponsored tracks:** developer tool companies pay to sponsor a free track teaching their product (clearly labeled "Sponsored"). Content still goes through the verification pipeline. Requires a few thousand active users.
-2. **School and team licenses:** per-seat pricing ($3 to $5/student/month), teacher dashboard. Billed directly to the organization.
+1. **Sponsored tracks:** a company pays to sponsor a free job track (clearly labeled "Sponsored"). Content still goes through the verification pipeline, and lessons stay tool-neutral outside the sponsored track. Requires a few thousand active users.
+2. **School and team licenses** (not at launch): per-seat pricing ($3 to $5/student/month), teacher dashboard. Billed directly to the organization.
 3. **Paid certificates:** small one-time fee for a verified completion certificate (via IAP).
 4. **Win-back offers:** discounted annual for lapsed subscribers.
 5. **Regional pricing:** lower prices in price-sensitive markets via App Store Connect.

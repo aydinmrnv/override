@@ -104,6 +104,7 @@ describe("verifyPath (no Docker)", () => {
     const written = JSON.parse(await readFile(file, "utf8"));
     expect(written.verification).toEqual({
       passed: true,
+      method: "codeExecution",
       checks: ["schema", "explanation-length", "links", "options-unique", "line-length", "runs", "output-matches-answer", "distractors-differ"],
       verifiedAt: "2026-11-23T10:00:00Z",
       pipelineVersion: "9.9.9",

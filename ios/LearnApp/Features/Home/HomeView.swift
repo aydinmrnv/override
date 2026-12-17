@@ -5,12 +5,14 @@ import SwiftUI
 
 /// Learn tab: the learning path. Placeholder until M3.
 struct HomeView: View {
-    @Environment(PurchaseService.self) private var purchases
-
     // Placeholder values until ProgressStore and SparkService exist.
     private let streak = 0
     private let sparks = 0
-    private let hearts = Hearts()
+    private static let firstLessonId = "u01-l01"
+
+    @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
+    @State private var showsLesson = false
+    @State private var showsOutOfHearts = false
 
     var body: some View {
         NavigationStack {
@@ -28,6 +30,38 @@ struct HomeView: View {
             }
             .background(LearnColor.background)
             .navigationTitle("Learn")
+            // Temporary entry until the path nodes exist: start the first lesson.
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Start lesson", systemImage: "play.fill", action: startLesson)
+                }
+            }
+            .fullScreenCover(isPresented: $showsLesson) {
+                LessonRunnerView(lessonId: Self.firstLessonId, heartsStore: heartsStore)
+            }
+            .sheet(isPresented: $showsOutOfHearts) {
+                OutOfHeartsSheet(
+                    context: .path,
+                    nextRefill: heartsStore?.nextRefill,
+                    canPractice: false,
+                    onKeepGoing: {
+                        showsOutOfHearts = false
+                        showsLesson = true
+                    },
+                    onPractice: {},
+                    onClose: { showsOutOfHearts = false }
+                )
+            }
+        }
+    }
+
+    /// With 0 hearts, Start opens `OutOfHeartsSheet` instead of the lesson (S9).
+    private func startLesson() {
+        heartsStore?.refresh()
+        if heartsStore?.isOutOfHearts == true {
+            showsOutOfHearts = true
+        } else {
+            showsLesson = true
         }
     }
 
@@ -47,21 +81,25 @@ struct HomeView: View {
             value: sparks,
             accessibilityLabel: Text("\(sparks) \(Brand.currencyName(for: sparks))")
         )
-        switch hearts.available(at: .now, isPaid: purchases.isPaid) {
-        case .unlimited:
+        if heartsStore?.hasUnlimitedHearts == true {
+            // Paid learners (docs/08-monetization.md).
             StatPill(unlimited: .hearts, accessibilityLabel: Text("Unlimited hearts"))
-        case .limited(let count):
-            StatPill(.hearts, value: count, accessibilityLabel: Text("\(count) hearts"))
+        } else {
+            // Refreshes each minute so refilled hearts show up.
+            TimelineView(.everyMinute) { _ in
+                let hearts = heartsStore?.available ?? Hearts.maximum
+                StatPill(.hearts, value: hearts, accessibilityLabel: Text("\(hearts) hearts"))
+            }
         }
     }
 }
 
-#Preview("Light") { HomeView().environment(PurchaseService()) }
+#Preview("Light") { HomeView().environment(HeartsStore(defaults: UserDefaults())) }
 
 #Preview("Dark, paid") {
     HomeView()
-        .environment(PurchaseService(entitlement: Entitlement(plan: .lifetime)))
+        .environment(HeartsStore(defaults: UserDefaults(), hasUnlimitedHearts: true))
         .preferredColorScheme(.dark)
 }
 
-#Preview("Largest Dynamic Type") { HomeView().environment(PurchaseService()).dynamicTypeSize(.accessibility5) }
+#Preview("Largest Dynamic Type") { HomeView().dynamicTypeSize(.accessibility5) }

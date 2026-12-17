@@ -67,7 +67,7 @@ private struct PaywallHeader: View {
         case .sparks: Text("Get \(Self.monthlySparks) \(Brand.currencyName(for: Self.monthlySparks)) every month for live AI.")
         case .boss: Text("Finish the boss level and every one after it.")
         case .earlyAccess: Text("Play new units up to 2 weeks early.")
-        case .archive: Text("Replay every past Daily Bug.")
+        case .archive: Text("Replay every past \(Brand.dailyPuzzleName).")
         case .onboarding, .settings, .profile: nil
         }
     }

@@ -14,7 +14,7 @@ struct RootView: View {
             Tab("Learn", systemImage: "point.topleft.down.to.point.bottomright.curvepath.fill", value: .learn) {
                 HomeView()
             }
-            Tab("Daily", systemImage: "ladybug.fill", value: .daily) {
+            Tab("Daily", systemImage: "sparkle.magnifyingglass", value: .daily) {
                 DailyBugView()
             }
             Tab("Profile", systemImage: "person.crop.circle.fill", value: .profile) {
