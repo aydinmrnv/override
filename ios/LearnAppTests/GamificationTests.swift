@@ -176,8 +176,8 @@ struct XPRulesTests {
     }
 
     @Test(arguments: [(0, 10), (3, 16), (5, 20), (-2, 10), (9, 20)])
-    func promptDuelScalesAndClampsScore(score: Int, expected: Int) {
-        #expect(XPRules.baseXP(for: .promptDuel(promptScore: score)) == expected)
+    func promptDuelScalesWithRequirementsAndCapsAt20(passed: Int, expected: Int) {
+        #expect(XPRules.baseXP(for: .promptDuel(requirementsPassed: passed)) == expected)
     }
 
     @Test func replayEarnsHalfRoundedDown() {
