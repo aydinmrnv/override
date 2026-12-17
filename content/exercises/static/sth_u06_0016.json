@@ -1,0 +1,80 @@
+{
+  "id": "sth_u06_0016",
+  "type": "spotHallucination",
+  "unitId": "u06",
+  "concepts": [
+    "grounding",
+    "invented-fact"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+    }
+  ],
+  "explanation": "Hiring isn't in the notes. Asking for a supporting line for each point exposes it quickly.",
+  "payload": {
+    "task": "Summarize the meeting notes in 3 points.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Notes: launch moved to May 10.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " Sam owns the press release.",
+        "role": "source"
+      },
+      {
+        "id": "src3",
+        "text": " Budget stays the same.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The launch is now May 10.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "Sam is writing the press release.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The team is hiring two designers.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "fixOptions": [
+      "Are you sure about this?",
+      "For each point, quote the line from the notes that supports it",
+      "Make it shorter"
+    ],
+    "fixAnswerIndex": 1,
+    "ai": {
+      "claim": "All three points are from the notes.",
+      "caughtLine": "You're right, the notes don't mention hiring."
+    }
+  }
+}

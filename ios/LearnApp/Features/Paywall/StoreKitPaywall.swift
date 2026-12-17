@@ -9,9 +9,13 @@ import SwiftUI
 /// close button always visible.
 struct StoreKitPaywall: View {
     let trigger: PaywallTrigger
+    /// Hidden in onboarding, where "Continue for free" is the way out.
+    var showsCloseButton = true
+    /// Called after a purchase that made the learner paid.
+    var onFinish: () -> Void = {}
 
     @Environment(PurchaseService.self) private var purchases
-    @Environment(\.dismiss) private var dismiss
+    private let config = AppConfig.load()
 
     var body: some View {
         SubscriptionStoreView(productIDs: StoreCatalog.subscriptionIDs) {
@@ -19,17 +23,34 @@ struct StoreKitPaywall: View {
         }
         .subscriptionStoreControlStyle(.prominentPicker)
         .storeButton(.visible, for: .restorePurchases)
-        .storeButton(.visible, for: .cancellation)
+        .storeButton(showsCloseButton ? .visible : .hidden, for: .cancellation)
+        .modifier(PolicyLinks(config: config))
         .onInAppPurchaseCompletion { _, result in
             if case .success(.success(let verification)) = result,
                case .verified(let transaction) = verification {
                 await transaction.finish()
             }
             await purchases.refresh()
-            if purchases.isPaid { dismiss() }
+            if purchases.isPaid { onFinish() }
         }
         .tint(LearnColor.accent)
         .background(LearnColor.background)
+    }
+}
+
+/// Terms and Privacy links (App Store paywall rule), from `WEBSITE_BASE_URL`.
+/// Left out while the website address is not set.
+private struct PolicyLinks: ViewModifier {
+    let config: AppConfig?
+
+    func body(content: Content) -> some View {
+        if let terms = config?.termsURL, let privacy = config?.privacyURL {
+            content
+                .subscriptionStorePolicyDestination(url: terms, for: .termsOfService)
+                .subscriptionStorePolicyDestination(url: privacy, for: .privacyPolicy)
+        } else {
+            content
+        }
     }
 }
 
