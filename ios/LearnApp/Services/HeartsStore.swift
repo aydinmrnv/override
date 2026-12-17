@@ -70,6 +70,12 @@ final class HeartsStore {
         save()
     }
 
+    /// Back to full hearts (sign out, account deletion, guest reset).
+    func reset() {
+        hearts = .full
+        save()
+    }
+
     private func save() {
         if let data = try? JSONEncoder().encode(hearts) {
             defaults.set(data, forKey: Self.storageKey)

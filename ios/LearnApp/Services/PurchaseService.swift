@@ -35,8 +35,8 @@ final class PurchaseService {
             #if DEBUG
             Purchases.logLevel = .info
             #endif
-            // Anonymous RevenueCat id for now. Once auth exists, `logIn` with the
-            // Supabase user id so the webhook can match purchases to learners.
+            // Starts anonymous; `identify(userId:)` logs in with the Supabase user id so
+            // the webhook can match purchases to learners.
             Purchases.configure(withAPIKey: apiKey)
             backend = .revenueCat
             listener = Task { [weak self] in
@@ -55,6 +55,21 @@ final class PurchaseService {
                     await self?.refresh()
                 }
             }
+        }
+    }
+
+    /// Uses the Supabase user id as the RevenueCat app user id (docs/09-architecture.md).
+    /// Guests have one too, and linking Apple keeps it, so no aliasing is needed. `nil`
+    /// (signed out, deleted) goes back to an anonymous RevenueCat id.
+    func identify(userId: String?) async {
+        guard backend == .revenueCat, Purchases.isConfigured else { return }
+        if let userId {
+            guard Purchases.shared.appUserID != userId,
+                  let (info, _) = try? await Purchases.shared.logIn(userId)
+            else { return }
+            apply(info)
+        } else if !Purchases.shared.isAnonymous, let info = try? await Purchases.shared.logOut() {
+            apply(info)
         }
     }
 

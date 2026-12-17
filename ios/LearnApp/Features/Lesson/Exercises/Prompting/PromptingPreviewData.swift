@@ -97,6 +97,10 @@ enum PromptingPreviewData {
             hasHallucination: true,
             hallucinationSpanIds: ["a3"],
             hallucinationType: "invented-fact",
+            diagnosisOptions: ["Not in the article", "Wrong number", "Outdated", "Quote changed meaning"],
+            diagnosisAnswerIndex: 0,
+            fixOptions: ["Are you sure?", "For each point, quote the sentence from the article that supports it", "Write it again"],
+            fixAnswerIndex: 1,
             ai: .init(claim: "Trust me, it's all in there.", caughtLine: "You're right, the article never mentions accidents.")
         )
     )

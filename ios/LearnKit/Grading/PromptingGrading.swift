@@ -84,6 +84,48 @@ public func grade(_ item: SpotHallucination, selectedSpanIds: Set<String>, allSu
     return AnswerResult(item, isCorrect: isCorrect, correctAnswer: reveal)
 }
 
+/// The steps of one Spot the Hallucination item, in order (docs/05-exercise-types.md, answer
+/// modes). Find always comes first. Diagnose and Fix follow only when the item has a made-up
+/// claim and stores options for them, so difficulty ramps by content, not by code.
+public enum SpotHallucinationStage: Hashable, Sendable {
+    case find
+    case diagnose
+    case fix
+}
+
+public func stages(of item: SpotHallucination) -> [SpotHallucinationStage] {
+    let p = item.payload
+    guard p.hasHallucination, !p.hallucinationSpanIds.isEmpty else { return [.find] }
+    var result: [SpotHallucinationStage] = [.find]
+    if let options = p.diagnosisOptions, !options.isEmpty, p.diagnosisAnswerIndex != nil { result.append(.diagnose) }
+    if let options = p.fixOptions, !options.isEmpty, p.fixAnswerIndex != nil { result.append(.fix) }
+    return result
+}
+
+/// Spot the Hallucination, Diagnose mode: the chosen problem is the stored one.
+public func grade(_ item: SpotHallucination, diagnosisIndex: Int) -> AnswerResult {
+    let p = item.payload
+    let options = p.diagnosisOptions ?? []
+    let key = p.diagnosisAnswerIndex ?? -1
+    return AnswerResult(
+        item,
+        isCorrect: options.indices.contains(diagnosisIndex) && diagnosisIndex == key,
+        correctAnswer: .option(index: key, text: optionText(options, key))
+    )
+}
+
+/// Spot the Hallucination, Fix mode: the chosen follow-up is the stored one.
+public func grade(_ item: SpotHallucination, fixIndex: Int) -> AnswerResult {
+    let p = item.payload
+    let options = p.fixOptions ?? []
+    let key = p.fixAnswerIndex ?? -1
+    return AnswerResult(
+        item,
+        isCorrect: options.indices.contains(fixIndex) && fixIndex == key,
+        correctAnswer: .option(index: key, text: optionText(options, key))
+    )
+}
+
 /// Build the Prompt: every required slot holds an accepted chip, every placed chip is accepted
 /// for its slot, and no "never" chip is used.
 /// - Parameter placements: slot id to chip id. Empty optional slots are fine.

@@ -103,6 +103,41 @@ struct SpotHallucinationGradingTests {
         #expect(grade(clean, selectedSpanIds: [], allSupported: true).isCorrect)
         #expect(!grade(clean, selectedSpanIds: ["a1"], allSupported: false).isCorrect)
         #expect(grade(clean, selectedSpanIds: ["a1"], allSupported: false).correctAnswer == .allSupported)
+        #expect(stages(of: clean) == [.find])
+    }
+
+    @Test func diagnoseAndFixFollowFind() {
+        #expect(stages(of: item) == [.find, .diagnose, .fix])
+        #expect(grade(item, diagnosisIndex: 0).isCorrect)
+        #expect(!grade(item, diagnosisIndex: 1).isCorrect)
+        #expect(!grade(item, diagnosisIndex: 9).isCorrect)
+        #expect(grade(item, diagnosisIndex: 2).correctAnswer == .option(index: 0, text: "Not in the article"))
+        #expect(grade(item, fixIndex: 1).isCorrect)
+        #expect(!grade(item, fixIndex: 0).isCorrect)
+    }
+
+    @Test func stagesFollowTheStoredOptions() {
+        let p = item.payload
+        let findOnly = SpotHallucination(
+            id: "sth_find",
+            unitId: "u01",
+            concepts: ["checking"],
+            difficulty: 1,
+            language: .text,
+            explanation: "The article never mentions accidents.",
+            payload: SpotHallucinationPayload(
+                task: p.task,
+                source: p.source,
+                answer: p.answer,
+                hasHallucination: true,
+                hallucinationSpanIds: ["a3"],
+                hallucinationType: "invented-fact",
+                diagnosisOptions: p.diagnosisOptions,
+                diagnosisAnswerIndex: p.diagnosisAnswerIndex
+            )
+        )
+        #expect(stages(of: findOnly) == [.find, .diagnose])
+        #expect(!grade(findOnly, fixIndex: 0).isCorrect)
     }
 }
 

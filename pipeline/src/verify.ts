@@ -10,6 +10,7 @@ import {
   checkPickBetterPrompt,
   checkPredictAISays,
   checkSpotHallucination,
+  checkSpotHallucinationFix,
   verificationMethodFor,
   type RecordedRunsResult,
 } from "./checks/prompting.ts";
@@ -74,7 +75,7 @@ async function typeChecks(item: Exercise, deps: VerifyDeps, onRates: (r: RunRate
     case "tapTheLine":
       return checkTapTheLine(item.payload);
     case "spotHallucination":
-      return checkSpotHallucination(item.payload);
+      return [...checkSpotHallucination(item.payload), ...checkSpotHallucinationFix(item.payload, item.basedOn)];
     case "pickBetterPrompt":
       return recorded(await checkPickBetterPrompt(item.id, item.payload, records));
     case "buildThePrompt":

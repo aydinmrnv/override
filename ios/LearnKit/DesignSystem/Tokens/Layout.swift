@@ -31,6 +31,8 @@ public enum Size {
     public static let minTouchTarget: CGFloat = 44
     /// Hairline borders on cards and secondary buttons.
     public static let borderWidth: CGFloat = 1
+    /// The system Sign in with Apple button (fixed height; the label does not scale).
+    public static let appleButtonHeight: CGFloat = 50
 }
 
 /// Opacity tokens.

@@ -1,0 +1,96 @@
+import Foundation
+
+/// Typed calls to the product's own API (Supabase Edge Functions, docs/13-backend-api.md).
+/// The caller passes the access token, which `AuthService` keeps fresh.
+actor APIClient {
+    /// `<project>/functions/v1`.
+    let functionsURL: URL
+    let anonKey: String
+    let transport: any HTTPTransport
+
+    init(functionsURL: URL, anonKey: String, transport: any HTTPTransport) {
+        self.functionsURL = functionsURL
+        self.anonKey = anonKey
+        self.transport = transport
+    }
+
+    /// `DELETE /me`: deletes the account and all server data. `appleAuthorizationCode` lets the
+    /// server revoke the Sign in with Apple token; guests send none.
+    func deleteMe(accessToken: String, appleAuthorizationCode: String?) async throws -> DeleteMeResponse {
+        try await send(
+            "me",
+            method: "DELETE",
+            body: DeleteMeRequest(appleAuthorizationCode: appleAuthorizationCode),
+            accessToken: accessToken
+        )
+    }
+
+    private func send<Response: Decodable & Sendable>(
+        _ path: String,
+        method: String,
+        body: (some Encodable & Sendable)?,
+        accessToken: String
+    ) async throws -> Response {
+        var request = URLRequest(url: functionsURL.appending(path: path))
+        request.httpMethod = method
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONEncoder().encode(body)
+        }
+        let data: Data
+        let response: HTTPURLResponse
+        do {
+            (data, response) = try await transport.send(request)
+        } catch {
+            throw APIError.network
+        }
+        guard (200..<300).contains(response.statusCode) else {
+            let failure = try? JSONDecoder().decode(APIErrorBody.self, from: data)
+            throw APIError.server(status: response.statusCode, code: failure?.error.code ?? "INTERNAL")
+        }
+        do {
+            return try JSONDecoder().decode(Response.self, from: data)
+        } catch {
+            throw APIError.invalidResponse
+        }
+    }
+}
+
+/// Errors from the product API. `code` is the backend's error code (`UNAUTHORIZED`, `NOT_FOUND`, ...).
+nonisolated enum APIError: Error, Equatable, Sendable {
+    case network
+    case invalidResponse
+    case server(status: Int, code: String)
+}
+
+/// The standard error body: `{ "error": { "code": "...", "message": "..." } }`.
+nonisolated struct APIErrorBody: Decodable, Sendable {
+    nonisolated struct Detail: Decodable, Sendable {
+        let code: String
+        let message: String
+    }
+
+    let error: Detail
+}
+
+/// `DELETE /me` body (`DeleteMeBodySchema` in `backend/supabase/functions/_shared/schemas/me.ts`).
+nonisolated struct DeleteMeRequest: Encodable, Sendable {
+    let appleAuthorizationCode: String?
+
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(appleAuthorizationCode, forKey: .appleAuthorizationCode)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case appleAuthorizationCode
+    }
+}
+
+/// `DELETE /me` response (`DeleteMeResponseSchema`).
+nonisolated struct DeleteMeResponse: Decodable, Equatable, Sendable {
+    let deleted: Bool
+    let appleTokenRevoked: Bool
+}

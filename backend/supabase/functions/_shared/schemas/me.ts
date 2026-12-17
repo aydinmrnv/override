@@ -44,3 +44,22 @@ export type MeResponse = z.infer<typeof MeResponseSchema>;
 
 /** GET /me takes no query parameters. Unknown fields are rejected. */
 export const MeQuerySchema = z.object({}).strict();
+
+/**
+ * DELETE /me body. `appleAuthorizationCode` comes from a fresh Sign in with Apple prompt
+ * (docs/19-screens.md, S45): the server trades it for a refresh token and revokes it, as
+ * Apple requires. Guests and learners who cancel the prompt send `{}`.
+ */
+export const DeleteMeBodySchema = z.object({
+  appleAuthorizationCode: z.string().min(1).max(2048).optional(),
+}).strict();
+
+export type DeleteMeBody = z.infer<typeof DeleteMeBodySchema>;
+
+export const DeleteMeResponseSchema = z.object({
+  deleted: z.literal(true),
+  /** True when the Sign in with Apple token was revoked. False for guests or when revocation failed. */
+  appleTokenRevoked: z.boolean(),
+}).strict();
+
+export type DeleteMeResponse = z.infer<typeof DeleteMeResponseSchema>;
