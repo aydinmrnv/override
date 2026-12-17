@@ -5,6 +5,7 @@ import SwiftUI
 /// Profile tab: streak, XP, stats, Sparks, settings, subscription. Plan and settings for now.
 struct ProfileView: View {
     @AppStorage(Haptics.enabledKey) private var hapticsEnabled = Haptics.enabledByDefault
+    @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
 
     var body: some View {
         NavigationStack {
@@ -26,6 +27,14 @@ struct ProfileView: View {
                     Text("Settings")
                 }
                 .listRowBackground(LearnColor.surface)
+                #if DEBUG
+                Section {
+                    Button { onboarding?.reset() } label: { Text(verbatim: "Replay onboarding") }
+                } header: {
+                    Text(verbatim: "Debug")
+                }
+                .listRowBackground(LearnColor.surface)
+                #endif
             }
             .scrollContentBackground(.hidden)
             .background(LearnColor.background)

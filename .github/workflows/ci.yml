@@ -61,7 +61,8 @@ jobs:
           area() { if [ "$all" = true ] || echo "$changed" | grep -qE "$1"; then echo true; else echo false; fi; }
           echo "pipeline=$(area '^(pipeline|content|schemas)/')" >> "$GITHUB_OUTPUT"
           echo "backend=$(area '^backend/')" >> "$GITHUB_OUTPUT"
-          echo "web=$(area '^(web|server)/')" >> "$GITHUB_OUTPUT"
+          # The site reads brand words from Brand.swift, so a rename rebuilds it.
+          echo "web=$(area '^(web|server|ios/LearnKit/Brand)/')" >> "$GITHUB_OUTPUT"
 
           # Content to verify: every exercise when running everything, else only the changed exercise files (units and lessons are not exercises).
           if [ "$all" = true ]; then
@@ -227,6 +228,10 @@ jobs:
             site=web/dist
           fi
           echo "site=$site" >> "$GITHUB_OUTPUT"
+      - name: Site build tests
+        if: hashFiles('web/package.json') != ''
+        working-directory: web
+        run: node --test
       - name: Check links
         run: node .github/scripts/check-copy.mjs links "${{ steps.build.outputs.site }}"
       - name: Em dashes in copy

@@ -5,6 +5,7 @@ import SwiftUI
 struct LearnApp: App {
     @State private var purchases: PurchaseService
     @State private var heartsStore = HeartsStore()
+    @State private var onboardingStore = OnboardingStore()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -18,6 +19,7 @@ struct LearnApp: App {
             RootView()
                 .environment(heartsStore)
                 .environment(purchases)
+                .environment(onboardingStore)
                 .tint(LearnColor.accent)
                 // Paid learners have unlimited hearts (docs/08-monetization.md).
                 .onChange(of: purchases.isPaid, initial: true) { _, isPaid in
