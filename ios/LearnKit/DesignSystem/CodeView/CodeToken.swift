@@ -41,11 +41,6 @@ public enum CodeLineSelection {
     /// Single select: tapping a new line replaces the selection, tapping the selected line clears it.
     /// Multi select: tapping toggles the line.
     public static func toggling(_ line: Int, in selection: Set<Int>, allowsMultiple: Bool) -> Set<Int> {
-        if allowsMultiple {
-            var result = selection
-            if result.contains(line) { result.remove(line) } else { result.insert(line) }
-            return result
-        }
-        return selection == [line] ? [] : [line]
+        SpanSelection.toggling(line, in: selection, allowsMultiple: allowsMultiple)
     }
 }
