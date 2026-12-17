@@ -1,15 +1,15 @@
 import SwiftUI
 
 private enum TextBlockSamples {
-    static let answer: [TextSpan] = [
-        TextSpan(id: "s1", text: "The report says sales grew 12% in March."),
-        TextSpan(id: "s2", text: "Growth came mostly from the new online store."),
-        TextSpan(id: "s3", text: "The CEO called it the best quarter in company history."),
+    static let answer: [TextBlockSpan] = [
+        TextBlockSpan(id: "s1", text: "The report says sales grew 12% in March."),
+        TextBlockSpan(id: "s2", text: "Growth came mostly from the new online store."),
+        TextBlockSpan(id: "s3", text: "The CEO called it the best quarter in company history."),
     ]
-    static let prompt: [TextSpan] = [
-        TextSpan(id: "p1", text: "Write a polite reminder to my client about the late invoice."),
-        TextSpan(id: "p2", text: "Their card number is 4111 1111 1111 1111."),
-        TextSpan(id: "p3", text: "Keep it under 80 words."),
+    static let prompt: [TextBlockSpan] = [
+        TextBlockSpan(id: "p1", text: "Write a polite reminder to my client about the late invoice."),
+        TextBlockSpan(id: "p2", text: "Their card number is 4111 1111 1111 1111."),
+        TextBlockSpan(id: "p3", text: "Keep it under 80 words."),
     ]
     static let source = "Sales grew 12% in March, mostly from the new online store. The team expects a slower April."
 }

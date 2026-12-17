@@ -2,7 +2,7 @@ import SwiftUI
 
 /// One tappable unit of text in a `TextBlock`: a sentence or a phrase.
 /// `id` is what an exercise key refers to (Tap the Part, Spot the Hallucination).
-public struct TextSpan: Identifiable, Hashable, Sendable {
+public struct TextBlockSpan: Identifiable, Hashable, Sendable {
     public let id: String
     public let text: String
 

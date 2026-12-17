@@ -26,7 +26,7 @@ public struct TextBlock: View {
         case highlight([TextHighlight])
     }
 
-    private let spans: [TextSpan]
+    private let spans: [TextBlockSpan]
     private let style: Style
     private let mode: Mode
     private let showsHeader: Bool
@@ -39,7 +39,7 @@ public struct TextBlock: View {
     ///   - style: Prompt, AI answer, or source. Sets the header and font.
     ///   - mode: Interaction mode.
     ///   - showsHeader: Shows the "Prompt", "AI wrote this", or "Source" label.
-    public init(_ spans: [TextSpan], style: Style, mode: Mode = .readOnly, showsHeader: Bool = true) {
+    public init(_ spans: [TextBlockSpan], style: Style, mode: Mode = .readOnly, showsHeader: Bool = true) {
         self.spans = spans
         self.style = style
         self.mode = mode
@@ -48,7 +48,7 @@ public struct TextBlock: View {
 
     /// A single read-only paragraph.
     public init(_ text: String, style: Style, showsHeader: Bool = true) {
-        self.init([TextSpan(id: "0", text: text)], style: style, showsHeader: showsHeader)
+        self.init([TextBlockSpan(id: "0", text: text)], style: style, showsHeader: showsHeader)
     }
 
     public var body: some View {
