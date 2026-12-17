@@ -34,7 +34,7 @@ struct BundledPackTests {
             #expect(pack.skipped.isEmpty, "\(pack.skipped)")
             #expect(pack.unitId == entry.unitId)
             #expect(pack.version == entry.version)
-            #expect(pack.exercises.count == entry.itemCount)
+            #expect(pack.exercises.count + pack.teachCards.count == entry.itemCount)
             #expect(pack.units.map(\.id) == [entry.unitId])
             #expect(pack.lessons.allSatisfy { $0.unitId == entry.unitId })
             #expect(pack.exercises.allSatisfy { $0.item.id.contains("_\(entry.unitId)_") })
