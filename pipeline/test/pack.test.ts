@@ -78,6 +78,22 @@ describe("content packs", () => {
     expect(() => bundle(content, undefined, NOW)).toThrow(/po_u01_9999/);
   });
 
+  it("rejects a live step without a valid static fallback", async () => {
+    const content = clone(await readAuthoredContent(CONTENT));
+    const lesson = content.lessons[0]!;
+    const staticId = String(content.exercises.find((e) => e.unitId === lesson.unitId && e.type !== "teachCard")!.id);
+    const withRef = (ref: Record<string, unknown>) => {
+      const c = clone(content);
+      (c.lessons[0]!.exercises as unknown[]).push(ref);
+      return () => bundle(c, undefined, NOW);
+    };
+    expect(withRef({ kind: "live", type: "promptDuel", goalId: "goal_x" })).toThrow(/without a fallbackId/);
+    expect(withRef({ kind: "live", type: "promptDuel", goalId: "goal_x", fallbackId: "btp_nope" })).toThrow(/btp_nope is not a static exercise/);
+    expect(withRef({ kind: "live", type: "teachItBack", fallbackId: staticId })).toThrow(/without "exerciseId"/);
+    expect(withRef({ kind: "live", type: "buildChallenge", challengeId: "bc", fallbackId: staticId })).toThrow(/unknown type/);
+    expect(withRef({ kind: "live", type: "promptDuel", goalId: "goal_x", fallbackId: staticId })).not.toThrow();
+  });
+
   it("reads a teach card from content/exercises and packs it with its lesson", async () => {
     const dir = await mkdtemp(path.join(tmpdir(), "content-"));
     await cp(CONTENT, dir, { recursive: true });

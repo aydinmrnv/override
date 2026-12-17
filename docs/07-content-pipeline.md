@@ -170,6 +170,7 @@ Hand Fix, Build Challenge, and Code X-ray checks moved to Later with those types
 
 - Target per unit (where the unit uses the type): 30 to 50 Spot the Hallucination, 20 to 30 Predict What the AI Will Say, 15 to 25 Pick the Better Prompt. AI for Coding: 25 to 50 Spot the Bug, 15 Code Review, 30 Predict Output.
 - A learner should rarely see a repeat. The app tracks seen item ids and serves unseen ones first.
+- Every `live` lesson step (`promptDuel` with `goalId`, `teachItBack` with `exerciseId`, `explain` with `itemId`) must carry a `fallbackId` that names a static exercise in the same unit. Building packs (`pnpm bundle-packs`, checked in CI) rejects a lesson that breaks this (issue #75).
 - If a learner exhausts a pool, seen items come back, oldest first. There is no live-generated fallback: items without a reviewed key never reach learners (see `06-ai-system.md`).
 - The Daily Catch draws from the same verified pools and never repeats an item within 12 months.
 
