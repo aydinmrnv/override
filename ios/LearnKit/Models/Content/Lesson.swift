@@ -31,8 +31,11 @@ public struct Lesson: Codable, Hashable, Sendable, Identifiable {
 }
 
 /// The lesson's place in the 4-step rhythm, or a checkpoint or boss level.
+/// `learnIdea` and `fixFollowUp` are the prompting steps (docs/18-lesson-plan.md); `learnByHand` and
+/// `fixByHand` are the pre-pivot names and still decode.
 public enum LessonStep: String, Codable, Hashable, Sendable, CaseIterable {
-    case learnByHand, directAI, checkAI, fixByHand, checkpoint, boss
+    case learnIdea, directAI, checkAI, fixFollowUp, checkpoint, boss
+    case learnByHand, fixByHand
 }
 
 /// One entry in a lesson's `exercises` array, keyed by `kind`.

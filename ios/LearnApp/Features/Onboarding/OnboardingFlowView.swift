@@ -1,0 +1,122 @@
+import DesignSystem
+import Models
+import SwiftUI
+
+/// Onboarding (docs/19-screens.md, S1 to S7): welcome, the first puzzle, three quick
+/// questions, and the notification primer, in one `NavigationStack`. Shown by `RootView` in
+/// place of the tabs until `OnboardingStore.hasOnboarded` is true.
+struct OnboardingFlowView: View {
+    @Environment(OnboardingStore.self) private var store
+    @State private var flow: OnboardingFlow
+    private let puzzle: FirstPuzzle?
+    private let permission: any NotificationPermission
+
+    init(
+        puzzle: FirstPuzzle? = FirstPuzzle.bundled(),
+        permission: any NotificationPermission = SystemNotificationPermission()
+    ) {
+        self.puzzle = puzzle
+        self.permission = permission
+        _flow = State(initialValue: OnboardingFlow(includesFirstPuzzle: puzzle != nil))
+    }
+
+    var body: some View {
+        @Bindable var flow = flow
+        NavigationStack(path: $flow.path) {
+            WelcomeView { advance(from: .welcome) }
+                .navigationDestination(for: OnboardingStep.self) { step in
+                    destination(for: step)
+                        .navigationBarBackButtonHidden(OnboardingFlow.hidesBackButton(on: step))
+                }
+        }
+        .task {
+            // Skip S4 when the system prompt was already answered (a reinstall).
+            flow.includesNotifications = await permission.isUndetermined()
+        }
+    }
+
+    @ViewBuilder
+    private func destination(for step: OnboardingStep) -> some View {
+        @Bindable var store = store
+        switch step {
+        case .welcome:
+            EmptyView()
+        case .firstPuzzle:
+            if let puzzle {
+                FirstPuzzleView(puzzle: puzzle, progress: flow.progress(at: step)) { solved in
+                    store.answers.solvedFirstPuzzle = solved
+                    advance(from: step)
+                }
+            }
+        case .frequency:
+            OnboardingQuestionView(
+                question: "How often do you use AI?",
+                options: OnboardingQuestions.frequency,
+                selection: $store.answers.frequency,
+                progress: flow.progress(at: step)
+            ) { advance(from: step) }
+        case .purpose:
+            OnboardingQuestionView(
+                question: "What do you use it for most?",
+                options: OnboardingQuestions.purpose,
+                selection: $store.answers.purpose,
+                progress: flow.progress(at: step)
+            ) { advance(from: step) }
+        case .dailyGoal:
+            OnboardingQuestionView(
+                question: "Pick a daily goal.",
+                options: OnboardingQuestions.dailyGoal,
+                selection: dailyGoalSelection,
+                progress: flow.progress(at: step)
+            ) { advance(from: step) }
+        case .notifications:
+            NotificationPrimerView(
+                progress: flow.progress(at: step),
+                onTurnOn: {
+                    Task {
+                        _ = await permission.request()
+                        advance(from: step)
+                    }
+                },
+                onNotNow: { advance(from: step) }
+            )
+        }
+    }
+
+    /// The daily goal always has a value (default 1 lesson), so Continue starts enabled.
+    private var dailyGoalSelection: Binding<DailyGoal?> {
+        Binding(
+            get: { store.answers.dailyGoal },
+            set: { if let goal = $0 { store.answers.dailyGoal = goal } }
+        )
+    }
+
+    private func advance(from step: OnboardingStep) {
+        if flow.advance(from: step) {
+            store.complete()
+        }
+    }
+}
+
+/// Grants nothing and shows no prompt, for previews.
+nonisolated private struct PreviewPermission: NotificationPermission {
+    func isUndetermined() async -> Bool { true }
+    func request() async -> Bool { false }
+}
+
+#Preview("Light") {
+    OnboardingFlowView(permission: PreviewPermission())
+        .environment(OnboardingStore(defaults: UserDefaults(suiteName: "preview.onboarding") ?? .standard))
+}
+
+#Preview("Dark") {
+    OnboardingFlowView(permission: PreviewPermission())
+        .environment(OnboardingStore(defaults: UserDefaults(suiteName: "preview.onboarding") ?? .standard))
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Largest Dynamic Type") {
+    OnboardingFlowView(permission: PreviewPermission())
+        .environment(OnboardingStore(defaults: UserDefaults(suiteName: "preview.onboarding") ?? .standard))
+        .dynamicTypeSize(.accessibility5)
+}

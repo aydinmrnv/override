@@ -15,9 +15,9 @@ import {
 } from "./checks/prompting.ts";
 import { checkTapTheLine } from "./checks/tapTheLine.ts";
 import type { RecordStore } from "./records.ts";
-import { checkExplanation } from "./checks/text.ts";
+import { checkExplanation, checkLineLengths, MAX_TEACH_CARD_SENTENCES } from "./checks/text.ts";
 import { fail, pass, type CheckResult } from "./checks/types.ts";
-import { ExerciseEnvelopeSchema, ExerciseSchema, isVerifiableType, type Exercise } from "./schemas.ts";
+import { ExerciseEnvelopeSchema, ExerciseSchema, isVerifiableType, TeachCardSchema, type Exercise } from "./schemas.ts";
 
 export interface VerifyDeps {
   run: Runner;
@@ -88,7 +88,22 @@ async function typeChecks(item: Exercise, deps: VerifyDeps, onRates: (r: RunRate
   }
 }
 
+/** Teach cards are not graded but state facts, so they are cited facts: a source, working links, a short body. */
+async function checkTeachCard(raw: unknown, deps: VerifyDeps): Promise<CheckResult[]> {
+  const parsed = TeachCardSchema.safeParse(raw);
+  if (!parsed.success) return [fail("schema", formatZodError(parsed.error))];
+  const card = parsed.data;
+  return [
+    pass("schema"),
+    checkExplanation("body", card.payload.body, MAX_TEACH_CARD_SENTENCES),
+    ...checkLineLengths("line-length", (card.payload.code ?? []).map((text, i) => ({ label: `code line ${i + 1}`, text }))),
+    checkCitedFact(card.basedOn),
+    await deps.links.check(card.basedOn.map((b) => b.url)),
+  ];
+}
+
 async function checkItem(raw: unknown, deps: VerifyDeps, onRates: (r: RunRates) => void): Promise<CheckResult[]> {
+  if (field(raw, "type") === "teachCard") return checkTeachCard(raw, deps);
   const envelope = ExerciseEnvelopeSchema.safeParse(raw);
   if (!envelope.success) return [fail("schema", formatZodError(envelope.error))];
 

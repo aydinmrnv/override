@@ -90,10 +90,15 @@ struct HomeView: View {
             value: sparks,
             accessibilityLabel: Text("\(sparks) \(Brand.currencyName(for: sparks))")
         )
-        // Refreshes each minute so refilled hearts show up. Paid (unlimited) waits for M6.
-        TimelineView(.everyMinute) { _ in
-            let hearts = heartsStore?.available ?? Hearts.maximum
-            StatPill(.hearts, value: hearts, accessibilityLabel: Text("\(hearts) hearts"))
+        if heartsStore?.hasUnlimitedHearts == true {
+            // Paid learners (docs/08-monetization.md).
+            StatPill(unlimited: .hearts, accessibilityLabel: Text("Unlimited hearts"))
+        } else {
+            // Refreshes each minute so refilled hearts show up.
+            TimelineView(.everyMinute) { _ in
+                let hearts = heartsStore?.available ?? Hearts.maximum
+                StatPill(.hearts, value: hearts, accessibilityLabel: Text("\(hearts) hearts"))
+            }
         }
     }
 }
@@ -104,8 +109,9 @@ struct HomeView: View {
         .environment(ProgressStore.preview())
 }
 
-#Preview("Dark") {
+#Preview("Dark, paid") {
     HomeView()
+        .environment(HeartsStore(defaults: UserDefaults(), hasUnlimitedHearts: true))
         .environment(ProgressStore.preview())
         .preferredColorScheme(.dark)
 }
