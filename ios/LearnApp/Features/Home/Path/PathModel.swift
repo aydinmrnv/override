@@ -11,8 +11,8 @@ import Models
 /// - A lesson that is not in the bundled packs yet, or has nothing this build can play, is
 ///   "coming soon" and never blocks the lessons after it.
 /// - Checkpoint and boss nodes are "coming soon" until their screens exist (#65, #89).
-struct PathModel: Hashable {
-    struct UnitSection: Hashable, Identifiable {
+nonisolated struct PathModel: Hashable {
+    nonisolated struct UnitSection: Hashable, Identifiable {
         let id: String
         /// 1-based position on the path.
         let number: Int
@@ -24,15 +24,15 @@ struct PathModel: Hashable {
         let nodes: [Node]
     }
 
-    struct Node: Hashable, Identifiable {
-        enum Kind: Hashable {
+    nonisolated struct Node: Hashable, Identifiable {
+        nonisolated enum Kind: Hashable {
             /// 1-based lesson number within its unit.
             case lesson(number: Int)
             case checkpoint
             case boss
         }
 
-        enum State: Hashable {
+        nonisolated enum State: Hashable {
             case locked, current, complete, comingSoon
         }
 
@@ -119,7 +119,7 @@ struct PathModel: Hashable {
 
 extension PathModel {
     /// The path for the bundled content and the learner's progress.
-    init(library: ContentLibrary, completedLessonIds: Set<String>) {
+    nonisolated init(library: ContentLibrary, completedLessonIds: Set<String>) {
         self.init(
             units: Array(library.units.values),
             lessons: library.lessons,

@@ -27,6 +27,7 @@ private func model(
     return PathModel(units: units, lessons: lessons, isPlayable: { !unplayable.contains($0.id) }, completedLessonIds: completed)
 }
 
+@MainActor
 private func state(_ model: PathModel, _ id: String) -> PathModel.Node.State? {
     model.units.flatMap(\.nodes).first { $0.id == id }?.state
 }
