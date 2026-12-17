@@ -4,12 +4,14 @@ import SwiftUI
 @main
 struct LearnApp: App {
     @State private var heartsStore = HeartsStore()
+    @State private var onboardingStore = OnboardingStore()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(heartsStore)
+                .environment(onboardingStore)
                 .tint(LearnColor.accent)
         }
         .onChange(of: scenePhase) { _, phase in

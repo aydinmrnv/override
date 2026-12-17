@@ -1,0 +1,71 @@
+import Foundation
+import Observation
+
+/// One screen of onboarding, in order (docs/19-screens.md, S1 to S5).
+///
+/// Sign in with Apple (S5) and the onboarding paywall (S6) join this list when accounts
+/// (issue #30) and the paywall (issue #36) ship.
+enum OnboardingStep: Hashable, Sendable, CaseIterable {
+    case welcome
+    case firstPuzzle
+    case frequency
+    case purpose
+    case dailyGoal
+    case notifications
+}
+
+/// Which step is showing and what comes next. `OnboardingFlowView` binds its
+/// `NavigationStack` to `path`; the welcome screen is the root.
+@Observable
+final class OnboardingFlow {
+    /// Pushed steps after welcome.
+    var path: [OnboardingStep] = []
+    /// False only if the bundled puzzle failed to load, so onboarding never gets stuck.
+    let includesFirstPuzzle: Bool
+    /// False when notification permission was already decided (a reinstall): S4 is skipped.
+    var includesNotifications = true
+
+    init(includesFirstPuzzle: Bool = true) {
+        self.includesFirstPuzzle = includesFirstPuzzle
+    }
+
+    /// The steps this learner sees, in order.
+    var steps: [OnboardingStep] {
+        OnboardingStep.allCases.filter { step in
+            switch step {
+            case .firstPuzzle: includesFirstPuzzle
+            case .notifications: includesNotifications
+            default: true
+            }
+        }
+    }
+
+    var currentStep: OnboardingStep { path.last ?? .welcome }
+
+    /// The step after `step`, or `nil` when `step` is the last one.
+    func next(after step: OnboardingStep) -> OnboardingStep? {
+        let steps = steps
+        guard let index = steps.firstIndex(of: step), index + 1 < steps.count else { return nil }
+        return steps[index + 1]
+    }
+
+    /// Pushes the step after `step`. Returns true when there is none: onboarding is done.
+    @discardableResult
+    func advance(from step: OnboardingStep) -> Bool {
+        guard let next = next(after: step) else { return true }
+        path.append(next)
+        return false
+    }
+
+    /// Share of onboarding reached on `step`, from 0 to 1, for the thin progress bar.
+    func progress(at step: OnboardingStep) -> Double {
+        let steps = steps
+        guard let index = steps.firstIndex(of: step), steps.count > 1 else { return 0 }
+        return Double(index) / Double(steps.count - 1)
+    }
+
+    /// You can't un-solve a puzzle (S2): no way back onto it or past it to welcome.
+    static func hidesBackButton(on step: OnboardingStep) -> Bool {
+        step == .firstPuzzle || step == .frequency
+    }
+}
