@@ -54,7 +54,7 @@ Rule: **the app must never depend on the owner's server.** If the home server or
 - **Identity:** a random install UUID as the distinct id. Never the Supabase user id, never email or name.
 - **Off:** session replay, autocapture, IP capture (`$ip` discarded), feature flags at launch.
 - **Opt-out:** toggle in Settings > Privacy ("Share anonymous usage data", on by default; anonymous analytics does not require ATT).
-- **App Privacy label:** "Usage Data" and "Diagnostics", not linked to the user, not used for tracking.
+- **App Privacy label:** PostHog data is anonymous and never used for tracking. On the label, Usage Data (Product Interaction) and Diagnostics (Performance Data) are still marked linked, because the server stores progress and AI call stats by user id; the install id is Device ID, not linked. Full answers in `20-app-store-submission.md`.
 
 ### Event list
 
@@ -147,12 +147,12 @@ Funnels to build first: onboarding (open → first puzzle solved → onboarding 
 
 - [ ] Name cleared, App Store name reserved, domain bought, website moved to the domain.
 - [ ] Privacy policy, terms, support page live. URLs in App Store Connect.
-- [ ] App Privacy labels filled in (PostHog usage data, purchases via RevenueCat, user content for live AI).
-- [ ] Age rating questionnaire (13+ intent; live AI user-generated text: moderation described).
+- [ ] App Privacy labels filled in as in `20-app-store-submission.md` (PostHog usage data, purchases via RevenueCat, user content for live AI).
+- [ ] Age rating questionnaire answered and overridden to 13+ (`20-app-store-submission.md`); live AI moderation described in review notes.
 - [ ] Account deletion works end to end (signed-in and guest).
 - [ ] StoreKit products approved: monthly, annual with trial, founding lifetime, standard lifetime, 3 Spark packs.
 - [ ] App Store server notifications URL points to RevenueCat; RevenueCat webhook points to prod `/revenuecat/webhook`; App Store Connect API key added to RevenueCat.
 - [ ] AI caps set, alerts tested, fallbacks present for every live exercise.
 - [ ] Backups running for 7 days, one restore tested.
-- [ ] Review notes for Apple: guest mode needs no login; how to reach a live AI exercise and a boss level.
+- [ ] Review notes for Apple pasted from `20-app-store-submission.md`: guest mode needs no login; how to reach a live AI exercise and a boss level; sandbox purchase steps.
 - [ ] TestFlight metrics checked against `15-roadmap.md` targets.
