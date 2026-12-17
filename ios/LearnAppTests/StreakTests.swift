@@ -89,7 +89,8 @@ struct StreakTests {
     @Test func theSameDayCountsOnce() {
         var streak = Streak.empty
         streak.recordGoalMet(on: day("2026-12-17"), isPaid: false)
-        #expect(streak.recordGoalMet(on: day("2026-12-17"), isPaid: false) == nil)
+        let result1 = streak.recordGoalMet(on: day("2026-12-17"), isPaid: false)
+        #expect(result1 == nil)
         #expect(streak.current == 1)
         #expect(streak.counts(day("2026-12-17")))
         #expect(!streak.counts(day("2026-12-18")))
@@ -112,9 +113,11 @@ struct StreakTests {
         #expect(streak.current == 0)
         #expect(streak.longest == 3)
         // Settling again the same day changes nothing.
-        #expect(streak.settle(today: day("2026-12-14")) == .unchanged)
+        let result2 = streak.settle(today: day("2026-12-14"))
+        #expect(result2 == .unchanged)
         // A new streak starts at 1.
-        #expect(streak.recordGoalMet(on: day("2026-12-14"), isPaid: false)?.to == 1)
+        let result3 = streak.recordGoalMet(on: day("2026-12-14"), isPaid: false)
+        #expect(result3?.to == 1)
     }
 
     @Test func aFreezeSavesOneMissedDay() {
@@ -125,7 +128,8 @@ struct StreakTests {
         #expect(streak.freezes == 0)
         #expect(streak.current == 7)
         #expect(streak.frozenDays == [day("2026-12-08")])
-        #expect(streak.recordGoalMet(on: day("2026-12-09"), isPaid: false)?.to == 8)
+        let result4 = streak.recordGoalMet(on: day("2026-12-09"), isPaid: false)
+        #expect(result4?.to == 8)
     }
 
     @Test func aFrozenStreakSurvivesWithoutPlayingToday() {
@@ -133,7 +137,8 @@ struct StreakTests {
         _ = streak.settle(today: day("2026-12-09"))
         // Not played on 12-09: on 12-10 that day is missed and no freeze is left.
         #expect(streak.length(on: day("2026-12-09")) == 7)
-        #expect(streak.settle(today: day("2026-12-10")) == .lost(previous: 7))
+        let result5 = streak.settle(today: day("2026-12-10"))
+        #expect(result5 == .lost(previous: 7))
     }
 
     @Test func tooFewFreezesResetsAndKeepsThem() {
@@ -146,10 +151,12 @@ struct StreakTests {
 
     @Test func twoFreezesCoverTwoMissedDays() {
         var streak = Streak(current: 5, longest: 5, lastActiveDay: day("2026-12-05"), freezes: 2)
-        #expect(streak.settle(today: day("2026-12-08")) == .freezesUsed(count: 2, streak: 5))
+        let result6 = streak.settle(today: day("2026-12-08"))
+        #expect(result6 == .freezesUsed(count: 2, streak: 5))
         #expect(streak.freezes == 0)
         #expect(streak.frozenDays == [day("2026-12-06"), day("2026-12-07")])
-        #expect(streak.recordGoalMet(on: day("2026-12-08"), isPaid: false)?.to == 6)
+        let result7 = streak.recordGoalMet(on: day("2026-12-08"), isPaid: false)
+        #expect(result7?.to == 6)
     }
 
     @Test func recordingAfterAGapSettlesFirst() {
@@ -184,12 +191,15 @@ struct StreakTests {
 
     @Test func paidGetsTwoFreezesOncePerMonth() {
         var streak = Streak.empty
-        #expect(streak.grantMonthlyFreezes(on: day("2026-12-01")))
+        let result8 = streak.grantMonthlyFreezes(on: day("2026-12-01"))
+        #expect(result8)
         #expect(streak.freezes == 2)
-        #expect(!streak.grantMonthlyFreezes(on: day("2026-12-20")))
+        let result9 = streak.grantMonthlyFreezes(on: day("2026-12-20"))
+        #expect(!result9)
         #expect(streak.freezes == 2)
         // Freezes do not stack past 2 in the next month.
-        #expect(!streak.grantMonthlyFreezes(on: day("2027-01-01")))
+        let result10 = streak.grantMonthlyFreezes(on: day("2027-01-01"))
+        #expect(!result10)
         #expect(streak.freezes == 2)
         #expect(streak.freezesGrantedMonth == "2027-01")
     }
@@ -203,10 +213,13 @@ struct StreakTests {
         // Landing in Los Angeles: it is 12-17 there. The streak is safe and does not grow.
         let landed = LocalDay(date("2026-12-17T18:00:00-08:00"), in: la)
         #expect(streak.length(on: landed) == 1)
-        #expect(streak.recordGoalMet(on: landed, isPaid: false) == nil)
+        let result11 = streak.recordGoalMet(on: landed, isPaid: false)
+        #expect(result11 == nil)
         // 12-18 in Los Angeles already counted in Tokyo.
-        #expect(streak.recordGoalMet(on: day("2026-12-18"), isPaid: false) == nil)
-        #expect(streak.recordGoalMet(on: day("2026-12-19"), isPaid: false)?.to == 2)
+        let result12 = streak.recordGoalMet(on: day("2026-12-18"), isPaid: false)
+        #expect(result12 == nil)
+        let result13 = streak.recordGoalMet(on: day("2026-12-19"), isPaid: false)
+        #expect(result13?.to == 2)
     }
 
     @Test func travelEastKeepsAStreakPlayedEveryLocalDay() {
