@@ -249,7 +249,7 @@ struct DailyGoalTests {
     @Test func defaultIsOneLesson() {
         #expect(DailyGoal.default.lessonsPerDay == 1)
         #expect(DailyGoal.default.minutes == 5)
-        #expect(DailyGoal.options == [1, 2, 3])
+        #expect(DailyGoal.allCases.map(\.lessonsPerDay) == [1, 2, 3])
     }
 
     @Test func clampsToTheOptions() {

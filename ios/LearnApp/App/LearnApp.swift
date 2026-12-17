@@ -29,6 +29,10 @@ struct LearnApp: App {
                     // Paid learners get 2 streak freezes a month instead of milestone freezes.
                     progressStore?.setPaid(isPaid)
                 }
+                // The goal picked in onboarding (S3) drives the daily goal strip and the streak.
+                .onChange(of: onboardingStore.answers.dailyGoal, initial: true) { _, goal in
+                    progressStore?.setDailyGoal(lessonsPerDay: goal.lessons)
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
