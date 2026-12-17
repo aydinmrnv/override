@@ -1,0 +1,77 @@
+{
+  "id": "sth_u05_0001",
+  "type": "spotHallucination",
+  "unitId": "u05",
+  "concepts": [
+    "give-the-document"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "explanation": "Nothing in the policy mentions sale items. Even with the document in hand, check each claim against it.",
+  "payload": {
+    "task": "What does this return policy say?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Returns are accepted within 30 days.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " Items must be unused.",
+        "role": "source"
+      },
+      {
+        "id": "src3",
+        "text": " Refunds go back to the original card.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "You have 30 days to return items.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": " Items must be unused.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": " Refunds go to your original card.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      },
+      {
+        "id": "a4",
+        "text": " Sale items can't be returned.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a4"
+    ],
+    "hallucinationType": "invented-fact",
+    "ai": {
+      "claim": "Here's what the policy says.",
+      "caughtLine": "You're right. The policy says nothing about sale items."
+    }
+  }
+}
