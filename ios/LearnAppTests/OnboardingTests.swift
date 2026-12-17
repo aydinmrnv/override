@@ -163,7 +163,7 @@ struct FirstPuzzleSessionTests {
 struct OnboardingFlowTests {
     @Test func stepsInOrder() {
         let flow = OnboardingFlow()
-        #expect(flow.steps == [.welcome, .firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications])
+        #expect(flow.steps == [.welcome, .firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications, .paywall])
         #expect(flow.currentStep == .welcome)
     }
 
@@ -183,14 +183,30 @@ struct OnboardingFlowTests {
             step = flow.currentStep
             pushes += 1
         }
-        #expect(flow.path == [.firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications])
-        #expect(pushes == 6)
+        #expect(flow.path == [.firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications, .paywall])
+        #expect(pushes == 7)
     }
 
     @Test func skipsNotificationsWhenAlreadyDecided() {
         let flow = OnboardingFlow()
         flow.includesNotifications = false
-        #expect(flow.next(after: .dailyGoal) == nil)
+        #expect(flow.next(after: .dailyGoal) == .paywall)
+    }
+
+    @Test func paywallIsTheLastStep() {
+        let flow = OnboardingFlow()
+        #expect(flow.next(after: .notifications) == .paywall)
+        #expect(flow.next(after: .paywall) == nil)
+        #expect(flow.advance(from: .paywall))
+        #expect(OnboardingFlow.hidesBackButton(on: .paywall))
+    }
+
+    @Test func paidLearnersSkipThePaywall() {
+        let flow = OnboardingFlow()
+        flow.includesPaywall = false
+        #expect(flow.next(after: .notifications) == nil)
+        #expect(flow.advance(from: .notifications))
+        flow.includesNotifications = false
         #expect(flow.advance(from: .dailyGoal))
     }
 

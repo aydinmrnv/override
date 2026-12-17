@@ -10,11 +10,17 @@ nonisolated struct AppConfig: Equatable, Sendable {
     /// and grants no secret access. Nil when not set, so the app falls back to
     /// plain StoreKit (local StoreKit testing, CI, previews).
     let revenueCatAPIKey: String?
+    /// The public website (`/terms/`, `/privacy/`, `/support/`). Nil until it is set.
+    let websiteURL: URL?
+
+    var termsURL: URL? { websiteURL?.appending(path: "terms/") }
+    var privacyURL: URL? { websiteURL?.appending(path: "privacy/") }
 
     enum Key {
         static let apiBaseURL = "APIBaseURL"
         static let supabaseAnonKey = "SupabaseAnonKey"
         static let revenueCatAPIKey = "RevenueCatAPIKey"
+        static let websiteURL = "WebsiteBaseURL"
     }
 
     /// Returns nil if the base URL is missing or invalid.
@@ -31,6 +37,9 @@ nonisolated struct AppConfig: Equatable, Sendable {
             .trimmingCharacters(in: .whitespaces)
         // An unexpanded "$(REVENUECAT_API_KEY)" means the build setting is missing.
         revenueCatAPIKey = revenueCatKey.isEmpty || revenueCatKey.contains("$(") ? nil : revenueCatKey
+        websiteURL = (infoDictionary[Key.websiteURL] as? String)
+            .flatMap(URL.init(string:))
+            .flatMap { $0.scheme == "https" && $0.host() != nil ? $0 : nil }
     }
 
     static func load(from bundle: Bundle = .main) -> AppConfig? {
