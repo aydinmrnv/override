@@ -4,12 +4,13 @@
 
 **Working name: Override.** Everything must be built so the name can change with a one-line edit.
 
-- App Store name: `Override: Code with AI` (22 characters, decided 2026-12-03).
-- Subtitle (draft): `Catch the AI's bugs. Daily.` (keep under 30 characters, keyword-rich).
+- App Store name: `Override: Get Better at AI` (26 characters, decided 2026-12-17, replaces `Override: Code with AI`).
+- Subtitle: `Prompt smarter in 5 min a day` (29 characters, decided 2026-12-17).
+- The working name stays until the name check (issue #10). Only the part before the colon is the brand.
 
 ### Why Override
-- To override is to take control back: you read what the AI wrote, decide if it's right, and change it when it isn't.
-- It names the core skill the app teaches: never accept AI output on trust.
+- To override is to take control back: you tell the AI what you want, decide if its answer is right, and change it when it isn't.
+- It names the core skill the app teaches: get good answers from AI, and never accept them on trust.
 
 ### Known considerations
 - "Override" is a common word. Search the App Store, trademarks, and domains before any paid commitment.
@@ -40,25 +41,38 @@ enum Brand {
 
 Localized strings reference these through interpolation, for example `"Welcome to %@"` with `Brand.appName`. Renaming = edit `Brand` + App Store metadata + icon.
 
+`Brand.tagline` changed on 2026-12-17 for the pivot (the code still has the old value until the iOS rename issue lands). `dailyPuzzleName` is new: the daily puzzle's name appears in copy, share cards, the widget, and notifications, so it lives in `Brand` too. Internal ids (`daily_bugs` table, `DailyBug` feature folder) stay neutral and are not renamed for copy changes.
+
 ## The AI's voice (no mascot)
 
-**There is no mascot.** The AI is simply "the AI". When the AI writes code, it is labeled as AI-written. When it explains something, it explains it in the app's voice.
+**There is no mascot.** The AI is simply "the AI". Anything the AI produced in an exercise (an answer, a summary, a draft, code) is labeled as AI output. When the app itself explains something, it uses the app's voice, not the AI's.
+
+### The AI badge
+
+A small "AI" badge sits next to every piece of AI output. No avatar.
+
+| Output | Label |
+|---|---|
+| Text answers (summaries, emails, facts, plans) | "AI said this" |
+| Code (AI for Coding track) | "AI wrote this" |
+| A real recorded or live output shown after an answer | "What the AI actually said" |
 
 ### Two modes
 
-The AI appears as a small "AI" badge with an "AI wrote this" label next to the code it wrote. No avatar.
+1. **Teacher mode** (teach cards, explanations, hints): calm, clear, encouraging, precise. This is the app talking, so it has no badge.
+2. **Confident mode** (Spot the Hallucination, Predict What the AI Will Say, Prompt Duel, Code Review): sure of itself, fluent, and sometimes wrong. It answers prompts literally and never admits doubt until it is caught. Good-natured when caught.
 
-1. **Teacher mode** (lessons, explanations, hints): calm, clear, encouraging, precise.
-2. **Confident mode** (bug exercises, code reviews, prompt duels): sure of itself, writes code fast and sometimes wrong. Good-natured when caught.
+The modes make it clear when the app is teaching (trust it) versus when the AI is being tested (check it). Visually: the AI badge and a subtle style difference between the two modes. Exact treatment is part of the design issue (open question 4).
 
-The modes make it clear when the AI is teaching (trust it) versus being tested (check it). Visually: a small "AI" badge and a subtle style difference between the two modes. Exact treatment TBD.
+**Recorded and live outputs are real.** The AI's confident mode is a voice for intros and reactions ("Trust me, it's all in there."). The answers learners judge are real model outputs from recorded runs or live calls, lightly trimmed, never invented to sound like a model (see `05-exercise-types.md`).
 
 ### Personality
-- Confident, witty, never mean.
-- Owns mistakes with humor: "Ok fine. That was a bug."
+- Confident, fluent, never mean.
+- Owns mistakes with humor: "Ok fine. I made that up."
 - Celebrates the learner when they win.
 - Never condescending about not knowing things.
 - Not childish. Audience is teens and adults.
+- Tool-neutral: the AI is never presented as ChatGPT, Claude, Gemini, or any other product.
 
 ## Voice and copy
 
@@ -74,13 +88,14 @@ The modes make it clear when the AI is teaching (trust it) versus being tested (
 | Moment | Copy |
 |---|---|
 | Correct answer | "Nice. You caught it." |
-| Wrong answer | "Not quite. Look at line 3 again." |
-| AI's buggy code intro | "Trust me, this works." |
-| AI caught | "Ok fine. That was a bug." |
+| Wrong answer | "Not quite. Check the second sentence against the article." |
+| AI's confident intro (Spot the Hallucination) | "Here's your summary. Trust me, it's all in there." |
+| AI caught | "Ok fine. I made that up." |
+| After Pick the Better Prompt | "Here's what each prompt actually got." |
 | Streak at risk (notification) | "Your streak misses you." |
-| Daily Catch share | "I made today's catch in 14s. Can you?" |
+| Daily Catch share | "I caught today's AI mistake in 14s. Can you?" |
 | Out of Sparks | "The AI is out of energy for today. Get more Sparks or come back tomorrow." |
-| Paywall headline | "Learn to build with AI. And actually understand it." |
+| Paywall headline | "Get better answers from AI. Know when to trust them." |
 
 ## Visual identity (summary, details in 11-design.md)
 - One accent color plus neutrals. Accent TBD. A warm `celebration` color is reserved for the streak flame and celebrations.
