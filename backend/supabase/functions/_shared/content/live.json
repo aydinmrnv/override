@@ -14,9 +14,28 @@
       "maxPromptChars": 400,
       "chips": null,
       "requirements": [
-        { "id": "r1", "label": "3 bullet points", "kind": "bulletCount", "equals": 3 },
-        { "id": "r2", "label": "Under 50 words", "kind": "wordCount", "max": 49 },
-        { "id": "r3", "label": "Keeps the deadline", "kind": "includesAny", "values": ["March 6", "Mar 6", "Friday"] }
+        {
+          "id": "r1",
+          "label": "3 bullet points",
+          "kind": "bulletCount",
+          "equals": 3
+        },
+        {
+          "id": "r2",
+          "label": "Under 50 words",
+          "kind": "wordCount",
+          "max": 49
+        },
+        {
+          "id": "r3",
+          "label": "Keeps the deadline",
+          "kind": "includesAny",
+          "values": [
+            "March 6",
+            "Mar 6",
+            "Friday"
+          ]
+        }
       ],
       "rubric": {
         "keyIdeas": [
@@ -28,8 +47,43 @@
         "version": "pd-rubric.v1"
       },
       "referencePrompt": "Summarize this email for my boss in exactly 3 bullet points, under 50 words total. Keep the photo deadline.",
-      "weakPrompts": ["summarize this"],
+      "weakPrompts": [
+        "summarize this"
+      ],
       "fallbackId": "btp_u03_0007"
+    }
+  ],
+  "teachItBack": [
+    {
+      "id": "tib_u01_0001",
+      "question": "Why does a vague prompt like \"write something about our product\" get a bland answer?",
+      "referenceExplanation": "The model only knows what the prompt tells it. Without the audience, the goal, and the format, it fills the gaps with the most generic choice, so the answer is bland.",
+      "keyIdeas": [
+        "the model only has what the prompt gives it",
+        "missing details (audience, goal, format) get filled with generic defaults"
+      ],
+      "misconceptions": [
+        "the model is lazy or not trying",
+        "a longer prompt is always better"
+      ],
+      "fallbackId": "mc_u01_0009"
+    }
+  ],
+  "explain": [
+    {
+      "id": "sh_u05_0001",
+      "question": "The AI said the article reports a 40% drop in costs. Why is that a hallucination?",
+      "context": "Source: \"The pilot ran for six weeks in two stores. Staff said checkout felt faster.\"\nAI answer: \"The pilot ran for six weeks and cut costs by 40%.\"",
+      "referenceExplanation": "The source never mentions costs or any percentage. The AI added a specific number that nothing in the source supports.",
+      "keyIdeas": [
+        "the source never mentions costs or a percentage",
+        "the AI added a claim the source does not support"
+      ],
+      "misconceptions": [
+        "the number is just rounded wrong",
+        "the AI misread the length of the pilot"
+      ],
+      "fallbackId": "sh_u05_0001_fb"
     }
   ]
 }

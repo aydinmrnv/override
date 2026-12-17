@@ -6,6 +6,8 @@ struct LearnApp: App {
     @State private var purchases: PurchaseService
     @State private var heartsStore = HeartsStore()
     @State private var onboardingStore = OnboardingStore()
+    // Its API is set once the learner has a session (issue #30).
+    @State private var sparksStore = SparksStore()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -20,10 +22,13 @@ struct LearnApp: App {
                 .environment(heartsStore)
                 .environment(purchases)
                 .environment(onboardingStore)
+                .environment(sparksStore)
                 .tint(LearnColor.accent)
                 // Paid learners have unlimited hearts (docs/08-monetization.md).
                 .onChange(of: purchases.isPaid, initial: true) { _, isPaid in
                     heartsStore.hasUnlimitedHearts = isPaid
+                    // A new plan brings the monthly Spark grant.
+                    Task { await sparksStore.refresh() }
                 }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -32,6 +37,8 @@ struct LearnApp: App {
             heartsStore.refresh()
             // A subscription can expire or renew while the app is in the background.
             Task { await purchases.refresh() }
+            // Claims today's free Sparks (or the monthly grant) and syncs the balance.
+            Task { await sparksStore.refresh() }
         }
     }
 }

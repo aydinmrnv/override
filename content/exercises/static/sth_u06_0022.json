@@ -1,0 +1,77 @@
+{
+  "id": "sth_u06_0022",
+  "type": "spotHallucination",
+  "unitId": "u06",
+  "concepts": [
+    "invented-fact",
+    "wrong-number"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+    }
+  ],
+  "explanation": "The post says 20 hours, and it never mentions free meals. This answer has two problems, so check every line.",
+  "payload": {
+    "task": "Summarize the job post in 3 points.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Part-time barista, 20 hours a week.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " Weekend shifts required.",
+        "role": "source"
+      },
+      {
+        "id": "src3",
+        "text": " Pay starts at $16 an hour.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "It's a part-time barista job.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "It's 30 hours a week.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "Pay starts at $16 an hour.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      },
+      {
+        "id": "a4",
+        "text": "Free meals on every shift.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2",
+      "a4"
+    ],
+    "hallucinationType": "wrong-number",
+    "ai": {
+      "claim": "Trust me, it's all in the post.",
+      "caughtLine": "You're right, it's 20 hours and no meals are mentioned."
+    }
+  }
+}

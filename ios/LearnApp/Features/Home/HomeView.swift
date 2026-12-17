@@ -5,12 +5,12 @@ import SwiftUI
 
 /// Learn tab: the learning path. Placeholder until M3.
 struct HomeView: View {
-    // Placeholder values until ProgressStore and SparkService exist.
+    // Placeholder value until ProgressStore exists.
     private let streak = 0
-    private let sparks = 0
     private static let firstLessonId = "u01-l01"
 
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
+    @Environment(SparksStore.self) private var sparksStore: SparksStore?
     @State private var showsLesson = false
     @State private var showsOutOfHearts = false
 
@@ -76,6 +76,7 @@ struct HomeView: View {
     @ViewBuilder
     private var pills: some View {
         StatPill(.streak, value: streak, accessibilityLabel: Text("\(streak) day streak"))
+        let sparks = sparksStore?.balance ?? 0
         StatPill(
             .sparks,
             value: sparks,

@@ -7,6 +7,8 @@ Deno.test("the bundled live content is valid", () => {
   assert(goal);
   assertEquals(rubricItems(goal)[0].id, "k1");
   assertEquals(bundledCatalog().promptDuelGoal("nope"), undefined);
+  assert(bundledCatalog().teachItBack("tib_u01_0001"));
+  assert(bundledCatalog().explain("sh_u05_0001"));
 });
 
 Deno.test("a good answer to the sample goal passes every requirement, a lazy one does not", () => {
@@ -20,9 +22,13 @@ Deno.test("a good answer to the sample goal passes every requirement, a lazy one
 
 Deno.test("invalid definitions are rejected", () => {
   const goal = structuredClone(bundledCatalog().promptDuelGoal("goal_email_bullets")!);
-  assertThrows(() => catalogFrom({ formatVersion: 1, promptDuel: [goal, goal] }));
-  assertThrows(() => catalogFrom({ formatVersion: 1, promptDuel: [{ ...goal, maxPromptChars: 900 }] }));
-  assertThrows(() => catalogFrom({ formatVersion: 1, promptDuel: [{ ...goal, requirements: [] }] }));
+  const tib = structuredClone(bundledCatalog().teachItBack("tib_u01_0001")!);
+  const base = { formatVersion: 1, teachItBack: [tib], explain: [] };
+  assertThrows(() => catalogFrom({ ...base, promptDuel: [goal, goal] }));
+  assertThrows(() => catalogFrom({ ...base, promptDuel: [goal], teachItBack: [tib, tib] }));
+  assertThrows(() => catalogFrom({ ...base, promptDuel: [goal], teachItBack: [{ ...tib, keyIdeas: [] }] }));
+  assertThrows(() => catalogFrom({ ...base, promptDuel: [{ ...goal, maxPromptChars: 900 }] }));
+  assertThrows(() => catalogFrom({ ...base, promptDuel: [{ ...goal, requirements: [] }] }));
   assertThrows(() =>
     catalogFrom({
       formatVersion: 1,
