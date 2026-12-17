@@ -43,13 +43,13 @@ struct MainTabsView: View {
 }
 
 #Preview("Light") {
-    MainTabsView().tint(LearnColor.accent)
+    MainTabsView().tint(LearnColor.accent).environment(PurchaseService())
 }
 
 #Preview("Dark") {
-    MainTabsView().tint(LearnColor.accent).preferredColorScheme(.dark)
+    MainTabsView().tint(LearnColor.accent).environment(PurchaseService()).preferredColorScheme(.dark)
 }
 
 #Preview("Largest Dynamic Type") {
-    MainTabsView().tint(LearnColor.accent).dynamicTypeSize(.accessibility5)
+    MainTabsView().tint(LearnColor.accent).environment(PurchaseService()).dynamicTypeSize(.accessibility5)
 }

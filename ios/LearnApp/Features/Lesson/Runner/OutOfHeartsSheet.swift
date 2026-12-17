@@ -4,8 +4,8 @@ import SwiftUI
 /// Out of hearts (docs/19-screens.md, S42). Medium sheet shown when the last heart is lost
 /// (on Continue) or when Start is tapped with 0 hearts.
 ///
-/// Offers waiting (live countdown) and practice without hearts. The "Get unlimited hearts"
-/// paywall button arrives with the paywall in M6.
+/// Offers unlimited hearts (paywall, trigger `hearts`), waiting (live countdown), and
+/// practice without hearts. After a purchase the main button becomes "Keep going".
 struct OutOfHeartsSheet: View {
     enum Context: Hashable {
         /// Opened mid-lesson. The close button ends the lesson.
@@ -23,6 +23,12 @@ struct OutOfHeartsSheet: View {
     let onPractice: () -> Void
     let onClose: () -> Void
 
+    /// Optional so previews and tests can show the sheet without purchases.
+    @Environment(PurchaseService.self) private var purchases: PurchaseService?
+    @State private var showsPaywall = false
+
+    private var isPaid: Bool { purchases?.isPaid ?? false }
+
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { timeline in
             content(remaining: nextRefill.map { max(0, $0.timeIntervalSince(timeline.date)) } ?? 0)
@@ -30,10 +36,14 @@ struct OutOfHeartsSheet: View {
         .background(LearnColor.background)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        .fullScreenCover(isPresented: $showsPaywall) {
+            PaywallScreen(trigger: .hearts)
+        }
     }
 
     private func content(remaining: TimeInterval) -> some View {
-        let heartIsBack = remaining <= 0
+        // A purchase makes hearts unlimited, so the learner can carry on right away.
+        let heartIsBack = remaining <= 0 || isPaid
         return ScrollView {
             VStack(spacing: Spacing.md) {
                 VStack(spacing: Spacing.xs) {
@@ -42,7 +52,9 @@ struct OutOfHeartsSheet: View {
                         .foregroundStyle(heartIsBack ? LearnColor.error : LearnColor.textTertiary)
                         .accessibilityHidden(true)
                     Group {
-                        if heartIsBack {
+                        if isPaid {
+                            Text("Unlimited hearts")
+                        } else if heartIsBack {
                             Text("A heart is back.")
                         } else {
                             Text("Out of hearts")
@@ -59,6 +71,8 @@ struct OutOfHeartsSheet: View {
 
                 if heartIsBack {
                     PrimaryButton("Keep going", action: onKeepGoing)
+                } else if purchases != nil {
+                    PrimaryButton("Get unlimited hearts") { showsPaywall = true }
                 }
                 if canPractice {
                     VStack(spacing: Spacing.xs) {
