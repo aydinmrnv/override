@@ -28,7 +28,13 @@ struct HomeView: View {
                             DailyGoalStrip(progress: progressStore.goalProgress)
                         }
                         PathView(model: path) { node in
-                            open(node.id, mode: node.state == .complete ? .replay : .lesson)
+                            if node.kind == .checkpoint {
+                                // No hearts needed (S30), so no out of hearts check.
+                                launch = LessonLaunch(lessonId: node.id, mode: .checkpoint,
+                                                      checkpoint: path.checkpointLaunch(for: node))
+                            } else {
+                                open(node.id, mode: node.state == .complete ? .replay : .lesson)
+                            }
                         }
                     }
                     .padding(.horizontal, Spacing.screen)
@@ -50,7 +56,8 @@ struct HomeView: View {
                     mode: launch.mode,
                     heartsStore: heartsStore,
                     progressStore: progressStore,
-                    reviewLessonId: progressStore?.mostRecentCompletedLessonId
+                    reviewLessonId: progressStore?.mostRecentCompletedLessonId,
+                    checkpoint: launch.checkpoint
                 )
             }
             .sheet(isPresented: $showsOutOfHearts, onDismiss: openPendingLaunch) {

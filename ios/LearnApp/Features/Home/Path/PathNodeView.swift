@@ -115,7 +115,8 @@ struct PathNodeView: View {
     }
 
     private var accessibilityHint: Text {
-        switch node.state {
+        if node.kind == .checkpoint, node.state == .locked { return Text("Test out") }
+        return switch node.state {
         case .current: Text("Start")
         case .complete: Text("Replay")
         case .locked, .comingSoon: Text("")

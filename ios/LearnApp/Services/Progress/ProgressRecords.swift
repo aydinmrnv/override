@@ -54,6 +54,30 @@ final class XPEventRecord {
     }
 }
 
+/// A unit's checkpoint and test out (`unit_progress` in docs/12-data-models.md). One row per
+/// unit whose checkpoint was passed. A test out keeps the lessons it marked complete here, so
+/// they count as complete without a lesson completion (they earn no XP and no daily goal).
+@Model
+final class UnitProgressRecord {
+    var clientEventId: UUID
+    var unitId: String
+    var checkpointLessonId: String
+    var checkpointPassedAt: Date
+    /// Passed while the checkpoint was ahead of the learner.
+    var testedOut: Bool
+    /// Lessons and earlier checkpoints the test out marked complete, earlier units included.
+    var testedOutLessonIds: [String]
+
+    init(unitId: String, checkpointLessonId: String, checkpointPassedAt: Date, testedOut: Bool, testedOutLessonIds: [String]) {
+        self.clientEventId = UUID()
+        self.unitId = unitId
+        self.checkpointLessonId = checkpointLessonId
+        self.checkpointPassedAt = checkpointPassedAt
+        self.testedOut = testedOut
+        self.testedOutLessonIds = testedOutLessonIds
+    }
+}
+
 /// The streak, stored as one row holding the encoded `Streak` value (`streaks` in
 /// docs/12-data-models.md). The rules live in `Streak`; this only keeps it across launches.
 @Model
@@ -77,6 +101,7 @@ enum ProgressSchema {
         LessonCompletionRecord.self,
         XPEventRecord.self,
         StreakRecord.self,
+        UnitProgressRecord.self,
     ]
 
     /// The app's progress database. `inMemory` for previews and tests; `url` for a test that

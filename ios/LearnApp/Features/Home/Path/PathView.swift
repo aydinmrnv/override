@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The scrolling path (docs/19-screens.md, S8 item 5): each unit's header, then its nodes in
 /// a gentle zigzag. Tapping a node opens its popover: the start card for current and complete
-/// lessons, a short note otherwise. `onOpen` starts (or replays) the lesson.
+/// lessons, the checkpoint card (S30) for checkpoints, a short note otherwise. `onOpen` starts (or replays) the lesson.
 struct PathView: View {
     let model: PathModel
     let onOpen: (PathModel.Node) -> Void
@@ -35,7 +35,12 @@ struct PathView: View {
         PathNodeView(node: node) { selectedNodeId = node.id }
             .popover(isPresented: isSelected(node)) {
                 Group {
-                    if node.isPlayable {
+                    if node.kind == .checkpoint, node.isPlayable {
+                        CheckpointStartCard(node: node) {
+                            selectedNodeId = nil
+                            onOpen(node)
+                        }
+                    } else if node.isPlayable {
                         LessonStartCard(node: node) {
                             selectedNodeId = nil
                             onOpen(node)
