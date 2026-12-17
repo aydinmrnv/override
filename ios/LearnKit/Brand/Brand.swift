@@ -10,7 +10,11 @@ public enum Brand {
     public static let appName = "Override"
     public static let currencyName = "Sparks"
     public static let currencyNameSingular = "Spark"
-    public static let tagline = "Learn to code with AI"
+    public static let tagline = "Get better answers from AI"
+
+    /// The daily puzzle: one Spot the Hallucination or Pick the Better Prompt
+    /// round per day, same for everyone (docs/00-decisions.md, daily puzzle).
+    public static let dailyPuzzleName = "Daily Catch"
 
     /// The currency word for a given amount ("1 Spark", "3 Sparks").
     public static func currencyName(for amount: Int) -> String {
