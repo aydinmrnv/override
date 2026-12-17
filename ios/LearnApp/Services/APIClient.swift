@@ -1,4 +1,5 @@
 import Foundation
+import Models
 
 /// Typed calls to the product's own API (Supabase Edge Functions, docs/13-backend-api.md).
 /// The caller passes the access token, which `AuthService` keeps fresh.
@@ -23,6 +24,16 @@ actor APIClient {
             body: DeleteMeRequest(appleAuthorizationCode: appleAuthorizationCode),
             accessToken: accessToken
         )
+    }
+
+    /// `GET /sparks`: balance, allowance, and recent ledger entries.
+    func getSparks(accessToken: String) async throws -> SparksSummary {
+        try await send("sparks", method: "GET", body: Optional<EmptyRequest>.none, accessToken: accessToken)
+    }
+
+    /// `POST /sparks/claim-daily`: grants today's (or this month's) allowance if not yet claimed.
+    func claimDaily(accessToken: String) async throws -> SparkClaim {
+        try await send("sparks/claim-daily", method: "POST", body: Optional<EmptyRequest>.none, accessToken: accessToken)
     }
 
     private func send<Response: Decodable & Sendable>(
@@ -74,6 +85,9 @@ nonisolated struct APIErrorBody: Decodable, Sendable {
 
     let error: Detail
 }
+
+/// No request body.
+nonisolated struct EmptyRequest: Encodable, Sendable {}
 
 /// `DELETE /me` body (`DeleteMeBodySchema` in `backend/supabase/functions/_shared/schemas/me.ts`).
 nonisolated struct DeleteMeRequest: Encodable, Sendable {

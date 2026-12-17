@@ -7,7 +7,7 @@ struct LearnApp: App {
     @State private var heartsStore = HeartsStore()
     @State private var onboardingStore = OnboardingStore()
     @State private var authService = AuthService.live()
-    // Its API is set once the learner has a session (issue #30).
+    // Its API follows the account (see `.onChange(of: authService.userId)` below).
     @State private var sparksStore = SparksStore()
     @Environment(\.scenePhase) private var scenePhase
 
@@ -35,8 +35,12 @@ struct LearnApp: App {
                     Task { await sparksStore.refresh() }
                 }
                 // RevenueCat follows the account: guest, signed in, or signed out.
-                .onChange(of: authService.userId, initial: true) { _, userId in
+                // So do Sparks: the store calls the API with this account's token.
+                .onChange(of: authService.userId, initial: true) { oldUserId, userId in
                     Task { await purchases.identify(userId: userId) }
+                    if oldUserId != userId { sparksStore.reset() }
+                    sparksStore.api = userId == nil ? nil : authService.sparksAPI()
+                    Task { await sparksStore.refresh() }
                 }
         }
         .onChange(of: scenePhase) { _, phase in
