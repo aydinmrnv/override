@@ -1,175 +1,135 @@
 # Curriculum
 
+> **Proposal (2026-12-17), for the pivot to teaching AI prompting and use.** It replaces the 11-unit coding-first path. Nothing here is final until Aydin confirms it; open points are listed at the end and in `00-decisions.md`. The old coding-first plan is in git history (and in `18-lesson-plan.md` until that doc is rewritten).
+
 ## Philosophy
 
-- **Understanding over syntax.** Learners should be able to explain why code works, not just recognize it.
-- **Hand + AI, always together.** Every unit follows the 4-step rhythm below.
-- **Grounded in real standards.** Every lesson cites the source it is based on.
-- **Bite-sized.** A lesson is 3 to 8 minutes. A unit is 5 to 8 lessons plus a checkpoint.
-- **Concepts, not a language.** The app teaches how code and AI-built apps work, not a language's syntax. Each exercise uses the language that fits the topic: JavaScript and HTML/CSS for web topics (most AI-built apps are web apps, and learner builds can render in-app later), Python for scripts and data. No language picker.
+- **Do, don't read.** Every idea is practiced with the AI within a minute of being introduced.
+- **The AI is the exercise.** Learners direct it, predict it, check it, and catch it.
+- **Durable skills over tricks.** Teach what works on every model (clear goal, context, format, checking, privacy, cost). Avoid magic phrases and tool trivia that go stale.
+- **Tool-neutral.** Examples mention ChatGPT, Claude, Gemini, and Copilot as content, never as brand strings. Lessons never depend on one vendor's buttons or menus.
+- **Checkable.** Every graded answer has a fixed key (see `05-exercise-types.md`). Claims about model behavior are backed by recorded runs, not by what we think models do.
+- **Bite-sized.** A lesson is 3 to 6 minutes. A unit is 5 or 6 lessons plus a checkpoint.
 
-## The 4-step unit rhythm
+## What happened to the old tracks
 
-Every unit is built around one concept and follows this arc:
+Old Track 2, "How AI writes code" (how AI works, hallucinations, asking well, breaking work down, giving context, iterating), was already about prompting. It is generalized beyond code and becomes the **core** of the new curriculum (Tracks 1 to 4 below). The six coding tracks (Foundations, Reading and reviewing AI code, How apps work, Debugging, Security for vibe coders, Shipping) **shrink to one track: AI for Coding**, inside Track 7.
 
-1. **Learn it by hand.** Small tap-based exercises: predict output, fill the blank, order steps, tap the line.
-2. **Direct the AI.** Prompt the AI to produce something that uses the concept (Prompt Duel, pick-the-better-prompt).
-3. **Check the AI.** Spot the Bug and Code Review on AI-written code that uses the concept.
-4. **Fix it by hand.** Correct the bug or extend the code yourself with the code keyboard.
+## The unit rhythm
 
-A unit ends with a **checkpoint** (mixed review) and a **boss level** (mini build).
+The old rhythm (learn by hand, direct the AI, check the AI, fix by hand) becomes:
 
-**At launch** all four steps use their full exercise types, including live AI (Prompt Duel, Build Challenge, Teach It Back) and typed fixes with the code keyboard (decided 2026-12-03, planning round 2). Teach cards are woven in before each new idea. A unit ends with a checkpoint (80% to pass, also used to test out) and a boss level. The lesson-by-lesson outline for all 11 units is in `18-lesson-plan.md`.
+1. **Learn the idea.** A teach card and quick taps (multiple choice, sort it, tap the part).
+2. **Direct the AI.** Pick the Better Prompt, Build the Prompt, then Prompt Duel.
+3. **Predict and check the AI.** Predict What the AI Will Say, Spot the Hallucination.
+4. **Fix it with a follow-up.** Pick the follow-up that repairs a bad answer, instead of starting over.
+
+A unit ends with a **checkpoint** (12 to 15 mixed items, 80% to pass, also used to test out) and a **boss level** (a short multi-step scenario).
 
 ## Standards sources
 
-| Area | Source |
-|---|---|
-| HTML, CSS, JavaScript, Web APIs, HTTP | MDN Web Docs |
-| Accessibility | WCAG 2.2 |
-| Security | OWASP Top 10, OWASP Cheat Sheet Series |
-| JavaScript style | Consistent lint rules (ESLint recommended config) |
-| Python | Official Python docs, PEP 8 |
-| Swift (later) | Swift.org docs, Swift API Design Guidelines |
-| Git | Official Git documentation (Pro Git book), GitHub Docs |
+Lessons link to sources and never copy their text.
 
-Lessons link to sources. They never copy source text verbatim.
+| Area | Sources |
+|---|---|
+| How models work | Anthropic and OpenAI docs on tokens and context windows, the providers' own tokenizers (used to verify token counts), model cards and system cards |
+| Prompting | Anthropic prompt engineering docs and interactive tutorial, OpenAI prompt engineering guide, Google Gemini prompting strategies, Microsoft Learn prompt engineering, DeepLearning.AI "ChatGPT Prompt Engineering for Developers" |
+| Checking output | NIST AI 600-1 Generative AI Profile ("confabulation" risk), published cases of fabricated citations (for example the 2023 Mata v. Avianca court sanctions), provider docs on knowledge cutoffs |
+| Efficiency and cost | Provider pricing and model comparison pages (prices change: lessons teach ratios and habits, not exact prices) |
+| Responsible use | OWASP Top 10 for LLM Applications (prompt injection, sensitive information disclosure), provider privacy and data use policies, NIST AI RMF, university academic integrity guidance on AI use |
+| AI for Coding | The old coding sources (MDN, OWASP, Python docs, Git docs, GitHub "Review AI-generated code", Simon Willison) |
 
 ## Tracks
 
-### Track 1: Foundations (free core)
-1. **How code runs:** instructions, order, the idea of a program
-2. **Values and variables:** strings, numbers, booleans, `let`/`const`
-3. **Decisions:** `if`/`else`, comparison, truthy/falsy
-4. **Repetition:** loops, off-by-one, infinite loops
-5. **Functions:** inputs, outputs, return vs log
-6. **Collections:** arrays, objects, JSON
-7. **Checkpoint: read a whole program**
+### Track 1: How AI models work
+1. **Prediction, not knowledge:** the model predicts the next piece of text, it does not look things up
+2. **Tokens:** what a token is, why long inputs cost more, why it miscounts letters
+3. **Context:** the model only knows what is in the conversation, plus its training; context windows and "forgetting"
+4. **Knowledge cutoff and tools:** why it doesn't know yesterday's news, and what web search or file tools change
+5. **Confident and wrong:** why fluent text is not evidence, and why it rarely says "I don't know"
+6. **Randomness:** the same prompt can give different answers
 
-### Track 2: How AI writes code (core differentiator)
-1. **How AI actually works:** tokens, context, prediction, why it sounds confident when wrong
-2. **Hallucinations in code:** made-up functions, outdated APIs, invented packages
-3. **Asking well:** turning a fuzzy idea into a clear spec, constraints, examples
-4. **Breaking work down:** small steps, one change at a time
-5. **Giving context:** what to tell the AI about your project
-6. **Iterating:** reading the output, asking for targeted fixes instead of "fix it"
+### Track 2: Writing clear prompts
+1. **Say the goal:** what you want and why
+2. **Who it's for:** audience and tone
+3. **Constraints:** length, must include, must avoid
+4. **Show an example:** one good example beats three adjectives
+5. **Ask for a format:** bullets, table, JSON, a draft with options
+6. **Break it down:** one big ask vs several small steps
 
-### Track 3: Reading and reviewing AI code
-1. **Skimming code you didn't write:** structure first, details later
-2. **Tracing:** following values through a function
-3. **Spotting logic bugs:** edge cases, empty inputs, off-by-one
-4. **Spotting overcomplication:** when 40 lines should be 5
-5. **Async basics:** promises, `await`, why data shows up empty
-6. **Code review habits:** what to check every time
+### Track 3: Context and follow-ups
+1. **What to give it:** the document, the data, the background it can't guess
+2. **What to leave out:** noise that pulls the answer off course
+3. **Follow up, don't start over:** targeted fixes ("shorter, keep point 2") instead of "try again"
+4. **Ask it to ask you:** let the AI ask clarifying questions first
+5. **Long chats drift:** when a fresh chat with a summary is better
+6. **Reusable instructions:** custom instructions, projects, saved prompts (concept, not menus)
 
-### Track 4: How apps work
-1. **Frontend vs backend**
-2. **HTML structure and semantics**
-3. **CSS layout basics** (flexbox)
-4. **The DOM and events** (buttons, forms)
-5. **HTTP and APIs:** requests, responses, status codes, JSON
-6. **Databases:** tables, rows, queries, why you need one
-7. **Auth:** what login actually does
+### Track 4: Checking AI output
+1. **Hallucinations:** invented facts, quotes, numbers, and names
+2. **Fake sources:** citations and links that don't exist or don't say that
+3. **Grounding:** check claims against a source you trust, and ask the AI to quote it
+4. **Math, dates, and counts:** where models slip, and when to use a calculator
+5. **Agreeable by default:** it tends to agree with you; ask for the strongest counter-argument
+6. **When not to trust it:** medical, legal, financial, safety, and anything recent
 
-### Track 5: Debugging
-1. **Reading error messages**
-2. **Stack traces**
-3. **Console logging and inspecting values**
-4. **Reproducing a bug**
-5. **Asking AI for a targeted fix** (with the error, the code, what you expected)
+### Track 5: Using AI efficiently
+1. **Right tool for the job:** chat assistant, search, calculator, spreadsheet, or a specialist tool
+2. **Right model size:** small and fast vs large and slow, and when each is worth it
+3. **Cost and time:** tokens, limits, and why a clear first prompt is the cheapest prompt
+4. **Reuse what works:** templates and saved instructions
+5. **When not to use AI:** tasks that are faster, cheaper, or more honest without it
 
-### Track 6: Security for vibe coders
-1. **Secrets:** API keys, environment variables, why keys never go in frontend code
-2. **Input validation**
-3. **Injection** (SQL, HTML/XSS) at a conceptual level
-4. **Auth mistakes:** trusting the client, missing permission checks
-5. **Database access rules** (row-level security concept)
-6. **Dependencies:** what packages are, why AI-suggested packages can be fake or malicious
+### Track 6: Using AI responsibly
+1. **What not to paste in:** passwords, client data, health details, other people's private information
+2. **Where your data goes:** training opt-outs, retention, work vs personal accounts (concepts, not vendor menus)
+3. **Honesty about AI-written work:** school, work, and disclosure norms
+4. **Bias and fairness:** how training data shows up in answers
+5. **Prompt injection:** when a document or web page tells the AI what to do
+6. **Images, voices, and deepfakes:** consent and checking what is real
 
-### Track 7: Shipping
-1. **Git basics:** commit, history, undo
-2. **Branches** and why you try changes safely
-3. **Deploying a site**
-4. **Environment variables in production**
-5. **Domains and HTTPS**
+### Track 7: AI for specific jobs
+Each job is its own short track of 3 to 6 units that applies Tracks 1 to 6 to one kind of work.
+- **AI for Writing:** drafting, editing your own voice, emails, summaries, feedback without losing your meaning
+- **AI for Research:** finding sources, checking them, summarizing papers and articles, comparing claims
+- **AI for Studying:** explanations at your level, practice questions, flashcards, using it to learn rather than to skip learning
+- **AI for Coding** (the old coding tracks, condensed): specs and small steps, reading what the AI wrote, spotting its bugs and made-up packages, secrets and security basics, Git save points, testing before you trust it
 
-### Later tracks
-- Payments (Stripe concepts, webhooks)
-- AI agents and automation (APIs, MCP concepts)
-- Python foundations
-- Building iOS apps with AI (Swift)
-- Tool tracks: Cursor, Claude Code, Lovable, Replit workflows (candidates for sponsorship)
+## Launch path (proposed)
 
-## MVP scope
+12 units, about 66 lessons. Tracks 1 to 6 are the core path everyone follows. Two job units close the path. Units unlock in order and can be skipped by passing the checkpoint ("test out").
 
-Decided 2026-12-03: **11 units, AI-first, with basics woven in.** Each unit pairs a real software engineering concept taught by trusted intro courses with what AI gets wrong about it. Vibe coders already build with AI, so the path starts with AI-written code and brings in foundations when a unit needs them.
-
-| # | Unit | Software concept | AI angle | Languages |
+| # | Unit | Track | Main exercise types | How the answers are checked |
 |---|---|---|---|---|
-| 1 | Code that runs vs code that looks right | Programs, order, variables, types | AI sounds sure even when it is wrong. Predict before you trust. | JS |
-| 2 | Decisions and edge cases | Conditionals, booleans, comparison, truthy/falsy | AI forgets empty, null, and zero | JS |
-| 3 | Loops and collections | Loops, arrays/lists, objects/dicts, JSON | Off-by-one, changing a list while looping over it | JS, Python |
-| 4 | Functions and code you didn't write | Parameters, return vs print, tracing values, reading structure | Understand a function the AI wrote before you use it | JS |
-| 5 | Telling the AI what to build | Requirements and specs, constraints, breaking work down | Context, examples, iterating in small steps | JS |
-| 6 | Save points: Git | Repos, commits, status, diffs, `.gitignore`, undo (restore, revert), branches, merging, conflicts, pull requests, GitHub | Commit before the AI changes things, read its diff, undo what it broke, never commit secrets | Git |
-| 7 | Errors and debugging | Error messages, stack traces, exceptions, logging, reproducing a bug | Asking for a targeted fix, not "fix it" | JS, Python |
-| 8 | How apps talk | Client and server, HTTP, APIs, JSON, async and fetch | Why your data shows up empty (missing `await`, unhandled errors) | JS |
-| 9 | Packages and dependencies | Libraries, installing packages, versions | Made-up packages and outdated APIs | JS, Python |
-| 10 | Tests: proof it works | Unit tests, test cases, tests as a spec | AI deletes or skips tests; verify before you ship | JS, Python |
-| 11 | Data, logins, and secrets | Databases, SQL injection, sessions and auth, API keys and env vars | Insecure defaults, leaked keys, trusting the client | JS, HTML, SQL |
+| 1 | What the AI is actually doing | 1 | Teach cards, multiple choice, Predict What the AI Will Say | Facts from provider docs; predictions from recorded runs |
+| 2 | Tokens, context, and memory | 1 | Sort It, Predict What the AI Will Say, multiple choice | Token counts from real tokenizers; recorded runs |
+| 3 | Say what you want | 2 | Pick the Better Prompt, Build the Prompt, Prompt Duel | Recorded runs scored by fixed checks; Prompt Duel requirement checks |
+| 4 | Examples and formats | 2 | Pick the Better Prompt, Build the Prompt, Prompt Duel | Same as unit 3 |
+| 5 | Context and follow-ups | 3 | Pick the Better Prompt (follow-up mode), Tap the Part, Prompt Duel | Recorded multi-turn runs |
+| 6 | Catch the made-up stuff | 4 | Spot the Hallucination (all modes), Teach It Back | Claims checked against the source shown in the exercise |
+| 7 | When not to trust it | 4 | Sort It, Spot the Hallucination, Predict What the AI Will Say | Sources in the exercise; recorded runs |
+| 8 | Fast, cheap, and right | 5 | Sort It, multiple choice, Pick the Better Prompt | Authored keys checked against provider docs (ratios, not prices) |
+| 9 | What not to paste | 6 | Sort It, Tap the Part, multiple choice | Authored keys tied to a cited policy or guideline |
+| 10 | Honest and fair use | 6 | Multiple choice, Teach It Back, Order the Steps | Authored keys; Teach It Back fixed rubric |
+| 11 | AI for Writing | 7 | Prompt Duel, Pick the Better Prompt, Spot the Hallucination | Requirement checks; recorded runs; source in exercise |
+| 12 | AI for Coding | 7 | Spot the Bug (code variant of Spot the Hallucination), Pick the Better Prompt, Code Review | Code executed in the pipeline sandbox (as before) |
 
-About 68 lessons (Unit 6, Git, has 8). Quality over quantity. The existing sample content (`t1-u2`, "Values and variables") becomes source material for Unit 1.
+**After launch (first updates):** AI for Studying, AI for Research, more AI for Coding units (Git, debugging, security), prompt injection and agents in depth.
 
-**After launch (first update):** deploying and environment variables, databases in depth, code quality and overcomplication.
+## Learner adaptation
 
-### Unit 6 (Git) lesson plan
+Out of scope for this proposal. The M3b plan (setup questions, learner profiles, quick checks to skip units) was written for the coding-first path. Whether to keep placement at launch is an open question in `00-decisions.md`. Until then, "test out" through the unit checkpoint is the only way to skip.
 
-Git exercises are verified by running real `git` commands in the pipeline sandbox. Terminal output shown in lessons is real output.
+## Model-dependent content
 
-| Lesson | Goal | Exercise types |
-|---|---|---|
-| 1. Save points | What a repo and a commit are, and why you commit before the AI changes things | Concept checks, order the steps |
-| 2. status, add, commit | The everyday loop | Predict what `git status` shows, order the steps |
-| 3. Reading a diff | What did the AI actually change? | Tap the line in a diff, Code Review |
-| 4. `.gitignore` and secrets | Keep keys and junk out of the repo | Spot the Bug (committed `.env`), pick the right `.gitignore` |
-| 5. Undo | `restore`, `revert`, and when to use which | Pick the right undo, predict the result |
-| 6. Branches | Try AI changes safely on a branch | Order the steps, predict which branch you're on |
-| 7. Merging and conflicts | Read a conflict and pick the right resolution | Tap the conflict markers, pick the resolution |
-| 8. Pull requests and GitHub | Push, open a PR, review the AI's PR before merging | Code Review, order the steps |
-| Checkpoint | Mixed review | All of the above |
+Some answers depend on how real models behave today. Rules for that content:
+- The pipeline records real runs on a fixed set of pinned models (see `05-exercise-types.md`, "Recorded runs").
+- Copy says "most likely" or "usually", never "always", for model behavior.
+- Each model-dependent exercise stores the models and date it was verified on. When a pinned model is retired or updated, its exercises are re-run and re-reviewed before the next content pack.
 
-### Course sources per unit
+## Open questions for this curriculum
 
-The units follow what trusted courses agree on (researched 2026-12-03). Lessons cite primary standards (MDN, Python docs, OWASP) and never copy course text.
-
-| Unit | Foundation courses | AI-assisted coding sources |
-|---|---|---|
-| 1 | CS50P week 0, freeCodeCamp JS (variables, strings, booleans, numbers), The Odin Project JS basics | Simon Willison, "Here's how I use LLMs to help me write code" (2025): "If you haven't seen it run, it's not a working system"; Anthropic prompt engineering tutorial ch. 8 (avoiding hallucinations) |
-| 2 | CS50P week 1, freeCodeCamp JS, The Odin Project | GitHub Docs, "Review AI-generated code" (ignored constraints, code that looks right but misses intent) |
-| 3 | CS50P week 2, freeCodeCamp JS (arrays, objects, loops), The Odin Project | DeepLearning.AI, AI Python for Beginners (module 2) |
-| 4 | CS50P week 0, freeCodeCamp JS (functions) | DeepLearning.AI, Pair Programming with an LLM (technical debt: explaining unfamiliar code); Google, Gemini Code Assist (explain code) |
-| 5 | (requirements and specs: not a unit in intro courses) | Anthropic prompt engineering tutorial; DeepLearning.AI, ChatGPT Prompt Engineering for Developers; Coursera, Generative AI for Software Development (pair-coding with an LLM); GitHub Copilot prompt engineering (Microsoft Learn); Willison |
-| 6 | MIT Missing Semester (version control: Git), The Odin Project (Git basics, commit messages), Full Stack Open part 11 (CI/CD) | DeepLearning.AI and Anthropic, Claude Code course (git worktrees, GitHub integration); Anthropic Academy, Claude Code in Action (GitHub code review); GitHub Docs, "Review AI-generated code" (review the diff) |
-| 7 | CS50P week 3 (exceptions), MIT Missing Semester (debugging and profiling), The Odin Project (understanding errors), freeCodeCamp (debugging JavaScript) | DeepLearning.AI, Pair Programming with an LLM (debugging) |
-| 8 | CS50x week 8 (HTTP), Full Stack Open parts 0 and 2, freeCodeCamp (asynchronous JavaScript) | Willison (training cut-offs, outdated APIs) |
-| 9 | CS50P week 4 (libraries), MIT Missing Semester (packaging and shipping code) | Coursera, Generative AI for Software Development, course 2 (dependency management); GitHub Docs, "Review AI-generated code" (check packages exist); USENIX Security 2025 package hallucination study ("slopsquatting") |
-| 10 | CS50P week 5 (unit tests), Full Stack Open parts 4 and 5 | Testing AI output is the most-taught skill across AI coding courses (GitHub, Anthropic, DeepLearning.AI, Microsoft Learn, Google, Willison) |
-| 11 | CS50x weeks 7 (SQL, SQL injection) and 9 (sessions), Full Stack Open parts 3, 4 (token auth), 13 | OWASP Top 10 and OWASP Top 10 for LLM Applications (LLM05 improper output handling); Veracode 2025 GenAI code security report and GitGuardian 2025 secrets report (vendor studies: cite as "one study found") |
-
-Course pages: [CS50x](https://cs50.harvard.edu/x/), [CS50P](https://cs50.harvard.edu/python/), [MIT Missing Semester](https://missing.csail.mit.edu/), [Git documentation](https://git-scm.com/doc), [The Odin Project](https://www.theodinproject.com/paths/foundations/courses/foundations), [freeCodeCamp](https://www.freecodecamp.org/learn), [Full Stack Open](https://fullstackopen.com/en/), [Anthropic prompt tutorial](https://github.com/anthropics/prompt-eng-interactive-tutorial), [GitHub: Review AI-generated code](https://docs.github.com/en/copilot/tutorials/review-ai-generated-code), [Willison](https://simonwillison.net/2025/Mar/11/using-llms-for-code/), [OWASP LLM Top 10](https://genai.owasp.org/llm-top-10/).
-
-## Old sample outline (superseded by `18-lesson-plan.md`)
-
-**Unit: Values and variables (Track 1, Unit 2)**
-
-| Lesson | Exercises (types) | Goal |
-|---|---|---|
-| 1. What is a variable | concept check, predict output x4, fill blank x3 | A variable is a named box for a value |
-| 2. Changing values | predict output x5, order steps x2, tap the line x2 | Reassignment, `let` vs `const` |
-| 3. Types of values | multiple choice x3, predict output x4 (string + number gotchas) | Strings vs numbers, `"2" + 2` |
-| 4. Ask the AI | pick the better prompt x3, Prompt Duel x1 | Directing AI to write variable code clearly |
-| 5. Catch the AI | Spot the Bug x4, Code Review x2 | AI mistakes with variables (const reassignment, wrong type) |
-| 6. Fix it yourself | hand-fix with code keyboard x4 | Correct bugs by typing small fixes |
-| Checkpoint | mixed x12 | Mastery check, earns unit badge |
-
-Each lesson record includes: id, title, track, unit, concept tags, `basedOn` sources, ordered exercise list (static ids or pool references). See `12-data-models.md`.
+1. Which job units ship at launch (proposed: Writing and Coding).
+2. Whether 12 units is the right launch size, given the June 2027 target.
+3. Which models are pinned for recorded runs (proposed: one cheap and one large model from two providers).
+4. Whether placement and learner profiles (M3b) stay in launch scope.
