@@ -1,4 +1,5 @@
 import Foundation
+import Models
 import Synchronization
 import Testing
 @testable import LearnApp
@@ -374,5 +375,26 @@ struct SessionSparksTests {
 
     @Test func noAPIWithoutConfiguration() {
         #expect(AuthService(client: nil, api: nil, store: InMemorySessionStore()).sparksAPI() == nil)
+    }
+}
+
+@MainActor
+struct SessionProgressTests {
+    @Test func syncPostsTheBatchWithTheAccountToken() async throws {
+        let transport = StubTransport()
+        transport.on(
+            "POST /functions/v1/progress/sync",
+            .init(status: 200, body: #"{"streak":{"current":1,"longest":1,"lastActiveDate":"2026-12-17","freezes":0},"xp":{"total":60},"sparks":{"balance":10}}"#)
+        )
+        let (auth, _) = makeService(stored: session(), transport: transport)
+        let api = try #require(auth.progressAPI())
+
+        let result = try await api.sync([ProgressEvent(kind: .seenItem(itemId: "h-1"))])
+
+        #expect(result.xp.total == 60)
+        let request = try #require(transport.requests.last)
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer old-access")
+        let body = try #require(request.httpBody.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] })
+        #expect((body["events"] as? [Any])?.count == 1)
     }
 }

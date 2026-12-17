@@ -7,6 +7,7 @@ struct AccountSection: View {
     @Environment(AuthService.self) private var auth: AuthService?
     @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @Environment(HeartsStore.self) private var hearts: HeartsStore?
+    @Environment(ProgressStore.self) private var progress: ProgressStore?
     @State private var showsSignIn = false
     @State private var confirmsSignOut = false
 
@@ -59,8 +60,10 @@ struct AccountSection: View {
             ) {
                 Button(role: .destructive) {
                     Task {
+                        // Upload what is still queued, so it is on the account as promised.
+                        await progress?.flush()
                         await auth.signOut()
-                        LocalData.wipe(onboarding: onboarding, hearts: hearts)
+                        LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress)
                     }
                 } label: {
                     Text("Sign out", comment: "Confirms sign out.")

@@ -9,6 +9,7 @@ struct LearnApp: App {
     @State private var authService = AuthService.live()
     // Its API follows the account (see `.onChange(of: authService.userId)` below).
     @State private var sparksStore = SparksStore()
+    @State private var progressStore = ProgressStore()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -25,6 +26,7 @@ struct LearnApp: App {
                 .environment(onboardingStore)
                 .environment(authService)
                 .environment(sparksStore)
+                .environment(progressStore)
                 .tint(LearnColor.accent)
                 // Every install starts as a guest (anonymous session), retried when offline.
                 .task { await authService.start() }
@@ -41,6 +43,12 @@ struct LearnApp: App {
                     if oldUserId != userId { sparksStore.reset() }
                     sparksStore.api = userId == nil ? nil : authService.sparksAPI()
                     Task { await sparksStore.refresh() }
+                    // Queued progress follows the learner on this device to the new account;
+                    // only the totals mirrored from the old one are cleared.
+                    if oldUserId != userId { progressStore.clearTotals() }
+                    progressStore.api = userId == nil ? nil : authService.progressAPI()
+                    progressStore.onSparkBalance = { [sparksStore] balance in sparksStore.update(remaining: balance) }
+                    Task { await progressStore.flush() }
                 }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -52,6 +60,8 @@ struct LearnApp: App {
             Task { await purchases.refresh() }
             // Claims today's free Sparks (or the monthly grant) and syncs the balance.
             Task { await sparksStore.refresh() }
+            // Back online or back in the app: upload anything queued offline.
+            Task { await progressStore.flush() }
         }
     }
 }

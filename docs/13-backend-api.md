@@ -42,6 +42,14 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 ```
 **`DELETE /me`** (built in issue #30): body `{ "appleAuthorizationCode"?: string }` (from a fresh Sign in with Apple prompt; guests send `{}` or no body), response `{ "deleted": true, "appleTokenRevoked": boolean }`. The server revokes the Apple token first (when the `APPLE_*` secrets are set), then deletes the auth user; every learner table cascades, and `purchases`, `ai_calls`, and `ai_requests` keep their rows with `user_id` set to null. A failed revocation never blocks deletion.
 
+**`POST /progress/sync`** (built in issue #31, zod schemas in `backend/supabase/functions/_shared/schemas/progress.ts`): body `{ "events": [...] }`, 1 to 200 events, each with a unique `clientEventId` (uuid), `occurredAt` (ISO 8601), and a `kind`:
+- `lesson_complete`: `lessonId`, `xp` (0 to 500), `accuracy` (0 to 1, optional), `isReplay`
+- `exercise_attempt`: `exerciseId`, `type`, `correct`, `timeMs` (optional)
+- `seen_item`: `itemId`
+- `xp` (outside a lesson): `amount` (1 to 100), `reason` (snake_case)
+
+Response: `{ "streak": { "current", "longest", "lastActiveDate", "freezes" }, "xp": { "total" }, "sparks": { "balance" } }`. One transaction (`sync_progress` in SQL) stores the batch and updates the streak, freezes, and milestone Sparks. Rules: `docs/decisions/open/2026-12-17-progress-sync-rules.md`.
+
 `plan` is `free`, `subscription`, or `lifetime`. After the pivot the two onboarding answers reuse the existing fields: `experienceLevel` holds how often the learner uses AI (`daily`, `weekly`, `sometimes`, `rarely`) and `goal` holds what they use it for most (`work`, `school`, `writing`, `coding`, `everyday`). Both only change example wording, never the path. Added when the AI gate and grants exist (`19-screens.md` backend gaps): `liveAI: { "available": true, "reason": null }` so a capped learner opens straight into the fallback, and `sparks.nextGrantAt` (the next monthly grant date).
 
 ### Sparks

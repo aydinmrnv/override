@@ -1,0 +1,128 @@
+import { assertEquals } from "jsr:@std/assert@1";
+import { ApiError } from "../_shared/errors.ts";
+import type { AuthUser } from "../_shared/auth.ts";
+import { effectiveStreak, type SyncRequest, SyncResponseSchema, toSqlEvent } from "../_shared/schemas/progress.ts";
+import { createProgressHandler, type ProgressDeps } from "./handler.ts";
+
+const USER: AuthUser = { id: "6f1c1a2e-3b4d-4c5e-8f90-112233445566", isAnonymous: true };
+const URL_SYNC = "http://localhost/functions/v1/progress/sync";
+const RESPONSE = {
+  streak: { current: 1, longest: 1, lastActiveDate: "2026-12-17", freezes: 0 },
+  xp: { total: 60 },
+  sparks: { balance: 10 },
+};
+
+const lesson = {
+  kind: "lesson_complete",
+  clientEventId: "0b6f1b7e-0d4e-4b0a-9a51-2f8f6f4b8c11",
+  occurredAt: "2026-12-17T08:00:00Z",
+  lessonId: "u1-l1",
+  xp: 60,
+  accuracy: 0.8,
+  isReplay: false,
+};
+const attempt = {
+  kind: "exercise_attempt",
+  clientEventId: "1b6f1b7e-0d4e-4b0a-9a51-2f8f6f4b8c11",
+  occurredAt: "2026-12-17T07:59:00Z",
+  exerciseId: "u1-l1-e1",
+  type: "multiple_choice",
+  correct: true,
+  timeMs: 4200,
+};
+
+function handler(overrides: Partial<ProgressDeps> = {}, seen: SyncRequest[] = []) {
+  return createProgressHandler({
+    authenticate: () => Promise.resolve(USER),
+    sync: (_user, body) => {
+      seen.push(body);
+      return Promise.resolve(RESPONSE);
+    },
+    ...overrides,
+  });
+}
+
+function post(body: unknown, url = URL_SYNC): Request {
+  return new Request(url, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) });
+}
+
+Deno.test("POST /progress/sync passes valid events and returns the new totals", async () => {
+  const seen: SyncRequest[] = [];
+  const res = await handler({}, seen)(post({ events: [lesson, attempt] }));
+  assertEquals(res.status, 200);
+  const body = await res.json();
+  assertEquals(SyncResponseSchema.safeParse(body).success, true);
+  assertEquals(body, RESPONSE);
+  assertEquals(seen[0].events.length, 2);
+});
+
+Deno.test("invalid bodies are VALIDATION_ERROR and never reach the database", async () => {
+  const seen: SyncRequest[] = [];
+  const cases: unknown[] = [
+    "not json",
+    {},
+    { events: [] },
+    { events: [{ ...lesson, xp: 501 }] },
+    { events: [{ ...lesson, clientEventId: "nope" }] },
+    { events: [{ ...lesson, extra: 1 }] },
+    { events: [{ ...lesson, kind: "streak_set" }] },
+    { events: [lesson, { ...attempt, clientEventId: lesson.clientEventId }] },
+    {
+      events: [{
+        kind: "xp",
+        clientEventId: attempt.clientEventId,
+        occurredAt: lesson.occurredAt,
+        amount: 5,
+        reason: "Bad Reason",
+      }],
+    },
+    { events: Array.from({ length: 201 }, () => ({ ...lesson, clientEventId: crypto.randomUUID() })) },
+    { events: [lesson], streak: 100 },
+  ];
+  for (const body of cases) {
+    const res = await handler({}, seen)(post(body));
+    assertEquals(res.status, 400, JSON.stringify(body).slice(0, 80));
+    assertEquals((await res.json()).error.code, "VALIDATION_ERROR");
+  }
+  assertEquals(seen.length, 0);
+});
+
+Deno.test("auth, method, and path errors use the standard format", async () => {
+  const unauth = await handler({ authenticate: () => Promise.reject(new ApiError("UNAUTHORIZED", "Sign in.")) })(
+    post({ events: [lesson] }),
+  );
+  assertEquals(unauth.status, 401);
+  assertEquals((await unauth.json()).error.code, "UNAUTHORIZED");
+
+  const get = await handler()(new Request(URL_SYNC));
+  assertEquals(get.status, 405);
+  const other = await handler()(post({ events: [lesson] }, "http://localhost/functions/v1/progress/nope"));
+  assertEquals(other.status, 404);
+});
+
+Deno.test("toSqlEvent maps each kind to the snake_case record", () => {
+  assertEquals(toSqlEvent({ ...lesson, kind: "lesson_complete" }), {
+    kind: "lesson_complete",
+    client_event_id: lesson.clientEventId,
+    occurred_at: lesson.occurredAt,
+    lesson_id: "u1-l1",
+    xp: 60,
+    accuracy: 0.8,
+    is_replay: false,
+  });
+  assertEquals(toSqlEvent({ ...attempt, kind: "exercise_attempt" }).exercise_type, "multiple_choice");
+  assertEquals(
+    toSqlEvent({ kind: "seen_item", clientEventId: lesson.clientEventId, occurredAt: lesson.occurredAt, itemId: "h-1" })
+      .item_id,
+    "h-1",
+  );
+});
+
+Deno.test("effectiveStreak shows 0 once missed days exceed the freezes", () => {
+  assertEquals(effectiveStreak(5, null, 0, "2026-12-17"), 0);
+  assertEquals(effectiveStreak(5, "2026-12-17", 0, "2026-12-17"), 5, "active today");
+  assertEquals(effectiveStreak(5, "2026-12-16", 0, "2026-12-17"), 5, "active yesterday, today still open");
+  assertEquals(effectiveStreak(5, "2026-12-15", 0, "2026-12-17"), 0, "one missed day, no freeze");
+  assertEquals(effectiveStreak(5, "2026-12-15", 1, "2026-12-17"), 5, "one missed day, one freeze");
+  assertEquals(effectiveStreak(5, "2026-11-30", 1, "2026-12-02"), 5, "across a month end");
+});

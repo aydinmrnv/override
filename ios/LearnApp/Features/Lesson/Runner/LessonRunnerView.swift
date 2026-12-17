@@ -8,6 +8,7 @@ import SwiftUI
 struct LessonRunnerView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(ProgressStore.self) private var progress: ProgressStore?
 
     @State private var session: LessonSession?
     @State private var confirmsQuit = false
@@ -252,6 +253,24 @@ struct LessonRunnerView: View {
     private func finishIfNeeded(_ session: LessonSession) {
         guard session.phase == .finished, completion == nil else { return }
         completion = summary(of: session)
+        recordProgress(session)
+    }
+
+    /// Queues the finished lesson for progress sync (docs/09-architecture.md, Static lesson).
+    private func recordProgress(_ session: LessonSession) {
+        let types = Dictionary(
+            session.steps.compactMap { step in step.exercise.map { ($0.id, $0.type.rawValue) } },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let answers = session.answers.map { answer in
+            (exerciseId: answer.exerciseId, type: types[answer.exerciseId] ?? "unknown", correct: answer.isCorrect)
+        }
+        progress?.record(ProgressStore.events(
+            lessonId: session.lesson.id,
+            answers: answers,
+            xp: session.lessonXP.total,
+            isReplay: session.mode != .lesson
+        ))
     }
 
     private func summary(of session: LessonSession) -> LessonCompleteSummary {
