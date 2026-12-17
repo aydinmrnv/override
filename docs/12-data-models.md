@@ -360,7 +360,7 @@ Requires `verification.method: "recordedRuns"`. Each item may also store `requir
 ```json
 { "answer": "...", "requirementResults": [ { "id": "r1", "passed": true } ], "promptScore": 3, "missingIdeas": ["states the audience"], "betterPrompt": "...", "promptVersion": "prompt-duel.v2" }
 ```
-Requirement checks run on the backend and are re-run on device from the same definitions, so the app shows the same results offline from a cached answer.
+Requirement checks run on the backend and are re-run on device from the same definitions, so the app shows the same results offline from a cached answer. As built (issue #72): each requirement result also carries its `label`, `promptScore` and `betterPrompt` are `null` (and `missingIdeas` empty) when the advisory scoring call fails, and the response adds `sparksRemaining`.
 
 ### teachItBack (pivot)
 Unchanged shape; `code` becomes optional and `context` (spans) can be used instead.
