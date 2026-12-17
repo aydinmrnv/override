@@ -171,7 +171,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **Layout:**
   1. Progress bar.
   2. Source card: a short source (3 to 4 sentences, for example a café's opening hours notice).
-  3. `AIBadge(.confident)` "AI said this" + line: "Here's your summary. Trust me, it's all in there."
+  3. `AIOutputHeader(.text)` "AI said this" + line: "Here's your summary. Trust me, it's all in there."
   4. Prompt: "Tap the claim that isn't in the source."
   5. `TextBlock` (tappable claims, 3 to 4).
   6. Text button "All supported" (present but the item has one made-up claim).
@@ -323,7 +323,7 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 ### S14. Teach card
 - **View:** `TeachCardView`.
 - **Purpose:** introduce one idea in under 20 seconds.
-- **Layout:** `AIBadge(.teacher)` with "AI" only (no "AI said this" unless the card shows a real AI output), title (`.title3` semibold), body (max 3 short sentences, glossary terms underlined), optional example: a short prompt or response in a `TextBlock`, or code in a `CodeBlock` (read-only, max 6 lines, optional highlighted part), optional "Based on {source}" link, `PrimaryButton` "Got it".
+- **Layout:** no badge (teacher mode; an example that is real AI output gets `AIOutputHeader(.text)`), title (`.title3` semibold), body (max 3 short sentences, glossary terms underlined), optional example: a short prompt or response in a `TextBlock`, or code in a `CodeBlock` (read-only, max 6 lines, optional highlighted part), optional "Based on {source}" link, `PrimaryButton` "Got it".
 - **States:** none beyond default. No hearts, no XP.
 - **Analytics:** `teach_card_view` (lesson_id, card_id).
 - **A11y:** title is a header. A highlighted part reads "Highlighted: ...".
@@ -334,7 +334,7 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
   1. Icon (checkmark or xmark) + title.
   2. Explanation (max 2 short sentences). Wrong answers also highlight the relevant part (claim, span, slot, or line) in the exercise above.
   3. Row of text buttons: "Explain differently" (always; on-device model if available, else `altExplanation`), "Based on {source}" (if `basedOn` exists; opens in Safari).
-  4. AI reaction line with `AIBadge(.confident)` on AI exercise types ("Ok fine. I made that up.").
+  4. AI reaction line with `AIBadge` on AI exercise types ("Ok fine. I made that up.").
   5. `PrimaryButton` "Continue".
 - **Copy (rotate, keep short):** correct titles: "Nice. You caught it.", "Correct.", "Exactly."; wrong titles: "Not quite.", "Close, but no."; XP chip: "+10 XP" (replay: "+5 XP").
 - **States:** "Explain differently" tapped: the explanation text crossfades to the alternate; the button becomes "Show original". On-device generation shows a 1 line shimmer (never more than 2 seconds; else use `altExplanation`).
@@ -396,7 +396,7 @@ XP and hearts follow `14-gamification.md` unless a section says otherwise: only 
 - **Purpose:** the core loop: check the AI's work.
 - **Layout:**
   1. Source card (collapsible after the first look, max ~1,500 characters, numbered sentences shown only in the result): an article excerpt, a table, an email, a policy.
-  2. `AIBadge(.confident)` "AI said this" + the AI's line ("Here's your summary. Trust me, it's all in there.").
+  2. `AIOutputHeader(.text)` "AI said this" + the AI's line ("Here's your summary. Trust me, it's all in there.").
   3. Step prompt.
   4. `TextBlock` with the AI's answer split into claims (mode depends on step).
   5. Answer area for the step.
@@ -492,7 +492,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
   3. `PrimaryButton` "Send to the AI" + `SparkCost`.
 - **Layout (response phase):**
   1. The learner's prompt (collapsed `ChatBubble`).
-  2. `AIBadge(.confident)` "AI said this" + the answer in a `ChatBubble` (streams in, or `SkeletonCodeLines` until it arrives).
+  2. `AIOutputHeader(.text)` "AI said this" + the answer in a `ChatBubble` (streams in, or `SkeletonCodeLines` until it arrives).
   3. Requirement checks, one row each with pass or fail (icon + text, never color only): "3 bullets: passed", "Under 50 words: failed (64 words)".
   4. "Did you get what you wanted?" with two `OptionCard`s "Yes" / "Not quite" (not graded).
 - **Layout (reveal phase, after answering):** "{passed} of {total} checks passed", prompt score as 5 dots with "Prompt score: 3 of 5 (advice, not graded)", "A clearer prompt:" `betterPrompt` in a bubble, XP chip "+16 XP", `PrimaryButton` "Continue", `SecondaryButton` "Try again" + `SparkCost`.
@@ -509,7 +509,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
   3. `TextEditor` (300 chars, counter at 250), placeholder "In your own words..."
   4. `PrimaryButton` "Check with the AI" + `SparkCost`.
 - **Grading state:** the button shows inline progress; a skeleton result card appears below.
-- **Result card:** tier C (stored reference and rubric). `AIBadge(.teacher)` + verdict: "Nailed it." (pass), "Almost." (partial), "Not yet." (fail). Then "Missing: {missingIdea}" (partial or fail), the one-sentence correction, a disclosure "Show a model answer" (reference explanation), and a text button "I think this was graded wrong" (sends a flag to the review tool, no other effect). Continue.
+- **Result card:** tier C (stored reference and rubric). Verdict (teacher mode, no badge): "Nailed it." (pass), "Almost." (partial), "Not yet." (fail). Then "Missing: {missingIdea}" (partial or fail), the one-sentence correction, a disclosure "Show a model answer" (reference explanation), and a text button "I think this was graded wrong" (sends a flag to the review tool, no other effect). Continue.
 - **Hearts and XP:** never costs a heart. XP: pass 15, partial 5, fail 0. *(decision)*
 - **Fallback:** "Which explanation is right?" with 3 `OptionCard`s (reference explanation + 2 misconceptions), graded locally, normal static XP (10).
 - **A11y:** the verdict is announced. Text editor has a label equal to the question.
@@ -526,7 +526,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
   3. Streak row (only if this lesson met today's goal for the first time): flame animates from {old} to {new}, "Streak: {streak} days".
   4. Daily goal ring: "Today: 2 of 2 lessons. Goal done."
   5. Unit complete only: "+10 {Sparks}" chip.
-  6. AI reaction line with `AIBadge(.confident)`: perfect "I couldn't sneak a single thing past you."; good "You caught most of my mistakes. I'll try harder."; rough "Tough one. Replays are half XP and free of hearts."
+  6. AI reaction line with `AIBadge`: perfect "I couldn't sneak a single thing past you."; good "You caught most of my mistakes. I'll try harder."; rough "Tough one. Replays are half XP and free of hearts."
   7. `PrimaryButton` "Continue".
 - **Replay variant:** tag "Replay: half XP"; no perfect bonus; streak and goal still count.
 - **After Continue (in order, each only if it applies):** `StreakMilestoneView` (S46), then `SignInPromptView` (S44, guests, after the 3rd completed lesson, once), then the cover closes and the path scrolls to the next node, which pulses once.
