@@ -1,0 +1,32 @@
+import { assert, assertEquals, assertThrows } from "jsr:@std/assert@1";
+import { bundledCatalog, catalogFrom, rubricItems } from "./live-content.ts";
+import { runChecks } from "./checks.ts";
+
+Deno.test("the bundled live content is valid", () => {
+  const goal = bundledCatalog().promptDuelGoal("goal_email_bullets");
+  assert(goal);
+  assertEquals(rubricItems(goal)[0].id, "k1");
+  assertEquals(bundledCatalog().promptDuelGoal("nope"), undefined);
+});
+
+Deno.test("a good answer to the sample goal passes every requirement, a lazy one does not", () => {
+  const goal = bundledCatalog().promptDuelGoal("goal_email_bullets")!;
+  const good =
+    "- Final photos due Friday, March 6\n- Dana shares the product list today\n- Price changes to Sam by Wednesday";
+  assert(runChecks(goal.requirements, good).every((r) => r.passed));
+  const lazy = "The email is about the spring catalog and some deadlines that changed recently for the team.";
+  assertEquals(runChecks(goal.requirements, lazy).map((r) => r.passed), [false, true, false]);
+});
+
+Deno.test("invalid definitions are rejected", () => {
+  const goal = structuredClone(bundledCatalog().promptDuelGoal("goal_email_bullets")!);
+  assertThrows(() => catalogFrom({ formatVersion: 1, promptDuel: [goal, goal] }));
+  assertThrows(() => catalogFrom({ formatVersion: 1, promptDuel: [{ ...goal, maxPromptChars: 900 }] }));
+  assertThrows(() => catalogFrom({ formatVersion: 1, promptDuel: [{ ...goal, requirements: [] }] }));
+  assertThrows(() =>
+    catalogFrom({
+      formatVersion: 1,
+      promptDuel: [{ ...goal, source: [{ id: "e1", text: "x".repeat(1501), role: "source" }] }],
+    })
+  );
+});
