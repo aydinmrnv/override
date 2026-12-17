@@ -6,7 +6,25 @@ enum AppTab: Hashable {
     case learn, daily, profile
 }
 
+/// Onboarding until it is done, then the tabs (docs/19-screens.md, navigation map).
 struct RootView: View {
+    @Environment(OnboardingStore.self) private var onboarding
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Group {
+            if onboarding.hasOnboarded {
+                MainTabsView()
+            } else {
+                OnboardingFlowView()
+            }
+        }
+        .animation(reduceMotion ? nil : .easeInOut, value: onboarding.hasOnboarded)
+    }
+}
+
+/// The three tabs. Learn is selected after onboarding (S7).
+struct MainTabsView: View {
     @State private var selection: AppTab = .learn
 
     var body: some View {
@@ -25,13 +43,13 @@ struct RootView: View {
 }
 
 #Preview("Light") {
-    RootView().tint(LearnColor.accent)
+    MainTabsView().tint(LearnColor.accent).environment(PurchaseService())
 }
 
 #Preview("Dark") {
-    RootView().tint(LearnColor.accent).preferredColorScheme(.dark)
+    MainTabsView().tint(LearnColor.accent).environment(PurchaseService()).preferredColorScheme(.dark)
 }
 
 #Preview("Largest Dynamic Type") {
-    RootView().tint(LearnColor.accent).dynamicTypeSize(.accessibility5)
+    MainTabsView().tint(LearnColor.accent).environment(PurchaseService()).dynamicTypeSize(.accessibility5)
 }

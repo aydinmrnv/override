@@ -6,10 +6,15 @@ import Foundation
 nonisolated struct AppConfig: Equatable, Sendable {
     let apiBaseURL: URL
     let supabaseAnonKey: String
+    /// RevenueCat's public Apple SDK key (`appl_...`). It is designed to ship in apps
+    /// and grants no secret access. Nil when not set, so the app falls back to
+    /// plain StoreKit (local StoreKit testing, CI, previews).
+    let revenueCatAPIKey: String?
 
     enum Key {
         static let apiBaseURL = "APIBaseURL"
         static let supabaseAnonKey = "SupabaseAnonKey"
+        static let revenueCatAPIKey = "RevenueCatAPIKey"
     }
 
     /// Returns nil if the base URL is missing or invalid.
@@ -22,6 +27,10 @@ nonisolated struct AppConfig: Equatable, Sendable {
         else { return nil }
         apiBaseURL = url
         supabaseAnonKey = infoDictionary[Key.supabaseAnonKey] as? String ?? ""
+        let revenueCatKey = (infoDictionary[Key.revenueCatAPIKey] as? String ?? "")
+            .trimmingCharacters(in: .whitespaces)
+        // An unexpanded "$(REVENUECAT_API_KEY)" means the build setting is missing.
+        revenueCatAPIKey = revenueCatKey.isEmpty || revenueCatKey.contains("$(") ? nil : revenueCatKey
     }
 
     static func load(from bundle: Bundle = .main) -> AppConfig? {

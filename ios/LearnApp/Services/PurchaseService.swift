@@ -1,0 +1,122 @@
+import Foundation
+import Models
+import Observation
+import RevenueCat
+import StoreKit
+
+/// Purchases and the `pro` entitlement (docs/09-architecture.md, docs/10-ios-app.md).
+///
+/// With a RevenueCat key (`REVENUECAT_API_KEY`), RevenueCat handles purchases and
+/// `customerInfoStream` drives the entitlement. Without one (local StoreKit testing,
+/// CI, previews) it reads `Transaction.currentEntitlements` directly, so the paid
+/// experience can be tested against `ios/Config/Products.storekit`.
+///
+/// The app never credits Sparks: the backend does that from RevenueCat's webhook.
+@MainActor
+@Observable
+final class PurchaseService {
+    enum Backend: Equatable { case revenueCat, storeKit }
+
+    private(set) var entitlement: Entitlement
+    private(set) var backend: Backend = .storeKit
+
+    var isPaid: Bool { entitlement.isPaid }
+
+    @ObservationIgnored private var listener: Task<Void, Never>?
+
+    init(entitlement: Entitlement = .free) {
+        self.entitlement = entitlement
+    }
+
+    /// Call once at launch.
+    func start(config: AppConfig?) {
+        guard listener == nil else { return }
+        if let apiKey = config?.revenueCatAPIKey {
+            #if DEBUG
+            Purchases.logLevel = .info
+            #endif
+            // Anonymous RevenueCat id for now. Once auth exists, `logIn` with the
+            // Supabase user id so the webhook can match purchases to learners.
+            Purchases.configure(withAPIKey: apiKey)
+            backend = .revenueCat
+            listener = Task { [weak self] in
+                for await info in Purchases.shared.customerInfoStream {
+                    self?.apply(info)
+                }
+            }
+        } else {
+            backend = .storeKit
+            listener = Task { [weak self] in
+                await self?.refresh()
+                for await update in Transaction.updates {
+                    if case .verified(let transaction) = update {
+                        await transaction.finish()
+                    }
+                    await self?.refresh()
+                }
+            }
+        }
+    }
+
+    /// Re-reads the entitlement, for example when the app returns to the foreground
+    /// (a subscription can expire while the app is closed).
+    func refresh() async {
+        switch backend {
+        case .revenueCat:
+            guard Purchases.isConfigured, let info = try? await Purchases.shared.customerInfo() else { return }
+            apply(info)
+        case .storeKit:
+            entitlement = Entitlement.resolve(await Self.storeKitPurchases(), now: .now)
+        }
+    }
+
+    /// Restores purchases for the current Apple ID. Returns whether the learner is paid afterwards.
+    func restore() async throws -> Bool {
+        switch backend {
+        case .revenueCat:
+            apply(try await Purchases.shared.restorePurchases())
+        case .storeKit:
+            try await AppStore.sync()
+            await refresh()
+        }
+        return isPaid
+    }
+
+    func apply(_ info: CustomerInfo) {
+        entitlement = Entitlement.resolve(Self.purchases(from: info), now: .now)
+    }
+
+    // MARK: - Mapping
+
+    /// The `pro` entitlement from RevenueCat, as an `ActivePurchase`.
+    nonisolated static func purchases(from info: CustomerInfo) -> [ActivePurchase] {
+        guard let pro = info.entitlements[StoreCatalog.entitlementID], pro.isActive else { return [] }
+        let kind = StoreCatalog.Product(rawValue: pro.productIdentifier)?.accessKind
+            ?? (pro.expirationDate == nil ? .lifetime : .subscription)
+        return [ActivePurchase(
+            productID: pro.productIdentifier,
+            kind: kind,
+            expiresAt: pro.expirationDate,
+            isTrial: pro.periodType == .trial
+        )]
+    }
+
+    /// Verified, paid-access purchases from StoreKit.
+    nonisolated static func storeKitPurchases() async -> [ActivePurchase] {
+        var purchases: [ActivePurchase] = []
+        for await result in Transaction.currentEntitlements {
+            guard
+                case .verified(let transaction) = result,
+                let kind = StoreCatalog.Product(rawValue: transaction.productID)?.accessKind
+            else { continue }
+            purchases.append(ActivePurchase(
+                productID: transaction.productID,
+                kind: kind,
+                expiresAt: transaction.expirationDate,
+                isTrial: transaction.offer?.paymentMode == .freeTrial,
+                isRevoked: transaction.revocationDate != nil
+            ))
+        }
+        return purchases
+    }
+}

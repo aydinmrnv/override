@@ -10,6 +10,8 @@ public enum Brand {
     public static let appName = "Override"
     public static let currencyName = "Sparks"
     public static let currencyNameSingular = "Spark"
+    /// The paid tier's name in copy, as in "Override Pro" (docs/19-screens.md, assumption 21).
+    public static let paidPlanName = "Pro"
     public static let tagline = "Get better answers from AI"
 
     /// The daily puzzle: one Spot the Hallucination or Pick the Better Prompt

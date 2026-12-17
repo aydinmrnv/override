@@ -26,7 +26,8 @@ public struct StatPill: View {
     }
 
     private let kind: Kind
-    private let value: Int
+    /// Nil shows an infinity glyph (unlimited hearts for paid learners).
+    private let value: Int?
     private let accessibilityLabel: Text
 
     public init(_ kind: Kind, value: Int, accessibilityLabel: Text) {
@@ -35,13 +36,25 @@ public struct StatPill: View {
         self.accessibilityLabel = accessibilityLabel
     }
 
+    /// A pill with no limit, shown as an infinity glyph.
+    public init(unlimited kind: Kind, accessibilityLabel: Text) {
+        self.kind = kind
+        self.value = nil
+        self.accessibilityLabel = accessibilityLabel
+    }
+
     public var body: some View {
         HStack(spacing: Spacing.xxs) {
             Image(systemName: kind.systemImage)
                 .foregroundStyle(kind.tint)
-            Text(value, format: .number)
-                .foregroundStyle(LearnColor.textPrimary)
-                .monospacedDigit()
+            if let value {
+                Text(value, format: .number)
+                    .foregroundStyle(LearnColor.textPrimary)
+                    .monospacedDigit()
+            } else {
+                Image(systemName: "infinity")
+                    .foregroundStyle(LearnColor.textPrimary)
+            }
         }
         .font(LearnFont.headline)
         .padding(.horizontal, Spacing.sm)
@@ -59,6 +72,7 @@ private struct StatPillPreviewRow: View {
             StatPill(.streak, value: 12, accessibilityLabel: Text(verbatim: "12 day streak"))
             StatPill(.sparks, value: 30, accessibilityLabel: Text(verbatim: "30 sparks"))
             StatPill(.hearts, value: 5, accessibilityLabel: Text(verbatim: "5 hearts"))
+            StatPill(unlimited: .hearts, accessibilityLabel: Text(verbatim: "Unlimited hearts"))
         }
         .padding(Spacing.screen)
         .background(LearnColor.background)
