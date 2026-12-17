@@ -1,0 +1,108 @@
+import Models
+import Testing
+@testable import LearnApp
+
+private func unit(_ id: String, lessons: [String]) -> Models.Unit {
+    Models.Unit(id: id, title: "Unit \(id)", concepts: [], basedOn: [], lessonIds: lessons,
+         checkpointLessonId: "\(id)-cp", bossLessonId: "\(id)-boss")
+}
+
+private func lesson(_ id: String, unitId: String) -> Lesson {
+    Lesson(id: id, unitId: unitId, title: "Title \(id)", step: .learnIdea, estimatedMinutes: 4, exercises: [])
+}
+
+@MainActor
+private func model(
+    units: [Models.Unit] = [unit("u02", lessons: ["u02-l01", "u02-l02"]), unit("u01", lessons: ["u01-l01", "u01-l02", "u01-l03"])],
+    missing: Set<String> = [],
+    unplayable: Set<String> = [],
+    completed: Set<String> = []
+) -> PathModel {
+    var lessons: [String: Lesson] = [:]
+    for unit in units {
+        for id in unit.lessonIds where !missing.contains(id) {
+            lessons[id] = lesson(id, unitId: unit.id)
+        }
+    }
+    return PathModel(units: units, lessons: lessons, isPlayable: { !unplayable.contains($0.id) }, completedLessonIds: completed)
+}
+
+@MainActor
+private func state(_ model: PathModel, _ id: String) -> PathModel.Node.State? {
+    model.units.flatMap(\.nodes).first { $0.id == id }?.state
+}
+
+@MainActor
+struct PathModelTests {
+    @Test func unitsAreSortedAndNumbered() {
+        let path = model()
+        #expect(path.units.map(\.id) == ["u01", "u02"])
+        #expect(path.units.map(\.number) == [1, 2])
+    }
+
+    @Test func firstLessonIsCurrentAndTheRestLocked() {
+        let path = model()
+        #expect(path.currentLessonId == "u01-l01")
+        #expect(state(path, "u01-l01") == .current)
+        #expect(state(path, "u01-l02") == .locked)
+        #expect(state(path, "u02-l01") == .locked)
+    }
+
+    @Test func completingMovesCurrentAcrossUnits() {
+        let path = model(completed: ["u01-l01", "u01-l02", "u01-l03"])
+        #expect(state(path, "u01-l03") == .complete)
+        #expect(path.currentLessonId == "u02-l01")
+        #expect(path.units[0].completed == 3)
+        #expect(path.units[0].total == 3)
+    }
+
+    @Test func laterCompletedLessonStaysComplete() {
+        // Test out can complete lessons past the current one.
+        let path = model(completed: ["u02-l01"])
+        #expect(path.currentLessonId == "u01-l01")
+        #expect(state(path, "u02-l01") == .complete)
+        #expect(state(path, "u02-l02") == .locked)
+    }
+
+    @Test func missingOrUnplayableLessonsAreComingSoonAndNeverBlock() {
+        let path = model(missing: ["u01-l01"], unplayable: ["u01-l02"])
+        #expect(state(path, "u01-l01") == .comingSoon)
+        #expect(state(path, "u01-l02") == .comingSoon)
+        #expect(path.currentLessonId == "u01-l03")
+    }
+
+    @Test func checkpointAndBossAreComingSoonAfterTheLessons() {
+        let nodes = model().units[0].nodes
+        #expect(nodes.map(\.id) == ["u01-l01", "u01-l02", "u01-l03", "u01-cp", "u01-boss"])
+        #expect(nodes[3].kind == .checkpoint && nodes[3].state == .comingSoon)
+        #expect(nodes[4].kind == .boss && nodes[4].state == .comingSoon)
+    }
+
+    @Test func lessonNodesCarryNumberAndUnitSize() {
+        let node = model().units[0].nodes[1]
+        #expect(node.kind == .lesson(number: 2))
+        #expect(node.lessonsInUnit == 3)
+        #expect(node.estimatedMinutes == 4)
+    }
+
+    @Test func onlyCurrentAndCompleteArePlayable() {
+        let path = model(completed: ["u01-l01"])
+        #expect(path.units[0].nodes[0].isPlayable)
+        #expect(path.units[0].nodes[1].isPlayable)
+        #expect(!path.units[0].nodes[2].isPlayable)
+        #expect(!path.units[0].nodes[3].isPlayable)
+    }
+
+    @Test func everythingCompleteOnlyWhenNoCurrentRemains() {
+        #expect(!model().isEverythingComplete)
+        let all: Set<String> = ["u01-l01", "u01-l02", "u01-l03", "u02-l01", "u02-l02"]
+        #expect(model(completed: all).isEverythingComplete)
+        #expect(!model(missing: Set(all)).isEverythingComplete)
+    }
+
+    @Test func bundledPathHasEveryUnitAndAPlayableStart() {
+        let path = PathModel(library: .bundled(), completedLessonIds: [])
+        #expect(path.units.count >= 11)
+        #expect(path.currentLessonId != nil)
+    }
+}

@@ -33,6 +33,11 @@ public enum Size {
     public static let borderWidth: CGFloat = 1
     /// The system Sign in with Apple button (fixed height; the label does not scale).
     public static let appleButtonHeight: CGFloat = 50
+    /// A lesson node on the path, and the larger current node.
+    public static let pathNode: CGFloat = 64
+    public static let pathNodeCurrent: CGFloat = 80
+    /// Minimum width of a popover card, such as the lesson start card.
+    public static let popoverMinWidth: CGFloat = 240
 }
 
 /// Opacity tokens.
@@ -47,4 +52,7 @@ public enum Motion {
     public static let pressedScale: CGFloat = 0.97
     /// Short spring duration for press and state changes.
     public static let quick: Double = 0.2
+    /// The current path node's ring: how far it grows and one breath in seconds.
+    public static let pulseScale: CGFloat = 1.08
+    public static let pulse: Double = 1.2
 }

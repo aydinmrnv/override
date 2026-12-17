@@ -3,9 +3,8 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// Learn tab: the learning path. Placeholder until M3.
+/// Learn tab: the learning path (docs/19-screens.md, S8).
 struct HomeView: View {
-    private static let firstLessonId = "u01-l01"
     private static let library = ContentLibrary.bundled()
 
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
@@ -15,38 +14,35 @@ struct HomeView: View {
     @State private var showsOutOfHearts = false
     /// Opened once `OutOfHeartsSheet` is gone, so a cover never opens over a sheet.
     @State private var launchAfterSheet: LessonLaunch?
+    /// The lesson whose Start opened `OutOfHeartsSheet`, for "Keep going".
+    @State private var blockedLessonId: String?
+    @State private var hasScrolledToCurrent = false
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.md) {
-                    stats
-                    if let progressStore {
-                        DailyGoalStrip(progress: progressStore.goalProgress)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Spacing.md) {
+                        stats
+                        if let progressStore {
+                            DailyGoalStrip(progress: progressStore.goalProgress)
+                        }
+                        PathView(model: path) { node in
+                            open(node.id, mode: node.state == .complete ? .replay : .lesson)
+                        }
                     }
-                    PlaceholderContent(
-                        systemImage: "point.topleft.down.to.point.bottomright.curvepath",
-                        title: Text("Your path"),
-                        message: Text("Your learning path will appear here soon.")
-                    )
+                    .padding(.horizontal, Spacing.screen)
+                    .padding(.vertical, Spacing.sm)
                 }
-                .padding(.horizontal, Spacing.screen)
-                .padding(.vertical, Spacing.sm)
+                // Scroll to the current lesson once, not on every tab switch (S8).
+                .onAppear {
+                    guard !hasScrolledToCurrent, let current = path.currentLessonId else { return }
+                    hasScrolledToCurrent = true
+                    proxy.scrollTo(current, anchor: .center)
+                }
             }
             .background(LearnColor.background)
             .navigationTitle("Learn")
-            // Temporary entries until the path nodes exist (#28): start the first lesson, or
-            // replay a completed one.
-            .toolbar {
-                if !replayableLessons.isEmpty {
-                    ToolbarItem(placement: .secondaryAction) { replayMenu }
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Start lesson", systemImage: "play.fill") {
-                        open(Self.firstLessonId, mode: .lesson)
-                    }
-                }
-            }
             .fullScreenCover(item: $launch) { launch in
                 LessonRunnerView(
                     lessonId: launch.lessonId,
@@ -63,7 +59,7 @@ struct HomeView: View {
                     nextRefill: heartsStore?.nextRefill,
                     canPractice: practiceLaunch != nil,
                     onKeepGoing: {
-                        launchAfterSheet = LessonLaunch(lessonId: Self.firstLessonId, mode: .lesson)
+                        launchAfterSheet = blockedLessonId.map { LessonLaunch(lessonId: $0, mode: .lesson) }
                         showsOutOfHearts = false
                     },
                     onPractice: {
@@ -76,27 +72,14 @@ struct HomeView: View {
         }
     }
 
-    /// Completed lessons that are in the bundled content, in path order.
-    private var replayableLessons: [Lesson] {
-        (progressStore?.completedLessonIds ?? [])
-            .compactMap { Self.library.lessons[$0] }
-            .sorted { $0.id < $1.id }
+    private var path: PathModel {
+        PathModel(library: Self.library, completedLessonIds: progressStore?.completedLessonIds ?? [])
     }
 
     /// "Practice without hearts": the most recent completed lesson in review mode.
     private var practiceLaunch: LessonLaunch? {
         LessonLaunchRule.practice(mostRecentCompletedLessonId: progressStore?.mostRecentCompletedLessonId)
             .flatMap { Self.library.lessons[$0.lessonId] == nil ? nil : $0 }
-    }
-
-    private var replayMenu: some View {
-        Menu {
-            ForEach(replayableLessons, id: \.id) { lesson in
-                Button(lesson.title) { open(lesson.id, mode: .replay) }
-            }
-        } label: {
-            Label("Replay (half XP)", systemImage: "arrow.counterclockwise")
-        }
     }
 
     /// Start with 0 hearts opens `OutOfHeartsSheet` instead of the lesson (S9). Replay never
@@ -111,7 +94,9 @@ struct HomeView: View {
         )
         switch outcome {
         case .open(let launch): self.launch = launch
-        case .outOfHearts: showsOutOfHearts = true
+        case .outOfHearts:
+            blockedLessonId = lessonId
+            showsOutOfHearts = true
         case nil: break
         }
     }
