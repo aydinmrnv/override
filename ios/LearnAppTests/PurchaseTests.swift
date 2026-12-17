@@ -154,3 +154,24 @@ struct AppConfigRevenueCatTests {
         #expect(try #require(AppConfig(infoDictionary: info)).revenueCatAPIKey == nil)
     }
 }
+
+struct AppConfigWebsiteTests {
+    private let base = [AppConfig.Key.apiBaseURL: "https://api.example.invalid"]
+
+    @Test func buildsPolicyLinks() throws {
+        var info = base
+        info[AppConfig.Key.websiteURL] = "https://example.invalid/"
+        let config = try #require(AppConfig(infoDictionary: info))
+        #expect(config.termsURL?.absoluteString == "https://example.invalid/terms/")
+        #expect(config.privacyURL?.absoluteString == "https://example.invalid/privacy/")
+    }
+
+    @Test(arguments: ["", "$(WEBSITE_BASE_URL)", "http://example.invalid/", "not a url"])
+    func hidesLinksWithoutAnHTTPSWebsite(value: String) throws {
+        var info = base
+        info[AppConfig.Key.websiteURL] = value
+        let config = try #require(AppConfig(infoDictionary: info))
+        #expect(config.websiteURL == nil)
+        #expect(config.termsURL == nil)
+    }
+}
