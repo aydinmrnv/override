@@ -6,7 +6,7 @@ How Override runs outside the app: hosting, the owner's server, analytics, priva
 
 | What | Where | Why |
 |---|---|---|
-| Auth, database, Edge Functions (AI, IAP, Daily Bug, sync), content packs | Supabase cloud (`dev` and `prod` projects) | The app needs these to be up. Managed uptime, backups, TLS. |
+| Auth, database, Edge Functions (AI, IAP, Daily Catch, sync), content packs | Supabase cloud (`dev` and `prod` projects) | The app needs these to be up. Managed uptime, backups, TLS. |
 | Website (landing, waitlist, `/privacy`, `/terms`, `/support`) | Owner's server | The owner prefers to self-host whatever is not app-critical. |
 | Waitlist signups | Owner's server | Lives with the website. |
 | Content pipeline, review tool, Docker sandboxes | Owner's server | Heavy jobs, lots of RAM, runs batches unattended. |
@@ -45,7 +45,8 @@ Rule: **the app must never depend on the owner's server.** If the home server or
 - **Founding spots counter:** the only public number. Read from Supabase `/founding-remaining`, cached 5 minutes.
 - **Waitlist:** double opt-in. Store email, signup time, source (UTM), confirmed flag. Export for the launch email. No third-party form tool.
 - **Domain:** bought after the name check (issue #10). Until then a temporary hostname on a domain the owner already has, or the tunnel's hostname.
-- Brand words come from one config file so a rename is one edit.
+- Brand words come from one config file so a rename is one edit: the build reads them from `ios/LearnKit/Brand/Brand.swift`. Site facts (contact email, legal entity, governing law, effective date) are in `web/site.config.json`.
+- **Build:** `pnpm build` in `web/` renders `web/src` into `web/dist`, one folder per page (`/privacy/`, `/terms/`, `/support/`, `/delete-account/`). Use `pnpm build:release` for anything that goes live: it fails while a site fact is unset. CI builds the site and checks links and em dashes.
 
 ## Analytics (PostHog Cloud)
 
@@ -53,7 +54,7 @@ Rule: **the app must never depend on the owner's server.** If the home server or
 - **Identity:** a random install UUID as the distinct id. Never the Supabase user id, never email or name.
 - **Off:** session replay, autocapture, IP capture (`$ip` discarded), feature flags at launch.
 - **Opt-out:** toggle in Settings > Privacy ("Share anonymous usage data", on by default; anonymous analytics does not require ATT).
-- **App Privacy label:** "Usage Data" and "Diagnostics", not linked to the user, not used for tracking.
+- **App Privacy label:** PostHog data is anonymous and never used for tracking. On the label, Usage Data (Product Interaction) and Diagnostics (Performance Data) are still marked linked, because the server stores progress and AI call stats by user id; the install id is Device ID, not linked. Full answers in `20-app-store-submission.md`.
 
 ### Event list
 
@@ -62,7 +63,7 @@ All events are snake_case. Properties never contain free text the learner typed.
 | Event | Properties |
 |---|---|
 | `app_open` | `is_first_open` |
-| `onboarding_step` | `step`, `answer` (for choice steps) |
+| `onboarding_step` | `step` (`welcome`, `first_puzzle`, `ai_frequency`, `ai_use`, `daily_goal`, `notifications`, `sign_in`), `answer` (option key, for choice steps) |
 | `onboarding_complete` | `duration_s` |
 | `lesson_start` | `lesson_id`, `is_replay` |
 | `lesson_complete` | `lesson_id`, `is_replay`, `accuracy`, `duration_s`, `xp` |
@@ -71,23 +72,23 @@ All events are snake_case. Properties never contain free text the learner typed.
 | `teach_card_view` | `lesson_id`, `card_id` |
 | `checkpoint_result` | `unit_id`, `score`, `passed`, `is_test_out` |
 | `boss_step_result` | `unit_id`, `step`, `passed` |
-| `ai_request` | `kind` (`prompt_duel`, `build`, `teach_back`, `explain_bug`), `result` (`ok`, `cap_fallback`, `error`), `latency_ms` |
+| `ai_request` | `kind` (`prompt_duel`, `teach_back`, `explain_bug`; `build` returns with Build Challenge), `result` (`ok`, `cap_fallback`, `offline`, `no_sparks`, `error`), `latency_ms` |
 | `hearts_empty` | `lesson_id` |
 | `sparks_empty` | `context` |
-| `paywall_view` | `trigger` (`onboarding`, `hearts`, `sparks`, `boss`, `settings`) |
+| `paywall_view` | `trigger` (`onboarding`, `hearts`, `sparks`, `boss`, `settings`, `early_access`, `archive`, `profile`) |
 | `purchase` | `product_id`, `is_trial` |
 | `spark_pack_purchase` | `product_id` |
 | `streak_extended` | `length` |
 | `streak_lost` | `length` |
 | `streak_freeze_used` | `source` (`paid`, `milestone`) |
 | `streak_milestone` | `length` |
-| `daily_bug_complete` | `solved`, `time_ms`, `percentile` |
-| `share_tap` | `kind` (`daily_bug`, `milestone`) |
+| `daily_bug_complete` | `solved`, `time_ms`, `percentile`, `kind` (`hallucination`, `prompt`). Fires for the Daily Catch; name kept. |
+| `share_tap` | `kind` (`daily_bug` for the Daily Catch, `milestone`) |
 | `notification_open` | `kind` |
 | `sign_in` | `method` (`apple`) |
 | `account_deleted` | (none) |
 
-Funnels to build first: onboarding (open → first puzzle solved → onboarding complete), first lesson, paywall (view → trial → paid), day 1 / day 7 retention.
+Funnels to build first: onboarding (open → first AI mistake caught → onboarding complete), first lesson, paywall (view → trial → paid), day 1 / day 7 retention.
 
 ## Privacy and legal
 
@@ -146,12 +147,12 @@ Funnels to build first: onboarding (open → first puzzle solved → onboarding 
 
 - [ ] Name cleared, App Store name reserved, domain bought, website moved to the domain.
 - [ ] Privacy policy, terms, support page live. URLs in App Store Connect.
-- [ ] App Privacy labels filled in (PostHog usage data, purchases via RevenueCat, user content for live AI).
-- [ ] Age rating questionnaire (13+ intent; live AI user-generated text: moderation described).
+- [ ] App Privacy labels filled in as in `20-app-store-submission.md` (PostHog usage data, purchases via RevenueCat, user content for live AI).
+- [ ] Age rating questionnaire answered and overridden to 13+ (`20-app-store-submission.md`); live AI moderation described in review notes.
 - [ ] Account deletion works end to end (signed-in and guest).
 - [ ] StoreKit products approved: monthly, annual with trial, founding lifetime, standard lifetime, 3 Spark packs.
 - [ ] App Store server notifications URL points to RevenueCat; RevenueCat webhook points to prod `/revenuecat/webhook`; App Store Connect API key added to RevenueCat.
 - [ ] AI caps set, alerts tested, fallbacks present for every live exercise.
 - [ ] Backups running for 7 days, one restore tested.
-- [ ] Review notes for Apple: guest mode needs no login; how to reach a live AI exercise and a boss level.
+- [ ] Review notes for Apple pasted from `20-app-store-submission.md`: guest mode needs no login; how to reach a live AI exercise and a boss level; sandbox purchase steps.
 - [ ] TestFlight metrics checked against `15-roadmap.md` targets.

@@ -56,6 +56,7 @@ Read in order if you are new to the project.
 | [docs/17-operations.md](docs/17-operations.md) | Hosting, owner's server, analytics events, privacy, CI, backups, launch checklist |
 | [docs/18-lesson-plan.md](docs/18-lesson-plan.md) | Lesson-by-lesson plan for the 12 launch units (Unit 1 in full, the rest outlined) |
 | [docs/19-screens.md](docs/19-screens.md) | Screen-by-screen spec: layout, states, copy, events, accessibility |
+| [docs/20-app-store-submission.md](docs/20-app-store-submission.md) | App Privacy labels, age rating answers, App Review notes |
 | [reference/lessons.ts](reference/lessons.ts) | Early sketch of the AI lesson backend (reference only) |
 
 ## Repo layout (target)

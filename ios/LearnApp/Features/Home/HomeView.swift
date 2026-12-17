@@ -81,16 +81,25 @@ struct HomeView: View {
             value: sparks,
             accessibilityLabel: Text("\(sparks) \(Brand.currencyName(for: sparks))")
         )
-        // Refreshes each minute so refilled hearts show up. Paid (unlimited) waits for M6.
-        TimelineView(.everyMinute) { _ in
-            let hearts = heartsStore?.available ?? Hearts.maximum
-            StatPill(.hearts, value: hearts, accessibilityLabel: Text("\(hearts) hearts"))
+        if heartsStore?.hasUnlimitedHearts == true {
+            // Paid learners (docs/08-monetization.md).
+            StatPill(unlimited: .hearts, accessibilityLabel: Text("Unlimited hearts"))
+        } else {
+            // Refreshes each minute so refilled hearts show up.
+            TimelineView(.everyMinute) { _ in
+                let hearts = heartsStore?.available ?? Hearts.maximum
+                StatPill(.hearts, value: hearts, accessibilityLabel: Text("\(hearts) hearts"))
+            }
         }
     }
 }
 
 #Preview("Light") { HomeView().environment(HeartsStore(defaults: UserDefaults())) }
 
-#Preview("Dark") { HomeView().preferredColorScheme(.dark) }
+#Preview("Dark, paid") {
+    HomeView()
+        .environment(HeartsStore(defaults: UserDefaults(), hasUnlimitedHearts: true))
+        .preferredColorScheme(.dark)
+}
 
 #Preview("Largest Dynamic Type") { HomeView().dynamicTypeSize(.accessibility5) }

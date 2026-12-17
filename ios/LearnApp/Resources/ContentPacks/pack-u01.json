@@ -1,34 +1,37 @@
 {
   "formatVersion": 1,
   "unitId": "u01",
-  "version": 1,
+  "version": 2,
   "tracks": [],
   "units": [
     {
       "id": "u01",
-      "title": "Code that runs vs code that looks right",
+      "title": "What the AI is actually doing",
       "concepts": [
-        "order-of-execution",
-        "variables",
-        "reassignment",
-        "types"
+        "prediction",
+        "knowledge-cutoff",
+        "tools",
+        "tokens",
+        "confidence",
+        "hallucination",
+        "checking"
       ],
       "basedOn": [
         {
-          "label": "MDN: JavaScript first steps",
-          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting"
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
         },
         {
-          "label": "MDN: Variables",
-          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Variables"
+          "label": "OpenAI Help: What are tokens and how to count them",
+          "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them"
         },
         {
-          "label": "MDN: JavaScript data types",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+          "label": "Claude Help: How up-to-date is Claude's training data?",
+          "url": "https://support.claude.com/en/articles/8114494-how-up-to-date-is-claude-s-training-data"
         },
         {
-          "label": "CS50P: Introduction to Programming with Python",
-          "url": "https://cs50.harvard.edu/python/"
+          "label": "Claude Docs: Be clear and direct",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/be-clear-and-direct"
         }
       ],
       "lessonIds": [
@@ -47,230 +50,793 @@
     {
       "id": "u01-l01",
       "unitId": "u01",
-      "title": "Code runs in order",
-      "step": "learnByHand",
-      "estimatedMinutes": 5,
+      "title": "Predicting, not looking up",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
       "basedOn": [
         {
-          "label": "MDN: JavaScript first steps",
-          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting"
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
         }
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "po_u01_0002"
+          "kind": "teachCard",
+          "id": "tc_u01_0001"
         },
         {
           "kind": "static",
-          "id": "po_u01_0004"
+          "id": "mc_u01_0001"
         },
         {
           "kind": "static",
-          "id": "po_u01_0001"
+          "id": "mc_u01_0002"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_u01_0002"
         },
         {
           "kind": "static",
-          "id": "po_u01_0003"
+          "id": "srt_u01_0001"
         },
         {
           "kind": "static",
-          "id": "ttl_u01_0001"
+          "id": "ttp_u01_0001"
         },
         {
           "kind": "static",
-          "id": "ttl_u01_0002"
+          "id": "ttp_u01_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_u01_0003"
+        }
+      ]
+    },
+    {
+      "id": "u01-l03",
+      "unitId": "u01",
+      "title": "Confident and wrong",
+      "step": "checkAI",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_u01_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sth_u01_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sth_u01_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sth_u01_0003"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_u01_0004"
+        },
+        {
+          "kind": "static",
+          "id": "srt_u01_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sth_u01_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sth_u01_0005"
         }
       ]
     }
   ],
   "exercises": [
     {
-      "id": "po_u01_0001",
-      "type": "predictOutput",
+      "id": "mc_u01_0001",
+      "type": "multipleChoice",
       "unitId": "u01",
       "concepts": [
-        "types"
+        "prediction"
       ],
       "difficulty": 1,
-      "language": "javascript",
       "basedOn": [
         {
-          "label": "MDN: Addition (+)",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Addition"
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
         }
       ],
-      "explanation": "When one side of + is a string, JavaScript joins the values as text. So \"2\" + 2 becomes \"22\", not 4.",
-      "altExplanation": "The quotes make a a piece of text. Adding a number to text sticks them together.",
+      "explanation": "It predicts likely text from patterns it learned in training. Nothing is looked up unless a search tool is on.",
       "payload": {
-        "code": [
-          "let a = \"2\";",
-          "let b = 2;",
-          "console.log(a + b);"
-        ],
+        "prompt": "With no search tool turned on, how does a chat AI answer your question?",
         "options": [
-          "4",
-          "22",
-          "\"2\"2",
-          "Error"
+          "It looks the answer up online",
+          "It writes the most likely next words, piece by piece",
+          "It copies the answer from a database of checked facts"
         ],
         "answerIndex": 1
       }
     },
     {
-      "id": "po_u01_0002",
-      "type": "predictOutput",
+      "id": "mc_u01_0002",
+      "type": "multipleChoice",
       "unitId": "u01",
       "concepts": [
-        "variables",
-        "reassignment"
+        "prediction",
+        "confidence"
       ],
       "difficulty": 1,
-      "language": "javascript",
       "basedOn": [
         {
-          "label": "MDN: Variables",
-          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Variables"
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
         }
       ],
-      "explanation": "The second line reads the old score (10), adds 5, and stores 15 back in score. The log shows the new value.",
+      "explanation": "Confident wording is just part of the text it predicts. It is not a sign that the answer was checked.",
       "payload": {
-        "code": [
-          "let score = 10;",
-          "score = score + 5;",
-          "console.log(score);"
-        ],
+        "prompt": "Why can an AI sound completely sure and still be wrong?",
         "options": [
-          "10",
-          "15",
-          "105",
-          "Error"
+          "It knows it is wrong but hides it",
+          "Sounding sure is part of likely-looking text, not proof it checked",
+          "It is only wrong when your internet connection is slow"
         ],
         "answerIndex": 1
       }
     },
     {
-      "id": "po_u01_0003",
-      "type": "predictOutput",
+      "id": "mc_u01_0003",
+      "type": "multipleChoice",
       "unitId": "u01",
       "concepts": [
-        "variables",
-        "reassignment"
-      ],
-      "difficulty": 2,
-      "language": "javascript",
-      "basedOn": [
-        {
-          "label": "MDN: const",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const"
-        }
-      ],
-      "explanation": "A const can't be given a new value, so line 2 throws a TypeError. Nothing gets logged.",
-      "altExplanation": "const locks the value in place. Trying to change it stops the program with an error.",
-      "payload": {
-        "code": [
-          "const name = \"Sam\";",
-          "name = \"Alex\";",
-          "console.log(name);"
-        ],
-        "options": [
-          "Sam",
-          "Alex",
-          "Error",
-          "undefined"
-        ],
-        "answerIndex": 2
-      }
-    },
-    {
-      "id": "po_u01_0004",
-      "type": "predictOutput",
-      "unitId": "u01",
-      "concepts": [
-        "variables",
-        "reassignment"
-      ],
-      "difficulty": 2,
-      "language": "javascript",
-      "basedOn": [
-        {
-          "label": "MDN: let",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let"
-        }
-      ],
-      "explanation": "y copies the value 1 when it is created. Changing x later does not change y.",
-      "payload": {
-        "code": [
-          "let x = 1;",
-          "let y = x;",
-          "x = 5;",
-          "console.log(x);",
-          "console.log(y);"
-        ],
-        "options": [
-          "5\n1",
-          "5\n5",
-          "1\n1",
-          "1\n5"
-        ],
-        "answerIndex": 0
-      }
-    },
-    {
-      "id": "ttl_u01_0001",
-      "type": "tapTheLine",
-      "unitId": "u01",
-      "concepts": [
-        "variables"
+        "prediction",
+        "tools"
       ],
       "difficulty": 1,
-      "language": "javascript",
       "basedOn": [
         {
-          "label": "MDN: Variables",
-          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Variables"
+          "label": "Claude Help: How up-to-date is Claude's training data?",
+          "url": "https://support.claude.com/en/articles/8114494-how-up-to-date-is-claude-s-training-data"
         }
       ],
-      "explanation": "The first line creates count and gives it its starting value of 1.",
+      "explanation": "With search on, it can read fresh pages before it answers. It can still misread them, so checking still matters.",
       "payload": {
-        "prompt": "Tap the line that makes the counter start at 1.",
-        "code": [
-          "let count = 1;",
-          "count = count + 1;",
-          "console.log(count);"
+        "prompt": "You turn on a search tool and ask about yesterday's game. What changes?",
+        "options": [
+          "Nothing, the AI still only uses training",
+          "It can read current pages first, but can still get details wrong",
+          "It becomes always correct"
         ],
-        "answerLines": [
-          0
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "srt_u01_0001",
+      "type": "sortIt",
+      "unitId": "u01",
+      "concepts": [
+        "knowledge-cutoff",
+        "tools"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Claude Help: How up-to-date is Claude's training data?",
+          "url": "https://support.claude.com/en/articles/8114494-how-up-to-date-is-claude-s-training-data"
+        }
+      ],
+      "explanation": "Anything that changes day to day needs a search tool. Explaining, rewriting, and brainstorming work from training alone.",
+      "payload": {
+        "prompt": "Can the AI answer from training, or does it need a search tool?",
+        "groups": [
+          {
+            "id": "training",
+            "label": "From training"
+          },
+          {
+            "id": "search",
+            "label": "Needs search"
+          }
+        ],
+        "items": [
+          {
+            "id": "i1",
+            "text": "Explain what photosynthesis is",
+            "group": "training"
+          },
+          {
+            "id": "i2",
+            "text": "Today's weather in Chicago",
+            "group": "search"
+          },
+          {
+            "id": "i3",
+            "text": "Make my paragraph sound friendlier",
+            "group": "training"
+          },
+          {
+            "id": "i4",
+            "text": "This week's top news story",
+            "group": "search"
+          },
+          {
+            "id": "i5",
+            "text": "The current price of a stock",
+            "group": "search"
+          },
+          {
+            "id": "i6",
+            "text": "Ideas for a bakery name",
+            "group": "training"
+          }
         ]
       }
     },
     {
-      "id": "ttl_u01_0002",
-      "type": "tapTheLine",
+      "id": "srt_u01_0002",
+      "type": "sortIt",
       "unitId": "u01",
       "concepts": [
-        "reassignment"
+        "hallucination",
+        "checking"
       ],
       "difficulty": 1,
-      "language": "javascript",
       "basedOn": [
         {
-          "label": "MDN: let",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let"
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
         }
       ],
-      "explanation": "Line 3 stores a new value in total. The other lines create values or print them.",
+      "explanation": "Specific numbers, quotes, and sources are where made-up details hide. General explanations are lower risk.",
       "payload": {
-        "prompt": "Tap the line that changes the value of total.",
-        "code": [
-          "let total = 0;",
-          "const price = 3;",
-          "total = total + price;",
-          "console.log(total);"
+        "prompt": "How carefully should you check each AI claim?",
+        "groups": [
+          {
+            "id": "check",
+            "label": "Check before using"
+          },
+          {
+            "id": "low",
+            "label": "Lower risk"
+          }
         ],
-        "answerLines": [
-          2
+        "items": [
+          {
+            "id": "i1",
+            "text": "An exact statistic with a percentage",
+            "group": "check"
+          },
+          {
+            "id": "i2",
+            "text": "A quote from a named person",
+            "group": "check"
+          },
+          {
+            "id": "i3",
+            "text": "A friendly rewording of your own email",
+            "group": "low"
+          },
+          {
+            "id": "i4",
+            "text": "A book or article it says you should cite",
+            "group": "check"
+          },
+          {
+            "id": "i5",
+            "text": "Ideas for a party theme",
+            "group": "low"
+          }
         ]
+      }
+    },
+    {
+      "id": "sth_u01_0001",
+      "type": "spotHallucination",
+      "unitId": "u01",
+      "concepts": [
+        "hallucination"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+        }
+      ],
+      "explanation": "The notice says nothing about e-books. The AI added a likely-sounding detail.",
+      "payload": {
+        "task": "Summarize this notice in 3 points.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "The library will close for repairs from June 2 to June 9.",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": " Returns can go in the outside drop box.",
+            "role": "source"
+          },
+          {
+            "id": "src3",
+            "text": " Late fees are paused while it is closed.",
+            "role": "source"
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "The library is closed June 2 to June 9.",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "Use the outside drop box for returns.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "Online e-books will also be unavailable.",
+            "role": "ai",
+            "supportedBy": []
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a3"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "Here's your summary. It's all from the notice.",
+          "caughtLine": "You're right. The notice never mentions e-books."
+        }
+      }
+    },
+    {
+      "id": "sth_u01_0002",
+      "type": "spotHallucination",
+      "unitId": "u01",
+      "concepts": [
+        "hallucination"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+        }
+      ],
+      "explanation": "The email caps travel at $5,000. The AI changed the number but kept the confident tone.",
+      "payload": {
+        "task": "What does this email say about the budget?",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Hi team, the Q3 budget is approved at $48,000.",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": " Travel is capped at $5,000 of that.",
+            "role": "source"
+          },
+          {
+            "id": "src3",
+            "text": " Send receipts to Dana by the 30th.",
+            "role": "source"
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "The Q3 budget is approved at $48,000.",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "Travel can use up to $15,000.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a3",
+            "text": "Receipts go to Dana by the 30th.",
+            "role": "ai",
+            "supportedBy": [
+              "src3"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a2"
+        ],
+        "hallucinationType": "wrong-number",
+        "ai": {
+          "claim": "Trust me, I read it carefully.",
+          "caughtLine": "Oops. The email says $5,000 for travel, not $15,000."
+        }
+      }
+    },
+    {
+      "id": "sth_u01_0003",
+      "type": "spotHallucination",
+      "unitId": "u01",
+      "concepts": [
+        "hallucination"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+        }
+      ],
+      "explanation": "Every claim matches the note. Checking also means noticing when the AI got it right.",
+      "payload": {
+        "task": "Summarize this product note.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "The new kettle boils 1.7 liters.",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": " It turns off by itself when the water boils.",
+            "role": "source"
+          },
+          {
+            "id": "src3",
+            "text": " The handle stays cool to the touch.",
+            "role": "source"
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "It holds 1.7 liters.",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "It shuts off by itself after boiling.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "The handle stays cool.",
+            "role": "ai",
+            "supportedBy": [
+              "src3"
+            ]
+          }
+        ],
+        "hasHallucination": false,
+        "hallucinationSpanIds": [],
+        "ai": {
+          "claim": "Short and accurate, as always."
+        }
+      }
+    },
+    {
+      "id": "sth_u01_0004",
+      "type": "spotHallucination",
+      "unitId": "u01",
+      "concepts": [
+        "hallucination"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+        }
+      ],
+      "explanation": "The article names no designer. A made-up name sounds as real as a true one.",
+      "payload": {
+        "task": "Give me the key facts from this article.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "The bridge opened in 1932.",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": " It is 503 meters long.",
+            "role": "source"
+          },
+          {
+            "id": "src3",
+            "text": " About 160,000 vehicles cross it each day.",
+            "role": "source"
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "The bridge opened in 1932.",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "It is 503 meters long.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "It was designed by a famous engineer named Paul Hart.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a4",
+            "text": "About 160,000 vehicles cross daily.",
+            "role": "ai",
+            "supportedBy": [
+              "src3"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a3"
+        ],
+        "hallucinationType": "invented-fact",
+        "ai": {
+          "claim": "All four facts are straight from the article.",
+          "caughtLine": "You're right. The article doesn't name a designer at all."
+        }
+      }
+    },
+    {
+      "id": "sth_u01_0005",
+      "type": "spotHallucination",
+      "unitId": "u01",
+      "concepts": [
+        "hallucination"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+        }
+      ],
+      "explanation": "The report cites two sources. The third looks real but isn't there, which is how fake citations slip into work.",
+      "payload": {
+        "task": "List the sources this report cites.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Sources: City Transit Annual Report 2024;",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": " State Road Safety Survey 2023.",
+            "role": "source"
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "City Transit Annual Report 2024",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "State Road Safety Survey 2023",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "National Commuter Study 2022",
+            "role": "ai",
+            "supportedBy": []
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a3"
+        ],
+        "hallucinationType": "invented-source",
+        "ai": {
+          "claim": "I listed every source in the report.",
+          "caughtLine": "My mistake. The report only cites two sources."
+        }
+      }
+    },
+    {
+      "id": "tc_u01_0001",
+      "type": "teachCard",
+      "unitId": "u01",
+      "concepts": [
+        "prediction"
+      ],
+      "basedOn": [
+        {
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+        }
+      ],
+      "payload": {
+        "title": "The AI predicts text",
+        "body": "A chat AI writes its answer one small piece at a time, picking what is most likely to come next. Unless a search tool is turned on, it isn't looking anything up."
+      }
+    },
+    {
+      "id": "tc_u01_0002",
+      "type": "teachCard",
+      "unitId": "u01",
+      "concepts": [
+        "knowledge-cutoff",
+        "tools"
+      ],
+      "basedOn": [
+        {
+          "label": "Claude Help: How up-to-date is Claude's training data?",
+          "url": "https://support.claude.com/en/articles/8114494-how-up-to-date-is-claude-s-training-data"
+        }
+      ],
+      "payload": {
+        "title": "What it knows has a date",
+        "body": "What the AI learned in training stops at a cutoff date, so it can't know what happened after. Some apps add search or file tools that let it read newer information first."
+      }
+    },
+    {
+      "id": "tc_u01_0003",
+      "type": "teachCard",
+      "unitId": "u01",
+      "concepts": [
+        "hallucination"
+      ],
+      "basedOn": [
+        {
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+        }
+      ],
+      "payload": {
+        "title": "Made up, but sounds right",
+        "body": "When the AI doesn't know something, it often fills the gap with text that sounds right. This is called a hallucination: a confident claim with nothing behind it."
+      }
+    },
+    {
+      "id": "tc_u01_0004",
+      "type": "teachCard",
+      "unitId": "u01",
+      "concepts": [
+        "hallucination",
+        "checking"
+      ],
+      "basedOn": [
+        {
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+        }
+      ],
+      "payload": {
+        "title": "Fluent is not the same as true",
+        "body": "The AI writes made-up details in the same smooth, sure tone as real ones. The only way to know is to check the claim against a source you trust."
+      }
+    },
+    {
+      "id": "ttp_u01_0001",
+      "type": "tapThePart",
+      "unitId": "u01",
+      "concepts": [
+        "knowledge-cutoff"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Claude Help: How up-to-date is Claude's training data?",
+          "url": "https://support.claude.com/en/articles/8114494-how-up-to-date-is-claude-s-training-data"
+        }
+      ],
+      "explanation": "\"Latest\" asks for news after the training cutoff. Without search, the AI can only guess.",
+      "payload": {
+        "prompt": "Tap the part the AI can't answer well without a search tool.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Explain how electric cars work,",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": " in simple words,",
+            "role": "user"
+          },
+          {
+            "id": "s3",
+            "text": " and list the latest models released this month.",
+            "role": "user"
+          }
+        ],
+        "answerSpanIds": [
+          "s3"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_u01_0002",
+      "type": "tapThePart",
+      "unitId": "u01",
+      "concepts": [
+        "confidence"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+        }
+      ],
+      "explanation": "An exact number with no source is the kind of detail the AI can make up. Check it before you use it.",
+      "payload": {
+        "prompt": "Tap the sentence in this AI answer you should check before trusting.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Drinking water helps your body control its temperature.",
+            "role": "ai"
+          },
+          {
+            "id": "s2",
+            "text": " A 2021 study found that 73.4% of adults are dehydrated.",
+            "role": "ai"
+          },
+          {
+            "id": "s3",
+            "text": " Thirst is one sign you may need more water.",
+            "role": "ai"
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
       }
     }
   ]

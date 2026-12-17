@@ -1,0 +1,64 @@
+{
+  "id": "sth_u01_0005",
+  "type": "spotHallucination",
+  "unitId": "u01",
+  "concepts": [
+    "hallucination"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+    }
+  ],
+  "explanation": "The report cites two sources. The third looks real but isn't there, which is how fake citations slip into work.",
+  "payload": {
+    "task": "List the sources this report cites.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Sources: City Transit Annual Report 2024;",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " State Road Safety Survey 2023.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "City Transit Annual Report 2024",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "State Road Safety Survey 2023",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "National Commuter Study 2022",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "invented-source",
+    "ai": {
+      "claim": "I listed every source in the report.",
+      "caughtLine": "My mistake. The report only cites two sources."
+    }
+  }
+}
