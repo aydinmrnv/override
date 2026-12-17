@@ -2,12 +2,12 @@
 
 ## Direction: "Linear meets Duolingo"
 
-Duolingo's addictive loop and warmth, with a clean, grown-up, professional look. The audience is teens and adults building real things. The app should feel like a pro tool that happens to be fun. **A learn-to-code app with bad UI loses credibility instantly.**
+Duolingo's addictive loop and warmth, with a clean, grown-up, professional look. The audience is teens and adults who use AI for school, work, and life. The app should feel like a pro tool that happens to be fun. **An app that teaches people to judge AI output loses credibility instantly if it looks cheap.**
 
 ## Principles
 
 1. **One thing per screen.** One question, one primary action.
-2. **Code is the hero.** On exercise screens, code gets the most space and the best typography.
+2. **The exercise is the hero.** On exercise screens, the prompt, the AI output, or the code being judged gets the most space and the best typography.
 3. **Instant.** Pre-generated content loads with no spinners. Live AI shows progress (code streaming in or skeleton lines), never a blank wait.
 4. **Motion with meaning.** Animate to explain (variables changing, a bug line highlighting, XP flowing to the counter), not to decorate.
 5. **Restraint.** One accent color, plenty of space, few badges, no popups stacked on popups.
@@ -15,19 +15,38 @@ Duolingo's addictive loop and warmth, with a clean, grown-up, professional look.
 
 ## Color
 
-Tokens (exact values TBD in the design system; keep everything token-based):
+Final palette (issue #52, 2026-12-17). Values live in `ios/LearnKit/DesignSystem/Resources/Colors.xcassets` and views use them only through `LearnColor` tokens.
 
-| Token | Use |
-|---|---|
-| `background`, `surface`, `surfaceElevated` | Neutrals, light and dark variants |
-| `textPrimary`, `textSecondary`, `textTertiary` | Text, all must meet 4.5:1 on their backgrounds |
-| `accent` | Primary buttons, current path node, links. One accent only. |
-| `celebration` | Warm yellow/orange. Streak flame and celebrations. Not for UI controls. |
-| `success`, `error`, `warning` | Feedback. Always paired with an icon and text, never color alone. Choose a pair that differs in lightness, not only hue. |
-| `codeBackground`, syntax tokens (`keyword`, `string`, `number`, `comment`, `function`, `punctuation`) | Code theme, tuned for light and dark |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `background` | `#F7F7F5` | `#0E0F11` | Screen background |
+| `surface` | `#FFFFFF` | `#17181B` | Cards |
+| `surfaceElevated` | `#FFFFFF` | `#202227` | Sheets, banners |
+| `border` | `#E2E3E6` | `#2C2E33` | Hairlines on cards and secondary buttons |
+| `textPrimary` | `#111214` | `#F2F2F3` | Body text, AI badge fill |
+| `textSecondary` | `#50535A` | `#A9ACB3` | Supporting text |
+| `textTertiary` | `#62666D` | `#8E929A` | Line numbers, captions, AI card outline |
+| `accent` ("cobalt") | `#2B4BDB` | `#7F9BFF` | Primary buttons, current path node, links. One accent only. |
+| `textOnAccent` | `#FFFFFF` | `#0E0F11` | Text and icons on `accent` |
+| `celebration` ("amber") | `#C76A00` | `#FFB020` | Streak flame and celebrations. Not for UI controls. |
+| `success` | `#1E7A3A` | `#4ADE80` | Feedback, with icon and text |
+| `error` | `#C62828` | `#FF7A7A` | Feedback, with icon and text |
+| `warning` | `#9A5800` | `#FBBF24` | Feedback, with icon and text |
+| `codeBackground` | `#F0F1F3` | `#1B1D21` | Code blocks (slightly differs from surfaces so code reads as code) |
+| `codeKeyword`, `codeString`, `codeNumber`, `codeComment`, `codeFunction`, `codePunctuation` | see asset catalog | see asset catalog | Code theme |
+
+Why cobalt: it reads as calm and trustworthy (the app is the teacher you can trust), it stays clear of the purple gradients most AI apps use, and it pairs with amber for the one warm brand moment (streak, celebrations, the dot in the icon).
+
+Contrast rules, checked in CI by `.github/scripts/check-contrast.mjs` (light and dark):
+
+- 4.5:1 for every text token, `accent`, and feedback colors on `background`, `surface`, `surfaceElevated`, and `codeBackground`.
+- 4.5:1 for `textOnAccent` on `accent` and for every syntax color on `codeBackground`.
+- 3:1 for `celebration` (a graphic, never text) on the three surfaces.
+
+Changing a color value means the check must still pass. Adding a token that carries text means adding it to the check.
 
 - **Dark mode is first-class**, designed together with light mode, not inverted later.
-- Code backgrounds slightly differ from surfaces so code blocks read as code.
+- Feedback colors are always paired with an icon and text, never color alone.
 
 ## Typography
 
@@ -47,7 +66,7 @@ Tokens (exact values TBD in the design system; keep everything token-based):
 - Authored for phone width (~38 characters). Horizontal scroll only as fallback, with a fade edge hint.
 - **Tappable lines:** full-width row hit area, clear selected state (accent outline + subtle fill), haptic tick on select.
 - **Highlight states:** bug line (error tint + icon), fixed line (success tint), current execution line in Code X-ray (full-row accent tint).
-- AI-written code carries a small "AI wrote this" label with an AI badge.
+- AI-written code carries the AI output header (`AIOutputHeader(.code)`: badge plus "AI wrote this").
 
 ## Key components (design system)
 
@@ -89,8 +108,23 @@ Optional, off by default. Subtle UI sounds for correct/wrong/complete.
 
 If these four feel great, every other screen follows their patterns.
 
-## App icon and AI badge
+## App icon
 
-- Simple, geometric, recognizable at 20pt and at 200pt.
-- Works without text.
-- Concept TBD now that there is no mascot (open question in `00-decisions.md`). Use a simple placeholder shape until then.
+**Concept: the open loop.** A thick white ring, open at the top right, with an amber dot in the gap. The ring is the loop of asking an AI and taking its answer. The dot is the learner stepping in to check it and take control (the meaning of the name). It also reads as an "O" without being a letter, so it survives a rename.
+
+- Light: white ring and amber dot on cobalt. Dark: cobalt-dark ring and amber dot on the system's dark background. Tinted: grayscale.
+- Geometric, no text, no mascot, no gradient. Readable at 20pt (checked at 20, 29, 40, 60, and 120pt).
+- Sources: `docs/assets/app-icon/*.svg`. The 1024pt PNGs in `ios/LearnApp/Resources/Assets.xcassets/AppIcon.appiconset` are rendered from them (the light and tinted PNGs have no alpha, as the App Store requires). Edit the SVG first, then re-render.
+
+## AI badge and the two modes
+
+The AI's two modes (`02-brand.md`) look different, so learners always know whether to trust or check.
+
+| Mode | Where | Look |
+|---|---|---|
+| **Teacher** (the app talking) | Teach cards, explanations, hints, result banners | Plain surfaces and solid outlines. No badge. |
+| **Confident** (the AI talking) | AI answers, drafts, code, recorded outputs, the AI's reactions | `AIBadge` next to the output. Longer output sits in `AIOutputCard`: same surface, **dashed** `textTertiary` outline that says "check this". |
+
+- **`AIBadge`:** a small ink chip, "AI" in heavy monospaced caption, `background` text on a `textPrimary` capsule. It never uses the accent, because the accent is the app's color and the AI must never look like the app vouching for it.
+- **`AIOutputHeader(kind)`:** badge plus label. `.text` "AI said this", `.code` "AI wrote this", `.actual` "What the AI actually said". VoiceOver reads it as one header ("AI, AI said this").
+- Short AI lines (like the reaction on Lesson Complete) use the badge inline with no card.

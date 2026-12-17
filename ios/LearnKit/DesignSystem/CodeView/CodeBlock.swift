@@ -43,7 +43,7 @@ public struct CodeBlock: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             if showsAIBadge {
-                AIWroteThisHeader()
+                AIOutputHeader(.code)
                     .padding(.horizontal, Spacing.card)
             }
             codeLines
