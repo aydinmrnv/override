@@ -1,0 +1,74 @@
+{
+  "id": "sth_u06_0031",
+  "type": "spotHallucination",
+  "unitId": "u06",
+  "concepts": [
+    "invented-source",
+    "quote-distorted"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+    }
+  ],
+  "explanation": "The article quotes only Rosa Lin. The mayor's quote isn't in it.",
+  "payload": {
+    "task": "Step 3. Add a quote from the article.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "The town council voted 5 to 2 on Monday to build a skate park.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " It will cost $300,000, paid by a state grant.",
+        "role": "source"
+      },
+      {
+        "id": "src3",
+        "text": " Construction starts in April.",
+        "role": "source"
+      },
+      {
+        "id": "src4",
+        "text": " Council member Rosa Lin said, \"Kids have asked for this for years.\"",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Rosa Lin said, \"Kids have asked for this for years.\"",
+        "role": "ai",
+        "supportedBy": [
+          "src4"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The mayor called it \"the best park in the state\".",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "diagnosisOptions": [
+      "Not in the source",
+      "Wrong number",
+      "Invented source",
+      "Quote changed meaning"
+    ],
+    "diagnosisAnswerIndex": 0,
+    "ai": {
+      "claim": "Both quotes are in the article.",
+      "caughtLine": "You're right, the mayor isn't quoted."
+    }
+  }
+}

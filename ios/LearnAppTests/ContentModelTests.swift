@@ -62,7 +62,12 @@ struct ContentFolderTests {
         let library = ContentLibrary.load(from: repoContent)
         for lesson in library.lessons.values {
             #expect(library.units[lesson.unitId] != nil, "\(lesson.id) points at a missing unit")
-            #expect(library.units[lesson.unitId]?.lessonIds.contains(lesson.id) == true, "\(lesson.id) is not listed in its unit")
+            // Matches pipeline/src/pack.ts: a unit lists its lessons in lessonIds, checkpointLessonId, or bossLessonId.
+            let unit = library.units[lesson.unitId]
+            let listed = unit?.lessonIds.contains(lesson.id) == true
+                || unit?.checkpointLessonId == lesson.id
+                || unit?.bossLessonId == lesson.id
+            #expect(listed, "\(lesson.id) is not listed in its unit")
             for ref in lesson.exercises {
                 if case .staticExercise(let id, _) = ref {
                     #expect(library.exercises[id] != nil, "\(lesson.id) references missing exercise \(id)")
