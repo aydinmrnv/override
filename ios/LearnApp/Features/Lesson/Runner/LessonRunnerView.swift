@@ -21,6 +21,8 @@ struct LessonRunnerView: View {
 
     private let library: ContentLibrary?
     private let heartsStore: HeartsStore?
+    /// Saves the completed lesson and grows the streak. `nil` saves nothing (previews).
+    private let progressStore: ProgressStore?
     /// The most recent completed lesson, for "Practice without hearts". `nil` hides the option.
     private let reviewLessonId: String?
 
@@ -29,6 +31,7 @@ struct LessonRunnerView: View {
     /// - Parameters:
     ///   - heartsStore: The learner's hearts. Supplies the starting count (`nil` when
     ///     unlimited) and loses a heart for each wrong answer in `.lesson` mode.
+    ///   - progressStore: Saves the lesson when it is completed and grows the streak.
     ///   - reviewLessonId: The most recent completed lesson, offered as review mode when the
     ///     learner runs out of hearts.
     init(
@@ -36,10 +39,12 @@ struct LessonRunnerView: View {
         library: ContentLibrary = .bundled(),
         mode: LessonSession.Mode = .lesson,
         heartsStore: HeartsStore? = nil,
+        progressStore: ProgressStore? = nil,
         reviewLessonId: String? = nil
     ) {
         self.library = library
         self.heartsStore = heartsStore
+        self.progressStore = progressStore
         self.reviewLessonId = reviewLessonId
         let session = library.lessons[lessonId].map {
             LessonSession(
@@ -53,9 +58,10 @@ struct LessonRunnerView: View {
         _session = State(initialValue: session)
     }
 
-    init(session: LessonSession, heartsStore: HeartsStore? = nil) {
+    init(session: LessonSession, heartsStore: HeartsStore? = nil, progressStore: ProgressStore? = nil) {
         self.library = nil
         self.heartsStore = heartsStore
+        self.progressStore = progressStore
         self.reviewLessonId = nil
         session.onHeartLost = { heartsStore?.loseOne() }
         _session = State(initialValue: session)
@@ -234,14 +240,25 @@ struct LessonRunnerView: View {
         finishIfNeeded(session)
     }
 
-    /// Freezes the lesson complete numbers once the last step is done.
+    /// Saves the completed lesson once and freezes the lesson complete numbers, with the
+    /// streak change when this lesson met the daily goal.
     private func finishIfNeeded(_ session: LessonSession) {
         guard session.phase == .finished, completion == nil else { return }
-        completion = summary(of: session)
+        let base = summary(of: session)
+        let growth = progressStore?.recordLessonCompletion(
+            lessonId: session.lesson.id,
+            xp: base.xp.total,
+            accuracyPercent: base.accuracyPercent,
+            isReplay: base.isReplay
+        ).streakGrowth
+        completion = LessonCompleteSummary(
+            session: session,
+            duration: base.duration,
+            streak: growth.map { LessonCompleteSummary.StreakChange(from: $0.from, to: $0.to) }
+        )
     }
 
     private func summary(of session: LessonSession) -> LessonCompleteSummary {
-        // Streaks arrive in M5 (docs/15-roadmap.md); the streak row stays hidden until then.
         LessonCompleteSummary(session: session, duration: Date.now.timeIntervalSince(startedAt))
     }
 
