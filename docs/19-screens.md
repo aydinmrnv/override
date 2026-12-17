@@ -123,7 +123,7 @@ Components live in `LearnKit/DesignSystem/Components` unless they need app servi
 | `ResultBanner` | Yes | No | Every graded exercise |
 | `PathNode` | Yes | No | `HomeView` path. States: locked, available, current, complete, checkpoint, boss, early access |
 | `ProgressHeader` | Yes | No | `LessonRunnerView`, `DailyBugPlayView` ({dailyName}, timer variant) |
-| `AIBadge` | No (from `02-brand.md`) | No | Next to every piece of AI output: "AI said this" (text), "AI wrote this" (code), "What the AI actually said" (recorded or live output after an answer). Two styles: `.teacher`, `.confident` |
+| `AIBadge` | No (from `02-brand.md`) | No | Next to every piece of AI output: "AI said this" (text), "AI wrote this" (code), "What the AI actually said" (recorded or live output after an answer). Used with `AIOutputHeader` and `AIOutputCard` |
 | `ExerciseScaffold` | No | No | Shared layout for exercise screens: prompt, content, answer area, bottom button |
 | `SkeletonCodeLines` | No | No | Live AI loading (text or code) |
 | `RecordedOutputCard` | No | No | Shows a real recorded output after an answer, with the model family and date in `.caption` ("Recorded on a small model, Dec 2026") |
@@ -134,7 +134,7 @@ Components live in `LearnKit/DesignSystem/Components` unless they need app servi
 | `ErrorStateView` | No | No | Full-area errors with Retry |
 | `CelebrationBurst` | No | No | Lesson complete, milestone (fade under Reduce Motion) |
 
-`AIBadge` styles: `.teacher` is a neutral outline badge with the label "AI"; `.confident` is a filled accent badge with "AI" and the caption ("AI said this" or "AI wrote this", per `02-brand.md`). Final treatment comes from the design issue (open question 4 in `00-decisions.md`).
+`AIBadge` is one style, an ink "AI" chip. Teacher mode (the app talking) shows no badge; confident mode (AI output) shows the badge with `AIOutputHeader`, and longer output sits in `AIOutputCard` with a dashed outline. See `11-design.md`, "AI badge and the two modes".
 
 ---
 
@@ -425,7 +425,7 @@ XP and hearts follow `14-gamification.md` unless a section says otherwise: only 
 ### S23. Code Review (AI for Coding only)
 - **View:** `CodeReviewView`. Used only in the AI for Coding unit.
 - **Layout:**
-  1. PR card: `AIBadge(.confident)` "AI wrote this", PR title (headline), description "What the AI says it does" (2 to 3 lines, expandable), file name label.
+  1. PR card: `AIOutputHeader(.code)` "AI wrote this", PR title (headline), description "What the AI says it does" (2 to 3 lines, expandable), file name label.
   2. `CodeBlock` (read-only until a non-approve verdict is chosen; then tappable single-select).
   3. Verdict row: four `OptionCard`s in a 2x2 grid: "Approve", "Bug", "Security issue", "Overcomplicated".
   4. When the verdict is not Approve, a prompt appears above the code: "Tap the problem line."

@@ -11,7 +11,7 @@ public struct TextBlock: View {
     public enum Style: Sendable, CaseIterable {
         /// A prompt someone wrote to an AI.
         case prompt
-        /// An answer the AI gave. Shows the "AI wrote this" header.
+        /// An answer the AI gave. Shows the "AI said this" header and a dashed outline.
         case aiAnswer
         /// A source the answer should be based on (an article, a table, an email).
         case source
@@ -38,7 +38,7 @@ public struct TextBlock: View {
     ///   - spans: The text, in reading order. Read-only mode joins spans with a space.
     ///   - style: Prompt, AI answer, or source. Sets the header and font.
     ///   - mode: Interaction mode.
-    ///   - showsHeader: Shows the "Prompt", "AI wrote this", or "Source" label.
+    ///   - showsHeader: Shows the "Prompt", "AI said this", or "Source" label.
     public init(_ spans: [TextBlockSpan], style: Style, mode: Mode = .readOnly, showsHeader: Bool = true) {
         self.spans = spans
         self.style = style
