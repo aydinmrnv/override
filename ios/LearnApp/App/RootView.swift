@@ -25,13 +25,13 @@ struct RootView: View {
 }
 
 #Preview("Light") {
-    RootView().tint(LearnColor.accent)
+    RootView().tint(LearnColor.accent).environment(PurchaseService())
 }
 
 #Preview("Dark") {
-    RootView().tint(LearnColor.accent).preferredColorScheme(.dark)
+    RootView().tint(LearnColor.accent).environment(PurchaseService()).preferredColorScheme(.dark)
 }
 
 #Preview("Largest Dynamic Type") {
-    RootView().tint(LearnColor.accent).dynamicTypeSize(.accessibility5)
+    RootView().tint(LearnColor.accent).environment(PurchaseService()).dynamicTypeSize(.accessibility5)
 }

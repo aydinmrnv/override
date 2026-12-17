@@ -79,6 +79,24 @@ Purchased Sparks never expire. Granted Sparks follow the rules above.
 ### Ledger
 Append-only `spark_ledger` with reasons (`daily_grant`, `monthly_grant`, `purchase`, `referral`, `streak_bonus`, `spend_prompt_duel`, `refund`...). Balance = sum. Purchased Sparks are credited only by the backend when RevenueCat's webhook reports the purchase (idempotent by transaction id), never by the app.
 
+## Store setup
+
+Ids must match in App Store Connect, RevenueCat, and `ios/Config/Products.storekit`. The app keeps them in `StoreCatalog` (`ios/LearnApp/Services/StoreCatalog.swift`).
+
+| Product id | Type | Price |
+|---|---|---|
+| `one.nullstack.learn.pro.monthly` | Auto-renewable, group "Pro" | $4.99/month |
+| `one.nullstack.learn.pro.annual` | Auto-renewable, group "Pro", 14-day free trial | $29.99/year |
+| `one.nullstack.learn.pro.lifetime.founding` | Non-consumable | $49.99 |
+| `one.nullstack.learn.pro.lifetime` | Non-consumable | $89.99 |
+| `one.nullstack.learn.sparks.150` | Consumable | $0.99 |
+| `one.nullstack.learn.sparks.500` | Consumable | $2.99 |
+| `one.nullstack.learn.sparks.1500` | Consumable | $6.99 |
+
+- **RevenueCat:** one entitlement `pro`, attached to the four plan products (not the Spark packs). Offerings `founding` (annual, monthly, founding lifetime) and `standard` (annual, monthly, lifetime); make `founding` current until the founding offer ends. A RevenueCat Paywall on each offering.
+- **App:** the public Apple SDK key goes in `REVENUECAT_API_KEY` (`ios/Config/Secrets.Release.xcconfig`, gitignored). Without it the app falls back to plain StoreKit.
+- **Local testing:** in Xcode, Edit Scheme, Run, Options, StoreKit Configuration: `Products.storekit`. Leave `REVENUECAT_API_KEY` empty. Purchase, trial, restore, expiry, refunds, and Ask to Buy can then be tested from Debug, StoreKit, Manage Transactions.
+
 ## Trial
 
 - 14-day free trial on the annual plan via an App Store introductory offer, configured in App Store Connect and shown through RevenueCat.

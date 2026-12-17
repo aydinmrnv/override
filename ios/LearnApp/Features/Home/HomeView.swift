@@ -1,13 +1,16 @@
 import Brand
 import DesignSystem
+import Models
 import SwiftUI
 
 /// Learn tab: the learning path. Placeholder until M3.
 struct HomeView: View {
+    @Environment(PurchaseService.self) private var purchases
+
     // Placeholder values until ProgressStore and SparkService exist.
     private let streak = 0
     private let sparks = 0
-    private let hearts = 5
+    private let hearts = Hearts()
 
     var body: some View {
         NavigationStack {
@@ -44,12 +47,21 @@ struct HomeView: View {
             value: sparks,
             accessibilityLabel: Text("\(sparks) \(Brand.currencyName(for: sparks))")
         )
-        StatPill(.hearts, value: hearts, accessibilityLabel: Text("\(hearts) hearts"))
+        switch hearts.available(at: .now, isPaid: purchases.isPaid) {
+        case .unlimited:
+            StatPill(unlimited: .hearts, accessibilityLabel: Text("Unlimited hearts"))
+        case .limited(let count):
+            StatPill(.hearts, value: count, accessibilityLabel: Text("\(count) hearts"))
+        }
     }
 }
 
-#Preview("Light") { HomeView() }
+#Preview("Light") { HomeView().environment(PurchaseService()) }
 
-#Preview("Dark") { HomeView().preferredColorScheme(.dark) }
+#Preview("Dark, paid") {
+    HomeView()
+        .environment(PurchaseService(entitlement: Entitlement(plan: .lifetime)))
+        .preferredColorScheme(.dark)
+}
 
-#Preview("Largest Dynamic Type") { HomeView().dynamicTypeSize(.accessibility5) }
+#Preview("Largest Dynamic Type") { HomeView().environment(PurchaseService()).dynamicTypeSize(.accessibility5) }
