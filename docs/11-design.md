@@ -52,6 +52,7 @@ Tokens (exact values TBD in the design system; keep everything token-based):
 ## Key components (design system)
 
 - `PrimaryButton` (Check / Continue), `SecondaryButton`
+- `TextBlock` (prompt, AI answer, and source styles; read-only, tappable spans, and highlight modes for Tap the Part and Spot the Hallucination; shares selection rules with `CodeBlock`)
 - `CodeBlock` (modes described in `10-ios-app.md`)
 - `OptionCard` (multiple choice, diagnosis, verdicts)
 - `TokenChip` (fill the blank, prompt builder)
