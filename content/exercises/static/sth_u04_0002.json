@@ -1,0 +1,80 @@
+{
+  "id": "sth_u04_0002",
+  "type": "spotHallucination",
+  "unitId": "u04",
+  "concepts": [
+    "json"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "explanation": "The notice says 6:30 pm, not 7:30. A wrong value in JSON looks just as official as a right one.",
+  "payload": {
+    "task": "Turn this event notice into JSON.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Book club meets Thursday, March 4.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " We start at 6:30 pm.",
+        "role": "source"
+      },
+      {
+        "id": "src3",
+        "text": " This month's book is The Hobbit.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "\"day\": \"Thursday\",",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "\"date\": \"March 4\",",
+        "role": "ai",
+        "break": true,
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "\"time\": \"7:30 pm\",",
+        "role": "ai",
+        "break": true,
+        "supportedBy": []
+      },
+      {
+        "id": "a4",
+        "text": "\"book\": \"The Hobbit\"",
+        "role": "ai",
+        "break": true,
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "wrong-number",
+    "ai": {
+      "claim": "Done. It matches the notice exactly.",
+      "caughtLine": "You're right. It starts at 6:30 pm."
+    }
+  }
+}
