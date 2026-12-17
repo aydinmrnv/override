@@ -182,7 +182,7 @@ final class LessonSession {
         exerciseXP.append(XPRules.exercise(exercise.type, isCorrect: result.isCorrect))
         phase = .answered(result)
         guard !result.isCorrect else { return }
-        if let hearts, hearts > 0 {
+        if result.tier.wrongAnswerCostsHeart, let hearts, hearts > 0 {
             self.hearts = hearts - 1
             onHeartLost?()
         }

@@ -12,7 +12,6 @@ let package = Package(
         .library(name: "DesignSystem", targets: ["DesignSystem"]),
         .library(name: "Models", targets: ["Models"]),
         .library(name: "Grading", targets: ["Grading"]),
-        .library(name: "Gamification", targets: ["Gamification"]),
     ],
     targets: [
         .target(name: "Brand", path: "Brand"),
@@ -23,6 +22,5 @@ let package = Package(
         ),
         .target(name: "Models", path: "Models"),
         .target(name: "Grading", dependencies: ["Models"], path: "Grading"),
-        .target(name: "Gamification", path: "Gamification"),
     ]
 )
