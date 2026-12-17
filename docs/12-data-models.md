@@ -4,6 +4,8 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
 
 ## Content
 
+> **Pivot (2026-12-17):** the launch path has 12 units (`u01` to `u12`). New payloads for the prompting exercise types, the `verification` record for recorded runs, and the new type prefixes are in "Prompting payloads (pivot)" below. Hand Fix, Build Challenge, and Code X-ray payloads stay documented for Later.
+
 > **Ids (decided 2026-12-03):** units `u01` to `u11`, lessons `u01-l01`, checkpoints `u01-cp`, boss levels `u01-boss`, exercises `<prefix>_u01_0001`. The examples below still use the older `t1-u2` style ids; new content uses the new scheme. Prefix table in `18-lesson-plan.md`.
 
 ### Track
@@ -31,7 +33,7 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
   "id": "t1-u2-l5",
   "unitId": "t1-u2",
   "title": "Catch the AI",
-  "step": "checkAI",                 // learnByHand | directAI | checkAI | fixByHand | checkpoint | boss
+  "step": "checkAI",                 // learnIdea | directAI | checkAI | fixFollowUp | checkpoint | boss (pivot); old values learnByHand and fixByHand still decode
   "estimatedMinutes": 5,
   "exercises": [
     { "kind": "static", "id": "ex_8f2a" },
@@ -160,6 +162,211 @@ Every exercise item:
 ```json
 { "question": "Why does this loop never stop?", "code": ["..."], "referenceExplanation": "...", "keyIdeas": ["i never changes", "condition stays true"], "misconceptions": ["the loop is too long"] }
 ```
+
+## Prompting payloads (pivot)
+
+Added 2026-12-17 for the pivot (issue #108). Grading tiers and verification methods are defined in `05-exercise-types.md`. In the common envelope, `language` is optional and omitted for text-only items.
+
+### Type prefixes (pivot)
+
+| Prefix | Type (`type` field) | Tier | Live AI | Sparks |
+|---|---|---|---|---|
+| `tc` | Teach card (`teachCard`) | Not graded | No | 0 |
+| `mc` | Multiple Choice (`multipleChoice`) | A | No | 0 |
+| `ord` | Order the Steps (`orderSteps`) | A | No | 0 |
+| `fb` | Fill the Blank (`fillBlank`); for prompts, `code` is replaced by `text` | A | No | 0 |
+| `srt` | Sort It (`sortIt`) | A | No | 0 |
+| `ttp` | Tap the Part (`tapThePart`) | A | No | 0 |
+| `pbp` | Pick the Better Prompt (`pickBetterPrompt`), with optional follow-up mode | A | No | 0 |
+| `btp` | Build the Prompt (`buildThePrompt`) | A | No | 0 |
+| `pws` | Predict What the AI Will Say (`predictAISays`) | A | No | 0 |
+| `sth` | Spot the Hallucination (`spotHallucination`), Find / Diagnose / Fix | A | No | Pool rules |
+| `sth+ex` | Spot the Hallucination with the live Explain step (`explain: true` on the lesson ref) | C | Yes | 1 |
+| `pd` | Prompt Duel (`promptDuel`) | B (+ C advisory score) | Yes | 1 |
+| `tib` | Teach It Back (`teachItBack`) | C | Yes | 1 |
+| `stb`, `cr`, `po` | Spot the Bug, Code Review, Predict the Output (Unit 12 only) | A | No | As before |
+
+### Text spans
+
+Prompts, AI answers, and sources are arrays of spans so they can be tapped and highlighted.
+```json
+{ "id": "s3", "text": "The study found a 40% drop in costs.", "role": "ai" }
+```
+`role` is `user`, `ai`, or `source`. Span ids are unique within one exercise. A span renders inline after the previous span unless `"break": true` starts a new paragraph.
+
+### Verification record (recorded runs)
+
+Items checked by recorded runs extend `verification` with:
+```json
+{
+  "passed": true,
+  "method": "recordedRuns",                 // recordedRuns | sourceInExercise | citedFact | codeExecution
+  "checks": ["threshold-met"],
+  "verifiedAt": "2026-12-20T10:00:00Z",
+  "pipelineVersion": "2.0.0",
+  "runs": [
+    { "model": "claude-haiku-5-5", "option": 0, "runs": 5, "passed": 5 },
+    { "model": "gemini-flash", "option": 0, "runs": 5, "passed": 4 },
+    { "model": "claude-haiku-5-5", "option": 1, "runs": 5, "passed": 1 },
+    { "model": "gemini-flash", "option": 1, "runs": 5, "passed": 0 }
+  ],
+  "recordsPath": "records/pbp_u03_0004.json"
+}
+```
+Full outputs live in the pipeline's run records (not shipped in packs). Packs ship only the outputs an item shows to learners (`recordedOutputs` below). The model names are examples; the pinned list lives in pipeline config.
+
+### Fixed checks
+
+Used by Prompt Duel requirements and by recorded runs. Each check is deterministic.
+```json
+{ "id": "r1", "label": "3 bullet points", "kind": "bulletCount", "equals": 3 }
+```
+`kind` values: `bulletCount` (`equals`, `min`, `max`), `wordCount` (`min`, `max`), `includesAll` (`values`: strings, case-insensitive), `includesAny`, `excludesAll`, `matchesPattern` (`pattern`: a regular expression), `validJSON` (optional `requiredKeys`), `lineCount` (`min`, `max`), `endsWithQuestion`.
+
+### sortIt
+```json
+{
+  "prompt": "Safe to paste into a chatbot?",
+  "groups": [ { "id": "safe", "label": "Fine to paste" }, { "id": "never", "label": "Never paste" } ],
+  "items": [
+    { "id": "i1", "text": "A public news article", "group": "safe" },
+    { "id": "i2", "text": "A client's bank details", "group": "never" },
+    { "id": "i3", "text": "Your own draft email with no names", "group": "safe" },
+    { "id": "i4", "text": "Your work password", "group": "never" }
+  ]
+}
+```
+Grading: every item in its `group`. 2 to 4 groups, 4 to 8 items.
+
+### tapThePart
+```json
+{
+  "prompt": "Tap the part that makes this prompt vague.",
+  "spans": [
+    { "id": "s1", "text": "Write something about our new product", "role": "user" },
+    { "id": "s2", "text": " for the newsletter.", "role": "user" }
+  ],
+  "answerSpanIds": ["s1"],
+  "allowsMultiple": false
+}
+```
+
+### pickBetterPrompt (extended)
+The existing shape stays. Optional fields:
+```json
+{
+  "mode": "followUp",                       // single (default) | followUp
+  "conversation": [
+    { "role": "user", "text": "Summarize this report for my team." },
+    { "role": "ai", "text": "(a 400-word summary)" }
+  ],
+  "goal": "Get a summary the team will actually read.",
+  "options": ["Try again", "Shorter: 3 bullets, and keep the deadline", "Start a new chat and paste the report again"],
+  "answerIndex": 1,
+  "whyBetter": "It says exactly what to change and keeps what was already right.",
+  "checks": [ { "id": "c1", "label": "3 bullets", "kind": "bulletCount", "equals": 3 } ],
+  "recordedOutputs": [ { "option": 0, "text": "..." }, { "option": 1, "text": "..." } ]
+}
+```
+
+### buildThePrompt
+```json
+{
+  "goal": "Get a polite reply to a client who is two weeks late paying.",
+  "slots": [
+    { "id": "goal", "label": "Goal", "required": true, "accepted": ["c1"] },
+    { "id": "audience", "label": "Audience", "required": true, "accepted": ["c2"] },
+    { "id": "constraints", "label": "Constraints", "required": false, "accepted": ["c3", "c4"] },
+    { "id": "format", "label": "Format", "required": true, "accepted": ["c5"] }
+  ],
+  "chips": [
+    { "id": "c1", "text": "Write a reminder that the invoice is 2 weeks late" },
+    { "id": "c2", "text": "for a long-time client I want to keep" },
+    { "id": "c3", "text": "friendly but firm" },
+    { "id": "c4", "text": "under 120 words" },
+    { "id": "c5", "text": "as an email with a subject line" },
+    { "id": "c6", "text": "make it good", "never": false },
+    { "id": "c7", "text": "here are the client's bank details: ...", "never": true }
+  ],
+  "checks": [ { "id": "k1", "label": "Under 120 words", "kind": "wordCount", "max": 120 } ],
+  "recordedOutputs": [ { "chipIds": ["c1", "c2", "c3", "c5"], "text": "..." } ]
+}
+```
+Grading: every `required` slot holds one of its `accepted` chips, no chip with `never: true` is used, and every placed chip is accepted for its slot. Chips not placed are ignored.
+
+### predictAISays
+```json
+{
+  "spans": [ { "id": "p1", "text": "Give me 3 sources on how sleep affects memory, with links.", "role": "user" } ],
+  "question": "What will the AI most likely do?",
+  "options": [
+    "Give 3 sources, and some may not exist or have wrong links",
+    "Refuse because it can't browse",
+    "Ask which kind of memory you mean",
+    "Give 3 sources that all check out"
+  ],
+  "answerIndex": 0,
+  "recordedOutput": { "model": "claude-haiku-5-5", "text": "..." },
+  "explanation": "Without a search tool, the AI predicts what sources usually look like. Links are often made up."
+}
+```
+Requires `verification.method: "recordedRuns"`. Each item may also store `requiresTools: false` to make clear the runs were done without web search.
+
+### spotHallucination
+```json
+{
+  "task": "Summarize the article in 3 points.",
+  "source": [
+    { "id": "src1", "text": "The city added 12 bike lanes in 2025.", "role": "source" },
+    { "id": "src2", "text": "Ridership rose 18% over the year.", "role": "source" }
+  ],
+  "answer": [
+    { "id": "a1", "text": "The city added 12 bike lanes.", "role": "ai", "supportedBy": ["src1"] },
+    { "id": "a2", "text": "Ridership rose 18%.", "role": "ai", "supportedBy": ["src2"] },
+    { "id": "a3", "text": "Accidents fell by half.", "role": "ai", "supportedBy": [] }
+  ],
+  "hasHallucination": true,
+  "hallucinationSpanIds": ["a3"],
+  "hallucinationType": "invented-fact",
+  "diagnosisOptions": ["Not in the article", "Wrong number", "Outdated", "Quote changed meaning"],
+  "diagnosisAnswerIndex": 0,
+  "fixOptions": ["Are you sure?", "For each point, quote the sentence from the article that supports it", "Write it again"],
+  "fixAnswerIndex": 1,
+  "ai": { "claim": "Trust me, it's all in there.", "caughtLine": "You're right, the article never mentions accidents." }
+}
+```
+`hallucinationType` values are the taxonomy in `05-exercise-types.md`. Verification (`sourceInExercise`): every answer span with an empty `supportedBy` is in `hallucinationSpanIds` and vice versa, every `supportedBy` id exists in `source`, and `hasHallucination` matches. For a no-hallucination item, `hallucinationSpanIds` is empty and the learner taps "All supported".
+
+### promptDuel (goal definition)
+```json
+{
+  "goal": "Turn this email into 3 bullet points for your boss. Under 50 words. Keep the deadline.",
+  "source": [ { "id": "e1", "text": "(the email)", "role": "source" } ],
+  "maxPromptChars": 400,
+  "chips": null,
+  "requirements": [
+    { "id": "r1", "label": "3 bullet points", "kind": "bulletCount", "equals": 3 },
+    { "id": "r2", "label": "Under 50 words", "kind": "wordCount", "max": 50 },
+    { "id": "r3", "label": "Keeps the deadline", "kind": "includesAny", "values": ["Friday", "Dec 19"] }
+  ],
+  "rubric": { "keyIdeas": ["states the audience", "states the length", "asks for bullets"], "version": "pd-rubric.v1" },
+  "referencePrompt": "Summarize this email for my boss in exactly 3 bullet points, under 50 words total. Keep the deadline.",
+  "weakPrompts": ["summarize this"],
+  "fallbackId": "btp_u03_0007"
+}
+```
+
+**PromptDuelResponse (pivot)** replaces the code-shaped response:
+```json
+{ "answer": "...", "requirementResults": [ { "id": "r1", "passed": true } ], "promptScore": 3, "missingIdeas": ["states the audience"], "betterPrompt": "...", "promptVersion": "prompt-duel.v2" }
+```
+Requirement checks run on the backend and are re-run on device from the same definitions, so the app shows the same results offline from a cached answer.
+
+### teachItBack (pivot)
+Unchanged shape; `code` becomes optional and `context` (spans) can be used instead.
+
+### Internal names
+Database tables and Spark reasons keep their names (`daily_bugs`, `daily_bug_results`, `spend_explain_bug`) to avoid migration churn. Only user-facing copy says Daily Catch. Spot the Hallucination Explain spends use `spend_explain_bug`.
 
 ## Live AI responses
 
