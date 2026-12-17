@@ -1,0 +1,56 @@
+{
+  "id": "sth_u11_0003",
+  "type": "spotHallucination",
+  "unitId": "u11",
+  "concepts": [
+    "editing"
+  ],
+  "difficulty": 1,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "explanation": "An edit can quietly change a fact. Compare numbers and names to your original.",
+  "payload": {
+    "task": "Fix the typos in my paragraph. Don't change anything else.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Our team finsihed the project two weeks early.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " Sales went up 8% last month.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Our team finished the project two weeks early.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "Sales went up 18% last month.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "wrong-number",
+    "ai": {
+      "claim": "Typos fixed, nothing else changed.",
+      "caughtLine": "You're right. I changed 8% to 18%. It should stay 8%."
+    }
+  }
+}

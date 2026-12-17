@@ -1,0 +1,61 @@
+{
+  "id": "sth_u11_0007",
+  "type": "spotHallucination",
+  "unitId": "u11",
+  "concepts": [
+    "summaries"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "explanation": "\"Might\" became \"will.\" Summaries can turn a maybe into a promise.",
+  "payload": {
+    "task": "What did the coach say?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Games start at 10 am on Sundays.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " Coach: \"We might add a practice on Saturday",
+        "role": "source"
+      },
+      {
+        "id": "src3",
+        "text": " if the field is free.\"",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Games start at 10 am on Sundays.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "There will be a Saturday practice.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "quote-distorted",
+    "ai": {
+      "claim": "Here's what the coach said.",
+      "caughtLine": "You're right. The coach said \"might,\" if the field is free."
+    }
+  }
+}
