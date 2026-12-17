@@ -1,0 +1,56 @@
+{
+  "id": "sth_u07_0009",
+  "type": "spotHallucination",
+  "unitId": "u07",
+  "concepts": [
+    "second-source"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+    }
+  ],
+  "explanation": "The city's schedule says May 13. Checking the official schedule catches the wrong date.",
+  "payload": {
+    "task": "When is the city's recycling pickup? Here's the city's schedule.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Recycling is picked up every other Tuesday.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " Next pickup: May 13.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Recycling is every other Tuesday.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The next pickup is May 20.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "wrong-date",
+    "ai": {
+      "claim": "That's from the city's schedule.",
+      "caughtLine": "You're right, it's May 13."
+    }
+  }
+}
