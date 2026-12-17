@@ -49,6 +49,20 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 | POST | `/sparks/claim-daily` | Grants today's free allowance if not yet claimed (server checks date in user's timezone) |
 | POST | `/sparks/spend-pool` | Records a pool AI exercise use (free users), body `{ itemId }` |
 
+Built in issue #68 (zod schemas in `backend/supabase/functions/_shared/schemas/sparks.ts`; `spend-pool` comes with the Spark gate).
+
+**`GET /sparks` response:**
+```json
+{
+  "balance": 38,
+  "allowance": { "kind": "daily", "amount": 10, "period": "2026-12-20", "claimed": true },
+  "entries": [ { "id": "uuid", "delta": 10, "reason": "daily_grant", "refId": "2026-12-20", "createdAt": "2026-12-20T08:00:00Z" } ]
+}
+```
+`allowance.kind` is `daily` (free, period `YYYY-MM-DD`) or `monthly` (subscription or lifetime, period `YYYY-MM`), in the learner's timezone. `entries` are the 50 most recent, newest first.
+
+**`POST /sparks/claim-daily` response:** `{ "granted": 10, "reason": "daily_grant", "period": "2026-12-20", "alreadyClaimed": false, "balance": 38 }`. Free learners get the daily allowance; paid learners get the monthly allowance through the same call when it is due. Safe to call on every app open.
+
 ### AI (all pass the Spark gate, see 06-ai-system.md)
 | Method | Path | Body | Response |
 |---|---|---|---|
