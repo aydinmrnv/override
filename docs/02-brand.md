@@ -33,7 +33,8 @@ enum Brand {
     static let appName = "Override"
     static let currencyName = "Sparks"
     static let currencyNameSingular = "Spark"
-    static let tagline = "Learn to code with AI"
+    static let tagline = "Get better answers from AI"
+    static let dailyPuzzleName = "Daily Catch"
 }
 ```
 
@@ -77,7 +78,7 @@ The modes make it clear when the AI is teaching (trust it) versus being tested (
 | AI's buggy code intro | "Trust me, this works." |
 | AI caught | "Ok fine. That was a bug." |
 | Streak at risk (notification) | "Your streak misses you." |
-| Daily Bug share | "I caught today's bug in 14s. Can you?" |
+| Daily Catch share | "I made today's catch in 14s. Can you?" |
 | Out of Sparks | "The AI is out of energy for today. Get more Sparks or come back tomorrow." |
 | Paywall headline | "Learn to build with AI. And actually understand it." |
 
