@@ -163,7 +163,7 @@ struct FirstPuzzleSessionTests {
 struct OnboardingFlowTests {
     @Test func stepsInOrder() {
         let flow = OnboardingFlow()
-        #expect(flow.steps == [.welcome, .firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications, .saveProgress])
+        #expect(flow.steps == [.welcome, .firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications, .saveProgress, .paywall])
         #expect(flow.currentStep == .welcome)
     }
 
@@ -183,8 +183,8 @@ struct OnboardingFlowTests {
             step = flow.currentStep
             pushes += 1
         }
-        #expect(flow.path == [.firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications, .saveProgress])
-        #expect(pushes == 7)
+        #expect(flow.path == [.firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications, .saveProgress, .paywall])
+        #expect(pushes == 8)
     }
 
     @Test func skipsNotificationsWhenAlreadyDecided() {
@@ -193,13 +193,29 @@ struct OnboardingFlowTests {
         #expect(flow.next(after: .dailyGoal) == .saveProgress)
     }
 
-    @Test func skipsSignInWhenUnavailableOrSignedIn() {
+    @Test func signInComesBeforeThePaywall() {
         let flow = OnboardingFlow()
+        #expect(flow.next(after: .notifications) == .saveProgress)
+        #expect(flow.next(after: .saveProgress) == .paywall)
+        flow.includesSignIn = false
+        #expect(flow.next(after: .notifications) == .paywall)
+    }
+
+    @Test func paywallIsTheLastStep() {
+        let flow = OnboardingFlow()
+        #expect(flow.next(after: .paywall) == nil)
+        #expect(flow.advance(from: .paywall))
+        #expect(OnboardingFlow.hidesBackButton(on: .paywall))
+    }
+
+    @Test func paidSignedInLearnersSkipBoth() {
+        let flow = OnboardingFlow()
+        flow.includesPaywall = false
         flow.includesSignIn = false
         #expect(flow.next(after: .notifications) == nil)
         #expect(flow.advance(from: .notifications))
         flow.includesNotifications = false
-        #expect(flow.next(after: .dailyGoal) == nil)
+        #expect(flow.advance(from: .dailyGoal))
     }
 
     @Test func skipsAMissingPuzzle() {

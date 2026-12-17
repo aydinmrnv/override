@@ -3,11 +3,13 @@ import Models
 import SwiftUI
 
 /// Onboarding (docs/19-screens.md, S1 to S7): welcome, the first puzzle, three quick
-/// questions, and the notification primer, in one `NavigationStack`. Shown by `RootView` in
+/// questions, the notification primer, and the paywall, in one `NavigationStack`. Shown by `RootView` in
 /// place of the tabs until `OnboardingStore.hasOnboarded` is true.
 struct OnboardingFlowView: View {
     @Environment(OnboardingStore.self) private var store
     @Environment(AuthService.self) private var auth: AuthService?
+    /// Optional so previews run without purchases; without it the paywall step is skipped.
+    @Environment(PurchaseService.self) private var purchases: PurchaseService?
     @State private var flow: OnboardingFlow
     private let puzzle: FirstPuzzle?
     private let permission: any NotificationPermission
@@ -36,6 +38,9 @@ struct OnboardingFlowView: View {
         }
         .onChange(of: auth?.status, initial: true) { _, _ in
             flow.includesSignIn = auth?.isAvailable == true && auth?.isSignedIn != true
+        // S6 is never shown to paid learners.
+        .onChange(of: purchases?.isPaid ?? true, initial: true) { _, isPaid in
+            flow.includesPaywall = !isPaid
         }
     }
 
@@ -86,6 +91,9 @@ struct OnboardingFlowView: View {
             )
         case .saveProgress:
             OnboardingSignInView(progress: flow.progress(at: step)) { advance(from: step) }
+        case .paywall:
+            // Any exit (purchase or "Continue for free") finishes onboarding (S6).
+            PaywallScreen(trigger: .onboarding) { advance(from: step) }
         }
     }
 

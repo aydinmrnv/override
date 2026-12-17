@@ -1,9 +1,9 @@
 import Foundation
 import Observation
 
-/// One screen of onboarding, in order (docs/19-screens.md, S1 to S5).
+/// One screen of onboarding, in order (docs/19-screens.md, S1 to S6).
 ///
-/// The onboarding paywall (S6) joins this list when the paywall (issue #36) ships.
+/// Every step through S6 is listed; flags skip the ones a learner does not see.
 enum OnboardingStep: Hashable, Sendable, CaseIterable {
     case welcome
     case firstPuzzle
@@ -13,6 +13,8 @@ enum OnboardingStep: Hashable, Sendable, CaseIterable {
     case notifications
     /// S5. Sign in with Apple or continue as guest.
     case saveProgress
+    /// S6: the paywall with "Continue for free". Skipped for learners who are already paid.
+    case paywall
 }
 
 /// Which step is showing and what comes next. `OnboardingFlowView` binds its
@@ -28,6 +30,8 @@ final class OnboardingFlow {
     /// False when accounts are unavailable in this build or the learner already signed in
     /// (from Welcome): S5 is skipped.
     var includesSignIn = true
+    /// False when the learner is already paid (restored a purchase): S6 is skipped.
+    var includesPaywall = true
 
     init(includesFirstPuzzle: Bool = true) {
         self.includesFirstPuzzle = includesFirstPuzzle
@@ -40,6 +44,7 @@ final class OnboardingFlow {
             case .firstPuzzle: includesFirstPuzzle
             case .notifications: includesNotifications
             case .saveProgress: includesSignIn
+            case .paywall: includesPaywall
             default: true
             }
         }
@@ -71,6 +76,6 @@ final class OnboardingFlow {
 
     /// You can't un-solve a puzzle (S2): no way back onto it or past it to welcome.
     static func hidesBackButton(on step: OnboardingStep) -> Bool {
-        step == .firstPuzzle || step == .frequency
+        step == .firstPuzzle || step == .frequency || step == .paywall
     }
 }
