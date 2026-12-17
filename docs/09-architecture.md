@@ -5,12 +5,12 @@
 ```
 ┌──────────────────────────┐        HTTPS (JWT)        ┌───────────────────────────────┐
 │ iOS app (SwiftUI)        │ ────────────────────────► │ Supabase Edge Functions (TS)  │
-│ - Lessons, exercises     │                           │ - /ai/* (Prompt Duel, Build,  │
-│ - SwiftData cache        │ ◄──────────────────────── │   Teach It Back, fallback)    │
+│ - Lessons, exercises     │                           │ - /ai/* (Prompt Duel, Teach   │
+│ - SwiftData cache        │ ◄──────────────────────── │   It Back, Explain)           │
 │ - RevenueCat SDK         │                           │ - /sparks, /progress, /daily  │
 │ - Foundation Models      │                           │ - /revenuecat/webhook         │
 │ - WidgetKit, ActivityKit │                           └──────────────┬────────────────┘
-│ - WKWebView (builds)     │                                          │
+│                          │                                          │
 └───────────┬──────────────┘                                          ▼
             │ download packs                              ┌───────────────────────────┐
             ▼                                             │ Postgres (RLS)            │
@@ -20,11 +20,11 @@
 └───────────▲──────────────┘                                          ▲
             │ publish                                                 │ App Store Server
 ┌───────────┴──────────────┐                              ┌───────────┴───────────────┐
-│ Pipeline (server, TS CLI)│ ── Batch API ──► AI provider │ App Store Server          │
-│ generate/verify/publish  │                              │ RevenueCat → webhook      │
-│ Docker sandbox, Playwright│                             └───────────────────────────┘
+│ Pipeline (server, TS CLI)│ ── Batch API ──► AI providers│ App Store Server          │
+│ generate/record/verify/  │                              │ RevenueCat → webhook      │
+│ publish, Docker sandbox  │                              └───────────────────────────┘
 └──────────────────────────┘
-                                   AI providers: Anthropic (primary), Gemini (fallback)
+                                   AI providers: Anthropic (primary), Gemini (fallback and second pinned model)
 ```
 
 ## Components
@@ -36,15 +36,15 @@
 
 ### Backend (Supabase)
 - **Auth:** Sign in with Apple (primary). Anonymous sessions allowed for guests, upgraded on sign-in.
-- **Postgres:** user data, progress, Spark ledger, purchases, AI call logs, Daily Bug, leagues. RLS on all tables.
-- **Edge Functions (TypeScript/Deno):** AI proxy, Spark gate, IAP verification, Daily Bug, sync endpoints.
+- **Postgres:** user data, progress, Spark ledger, purchases, AI call logs, Daily Catch (`daily_bugs`), leagues. RLS on all tables.
+- **Edge Functions (TypeScript/Deno):** AI proxy (live output, requirement checks, rubric grading), Spark gate, IAP verification, Daily Catch, sync endpoints.
 - **Storage:** content packs bucket (public read).
-- **Cron (pg_cron or scheduled functions):** daily grants reset logic, Daily Bug rotation, league rollover, cost alerts.
+- **Cron (pg_cron or scheduled functions):** daily grants reset logic, Daily Catch rotation, league rollover, cost alerts.
 
 Why Supabase: one vendor for auth, database, storage, and functions; generous free tier; Postgres with RLS; TypeScript functions. Swappable later because the app only talks to Override's own endpoints.
 
 ### Pipeline
-- TypeScript CLI. Runs on the owner's server (Dell R720xd) for batch generation and verification, and on the owner's Mac during development. Uses provider Batch APIs, Docker for sandboxed execution, Playwright + axe-core for web checks.
+- TypeScript CLI. Runs on the owner's server (Dell R720xd) for batch generation, recorded runs, and verification, and on the owner's Mac during development. Uses provider Batch APIs (two providers for recorded runs on pinned models), Docker for sandboxed execution (AI for Coding), Playwright + axe-core for web checks.
 - The review tool runs on the server as a small web app behind Cloudflare Access (owner only).
 
 ### Owner's server (Dell R720xd, hybrid hosting)
@@ -65,14 +65,14 @@ Supabase cloud runs everything the app needs to be online: auth, database, Edge 
 ## Data flow examples
 
 ### Static lesson (offline capable)
-1. App opens lesson → reads pack from cache → renders exercises → grades locally.
+1. App opens lesson → reads pack from cache → renders exercises → grades locally against the stored key (tier A). Never calls an AI to grade.
 2. Progress written to SwiftData immediately, queued for sync.
 3. Sync job posts progress batches to `/progress/sync` when online.
 
 ### Prompt Duel (live)
 1. App → `POST /ai/prompt-duel` with prompt text and exercise id.
-2. Function: auth → Spark gate → provider call (structured) → validate → ledger spend → log → respond.
-3. App renders code, assumptions, question. Learner answers. App sends result to progress sync.
+2. Function: auth → Spark gate → provider call (literal assistant, structured) → validate → run the exercise's stored requirement checks in code (tier B) → advisory prompt score call (tier C) → ledger spend → log → respond with the answer and pass or fail per check.
+3. App renders the answer, the check results, and the prompt score. Learner answers "Did you get what you wanted?". App sends the result to progress sync.
 
 ### Purchase
 RevenueCat handles purchases (decided 2026-12-03). It validates receipts, receives Apple's server notifications, and tracks subscription state.
@@ -87,7 +87,8 @@ RevenueCat handles purchases (decided 2026-12-03). It validates receipts, receiv
 - JWT required on every function except public content and notifications endpoint (which verifies Apple's signature).
 - RLS: users read/write only their rows. Ledger inserts only via functions (service role), never directly from the client.
 - Rate limits per user and per IP on AI endpoints.
-- Build Challenge HTML sanitized server-side and rendered in a locked-down WKWebView (no network, no navigation, no file access).
+- Grading code (requirement checks) runs in the Edge Function, never in the model, so prompt injection in a learner's text can't change a result.
+- Build Challenge (Later): HTML sanitized server-side and rendered in a locked-down WKWebView (no network, no navigation, no file access).
 
 ## Environments
 

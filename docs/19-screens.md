@@ -2,6 +2,8 @@
 
 The screen-by-screen spec for the iOS app. Builders implement screens directly from this doc. If something here disagrees with `00-decisions.md`, the decisions doc wins; flag the conflict to the owner.
 
+> Updated 2026-12-17 for the pivot to teaching AI prompting and use: onboarding asks about AI use, the daily puzzle is the Daily Catch, the exercise screens cover the new types (Tap the Part, Build the Prompt, Predict What the AI Will Say, Spot the Hallucination, Sort It), and the screens for Hand Fix and the code keyboard, Code X-ray, and Build Challenge moved to the "Later" appendix at the end. Screen numbers S1 to S53 keep their numbers; new screens are S54 onward.
+
 Read with: `10-ios-app.md` (structure), `11-design.md` (tokens and components), `05-exercise-types.md` (grading), `08-monetization.md` (money), `14-gamification.md` (streaks, XP, hearts), `17-operations.md` (analytics event list).
 
 ## Conventions in this doc
@@ -12,6 +14,7 @@ Read with: `10-ios-app.md` (structure), `11-design.md` (tokens and components), 
 - **Paid** means any active entitlement (monthly, annual, trial, founding or standard lifetime). **Free** means no entitlement. **Guest** means an anonymous Supabase session (not signed in with Apple). Guests can be free or paid.
 - Analytics names come from the event list in `17-operations.md`. Events marked *(new)* are not in that list yet; add them there when the screen ships. Properties never contain text the learner typed.
 - Copy has no em dashes and no emoji in lesson text. Light emoji are allowed only in notifications and share text (none are required).
+- `{dailyName}` = `Brand.dailyPuzzleName` ("Daily Catch"). Internal names (`DailyBugView`, `daily_bugs`, `/daily-bug`, `learn://daily`) stay as they are; only copy uses the brand word.
 - View names follow the existing code: `RootView`, `HomeView` (Learn tab), `DailyBugView` (Daily tab), `ProfileView`, `PlaceholderContent`, `StatPill`, `PrimaryButton`, `SecondaryButton`, `StreakWidget`.
 
 ---
@@ -51,8 +54,8 @@ Global: SignInPromptView (sheet, medium), share sheet (system ShareLink), Offlin
 
 | Presentation | Use for | Rule |
 |---|---|---|
-| Push (`NavigationLink`) | Drill-down inside a tab: Settings, Delete account, Daily Bug archive | Back button, swipe back |
-| `fullScreenCover` | Anything that takes over: lessons, Daily Bug play, paywall, onboarding | Has its own close button. Never stack two covers except paywall over a lesson. |
+| Push (`NavigationLink`) | Drill-down inside a tab: Settings, Delete account, {dailyName} archive | Back button, swipe back |
+| `fullScreenCover` | Anything that takes over: lessons, {dailyName} play, paywall, onboarding | Has its own close button. Never stack two covers except paywall over a lesson. |
 | Sheet (detents) | Short decisions and info: out of hearts or Sparks, sign in prompt, glossary, streak and hearts info, Spark store, checkpoint and boss intros | Drag indicator visible, swipe to dismiss allowed |
 | Popover | `LessonStartCard` on a path node | `.presentationCompactAdaptation(.popover)` |
 | `confirmationDialog` / `alert` | Quit lesson, sign out, purchase errors | System styling |
@@ -85,8 +88,8 @@ Global: SignInPromptView (sheet, medium), share sheet (system ShareLink), Offlin
 
 ### Loading
 - **Static and pre-generated content never shows a spinner.** Bundled and cached packs load synchronously enough to render on first frame. If a pack must be downloaded, the progress shows on the path node, not as a blocking spinner.
-- **Live AI shows progress, never a blank wait:** code streaming in line by line, or `SkeletonCodeLines` (3 to 8 shimmering lines, static under Reduce Motion) plus one status line ("The AI is writing..."). After 8 seconds add "Still working. Hang on." After 20 seconds, cancel and fall back (see "Live AI rules" before S26).
-- Network-only screens (Daily Bug, Spark store, paywall prices, archive) show skeleton cards, not spinners.
+- **Live AI shows progress, never a blank wait:** the answer streaming in, or `SkeletonCodeLines` (3 to 8 shimmering lines, static under Reduce Motion) plus one status line ("The AI is answering..."). After 8 seconds add "Still working. Hang on." After 20 seconds, cancel and fall back (see "Live AI rules" before S26).
+- Network-only screens ({dailyName}, Spark store, paywall prices, archive) show skeleton cards, not spinners.
 - Buttons that wait on a purchase or network call show an inline progress view inside the button and disable it.
 
 ### Feedback
@@ -97,7 +100,7 @@ Global: SignInPromptView (sheet, medium), share sheet (system ShareLink), Offlin
 ### Accessibility baseline (every screen)
 - Every control has a VoiceOver label; images are hidden unless they carry meaning.
 - Result changes are announced with `AccessibilityNotification.Announcement` ("Correct. Nice. You caught it.").
-- Layout reflows at `.accessibility5`: horizontal stacks become vertical, code wraps to horizontal scroll inside `CodeBlock` only.
+- Layout reflows at `.accessibility5`: horizontal stacks become vertical. Text in `TextBlock` wraps; code scrolls horizontally inside `CodeBlock` only.
 - Color is never the only signal: correct and wrong always pair an icon and text.
 - Touch targets at least 44pt (`Size.minTouchTarget`).
 - Every screen has previews: light, dark, `.accessibility5`.
@@ -111,24 +114,27 @@ Components live in `LearnKit/DesignSystem/Components` unless they need app servi
 | `PrimaryButton` | Yes | Yes | Check, Continue, every main action |
 | `SecondaryButton` | Yes | Yes | Secondary actions, "Continue for free" |
 | `StatPill` | Yes | Yes | Learn top bar, Profile |
-| `CodeBlock` | Yes | No | All exercise screens, teach cards, Daily Bug. Modes: read-only, tappable (single/multi), highlight, blanks, editable line, X-ray current line |
+| `TextBlock` | No | No | Prompts, AI answers, sources, chat turns. Modes: read-only, tappable spans (single/multi; sentences or phrases), highlight, blanks, numbered source sentences. Same API as `CodeBlock` so Tap the Part works on both |
+| `CodeBlock` | Yes | No | AI for Coding exercises (Spot the Bug, Code Review, Predict the Output), code in teach cards. Modes: read-only, tappable lines (single/multi), highlight, blanks |
+| `ChatBubble` | No | No | A prompt (learner side) or an AI answer (AI side, with `AIBadge`) in Pick the Better Prompt, Predict What the AI Will Say, Prompt Duel, follow-up mode |
+| `SlotCard` | No | No | Build the Prompt slots (Goal, Audience, Context, Constraints, Format), each filled with a `TokenChip` |
 | `OptionCard` | Yes | No | Predict the Output, Multiple Choice, diagnose and fix steps, verdicts, plan cards (styled variant) |
-| `TokenChip` | Yes | No | Fill the Blank word bank, Prompt Duel chip builder, identifier chips on the code keyboard |
+| `TokenChip` | Yes | No | Fill the Blank word bank, Build the Prompt and Prompt Duel chip builders, Sort It items |
 | `ResultBanner` | Yes | No | Every graded exercise |
 | `PathNode` | Yes | No | `HomeView` path. States: locked, available, current, complete, checkpoint, boss, early access |
-| `ProgressHeader` | Yes | No | `LessonRunnerView`, `DailyBugPlayView` (timer variant) |
-| `AIBadge` | No (from `02-brand.md`) | No | Next to AI-written code ("AI wrote this") and AI speech. Two styles: `.teacher`, `.confident` |
+| `ProgressHeader` | Yes | No | `LessonRunnerView`, `DailyBugPlayView` ({dailyName}, timer variant) |
+| `AIBadge` | No (from `02-brand.md`) | No | Next to every piece of AI output: "AI said this" (text), "AI wrote this" (code), "What the AI actually said" (recorded or live output after an answer). Two styles: `.teacher`, `.confident` |
 | `ExerciseScaffold` | No | No | Shared layout for exercise screens: prompt, content, answer area, bottom button |
-| `SkeletonCodeLines` | No | No | Live AI loading |
+| `SkeletonCodeLines` | No | No | Live AI loading (text or code) |
+| `RecordedOutputCard` | No | No | Shows a real recorded output after an answer, with the model family and date in `.caption` ("Recorded on a small model, Dec 2026") |
 | `FallbackNote` | No | No | Small note on live exercises running in fallback mode |
 | `SparkCost` | No | No | Cost label on live AI buttons ("1 {Spark}") |
-| `CodeKeyboard` | No (in `10-ios-app.md`) | No | Hand Fix, Spot the Bug typed fix |
 | `OfflineBanner` | No | No | Tab roots |
 | `PlaceholderContent` | No | Yes (app) | Empty states. Rename to `EmptyStateView` when M10 polish lands (optional) |
 | `ErrorStateView` | No | No | Full-area errors with Retry |
 | `CelebrationBurst` | No | No | Lesson complete, milestone (fade under Reduce Motion) |
 
-`AIBadge` styles: `.teacher` is a neutral outline badge with the label "AI"; `.confident` is a filled accent badge with "AI" and the caption "AI wrote this". Final treatment comes from the design issue (open question 4 in `00-decisions.md`).
+`AIBadge` styles: `.teacher` is a neutral outline badge with the label "AI"; `.confident` is a filled accent badge with "AI" and the caption ("AI said this" or "AI wrote this", per `02-brand.md`). Final treatment comes from the design issue (open question 4 in `00-decisions.md`).
 
 ---
 
@@ -146,7 +152,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **Entry:** first launch; after sign out; after guest "Reset progress".
 - **Layout:**
   1. App icon (64pt), `{appName}` in `.largeTitle`.
-  2. Headline: "The AI writes code. You catch its mistakes."
+  2. Headline: "The AI answers. You catch what it made up." (the tagline from `Brand.tagline` sits under it in `.subheadline`)
   3. Spacer.
   4. `PrimaryButton` "Start".
   5. Text button "I already have an account".
@@ -159,41 +165,43 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **A11y:** order: name, headline, Start, sign in. Icon hidden.
 
 ### S2. First puzzle
-- **View:** `FirstPuzzleView` (wraps `SpotTheBugView` in Find mode with a bundled, very easy item, no hearts, no XP shown).
+- **View:** `FirstPuzzleView` (wraps `SpotHallucinationView` in Find mode with a bundled, very easy item, no hearts, no XP shown).
 - **Purpose:** win in under 60 seconds.
 - **Entry:** S1 Start.
 - **Layout:**
   1. Progress bar.
-  2. `AIBadge(.confident)` + line: "Trust me, this works."
-  3. Prompt: "Tap the line with the bug."
-  4. `CodeBlock` (tappable, 4 to 6 lines).
-  5. Text button "Looks correct" (present but the item has a bug).
-  6. `PrimaryButton` "Check" (disabled until a line is selected).
+  2. Source card: a short source (3 to 4 sentences, for example a café's opening hours notice).
+  3. `AIBadge(.confident)` "AI said this" + line: "Here's your summary. Trust me, it's all in there."
+  4. Prompt: "Tap the claim that isn't in the source."
+  5. `TextBlock` (tappable claims, 3 to 4).
+  6. Text button "All supported" (present but the item has one made-up claim).
+  7. `PrimaryButton` "Check" (disabled until a claim is selected).
 - **States:**
-  - Correct: `ResultBanner` success, AI line "Ok fine. That was a bug.", Continue.
-  - Wrong: banner explains, highlights the right line, button "Try again" (no heart lost). Second wrong: reveal, Continue.
+  - Correct: `ResultBanner` success, the source sentence the AI ignored is highlighted, AI line "Ok fine. I made that up.", Continue.
+  - Wrong: banner explains, highlights the right claim, button "Try again" (no heart lost). Second wrong: reveal, Continue.
 - **Actions:** Continue goes to S3.
-- **Copy:** correct title "Nice. You caught it."; wrong title "Not quite. Look again."
+- **Copy:** correct title "Nice. You caught it."; wrong title "Not quite. Check it against the source."
 - **Analytics:** `onboarding_step` (step: `first_puzzle`, answer: `correct`/`wrong`), `exercise_answer` (lesson_id: `onboarding`).
-- **A11y:** same as `SpotTheBugView` (S22).
+- **A11y:** same as `SpotHallucinationView` (S22).
 
 ### S3. Quick questions
 - **View:** `OnboardingQuestionsView` (three pages, one question each).
-- **Purpose:** collect experience, goal, daily goal for `PATCH /me` (queued if offline).
-- **Layout (each page):** progress bar, question in `.title3` semibold, 3 to 4 `OptionCard`s, `PrimaryButton` "Continue" (disabled until a choice). Tapping a card selects it; no auto-advance (avoids accidental taps).
+- **Purpose:** collect how often and what for the learner uses AI, plus the daily goal, for `PATCH /me` (queued if offline). The first two answers personalize copy and analytics only; they never change the path (no placement at launch, decided 2026-12-17).
+- **Layout (each page):** progress bar, question in `.title3` semibold, 3 to 5 `OptionCard`s, `PrimaryButton` "Continue" (disabled until a choice). Tapping a card selects it; no auto-advance (avoids accidental taps).
 - **Questions:**
-  1. "How much have you coded?" "I've never coded" / "I've built things with AI tools" / "Some coding".
-  2. "What do you want to do?" "Build my own app" / "Understand AI code" / "School" / "Career".
+  1. "How often do you use AI?" "Every day" / "A few times a week" / "Now and then" / "Hardly ever".
+  2. "What do you use it for most?" "Work" / "School" / "Writing" / "Coding" / "Everyday stuff". Single choice.
   3. "Pick a daily goal." "1 lesson a day (about 5 min)" / "2 lessons a day (about 10 min)" / "3 lessons a day (about 15 min)". Default selected: 1 lesson.
-- **Analytics:** `onboarding_step` (step: `experience` / `goal` / `daily_goal`, answer: option key).
+- **Personalization (copy only):** the use answer picks examples in the lesson start card and the paywall subtitle ("Get better answers at work." / "...for school." / "...when you write." / "...when you code." / "...every day."). "Coding" also shows a one-time note on the path that the AI for Coding unit is at the end.
+- **Analytics:** `onboarding_step` (step: `ai_frequency` / `ai_use` / `daily_goal`, answer: option key).
 - **A11y:** cards are buttons with `.isSelected` trait; the question is a header.
 
 ### S4. Notification primer
 - **View:** `NotificationPrimerView`.
 - **Purpose:** explain before the system prompt.
-- **Layout:** bell symbol, title "Want a nudge?", body "We'll remind you once a day if your streak is at risk, and when a new Daily Bug drops.", `PrimaryButton` "Turn on reminders" (triggers system prompt), text button "Not now".
+- **Layout:** bell symbol, title "Want a nudge?", body "We'll remind you once a day if your streak is at risk, and when a new {dailyName} drops.", `PrimaryButton` "Turn on reminders" (triggers system prompt), text button "Not now".
 - **States:** permission already decided (reinstall): skip this step.
-- **Actions:** either button goes to S5. "Turn on" requests `.alert, .sound, .badge`. If granted, streak reminder is on (7pm until learned) and Daily Bug notification is on.
+- **Actions:** either button goes to S5. "Turn on" requests `.alert, .sound, .badge`. If granted, streak reminder is on (7pm until learned) and the {dailyName} notification is on.
 - **Analytics:** `onboarding_step` (step: `notifications`, answer: `granted`/`denied`/`skipped`).
 
 ### S5. Save progress
@@ -300,14 +308,14 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
   - Steps are in the order the lesson JSON lists them. Teach cards appear before each new idea, anywhere in the lesson.
   - Wrong answers are not re-queued at launch (no "retry the misses" round). *(decision, see Part 4)*
   - Live exercises check {Spark} balance and live AI availability when the step appears (see "Live AI rules").
-  - Hearts (free, `.lesson` mode): a wrong graded answer removes one heart after the banner shows. When hearts reach 0, Continue on that banner opens `OutOfHeartsSheet`. Leaving from there ends the lesson without saving it.
-  - Steps that are never graded (teach card, Code X-ray, Prompt Duel judgment) never cost hearts.
+  - Hearts (free, `.lesson` mode): a wrong tier A answer (fixed key) removes one heart after the banner shows. When hearts reach 0, Continue on that banner opens `OutOfHeartsSheet`. Leaving from there ends the lesson without saving it.
+  - Steps that are never graded (teach card, the Prompt Duel "Did you get what you wanted?" question) and tier B and C results (Prompt Duel checks and score, Teach It Back, Explain) never cost hearts.
   - Progress is saved only when the lesson completes. Attempts (`exercise_attempts`) are queued as they happen.
 - **Close button:** `confirmationDialog`: title "Quit this lesson?", message "You'll lose your progress in this lesson.", buttons "Keep going" (cancel role, default), "Quit" (destructive). Skip the dialog on the first step if nothing was answered.
 - **States:**
   - Loading: none (content is local). If the pack is missing (deleted cache), show `ErrorStateView` "This lesson needs a quick download." with Download (online) or "Connect to download this lesson." (offline).
   - Paywall over the lesson (from out of hearts or {Sparks}): on purchase success, dismiss paywall and resume on the same step with hearts refilled (unlimited).
-  - App backgrounded: the session stays in memory; nothing is timed except Daily Bug.
+  - App backgrounded: the session stays in memory; nothing is timed except the {dailyName}.
 - **End:** after the last step, the cover's content transitions to `LessonCompleteView` (S29), or `CheckpointResultView` (S31).
 - **Analytics:** `lesson_start` (lesson_id, is_replay), `lesson_quit` (lesson_id, exercise_index), `hearts_empty` (lesson_id).
 - **A11y:** close button "Quit lesson". Progress bar "Step 4 of 12". Hearts "3 hearts left". On each new step, VoiceOver focus moves to the prompt.
@@ -315,18 +323,18 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 ### S14. Teach card
 - **View:** `TeachCardView`.
 - **Purpose:** introduce one idea in under 20 seconds.
-- **Layout:** `AIBadge(.teacher)` with "AI" only (no "AI wrote this" unless code is AI-written), title (`.title3` semibold), body (max 3 short sentences, glossary terms underlined), optional `CodeBlock` (read-only, with optional highlighted line), optional "Based on {source}" link, `PrimaryButton` "Got it".
+- **Layout:** `AIBadge(.teacher)` with "AI" only (no "AI said this" unless the card shows a real AI output), title (`.title3` semibold), body (max 3 short sentences, glossary terms underlined), optional example: a short prompt or response in a `TextBlock`, or code in a `CodeBlock` (read-only, max 6 lines, optional highlighted part), optional "Based on {source}" link, `PrimaryButton` "Got it".
 - **States:** none beyond default. No hearts, no XP.
 - **Analytics:** `teach_card_view` (lesson_id, card_id).
-- **A11y:** title is a header. Highlighted code line reads "Line 2, highlighted: ...".
+- **A11y:** title is a header. A highlighted part reads "Highlighted: ...".
 
 ### S15. Result banner (state of every graded exercise)
-- **View:** `ResultBanner` (component), slides up from the bottom over the answer area. Code stays visible above it.
+- **View:** `ResultBanner` (component), slides up from the bottom over the answer area. The content being judged stays visible above it.
 - **Layout:**
   1. Icon (checkmark or xmark) + title.
-  2. Explanation (max 2 short sentences). Wrong answers also highlight the relevant code line in the exercise above.
+  2. Explanation (max 2 short sentences). Wrong answers also highlight the relevant part (claim, span, slot, or line) in the exercise above.
   3. Row of text buttons: "Explain differently" (always; on-device model if available, else `altExplanation`), "Based on {source}" (if `basedOn` exists; opens in Safari).
-  4. AI reaction line with `AIBadge(.confident)` on AI exercise types ("Ok fine. That was a bug.").
+  4. AI reaction line with `AIBadge(.confident)` on AI exercise types ("Ok fine. I made that up.").
   5. `PrimaryButton` "Continue".
 - **Copy (rotate, keep short):** correct titles: "Nice. You caught it.", "Correct.", "Exactly."; wrong titles: "Not quite.", "Close, but no."; XP chip: "+10 XP" (replay: "+5 XP").
 - **States:** "Explain differently" tapped: the explanation text crossfades to the alternate; the button becomes "Show original". On-device generation shows a 1 line shimmer (never more than 2 seconds; else use `altExplanation`).
@@ -339,78 +347,83 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 All exercise views take `(item, onAnswer)` per `10-ios-app.md` and call pure grading in `LearnKit/Grading`. Views never decide correctness. Shared layout via `ExerciseScaffold`:
 
 1. Prompt (`.title3` semibold, max 2 lines at default size).
-2. Content (code is the hero: takes the most space).
-3. Answer area (options, chips, keyboard).
+2. Content: the prompt, AI answer, source, or code being judged (it takes the most space). `TextBlock` for text, `CodeBlock` for code.
+3. Answer area (options, chips, slots, groups).
 4. `PrimaryButton` "Check", disabled until an answer exists.
 
-XP and hearts follow `14-gamification.md` unless a section says otherwise. Every exercise fires `exercise_answer` (type, lesson_id, correct, duration_ms, is_fallback).
+XP and hearts follow `14-gamification.md` unless a section says otherwise: only a wrong tier A answer (fixed key) costs a heart. Every exercise fires `exercise_answer` (type, lesson_id, correct, duration_ms, is_fallback).
 
-### S16. Predict the Output
-- **View:** `PredictOutputView`.
+### S16. Predict the Output (AI for Coding only)
+- **View:** `PredictOutputView`. Used only in the AI for Coding unit.
 - **Layout:** prompt "What does this print?", `CodeBlock` read-only (max ~12 lines), 3 to 4 `OptionCard`s with monospaced output text (an `Error` option is styled the same as others).
 - **States:** selected option (accent outline); correct (option gets success tint + check); wrong (chosen option error tint + xmark, correct option success tint).
 - **Copy:** prompt variants "What does this print?", "What's in `total` at the end?"
 - **A11y:** options read the output literally with quotes spelled: "Option B: quote 22 quote". Code is read before options.
 
-### S17. Tap the Line
-- **View:** `TapTheLineView`.
-- **Layout:** prompt (for example "Tap the line that makes the counter start at 1."), `CodeBlock` tappable single-select.
-- **States:** selected line (accent outline + subtle fill, selection haptic); result highlights the correct line (success) and the chosen wrong line (error).
-- **A11y:** each line is a button "Line 3: count equals 1". Selected trait on the selection.
+### S17. Tap the Part (was Tap the Line)
+- **View:** `TapThePartView`.
+- **Layout:** prompt (for example "Tap the part of this prompt that leaks private data." or "Tap the sentence that makes this prompt vague."), then a `TextBlock` with tappable spans (sentences or phrases, as the item defines them). Code items in AI for Coding use `CodeBlock` with lines as spans.
+- **Multi-select:** when the key has more than one span, the prompt says how many ("Tap the 2 parts...") and Check enables at that count.
+- **States:** selected span (accent outline + subtle fill, selection haptic); result highlights the correct spans (success) and chosen wrong spans (error), always with an icon, never color only.
+- **A11y:** each span is a button reading its full text ("Part 3: My client's account number is..."). Selected trait on the selection. Spans read in order; the whole text can also be read as one element first.
 
 ### S18. Fill the Blank
 - **View:** `FillBlankView`.
-- **Layout:** prompt, `CodeBlock` with inline blank slots, word bank of `TokenChip`s below (wrapping flow layout).
+- **Layout:** prompt, `TextBlock` (a prompt with blanks) or `CodeBlock` (AI for Coding) with inline blank slots, word bank of `TokenChip`s below (wrapping flow layout).
 - **Behavior:** tap a chip to fill the first empty blank (or the focused blank). Tap a filled blank to send its token back. Check enabled when all blanks are filled.
-- **A11y:** blanks read "Blank 1 of 2, empty" / "Blank 1, filled with await". Chips are buttons "Insert await". Custom rotor not needed.
+- **A11y:** blanks read "Blank 1 of 2, empty" / "Blank 1, filled with in 3 bullets". Chips are buttons "Insert in 3 bullets". Custom rotor not needed.
 
 ### S19. Order the Steps
 - **View:** `OrderStepsView`.
-- **Layout:** prompt, ordered answer list (numbered slots) on top, shuffled pool below. Items are code lines (monospaced) or plain steps.
+- **Layout:** prompt, ordered answer list (numbered slots) on top, shuffled pool below. Items are plain steps ("Ask for sources", "Open each link") or, in AI for Coding, code lines (monospaced).
 - **Behavior:** tap a pool item to append it to the answer; tap an answer item to return it. Drag to reorder within the answer list is also supported. Check enabled when all items are placed.
-- **A11y:** tap-to-place is the accessible path (drag is optional). Answer items read "Step 2: git add". Accessibility actions "Move up", "Move down" on answer items.
+- **A11y:** tap-to-place is the accessible path (drag is optional). Answer items read "Step 2: Open each link". Accessibility actions "Move up", "Move down" on answer items.
 
 ### S20. Multiple Choice
 - **View:** `MultipleChoiceView`.
-- **Layout:** prompt (concept question), optional `CodeBlock`, 2 to 4 `OptionCard`s (plain text).
+- **Layout:** prompt (concept question), optional `TextBlock` or `CodeBlock`, 2 to 4 `OptionCard`s (plain text).
 - **States and A11y:** as S16.
 
 ### S21. Pick the Better Prompt
-- **View:** `PickPromptView`.
-- **Layout:** goal card ("Goal: a button that counts clicks and resets at 10."), 2 to 3 prompt cards (`OptionCard`, body text, quotes styled as a chat bubble), Check.
-- **Result:** the banner names what made the winner better (constraints, example, context). The winning card shows small labels on the phrases that mattered.
-- **A11y:** cards read "Prompt A: ..." in full.
+- **View:** `PickPromptView`. Modes: `.pick` and `.followUp`.
+- **Layout (pick):** goal card ("Goal: a 3-bullet summary of this email for your boss, under 50 words."), 2 to 3 prompt cards (`OptionCard` containing a `ChatBubble`), Check.
+- **Layout (follow-up):** a short chat (`ChatBubble`s: the learner's prompt, then the AI's answer that missed, with `AIBadge` "AI said this"), prompt "What should you send next?", 2 to 3 `OptionCard`s with next messages ("Shorter, and keep the second point" / "Try again" / "Start a new chat").
+- **Result:** the banner names what made the winner better (goal, context, constraints, example, format). The winning card shows small labels on the phrases that mattered. Then a `RecordedOutputCard` per option: "Here's what each prompt actually got", each with pass or fail on the item's checks ("3 bullets: yes", "Under 50 words: no").
+- **A11y:** cards read "Prompt A: ..." in full. Recorded outputs are a list after the result; each reads its checks after its text.
 
-### S22. Spot the Bug
-- **View:** `SpotTheBugView`. Sub-steps: `.find`, `.diagnose`, `.fix`, `.explain`. The item decides which steps run (difficulty ramp); `.explain` is live AI.
+### S22. Spot the Hallucination (and the Spot the Bug variant)
+- **View:** `SpotHallucinationView`. Sub-steps: `.find`, `.diagnose`, `.fix`, `.explain`. The item decides which steps run (difficulty ramp); `.explain` is live AI.
 - **Purpose:** the core loop: check the AI's work.
 - **Layout:**
-  1. `AIBadge(.confident)` "AI wrote this" + the AI's line ("Trust me, this works.").
-  2. Step prompt.
-  3. `CodeBlock` (mode depends on step).
-  4. Answer area for the step.
-  5. Check.
+  1. Source card (collapsible after the first look, max ~1,500 characters, numbered sentences shown only in the result): an article excerpt, a table, an email, a policy.
+  2. `AIBadge(.confident)` "AI said this" + the AI's line ("Here's your summary. Trust me, it's all in there.").
+  3. Step prompt.
+  4. `TextBlock` with the AI's answer split into claims (mode depends on step).
+  5. Answer area for the step.
+  6. Check.
 - **Steps:**
 
 | Step | Prompt | Answer area | Graded by |
 |---|---|---|---|
-| Find | "Tap the line with the bug." | Tappable code + text button "Looks correct" (no-bug twist) | Line index (or "no bug") |
-| Diagnose | "What's wrong with line {n}?" | 3 to 4 `OptionCard`s (taxonomy-based) | Option |
-| Fix | "Pick the fix." | 2 to 4 `OptionCard`s with code; at higher levels a "Type it" toggle opens `CodeKeyboard` on the bug line (Hand Fix behavior) | Option or normalized match |
-| Explain (live, 1 {Spark}) | "In one sentence, why does it break?" | Text field (300 chars max, counter at 250+) | AI against the stored explanation (`/ai/explain-bug`) |
+| Find | "Tap the claim that isn't supported by the source." | Tappable claims + text button "All supported" | Claim id (or "all supported") |
+| Diagnose | "What's wrong with it?" | 3 to 4 `OptionCard`s from the taxonomy ("Invented source", "Wrong number", "Not in the document", "Outdated", "Quote changed meaning") | Option |
+| Fix | "What should you send next?" | 2 to 3 `OptionCard`s with follow-up messages ("Quote the sentence that supports each point" / "Are you sure?") | Option |
+| Explain (live, 1 {Spark}) | "In one sentence, why is it wrong?" | Text field (300 chars max, counter at 250+) | Tier C rubric against the stored explanation (`/ai/explain-bug`) |
 
+- **Result:** the source opens with the supporting sentence of each claim linked, and the unsupported claim marked "Not in the source" (or what is wrong).
 - **Twists:**
-  - No bug: "Looks correct" is the right answer. Banner: "Right. This one was fine. Checking is still the job."
-  - Two bugs: Find becomes multi-select; prompt "Tap both lines with bugs." Check enabled with 2 selected.
-  - "Trust me" pushback: after the learner taps the right line and presses Check, before grading, the AI says "That line is fine. Trust me." with two buttons "You're right" and "No, it's a bug". "No, it's a bug" is correct. Shown only on items flagged `pushback`.
-- **Hearts and XP:** each step is graded on its own Check. A wrong step costs 1 heart (free, lesson mode), shows the right answer, and the next step starts from the right answer. XP: 15 if every step is right, 5 if some steps were wrong. *(decision)* The Explain step adds no XP of its own and never costs a heart.
-- **Explain step states:** see "Live AI rules". Result shows pass / partial / fail with the missing idea and one-sentence correction (same UI as S28 result). Fallback: "Pick the best explanation" with 3 `OptionCard`s built from the reference explanation and misconceptions (graded locally).
-- **Copy:** AI caught: "Ok fine. That was a bug."; AI right (no bug): "Told you."
-- **Analytics:** `exercise_answer` per step (type: `spotTheBug.find` etc.), `ai_request` (kind `explain_bug`).
-- **A11y:** "AI wrote this" is read once before the code. Pushback buttons get focus when they appear, with an announcement "The AI disagrees."
+  - All supported (about 1 in 5): "All supported" is the right answer. Banner: "Right. Everything checks out. Checking is still the job."
+  - Two hallucinations: Find becomes multi-select; prompt "Tap both claims that aren't supported." Check enabled with 2 selected.
+  - "Trust me" pushback: after the learner taps the right claim and presses Check, before grading, the AI says "That's in there. Trust me." with two buttons "You're right" and "No, it's made up". "No, it's made up" is correct. Shown only on items flagged `pushback`.
+- **Hearts and XP:** each tier A step is graded on its own Check. A wrong step costs 1 heart (free, lesson mode), shows the right answer, and the next step starts from the right answer. XP: 15 if every step is right, 5 if some steps were wrong. The Explain step adds no XP of its own and never costs a heart.
+- **Explain step states:** see "Live AI rules". Result shows pass / partial / fail with the missing idea and one-sentence correction (same UI as S28 result) plus "I think this was graded wrong". Fallback: "Pick the best explanation" with 3 `OptionCard`s built from the reference explanation and misconceptions (graded locally).
+- **Copy:** AI caught: "Ok fine. I made that up."; AI right (all supported): "Told you."
+- **Spot the Bug variant (AI for Coding only):** the same view with no source card, `AIBadge` "AI wrote this", a `CodeBlock` with tappable lines instead of claims, "Looks correct" instead of "All supported", the bug taxonomy for Diagnose, and fix options in code. Copy: "Trust me, this works." / "Ok fine. That was a bug."
+- **Analytics:** `exercise_answer` per step (type: `spotHallucination.find` etc., or `spotTheBug.find` for the variant), `ai_request` (kind `explain_bug`).
+- **A11y:** the source is read first, then "AI said this" once, then the claims. Pushback buttons get focus when they appear, with an announcement "The AI disagrees."
 
-### S23. Code Review
-- **View:** `CodeReviewView`.
+### S23. Code Review (AI for Coding only)
+- **View:** `CodeReviewView`. Used only in the AI for Coding unit.
 - **Layout:**
   1. PR card: `AIBadge(.confident)` "AI wrote this", PR title (headline), description "What the AI says it does" (2 to 3 lines, expandable), file name label.
   2. `CodeBlock` (read-only until a non-approve verdict is chosen; then tappable single-select).
@@ -421,34 +434,36 @@ XP and hearts follow `14-gamification.md` unless a section says otherwise. Every
 - **Copy:** approve correct: "Good call. Ship it."; AI reaction when caught: "Ok, fair. I'll fix it before merging."
 - **A11y:** verdict grid becomes a single column at accessibility sizes. After choosing a non-approve verdict, announce "Now tap the problem line" and move focus to the first code line.
 
-### S24. Hand Fix and the code keyboard
-- **View:** `HandFixView`, component `CodeKeyboard`.
+### S54. Build the Prompt
+- **View:** `BuildPromptView`.
+- **Purpose:** tap-first prompt writing. Also the easy level of Prompt Duel and its fallback.
 - **Layout:**
-  1. Prompt: "Fix line {n}." (or "Find and fix the bug." at higher levels, no highlight).
-  2. `CodeBlock` with one editable line (highlighted in error tint when the item highlights it). Other lines read-only.
-  3. Text button "Reset line" (restores the original).
-  4. `CodeKeyboard` docked above the system keyboard: symbols row `{ } ( ) [ ] ; = " ' < > + - . , ! & |`, then identifier chips (`TokenChip`) from the item's identifiers in scope. Horizontal scroll if they overflow.
-  5. Check (in the keyboard toolbar area so it stays visible with the keyboard up).
-- **Behavior:** system keyboard with autocorrect, autocapitalization, smart quotes, and smart dashes off. Tapping a chip inserts at the cursor. Grading: normalized match, else the item's tests run in JavaScriptCore (no network, 1 second timeout). While tests run (rare, under 1 second), the Check button shows inline progress.
-- **States:** wrong: banner shows the accepted fix as a diff (old line red with minus, new line green with plus, plus icons, never color only). Test timeout: treated as wrong with the explanation "Your fix never finished running. Check for a loop that never ends."
-- **A11y:** the editable line is a text field labeled "Line {n}, editable". Symbol keys have spoken names ("open brace", "semicolon"). Chips read "Insert total".
+  1. Goal card ("Goal: get a polite reply to a client who is late paying.").
+  2. `SlotCard`s in order: Goal, Audience, Context, Constraints, Format. Required slots have a small "Needed" tag; optional slots say "Optional".
+  3. Live preview: the assembled prompt in a `ChatBubble`, updating as slots fill.
+  4. Chip bank of `TokenChip`s (wrapping), including distractors (vague, irrelevant, or unsafe chips).
+  5. Check, enabled when every required slot is filled.
+- **Behavior:** tap a chip to fill the first empty slot that accepts its kind, or the focused slot. Tap a filled slot to send its chip back. A slot holds one chip.
+- **Grading (tier A):** every required slot holds an accepted chip, and no "never" chip is used anywhere. Optional slots can be left empty.
+- **Result:** wrong slots get an error tint with a one-line reason ("Too vague: say who it's for."). An unsafe chip shows "Never paste this: {reason}." Then a `RecordedOutputCard` with what the correct prompt actually got (and, if the learner's combination was recorded, what theirs got).
+- **A11y:** slots are buttons "Audience slot, empty, needed" / "Audience slot, filled with my manager". Chips are buttons "Add my manager". The preview is read on demand, not on every change.
 
-### S25. Code X-ray
-- **View:** `CodeXrayView`.
-- **Purpose:** watch code run step by step. Not graded.
-- **Layout:**
-  1. Prompt ("Watch `i` change. Step through the loop.").
-  2. `CodeBlock` with the current execution line tinted (accent full row).
-  3. Variables panel: two-column table (name, value). A value that changed on this step flashes with accent tint for 0.6 seconds (no flash under Reduce Motion, a "changed" dot instead).
-  4. Output console (monospaced, grows as prints happen).
-  5. Controls: step back, play/pause, step forward (44pt buttons) and a scrubber `Slider` (step {k} of {total}).
-  6. `PrimaryButton` "Continue", enabled after the learner reaches the last step once.
-- **XP and hearts:** none. *(decision)*
-- **A11y:** stepping announces "Line 4. i is now 2." Slider adjustable action moves one step. Play is disabled under VoiceOver focus changes (steps advance only on demand).
+### S55. Predict What the AI Will Say
+- **View:** `PredictAIView`.
+- **Layout:** prompt "What will the AI most likely do?", the prompt being sent in a `ChatBubble` (plus any context the AI sees, collapsed), then 3 to 4 `OptionCard`s describing behavior ("Gives a confident answer with a made-up source", "Asks what format you want", "Ignores the 50-word limit"), Check.
+- **Result:** banner with the explanation, then a `RecordedOutputCard` "What the AI actually said". Copy always says "most likely" or "usually", never "always".
+- **A11y:** the prompt is read before the options. The recorded output is announced as "What the AI actually said" followed by its text.
+
+### S56. Sort It
+- **View:** `SortItView`.
+- **Layout:** prompt ("Safe to paste or never paste?"), 2 to 4 group columns (stacked rows at accessibility sizes and on small screens) with headers, a pool of `TokenChip` items above, Check enabled when every item is placed.
+- **Behavior:** drag an item to a group, or tap an item then tap a group. Tap a placed item to send it back.
+- **Grading (tier A):** every item in its correct group. No partial credit at launch. Result marks each misplaced item with its correct group.
+- **A11y:** drag is optional. Each item has a group picker ("Move to: Safe to paste, Never paste") as an accessibility action and as the tap path.
 
 ---
 
-## Live AI rules (apply to S22 Explain, S26, S27, S28, S33)
+## Live AI rules (apply to S22 Explain, S26, S28, S33)
 
 Every live exercise has a pre-generated, verified **fallback** that ships in the content pack. The runner decides the mode when the step appears:
 
@@ -470,48 +485,31 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 
 ### S26. Prompt Duel
 - **View:** `PromptDuelView`. Cost 1 {Spark}. Endpoint `/ai/prompt-duel`.
-- **Purpose:** see the gap between what you asked and what you meant.
+- **Purpose:** see the gap between what you asked and what you meant, measured by fixed checks.
 - **Layout (input phase):**
-  1. Goal card: "Goal: {goal}".
-  2. Input: easier levels show a chip builder (tap `TokenChip`s to assemble a prompt; the assembled prompt shows in a bubble above). Harder levels show a `TextEditor` (400 chars, counter appears at 350), placeholder "Tell the AI what to build."
+  1. Goal card: "Goal: {goal}", plus the source if the item has one (collapsed `TextBlock`), and the requirement list the answer will be checked against ("3 bullets", "Under 50 words", "Keeps the deadline").
+  2. Input: easier levels show the Build the Prompt slots (S54 layout); harder levels show a `TextEditor` (400 chars, counter appears at 350), placeholder "Tell the AI what you want."
   3. `PrimaryButton` "Send to the AI" + `SparkCost`.
 - **Layout (response phase):**
-  1. The learner's prompt (collapsed bubble).
-  2. `AIBadge(.confident)` "AI wrote this" + `CodeBlock` (code streams in, or `SkeletonCodeLines` until it arrives).
-  3. "What the AI guessed:" list of assumptions (max 4).
-  4. The AI's check question (`matchesIntentQuestion`) with two `OptionCard`s "Yes, that's what I meant" / "No, that's not it".
-- **Layout (reveal phase, after answering):** prompt score as 5 dots (filled = score) with text "Prompt score: 3 of 5", "A clearer prompt:" `betterPrompt` in a bubble, XP chip "+16 XP", `PrimaryButton` "Continue".
-- **Grading:** none for correctness; never costs a heart. XP = 10 + 2 x score.
-- **Fallback:** the learner picks one of 2 to 3 stored prompts (chips layout); the stored response for that prompt plays through the same response and reveal phases.
-- **Copy:** loading "The AI is writing..."; AI line when the score is 5: "Nothing to guess. Nice prompt."
-- **A11y:** score reads "Prompt score 3 out of 5". New phase content is announced ("The AI's code is ready").
-
-### S27. Build Challenge
-- **View:** `BuildChallengeView`, WebView host in `Features/BuildChallenge/` (`ChallengeWebView`, `ChallengeTestRunner`). Cost 3 {Sparks} per attempt. Endpoint `/ai/build`. WKWebView config exactly as `10-ios-app.md`.
-- **Layout (input):**
-  1. Challenge card: title ("Build a signup form that rejects bad emails."), requirements checklist (unchecked), "Attempt {k} of {max}".
-  2. `TextEditor` (600 chars, counter at 500), placeholder "Describe the page you want."
-  3. `PrimaryButton` "Build it" + `SparkCost` "3 {Sparks}".
-- **Layout (generating):** segmented control "Preview | Code" (disabled), code tab shows HTML streaming in or skeleton lines, status "The AI is building your page...".
-- **Layout (built):** segmented control enabled; Preview tab shows the page in the WebView (height ~55% of screen, rounded, bordered); Code tab shows `CodeBlock` read-only with horizontal scroll. `PrimaryButton` "Run checks".
-- **Layout (checked):** requirement list with pass/fail per line (icon + text), score "{passed} of {total} checks passed", advisory AI layout note if present labeled "AI opinion, not graded".
-  - All pass: success banner, XP "+30 XP" (+10 first try), Continue.
-  - Some fail: buttons `PrimaryButton` "Try again" + `SparkCost` (prompt prefilled for editing) and `SecondaryButton` "Move on" (counts as not passed, 0 XP, no heart).
-  - Attempts used up: "Move on" only, plus "See a passing prompt" (shows the reference prompt from the challenge).
-- **Hearts:** never lost in Build Challenge.
-- **Fallback:** pick one of 2 to 3 stored prompts; the stored HTML for it loads and the same real tests run. No attempt limit beyond the stored prompts.
-- **States:** WebView test run takes under 2 seconds; the Run checks button shows inline progress. Test script crash: treat as all fail with "The checks couldn't run on this page." and refund nothing (no AI call involved).
-- **A11y:** the WebView preview has the label "Preview of your page"; VoiceOver can enter it. Requirement rows read "Rejects invalid emails: passed".
+  1. The learner's prompt (collapsed `ChatBubble`).
+  2. `AIBadge(.confident)` "AI said this" + the answer in a `ChatBubble` (streams in, or `SkeletonCodeLines` until it arrives).
+  3. Requirement checks, one row each with pass or fail (icon + text, never color only): "3 bullets: passed", "Under 50 words: failed (64 words)".
+  4. "Did you get what you wanted?" with two `OptionCard`s "Yes" / "Not quite" (not graded).
+- **Layout (reveal phase, after answering):** "{passed} of {total} checks passed", prompt score as 5 dots with "Prompt score: 3 of 5 (advice, not graded)", "A clearer prompt:" `betterPrompt` in a bubble, XP chip "+16 XP", `PrimaryButton` "Continue", `SecondaryButton` "Try again" + `SparkCost`.
+- **Grading:** requirement checks are tier B (stored checks run by the backend on the live answer). The prompt score is tier C and advisory. Never costs a heart. XP = 10 + 2 x checks passed (max 20).
+- **Fallback:** becomes a Build the Prompt item (S54) with the same goal; after Check, the recorded output for the learner's chip combination (or the closest recorded one) plays through the same response and reveal phases, with the stored check results.
+- **Copy:** loading "The AI is answering..."; when every check passes: "Everything you asked for. Nice prompt."
+- **A11y:** each check row is one element ("Under 50 words, failed, 64 words"). Score reads "Prompt score 3 out of 5, advice". New phase content is announced ("The AI's answer is ready").
 
 ### S28. Teach It Back
 - **View:** `TeachItBackView`. Cost 1 {Spark}. Endpoint `/ai/teach-back`.
 - **Layout:**
-  1. Question ("Explain in one or two sentences why this loop never stops.").
-  2. `CodeBlock` read-only (if the item has code).
+  1. Question ("In one sentence, why should you check a citation the AI gives you?").
+  2. `TextBlock` or `CodeBlock` read-only (if the item has one).
   3. `TextEditor` (300 chars, counter at 250), placeholder "In your own words..."
   4. `PrimaryButton` "Check with the AI" + `SparkCost`.
 - **Grading state:** the button shows inline progress; a skeleton result card appears below.
-- **Result card:** `AIBadge(.teacher)` + verdict: "Nailed it." (pass), "Almost." (partial), "Not yet." (fail). Then "Missing: {missingIdea}" (partial or fail), the one-sentence correction, and a disclosure "Show a model answer" (reference explanation). Continue.
+- **Result card:** tier C (stored reference and rubric). `AIBadge(.teacher)` + verdict: "Nailed it." (pass), "Almost." (partial), "Not yet." (fail). Then "Missing: {missingIdea}" (partial or fail), the one-sentence correction, a disclosure "Show a model answer" (reference explanation), and a text button "I think this was graded wrong" (sends a flag to the review tool, no other effect). Continue.
 - **Hearts and XP:** never costs a heart. XP: pass 15, partial 5, fail 0. *(decision)*
 - **Fallback:** "Which explanation is right?" with 3 `OptionCard`s (reference explanation + 2 misconceptions), graded locally, normal static XP (10).
 - **A11y:** the verdict is announced. Text editor has a label equal to the question.
@@ -528,7 +526,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
   3. Streak row (only if this lesson met today's goal for the first time): flame animates from {old} to {new}, "Streak: {streak} days".
   4. Daily goal ring: "Today: 2 of 2 lessons. Goal done."
   5. Unit complete only: "+10 {Sparks}" chip.
-  6. AI reaction line with `AIBadge(.confident)`: perfect "I couldn't sneak a single bug past you."; good "You caught most of my bugs. I'll try harder."; rough "Tough one. Replays are half XP and free of hearts."
+  6. AI reaction line with `AIBadge(.confident)`: perfect "I couldn't sneak a single thing past you."; good "You caught most of my mistakes. I'll try harder."; rough "Tough one. Replays are half XP and free of hearts."
   7. `PrimaryButton` "Continue".
 - **Replay variant:** tag "Replay: half XP"; no perfect bonus; streak and goal still count.
 - **After Continue (in order, each only if it applies):** `StreakMilestoneView` (S46), then `SignInPromptView` (S44, guests, after the 3rd completed lesson, once), then the cover closes and the path scrolls to the next node, which pulses once.
@@ -557,8 +555,8 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 ### S32. Boss intro
 - **View:** `BossIntroView` (sheet, large). Entry: boss node.
 - **Layout:**
-  1. Title: the project ("Build a tip calculator"), subtitle "Unit {n} boss level".
-  2. Steps list (3 to 6): each a row with the step type and goal ("Ask the AI for the layout", "Review its pull request", "Fix the rounding bug").
+  1. Title: the task ("Write a cover letter without inventing experience"), subtitle "Unit {n} boss level".
+  2. Steps list (3 to 5): each a row with the step type and goal ("Build the first prompt", "Fix the draft with a follow-up", "Catch what it made up", "Get the final version").
   3. Cost line: "Uses about {k} {Sparks}." (sum of live step costs).
   4. Paid: `PrimaryButton` "Start".
   5. Free: `PrimaryButton` "Try the first step free"; footnote "The full boss level is part of {appName} Pro." *(paid plan name is a decision, see Part 4)*
@@ -567,8 +565,8 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 
 ### S33. Boss level run
 - **View:** `LessonRunnerView` mode `.boss` with `BossStepTracker` under the `ProgressHeader` (a row of step dots with the current step title).
-- **Rules:** steps are normal exercise screens (often live: Prompt Duel, Build Challenge, then Spot the Bug or Code Review on the AI's output). Live steps follow "Live AI rules". Paid users have unlimited hearts.
-- **Free preview:** only the first step runs (per `18-lesson-plan.md` it is usually a Build Challenge, so it follows "Live AI rules": {Sparks} or fallback; no hearts lost). After its result, Continue opens `PaywallView` (trigger `boss`). Purchase: continue to step 2 in place. Close: the cover closes, preview progress is not saved.
+- **Rules:** steps are normal exercise screens: Build the Prompt, Pick the Better Prompt (follow-up mode), Spot the Hallucination, and one Prompt Duel (live). The AI for Coding boss chains Spot the Bug, Code Review, and Pick the Better Prompt. Live steps follow "Live AI rules". Paid users have unlimited hearts.
+- **Free preview:** only the first step runs (usually Build the Prompt, a tier A step; hearts apply as in a lesson). After its result, Continue opens `PaywallView` (trigger `boss`). Purchase: continue to step 2 in place. Close: the cover closes, preview progress is not saved.
 - **End:** `LessonCompleteView` variant `.boss`.
 - **Analytics:** `boss_step_result` (unit_id, step, passed) per step; `paywall_view` (trigger `boss`).
 
@@ -576,7 +574,9 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 
 ## Daily tab
 
-Folder `Features/DailyBug/`. The tab root is the existing `DailyBugView`.
+Folder `Features/DailyBug/` (internal name kept). The tab root is the existing `DailyBugView`. Copy uses `{dailyName}` ("Daily Catch").
+
+The {dailyName} rotates by day: Spot the Hallucination (Find mode) and Pick the Better Prompt, from verified pool items of moderate difficulty (`14-gamification.md`). Spot the Bug joins once a week for coders later, not at launch.
 
 ### S34. Daily tab home
 - **View:** `DailyBugView`.
@@ -584,46 +584,47 @@ Folder `Features/DailyBug/`. The tab root is the existing `DailyBugView`.
   1. Navigation title "Daily".
   2. `OfflineBanner` when offline.
   3. Today card:
-     - Unsolved: "Daily Bug #{number}", date, "One bug. Everyone gets the same one. How fast can you catch it?", `PrimaryButton` "Start" (timer note: "The clock starts when the code appears.").
-     - Solved: "Caught in {time}", "Top {pct}%" (or "Calculating..." until the backend replies), `SecondaryButton` "Share", "Next bug in {hh:mm}" countdown.
-     - Not solved (revealed): "Today's bug got away.", "Next bug in {hh:mm}", Share hidden.
-  4. Streak line: "Daily Bugs don't count toward your streak. Lessons do." (first visit only, small). *(decision)*
-  5. Archive section header "Past bugs":
-     - Paid: last 7 bugs as rows (number, date, your time or "Not played"), "See all" pushes `DailyBugArchiveView`.
+     - Unsolved: "{dailyName} #{number}", date, the day's kind ("Spot what the AI made up" or "Pick the prompt that wins"), "Everyone gets the same one. How fast can you catch it?", `PrimaryButton` "Start" (timer note: "The clock starts when the puzzle appears.").
+     - Solved: "Caught in {time}", "Top {pct}%" (or "Calculating..." until the backend replies), `SecondaryButton` "Share", "Next one in {hh:mm}" countdown.
+     - Not solved (revealed): "Today's one got away.", "Next one in {hh:mm}", Share hidden.
+  4. Streak line: "The {dailyName} doesn't count toward your streak. Lessons do." (first visit only, small). *(decision)*
+  5. Archive section header "Past puzzles":
+     - Paid: last 7 as rows (number, date, your time or "Not played"), "See all" pushes `DailyBugArchiveView`.
      - Free: one locked row "The archive is part of {appName} Pro." Tap: `PaywallView` (trigger `archive`).
 - **States:**
   - Loading: skeleton today card (no spinner).
-  - Offline with today's bug cached (prefetched at midnight by the widget timeline or app launch): Start works; result posts later; percentile shows "We'll rank you when you're back online."
-  - Offline, nothing cached: `PlaceholderContent` "Connect to get today's bug."
-  - Error: `ErrorStateView` "Today's bug didn't load." Retry.
+  - Offline with today's puzzle cached (prefetched at midnight by the widget timeline or app launch): Start works; result posts later; percentile shows "We'll rank you when you're back online."
+  - Offline, nothing cached: `PlaceholderContent` "Connect to get today's puzzle."
+  - Error: `ErrorStateView` "Today's puzzle didn't load." Retry.
 - **Analytics:** none on view.
 - **A11y:** today card is a container; Start is its primary action. Countdown updates are not announced (static label refreshed each minute).
 
-### S35. Daily Bug play
+### S35. {dailyName} play
 - **View:** `DailyBugPlayView` (fullScreenCover). Entry: Start, `learn://daily/play` (widget and notification).
-- **Rules:** a Spot the Bug item in Find mode only. Timer starts when the code renders. Wrong tap: "+5s" penalty floats from the timer, line shakes (no shake under Reduce Motion), no hearts lost. Three wrong taps: the bug is revealed, result is "not solved". "Looks correct" is not offered (Daily Bugs always have a bug). *(decision)*
-- **Layout:** `ProgressHeader` timer variant (close button, timer "0:14", monospaced digits), `AIBadge(.confident)` "AI wrote this" + "Trust me, this works.", prompt "Tap the line with the bug.", `CodeBlock` tappable. No Check button: tapping a line submits (selection haptic, then result). *(decision: speed matters)*
-- **Close:** dialog "Leave the Daily Bug?" "Your time keeps running." *(the timer runs from first view; leaving does not reset it; result counts only when solved)*
+- **Rules (Spot the Hallucination days):** Find mode only, with the source card shown. Timer starts when the claims render. Wrong tap: "+5s" penalty floats from the timer, claim shakes (no shake under Reduce Motion), no hearts lost. Three wrong taps: the claim is revealed, result is "not solved". "All supported" is not offered (the {dailyName} always has a made-up claim). *(decision)*
+- **Rules (Pick the Better Prompt days):** pick mode, 3 prompts. Tapping a prompt submits. A wrong pick ends the round as "not solved" with the reveal (one try, since there are only 3 options). *(decision)*
+- **Layout:** `ProgressHeader` timer variant (close button, timer "0:14", monospaced digits), then the exercise content (S22 Find, or S21 pick). No Check button: tapping submits (selection haptic, then result). *(decision: speed matters)*
+- **Close:** dialog "Leave the {dailyName}?" "Your time keeps running." *(the timer runs from first view; leaving does not reset it; result counts only when solved)*
 - **End:** content transitions to `DailyBugResultView`.
-- **Analytics:** `daily_bug_complete` fires on the result (S36).
-- **A11y:** the timer is not announced every second; VoiceOver users hear "Timer started" once. Lines are buttons; double tap submits. Wrong taps announce "Not that line. 5 seconds added."
+- **Analytics:** `daily_bug_complete` fires on the result (S36). (Event name kept; it carries `kind`: `hallucination` or `prompt` *(new property)*.)
+- **A11y:** the timer is not announced every second; VoiceOver users hear "Timer started" once. Claims and prompts are buttons; double tap submits. Wrong taps announce "Not that one. 5 seconds added."
 
-### S36. Daily Bug result
+### S36. {dailyName} result
 - **View:** `DailyBugResultView` (inside the play cover).
 - **Layout:**
   1. Solved: "Caught in {time}". Not solved: "Got away this time."
   2. Percentile: "Top {pct}%" (from `POST /daily-bug/result`), skeleton line while waiting; offline: "We'll rank you when you're back online."
-  3. The code with the bug line highlighted + explanation (2 sentences), "Based on" link.
+  3. The answer revealed (the made-up claim next to the source, or the recorded outputs of each prompt) + explanation (2 sentences), "Based on" link.
   4. XP: "+20 XP" (solved only).
-  5. `PrimaryButton` "Share" (solved) opens the share sheet with `DailyBugShareCard` (S47). Not solved: no share.
+  5. `PrimaryButton` "Share" (solved) opens the share sheet with the share card (S47). Not solved: no share.
   6. `SecondaryButton` "Done".
 - **Analytics:** `daily_bug_complete` (solved, time_ms, percentile), `share_tap` (kind `daily_bug`).
 - **A11y:** announcement "Caught in 14 seconds. Top 12 percent."
 
-### S37. Daily Bug archive (paid)
+### S37. {dailyName} archive (paid)
 - **View:** `DailyBugArchiveView` (push).
 - **Layout:** list grouped by month: row = "#{number}", date, your result ("14s", "Got away", or "Not played"). Tap a row: `DailyBugPlayView` in archive mode (untimed, no percentile, no XP, no share).
-- **States:** loading skeleton rows; error `ErrorStateView`; empty (first day): `PlaceholderContent` "Past bugs show up here from tomorrow."
+- **States:** loading skeleton rows; error `ErrorStateView`; empty (first day): `PlaceholderContent` "Past puzzles show up here from tomorrow."
 - **Backend:** `GET /daily-bug/archive` (paid; `NOT_ENTITLED` opens the paywall, trigger `archive`).
 - **Analytics:** none.
 
@@ -655,7 +656,7 @@ Folder `Features/Profile/`.
 | Learning | Daily goal | Picker: 1, 2, 3 lessons | From onboarding | `PATCH /me` |
 | Reminders | Streak reminder | Toggle | On if permission granted | Fires only if today's goal isn't done |
 | Reminders | Reminder time | Picker: "Automatic" or a custom time | Automatic | Automatic row shows "Around {time}" once learned, else "7:00 PM" |
-| Reminders | Daily Bug | Toggle | On if permission granted | Fires 9:00 AM local *(decision)* |
+| Reminders | {dailyName} | Toggle | On if permission granted | Fires 9:00 AM local *(decision)* |
 | Reminders | (footer when permission denied) | Button "Turn on notifications in Settings" | | Opens `UIApplication.openNotificationSettingsURLString` |
 | Feedback | Haptics | Toggle | On | Existing key `settings.hapticsEnabled` |
 | Feedback | Sounds | Toggle | Off | |
@@ -691,9 +692,9 @@ Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03)
      - `sparks`: "Get {monthly} {Sparks} every month for live AI."
      - `boss`: "Finish the boss level and every one after it."
      - `early_access`: "Play new units up to 2 weeks early."
-     - `archive`: "Replay every past Daily Bug."
+     - `archive`: "Replay every past {dailyName}."
      - others: none.
-  4. Benefits (4 rows, icon + text): "Unlimited hearts", "{monthly} {Sparks} a month for live AI", "Boss levels for every unit", "2 streak freezes a month, the Daily Bug archive, and early access".
+  4. Benefits (4 rows, icon + text): "Unlimited hearts", "{monthly} {Sparks} a month for live AI", "Boss levels for every unit", "2 streak freezes a month, the {dailyName} archive, and early access".
   5. Plan cards (`OptionCard` plan variant), annual preselected:
      - Annual: "Yearly", "{annualPrice}/year", "{annualPerMonth}/month", badge "14 days free" when the user is eligible for the intro offer.
      - Monthly: "Monthly", "{monthlyPrice}/month".
@@ -719,7 +720,7 @@ Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03)
 - **Layout:**
   1. Balance: bolt glyph + "{balance} {Sparks}".
   2. Allowance line: free "You get 10 free {Sparks} every day."; paid "{monthly} {Sparks} every month. Unused ones roll over for a month."
-  3. "What costs {Sparks}": Prompt Duel 1, Teach It Back 1, Explain a bug 1, Build Challenge 3 per try.
+  3. "What costs {Sparks}": Prompt Duel 1, Teach It Back 1, Explain a made-up claim 1.
   4. Three pack rows: "150 {Sparks}", "500 {Sparks}", "1,500 {Sparks}", each with a price button `{packPrice}`. Small label "Bought {Sparks} never expire."
   5. Free only: `SecondaryButton` "Get {monthly} {Sparks} a month with {appName} Pro" (paywall, trigger `sparks`).
 - **States:** loading skeleton rows; products failed: "Packs couldn't load." Retry. Purchasing: that row's button shows progress. Success: RevenueCat completes the purchase and the backend credits the pack from RevenueCat's webhook. The app shows "Adding your {Sparks}..." and polls `GET /sparks` (every 2s, up to 30s) until the balance rises; after that: "Your {Sparks} are on the way. They'll appear shortly." Failed: alert as in S40.
@@ -739,7 +740,7 @@ Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03)
 - **A11y:** countdown is a static label refreshed each minute for VoiceOver (no per-second announcements).
 
 ### S43. Out of Sparks
-- **View:** `OutOfSparksSheet` (sheet, medium). Entry: a live step or a pool item (Spot the Bug, Code Review: 1 {Spark} for free users) appears and the balance is below its cost, or a call returns `OUT_OF_SPARKS`.
+- **View:** `OutOfSparksSheet` (sheet, medium). Entry: a live step or a pool item (Spot the Hallucination; Spot the Bug and Code Review in AI for Coding: 1 {Spark} for free users) appears and the balance is below its cost, or a call returns `OUT_OF_SPARKS`.
 - **Layout:**
   1. Bolt glyph, title "Out of {Sparks}".
   2. Body: "The AI is out of energy for today. Get more {Sparks} or come back tomorrow." (paid: "You've used this month's {Sparks}. Get a pack or wait for {date}.")
@@ -766,7 +767,7 @@ Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03)
 - **View:** `DeleteAccountView` (push from Settings).
 - **Layout (signed in):**
   1. Title "Delete account".
-  2. Body: "This deletes your progress, streak, XP, {Sparks}, and Daily Bug history. It can't be undone."
+  2. Body: "This deletes your progress, streak, XP, {Sparks}, and {dailyName} history. It can't be undone."
   3. Subscription note (only if a subscription is active): "Deleting your account doesn't cancel your subscription. Cancel it first in Manage subscription." with a "Manage subscription" button.
   4. Lifetime note (only if lifetime): "Your lifetime purchase stays with your Apple ID. Use Restore purchases on a new account to get it back."
   5. Destructive `PrimaryButton` style "Delete my account".
@@ -793,22 +794,22 @@ Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03)
 - **Analytics:** `streak_milestone` (length), `share_tap` (kind `milestone`).
 - **A11y:** announcement "{streak} day streak. Plus 50 {Sparks}."
 
-### S47. Daily Bug share card
+### S47. {dailyName} share card
 - **View:** `DailyBugShareCard` (rendered with `ImageRenderer` at 1080 x 1350, shared as image + text through `ShareLink`).
-- **Card layout:** `{appName}` wordmark, "Daily Bug #{number}", big "Caught in {time}", "Top {pct}%" (omitted if unknown), a 5-line blurred code silhouette (no spoilers, no real code), footer with the App Store URL text.
-- **Share text:** "{appName} Daily Bug #{number}: caught in {time}. Top {pct}%. Can you beat it? {appStoreURL}"
-- **Rules:** always renders in dark style for contrast in feeds. Never includes the bug, the answer, or the user's name.
+- **Card layout:** `{appName}` wordmark, "{dailyName} #{number}", big "Caught in {time}", "Top {pct}%" (omitted if unknown), a 5-line blurred text silhouette (no spoilers, no real content), footer with the App Store URL text.
+- **Share text:** "{appName} {dailyName} #{number}: caught in {time}. Top {pct}%. Can you beat it? {appStoreURL}"
+- **Rules:** always renders in dark style for contrast in feeds. Never includes the puzzle, the answer, or the user's name.
 
 ### S48. Streak share card
 - **View:** `StreakShareCard` (same rendering and size).
-- **Card layout:** wordmark, flame, "{streak} day streak", line "Learning to read, judge, and fix AI code.", footer URL.
-- **Share text:** "{streak} days in a row learning to catch the AI's bugs with {appName}. {appStoreURL}"
+- **Card layout:** wordmark, flame, "{streak} day streak", line "Getting better answers from AI.", footer URL.
+- **Share text:** "{streak} days in a row getting better at AI with {appName}. {appStoreURL}"
 
 ---
 
 ## Widgets
 
-Target `LearnWidgets`. Data via the App Group (`SharedContainer`). Links only `Brand` and `DesignSystem`. Timeline refresh at local midnight and on `WidgetCenter.reloadAllTimelines()` after lessons and Daily Bug results.
+Target `LearnWidgets`. Data via the App Group (`SharedContainer`). Links only `Brand` and `DesignSystem`. Timeline refresh at local midnight and on `WidgetCenter.reloadAllTimelines()` after lessons and {dailyName} results.
 
 ### S49. Streak widget (small)
 - **View:** `StreakWidget` / `StreakWidgetView` (existing), `.systemSmall`.
@@ -817,13 +818,13 @@ Target `LearnWidgets`. Data via the App Group (`SharedContainer`). Links only `B
 - **States:** no data yet (fresh install): "Start a streak". Placeholder: redacted.
 - **A11y:** "12 day streak, done today".
 
-### S50. Daily Bug widget (medium)
+### S50. {dailyName} widget (medium)
 - **View:** `DailyBugWidget` / `DailyBugWidgetView`, `.systemMedium`. *(new widget kind; the small family stays the streak)*
-- **Layout:** left: streak block as S49. Right: "Daily Bug #{number}" and either "Unsolved. Tap to play." with a 3-line code teaser (first 3 lines of today's code, no highlight), or "Caught in {time}" + "Top {pct}%".
+- **Layout:** left: streak block as S49. Right: "{dailyName} #{number}" and either "Unsolved. Tap to play." with a 3-line teaser (the first 3 lines of today's source or goal, no highlight), or "Caught in {time}" + "Top {pct}%".
 - **Tap:** unsolved `learn://daily/play`, solved `learn://daily`.
-- **States:** today's item not prefetched (offline since yesterday): "New bug ready. Open to play."
+- **States:** today's item not prefetched (offline since yesterday): "New puzzle ready. Open to play."
 - **Analytics:** `notification_open` is not used; widget opens are counted through `app_open` only.
-- **A11y:** "Daily Bug 42, unsolved. 12 day streak."
+- **A11y:** "Daily Catch 42, unsolved. 12 day streak."
 
 ---
 
@@ -836,7 +837,7 @@ Local notifications only at launch (`Services/Notifications.swift`). The system 
 | Streak reminder (streak > 0) | Learned time (median of last 7 practice times, minus 30 min) or 7:00 PM fallback, only if today's goal isn't done | "Your streak misses you." | "One lesson keeps your {streak} day streak going." | `learn://path` |
 | Streak reminder (streak 0) | Same | "Got 5 minutes?" | "One short lesson starts a new streak." | `learn://path` |
 | Streak at risk, freeze ready | Same, if a freeze is available | "Your streak misses you." | "You have a freeze, but a lesson is better." | `learn://path` |
-| Daily Bug | 9:00 AM local, if enabled and today's bug is unsolved | "Today's bug is live." | "Can you catch it faster than everyone else?" | `learn://daily/play` |
+| {dailyName} | 9:00 AM local, if enabled and today's puzzle is unsolved | "Today's {dailyName} is live." | "Can you catch it faster than everyone else?" | `learn://daily/play` |
 | Trial ending | 2 days before the trial ends (scheduled at purchase from the `pro` entitlement's expiration date in RevenueCat `CustomerInfo`) | "Your free trial ends in 2 days." | "After that it's {annualPrice}/year. Manage it any time in Settings." | `learn://path` |
 
 - Reminders are rescheduled on app launch, lesson complete, and settings change. Completing the goal cancels today's reminder.
@@ -850,8 +851,8 @@ Local notifications only at launch (`Services/Notifications.swift`). The system 
 - **View:** `OfflineBanner`. See 1.2. Copy: "You're offline. Lessons still work." Icon `wifi.slash`. Announced once when it appears.
 
 ### S52. Error state
-- **View:** `ErrorStateView(title:message:retry:)`. Icon, title, one sentence, `SecondaryButton` "Try again". Used for full-area failures (Daily Bug load, archive, lesson pack missing, products).
-- **Copy pattern:** title says what didn't happen ("Today's bug didn't load."), message says what to do ("Check your connection and try again."). Never show raw errors or codes.
+- **View:** `ErrorStateView(title:message:retry:)`. Icon, title, one sentence, `SecondaryButton` "Try again". Used for full-area failures ({dailyName} load, archive, lesson pack missing, products).
+- **Copy pattern:** title says what didn't happen ("Today's puzzle didn't load."), message says what to do ("Check your connection and try again."). Never show raw errors or codes.
 
 ### S53. Empty states
 Use `PlaceholderContent` (existing).
@@ -859,8 +860,8 @@ Use `PlaceholderContent` (existing).
 | Where | Title | Message |
 |---|---|---|
 | Path, everything complete | "All caught up" | "You've finished every unit. New ones land soon." |
-| Daily archive, first day | "No past bugs yet" | "Past bugs show up here from tomorrow." |
-| Daily, offline and nothing cached | "No connection" | "Connect to get today's bug." |
+| Daily archive, first day | "No past puzzles yet" | "Past puzzles show up here from tomorrow." |
+| Daily, offline and nothing cached | "No connection" | "Connect to get today's puzzle." |
 | Profile calendar, new user | (no card) | Calendar shows today outlined only |
 | Spark store, products failed | "Packs couldn't load" | "Check your connection and try again." |
 
@@ -868,14 +869,16 @@ Use `PlaceholderContent` (existing).
 
 # Part 3: Screen inventory
 
-Milestones: M2 CodeView + exercises, M3 lesson runner, M4 first unit, M5 path + accounts, M6 purchases, M7 onboarding, and the launch milestones added in planning round 2:
+Milestone codes below predate the current GitHub milestone numbers in `15-roadmap.md` (M6 here is purchases, M10 there; M7 here is onboarding, M11 there). Codes: M2 text and code blocks + first exercises, M3 lesson runner, M4 first unit, M5 path + accounts, M6 purchases, M7 onboarding, and the launch milestones added in planning round 2:
 
 | Code | Milestone |
 |---|---|
 | `AI` | AI backend + {Sparks} (gate, ledger, caps, Spark store, out of {Sparks}) |
-| `LIVE` | Live AI exercises (Prompt Duel, Build Challenge, Teach It Back, Spot the Bug Explain, fallbacks) |
-| `BOSS` | Boss levels + Code X-ray + code keyboard |
-| `DAILY` | Daily Bug, widgets, notifications |
+| `LIVE` | Live AI exercises (Prompt Duel, Teach It Back, Spot the Hallucination Explain, fallbacks) |
+| `BOSS` | Boss levels |
+| `CONTENT` | Launch curriculum (units 2 to 12, including the AI for Coding unit) |
+| `LATER` | Not at launch (see the Later appendix) |
+| `DAILY` | {dailyName}, widgets, notifications |
 | `POLISH` | Design and polish (celebrations, share cards, empty and error states, accessibility pass) |
 
 | # | Screen | View | Flow | Presentation | Milestone |
@@ -895,18 +898,18 @@ Milestones: M2 CodeView + exercises, M3 lesson runner, M4 first unit, M5 path + 
 | S13 | Lesson runner | `LessonRunnerView` | Lesson | Cover | M3 |
 | S14 | Teach card | `TeachCardView` | Lesson | In runner | M3 |
 | S15 | Result banner | `ResultBanner` | Lesson | In exercise | M3 |
-| S16 | Predict the Output | `PredictOutputView` | Exercise | In runner | M2 |
-| S17 | Tap the Line | `TapTheLineView` | Exercise | In runner | M2 |
+| S16 | Predict the Output (AI for Coding) | `PredictOutputView` | Exercise | In runner | `CONTENT` (AI for Coding unit) |
+| S17 | Tap the Part | `TapThePartView` | Exercise | In runner | M2 |
 | S18 | Fill the Blank | `FillBlankView` | Exercise | In runner | M4 |
 | S19 | Order the Steps | `OrderStepsView` | Exercise | In runner | M4 |
-| S20 | Multiple Choice | `MultipleChoiceView` | Exercise | In runner | M4 |
+| S20 | Multiple Choice | `MultipleChoiceView` | Exercise | In runner | M2 |
 | S21 | Pick the Better Prompt | `PickPromptView` | Exercise | In runner | M4 |
-| S22 | Spot the Bug (find, diagnose, fix) | `SpotTheBugView` | Exercise | In runner | M4 (Explain step: `LIVE`, typed fix: `BOSS`) |
-| S23 | Code Review | `CodeReviewView` | Exercise | In runner | M4 |
-| S24 | Hand Fix + code keyboard | `HandFixView`, `CodeKeyboard` | Exercise | In runner | `BOSS` |
-| S25 | Code X-ray | `CodeXrayView` | Exercise | In runner | `BOSS` |
+| S22 | Spot the Hallucination (find, diagnose, fix) + Spot the Bug variant | `SpotHallucinationView` | Exercise | In runner | M4 (Explain step: `LIVE`; Spot the Bug variant: `CONTENT`) |
+| S23 | Code Review (AI for Coding) | `CodeReviewView` | Exercise | In runner | `CONTENT` (AI for Coding unit) |
+| S24 | Hand Fix + code keyboard | `HandFixView`, `CodeKeyboard` | Exercise | In runner | `LATER` |
+| S25 | Code X-ray | `CodeXrayView` | Exercise | In runner | `LATER` |
 | S26 | Prompt Duel | `PromptDuelView` | Exercise (live) | In runner | `LIVE` |
-| S27 | Build Challenge | `BuildChallengeView` | Exercise (live) | In runner | `LIVE` |
+| S27 | Build Challenge | `BuildChallengeView` | Exercise (live) | In runner | `LATER` |
 | S28 | Teach It Back | `TeachItBackView` | Exercise (live) | In runner | `LIVE` |
 | S29 | Lesson complete | `LessonCompleteView` | Lesson | In cover | M3 |
 | S30 | Checkpoint intro | `CheckpointIntroView` | Checkpoint | Sheet | M5 |
@@ -914,9 +917,9 @@ Milestones: M2 CodeView + exercises, M3 lesson runner, M4 first unit, M5 path + 
 | S32 | Boss intro | `BossIntroView` | Boss | Sheet | `BOSS` |
 | S33 | Boss level run | `LessonRunnerView` (`.boss`), `BossStepTracker` | Boss | Cover | `BOSS` |
 | S34 | Daily tab home | `DailyBugView` | Daily | Tab root | `DAILY` |
-| S35 | Daily Bug play | `DailyBugPlayView` | Daily | Cover | `DAILY` |
-| S36 | Daily Bug result | `DailyBugResultView` | Daily | In cover | `DAILY` |
-| S37 | Daily Bug archive | `DailyBugArchiveView` | Daily | Push | `DAILY` |
+| S35 | {dailyName} play | `DailyBugPlayView` | Daily | Cover | `DAILY` |
+| S36 | {dailyName} result | `DailyBugResultView` | Daily | In cover | `DAILY` |
+| S37 | {dailyName} archive | `DailyBugArchiveView` | Daily | Push | `DAILY` |
 | S38 | Profile | `ProfileView` | Profile | Tab root | M5 |
 | S39 | Settings | `SettingsView` | Profile | Push | M5 (reminder rows: `DAILY`) |
 | S40 | Paywall | `PaywallView` | Money | Cover | M6 |
@@ -926,16 +929,19 @@ Milestones: M2 CodeView + exercises, M3 lesson runner, M4 first unit, M5 path + 
 | S44 | Sign in prompt | `SignInPromptView` | Account | Sheet | M5 |
 | S45 | Delete account / reset progress | `DeleteAccountView` | Account | Push | M5 |
 | S46 | Streak milestone | `StreakMilestoneView` | Celebration | In cover | `POLISH` (rewards logic: `AI`) |
-| S47 | Daily Bug share card | `DailyBugShareCard` | Share | Rendered image | `DAILY` |
+| S47 | {dailyName} share card | `DailyBugShareCard` | Share | Rendered image | `DAILY` |
 | S48 | Streak share card | `StreakShareCard` | Share | Rendered image | `POLISH` |
 | S49 | Streak widget (small) | `StreakWidget` | Widget | Home Screen | `DAILY` |
-| S50 | Daily Bug widget (medium) | `DailyBugWidget` | Widget | Home Screen | `DAILY` |
+| S50 | {dailyName} widget (medium) | `DailyBugWidget` | Widget | Home Screen | `DAILY` |
 | S51 | Offline banner | `OfflineBanner` | Global | Overlay | M5 |
 | S52 | Error state | `ErrorStateView` | Global | Inline | M3 |
 | S53 | Empty states | `PlaceholderContent` | Global | Inline | `POLISH` |
+| S54 | Build the Prompt | `BuildPromptView` | Exercise | In runner | M4 |
+| S55 | Predict What the AI Will Say | `PredictAIView` | Exercise | In runner | M4 |
+| S56 | Sort It | `SortItView` | Exercise | In runner | M4 |
 | | Notification copy | `Notifications` service | Global | System | `DAILY` (trial ending: M6) |
 
-Total: 53 screens and states, plus the notification copy table.
+Total: 56 screens and states (3 of them Later), plus the notification copy table.
 
 ---
 
@@ -944,16 +950,16 @@ Total: 53 screens and states, plus the notification copy table.
 Each is the simplest option that fits the docs. Mirror the confirmed ones into `00-decisions.md`.
 
 **Path and lessons**
-1. **Single path, no track switcher at launch.** The 11 launch units form one path; the track switcher in `10-ios-app.md` waits for a second track.
+1. **Single path, no track switcher at launch.** The 12 launch units form one path; the track switcher in `10-ios-app.md` waits for a second track.
 2. **The checkpoint is the unit gate.** The next unit unlocks when this unit's checkpoint is passed (it unlocks after the unit's last lesson). Boss levels are optional and never gate progress.
 3. **Test out completes everything before it.** Passing a future unit's checkpoint marks that unit and every earlier unit complete. Those lessons can be replayed (half XP).
 4. **Checkpoints use no hearts.** They are score-based (80%) and can be retried any time.
 5. **No "retry your mistakes" round** at the end of a lesson at launch.
 6. **Leaving a lesson loses its progress.** Only completed lessons are saved (attempts are still logged).
 7. **Out of hearts mid-lesson ends the lesson** unless the learner upgrades or a heart refills while the sheet is open. "Practice without hearts" opens the most recent completed lesson in review mode.
-8. **Daily goal is counted in lessons, not XP:** 1, 2, or 3 lessons a day (shown with minutes). Replays and checkpoints count. Daily Bug does not count toward the goal or streak.
-9. **Spot the Bug scoring:** each step costs a heart when wrong; XP is 15 if all steps are right, else 5. Explain adds no XP and never costs a heart.
-10. **Code X-ray gives no XP** and costs no hearts. Continue unlocks after reaching the last step once.
+8. **Daily goal is counted in lessons, not XP:** 1, 2, or 3 lessons a day (shown with minutes). Replays and checkpoints count. The {dailyName} does not count toward the goal or streak.
+9. **Spot the Hallucination (and Spot the Bug) scoring:** each tier A step costs a heart when wrong; XP is 15 if all steps are right, else 5. Explain adds no XP and never costs a heart.
+10. **Recorded outputs after an answer** are shown with the model family and month only, never a vendor or product name (lessons are tool-neutral).
 11. **Live exercises never cost hearts.** Teach It Back XP: pass 15, partial 5, fail 0.
 12. **Predict the Output is options-only at launch** (no typed output).
 13. **"Based on" links open in Safari** (system browser), not an in-app browser.
@@ -961,7 +967,7 @@ Each is the simplest option that fits the docs. Mirror the confirmed ones into `
 **Live AI and {Sparks}**
 14. **Fallbacks are also used offline and on AI errors**, not only at the cap, always with an honest note and no {Spark} charged.
 15. **Out of {Sparks} shows a sheet whose main button is "Use the saved version"**, so a lesson is never blocked and the {Spark} store and paywall still get their moment. (`18-lesson-plan.md` says the fallback runs automatically; this adds the sheet in front of it.)
-16. **Fallback shapes:** Prompt Duel and Build Challenge fallbacks let the learner pick one of 2 to 3 stored prompts with stored AI output (Build still runs the real tests); Teach It Back and the Explain step fall back to "pick the right explanation".
+16. **Fallback shapes:** the Prompt Duel fallback is a Build the Prompt item with the same goal and the recorded output for the learner's chip combination (or the closest recorded one); Teach It Back and the Explain step fall back to "pick the right explanation".
 17. **Pool exercises cost {Sparks} as designed** (owner confirmed 2026-12-03): 1 {Spark} each for free users, from the monthly grant for paid. Out of {Sparks}, a free learner can skip the pool item (S43).
 18. **The daily free {Sparks} grant is silent** (the pill updates; no toast).
 19. **`/me` should include live AI availability** (`liveAI: { available, reason }`) so a capped learner opens straight into the fallback instead of typing a prompt first.
@@ -969,18 +975,18 @@ Each is the simplest option that fits the docs. Mirror the confirmed ones into `
 
 **Money**
 21. **Paid plan name in copy: "{appName} Pro".** Add `Brand.paidPlanName` so it can change with the brand. Docs never named the paid tier.
-22. **Boss free preview = step 1 only** (often a live Build Challenge, using {Sparks} or its fallback like any live step). Boss levels spend {Sparks} at normal live costs.
+22. **Boss free preview = step 1 only** (usually Build the Prompt). Boss levels spend {Sparks} at normal live costs for their Prompt Duel step.
 23. **Boss levels unlock when the unit's checkpoint is passed.**
 24. **Early access units are visible to free users** as locked nodes with "Free on {date}", tapping opens the paywall.
 25. **Standard lifetime replaces the founding card** when founding spots run out; the count line disappears.
 26. **New paywall triggers:** `early_access`, `archive`, `profile` (add to the `17-operations.md` list).
 
-**Daily Bug**
-27. **Daily Bug is Find mode only, always has a bug, and submits on tap** (no Check button). Wrong tap: +5 seconds; three wrong taps reveal it (not solved). No hearts.
-28. **Leaving Daily Bug doesn't stop the clock.**
+**{dailyName}**
+27. **Spot the Hallucination days are Find mode only, always have a made-up claim, and submit on tap** (no Check button). Wrong tap: +5 seconds; three wrong taps reveal it (not solved). **Pick the Better Prompt days are one try.** No hearts.
+28. **Leaving the {dailyName} doesn't stop the clock.**
 29. **Archive replays are untimed**, no XP, no percentile, no share.
-30. **Two widgets:** `StreakWidget` (small) and a new `DailyBugWidget` (medium).
-31. **Daily Bug notification at 9:00 AM local**, on by default when notification permission is granted, toggle in Settings. It is separate from the one-per-day streak reminder.
+30. **Two widgets:** `StreakWidget` (small) and a new `DailyBugWidget` (medium, shows the {dailyName}).
+31. **{dailyName} notification at 9:00 AM local**, on by default when notification permission is granted, toggle in Settings. It is separate from the one-per-day streak reminder.
 32. **Learned reminder time** = median of the last 7 practice start times minus 30 minutes.
 
 **Accounts**
@@ -989,8 +995,62 @@ Each is the simplest option that fits the docs. Mirror the confirmed ones into `
 35. **Sign out clears local data and returns to Welcome.** Welcome has "I already have an account".
 36. **Deep link scheme `learn://`** (neutral, never the product name).
 
+**Pivot (2026-12-17)**
+37. **Onboarding questions** ask how often and what for the learner uses AI; the "what for" answer picks example wording in the lesson start card and paywall subtitle, and "Coding" shows a one-time note about the AI for Coding unit. Never changes the path.
+38. **Internal names stay** (`DailyBugView`, `daily_bugs`, `/daily-bug`, `daily_bug_complete`): copy uses `Brand.dailyPuzzleName`.
+39. **Build the Prompt slots hold one chip each**, and its result shows a recorded output.
+40. **Sort It uses tap-then-tap as the accessible path**, with drag optional.
+
 **Backend gaps this doc assumes** (add to `13-backend-api.md`)
-- `GET /daily-bug` and `POST /daily-bug/result` should return the bug `number`.
+- `GET /daily-bug` and `POST /daily-bug/result` should return the puzzle `number` and its `kind` (`hallucination` or `prompt`).
 - `/me` returns streak freezes count, next monthly grant date, and `liveAI` availability.
 
-**Components not in `11-design.md`** (add if confirmed): `AIBadge`, `ExerciseScaffold`, `SkeletonCodeLines`, `FallbackNote`, `SparkCost`, `CodeKeyboard`, `OfflineBanner`, `ErrorStateView`, `CelebrationBurst`.
+**Components not in `11-design.md`** (add if confirmed): `AIBadge`, `TextBlock`, `ChatBubble`, `SlotCard`, `RecordedOutputCard`, `ExerciseScaffold`, `SkeletonCodeLines`, `FallbackNote`, `SparkCost`, `OfflineBanner`, `ErrorStateView`, `CelebrationBurst`.
+
+---
+
+# Appendix: Later screens
+
+Moved out of launch on 2026-12-17 (pivot follow-ups in `00-decisions.md`). Kept as written for when they return; they still describe the coding-first app. Not built for launch, and nothing above depends on them.
+
+### S24. Hand Fix and the code keyboard
+- **View:** `HandFixView`, component `CodeKeyboard`.
+- **Layout:**
+  1. Prompt: "Fix line {n}." (or "Find and fix the bug." at higher levels, no highlight).
+  2. `CodeBlock` with one editable line (highlighted in error tint when the item highlights it). Other lines read-only.
+  3. Text button "Reset line" (restores the original).
+  4. `CodeKeyboard` docked above the system keyboard: symbols row `{ } ( ) [ ] ; = " ' < > + - . , ! & |`, then identifier chips (`TokenChip`) from the item's identifiers in scope. Horizontal scroll if they overflow.
+  5. Check (in the keyboard toolbar area so it stays visible with the keyboard up).
+- **Behavior:** system keyboard with autocorrect, autocapitalization, smart quotes, and smart dashes off. Tapping a chip inserts at the cursor. Grading: normalized match, else the item's tests run in JavaScriptCore (no network, 1 second timeout). While tests run (rare, under 1 second), the Check button shows inline progress.
+- **States:** wrong: banner shows the accepted fix as a diff (old line red with minus, new line green with plus, plus icons, never color only). Test timeout: treated as wrong with the explanation "Your fix never finished running. Check for a loop that never ends."
+- **A11y:** the editable line is a text field labeled "Line {n}, editable". Symbol keys have spoken names ("open brace", "semicolon"). Chips read "Insert total".
+
+### S25. Code X-ray
+- **View:** `CodeXrayView`.
+- **Purpose:** watch code run step by step. Not graded.
+- **Layout:**
+  1. Prompt ("Watch `i` change. Step through the loop.").
+  2. `CodeBlock` with the current execution line tinted (accent full row).
+  3. Variables panel: two-column table (name, value). A value that changed on this step flashes with accent tint for 0.6 seconds (no flash under Reduce Motion, a "changed" dot instead).
+  4. Output console (monospaced, grows as prints happen).
+  5. Controls: step back, play/pause, step forward (44pt buttons) and a scrubber `Slider` (step {k} of {total}).
+  6. `PrimaryButton` "Continue", enabled after the learner reaches the last step once.
+- **XP and hearts:** none. *(decision)*
+- **A11y:** stepping announces "Line 4. i is now 2." Slider adjustable action moves one step. Play is disabled under VoiceOver focus changes (steps advance only on demand).
+
+### S27. Build Challenge
+- **View:** `BuildChallengeView`, WebView host in `Features/BuildChallenge/` (`ChallengeWebView`, `ChallengeTestRunner`). Cost 3 {Sparks} per attempt. Endpoint `/ai/build`. WKWebView config exactly as `10-ios-app.md`.
+- **Layout (input):**
+  1. Challenge card: title ("Build a signup form that rejects bad emails."), requirements checklist (unchecked), "Attempt {k} of {max}".
+  2. `TextEditor` (600 chars, counter at 500), placeholder "Describe the page you want."
+  3. `PrimaryButton` "Build it" + `SparkCost` "3 {Sparks}".
+- **Layout (generating):** segmented control "Preview | Code" (disabled), code tab shows HTML streaming in or skeleton lines, status "The AI is building your page...".
+- **Layout (built):** segmented control enabled; Preview tab shows the page in the WebView (height ~55% of screen, rounded, bordered); Code tab shows `CodeBlock` read-only with horizontal scroll. `PrimaryButton` "Run checks".
+- **Layout (checked):** requirement list with pass/fail per line (icon + text), score "{passed} of {total} checks passed", advisory AI layout note if present labeled "AI opinion, not graded".
+  - All pass: success banner, XP "+30 XP" (+10 first try), Continue.
+  - Some fail: buttons `PrimaryButton` "Try again" + `SparkCost` (prompt prefilled for editing) and `SecondaryButton` "Move on" (counts as not passed, 0 XP, no heart).
+  - Attempts used up: "Move on" only, plus "See a passing prompt" (shows the reference prompt from the challenge).
+- **Hearts:** never lost in Build Challenge.
+- **Fallback:** pick one of 2 to 3 stored prompts; the stored HTML for it loads and the same real tests run. No attempt limit beyond the stored prompts.
+- **States:** WebView test run takes under 2 seconds; the Run checks button shows inline progress. Test script crash: treat as all fail with "The checks couldn't run on this page." and refund nothing (no AI call involved).
+- **A11y:** the WebView preview has the label "Preview of your page"; VoiceOver can enter it. Requirement rows read "Rejects invalid emails: passed".
