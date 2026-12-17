@@ -36,7 +36,7 @@ Read in order if you are new to the project.
 | Doc | What it covers |
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | Instructions for Claude Code: how to build this repo, conventions, rules |
-| [docs/00-decisions.md](docs/00-decisions.md) | Decisions made so far and open questions |
+| [docs/00-decisions.md](docs/00-decisions.md) | Decisions made so far and open questions (new ones in [docs/decisions/open/](docs/decisions/open/README.md)) |
 | [docs/01-product-vision.md](docs/01-product-vision.md) | What Override is, who it is for, competitors, positioning (rewritten for the AI prompting pivot) |
 | [docs/02-brand.md](docs/02-brand.md) | Name, the AI's voice, copy, how to rename |
 | [docs/03-features.md](docs/03-features.md) | Full feature list, MVP vs later |

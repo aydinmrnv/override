@@ -5,6 +5,7 @@ import SwiftUI
 /// A teach card (docs/19-screens.md, S14): one idea in under 20 seconds. Title, 2 to 3
 /// sentences, an optional tiny code example, an optional glossary term (underlined), an
 /// optional "Based on" link, and one primary action. Never graded: no hearts, no XP.
+/// Teacher mode (docs/02-brand.md): the app is talking, so there is no AI badge.
 ///
 /// VoiceOver reads the title (a header, focused on appear), then the body, then each code
 /// line in order.
@@ -17,7 +18,6 @@ struct TeachCardView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                AIBadge()
                 Text(verbatim: card.payload.title)
                     .font(LearnFont.prompt)
                     .foregroundStyle(LearnColor.textPrimary)
