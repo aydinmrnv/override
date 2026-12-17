@@ -38,6 +38,7 @@ struct OnboardingFlowView: View {
         }
         .onChange(of: auth?.status, initial: true) { _, _ in
             flow.includesSignIn = auth?.isAvailable == true && auth?.isSignedIn != true
+        }
         // S6 is never shown to paid learners.
         .onChange(of: purchases?.isPaid ?? true, initial: true) { _, isPaid in
             flow.includesPaywall = !isPaid
