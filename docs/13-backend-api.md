@@ -28,6 +28,18 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 | DELETE | `/me` | Deletes the account and all server data (required by Apple). Revokes the Sign in with Apple token. Purchases stay with the Apple ID. |
 | POST | `/progress/sync` | Batch upload: lesson completions, exercise attempts, seen items, XP events. Idempotent via client-generated ids. Returns updated streak, XP, Spark balance. |
 
+**`GET /me` response** (decided in issue #2, zod schema in `backend/supabase/functions/_shared/schemas/me.ts`):
+```json
+{
+  "profile": { "id": "uuid", "displayName": null, "experienceLevel": null, "goal": null, "dailyGoalMinutes": null, "timezone": "UTC", "reminderTime": "19:00", "reminderAuto": true, "isGuest": true, "createdAt": "2026-12-03T10:00:00Z" },
+  "streak": { "current": 0, "longest": 0, "lastActiveDate": null, "freezes": 0 },
+  "xp": { "total": 0 },
+  "entitlement": { "isPaid": false, "plan": "free", "expiresAt": null },
+  "sparks": { "balance": 0 }
+}
+```
+`plan` is `free`, `subscription`, or `lifetime`. `liveAI` availability and the next monthly grant date (`19-screens.md` gaps) are added when the AI gate and grants exist.
+
 ### Sparks
 | Method | Path | Description |
 |---|---|---|

@@ -1,5 +1,5 @@
 // Content pipeline CLI.
-//   pnpm pipeline verify --path content/exercises [--write]
+//   pnpm content verify --path content/exercises [--write]
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,7 +14,7 @@ const PIPELINE_VERSION = (JSON.parse(readFileSync(path.join(PIPELINE_DIR, "packa
   .version;
 
 const USAGE = `Usage:
-  pnpm pipeline verify --path <file-or-dir> [--write]
+  pnpm content verify --path <file-or-dir> [--write]
 
 Options:
   --path    Exercise JSON file or directory (searched recursively).
