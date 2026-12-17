@@ -4,15 +4,32 @@ import path from "node:path";
 import type { z } from "zod";
 import { LinkChecker } from "./checks/links.ts";
 import { checkPredictOutput, type Runner } from "./checks/predictOutput.ts";
+import {
+  checkBuildThePrompt,
+  checkCitedFact,
+  checkPickBetterPrompt,
+  checkPredictAISays,
+  checkSpotHallucination,
+  verificationMethodFor,
+  type RecordedRunsResult,
+} from "./checks/prompting.ts";
 import { checkTapTheLine } from "./checks/tapTheLine.ts";
+import type { RecordStore } from "./records.ts";
 import { checkExplanation } from "./checks/text.ts";
 import { fail, pass, type CheckResult } from "./checks/types.ts";
-import { ExerciseEnvelopeSchema, ExerciseSchema, isVerifiableType } from "./schemas.ts";
+import { ExerciseEnvelopeSchema, ExerciseSchema, isVerifiableType, type Exercise } from "./schemas.ts";
 
 export interface VerifyDeps {
   run: Runner;
   links: LinkChecker;
+  /** Recorded model runs. Without it, recorded-run items fail verification. */
+  records?: RecordStore;
 }
+
+/** Pass counts from recorded runs, kept for `verification.runs`. */
+export type RunRates = RecordedRunsResult["rates"];
+
+const NO_RECORDS: RecordStore = { pathFor: (id) => `records/${id}.json`, load: async () => undefined };
 
 export interface ItemReport {
   file: string;
@@ -22,6 +39,8 @@ export interface ItemReport {
   type: string;
   passed: boolean;
   results: CheckResult[];
+  /** Recorded-run pass counts, for recorded-run items. */
+  rates?: RunRates;
 }
 
 function formatZodError(error: z.ZodError): string {
@@ -32,6 +51,44 @@ function formatZodError(error: z.ZodError): string {
 
 /** Runs every check that applies to one raw (unparsed) item. */
 export async function verifyItem(raw: unknown, deps: VerifyDeps): Promise<CheckResult[]> {
+  return (await verifyItemDetailed(raw, deps)).results;
+}
+
+export async function verifyItemDetailed(raw: unknown, deps: VerifyDeps): Promise<{ results: CheckResult[]; rates: RunRates }> {
+  let rates: RunRates = [];
+  const results = await checkItem(raw, deps, (r) => {
+    rates = r;
+  });
+  return { results, rates };
+}
+
+async function typeChecks(item: Exercise, deps: VerifyDeps, onRates: (r: RunRates) => void): Promise<CheckResult[]> {
+  const records = deps.records ?? NO_RECORDS;
+  const recorded = (r: RecordedRunsResult) => {
+    onRates(r.rates);
+    return r.results;
+  };
+  switch (item.type) {
+    case "predictOutput":
+      return checkPredictOutput(item.payload, item.language ?? "", deps.run);
+    case "tapTheLine":
+      return checkTapTheLine(item.payload);
+    case "spotHallucination":
+      return checkSpotHallucination(item.payload);
+    case "pickBetterPrompt":
+      return recorded(await checkPickBetterPrompt(item.id, item.payload, records));
+    case "buildThePrompt":
+      return recorded(await checkBuildThePrompt(item.id, item.payload, records));
+    case "predictAISays":
+      return recorded(await checkPredictAISays(item.id, item.payload, records));
+    case "multipleChoice":
+    case "sortIt":
+    case "tapThePart":
+      return [checkCitedFact(item.basedOn)];
+  }
+}
+
+async function checkItem(raw: unknown, deps: VerifyDeps, onRates: (r: RunRates) => void): Promise<CheckResult[]> {
   const envelope = ExerciseEnvelopeSchema.safeParse(raw);
   if (!envelope.success) return [fail("schema", formatZodError(envelope.error))];
 
@@ -50,9 +107,7 @@ export async function verifyItem(raw: unknown, deps: VerifyDeps): Promise<CheckR
 
   const [linkResult, typeResults] = await Promise.all([
     deps.links.check(item.basedOn.map((b) => b.url)),
-    item.type === "predictOutput"
-      ? checkPredictOutput(item.payload, item.language, deps.run)
-      : Promise.resolve(checkTapTheLine(item.payload)),
+    typeChecks(item, deps, onRates),
   ]);
   results.push(linkResult, ...typeResults);
   return results;
@@ -140,7 +195,7 @@ export async function verifyPath(target: string, options: VerifyRunOptions): Pro
   for (const j of jobs) idCounts.set(field(j.raw, "id"), (idCounts.get(field(j.raw, "id")) ?? 0) + 1);
 
   const itemReports = await mapLimit(jobs, options.concurrency ?? 4, async (job): Promise<ItemReport> => {
-    const results = await verifyItem(job.raw, options);
+    const { results, rates } = await verifyItemDetailed(job.raw, options);
     const id = field(job.raw, "id");
     if (id !== "?" && (idCounts.get(id) ?? 0) > 1) results.push(fail("unique-id", `id "${id}" is used by more than one item`));
     return {
@@ -150,6 +205,7 @@ export async function verifyPath(target: string, options: VerifyRunOptions): Pro
       type: field(job.raw, "type"),
       passed: isPassing(results),
       results,
+      rates: rates.length ? rates : undefined,
     };
   });
   reports.push(...itemReports);
@@ -163,11 +219,15 @@ export async function verifyPath(target: string, options: VerifyRunOptions): Pro
       f.items.forEach((raw, index) => {
         const report = itemReports.find((r) => r.file === f.file && (r.index ?? 0) === index);
         if (!report || !raw || typeof raw !== "object" || Array.isArray(raw)) return;
+        const method = verificationMethodFor(report.type);
         (raw as Record<string, unknown>).verification = {
           passed: report.passed,
+          method,
           checks: passedCheckIds(report.results),
           verifiedAt,
           pipelineVersion: options.pipelineVersion,
+          ...(report.rates ? { runs: report.rates } : {}),
+          ...(method === "recordedRuns" ? { recordsPath: (options.records ?? NO_RECORDS).pathFor(report.id) } : {}),
         };
         changed = true;
       });

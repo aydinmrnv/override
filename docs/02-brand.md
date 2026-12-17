@@ -41,7 +41,7 @@ enum Brand {
 
 Localized strings reference these through interpolation, for example `"Welcome to %@"` with `Brand.appName`. Renaming = edit `Brand` + App Store metadata + icon.
 
-`Brand.tagline` changed on 2026-12-17 for the pivot (the code still has the old value until the iOS rename issue lands). `dailyPuzzleName` is new: the daily puzzle's name appears in copy, share cards, the widget, and notifications, so it lives in `Brand` too. Internal ids (`daily_bugs` table, `DailyBug` feature folder) stay neutral and are not renamed for copy changes.
+`Brand.tagline` changed on 2026-12-17 for the pivot. `dailyPuzzleName` is new: the daily puzzle's name appears in copy, share cards, the widget, and notifications, so it lives in `Brand` too. Internal ids (`daily_bugs` table, `DailyBug` feature folder) stay neutral and are not renamed for copy changes.
 
 ## The AI's voice (no mascot)
 
