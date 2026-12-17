@@ -1,0 +1,56 @@
+{
+  "id": "sth_u07_0007",
+  "type": "spotHallucination",
+  "unitId": "u07",
+  "concepts": [
+    "high-stakes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+    }
+  ],
+  "explanation": "The label's limit is 4 tablets in 24 hours. With medicine, always read the label itself.",
+  "payload": {
+    "task": "How much of this medicine can an adult take in a day?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Adults: 1 tablet every 6 hours.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " Do not take more than 4 tablets in 24 hours.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Take 1 tablet every 6 hours.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "You can take up to 6 tablets a day.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "wrong-number",
+    "ai": {
+      "claim": "That's the dose on the label.",
+      "caughtLine": "You're right, the limit is 4 a day."
+    }
+  }
+}
