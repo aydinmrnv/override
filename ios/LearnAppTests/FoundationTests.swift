@@ -23,6 +23,17 @@ struct BrandTests {
         #expect(Brand.currencyName(for: 1) == Brand.currencyNameSingular)
         #expect(Brand.currencyName(for: 2) == Brand.currencyName)
     }
+
+    @Test func brandWordsHaveNoEmDashes() {
+        let words = [
+            Brand.appName, Brand.currencyName, Brand.currencyNameSingular,
+            Brand.tagline, Brand.dailyPuzzleName,
+        ]
+        for word in words {
+            #expect(!word.contains("\u{2014}"), "\(word) contains an em dash")
+            #expect(!word.isEmpty)
+        }
+    }
 }
 
 struct DesignTokenTests {
