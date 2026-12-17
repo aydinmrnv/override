@@ -50,14 +50,14 @@ Deno.test("valid output is returned, validated, costed, and logged once", async 
 
   assertEquals(out.data, { answer: "Three bullets." });
   assertEquals(out.provider, "anthropic");
-  assertEquals(out.promptVersion, "prompt-duel.v1");
+  assertEquals(out.promptVersion, "prompt-duel.v2");
   // 1000 input at $0.10/M + 200 output at $0.50/M = $0.0002
   assertEquals(out.costUSD, 0.0002);
   assertEquals(logs.length, 1);
   assertEquals(logs[0].success, true);
   assertEquals(logs[0].useCase, "prompt_duel");
   assertEquals(logs[0].tier, "free");
-  assertEquals(primary.requests[0].maxTokens, 400);
+  assertEquals(primary.requests[0].maxTokens, 300);
   assertEquals(primary.requests[0].system, PROMPT_DUEL.prompt.system);
 });
 

@@ -4,9 +4,9 @@
 import { z } from "npm:zod@3.25.76";
 import { ApiError } from "../errors.ts";
 import type { JSONSchema } from "./types.ts";
-import { PROMPT_DUEL_V1 } from "./prompts/prompt-duel.v1.ts";
+import { PROMPT_DUEL_V2 } from "./prompts/prompt-duel.v2.ts";
 import { PROMPT_SCORE_V1 } from "./prompts/prompt-score.v1.ts";
-import { TEACH_BACK_V1 } from "./prompts/teach-back.v1.ts";
+import { TEACH_BACK_V2 } from "./prompts/teach-back.v2.ts";
 
 export interface PromptVersion {
   id: string;
@@ -64,9 +64,9 @@ export type PromptDuelOutput = z.infer<typeof PromptDuelOutput>;
 
 export const PROMPT_DUEL: UseCase<PromptDuelInput, PromptDuelOutput> = {
   id: "prompt_duel",
-  prompt: PROMPT_DUEL_V1,
+  prompt: PROMPT_DUEL_V2,
   modelEnv: "PROMPT_DUEL_MODEL",
-  maxTokens: 400,
+  maxTokens: 300,
   jsonSchema: {
     type: "object",
     properties: { answer: { type: "string", description: "The assistant's answer to the prompt." } },
@@ -85,13 +85,13 @@ export const PROMPT_DUEL: UseCase<PromptDuelInput, PromptDuelOutput> = {
 
 export interface PromptScoreInput {
   goal: string;
-  /** Stored rubric, for example goal, audience, constraints, format, context. */
-  criteria: Array<{ id: string; text: string }>;
+  /** Stored rubric: goal, audience, context, constraints, format, each with what "present" means here. */
+  rubric: Array<{ id: string; text: string }>;
   prompt: string;
 }
 
 export const PromptScoreOutput = z.object({
-  criteria: z.array(z.object({ id: z.string(), met: z.boolean() }).strict()).min(1).max(10),
+  items: z.array(z.object({ id: z.string(), present: z.boolean() }).strict()).min(1).max(10),
   betterPrompt: z.string().min(1).max(600),
 }).strict();
 export type PromptScoreOutput = z.infer<typeof PromptScoreOutput>;
@@ -104,34 +104,32 @@ export const PROMPT_SCORE: UseCase<PromptScoreInput, PromptScoreOutput> = {
   jsonSchema: {
     type: "object",
     properties: {
-      criteria: {
+      items: {
         type: "array",
         items: {
           type: "object",
-          properties: { id: { type: "string" }, met: { type: "boolean" } },
-          required: ["id", "met"],
+          properties: { id: { type: "string" }, present: { type: "boolean" } },
+          required: ["id", "present"],
           additionalProperties: false,
         },
       },
       betterPrompt: { type: "string" },
     },
-    required: ["criteria", "betterPrompt"],
+    required: ["items", "betterPrompt"],
     additionalProperties: false,
   },
   output: PromptScoreOutput,
-  buildUser: ({ goal, criteria, prompt }) =>
-    [tag("goal", goal), tag("criteria", idList(criteria)), tag("prompt", capped("prompt", prompt, 400))].join("\n\n"),
+  buildUser: ({ goal, rubric, prompt }) =>
+    [tag("goal", goal), tag("rubric", idList(rubric)), tag("prompt", capped("prompt", prompt, 400))].join("\n\n"),
 };
 
 /**
- * 1 to 5 from the share of criteria met. Ids the rubric does not have are ignored and missing
- * ids count as not met, so a model reply can never raise the score past what the rubric allows.
+ * docs/06: 1 plus the number of present items, capped at 5. Ids the rubric does not have are
+ * ignored and missing ids count as missing, so a model reply cannot raise the score.
  */
 export function promptScore(rubricIds: string[], result: PromptScoreOutput): number {
-  if (rubricIds.length === 0) return 1;
-  const met = new Set(result.criteria.filter((c) => c.met).map((c) => c.id));
-  const share = rubricIds.filter((id) => met.has(id)).length / rubricIds.length;
-  return 1 + Math.round(share * 4);
+  const present = new Set(result.items.filter((i) => i.present).map((i) => i.id));
+  return Math.min(5, 1 + rubricIds.filter((id) => present.has(id)).length);
 }
 
 // ---------------------------------------------------------------------------
@@ -155,7 +153,7 @@ export type TeachBackOutput = z.infer<typeof TeachBackOutput>;
 
 export const TEACH_BACK: UseCase<TeachBackInput, TeachBackOutput> = {
   id: "teach_back",
-  prompt: TEACH_BACK_V1,
+  prompt: TEACH_BACK_V2,
   modelEnv: "GRADER_MODEL",
   maxTokens: 250,
   jsonSchema: {

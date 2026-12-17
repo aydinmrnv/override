@@ -7,15 +7,15 @@ Deno.test("learner text cannot close its own tag", () => {
   assertStringIncludes(user, "‹/prompt›");
 });
 
-Deno.test("prompt score is computed from rubric checks, ignoring unknown ids", () => {
-  const ids = ["goal", "audience", "format", "constraints"];
-  const all = { criteria: ids.map((id) => ({ id, met: true })), betterPrompt: "x" };
+Deno.test("prompt score is 1 plus present items, capped at 5, ignoring unknown ids", () => {
+  const ids = ["goal", "audience", "context", "constraints", "format"];
+  const all = { items: ids.map((id) => ({ id, present: true })), betterPrompt: "x" };
   assertEquals(promptScore(ids, all), 5);
   assertEquals(
-    promptScore(ids, { criteria: [{ id: "goal", met: true }, { id: "bogus", met: true }], betterPrompt: "x" }),
+    promptScore(ids, { items: [{ id: "goal", present: true }, { id: "bogus", present: true }], betterPrompt: "x" }),
     2,
   );
-  assertEquals(promptScore(ids, { criteria: [], betterPrompt: "x" }), 1);
+  assertEquals(promptScore(ids, { items: [{ id: "goal", present: false }], betterPrompt: "x" }), 1);
 });
 
 Deno.test("teach back result follows the fixed rubric", () => {
@@ -37,7 +37,7 @@ Deno.test("teach back result follows the fixed rubric", () => {
 
 Deno.test("JSON schemas and validators agree on a sample reply", () => {
   assertEquals(
-    PROMPT_SCORE.output.safeParse({ criteria: [{ id: "goal", met: true }], betterPrompt: "b" }).success,
+    PROMPT_SCORE.output.safeParse({ items: [{ id: "goal", present: true }], betterPrompt: "b" }).success,
     true,
   );
   assertEquals(
@@ -46,7 +46,7 @@ Deno.test("JSON schemas and validators agree on a sample reply", () => {
   );
   for (const uc of [PROMPT_DUEL, PROMPT_SCORE, TEACH_BACK]) {
     assertEquals(uc.jsonSchema.additionalProperties, false, uc.id);
-    assertEquals(uc.prompt.version.endsWith(".v1"), true);
-    assertEquals(uc.maxTokens <= 400, true, `${uc.id} keeps max_tokens small`);
+    assertEquals(/\.v\d+$/.test(uc.prompt.version), true);
+    assertEquals(uc.maxTokens <= 300, true, `${uc.id} keeps max_tokens small`);
   }
 });
