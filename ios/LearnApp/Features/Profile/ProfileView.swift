@@ -1,7 +1,8 @@
 import DesignSystem
+import Models
 import SwiftUI
 
-/// Profile tab: streak, XP, stats, Sparks, settings, subscription. Settings and account for now.
+/// Profile tab: streak, XP, stats, Sparks, settings, subscription. Plan, settings, and account for now.
 struct ProfileView: View {
     @AppStorage(Haptics.enabledKey) private var hapticsEnabled = Haptics.enabledByDefault
     @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
@@ -9,6 +10,7 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             List {
+                PlanSection()
                 Section {
                     Toggle(isOn: $hapticsEnabled) {
                         VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -42,8 +44,17 @@ struct ProfileView: View {
     }
 }
 
-#Preview("Light") { ProfileView() }
+#Preview("Light, free") { ProfileView().environment(PurchaseService()) }
 
-#Preview("Dark") { ProfileView().preferredColorScheme(.dark) }
+#Preview("Dark, trial") {
+    ProfileView()
+        .environment(PurchaseService(entitlement: Entitlement(
+            plan: .subscription,
+            productID: StoreCatalog.Product.annual.rawValue,
+            expiresAt: .now.addingTimeInterval(12 * 24 * 60 * 60),
+            isTrial: true
+        )))
+        .preferredColorScheme(.dark)
+}
 
-#Preview("Largest Dynamic Type") { ProfileView().dynamicTypeSize(.accessibility5) }
+#Preview("Largest Dynamic Type") { ProfileView().environment(PurchaseService()).dynamicTypeSize(.accessibility5) }

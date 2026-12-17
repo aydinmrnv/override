@@ -53,7 +53,7 @@ struct ContentFolderTests {
         #expect(library.issues.isEmpty, "\(library.issues)")
         for file in allJSONFiles(in: repoContent) {
             let id = file.deletingPathExtension().lastPathComponent
-            let known = library.units[id] != nil || library.lessons[id] != nil || library.exercises[id] != nil
+            let known = library.units[id] != nil || library.lessons[id] != nil || library.exercises[id] != nil || library.teachCards[id] != nil
             #expect(known, "\(file.lastPathComponent) should contain id \"\(id)\"")
         }
     }
@@ -82,7 +82,13 @@ struct ContentFolderTests {
     @Test func exerciseIdsFollowTheIdScheme() {
         // docs/18-lesson-plan.md: <prefix>_<unit>_<nnnn>
         let library = ContentLibrary.load(from: repoContent)
-        let prefixes: [ExerciseType: String] = [.predictOutput: "po", .tapTheLine: "ttl"]
+        let prefixes: [ExerciseType: String] = [
+            .predictOutput: "po", .tapTheLine: "ttl", .multipleChoice: "mc", .sortIt: "srt", .tapThePart: "ttp",
+            .pickBetterPrompt: "pbp", .buildThePrompt: "btp", .predictAISays: "pws", .spotHallucination: "sth",
+        ]
+        for card in library.teachCards.values {
+            #expect(card.id.hasPrefix("tc_"), "\(card.id) prefix")
+        }
         for exercise in library.exercises.values {
             let parts = exercise.id.split(separator: "_").map(String.init)
             #expect(parts.count == 3, "\(exercise.id)")
@@ -94,11 +100,12 @@ struct ContentFolderTests {
     @Test func sampleLessonHasTheExpectedItems() throws {
         let library = ContentLibrary.load(from: repoContent)
         let lesson = try #require(library.lessons["u01-l01"])
+        #expect(library.playableItems(in: lesson).count == lesson.exercises.count)
         let exercises = library.playableExercises(in: lesson)
-        #expect(exercises.count == lesson.exercises.count)
-        #expect(exercises.filter { $0.type == .predictOutput }.count >= 4)
-        #expect(exercises.filter { $0.type == .tapTheLine }.count >= 2)
-        #expect(exercises.allSatisfy { $0.item.language == .javascript })
+        #expect(lesson.step == .learnIdea)
+        #expect(exercises.contains { $0.type == .multipleChoice })
+        #expect(exercises.contains { $0.type == .tapThePart })
+        #expect(exercises.allSatisfy { $0.item.language == .text })
     }
 
     @Test func appBundlesTheSameContent() {
@@ -239,6 +246,7 @@ struct LessonDecodingTests {
         )
         let lesson = try decode(Lesson.self, lessonJSON)
         let library = ContentLibrary.load(from: root)
-        #expect(library.playableExercises(in: lesson).count == lesson.exercises.count - 2)
+        // The added teach card resolves; only the missing static ref is skipped.
+        #expect(library.playableItems(in: lesson).count == lesson.exercises.count - 1)
     }
 }
