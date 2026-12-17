@@ -62,9 +62,21 @@ public struct TextBlock: View {
         .padding(Spacing.xs)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(style.background, in: cardShape)
-        .overlay(cardShape.strokeBorder(LearnColor.border, lineWidth: Size.borderWidth))
+        .overlay(cardShape.strokeBorder(outlineColor, style: outlineStyle))
         .sensoryFeedback(.selection, trigger: selection) { _, _ in hapticsEnabled }
         .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: selection)
+    }
+
+    /// Confident mode (docs/11-design.md, "AI badge and the two modes"): an AI answer gets a
+    /// dashed outline that says "check this". Prompts and sources keep the solid hairline.
+    private var outlineColor: Color {
+        style == .aiAnswer ? LearnColor.textTertiary : LearnColor.border
+    }
+
+    private var outlineStyle: StrokeStyle {
+        style == .aiAnswer
+            ? StrokeStyle(lineWidth: Size.borderWidth, dash: [Spacing.xxs, Spacing.xxs])
+            : StrokeStyle(lineWidth: Size.borderWidth)
     }
 
     private var cardShape: RoundedRectangle {
@@ -74,7 +86,7 @@ public struct TextBlock: View {
     @ViewBuilder private var header: some View {
         switch style {
         case .aiAnswer:
-            AIWroteThisHeader()
+            AIOutputHeader(.text)
         case .prompt:
             TextBlockLabel(text: Text("Prompt", bundle: .module, comment: "Label above a prompt written to an AI."))
         case .source:
@@ -144,7 +156,7 @@ extension TextBlock.Style {
     }
 }
 
-/// The small label above a prompt or source, styled like `AIWroteThisHeader`'s label.
+/// The small label above a prompt or source, styled like `AIOutputHeader`'s label.
 private struct TextBlockLabel: View {
     let text: Text
 
