@@ -95,6 +95,8 @@ jobs:
           restore-keys: spm-${{ runner.os }}-
       - name: Em dashes in app strings
         run: node .github/scripts/check-copy.mjs em-dash ios/LearnApp ios/LearnWidgets ios/LearnKit
+      - name: Color contrast (text 4.5:1, graphics 3:1, light and dark)
+        run: node .github/scripts/check-contrast.mjs ios/LearnKit/DesignSystem/Resources/Colors.xcassets
       # LearnApp embeds LearnWidgets, so building the app scheme builds both targets.
       # Simulator builds need no signing and no secrets (Secrets.*.xcconfig are optional includes).
       - name: Build and test (LearnApp, LearnWidgets, LearnAppTests)
