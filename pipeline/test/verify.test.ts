@@ -58,6 +58,34 @@ describe("verifyItem (no Docker)", () => {
     expect(r).toMatchObject({ id: "schema", status: "fail" });
   });
 
+  describe("teach cards", () => {
+    const card = () => ({
+      id: "tc_test_1",
+      type: "teachCard",
+      unitId: "u01",
+      concepts: ["prediction"],
+      basedOn: [{ label: "Doc", url: "https://example.test/doc" }],
+      payload: { title: "It predicts", body: "The AI predicts likely words. It does not look facts up." },
+    });
+
+    it("passes a sourced, short card", async () => {
+      const results = await verifyItem(card(), fakeDeps);
+      expect(results.filter((r) => r.status === "fail")).toEqual([]);
+      expect(results.map((r) => r.id)).toEqual(["schema", "body-length", "line-length", "cited-source", "links"]);
+    });
+
+    it("fails a card with no source or a long body", async () => {
+      const long = { ...card(), basedOn: [], payload: { title: "T", body: "One. Two. Three. Four." } };
+      const failed = (await verifyItem(long, fakeDeps)).filter((r) => r.status === "fail").map((r) => r.id);
+      expect(failed).toEqual(["body-length", "cited-source"]);
+    });
+
+    it("rejects graded fields on a card", async () => {
+      const [r] = await verifyItem({ ...card(), explanation: "No." }, fakeDeps);
+      expect(r).toMatchObject({ id: "schema", status: "fail" });
+    });
+  });
+
   it("fails broken basedOn links", async () => {
     const results = await verifyItem(validItem(), { ...fakeDeps, links: offlineLinks(404) });
     expect(results.find((r) => r.id === "links")).toMatchObject({ status: "fail" });

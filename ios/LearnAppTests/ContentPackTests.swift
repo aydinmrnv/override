@@ -65,7 +65,7 @@ struct BundledPackTests {
         let lesson = try #require(library.lessons[lessonId])
         let exercises = library.playableExercises(in: lesson)
         #expect(!exercises.isEmpty)
-        #expect(exercises.count == lesson.exercises.count)
+        #expect(library.playableItems(in: lesson).count == lesson.exercises.count)
         for exercise in exercises {
             switch exercise {
             case .predictOutput(let item):

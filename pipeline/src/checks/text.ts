@@ -6,6 +6,8 @@ export const LINE_WARN_CHARS = 38;
 /** Hard limit. Lines above this fail verification. */
 export const LINE_FAIL_CHARS = 48;
 export const MAX_EXPLANATION_SENTENCES = 2;
+/** Teach card bodies are 2 to 3 short sentences (docs/05-exercise-types.md). */
+export const MAX_TEACH_CARD_SENTENCES = 3;
 
 /** Length in user-perceived characters, so emoji and accents count as one. */
 export function displayLength(s: string): number {
@@ -49,10 +51,8 @@ export function countSentences(text: string): number {
   return endsWithTerminator ? terminators : terminators + 1;
 }
 
-export function checkExplanation(field: string, text: string): CheckResult {
+export function checkExplanation(field: string, text: string, max = MAX_EXPLANATION_SENTENCES): CheckResult {
   const id = `${field}-length`;
   const n = countSentences(text);
-  return n <= MAX_EXPLANATION_SENTENCES
-    ? pass(id)
-    : fail(id, `${field} has ${n} sentences (max ${MAX_EXPLANATION_SENTENCES})`);
+  return n <= max ? pass(id) : fail(id, `${field} has ${n} sentences (max ${max})`);
 }
