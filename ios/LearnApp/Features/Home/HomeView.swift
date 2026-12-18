@@ -23,6 +23,7 @@ struct HomeView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Spacing.md) {
+                        OfflineBanner(message: Text("You're offline. Lessons still work, and your progress saves on this device."))
                         stats
                         if let progressStore {
                             DailyGoalStrip(progress: progressStore.goalProgress)
@@ -49,6 +50,9 @@ struct HomeView: View {
             }
             .background(LearnColor.background)
             .navigationTitle("Learn")
+            // A light tap when a lesson opens, and a buzz when hearts run out.
+            .haptic(.impact, trigger: launch?.lessonId) { _, new in new != nil }
+            .haptic(.error, trigger: showsOutOfHearts) { _, new in new }
             .fullScreenCover(item: $launch) { launch in
                 LessonRunnerView(
                     lessonId: launch.lessonId,
