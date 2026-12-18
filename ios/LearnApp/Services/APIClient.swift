@@ -73,6 +73,16 @@ actor APIClient {
         try await send("progress/sync", method: "POST", body: ProgressSyncRequest(events: events), accessToken: accessToken)
     }
 
+    /// `GET /daily-bug`: today's Daily Catch and the learner's result.
+    func getDailyBug(accessToken: String) async throws -> DailyBugToday {
+        try await send("daily-bug", method: "GET", body: Optional<EmptyRequest>.none, accessToken: accessToken)
+    }
+
+    /// `POST /daily-bug/result`: saves a Daily Catch result once and returns the percentile.
+    func postDailyBugResult(_ body: DailyBugResultRequest, accessToken: String) async throws -> DailyBugResultResponse {
+        try await send("daily-bug/result", method: "POST", body: body, accessToken: accessToken)
+    }
+
     /// `POST /progress/merge-guest`: moves the guest's synced progress into this account and
     /// deletes the guest (issue #212). `guestAccessToken` is the session the learner just left.
     func mergeGuest(guestAccessToken: String, accessToken: String) async throws -> MergeGuestResponse {

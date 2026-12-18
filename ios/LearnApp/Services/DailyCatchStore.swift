@@ -1,0 +1,207 @@
+import Foundation
+import Models
+import Observation
+
+/// The two `/daily-bug` calls the store needs. Tests pass a stub.
+nonisolated protocol DailyCatchAPI: Sendable {
+    func fetchToday() async throws -> DailyBugToday
+    func postResult(_ body: DailyBugResultRequest) async throws -> DailyBugResultResponse
+}
+
+/// `DailyCatchAPI` through `APIClient`, with a fresh access token for every call.
+nonisolated struct SessionDailyCatchAPI: DailyCatchAPI {
+    let api: APIClient
+    let token: @Sendable () async throws -> String
+
+    func fetchToday() async throws -> DailyBugToday {
+        try await api.getDailyBug(accessToken: token())
+    }
+
+    func postResult(_ body: DailyBugResultRequest) async throws -> DailyBugResultResponse {
+        try await api.postDailyBugResult(body, accessToken: token())
+    }
+}
+
+/// The Daily Catch on this device (docs/14-gamification.md; docs/19-screens.md, S34 to S37).
+/// Injected through `@Environment(DailyCatchStore.self)`.
+///
+/// Today's puzzle comes from the bundled schedule, so it works offline and matches what the
+/// backend computes. When the backend answers, its day wins (it can override a day). Results
+/// are kept on the device and posted when online; the percentile arrives with the post.
+@Observable
+final class DailyCatchStore {
+    static let resultsKey = "dailyCatch.results"
+    /// Days of results kept on the device (the archive shows at most this many).
+    static let resultsKept = 400
+
+    /// Today's puzzle in the learner's time zone, or `nil` when there is none.
+    var today: DailyCatchSlot? {
+        let day = LocalDay(now(), in: timeZone())
+        if let serverToday, serverToday.day == day { return serverToday }
+        return schedule?.slot(for: day)
+    }
+
+    /// Results by day ("2026-12-18").
+    private(set) var results: [String: DailyCatchResult] = [:]
+    /// The backend's answer for today, once fetched.
+    private(set) var serverToday: DailyCatchSlot?
+    /// True after the last backend call failed (or there is no backend in this build).
+    private(set) var isOffline = false
+
+    @ObservationIgnored var api: (any DailyCatchAPI)?
+    @ObservationIgnored private let schedule: DailyCatchSchedule?
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let timeZone: () -> TimeZone
+    @ObservationIgnored private var isRefreshing = false
+    /// The last post queued. Posts run one at a time so a result is never sent twice.
+    @ObservationIgnored private var postTask: Task<Void, Never>?
+
+    init(
+        schedule: DailyCatchSchedule? = .bundled(),
+        defaults: UserDefaults = .standard,
+        api: (any DailyCatchAPI)? = nil,
+        now: @escaping () -> Date = Date.init,
+        timeZone: @escaping () -> TimeZone = { TimeZone.current }
+    ) {
+        self.schedule = schedule
+        self.defaults = defaults
+        self.api = api
+        self.now = now
+        self.timeZone = timeZone
+        if let data = defaults.data(forKey: Self.resultsKey),
+           let saved = try? JSONDecoder().decode([String: DailyCatchResult].self, from: data) {
+            results = saved
+        }
+    }
+
+    // MARK: - Reads
+
+    func result(for day: LocalDay) -> DailyCatchResult? {
+        results[day.description]
+    }
+
+    var todayResult: DailyCatchResult? {
+        today.flatMap { result(for: $0.day) }
+    }
+
+    /// Past puzzles, newest first, from the bundled schedule.
+    func pastSlots(limit: Int = 365) -> [DailyCatchSlot] {
+        schedule?.pastSlots(before: LocalDay(now(), in: timeZone()), limit: limit) ?? []
+    }
+
+    /// The start of tomorrow in the learner's time zone, for the "Next one in" countdown.
+    var nextPuzzleDate: Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone()
+        let start = calendar.startOfDay(for: now())
+        return calendar.date(byAdding: .day, value: 1, to: start) ?? now().addingTimeInterval(86_400)
+    }
+
+    // MARK: - Writes
+
+    /// Saves a timed run for `slot` once (the first result for a day stands) and posts it.
+    /// Returns the stored result.
+    @discardableResult
+    func record(_ slot: DailyCatchSlot, solved: Bool, timeMs: Int?) -> DailyCatchResult {
+        if let existing = results[slot.day.description] { return existing }
+        let result = DailyCatchResult(day: slot.day, number: slot.number, kind: slot.kind, solved: solved, timeMs: timeMs)
+        save(result)
+        schedulePost()
+        return result
+    }
+
+    /// Fetches today's puzzle and posts results that have not reached the backend yet.
+    func refresh() async {
+        guard !isRefreshing else { return }
+        guard let api else {
+            isOffline = true
+            return
+        }
+        isRefreshing = true
+        defer { isRefreshing = false }
+        do {
+            let fetched = try await api.fetchToday()
+            serverToday = fetched.slot
+            isOffline = false
+            // A result saved on another device (or before a reinstall) comes back from the server.
+            if let slot = fetched.slot, let remote = fetched.result, results[slot.day.description] == nil {
+                save(DailyCatchResult(day: slot.day, number: slot.number, kind: slot.kind, solved: remote.solved,
+                                      timeMs: remote.timeMs, topPercent: remote.topPercent, posted: true))
+            }
+        } catch {
+            isOffline = true
+        }
+        await postPending()
+    }
+
+    /// Deletes every result on this device (account deletion and guest reset).
+    func reset() {
+        results = [:]
+        serverToday = nil
+        defaults.removeObject(forKey: Self.resultsKey)
+    }
+
+    // MARK: - Private
+
+    /// Posts results that have not reached the backend, after any post already in flight.
+    private func postPending() async {
+        await schedulePost().value
+    }
+
+    /// Queues a post behind the one in flight, right away, so a later `refresh()` always
+    /// waits for it (and a result is never sent twice).
+    @discardableResult
+    private func schedulePost() -> Task<Void, Never> {
+        let previous = postTask
+        let task = Task {
+            await previous?.value
+            await self.postPendingNow()
+        }
+        postTask = task
+        return task
+    }
+
+    private func postPendingNow() async {
+        guard let api else { return }
+        let today = LocalDay(now(), in: timeZone())
+        for pending in results.values.filter({ !$0.posted }).sorted(by: { $0.day < $1.day }) {
+            // The backend only takes yesterday to tomorrow: an older result stays local.
+            guard abs(pending.day.days(to: today)) <= 1 else {
+                var dropped = pending
+                dropped.posted = true
+                save(dropped)
+                continue
+            }
+            do {
+                let response = try await api.postResult(DailyBugResultRequest(
+                    date: pending.day.description, solved: pending.solved, timeMs: pending.timeMs
+                ))
+                var updated = pending
+                updated.posted = true
+                updated.topPercent = response.topPercent
+                save(updated)
+                isOffline = false
+            } catch APIError.server(let status, _) where (400..<500).contains(status) {
+                // Refused for good (closed day, invalid): keep it local and stop retrying.
+                var dropped = pending
+                dropped.posted = true
+                save(dropped)
+            } catch {
+                isOffline = true
+                return
+            }
+        }
+    }
+
+    private func save(_ result: DailyCatchResult) {
+        results[result.day.description] = result
+        if results.count > Self.resultsKept {
+            let keep = results.keys.sorted().suffix(Self.resultsKept)
+            results = results.filter { keep.contains($0.key) }
+        }
+        if let data = try? JSONEncoder().encode(results) {
+            defaults.set(data, forKey: Self.resultsKey)
+        }
+    }
+}

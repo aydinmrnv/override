@@ -20,6 +20,8 @@ struct LearnApp: App {
     /// Off until a PostHog key is set (docs/17-operations.md).
     @State private var analytics = Analytics.live(config: AppConfig.load())
     @AppStorage(Analytics.enabledKey) private var shareAnalytics = Analytics.enabledByDefault
+    // Today's Daily Catch and results played offline; its API follows the account too.
+    @State private var dailyCatchStore = DailyCatchStore(now: DebugClock.now)
     /// Offline notes on Learn and Profile (lessons themselves never need a connection).
     @State private var network = NetworkMonitor.live()
     @Environment(\.scenePhase) private var scenePhase
@@ -44,6 +46,7 @@ struct LearnApp: App {
                 .environment(foundingStore)
                 .environment(progressSync)
                 .environment(\.analytics, analytics)
+                .environment(dailyCatchStore)
                 .environment(network)
                 .tint(LearnColor.accent)
                 // Every install starts as a guest (anonymous session), retried when offline.
@@ -91,6 +94,8 @@ struct LearnApp: App {
                     if oldUserId != userId { profileSync.reset() }
                     profileSync.api = userId == nil ? nil : authService.profileAPI()
                     syncProfile()
+                    dailyCatchStore.api = userId == nil ? nil : authService.dailyCatchAPI()
+                    Task { await dailyCatchStore.refresh() }
                 }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -110,6 +115,8 @@ struct LearnApp: App {
             Task { await progressSync.flush() }
             // Retries a profile update that failed offline, and picks up a time zone change.
             syncProfile()
+            // Today's puzzle (a new day may have started) and results played offline.
+            Task { await dailyCatchStore.refresh() }
         }
     }
 

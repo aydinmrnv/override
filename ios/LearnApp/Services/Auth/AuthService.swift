@@ -159,6 +159,12 @@ final class AuthService {
         return SessionProgressAPI(api: api) { [self] in try await self.accessToken() }
     }
 
+    /// The Daily Catch calls with this account's token, or nil in builds without an API.
+    func dailyCatchAPI() -> (any DailyCatchAPI)? {
+        guard let api else { return nil }
+        return SessionDailyCatchAPI(api: api) { [self] in try await self.accessToken() }
+    }
+
     /// Ends the session on this device. The account and its progress stay on the server.
     func signOut() async {
         if let client, let token = session?.accessToken {
