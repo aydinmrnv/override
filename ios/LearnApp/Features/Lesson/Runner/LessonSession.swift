@@ -21,6 +21,8 @@ final class LessonSession {
         case replay
         /// A replay started from the out of hearts flow. Same rules as replay.
         case review
+        /// A unit checkpoint or test out (S30): no hearts, pass at 80%, XP only on a pass.
+        case checkpoint
 
         var costsHearts: Bool { self == .lesson }
     }
@@ -153,6 +155,14 @@ final class LessonSession {
     var isEmpty: Bool { steps.isEmpty }
 
     var mistakes: Int { answers.count - correctCount }
+
+    /// Graded steps in the lesson, for the checkpoint score ("11 of 13").
+    var questionCount: Int { steps.count(where: { $0.exercise != nil }) }
+
+    /// Whether a checkpoint run passes at the current score (80%, rounded up).
+    var passesCheckpoint: Bool {
+        CheckpointRules.passed(correct: correctCount, total: questionCount)
+    }
 
     /// XP for this lesson if it completes now: half on replay and review, perfect bonus
     /// only in `.lesson` mode with no mistakes (docs/14-gamification.md, XP).

@@ -18,6 +18,8 @@ struct LessonRunnerView: View {
     @State private var startedAt = Date.now
     /// Frozen when the last step is done, so the lesson complete numbers never move.
     @State private var completion: LessonCompleteSummary?
+    /// Frozen when the last checkpoint question is done (S31).
+    @State private var checkpointResult: CheckpointResult?
 
     private let library: ContentLibrary?
     private let heartsStore: HeartsStore?
@@ -25,6 +27,8 @@ struct LessonRunnerView: View {
     private let progressStore: ProgressStore?
     /// The most recent completed lesson, for "Practice without hearts". `nil` hides the option.
     private let reviewLessonId: String?
+    /// The checkpoint's unit and test out, in `.checkpoint` mode.
+    private let checkpoint: CheckpointLaunch?
 
     /// Loads `lessonId` from `library`. A missing lesson shows an error state.
     ///
@@ -34,18 +38,21 @@ struct LessonRunnerView: View {
     ///   - progressStore: Saves the lesson when it is completed and grows the streak.
     ///   - reviewLessonId: The most recent completed lesson, offered as review mode when the
     ///     learner runs out of hearts.
+    ///   - checkpoint: The checkpoint's unit and test out, in `.checkpoint` mode.
     init(
         lessonId: String,
         library: ContentLibrary = .bundled(),
         mode: LessonSession.Mode = .lesson,
         heartsStore: HeartsStore? = nil,
         progressStore: ProgressStore? = nil,
-        reviewLessonId: String? = nil
+        reviewLessonId: String? = nil,
+        checkpoint: CheckpointLaunch? = nil
     ) {
         self.library = library
         self.heartsStore = heartsStore
         self.progressStore = progressStore
         self.reviewLessonId = reviewLessonId
+        self.checkpoint = checkpoint
         let session = library.lessons[lessonId].map {
             LessonSession(
                 lesson: $0,
@@ -63,6 +70,7 @@ struct LessonRunnerView: View {
         self.heartsStore = heartsStore
         self.progressStore = progressStore
         self.reviewLessonId = nil
+        self.checkpoint = nil
         session.onHeartLost = { heartsStore?.loseOne() }
         _session = State(initialValue: session)
     }
@@ -154,8 +162,17 @@ struct LessonRunnerView: View {
                 button: "End lesson"
             )
         case .finished:
-            LessonCompleteView(summary: completion ?? summary(of: session)) { dismiss() }
+            if session.mode == .checkpoint {
+                CheckpointResultView(
+                    result: checkpointResult ?? makeCheckpointResult(of: session),
+                    onContinue: { dismiss() },
+                    onRetry: { retryCheckpoint(session) }
+                )
                 .transition(stepTransition)
+            } else {
+                LessonCompleteView(summary: completion ?? summary(of: session)) { dismiss() }
+                    .transition(stepTransition)
+            }
         }
     }
 
@@ -258,6 +275,10 @@ struct LessonRunnerView: View {
     /// streak change when this lesson met the daily goal.
     private func finishIfNeeded(_ session: LessonSession) {
         guard session.phase == .finished, completion == nil else { return }
+        if session.mode == .checkpoint {
+            finishCheckpoint(session)
+            return
+        }
         let base = summary(of: session)
         let growth = progressStore?.recordLessonCompletion(
             lessonId: session.lesson.id,
@@ -270,6 +291,38 @@ struct LessonRunnerView: View {
             duration: base.duration,
             streak: growth.map { LessonCompleteSummary.StreakChange(from: $0.from, to: $0.to) }
         )
+    }
+
+    /// Saves a passed checkpoint once (a fail saves nothing) and freezes its result. A passed
+    /// test out also marks the skipped lessons complete.
+    private func finishCheckpoint(_ session: LessonSession) {
+        guard checkpointResult == nil else { return }
+        let result = makeCheckpointResult(of: session)
+        if result.passed {
+            progressStore?.recordCheckpointPass(
+                lessonId: session.lesson.id,
+                unitId: checkpoint?.unitId ?? session.lesson.unitId,
+                xp: result.xp,
+                accuracyPercent: result.percent,
+                isRetake: checkpoint?.isRetake ?? false,
+                testOutLessonIds: result.testOutUnits == nil ? [] : checkpoint?.testOutLessonIds ?? []
+            )
+        }
+        checkpointResult = result
+    }
+
+    private func makeCheckpointResult(of session: LessonSession) -> CheckpointResult {
+        CheckpointResult(correct: session.correctCount, total: session.questionCount, launch: checkpoint)
+    }
+
+    /// "Try again" after a failed checkpoint: the same questions from the start.
+    private func retryCheckpoint(_ session: LessonSession) {
+        let items = library?.playableItems(in: session.lesson) ?? session.steps.filter { $0.attempt == 0 }.map(\.item)
+        startedAt = .now
+        checkpointResult = nil
+        withAnimation(animation) {
+            self.session = LessonSession(lesson: session.lesson, items: items, mode: .checkpoint)
+        }
     }
 
     private func summary(of session: LessonSession) -> LessonCompleteSummary {
@@ -314,6 +367,7 @@ struct LessonRunnerView: View {
         case .lesson: nil
         case .replay: "Replay: half XP"
         case .review: "Practice: no hearts"
+        case .checkpoint: "Checkpoint: no hearts"
         }
     }
 }

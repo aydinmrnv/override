@@ -4,6 +4,8 @@ import Foundation
 struct LessonLaunch: Identifiable, Hashable {
     let lessonId: String
     let mode: LessonSession.Mode
+    /// Set for a checkpoint: its unit and what a pass marks complete.
+    var checkpoint: CheckpointLaunch? = nil
 
     var id: String { "\(lessonId)-\(mode)" }
 }
@@ -31,6 +33,9 @@ enum LessonLaunchRule {
         case .replay, .review:
             guard completedLessonIds.contains(lessonId) else { return nil }
             return .open(LessonLaunch(lessonId: lessonId, mode: mode))
+        case .checkpoint:
+            // Checkpoints and test out use no hearts (docs/14-gamification.md, Hearts).
+            return .open(LessonLaunch(lessonId: lessonId, mode: .checkpoint))
         }
     }
 

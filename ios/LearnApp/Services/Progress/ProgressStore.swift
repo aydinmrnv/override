@@ -35,8 +35,9 @@ final class ProgressStore {
     private(set) var dailyGoal: DailyGoal
     private(set) var lessonsToday = 0
     private(set) var totalXP = 0
+    /// Lessons finished at least once, passed checkpoints, and lessons marked by a test out.
     private(set) var completedLessonIds: Set<String> = []
-    /// The most recent completed lesson, for "Practice without hearts".
+    /// The most recent completed lesson (never a checkpoint), for "Practice without hearts".
     private(set) var mostRecentCompletedLessonId: String?
     /// Paid entitlement: monthly freezes instead of milestone freezes. M6 calls `setPaid(_:)`.
     private(set) var isPaid: Bool
@@ -132,6 +133,11 @@ final class ProgressStore {
     /// Replays and reviews count toward the goal and the streak.
     @discardableResult
     func recordLessonCompletion(lessonId: String, xp: Int, accuracyPercent: Int, isReplay: Bool) -> CompletionResult {
+        recordCompletion(lessonId: lessonId, xp: xp, accuracyPercent: accuracyPercent, isReplay: isReplay,
+                         reason: isReplay ? XPReason.replay : XPReason.lesson)
+    }
+
+    private func recordCompletion(lessonId: String, xp: Int, accuracyPercent: Int, isReplay: Bool, reason: String) -> CompletionResult {
         let date = now()
         let day = LocalDay(date, in: timeZone())
         reload(today: day)
@@ -147,7 +153,7 @@ final class ProgressStore {
         if xp > 0 {
             context.insert(XPEventRecord(
                 amount: xp,
-                reason: isReplay ? XPReason.replay : XPReason.lesson,
+                reason: reason,
                 refId: lessonId,
                 createdAt: date,
                 day: day
@@ -164,12 +170,49 @@ final class ProgressStore {
         )
     }
 
+    /// Saves a passed checkpoint (docs/19-screens.md, S31): a completion that counts toward the
+    /// daily goal and the streak, its XP, and the unit's `unit_progress` row. A test out also
+    /// marks `testOutLessonIds` complete. A failed checkpoint saves nothing.
+    @discardableResult
+    func recordCheckpointPass(
+        lessonId: String,
+        unitId: String,
+        xp: Int,
+        accuracyPercent: Int,
+        isRetake: Bool,
+        testOutLessonIds: [String]
+    ) -> CompletionResult {
+        let date = now()
+        let unitRecord = (try? context.fetch(FetchDescriptor<UnitProgressRecord>(
+            predicate: #Predicate { $0.unitId == unitId }
+        )))?.first
+        if let unitRecord {
+            unitRecord.checkpointPassedAt = date
+            if !testOutLessonIds.isEmpty {
+                unitRecord.testedOut = true
+                unitRecord.testedOutLessonIds = Array(Set(unitRecord.testedOutLessonIds + testOutLessonIds)).sorted()
+            }
+        } else {
+            context.insert(UnitProgressRecord(
+                unitId: unitId,
+                checkpointLessonId: lessonId,
+                checkpointPassedAt: date,
+                testedOut: !testOutLessonIds.isEmpty,
+                testedOutLessonIds: testOutLessonIds
+            ))
+        }
+        try? context.save()
+        return recordCompletion(lessonId: lessonId, xp: xp, accuracyPercent: accuracyPercent,
+                                isReplay: isRetake, reason: XPReason.checkpoint)
+    }
+
     /// Deletes every lesson, XP event and the streak on this device, and puts the daily goal
     /// back to the default (account deletion and guest reset, S45). Sync rows go with them.
     func reset() {
         try? context.delete(model: LessonCompletionRecord.self)
         try? context.delete(model: XPEventRecord.self)
         try? context.delete(model: StreakRecord.self)
+        try? context.delete(model: UnitProgressRecord.self)
         try? context.save()
         defaults.removeObject(forKey: Self.dailyGoalKey)
         dailyGoal = .default
@@ -184,6 +227,7 @@ final class ProgressStore {
     enum XPReason {
         static let lesson = "lesson"
         static let replay = "replay"
+        static let checkpoint = "checkpoint"
     }
 
     /// Counts `day` for the streak when its goal is met.
@@ -214,8 +258,10 @@ final class ProgressStore {
             sortBy: [SortDescriptor(\.completedAt)]
         ))) ?? []
         lessonsToday = completions.filter { $0.day == todayKey }.count
-        completedLessonIds = Set(completions.map(\.lessonId))
-        mostRecentCompletedLessonId = completions.last?.lessonId
+        let units = (try? context.fetch(FetchDescriptor<UnitProgressRecord>())) ?? []
+        let checkpointIds = Set(units.map(\.checkpointLessonId))
+        completedLessonIds = Set(completions.map(\.lessonId)).union(units.flatMap(\.testedOutLessonIds))
+        mostRecentCompletedLessonId = completions.last { !checkpointIds.contains($0.lessonId) }?.lessonId
         let events = (try? context.fetch(FetchDescriptor<XPEventRecord>())) ?? []
         totalXP = events.reduce(0) { $0 + $1.amount }
     }
