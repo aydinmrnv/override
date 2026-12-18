@@ -15,6 +15,12 @@ export interface PromptSpec {
   /** Version label of the system prompt, stored with each run ("none" when there is none). */
   systemPromptVersion: string;
   messages: ChatMessage[];
+  /** Forces a JSON answer with this schema (structured output), as the live call does. */
+  jsonSchema?: Record<string, unknown>;
+  /** With `jsonSchema`: the field of the JSON answer that is the output the checks score. */
+  answerField?: string;
+  /** Overrides the runner's max_tokens, to match the live call's budget. */
+  maxTokens?: number;
 }
 
 export interface RecordJob {

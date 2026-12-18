@@ -1,6 +1,6 @@
 // Content pipeline CLI.
 //   pnpm content verify --path content/exercises [--write]
-//   pnpm content record [--path p | --unit u03 | --id x ...] [--dry-run | --fixtures f.json]
+//   pnpm content record [--path p | --unit u03 | --id x ... | --live] [--dry-run | --fixtures f.json]
 //   pnpm content rerun  --model <retiredModelId> [--dry-run]
 import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -12,6 +12,7 @@ import { ensureSandboxReady, runJavaScript, SandboxUnavailableError } from "./sa
 import { fileRecordStore, type RecordStore } from "./records.ts";
 import { loadPinnedModels, type PinnedModel } from "./runs/models.ts";
 import { jobsFor, type RecordJob } from "./runs/prompts.ts";
+import { PromptDuelGoalSchema, promptDuelJobs, readLiveDefinitions, type PromptDuelGoal } from "./live.ts";
 import { AnthropicProvider, FixtureProvider, GeminiProvider, type FixtureOutputs, type Provider } from "./runs/providers.ts";
 import { estimate, formatUSD, itemsRecordedOn, recordJobs } from "./runs/runner.ts";
 import { ExerciseSchema, type Exercise } from "./schemas.ts";
@@ -24,7 +25,7 @@ const PIPELINE_VERSION = (JSON.parse(readFileSync(path.join(PIPELINE_DIR, "packa
 
 const USAGE = `Usage:
   pnpm content verify --path <file-or-dir> [--write]
-  pnpm content record [--path <file-or-dir>] [--unit <u03>] [--id <itemId> ...] [--dry-run | --fixtures <file>]
+  pnpm content record [--path <file-or-dir>] [--unit <u03>] [--id <itemId> ...] [--live] [--dry-run | --fixtures <file>]
   pnpm content rerun  --model <retiredModelId> [--dry-run]
 
 verify options:
@@ -35,7 +36,8 @@ verify options:
 record options (recorded runs on the pinned models, docs/07-content-pipeline.md):
   --path      Where to look for items (default content/exercises).
   --unit      Only items of this unit.
-  --id        Only these items (repeatable).
+  --id        Only these items or Prompt Duel goals (repeatable).
+  --live      Record every Prompt Duel goal in content/live/prompt-duel (reference and weak prompts).
   --runs      Runs per prompt per model (default 5).
   --sync      Always use the sync API, never the Batch API.
   --dry-run   Print what would be sent and the estimated cost. Sends nothing, writes nothing, needs no keys.
@@ -171,6 +173,16 @@ async function runRecording(jobs: RecordJob[], models: PinnedModel[], store: Rec
   return summary.failed.length ? 1 : 0;
 }
 
+/** Prompt Duel goals from content/live/prompt-duel that pass their schema (verify reports the rest). */
+async function loadGoals(): Promise<PromptDuelGoal[]> {
+  const defs = await readLiveDefinitions(path.join(REPO_ROOT, "content"));
+  return defs.filter((d) => d.kind === "promptDuel").flatMap((d) => {
+    const g = PromptDuelGoalSchema.safeParse(d.raw);
+    if (!g.success) console.error(`${path.relative(REPO_ROOT, d.file)}: fails the schema, skipped`);
+    return g.success ? [g.data] : [];
+  });
+}
+
 async function record(args: string[]): Promise<number> {
   const { values } = parseArgs({
     args,
@@ -182,6 +194,7 @@ async function record(args: string[]): Promise<number> {
       sync: { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
       fixtures: { type: "string" },
+      live: { type: "boolean", default: false },
     },
     strict: true,
   });
@@ -191,14 +204,17 @@ async function record(args: string[]): Promise<number> {
   const { items, errors } = await loadExercises(target);
   for (const e of errors) console.error(e);
   if (errors.length) return 1;
-  const chosen = items.filter((i) => (!values.unit || i.unitId === values.unit) && (!values.id?.length || values.id.includes(i.id)));
-  const unknown = (values.id ?? []).filter((id) => !items.some((i) => i.id === id));
-  if (unknown.length) throw new UsageError(`No recorded-runs item with id ${unknown.join(", ")} in ${path.relative(REPO_ROOT, target) || "."}`);
-  if (chosen.length === 0) {
-    console.log("No Pick the Better Prompt, Build the Prompt, or Predict What the AI Will Say items matched.");
+  const goals = await loadGoals();
+  const onlyLive = values.live && !values.id?.length && !values.unit && !values.path;
+  const chosen = onlyLive ? [] : items.filter((i) => (!values.unit || i.unitId === values.unit) && (!values.id?.length || values.id.includes(i.id)));
+  const chosenGoals = goals.filter((g) => (values.live && !values.id?.length) || values.id?.includes(g.id));
+  const unknown = (values.id ?? []).filter((id) => !items.some((i) => i.id === id) && !goals.some((g) => g.id === id));
+  if (unknown.length) throw new UsageError(`No recorded-runs item or Prompt Duel goal with id ${unknown.join(", ")}`);
+  if (chosen.length === 0 && chosenGoals.length === 0) {
+    console.log("No Pick the Better Prompt, Build the Prompt, Predict What the AI Will Say items, or Prompt Duel goals matched.");
     return 0;
   }
-  return runRecording(chosen.flatMap(jobsFor), loadPinnedModels(), recordsStore(), values);
+  return runRecording([...chosen.flatMap(jobsFor), ...chosenGoals.flatMap(promptDuelJobs)], loadPinnedModels(), recordsStore(), values);
 }
 
 async function rerun(args: string[]): Promise<number> {
@@ -221,9 +237,10 @@ async function rerun(args: string[]): Promise<number> {
   const { items, errors } = await loadExercises(resolveTarget(values.path ?? "content/exercises"));
   for (const e of errors) console.error(e);
   const found = items.filter((i) => ids.includes(i.id));
-  const gone = ids.filter((id) => !found.some((i) => i.id === id));
+  const goals = (await loadGoals()).filter((g) => ids.includes(g.id));
+  const gone = ids.filter((id) => !found.some((i) => i.id === id) && !goals.some((g) => g.id === id));
   if (gone.length) console.log(`Skipping records with no matching item: ${gone.join(", ")}`);
-  return runRecording(found.flatMap(jobsFor), models, store, values);
+  return runRecording([...found.flatMap(jobsFor), ...goals.flatMap(promptDuelJobs)], models, store, values);
 }
 
 async function main(argv: string[]): Promise<number> {

@@ -1,89 +1,37 @@
 {
   "formatVersion": 1,
-  "promptDuel": [
-    {
-      "id": "goal_email_bullets",
-      "goal": "Turn this email into 3 bullet points for your boss. Under 50 words. Keep the deadline.",
-      "source": [
-        {
-          "id": "e1",
-          "text": "Hi team, quick update on the spring catalog. The printer moved our proof date, so final photos are now due Friday, March 6. Dana has the product list and will share it today. Please send any price changes to Sam by Wednesday so the layout can be locked. Thanks, Priya",
-          "role": "source"
-        }
-      ],
-      "maxPromptChars": 400,
-      "chips": null,
-      "requirements": [
-        {
-          "id": "r1",
-          "label": "3 bullet points",
-          "kind": "bulletCount",
-          "equals": 3
-        },
-        {
-          "id": "r2",
-          "label": "Under 50 words",
-          "kind": "wordCount",
-          "max": 49
-        },
-        {
-          "id": "r3",
-          "label": "Keeps the deadline",
-          "kind": "includesAny",
-          "values": [
-            "March 6",
-            "Mar 6",
-            "Friday"
-          ]
-        }
-      ],
-      "rubric": {
-        "keyIdeas": [
-          "states the audience (the boss)",
-          "states the length limit",
-          "asks for bullet points",
-          "asks to keep the deadline"
-        ],
-        "version": "pd-rubric.v1"
-      },
-      "referencePrompt": "Summarize this email for my boss in exactly 3 bullet points, under 50 words total. Keep the photo deadline.",
-      "weakPrompts": [
-        "summarize this"
-      ],
-      "fallbackId": "btp_u03_0007"
-    }
-  ],
+  "promptDuel": [],
   "teachItBack": [
     {
       "id": "tib_u01_0001",
-      "question": "Why does a vague prompt like \"write something about our product\" get a bland answer?",
-      "referenceExplanation": "The model only knows what the prompt tells it. Without the audience, the goal, and the format, it fills the gaps with the most generic choice, so the answer is bland.",
+      "question": "In one sentence, why can an AI sound completely sure and still be wrong?",
+      "referenceExplanation": "The model writes the most likely next words, and confident wording is just likely-looking text, so sounding sure tells you nothing about whether it checked the facts.",
       "keyIdeas": [
-        "the model only has what the prompt gives it",
-        "missing details (audience, goal, format) get filled with generic defaults"
+        "the model predicts likely text rather than checking facts",
+        "a confident tone is not evidence that the answer is right"
       ],
       "misconceptions": [
-        "the model is lazy or not trying",
-        "a longer prompt is always better"
+        "the AI only sounds sure when it has looked something up",
+        "the AI is lying on purpose"
       ],
-      "fallbackId": "mc_u01_0009"
+      "fallbackId": "mc_u01_0002"
     }
   ],
   "explain": [
     {
-      "id": "sh_u05_0001",
-      "question": "The AI said the article reports a 40% drop in costs. Why is that a hallucination?",
-      "context": "Source: \"The pilot ran for six weeks in two stores. Staff said checkout felt faster.\"\nAI answer: \"The pilot ran for six weeks and cut costs by 40%.\"",
-      "referenceExplanation": "The source never mentions costs or any percentage. The AI added a specific number that nothing in the source supports.",
+      "id": "sth_u05_0001",
+      "question": "The AI said sale items can't be returned. Why is that a made-up claim?",
+      "context": "Policy: \"Returns are accepted within 30 days. Items must be unused. Refunds go back to the original card.\"\nAI answer: \"You have 30 days to return items. Items must be unused. Refunds go to your original card. Sale items can't be returned.\"",
+      "referenceExplanation": "The policy never mentions sale items, so the AI added a rule that nothing in the document supports.",
       "keyIdeas": [
-        "the source never mentions costs or a percentage",
-        "the AI added a claim the source does not support"
+        "the policy says nothing about sale items",
+        "the AI added a rule the document does not support"
       ],
       "misconceptions": [
-        "the number is just rounded wrong",
-        "the AI misread the length of the pilot"
+        "the claim is fine because many stores have that rule",
+        "the claim is wrong because sale items can always be returned"
       ],
-      "fallbackId": "sh_u05_0001_fb"
+      "fallbackId": "sth_u05_0001"
     }
   ]
 }
