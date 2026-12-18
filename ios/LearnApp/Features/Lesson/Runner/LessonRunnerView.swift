@@ -12,6 +12,8 @@ struct LessonRunnerView: View {
     @Environment(\.analytics) private var analytics
     /// `nil` in previews, which then play boss levels in full.
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
+    /// Uploads the finished lesson to the account. `nil` in previews and tests.
+    @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
 
     @State private var session: LessonSession?
     @State private var confirmsQuit = false
@@ -341,6 +343,7 @@ struct LessonRunnerView: View {
             return
         }
         let base = summary(of: session)
+        queueSync(session, xp: base.xp.total)
         analytics.track(.lessonComplete(
             lessonId: session.lesson.id, isReplay: base.isReplay, accuracy: base.accuracyPercent,
             durationSeconds: Int(base.duration), xp: base.xp.total
@@ -360,6 +363,24 @@ struct LessonRunnerView: View {
             duration: base.duration,
             streak: growth.map { LessonCompleteSummary.StreakChange(from: $0.from, to: $0.to) }
         )
+    }
+
+    /// Queues the finished lesson for progress sync (docs/09-architecture.md, Static lesson):
+    /// one attempt per graded answer, then the completion with its XP.
+    private func queueSync(_ session: LessonSession, xp: Int) {
+        let types = Dictionary(
+            session.steps.compactMap { step in step.exercise.map { ($0.id, $0.type.rawValue) } },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let answers = session.answers.map { answer in
+            (exerciseId: answer.exerciseId, type: types[answer.exerciseId] ?? "unknown", correct: answer.isCorrect)
+        }
+        progressSync?.record(ProgressSyncQueue.events(
+            lessonId: session.lesson.id,
+            answers: answers,
+            xp: xp,
+            isReplay: session.mode != .lesson && session.mode != .checkpoint
+        ))
     }
 
     private var isPaid: Bool { purchases?.isPaid ?? true }
@@ -391,6 +412,7 @@ struct LessonRunnerView: View {
             passed: result.passed, isTestOut: checkpoint?.isTestOut ?? false
         ))
         if result.passed {
+            queueSync(session, xp: result.xp)
             progressStore?.recordCheckpointPass(
                 lessonId: session.lesson.id,
                 unitId: checkpoint?.unitId ?? session.lesson.unitId,

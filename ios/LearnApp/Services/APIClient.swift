@@ -42,6 +42,12 @@ actor APIClient {
         try await send("sparks/claim-daily", method: "POST", body: Optional<EmptyRequest>.none, accessToken: accessToken)
     }
 
+    /// `POST /progress/sync`: stores a batch of progress events (at most
+    /// `ProgressSyncRequest.maxEvents`) and returns the streak, XP total, and Spark balance.
+    func syncProgress(_ events: [ProgressEvent], accessToken: String) async throws -> ProgressSyncResponse {
+        try await send("progress/sync", method: "POST", body: ProgressSyncRequest(events: events), accessToken: accessToken)
+    }
+
     private func send<Response: Decodable & Sendable>(
         _ path: String,
         method: String,

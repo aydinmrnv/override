@@ -10,6 +10,8 @@ struct LearnApp: App {
     @State private var authService = AuthService.live()
     // Its API follows the account (see `.onChange(of: authService.userId)` below).
     @State private var sparksStore = SparksStore()
+    // Uploads finished lessons to `/progress/sync`; its API follows the account too.
+    @State private var progressSync = ProgressSyncQueue()
     // Sends onboarding answers to the account with PATCH /me (#211); follows the account too.
     @State private var profileSync = ProfileSync()
     /// Off until a PostHog key is set (docs/17-operations.md).
@@ -32,6 +34,7 @@ struct LearnApp: App {
                 .environment(authService)
                 .environment(sparksStore)
                 .environment(progressStore)
+                .environment(progressSync)
                 .environment(\.analytics, analytics)
                 .tint(LearnColor.accent)
                 // Every install starts as a guest (anonymous session), retried when offline.
@@ -59,6 +62,12 @@ struct LearnApp: App {
                     if oldUserId != userId { sparksStore.reset() }
                     sparksStore.api = userId == nil ? nil : authService.sparksAPI()
                     Task { await sparksStore.refresh() }
+                    // Queued progress follows the learner on this device to the new account;
+                    // only the totals mirrored from the old one are cleared.
+                    if oldUserId != userId { progressSync.clearTotals() }
+                    progressSync.api = userId == nil ? nil : authService.progressAPI()
+                    progressSync.onSparkBalance = { [sparksStore] balance in sparksStore.update(remaining: balance) }
+                    Task { await progressSync.flush() }
                     if oldUserId != userId { profileSync.reset() }
                     profileSync.api = userId == nil ? nil : authService.profileAPI()
                     syncProfile()
@@ -77,6 +86,8 @@ struct LearnApp: App {
             Task { await purchases.refresh() }
             // Claims today's free Sparks (or the monthly grant) and syncs the balance.
             Task { await sparksStore.refresh() }
+            // Back online or back in the app: upload anything queued offline.
+            Task { await progressSync.flush() }
             // Retries a profile update that failed offline, and picks up a time zone change.
             syncProfile()
         }
