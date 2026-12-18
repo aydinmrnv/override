@@ -27,6 +27,8 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
 ```
 (Verify every `basedOn` URL resolves before publishing; the pipeline checks links.)
 
+Optional `freeFrom` (`"YYYY-MM-DD"`, issue #86): early access. Before that local day only paid learners can play the unit; free learners see it locked with "Free on {date}", and tapping opens the paywall (trigger `early_access`). Set it 1 to 2 weeks after the unit ships. Leave it out for units open to everyone.
+
 ### Lesson
 ```json
 {
