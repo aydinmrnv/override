@@ -183,3 +183,86 @@ struct BossLevelPathTests {
         #expect(library.playableExercises(in: boss).count >= 3)
     }
 }
+
+/// Quitting a paid boss level mid-run resumes on the same step (#80).
+@MainActor
+struct BossResumeTests {
+    private func store() -> BossRunStore {
+        let suite = "boss-resume-\(UUID().uuidString)"
+        return BossRunStore(defaults: UserDefaults(suiteName: suite)!)
+    }
+
+    /// A paid run (no preview limit) that answered the first two steps and moved on.
+    private func runPastTwoSteps(first: Bool = true, second: Bool = false) -> LessonSession {
+        let session = bossSession(count: 3, preview: nil)
+        session.continuePastTeachCard()
+        answer(session, correct: first)
+        session.advance()
+        answer(session, correct: second)
+        session.advance()
+        return session
+    }
+
+    @Test func aQuitRunResumesOnTheSameStepWithItsAnswers() throws {
+        let runs = store()
+        let played = runPastTwoSteps()
+        runs.save(played)
+
+        let saved = try #require(runs.run(for: "u06-boss"))
+        #expect(saved.stepIndex == 3)
+        let resumed = bossSession(count: 3, preview: nil)
+        #expect(resumed.restore(saved))
+        #expect(resumed.index == 3)
+        #expect(resumed.answers.map(\.isCorrect) == [true, false])
+        #expect(resumed.correctCount == 1)
+
+        answer(resumed, correct: true)
+        resumed.advance()
+        #expect(resumed.phase == .finished)
+        #expect(resumed.lessonXP.total == XPRules.boss(stepsPassed: 2, isReplay: false).total)
+    }
+
+    @Test func clearForgetsTheRun() {
+        let runs = store()
+        runs.save(runPastTwoSteps())
+        runs.clear("u06-boss")
+        #expect(runs.run(for: "u06-boss") == nil)
+    }
+
+    @Test func previewReplayAndFinishedRunsAreNotSaved() {
+        let runs = store()
+        let replay = bossSession(count: 3, mode: .replay, preview: nil)
+        replay.continuePastTeachCard()
+        answer(replay, correct: true)
+        replay.advance()
+        runs.save(replay)
+        #expect(runs.run(for: "u06-boss") == nil)
+
+        let preview = bossSession()
+        preview.continuePastTeachCard()
+        answer(preview, correct: true)
+        preview.advance()
+        #expect(preview.phase == .previewEnded)
+        runs.save(preview)
+        #expect(runs.run(for: "u06-boss") == nil)
+    }
+
+    @Test func aRunThatNoLongerFitsTheLessonStartsOver() {
+        let resumed = bossSession(count: 3, preview: nil)
+        let stale = BossRunStore.SavedRun(stepIndex: 2, answers: [.init(exerciseId: "po_other", isCorrect: true)])
+        #expect(!resumed.restore(stale))
+        #expect(resumed.index == 0)
+        #expect(resumed.answers.isEmpty)
+
+        let tooFar = BossRunStore.SavedRun(stepIndex: 9, answers: [])
+        #expect(!resumed.restore(tooFar))
+    }
+
+    @Test func aStartedRunIsNeverOverwritten() {
+        let session = bossSession(count: 3, preview: nil)
+        session.continuePastTeachCard()
+        let saved = BossRunStore.SavedRun(stepIndex: 2, answers: [.init(exerciseId: "po_boss_1", isCorrect: true)])
+        #expect(!session.restore(saved))
+        #expect(session.index == 1)
+    }
+}

@@ -111,6 +111,7 @@ export function build({ strict = false, outDir = path.join(here, "dist") } = {})
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   copyFileSync(path.join(here, "src", "styles.css"), path.join(outDir, "styles.css"));
+  copyFileSync(path.join(here, "src", "founding-counter.js"), path.join(outDir, "founding-counter.js"));
 
   const pageFiles = readdirSync(path.join(here, "src", "pages")).filter((f) => f.endsWith(".html"));
   for (const file of pageFiles) {

@@ -107,6 +107,8 @@ The Daily Catch rotates between Spot the Hallucination (Find mode) and Pick the 
 - The learner is the first app user id (`app_user_id`, `original_app_user_id`, `aliases`; for `TRANSFER`, `transferred_to`) that is a Supabase user id. Otherwise the purchase is `unmatched`: stored without a user, and a later `TRANSFER` moves it (and credits an uncredited pack).
 - Monthly paid Sparks are not granted here: the paid learner's `POST /sparks/claim-daily` adds them once per local month.
 
+**`GET /founding-remaining`** (built in issue #87, function `founding-remaining`, no auth, CORS open, `Cache-Control: public, max-age=300` and a 5 minute cache in the function): `{ "total": 500, "remaining": 312, "live": true }`. `remaining` is 500 minus production founding lifetime purchases that are not refunded, never below 0 (SQL `founding_spots_remaining()`). `live` is false at 0. The app picks the `founding` offering while live, `standard` after, and the dashboard's current offering when the count is unknown. The website uses `web/src/founding-counter.js`.
+
 ### Referrals (V1.1)
 | Method | Path | Description |
 |---|---|---|

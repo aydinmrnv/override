@@ -37,7 +37,7 @@ test("builds every page with no leftover tokens", () => {
   const outDir = mkdtempSync(path.join(tmpdir(), "web-"));
   const { pages } = build({ outDir });
   assert.equal(pages, Object.keys(PAGES).length);
-  for (const slug of readdirSync(outDir).filter((f) => f !== "styles.css")) {
+  for (const slug of readdirSync(outDir).filter((f) => !["styles.css", "founding-counter.js"].includes(f))) {
     const html = readFileSync(path.join(outDir, slug, "index.html"), "utf8");
     assert.doesNotMatch(html, /\{\{/, `${slug} has a leftover token`);
     assert.match(html, new RegExp(readBrand().appName));

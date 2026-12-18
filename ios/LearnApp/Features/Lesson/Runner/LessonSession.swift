@@ -261,6 +261,20 @@ final class LessonSession {
         moveToNextStep()
     }
 
+    /// Starts a fresh session at `index` with `answers` already given, for a resumed boss
+    /// level (`BossRunStore`). Step XP follows the static rule for each step's type.
+    func restore(index: Int, answers: [AnswerResult]) {
+        guard self.index == 0, self.answers.isEmpty, steps.indices.contains(index) else { return }
+        let graded = steps[..<index].filter { $0.item.isGraded }
+        self.answers = answers
+        exerciseXP = zip(graded, answers).map { step, answer in
+            let type = step.exercise?.type ?? step.live?.exerciseType ?? .multipleChoice
+            return XPRules.exercise(type, isCorrect: answer.isCorrect)
+        }
+        self.index = index
+        phase = .answering
+    }
+
     private func moveToNextStep() {
         index += 1
         phase = index < steps.count ? .answering : .finished

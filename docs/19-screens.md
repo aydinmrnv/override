@@ -567,6 +567,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 - **View:** `LessonRunnerView` mode `.boss` with `BossStepTracker` under the `ProgressHeader` (a row of step dots with the current step title).
 - **Rules:** steps are normal exercise screens: Build the Prompt, Pick the Better Prompt (follow-up mode), Spot the Hallucination, and one Prompt Duel (live). The AI for Coding boss chains Spot the Bug, Code Review, and Pick the Better Prompt. Live steps follow "Live AI rules". Paid users have unlimited hearts.
 - **Free preview:** only the first step runs (usually Build the Prompt, a tier A step; hearts apply as in a lesson). After its result, Continue opens `PaywallView` (trigger `boss`). Purchase: continue to step 2 in place. Close: the cover closes, preview progress is not saved.
+- **Quit and resume:** a paid learner who quits mid-boss resumes on the same step next time (docs/decisions/open/2026-12-18-boss-resume.md).
 - **End:** `LessonCompleteView` variant `.boss`.
 - **Analytics:** `boss_step_result` (unit_id, step, passed) per step; `paywall_view` (trigger `boss`).
 

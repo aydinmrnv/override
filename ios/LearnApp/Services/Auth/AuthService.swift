@@ -143,6 +143,11 @@ final class AuthService {
         return SessionSparksAPI(api: api) { [self] in try await self.accessToken() }
     }
 
+    /// The public founding count, available whenever the API is configured (no session needed).
+    func foundingAPI() -> (any FoundingAPI)? {
+        api.map { PublicFoundingAPI(api: $0) }
+    }
+
     func liveAIAPI() -> (any LiveAIAPI)? {
         guard let api else { return nil }
         return SessionLiveAIAPI(api: api) { [self] in try await self.accessToken() }
