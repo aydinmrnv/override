@@ -91,6 +91,13 @@ The Daily Catch rotates between Spot the Hallucination (Find mode) and Pick the 
 | POST | `/revenuecat/webhook` | Shared secret | RevenueCat webhook receiver (decided 2026-12-03, replaces `/iap/verify` and `/iap/notifications`). Handles `INITIAL_PURCHASE`, `RENEWAL`, `NON_RENEWING_PURCHASE`, `CANCELLATION`, `EXPIRATION`, `BILLING_ISSUE`, `PRODUCT_CHANGE`. Records purchases, updates subscription state, credits Spark packs and monthly grants, debits refunds. Idempotent by event id and transaction id. |
 | GET | `/founding-remaining` | Public | Remaining founding lifetime spots, counted from founding purchases minus refunds (also read by the website, cached 5 minutes) |
 
+**`POST /revenuecat/webhook`** (built in issue #35, function `revenuecat`, SQL in migration `20261218000000_revenuecat_webhook.sql`). The `Authorization` header must equal the `REVENUECAT_WEBHOOK_AUTH` secret (raw or `Bearer`); without the secret every request is refused. Response `{ "received": true, "outcome": "applied" | "ignored" | "unmatched" | "duplicate" }`; a server error returns 500 so RevenueCat retries. One SQL call per event, in one transaction:
+- Every event is logged once in `revenuecat_events` (event id is the key, so a retry is a `duplicate` and changes nothing).
+- `purchases` has one row per store transaction. `INITIAL_PURCHASE`, `RENEWAL`, `NON_RENEWING_PURCHASE`, `SUBSCRIPTION_EXTENDED` upsert it as active; `CANCELLATION` sets the subscription `cancelled` (paid until it expires); `CANCELLATION` with `cancel_reason` `CUSTOMER_SUPPORT` is a refund (`refunded`, never entitles); `UNCANCELLATION` and `REFUND_REVERSED` restore it; `BILLING_ISSUE` keeps access until `expires_at`; `EXPIRATION` ends it. `PRODUCT_CHANGE`, `TEST`, and other types are recorded only.
+- Spark packs credit a `purchase` ledger row with `ref_id` = transaction id; refunds debit the whole pack as `refund` with the same `ref_id`. A unique index on `(reason, ref_id)` makes a second credit or debit impossible.
+- The learner is the first app user id (`app_user_id`, `original_app_user_id`, `aliases`; for `TRANSFER`, `transferred_to`) that is a Supabase user id. Otherwise the purchase is `unmatched`: stored without a user, and a later `TRANSFER` moves it (and credits an uncredited pack).
+- Monthly paid Sparks are not granted here: the paid learner's `POST /sparks/claim-daily` adds them once per local month.
+
 ### Referrals (V1.1)
 | Method | Path | Description |
 |---|---|---|
