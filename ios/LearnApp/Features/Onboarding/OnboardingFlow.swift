@@ -17,6 +17,22 @@ enum OnboardingStep: Hashable, Sendable, CaseIterable {
     case paywall
 }
 
+extension OnboardingStep {
+    /// The `step` value of `onboarding_step` (docs/17-operations.md).
+    var analyticsName: String {
+        switch self {
+        case .welcome: "welcome"
+        case .firstPuzzle: "first_puzzle"
+        case .frequency: "ai_frequency"
+        case .purpose: "ai_use"
+        case .dailyGoal: "daily_goal"
+        case .notifications: "notifications"
+        case .saveProgress: "sign_in"
+        case .paywall: "paywall"
+        }
+    }
+}
+
 /// Which step is showing and what comes next. `OnboardingFlowView` binds its
 /// `NavigationStack` to `path`; the welcome screen is the root.
 @Observable

@@ -21,6 +21,7 @@ struct PaywallScreen: View {
 
     @Environment(PurchaseService.self) private var purchases
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.analytics) private var analytics
     /// A purchase can report through more than one callback; finish once.
     @State private var finished = false
 
@@ -41,8 +42,13 @@ struct PaywallScreen: View {
             }
             // Never shown to paid learners: a purchase or restore closes it.
             .onChange(of: purchases.isPaid) { _, isPaid in
-                if isPaid { finish() }
+                if isPaid {
+                    let entitlement = purchases.entitlement
+                    analytics.track(.purchase(productId: entitlement.productID ?? "unknown", isTrial: entitlement.isTrial))
+                    finish()
+                }
             }
+            .onAppear { analytics.track(.paywallView(trigger: trigger.rawValue)) }
     }
 
     @ViewBuilder

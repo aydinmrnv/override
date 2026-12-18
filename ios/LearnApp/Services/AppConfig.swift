@@ -12,6 +12,11 @@ nonisolated struct AppConfig: Equatable, Sendable {
     let revenueCatAPIKey: String?
     /// The public website (`/terms/`, `/privacy/`, `/support/`). Nil until it is set.
     let websiteURL: URL?
+    /// PostHog's public project key (`phc_...`), which is designed to ship in apps. Nil when not
+    /// set, and analytics stays off.
+    let postHogAPIKey: String?
+    /// PostHog Cloud ingestion host (`https://us.i.posthog.com` or `https://eu.i.posthog.com`).
+    let postHogHost: URL?
 
     var termsURL: URL? { websiteURL?.appending(path: "terms/") }
     var privacyURL: URL? { websiteURL?.appending(path: "privacy/") }
@@ -33,6 +38,8 @@ nonisolated struct AppConfig: Equatable, Sendable {
         static let supabaseAnonKey = "SupabaseAnonKey"
         static let revenueCatAPIKey = "RevenueCatAPIKey"
         static let websiteURL = "WebsiteBaseURL"
+        static let postHogAPIKey = "PostHogAPIKey"
+        static let postHogHost = "PostHogHost"
     }
 
     /// Returns nil if the base URL is missing or invalid.
@@ -45,13 +52,21 @@ nonisolated struct AppConfig: Equatable, Sendable {
         else { return nil }
         apiBaseURL = url
         supabaseAnonKey = infoDictionary[Key.supabaseAnonKey] as? String ?? ""
-        let revenueCatKey = (infoDictionary[Key.revenueCatAPIKey] as? String ?? "")
-            .trimmingCharacters(in: .whitespaces)
-        // An unexpanded "$(REVENUECAT_API_KEY)" means the build setting is missing.
-        revenueCatAPIKey = revenueCatKey.isEmpty || revenueCatKey.contains("$(") ? nil : revenueCatKey
+        revenueCatAPIKey = Self.setting(infoDictionary[Key.revenueCatAPIKey])
+        postHogAPIKey = Self.setting(infoDictionary[Key.postHogAPIKey])
+        postHogHost = Self.setting(infoDictionary[Key.postHogHost])
+            .flatMap(URL.init(string:))
+            .flatMap { $0.scheme == "https" && $0.host() != nil ? $0 : nil }
         websiteURL = (infoDictionary[Key.websiteURL] as? String)
             .flatMap(URL.init(string:))
             .flatMap { $0.scheme == "https" && $0.host() != nil ? $0 : nil }
+    }
+
+    /// A trimmed build setting, or nil when it is empty or unexpanded ("$(NAME)" means the build
+    /// setting is missing).
+    private static func setting(_ value: Any?) -> String? {
+        let text = (value as? String ?? "").trimmingCharacters(in: .whitespaces)
+        return text.isEmpty || text.contains("$(") ? nil : text
     }
 
     /// The Supabase project root. `API_BASE_URL` may be the root or `<root>/functions/v1`.
