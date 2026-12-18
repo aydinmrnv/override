@@ -137,6 +137,11 @@ final class AuthService {
         return SessionSparksAPI(api: api) { [self] in try await self.accessToken() }
     }
 
+    /// The public founding count, available whenever the API is configured (no session needed).
+    func foundingAPI() -> (any FoundingAPI)? {
+        api.map { PublicFoundingAPI(api: $0) }
+    }
+
     /// Ends the session on this device. The account and its progress stay on the server.
     func signOut() async {
         if let client, let token = session?.accessToken {

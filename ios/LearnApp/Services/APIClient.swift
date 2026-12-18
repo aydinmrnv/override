@@ -42,16 +42,23 @@ actor APIClient {
         try await send("sparks/claim-daily", method: "POST", body: Optional<EmptyRequest>.none, accessToken: accessToken)
     }
 
+    /// `GET /founding-remaining`: founding lifetime spots left. Public, no session needed.
+    func getFoundingRemaining() async throws -> FoundingSpots {
+        try await send("founding-remaining", method: "GET", body: Optional<EmptyRequest>.none, accessToken: nil)
+    }
+
     private func send<Response: Decodable & Sendable>(
         _ path: String,
         method: String,
         body: (some Encodable & Sendable)?,
-        accessToken: String
+        accessToken: String?
     ) async throws -> Response {
         var request = URLRequest(url: functionsURL.appending(path: path))
         request.httpMethod = method
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        if let accessToken {
+            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        }
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONEncoder().encode(body)

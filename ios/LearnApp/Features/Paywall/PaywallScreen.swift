@@ -1,4 +1,5 @@
 import DesignSystem
+import Models
 import RevenueCat
 import RevenueCatUI
 import SwiftUI
@@ -11,8 +12,9 @@ import SwiftUI
 /// update). Without a RevenueCat key it shows `StoreKitPaywall`, so purchase,
 /// trial, restore, and expiry can be tested with `Products.storekit`.
 ///
-/// Not built yet: offering choice (`founding` vs `standard`) from
-/// `GET /founding-remaining`, the founding spots strip, and analytics.
+/// The offering follows `GET /founding-remaining` (`FoundingStore`): `founding` while spots
+/// remain, with the spots strip on top, then `standard`. With no count (offline) it shows
+/// the dashboard's current offering and no strip. Not built yet: analytics.
 struct PaywallScreen: View {
     let trigger: PaywallTrigger
     /// Onboarding only: shows "Continue for free" instead of a close button and is
@@ -20,7 +22,11 @@ struct PaywallScreen: View {
     var onContinueFree: (() -> Void)?
 
     @Environment(PurchaseService.self) private var purchases
+    @Environment(FoundingStore.self) private var founding
     @Environment(\.dismiss) private var dismiss
+    /// The RevenueCat offering to show, picked once per presentation.
+    @State private var offering: Offering?
+    @State private var offeringReady = false
     /// A purchase can report through more than one callback; finish once.
     @State private var finished = false
 
@@ -49,18 +55,49 @@ struct PaywallScreen: View {
     private var content: some View {
         switch purchases.backend {
         case .revenueCat:
-            PaywallView(displayCloseButton: onContinueFree == nil)
-                .onPurchaseCompleted { info in
-                    purchases.apply(info)
-                    finish()
+            Group {
+                if offeringReady {
+                    PaywallView(offering: offering, displayCloseButton: onContinueFree == nil)
+                        .onPurchaseCompleted { info in
+                            purchases.apply(info)
+                            finish()
+                        }
+                        .onRestoreCompleted { info in
+                            purchases.apply(info)
+                            if purchases.isPaid { finish() }
+                        }
+                } else {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(LearnColor.background)
                 }
-                .onRestoreCompleted { info in
-                    purchases.apply(info)
-                    if purchases.isPaid { finish() }
+            }
+            .safeAreaInset(edge: .top) {
+                if offeringReady, offering?.identifier == StoreCatalog.Offering.founding,
+                   let spots = founding.spots, spots.isOfferLive {
+                    FoundingSpotsStrip(spots: spots)
                 }
+            }
+            .task {
+                await founding.refresh()
+                offering = await Self.offering(for: founding.offeringChoice)
+                offeringReady = true
+            }
         case .storeKit:
             StoreKitPaywall(trigger: trigger, showsCloseButton: onContinueFree == nil, onFinish: finish)
         }
+    }
+
+    /// The offering for the choice, or nil for the dashboard's current one (also when the
+    /// named offering is missing, so a dashboard mistake never blanks the paywall).
+    private static func offering(for choice: PaywallOfferingChoice) async -> Offering? {
+        let id: String
+        switch choice {
+        case .founding: id = StoreCatalog.Offering.founding
+        case .standard: id = StoreCatalog.Offering.standard
+        case .current: return nil
+        }
+        return try? await Purchases.shared.offerings().offering(identifier: id)
     }
 
     private func finish() {

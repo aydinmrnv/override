@@ -12,6 +12,7 @@ struct LearnApp: App {
     @State private var sparksStore = SparksStore()
     // Sends onboarding answers to the account with PATCH /me (#211); follows the account too.
     @State private var profileSync = ProfileSync()
+    @State private var foundingStore = FoundingStore()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -29,9 +30,15 @@ struct LearnApp: App {
                 .environment(authService)
                 .environment(sparksStore)
                 .environment(progressStore)
+                .environment(foundingStore)
                 .tint(LearnColor.accent)
                 // Every install starts as a guest (anonymous session), retried when offline.
                 .task { await authService.start() }
+                // Founding spots for the paywall's offering choice and count line (public call).
+                .task {
+                    foundingStore.api = authService.foundingAPI()
+                    await foundingStore.refresh()
+                }
                 // Paid learners have unlimited hearts (docs/08-monetization.md).
                 .onChange(of: purchases.isPaid, initial: true) { _, isPaid in
                     heartsStore.hasUnlimitedHearts = isPaid
