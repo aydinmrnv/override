@@ -10,6 +10,9 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             List {
+                OfflineBanner(message: Text("You're offline. Signing in, restoring, and buying need a connection."))
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 PlanSection()
                 Section {
                     Toggle(isOn: $hapticsEnabled) {

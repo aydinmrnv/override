@@ -75,3 +75,71 @@ public struct TapTheLinePayload: ExercisePayload {
     /// More than one correct line means the learner can select several.
     public var allowsMultipleSelection: Bool { answerLines.count > 1 }
 }
+
+/// A Code Review item (AI for Coding only).
+public typealias CodeReview = ExerciseEnvelope<CodeReviewPayload>
+
+/// `codeReview` payload (docs/12-data-models.md): the AI's "pull request" and the verified
+/// verdict. Line indices are zero-based. Verified by code execution in the pipeline.
+public struct CodeReviewPayload: ExercisePayload {
+    public static let exerciseType = ExerciseType.codeReview
+
+    /// The four verdicts, in the order the grid shows them (S23).
+    public enum Verdict: String, Codable, Hashable, Sendable, CaseIterable {
+        case approve, bug, security, overcomplicated
+
+        /// Every verdict but Approve points at a problem line.
+        public var needsLine: Bool { self != .approve }
+    }
+
+    public let prTitle: String
+    public let prDescription: String
+    /// Shown above the code ("weather.js"). Optional.
+    public let fileName: String?
+    public let code: [String]
+    public let verdict: Verdict
+    /// The problem lines. Empty for Approve.
+    public let problemLines: [Int]
+
+    public init(
+        prTitle: String,
+        prDescription: String,
+        fileName: String? = nil,
+        code: [String],
+        verdict: Verdict,
+        problemLines: [Int]
+    ) {
+        self.prTitle = prTitle
+        self.prDescription = prDescription
+        self.fileName = fileName
+        self.code = code
+        self.verdict = verdict
+        self.problemLines = problemLines
+    }
+
+    private enum CodingKeys: String, CodingKey { case prTitle, prDescription, fileName, code, verdict, problemLines }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        prTitle = try container.decode(String.self, forKey: .prTitle)
+        prDescription = try container.decode(String.self, forKey: .prDescription)
+        fileName = try container.decodeIfPresent(String.self, forKey: .fileName)
+        code = try container.decode([String].self, forKey: .code)
+        verdict = try container.decode(Verdict.self, forKey: .verdict)
+        problemLines = try container.decodeIfPresent([Int].self, forKey: .problemLines) ?? []
+        guard !code.isEmpty else {
+            throw DecodingError.dataCorruptedError(forKey: .code, in: container, debugDescription: "code is empty")
+        }
+        guard problemLines.allSatisfy(code.indices.contains) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .problemLines, in: container, debugDescription: "problemLines must point at lines of code"
+            )
+        }
+        guard verdict.needsLine != problemLines.isEmpty else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .problemLines, in: container,
+                debugDescription: verdict.needsLine ? "a \(verdict.rawValue) verdict needs a problem line" : "approve has no problem lines"
+            )
+        }
+    }
+}

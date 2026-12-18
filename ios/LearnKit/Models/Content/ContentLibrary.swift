@@ -17,13 +17,23 @@ public struct ContentLibrary: Sendable {
     public private(set) var issues: [ContentIssue] = []
     /// The pack version loaded for each unit id (empty when loaded from a folder).
     public private(set) var packVersions: [String: Int] = [:]
+    /// Live step definitions (Teach It Back, Prompt Duel, Explain), bundled with the app.
+    public var liveContent: LiveContent = .empty
 
     public init() {}
 
     /// The content packs bundled in the app (the launch units), loaded through `ContentStore`.
     /// The packs are built from the repo's `content/` by `pnpm bundle-packs` in `pipeline/`.
     public static func bundled(in bundle: Bundle = .main) -> ContentLibrary {
-        ContentStore.bundled(in: bundle).load()
+        var library = ContentStore.bundled(in: bundle).load()
+        library.liveContent = .bundled(in: bundle)
+        return library
+    }
+
+    /// Downloaded packs (newer versions published after this build) in front of the bundled ones.
+    /// This is what the app shows; see `ContentStore.installed()`.
+    public static func installed(in bundle: Bundle = .main) -> ContentLibrary {
+        ContentStore.installed(in: bundle).load()
     }
 
     /// Loads every JSON file under `units/`, `lessons/`, and `exercises/` in `root`.
@@ -45,22 +55,51 @@ public struct ContentLibrary: Sendable {
         return library
     }
 
-    /// The playable steps of a lesson (teach cards and exercises), in the order the lesson lists
-    /// them. Refs this build can't play yet (pools, live items, missing ids) are skipped with a
-    /// logged warning.
+    /// The playable steps of a lesson (teach cards, exercises, and live steps), in the order the
+    /// lesson lists them. A live step whose definition this build doesn't have plays its saved
+    /// version. Refs this build can't play (pools, missing ids) are skipped with a logged warning.
     public func playableItems(in lesson: Lesson) -> [LessonItem] {
-        lesson.exercises.compactMap { ref in
+        lesson.exercises.flatMap { ref -> [LessonItem] in
             switch ref {
-            case .staticExercise(let id, _):
-                if let exercise = exercises[id] { return .exercise(exercise) }
+            case .staticExercise(let id, let explain):
+                guard let exercise = exercises[id] else { break }
+                // `explain: true` adds the live Explain step right after the item (S22).
+                if explain, exercise.type == .spotHallucination, let item = liveContent.explain(itemId: id) {
+                    // The authored saved version when this build has it, else one built from the rubric.
+                    let authored = item.fallbackId == id ? nil : exercises[item.fallbackId]
+                    let fallback = authored ?? ExplainFallback.exercise(for: item, unitId: lesson.unitId)
+                    return [.exercise(exercise), .live(LiveStep(kind: .explain(item), fallback: fallback))]
+                }
+                return [.exercise(exercise)]
             case .teachCard(let id):
-                if let card = teachCards[id] { return .teachCard(card) }
-            case .pool, .live, .unknown:
+                if let card = teachCards[id] { return [.teachCard(card)] }
+            case .live(let live):
+                if let item = liveItem(live) { return [item] }
+            case .pool, .unknown:
                 break
             }
             Self.logger.warning("Skipping exercise ref \(String(describing: ref), privacy: .public) in \(lesson.id, privacy: .public)")
-            return nil
+            return []
         }
+    }
+
+    /// A live ref as a step. Every live step needs its saved version (the pipeline rejects a
+    /// lesson without one), so a ref whose fallback is missing is skipped.
+    func liveItem(_ ref: LessonExerciseRef.LiveRef) -> LessonItem? {
+        guard let fallback = exercises[ref.fallbackId] else { return nil }
+        switch ref.type {
+        case ExerciseType.teachItBack.rawValue:
+            if let id = ref.exerciseId, let item = liveContent.teachItBack(id: id) {
+                return .live(LiveStep(kind: .teachItBack(item), fallback: fallback))
+            }
+        case ExerciseType.promptDuel.rawValue:
+            if let id = ref.goalId, let goal = liveContent.promptDuelGoal(id: id) {
+                return .live(LiveStep(kind: .promptDuel(goal), fallback: fallback))
+            }
+        default:
+            break
+        }
+        return .exercise(fallback)
     }
 
     /// The playable graded exercises of a lesson, in order (teach cards left out).

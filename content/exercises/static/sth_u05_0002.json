@@ -1,0 +1,57 @@
+{
+  "id": "sth_u05_0002",
+  "type": "spotHallucination",
+  "unitId": "u05",
+  "concepts": [
+    "follow-up",
+    "hallucination"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "explanation": "The schedule says 7 a.m., not 7 p.m. A follow-up that quotes the line fixes it fast.",
+  "payload": {
+    "task": "Summarize the gym's class schedule.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Yoga: Mondays at 6 p.m.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " Spin: Wednesdays at 7 a.m.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Yoga is on Mondays at 6 p.m.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": " Spin is on Wednesdays at 7 p.m.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "wrong-number",
+    "ai": {
+      "claim": "Here's the schedule.",
+      "caughtLine": "You're right. Spin is at 7 a.m."
+    }
+  }
+}

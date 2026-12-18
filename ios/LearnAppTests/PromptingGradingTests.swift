@@ -20,6 +20,8 @@ func storedAnswerGradesCorrect(_ exercise: Exercise) -> Bool {
     case .tapThePart(let item): grade(item, selectedSpanIds: Set(item.payload.answerSpanIds)).isCorrect
     case .sortIt(let item):
         grade(item, assignments: Dictionary(uniqueKeysWithValues: item.payload.items.map { ($0.id, $0.group) })).isCorrect
+    case .codeReview(let item):
+        grade(item, verdict: item.payload.verdict, selectedLines: Set(item.payload.problemLines)).isCorrect
     case .spotHallucination(let item):
         grade(
             item,

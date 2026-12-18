@@ -121,3 +121,17 @@ export function effectiveStreak(
   const missed = daysBetween(lastActiveDate, today) - 1;
   return missed <= freezes ? current : 0;
 }
+
+/** POST /progress/merge-guest body: the access token of the guest the learner just left. */
+export const MergeGuestRequestSchema = z.object({
+  guestAccessToken: z.string().min(1).max(8192),
+}).strict();
+
+/** POST /progress/merge-guest response: how many lessons and how much XP moved. */
+export const MergeGuestResponseSchema = z.object({
+  merged: z.literal(true),
+  lessons: z.number().int().nonnegative(),
+  xp: z.number().int().nonnegative(),
+}).strict();
+
+export type MergeGuestResponse = z.infer<typeof MergeGuestResponseSchema>;

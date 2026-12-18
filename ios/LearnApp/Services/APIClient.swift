@@ -42,6 +42,26 @@ actor APIClient {
         try await send("sparks/claim-daily", method: "POST", body: Optional<EmptyRequest>.none, accessToken: accessToken)
     }
 
+    /// `POST /ai/teach-back`: grades one sentence against the item's stored rubric (1 Spark).
+    func teachBack(_ body: TeachItBackRequest, accessToken: String) async throws -> RubricResponse {
+        try await send("ai/teach-back", method: "POST", body: body, accessToken: accessToken, timeout: Self.liveAITimeout)
+    }
+
+    /// `POST /ai/prompt-duel`: a literal assistant answers the prompt; the goal's stored checks
+    /// score the answer and a stored rubric scores the prompt (1 Spark).
+    func promptDuel(_ body: PromptDuelRequest, accessToken: String) async throws -> PromptDuelResponse {
+        try await send("ai/prompt-duel", method: "POST", body: body, accessToken: accessToken, timeout: Self.liveAITimeout)
+    }
+
+    /// `POST /ai/explain-bug`: grades why a claim is wrong against the item's stored explanation
+    /// (1 Spark). The path keeps its pre-pivot name.
+    func explain(_ body: ExplainRequest, accessToken: String) async throws -> RubricResponse {
+        try await send("ai/explain-bug", method: "POST", body: body, accessToken: accessToken, timeout: Self.liveAITimeout)
+    }
+
+    /// Live AI calls give up after 20 seconds and fall back (docs/19-screens.md, "Live AI rules").
+    static let liveAITimeout: TimeInterval = 20
+
     /// `POST /progress/sync`: stores a batch of progress events (at most
     /// `ProgressSyncRequest.maxEvents`) and returns the streak, XP total, and Spark balance.
     func syncProgress(_ events: [ProgressEvent], accessToken: String) async throws -> ProgressSyncResponse {
@@ -58,14 +78,27 @@ actor APIClient {
         try await send("daily-bug/result", method: "POST", body: body, accessToken: accessToken)
     }
 
+    /// `POST /progress/merge-guest`: moves the guest's synced progress into this account and
+    /// deletes the guest (issue #212). `guestAccessToken` is the session the learner just left.
+    func mergeGuest(guestAccessToken: String, accessToken: String) async throws -> MergeGuestResponse {
+        try await send(
+            "progress/merge-guest",
+            method: "POST",
+            body: MergeGuestRequest(guestAccessToken: guestAccessToken),
+            accessToken: accessToken
+        )
+    }
+
     private func send<Response: Decodable & Sendable>(
         _ path: String,
         method: String,
         body: (some Encodable & Sendable)?,
-        accessToken: String
+        accessToken: String,
+        timeout: TimeInterval? = nil
     ) async throws -> Response {
         var request = URLRequest(url: functionsURL.appending(path: path))
         request.httpMethod = method
+        if let timeout { request.timeoutInterval = timeout }
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         if let body {
@@ -76,6 +109,8 @@ actor APIClient {
         let response: HTTPURLResponse
         do {
             (data, response) = try await transport.send(request)
+        } catch let error as URLError where error.code == .timedOut {
+            throw APIError.timeout
         } catch {
             throw APIError.network
         }
@@ -94,6 +129,8 @@ actor APIClient {
 /// Errors from the product API. `code` is the backend's error code (`UNAUTHORIZED`, `NOT_FOUND`, ...).
 nonisolated enum APIError: Error, Equatable, Sendable {
     case network
+    /// The request took longer than its timeout.
+    case timeout
     case invalidResponse
     case server(status: Int, code: String)
 }
@@ -132,4 +169,16 @@ nonisolated struct PatchMeAck: Decodable, Sendable {}
 nonisolated struct DeleteMeResponse: Decodable, Equatable, Sendable {
     let deleted: Bool
     let appleTokenRevoked: Bool
+}
+
+/// `POST /progress/merge-guest` body (`MergeGuestRequestSchema`).
+nonisolated struct MergeGuestRequest: Encodable, Sendable {
+    let guestAccessToken: String
+}
+
+/// `POST /progress/merge-guest` response (`MergeGuestResponseSchema`).
+nonisolated struct MergeGuestResponse: Decodable, Equatable, Sendable {
+    let merged: Bool
+    let lessons: Int
+    let xp: Int
 }
