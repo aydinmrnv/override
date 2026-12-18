@@ -25,6 +25,8 @@ export interface VerifyDeps {
   links: LinkChecker;
   /** Recorded model runs. Without it, recorded-run items fail verification. */
   records?: RecordStore;
+  /** Pinned model ids. When set, only runs on these models count, and each needs runs. */
+  pinnedModels?: readonly string[];
 }
 
 /** Pass counts from recorded runs, kept for `verification.runs`. */
@@ -77,11 +79,11 @@ async function typeChecks(item: Exercise, deps: VerifyDeps, onRates: (r: RunRate
     case "spotHallucination":
       return [...checkSpotHallucination(item.payload), ...checkSpotHallucinationFix(item.payload, item.basedOn)];
     case "pickBetterPrompt":
-      return recorded(await checkPickBetterPrompt(item.id, item.payload, records));
+      return recorded(await checkPickBetterPrompt(item.id, item.payload, records, deps.pinnedModels));
     case "buildThePrompt":
-      return recorded(await checkBuildThePrompt(item.id, item.payload, records));
+      return recorded(await checkBuildThePrompt(item.id, item.payload, records, deps.pinnedModels));
     case "predictAISays":
-      return recorded(await checkPredictAISays(item.id, item.payload, records));
+      return recorded(await checkPredictAISays(item.id, item.payload, records, deps.pinnedModels));
     case "multipleChoice":
     case "sortIt":
     case "tapThePart":
