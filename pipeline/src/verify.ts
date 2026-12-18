@@ -85,6 +85,8 @@ async function typeChecks(item: Exercise, deps: VerifyDeps, onRates: (r: RunRate
     case "predictAISays":
       return recorded(await checkPredictAISays(item.id, item.payload, records, deps.pinnedModels));
     case "multipleChoice":
+    case "fillBlank":
+    case "orderSteps":
     case "sortIt":
     case "tapThePart":
       return [checkCitedFact(item.basedOn)];

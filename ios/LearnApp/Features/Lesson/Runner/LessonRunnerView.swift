@@ -202,6 +202,10 @@ struct LessonRunnerView: View {
             TapTheLineExerciseView(item: item, onAnswer: session.record)
         case .multipleChoice(let item):
             MultipleChoiceExerciseView(item: item, onAnswer: session.record)
+        case .fillBlank(let item):
+            FillBlankExerciseView(item: item, onAnswer: session.record)
+        case .orderSteps(let item):
+            OrderStepsExerciseView(item: item, onAnswer: session.record)
         case .sortIt(let item):
             SortItExerciseView(item: item, onAnswer: session.record)
         case .tapThePart(let item):

@@ -78,11 +78,17 @@ Every exercise item:
 ```json
 { "code": ["let total = 0;", "for (let i = 0; i {{0}} items.length; i++) {"], "blanks": [{ "accepted": ["<"] }], "wordBank": ["<", "<=", ">", "=="] }
 ```
+For prompts, `text` replaces `code` (exactly one of the two is set). `prompt` (the question above it) is optional; the app shows "Fill in the blanks." when it is missing.
+```json
+{ "prompt": "Fill in the blanks so the AI knows the format and the length.", "text": "Summarize this report for my team {{0}}, {{1}}.", "blanks": [{ "accepted": ["in 3 bullets"] }, { "accepted": ["under 60 words"] }], "wordBank": ["make it good", "in 3 bullets", "under 60 words", "as you see fit"] }
+```
+Placeholders are `{{0}}` to `{{n-1}}`, each once, one per blank. Every accepted token is in `wordBank`, the bank has at least one distractor, and each chip can be placed once.
 
 **orderSteps**
 ```json
-{ "prompt": "Put these in order.", "items": ["...", "..."], "correctOrder": [2, 0, 1, 3] }
+{ "prompt": "Put these in order.", "items": ["...", "..."], "correctOrder": [2, 0, 1, 3], "acceptedOrders": [[2, 1, 0, 3]] }
 ```
+`items` are shown in the stored order, so that order must not already be a right answer. `correctOrder` lists item indices in the right sequence; `acceptedOrders` (optional) lists other right sequences. Code steps (AI for Coding) set the envelope `language` and render in SF Mono.
 
 **multipleChoice**
 ```json

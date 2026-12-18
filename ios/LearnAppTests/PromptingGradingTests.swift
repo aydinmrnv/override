@@ -10,6 +10,11 @@ func storedAnswerGradesCorrect(_ exercise: Exercise) -> Bool {
     case .predictOutput(let item): grade(item, answerIndex: item.payload.answerIndex).isCorrect
     case .tapTheLine(let item): grade(item, selectedLines: Set(item.payload.answerLines)).isCorrect
     case .multipleChoice(let item): grade(item, answerIndex: item.payload.answerIndex).isCorrect
+    case .fillBlank(let item):
+        grade(item, fills: Dictionary(uniqueKeysWithValues: item.payload.blanks.enumerated().compactMap { index, blank in
+            blank.accepted.first.map { (index, $0) }
+        })).isCorrect
+    case .orderSteps(let item): grade(item, order: item.payload.correctOrder).isCorrect
     case .pickBetterPrompt(let item): grade(item, answerIndex: item.payload.answerIndex).isCorrect
     case .predictAISays(let item): grade(item, answerIndex: item.payload.answerIndex).isCorrect
     case .tapThePart(let item): grade(item, selectedSpanIds: Set(item.payload.answerSpanIds)).isCorrect
