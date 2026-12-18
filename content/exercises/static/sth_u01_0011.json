@@ -1,0 +1,69 @@
+{
+  "id": "sth_u01_0011",
+  "type": "spotHallucination",
+  "unitId": "u01",
+  "concepts": [
+    "hallucination",
+    "checking"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+    },
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "explanation": "The Harvard study isn't on your list and may not exist. Invented sources look just like real ones.",
+  "payload": {
+    "task": "Step 2: Which sources in its answer are real?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Your reading list: City Transport Report 2024",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " and the Bike Survey 2023.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Sources: City Transport Report 2024,",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": " Bike Survey 2023,",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": " and Harvard Cycling Study 2022.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "invented-source",
+    "ai": {
+      "claim": "These are my sources.",
+      "caughtLine": "You're right. That study isn't in your sources, so I've removed it."
+    }
+  }
+}
