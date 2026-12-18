@@ -1,3 +1,4 @@
+import Brand
 import DesignSystem
 import Grading
 import Models
@@ -8,40 +9,57 @@ import SwiftUI
 struct LessonRunnerView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(ProgressStore.self) private var progress: ProgressStore?
+    /// `nil` in previews, which then play boss levels in full.
+    @Environment(PurchaseService.self) private var purchases: PurchaseService?
+    /// Uploads the finished lesson to the account. `nil` in previews and tests.
+    @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
 
     @State private var session: LessonSession?
     @State private var confirmsQuit = false
     @State private var showsOutOfHearts = false
+    /// The paywall after a boss level's free preview (S33, trigger `boss`).
+    @State private var showsBossPaywall = false
     /// The teach card reopened from the result banner ("Review the idea").
     @State private var reviewedCard: TeachCard?
     /// When the current session started, for the time on lesson complete.
     @State private var startedAt = Date.now
     /// Frozen when the last step is done, so the lesson complete numbers never move.
     @State private var completion: LessonCompleteSummary?
+    /// Frozen when the last checkpoint question is done (S31).
+    @State private var checkpointResult: CheckpointResult?
 
     private let library: ContentLibrary?
     private let heartsStore: HeartsStore?
+    /// Saves the completed lesson and grows the streak. `nil` saves nothing (previews).
+    private let progressStore: ProgressStore?
     /// The most recent completed lesson, for "Practice without hearts". `nil` hides the option.
     private let reviewLessonId: String?
+    /// The checkpoint's unit and test out, in `.checkpoint` mode.
+    private let checkpoint: CheckpointLaunch?
 
     /// Loads `lessonId` from `library`. A missing lesson shows an error state.
     ///
     /// - Parameters:
     ///   - heartsStore: The learner's hearts. Supplies the starting count (`nil` when
     ///     unlimited) and loses a heart for each wrong answer in `.lesson` mode.
+    ///   - progressStore: Saves the lesson when it is completed and grows the streak.
     ///   - reviewLessonId: The most recent completed lesson, offered as review mode when the
     ///     learner runs out of hearts.
+    ///   - checkpoint: The checkpoint's unit and test out, in `.checkpoint` mode.
     init(
         lessonId: String,
         library: ContentLibrary = .bundled(),
         mode: LessonSession.Mode = .lesson,
         heartsStore: HeartsStore? = nil,
-        reviewLessonId: String? = nil
+        progressStore: ProgressStore? = nil,
+        reviewLessonId: String? = nil,
+        checkpoint: CheckpointLaunch? = nil
     ) {
         self.library = library
         self.heartsStore = heartsStore
+        self.progressStore = progressStore
         self.reviewLessonId = reviewLessonId
+        self.checkpoint = checkpoint
         let session = library.lessons[lessonId].map {
             LessonSession(
                 lesson: $0,
@@ -54,10 +72,12 @@ struct LessonRunnerView: View {
         _session = State(initialValue: session)
     }
 
-    init(session: LessonSession, heartsStore: HeartsStore? = nil) {
+    init(session: LessonSession, heartsStore: HeartsStore? = nil, progressStore: ProgressStore? = nil) {
         self.library = nil
         self.heartsStore = heartsStore
+        self.progressStore = progressStore
         self.reviewLessonId = nil
+        self.checkpoint = nil
         session.onHeartLost = { heartsStore?.loseOne() }
         _session = State(initialValue: session)
     }
@@ -111,6 +131,10 @@ struct LessonRunnerView: View {
                 onClose: { dismiss() }
             )
         }
+        .sheet(isPresented: $showsBossPaywall, onDismiss: { afterBossPaywall(session) }) {
+            PaywallScreen(trigger: .boss)
+        }
+        .onChange(of: isPaid, initial: true) { applyPreviewLimit(to: session) }
         .sheet(item: $reviewedCard) { card in
             TeachCardView(card: card) { reviewedCard = nil }
                 .presentationDragIndicator(.visible)
@@ -140,6 +164,14 @@ struct LessonRunnerView: View {
                     }
                     .animation(animation, value: session.currentResult)
             }
+        case .previewEnded:
+            // Behind the paywall, and what stays if it is swiped away.
+            endState(
+                systemImage: "flag.checkered",
+                title: Text("Preview done"),
+                message: Text("The full boss level is part of \(Brand.appName) \(Brand.paidPlanName)."),
+                button: "End boss level"
+            )
         case .outOfHearts:
             // Behind OutOfHeartsSheet, and what stays if the sheet is swiped away.
             endState(
@@ -149,8 +181,17 @@ struct LessonRunnerView: View {
                 button: "End lesson"
             )
         case .finished:
-            LessonCompleteView(summary: completion ?? summary(of: session)) { dismiss() }
+            if session.mode == .checkpoint {
+                CheckpointResultView(
+                    result: checkpointResult ?? makeCheckpointResult(of: session),
+                    onContinue: { dismiss() },
+                    onRetry: { retryCheckpoint(session) }
+                )
                 .transition(stepTransition)
+            } else {
+                LessonCompleteView(summary: completion ?? summary(of: session)) { dismiss() }
+                    .transition(stepTransition)
+            }
         }
     }
 
@@ -227,6 +268,10 @@ struct LessonRunnerView: View {
     private func advance(_ session: LessonSession) {
         withAnimation(animation) { session.advance() }
         finishIfNeeded(session)
+        if session.phase == .previewEnded {
+            showsBossPaywall = true
+            return
+        }
         guard session.phase == .outOfHearts else { return }
         heartsStore?.refresh()
         // The session copied the count at start. A heart that came back during the lesson
@@ -249,15 +294,32 @@ struct LessonRunnerView: View {
         finishIfNeeded(session)
     }
 
-    /// Freezes the lesson complete numbers once the last step is done.
+    /// Saves the completed lesson once and freezes the lesson complete numbers, with the
+    /// streak change when this lesson met the daily goal.
     private func finishIfNeeded(_ session: LessonSession) {
         guard session.phase == .finished, completion == nil else { return }
-        completion = summary(of: session)
-        recordProgress(session)
+        if session.mode == .checkpoint {
+            finishCheckpoint(session)
+            return
+        }
+        let base = summary(of: session)
+        queueSync(session, xp: base.xp.total)
+        let growth = progressStore?.recordLessonCompletion(
+            lessonId: session.lesson.id,
+            xp: base.xp.total,
+            accuracyPercent: base.accuracyPercent,
+            isReplay: base.isReplay
+        ).streakGrowth
+        completion = LessonCompleteSummary(
+            session: session,
+            duration: base.duration,
+            streak: growth.map { LessonCompleteSummary.StreakChange(from: $0.from, to: $0.to) }
+        )
     }
 
-    /// Queues the finished lesson for progress sync (docs/09-architecture.md, Static lesson).
-    private func recordProgress(_ session: LessonSession) {
+    /// Queues the finished lesson for progress sync (docs/09-architecture.md, Static lesson):
+    /// one attempt per graded answer, then the completion with its XP.
+    private func queueSync(_ session: LessonSession, xp: Int) {
         let types = Dictionary(
             session.steps.compactMap { step in step.exercise.map { ($0.id, $0.type.rawValue) } },
             uniquingKeysWith: { first, _ in first }
@@ -265,16 +327,67 @@ struct LessonRunnerView: View {
         let answers = session.answers.map { answer in
             (exerciseId: answer.exerciseId, type: types[answer.exerciseId] ?? "unknown", correct: answer.isCorrect)
         }
-        progress?.record(ProgressStore.events(
+        progressSync?.record(ProgressSyncQueue.events(
             lessonId: session.lesson.id,
             answers: answers,
-            xp: session.lessonXP.total,
-            isReplay: session.mode != .lesson
+            xp: xp,
+            isReplay: session.mode != .lesson && session.mode != .checkpoint
         ))
     }
 
+    private var isPaid: Bool { purchases?.isPaid ?? true }
+
+    /// Free learners play only a boss level's preview steps; paid learners play it all.
+    private func applyPreviewLimit(to session: LessonSession) {
+        session.previewStepLimit = session.isBoss && !isPaid ? (session.lesson.freePreviewSteps ?? 1) : nil
+    }
+
+    /// After the boss paywall: a purchase goes on to step 2 in place; closing it ends the run
+    /// without saving (S33).
+    private func afterBossPaywall(_ session: LessonSession) {
+        applyPreviewLimit(to: session)
+        guard isPaid else {
+            dismiss()
+            return
+        }
+        withAnimation(animation) { session.continueAfterPreview() }
+        finishIfNeeded(session)
+    }
+
+    /// Saves a passed checkpoint once (a fail saves nothing) and freezes its result. A passed
+    /// test out also marks the skipped lessons complete.
+    private func finishCheckpoint(_ session: LessonSession) {
+        guard checkpointResult == nil else { return }
+        let result = makeCheckpointResult(of: session)
+        if result.passed {
+            queueSync(session, xp: result.xp)
+            progressStore?.recordCheckpointPass(
+                lessonId: session.lesson.id,
+                unitId: checkpoint?.unitId ?? session.lesson.unitId,
+                xp: result.xp,
+                accuracyPercent: result.percent,
+                isRetake: checkpoint?.isRetake ?? false,
+                testOutLessonIds: result.testOutUnits == nil ? [] : checkpoint?.testOutLessonIds ?? []
+            )
+        }
+        checkpointResult = result
+    }
+
+    private func makeCheckpointResult(of session: LessonSession) -> CheckpointResult {
+        CheckpointResult(correct: session.correctCount, total: session.questionCount, launch: checkpoint)
+    }
+
+    /// "Try again" after a failed checkpoint: the same questions from the start.
+    private func retryCheckpoint(_ session: LessonSession) {
+        let items = library?.playableItems(in: session.lesson) ?? session.steps.filter { $0.attempt == 0 }.map(\.item)
+        startedAt = .now
+        checkpointResult = nil
+        withAnimation(animation) {
+            self.session = LessonSession(lesson: session.lesson, items: items, mode: .checkpoint)
+        }
+    }
+
     private func summary(of session: LessonSession) -> LessonCompleteSummary {
-        // Streaks arrive in M5 (docs/15-roadmap.md); the streak row stays hidden until then.
         LessonCompleteSummary(session: session, duration: Date.now.timeIntervalSince(startedAt))
     }
 
@@ -291,6 +404,7 @@ struct LessonRunnerView: View {
         showsOutOfHearts = false
         startedAt = .now
         completion = nil
+        applyPreviewLimit(to: review)
         withAnimation(animation) { session = review }
     }
 
@@ -316,6 +430,7 @@ struct LessonRunnerView: View {
         case .lesson: nil
         case .replay: "Replay: half XP"
         case .review: "Practice: no hearts"
+        case .checkpoint: "Checkpoint: no hearts"
         }
     }
 }

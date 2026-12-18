@@ -1,0 +1,40 @@
+{
+  "id": "ttp_u12_0003",
+  "type": "tapThePart",
+  "unitId": "u12",
+  "concepts": [
+    "secrets"
+  ],
+  "difficulty": 1,
+  "basedOn": [
+    {
+      "label": "OWASP Secrets Management Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "A real key written in the code leaks to anyone who sees it. Load it from an environment variable.",
+  "payload": {
+    "prompt": "Tap the line in this AI code that leaks a secret.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "const url = \"https://api.example.com\";",
+        "role": "ai"
+      },
+      {
+        "id": "s2",
+        "text": " const key = \"my-secret-key-123\";",
+        "role": "ai"
+      },
+      {
+        "id": "s3",
+        "text": " fetch(url, { headers: { key } });",
+        "role": "ai"
+      }
+    ],
+    "answerSpanIds": [
+      "s2"
+    ],
+    "allowsMultiple": false
+  }
+}

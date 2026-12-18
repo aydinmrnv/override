@@ -10,6 +10,7 @@ struct DeleteAccountView: View {
     @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @Environment(HeartsStore.self) private var hearts: HeartsStore?
     @Environment(ProgressStore.self) private var progress: ProgressStore?
+    @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
     @Environment(\.authorizationController) private var authorizationController
     @State private var confirms = false
     @State private var isDeleting = false
@@ -97,7 +98,7 @@ struct DeleteAccountView: View {
         if !isSignedIn {
             isDeleting = true
             await auth.resetGuest()
-            LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress)
+            LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress, sync: progressSync)
             isDeleting = false
             return
         }
@@ -112,7 +113,7 @@ struct DeleteAccountView: View {
         isDeleting = true
         do {
             try await auth.deleteAccount(appleAuthorizationCode: code)
-            LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress)
+            LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress, sync: progressSync)
         } catch {
             failed = true
         }

@@ -80,6 +80,19 @@ public enum XPRules {
         max(0, amount) / 2
     }
 
+    /// Checkpoint XP: 50 on a pass, half on a retake of a passed checkpoint, 0 on a fail.
+    /// Checkpoint answers earn no exercise XP of their own (docs/14-gamification.md, XP).
+    public static func checkpoint(passed: Bool, isRetake: Bool) -> Int {
+        guard passed else { return 0 }
+        return isRetake ? replay(checkpointPassed) : checkpointPassed
+    }
+
+    /// Boss level XP: 20 per step passed, no lesson or perfect bonus; half on a replay.
+    public static func boss(stepsPassed: Int, isReplay: Bool) -> LessonXP {
+        let steps = bossStepPassed * max(0, stepsPassed)
+        return LessonXP(exercises: isReplay ? replay(steps) : steps, completionBonus: 0, perfectBonus: 0)
+    }
+
     /// XP for a completed lesson.
     ///
     /// - Parameters:

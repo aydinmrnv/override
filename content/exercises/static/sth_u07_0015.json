@@ -1,0 +1,62 @@
+{
+  "id": "sth_u07_0015",
+  "type": "spotHallucination",
+  "unitId": "u07",
+  "concepts": [
+    "math-and-counting"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "NIST AI 600-1: Generative AI Profile (confabulation)",
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+    }
+  ],
+  "explanation": "20% of $45 is $9, so you'd pay $36. The saving is right but the final price is wrong, so both steps need checking.",
+  "payload": {
+    "task": "What's 20% off this $45 jacket?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Jacket: $45.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " Sale: 20% off.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The jacket is $45.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "20% off saves you $9,",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "so you pay $38.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2",
+      "a3"
+    ],
+    "hallucinationType": "math-error",
+    "ai": {
+      "claim": "I worked it out."
+    }
+  }
+}

@@ -96,10 +96,10 @@ struct ProgressEventCodingTests {
 }
 
 @MainActor
-struct ProgressStoreTests {
+struct ProgressSyncQueueTests {
     @Test func eventsQueueWithoutASessionAndUploadLater() async {
         let defaults = freshDefaults()
-        let store = ProgressStore(defaults: defaults)
+        let store = ProgressSyncQueue(defaults: defaults)
         store.record([lesson()])
         #expect(store.pending.count == 1)
 
@@ -118,26 +118,26 @@ struct ProgressStoreTests {
 
     @Test func offlineKeepsTheQueueAcrossLaunches() async {
         let defaults = freshDefaults()
-        let first = ProgressStore(defaults: defaults)
+        let first = ProgressSyncQueue(defaults: defaults)
         first.record([lesson("a"), lesson("b")])
         first.api = StubProgressAPI([.fail(APIError.network)])
         await first.flush()
         #expect(first.pending.count == 2)
 
         // Next launch, back online: the same events go up and leave the queue.
-        let relaunched = ProgressStore(defaults: defaults)
+        let relaunched = ProgressSyncQueue(defaults: defaults)
         #expect(relaunched.pending.map(\.clientEventId) == first.pending.map(\.clientEventId))
         let api = StubProgressAPI([.ok(response())])
         relaunched.api = api
         await relaunched.flush()
         #expect(relaunched.pending.isEmpty)
         #expect(api.batches.first?.map(\.clientEventId) == first.pending.map(\.clientEventId))
-        #expect(ProgressStore(defaults: defaults).pending.isEmpty)
-        #expect(ProgressStore(defaults: defaults).streak?.current == 1, "the last streak is cached for offline Home")
+        #expect(ProgressSyncQueue(defaults: defaults).pending.isEmpty)
+        #expect(ProgressSyncQueue(defaults: defaults).streak?.current == 1, "the last streak is cached for offline Home")
     }
 
     @Test func aRetryResendsTheSameIdsSoTheServerCountsOnce() async {
-        let store = ProgressStore(defaults: freshDefaults())
+        let store = ProgressSyncQueue(defaults: freshDefaults())
         store.record([lesson()])
         let api = StubProgressAPI([.fail(APIError.server(status: 500, code: "INTERNAL")), .ok(response())])
         store.api = api
@@ -150,7 +150,7 @@ struct ProgressStoreTests {
     }
 
     @Test func largeQueuesGoUpInServerSizedBatches() async {
-        let store = ProgressStore(defaults: freshDefaults())
+        let store = ProgressSyncQueue(defaults: freshDefaults())
         store.record((0..<450).map { ProgressEvent(kind: .seenItem(itemId: "h-\($0)")) })
         let api = StubProgressAPI([.ok(response()), .ok(response()), .ok(response())])
         store.api = api
@@ -160,7 +160,7 @@ struct ProgressStoreTests {
     }
 
     @Test func anInvalidBatchIsDroppedSoTheQueueNeverJams() async {
-        let store = ProgressStore(defaults: freshDefaults())
+        let store = ProgressSyncQueue(defaults: freshDefaults())
         store.record([lesson()])
         store.api = StubProgressAPI([.fail(APIError.server(status: 400, code: "VALIDATION_ERROR"))])
         await store.flush()
@@ -168,7 +168,7 @@ struct ProgressStoreTests {
     }
 
     @Test func anExpiredSessionKeepsTheQueue() async {
-        let store = ProgressStore(defaults: freshDefaults())
+        let store = ProgressSyncQueue(defaults: freshDefaults())
         store.record([lesson()])
         store.api = StubProgressAPI([.fail(AuthError.invalidSession)])
         await store.flush()
@@ -177,7 +177,7 @@ struct ProgressStoreTests {
 
     @Test func accountChangeKeepsQueuedEventsButClearsTotals() async {
         let defaults = freshDefaults()
-        let store = ProgressStore(defaults: defaults)
+        let store = ProgressSyncQueue(defaults: defaults)
         store.api = StubProgressAPI([.ok(response(streak: 4))])
         await store.flush()
         store.api = nil
@@ -188,11 +188,11 @@ struct ProgressStoreTests {
         #expect(store.streak == nil)
         store.reset()
         #expect(store.pending.isEmpty)
-        #expect(ProgressStore(defaults: defaults).pending.isEmpty)
+        #expect(ProgressSyncQueue(defaults: defaults).pending.isEmpty)
     }
 
     @Test func aFinishedLessonBecomesAttemptsThenTheCompletion() {
-        let events = ProgressStore.events(
+        let events = ProgressSyncQueue.events(
             lessonId: "u01-l01",
             answers: [("e1", "tapTheLine", true), ("e2", "predictOutput", false)],
             xp: 30,

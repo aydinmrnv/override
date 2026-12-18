@@ -10,7 +10,7 @@ nonisolated protocol ProgressAPI: Sendable {
 
 /// Local-first progress (docs/09-architecture.md): every completion is queued on the device
 /// right away and uploaded to `/progress/sync` when there is a session and a connection.
-/// Injected through `@Environment(ProgressStore.self)`.
+/// Injected through `@Environment(ProgressSyncQueue.self)`. The on-device record (lessons, XP, streak, daily goal) is `ProgressStore`; this queue only uploads it.
 ///
 /// Rules (docs/decisions/open/2026-12-17-progress-sync-rules.md):
 /// - The queue survives app restarts. A batch leaves it only after the server stored it, so
@@ -20,7 +20,7 @@ nonisolated protocol ProgressAPI: Sendable {
 /// - A batch the server rejects as invalid (`VALIDATION_ERROR`) is dropped, so one bad event
 ///   can never block the queue forever.
 @Observable
-final class ProgressStore {
+final class ProgressSyncQueue {
     static let queueKey = "progress.queue"
     static let streakKey = "progress.streak"
     static let xpKey = "progress.xpTotal"
@@ -123,7 +123,7 @@ final class ProgressStore {
     }
 }
 
-extension ProgressStore {
+extension ProgressSyncQueue {
     /// The events for a finished lesson: one attempt per graded answer, then the completion
     /// with its XP. Nothing is recorded for a lesson that ended out of hearts.
     static func events(

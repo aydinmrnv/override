@@ -4,12 +4,14 @@ import SwiftUI
 @main
 struct LearnApp: App {
     @State private var purchases: PurchaseService
-    @State private var heartsStore = HeartsStore()
+    @State private var heartsStore = HeartsStore(now: DebugClock.now)
+    @State private var progressStore = ProgressStore.live(now: DebugClock.now)
     @State private var onboardingStore = OnboardingStore()
     @State private var authService = AuthService.live()
     // Its API follows the account (see `.onChange(of: authService.userId)` below).
     @State private var sparksStore = SparksStore()
-    @State private var progressStore = ProgressStore()
+    // Uploads finished lessons to `/progress/sync`; its API follows the account too.
+    @State private var progressSync = ProgressSyncQueue()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -27,6 +29,7 @@ struct LearnApp: App {
                 .environment(authService)
                 .environment(sparksStore)
                 .environment(progressStore)
+                .environment(progressSync)
                 .tint(LearnColor.accent)
                 // Every install starts as a guest (anonymous session), retried when offline.
                 .task { await authService.start() }
@@ -35,6 +38,12 @@ struct LearnApp: App {
                     heartsStore.hasUnlimitedHearts = isPaid
                     // A new plan brings the monthly Spark grant.
                     Task { await sparksStore.refresh() }
+                    // Paid learners get 2 streak freezes a month instead of milestone freezes.
+                    progressStore?.setPaid(isPaid)
+                }
+                // The goal picked in onboarding (S3) drives the daily goal strip and the streak.
+                .onChange(of: onboardingStore.answers.dailyGoal, initial: true) { _, goal in
+                    progressStore?.setDailyGoal(lessonsPerDay: goal.lessons)
                 }
                 // RevenueCat follows the account: guest, signed in, or signed out.
                 // So do Sparks: the store calls the API with this account's token.
@@ -45,23 +54,25 @@ struct LearnApp: App {
                     Task { await sparksStore.refresh() }
                     // Queued progress follows the learner on this device to the new account;
                     // only the totals mirrored from the old one are cleared.
-                    if oldUserId != userId { progressStore.clearTotals() }
-                    progressStore.api = userId == nil ? nil : authService.progressAPI()
-                    progressStore.onSparkBalance = { [sparksStore] balance in sparksStore.update(remaining: balance) }
-                    Task { await progressStore.flush() }
+                    if oldUserId != userId { progressSync.clearTotals() }
+                    progressSync.api = userId == nil ? nil : authService.progressAPI()
+                    progressSync.onSparkBalance = { [sparksStore] balance in sparksStore.update(remaining: balance) }
+                    Task { await progressSync.flush() }
                 }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             // Stores refilled hearts and keeps a clock-moved-back timer restart.
             heartsStore.refresh()
+            // Settles the streak for days missed while the app was away and recounts today's goal.
+            progressStore?.refresh()
             Task { await authService.start() }
             // A subscription can expire or renew while the app is in the background.
             Task { await purchases.refresh() }
             // Claims today's free Sparks (or the monthly grant) and syncs the balance.
             Task { await sparksStore.refresh() }
             // Back online or back in the app: upload anything queued offline.
-            Task { await progressStore.flush() }
+            Task { await progressSync.flush() }
         }
     }
 }

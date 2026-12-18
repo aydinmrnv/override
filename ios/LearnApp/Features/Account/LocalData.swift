@@ -3,9 +3,19 @@ import Foundation
 /// Clears what this device keeps about the learner, so the app returns to Welcome
 /// (sign out, account deletion, guest reset; docs/19-screens.md, S45 and Settings).
 enum LocalData {
-    static func wipe(onboarding: OnboardingStore?, hearts: HeartsStore?, progress: ProgressStore?) {
+    /// - Parameters:
+    ///   - progress: Lessons, XP and the streak on this device.
+    ///   - sync: The upload queue and the totals mirrored from the server. Sign out flushes it
+    ///     first, so what was queued is on the account before the device copy goes.
+    static func wipe(
+        onboarding: OnboardingStore?,
+        hearts: HeartsStore?,
+        progress: ProgressStore?,
+        sync: ProgressSyncQueue?
+    ) {
         hearts?.reset()
-        progress?.reset()
         onboarding?.reset()
+        progress?.reset()
+        sync?.reset()
     }
 }
