@@ -412,6 +412,7 @@ As built (issue #73), the response also has `referenceExplanation` (the stored r
 | `daily_bug_results` | `user_id`, `date`, `solved`, `time_ms` |
 | `referrals` | `inviter_id`, `invitee_id`, `status`, `created_at` |
 | `content_packs` | `unit_id`, `version`, `path`, `checksum`, `item_count`, `published_at` |
+| `content_retired_items` | `item_id`, `retired_at` (items pulled after shipping; returned by `GET /content/manifest`) |
 | `leagues` (V1.1) | `week`, `tier`, `user_id`, `xp` |
 
 ## Spark reasons (enum)

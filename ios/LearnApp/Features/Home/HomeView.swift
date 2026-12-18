@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Learn tab: the learning path (docs/19-screens.md, S8).
 struct HomeView: View {
-    private static let library = ContentLibrary.bundled()
+    private static let library = ContentLibrary.installed()
 
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
     @Environment(SparksStore.self) private var sparksStore: SparksStore?

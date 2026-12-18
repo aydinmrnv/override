@@ -20,6 +20,7 @@ import { generateCommand } from "./generate/command.ts";
 import { startReviewServer } from "./review/server.ts";
 import { moveApproved } from "./review/store.ts";
 import { spawnSync } from "node:child_process";
+import { publishCommand } from "./publish-command.ts";
 import { AnthropicProvider, FixtureProvider, GeminiProvider, type FixtureOutputs, type Provider } from "./runs/providers.ts";
 import { estimate, formatUSD, itemsRecordedOn, recordJobs } from "./runs/runner.ts";
 import { ExerciseSchema, type Exercise } from "./schemas.ts";
@@ -68,7 +69,12 @@ Needs ANTHROPIC_API_KEY (model and price: GENERATION_MODEL_JSON).
   pnpm content review --batch <id> --move
 Opens the local review tool (127.0.0.1 only): every draft rendered with its verification, approve /
 reject / edit with keyboard shortcuts, recorded runs, and label mode. --move moves a batch's approved
-items into content/exercises/static. Reviewer name: REVIEWER, else git user.name.`;
+items into content/exercises/static. Reviewer name: REVIEWER, else git user.name.
+
+  pnpm content publish [--unit <u03> ...] [--dry-run]
+Uploads the bundled packs (pnpm bundle-packs) to Supabase Storage and records them in content_packs,
+so apps download them on next launch. Refuses stale packs and items that fail verification.
+Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.`;
 
 /** Relative paths: try the caller's directory first (pnpm sets INIT_CWD), then the repo root. */
 function resolveTarget(p: string): string {
@@ -353,6 +359,8 @@ async function main(argv: string[]): Promise<number> {
       return generateCommand(rest, REPO_ROOT);
     case "review":
       return review(rest);
+    case "publish":
+      return publishCommand(rest, { repoRoot: REPO_ROOT, pipelineDir: PIPELINE_DIR, pipelineVersion: PIPELINE_VERSION });
     case undefined:
     case "help":
     case "--help":

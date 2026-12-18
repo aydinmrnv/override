@@ -78,6 +78,16 @@ pnpm content generate --unit u06 --count 40             # needs ANTHROPIC_API_KE
 
 Drafts Spot the Hallucination items from `content/generation/specs/<unit>.json` with the strong model (structured output, Batch API for 20 or more). Each draft is verified (source tags, schema, links, length, no em dashes) and written to a review batch in `content/drafts/`. Items that fail are logged in the batch's `failed` list and can never be approved. `--fixtures <file>` uses canned drafts instead of the model (see `test/fixtures/generation-drafts.json`).
 
+## Publish
+
+```bash
+pnpm content publish --dry-run          # what would be uploaded
+pnpm content publish                    # needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
+pnpm content publish --unit u03
+```
+
+Uploads the bundled packs to the `content-packs` Storage bucket (`packs/<unit>/v<n>.json`) and records them in `content_packs`; apps fetch `GET /content/manifest` on launch, download newer packs, and show them on the next launch. Run `pnpm bundle-packs` and commit first: publishing refuses stale packs, re-verifies every item (no bypass), and never overwrites a published version.
+
 ## Review
 
 ```bash
@@ -93,7 +103,7 @@ The server listens on 127.0.0.1 only. Reviewer name: `REVIEWER`, else `git confi
 
 ## Live definitions
 
-Prompt Duel goals, Teach It Back items, and Explain steps live in `content/live/<kind>/<id>.json`. `pnpm bundle-packs` verifies them and writes the passing ones to `backend/supabase/functions/_shared/content/live.json` (it prints why any are held). Prompt Duel goals need recorded runs first: `pnpm content record --live`. Never edit `live.json` by hand; `pnpm test` fails when it is stale. Backend tests use `live.sample.json` instead.
+Prompt Duel goals, Teach It Back items, and Explain steps live in `content/live/<kind>/<id>.json`. `pnpm bundle-packs` verifies them and writes the passing ones to `backend/supabase/functions/_shared/content/live.json` and the app's copy `ios/LearnApp/Resources/live-content.json` (it prints why any are held). Prompt Duel goals need recorded runs first: `pnpm content record --live`. Never edit `live.json` by hand; `pnpm test` fails when it is stale. Backend tests use `live.sample.json` instead.
 
 Every live definition needs a static fallback. `pnpm content fallback --id <liveId>` (or `--all` for every definition missing one) drafts it into a review batch in `content/drafts/` and points the definition at it. `pnpm content verify --path content/lessons` checks that every live lesson step names a definition and a fallback in its unit.
 
