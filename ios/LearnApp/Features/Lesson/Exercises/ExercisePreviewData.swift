@@ -30,4 +30,28 @@ enum ExercisePreviewData {
             answerLines: [0]
         )
     )
+
+    static let codeReview = CodeReview(
+        id: "cr_preview",
+        unitId: "u12",
+        concepts: ["secrets"],
+        difficulty: 1,
+        language: .javascript,
+        explanation: "The API key is in frontend code, so anyone can copy it. Keep keys on a server.",
+        payload: CodeReviewPayload(
+            prTitle: "Add API call for weather",
+            prDescription: "Fetches the weather and shows it. Works great!",
+            fileName: "weather.js",
+            code: [
+                "async function showWeather(city) {",
+                "  const key = \"WEATHER-KEY-123\";",
+                "  const res = await fetch(`https://api.example.com/weather?q=${city}&key=${key}`);",
+                "  const data = await res.json();",
+                "  render(data);",
+                "}",
+            ],
+            verdict: .security,
+            problemLines: [1]
+        )
+    )
 }

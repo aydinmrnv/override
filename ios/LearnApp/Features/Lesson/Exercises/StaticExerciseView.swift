@@ -32,6 +32,8 @@ struct StaticExerciseView: View {
             PredictAISaysExerciseView(item: item, onAnswer: onAnswer)
         case .spotHallucination(let item):
             SpotHallucinationExerciseView(item: item, onAnswer: onAnswer)
+        case .codeReview(let item):
+            CodeReviewExerciseView(item: item, onAnswer: onAnswer)
         }
     }
 }

@@ -17,6 +17,7 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
     case buildThePrompt(BuildThePrompt)
     case predictAISays(PredictAISays)
     case spotHallucination(SpotHallucination)
+    case codeReview(CodeReview)
 
     public var id: String { item.id }
     public var type: ExerciseType { item.type }
@@ -35,6 +36,7 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .buildThePrompt(let item): item
         case .predictAISays(let item): item
         case .spotHallucination(let item): item
+        case .codeReview(let item): item
         }
     }
 
@@ -60,6 +62,7 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .buildThePrompt: self = .buildThePrompt(try BuildThePrompt(from: decoder))
         case .predictAISays: self = .predictAISays(try PredictAISays(from: decoder))
         case .spotHallucination: self = .spotHallucination(try SpotHallucination(from: decoder))
+        case .codeReview: self = .codeReview(try CodeReview(from: decoder))
         default: throw ContentError.unsupportedExerciseType(id: probe.id, type: type)
         }
     }
@@ -77,6 +80,7 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .buildThePrompt(let item): try item.encode(to: encoder)
         case .predictAISays(let item): try item.encode(to: encoder)
         case .spotHallucination(let item): try item.encode(to: encoder)
+        case .codeReview(let item): try item.encode(to: encoder)
         }
     }
 }
