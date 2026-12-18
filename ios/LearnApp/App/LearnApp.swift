@@ -19,6 +19,8 @@ struct LearnApp: App {
     /// Off until a PostHog key is set (docs/17-operations.md).
     @State private var analytics = Analytics.live(config: AppConfig.load())
     @AppStorage(Analytics.enabledKey) private var shareAnalytics = Analytics.enabledByDefault
+    /// Offline notes on Learn and Profile (lessons themselves never need a connection).
+    @State private var network = NetworkMonitor.live()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -40,6 +42,7 @@ struct LearnApp: App {
                 .environment(progressStore)
                 .environment(progressSync)
                 .environment(\.analytics, analytics)
+                .environment(network)
                 .tint(LearnColor.accent)
                 // Every install starts as a guest (anonymous session), retried when offline.
                 .task { await authService.start() }
