@@ -16,6 +16,8 @@ enum LocalData {
         hearts?.reset()
         onboarding?.reset()
         progress?.reset()
+        // Unfinished boss runs belong to the device progress, so they go with it.
+        if progress != nil { BossRunStore().reset() }
         sync?.reset()
     }
 }
