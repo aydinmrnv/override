@@ -8,6 +8,8 @@ import SwiftUI
 struct PathView: View {
     let model: PathModel
     let onOpen: (PathModel.Node) -> Void
+    /// A free learner tapped a node in an early access unit: open the paywall.
+    var onEarlyAccess: () -> Void = {}
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedNodeId: String?
@@ -33,7 +35,13 @@ struct PathView: View {
     }
 
     private func nodeView(_ node: PathModel.Node) -> some View {
-        PathNodeView(node: node) { selectedNodeId = node.id }
+        PathNodeView(node: node) {
+            if node.isEarlyAccessLocked {
+                onEarlyAccess()
+            } else {
+                selectedNodeId = node.id
+            }
+        }
             .popover(isPresented: isSelected(node)) {
                 Group {
                     if node.kind == .checkpoint, node.isPlayable {

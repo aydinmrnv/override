@@ -10,6 +10,7 @@ struct HomeView: View {
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
     @Environment(SparksStore.self) private var sparksStore: SparksStore?
     @Environment(ProgressStore.self) private var progressStore: ProgressStore?
+    @Environment(PurchaseService.self) private var purchases: PurchaseService?
     @State private var launch: LessonLaunch?
     @State private var showsOutOfHearts = false
     /// Opened once `OutOfHeartsSheet` is gone, so a cover never opens over a sheet.
@@ -18,6 +19,7 @@ struct HomeView: View {
     @State private var blockedLessonId: String?
     @State private var hasScrolledToCurrent = false
     @State private var showsSparkStore = false
+    @State private var showsEarlyAccessPaywall = false
 
     var body: some View {
         NavigationStack {
@@ -29,7 +31,7 @@ struct HomeView: View {
                         if let progressStore {
                             DailyGoalStrip(progress: progressStore.goalProgress)
                         }
-                        PathView(model: path) { node in
+                        PathView(model: path, onOpen: { node in
                             if node.kind == .checkpoint {
                                 // No hearts needed (S30), so no out of hearts check.
                                 launch = LessonLaunch(lessonId: node.id, mode: .checkpoint,
@@ -37,7 +39,7 @@ struct HomeView: View {
                             } else {
                                 open(node.id, mode: node.state == .complete ? .replay : .lesson)
                             }
-                        }
+                        }, onEarlyAccess: { showsEarlyAccessPaywall = true })
                     }
                     .padding(.horizontal, Spacing.screen)
                     .padding(.vertical, Spacing.sm)
@@ -68,6 +70,9 @@ struct HomeView: View {
             .sheet(isPresented: $showsSparkStore) {
                 SparkStoreView()
             }
+            .fullScreenCover(isPresented: $showsEarlyAccessPaywall) {
+                PaywallScreen(trigger: .earlyAccess)
+            }
             .sheet(isPresented: $showsOutOfHearts, onDismiss: openPendingLaunch) {
                 OutOfHeartsSheet(
                     context: .path,
@@ -88,7 +93,13 @@ struct HomeView: View {
     }
 
     private var path: PathModel {
-        PathModel(library: Self.library, completedLessonIds: progressStore?.completedLessonIds ?? [])
+        PathModel(
+            library: Self.library,
+            completedLessonIds: progressStore?.completedLessonIds ?? [],
+            isPaid: purchases?.isPaid ?? false,
+            // Early access ends on the learner's own calendar day (DebugClock for testers).
+            today: Models.Unit.day(of: DebugClock.now())
+        )
     }
 
     /// "Practice without hearts": the most recent completed lesson in review mode.

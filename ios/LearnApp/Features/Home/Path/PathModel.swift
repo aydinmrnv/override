@@ -18,6 +18,10 @@ import Models
 ///   items 2 and 23). It is available once the unit's checkpoint is passed (or, for a unit
 ///   whose checkpoint has no content yet, once its playable lessons are done), locked before
 ///   that, and coming soon without content. It is never the current node.
+/// - Early access (docs/19-screens.md S8 states): a unit whose `freeFrom` is still ahead is
+///   playable as normal for paid learners (tagged "Early access"). For free learners every
+///   node is locked, nothing in it is ever current or a test out, and it never blocks the
+///   units after it; tapping one opens the paywall (trigger `early_access`).
 nonisolated struct PathModel: Hashable {
     nonisolated struct UnitSection: Hashable, Identifiable {
         let id: String
@@ -29,6 +33,15 @@ nonisolated struct PathModel: Hashable {
         /// Lessons in this unit, coming soon ones included.
         let total: Int
         let nodes: [Node]
+        /// Set while the unit is early access.
+        var earlyAccess: EarlyAccess?
+    }
+
+    nonisolated enum EarlyAccess: Hashable {
+        /// Paid: playable now, tagged "Early access".
+        case open
+        /// Free: locked until this local day (`YYYY-MM-DD`).
+        case lockedUntil(String)
     }
 
     nonisolated struct Node: Hashable, Identifiable {
@@ -54,10 +67,13 @@ nonisolated struct PathModel: Hashable {
         /// Graded questions, for "13 questions from the whole unit" and a boss level's steps.
         /// 0 for lessons.
         var questionCount = 0
+        /// In an early access unit the learner can't play yet (free): tapping opens the paywall.
+        var isEarlyAccessLocked = false
 
         /// Whether tapping opens a lesson (Start or Replay), or a locked checkpoint (test out).
         var isPlayable: Bool {
-            state == .current || state == .available || state == .complete
+            guard !isEarlyAccessLocked else { return false }
+            return state == .current || state == .available || state == .complete
                 || (kind == .checkpoint && state == .locked)
         }
     }
@@ -78,16 +94,26 @@ nonisolated struct PathModel: Hashable {
     ///   - completedLessonIds: Lessons the learner finished at least once.
     ///   - questionCount: Graded questions this build can play in a lesson (checkpoint
     ///     questions, boss level steps).
+    ///   - isPaid: Paid learners play early access units now.
+    ///   - today: The learner's local day (`YYYY-MM-DD`), for early access. Nil: no unit is early.
     init(
         units: [Models.Unit],
         lessons: [String: Lesson],
         isPlayable: (Lesson) -> Bool,
         completedLessonIds: Set<String>,
-        questionCount: (Lesson) -> Int = { _ in 0 }
+        questionCount: (Lesson) -> Int = { _ in 0 },
+        isPaid: Bool = false,
+        today: String? = nil
     ) {
         var currentId: String?
         var sections: [UnitSection] = []
         for (index, unit) in units.sorted(by: { $0.id < $1.id }).enumerated() {
+            let isEarly = today.map { unit.isEarlyAccess(today: $0) } ?? false
+            if isEarly, !isPaid {
+                sections.append(Self.lockedEarlySection(unit, number: index + 1, lessons: lessons,
+                                                        completedLessonIds: completedLessonIds))
+                continue
+            }
             var nodes: [Node] = []
             for (lessonIndex, lessonId) in unit.lessonIds.enumerated() {
                 let lesson = lessons[lessonId]
@@ -164,23 +190,73 @@ nonisolated struct PathModel: Hashable {
                 title: unit.title,
                 completed: unit.lessonIds.filter(completedLessonIds.contains).count,
                 total: unit.lessonIds.count,
-                nodes: nodes
+                nodes: nodes,
+                earlyAccess: isEarly ? .open : nil
             ))
         }
         self.units = sections
         self.currentLessonId = currentId
     }
+
+    /// A free learner's early access unit: every node locked, none current.
+    private static func lockedEarlySection(
+        _ unit: Models.Unit,
+        number: Int,
+        lessons: [String: Lesson],
+        completedLessonIds: Set<String>
+    ) -> UnitSection {
+        var nodes: [Node] = []
+        for (lessonIndex, lessonId) in unit.lessonIds.enumerated() {
+            nodes.append(Node(
+                id: lessonId,
+                kind: .lesson(number: lessonIndex + 1),
+                title: lessons[lessonId]?.title ?? "",
+                state: .locked,
+                lessonsInUnit: unit.lessonIds.count,
+                estimatedMinutes: lessons[lessonId]?.estimatedMinutes,
+                isEarlyAccessLocked: true
+            ))
+        }
+        for (id, kind) in [(unit.checkpointLessonId, Node.Kind.checkpoint), (unit.bossLessonId, .boss)] {
+            guard let id else { continue }
+            nodes.append(Node(
+                id: id,
+                kind: kind,
+                title: lessons[id]?.title ?? "",
+                state: .locked,
+                lessonsInUnit: unit.lessonIds.count,
+                estimatedMinutes: lessons[id]?.estimatedMinutes,
+                isEarlyAccessLocked: true
+            ))
+        }
+        return UnitSection(
+            id: unit.id,
+            number: number,
+            title: unit.title,
+            completed: unit.lessonIds.filter(completedLessonIds.contains).count,
+            total: unit.lessonIds.count,
+            nodes: nodes,
+            earlyAccess: .lockedUntil(unit.freeFrom ?? "")
+        )
+    }
 }
 
 extension PathModel {
     /// The path for the bundled content and the learner's progress.
-    nonisolated init(library: ContentLibrary, completedLessonIds: Set<String>) {
+    nonisolated init(
+        library: ContentLibrary,
+        completedLessonIds: Set<String>,
+        isPaid: Bool = false,
+        today: String? = nil
+    ) {
         self.init(
             units: Array(library.units.values),
             lessons: library.lessons,
             isPlayable: { !library.playableItems(in: $0).isEmpty },
             completedLessonIds: completedLessonIds,
-            questionCount: { library.playableExercises(in: $0).count }
+            questionCount: { library.playableExercises(in: $0).count },
+            isPaid: isPaid,
+            today: today
         )
     }
 
