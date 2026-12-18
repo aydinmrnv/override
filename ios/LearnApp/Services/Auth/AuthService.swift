@@ -126,9 +126,15 @@ final class AuthService {
     }
 
     /// Leaves the guest and signs in to the Apple ID's existing account ("Use that progress").
+    /// What the guest already synced moves into that account (`POST /progress/merge-guest`,
+    /// issue #212); a failed merge never blocks the switch, the guest just stays on the server.
     func switchToAppleAccount(_ credential: AppleCredential, nonce: String) async throws {
         guard let client else { throw AuthError.notConfigured }
+        let guestToken = status == .guest ? try? await accessToken() : nil
         setSession(try await client.signInWithApple(idToken: credential.idToken, nonce: nonce))
+        if let guestToken, let api, let token = try? await accessToken() {
+            _ = try? await api.mergeGuest(guestAccessToken: guestToken, accessToken: token)
+        }
     }
 
     /// The Spark calls with this account's token, or nil in builds without an API.

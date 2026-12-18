@@ -6,6 +6,9 @@ import { createProgressHandler, type ProgressDeps } from "./handler.ts";
 
 const USER: AuthUser = { id: "6f1c1a2e-3b4d-4c5e-8f90-112233445566", isAnonymous: true };
 const URL_SYNC = "http://localhost/functions/v1/progress/sync";
+const URL_MERGE = "http://localhost/functions/v1/progress/merge-guest";
+const GUEST: AuthUser = { id: "7f1c1a2e-3b4d-4c5e-8f90-112233445566", isAnonymous: true };
+const SIGNED_IN: AuthUser = { id: "8f1c1a2e-3b4d-4c5e-8f90-112233445566", isAnonymous: false };
 const RESPONSE = {
   streak: { current: 1, longest: 1, lastActiveDate: "2026-12-17", freezes: 0 },
   xp: { total: 60 },
@@ -34,6 +37,9 @@ const attempt = {
 function handler(overrides: Partial<ProgressDeps> = {}, seen: SyncRequest[] = []) {
   return createProgressHandler({
     authenticate: () => Promise.resolve(USER),
+    userForToken: () => Promise.resolve(GUEST),
+    mergeGuest: () => Promise.resolve({ merged: true, lessons: 2, xp: 20 }),
+    deleteUser: () => Promise.resolve(),
     sync: (_user, body) => {
       seen.push(body);
       return Promise.resolve(RESPONSE);
@@ -125,4 +131,60 @@ Deno.test("effectiveStreak shows 0 once missed days exceed the freezes", () => {
   assertEquals(effectiveStreak(5, "2026-12-15", 0, "2026-12-17"), 0, "one missed day, no freeze");
   assertEquals(effectiveStreak(5, "2026-12-15", 1, "2026-12-17"), 5, "one missed day, one freeze");
   assertEquals(effectiveStreak(5, "2026-11-30", 1, "2026-12-02"), 5, "across a month end");
+});
+
+function merge(body: unknown, overrides: Partial<ProgressDeps> = {}) {
+  return handler({ authenticate: () => Promise.resolve(SIGNED_IN), ...overrides })(
+    new Request(URL_MERGE, { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }),
+  );
+}
+
+Deno.test("merge-guest moves the guest's progress, then deletes the guest", async () => {
+  const calls: string[] = [];
+  const res = await merge({ guestAccessToken: "guest-token" }, {
+    userForToken: (token) => {
+      calls.push(`token:${token}`);
+      return Promise.resolve(GUEST);
+    },
+    mergeGuest: (guest, target) => {
+      calls.push(`merge:${guest.id}->${target.id}`);
+      return Promise.resolve({ merged: true, lessons: 2, xp: 20 });
+    },
+    deleteUser: (user) => {
+      calls.push(`delete:${user.id}`);
+      return Promise.resolve();
+    },
+  });
+  assertEquals(res.status, 200);
+  assertEquals(await res.json(), { merged: true, lessons: 2, xp: 20 });
+  assertEquals(calls, ["token:guest-token", `merge:${GUEST.id}->${SIGNED_IN.id}`, `delete:${GUEST.id}`]);
+});
+
+Deno.test("merge-guest refuses anything but a different guest, and guests as the target", async () => {
+  const cases: [string, Partial<ProgressDeps>, unknown][] = [
+    ["target is a guest", { authenticate: () => Promise.resolve(GUEST) }, { guestAccessToken: "t" }],
+    ["source is signed in", { userForToken: () => Promise.resolve({ ...SIGNED_IN, id: GUEST.id }) }, {
+      guestAccessToken: "t",
+    }],
+    ["same user", { userForToken: () => Promise.resolve({ ...SIGNED_IN, isAnonymous: true }) }, {
+      guestAccessToken: "t",
+    }],
+    ["bad token", { userForToken: () => Promise.reject(new Error("bad")) }, { guestAccessToken: "t" }],
+    ["missing token", {}, {}],
+    ["unknown field", {}, { guestAccessToken: "t", userId: GUEST.id }],
+    ["not JSON", {}, "nope"],
+  ];
+  for (const [name, overrides, body] of cases) {
+    let merged = false;
+    const res = await merge(body, {
+      ...overrides,
+      mergeGuest: () => {
+        merged = true;
+        return Promise.resolve({ merged: true, lessons: 0, xp: 0 });
+      },
+    });
+    assertEquals(res.status, 400, name);
+    assertEquals((await res.json()).error.code, "VALIDATION_ERROR", name);
+    assertEquals(merged, false, name);
+  }
 });

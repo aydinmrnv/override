@@ -48,6 +48,17 @@ actor APIClient {
         try await send("progress/sync", method: "POST", body: ProgressSyncRequest(events: events), accessToken: accessToken)
     }
 
+    /// `POST /progress/merge-guest`: moves the guest's synced progress into this account and
+    /// deletes the guest (issue #212). `guestAccessToken` is the session the learner just left.
+    func mergeGuest(guestAccessToken: String, accessToken: String) async throws -> MergeGuestResponse {
+        try await send(
+            "progress/merge-guest",
+            method: "POST",
+            body: MergeGuestRequest(guestAccessToken: guestAccessToken),
+            accessToken: accessToken
+        )
+    }
+
     private func send<Response: Decodable & Sendable>(
         _ path: String,
         method: String,
@@ -122,4 +133,16 @@ nonisolated struct PatchMeAck: Decodable, Sendable {}
 nonisolated struct DeleteMeResponse: Decodable, Equatable, Sendable {
     let deleted: Bool
     let appleTokenRevoked: Bool
+}
+
+/// `POST /progress/merge-guest` body (`MergeGuestRequestSchema`).
+nonisolated struct MergeGuestRequest: Encodable, Sendable {
+    let guestAccessToken: String
+}
+
+/// `POST /progress/merge-guest` response (`MergeGuestResponseSchema`).
+nonisolated struct MergeGuestResponse: Decodable, Equatable, Sendable {
+    let merged: Bool
+    let lessons: Int
+    let xp: Int
 }
