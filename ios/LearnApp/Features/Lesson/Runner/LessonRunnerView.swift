@@ -30,6 +30,9 @@ struct LessonRunnerView: View {
     @State private var checkpointResult: CheckpointResult?
     /// When the current step appeared, for `exercise_answer` duration.
     @State private var stepShownAt = Date.now
+    /// Set when this lesson reached a streak milestone: S46 shows after Continue.
+    @State private var milestone: Streak.Growth?
+    @State private var showsMilestone = false
 
     private let library: ContentLibrary?
     private let heartsStore: HeartsStore?
@@ -198,15 +201,18 @@ struct LessonRunnerView: View {
                 button: "End lesson"
             )
         case .finished:
-            if session.mode == .checkpoint {
+            if showsMilestone, let milestone {
+                StreakMilestoneView(growth: milestone) { dismiss() }
+                    .transition(stepTransition)
+            } else if session.mode == .checkpoint {
                 CheckpointResultView(
                     result: checkpointResult ?? makeCheckpointResult(of: session),
-                    onContinue: { dismiss() },
+                    onContinue: continueAfterComplete,
                     onRetry: { retryCheckpoint(session) }
                 )
                 .transition(stepTransition)
             } else {
-                LessonCompleteView(summary: completion ?? summary(of: session)) { dismiss() }
+                LessonCompleteView(summary: completion ?? summary(of: session), onContinue: continueAfterComplete)
                     .transition(stepTransition)
             }
         }
@@ -355,6 +361,7 @@ struct LessonRunnerView: View {
             analytics.track(.streakExtended(length: growth.to))
             if let milestone = growth.milestone { analytics.track(.streakMilestone(length: milestone)) }
         }
+        if growth?.milestone != nil { milestone = growth }
         completion = LessonCompleteSummary(
             session: session,
             duration: base.duration,
@@ -411,16 +418,27 @@ struct LessonRunnerView: View {
         ))
         if result.passed {
             queueSync(session, xp: result.xp)
-            progressStore?.recordCheckpointPass(
+            let growth = progressStore?.recordCheckpointPass(
                 lessonId: session.lesson.id,
                 unitId: checkpoint?.unitId ?? session.lesson.unitId,
                 xp: result.xp,
                 accuracyPercent: result.percent,
                 isRetake: checkpoint?.isRetake ?? false,
                 testOutLessonIds: result.testOutUnits == nil ? [] : checkpoint?.testOutLessonIds ?? []
-            )
+            ).streakGrowth
+            if growth?.milestone != nil { milestone = growth }
         }
         checkpointResult = result
+    }
+
+    /// Continue on lesson complete or a checkpoint result: the streak milestone first (S46),
+    /// when this lesson reached one, then the cover closes.
+    private func continueAfterComplete() {
+        if milestone != nil, !showsMilestone {
+            withAnimation(animation) { showsMilestone = true }
+        } else {
+            dismiss()
+        }
     }
 
     private func makeCheckpointResult(of session: LessonSession) -> CheckpointResult {

@@ -103,3 +103,16 @@ public enum SparkCheck {
         return balance >= cost
     }
 }
+
+/// Streak milestone Sparks. The server grants them during progress sync (`sync_progress`).
+public enum StreakBonus {
+    /// Sparks per milestone (docs/14-gamification.md): 7 days +20, 30 days +50, 100 days +150.
+    public static func amount(forDays days: Int) -> Int {
+        switch days {
+        case 7: 20
+        case 30: 50
+        case 100: 150
+        default: 0
+        }
+    }
+}
