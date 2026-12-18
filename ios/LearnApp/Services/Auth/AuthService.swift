@@ -76,6 +76,12 @@ final class AuthService {
         startTask = nil
     }
 
+    /// The `PATCH /me` call with this account's token, or nil in builds without an API.
+    func profileAPI() -> (any ProfileAPI)? {
+        guard let api else { return nil }
+        return SessionProfileAPI(api: api) { [self] in try await self.accessToken() }
+    }
+
     /// A valid access token for the product API, refreshing or creating the guest as needed.
     func accessToken() async throws -> String {
         guard let client else { throw AuthError.notConfigured }

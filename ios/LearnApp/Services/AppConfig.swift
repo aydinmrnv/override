@@ -16,6 +16,18 @@ nonisolated struct AppConfig: Equatable, Sendable {
     var termsURL: URL? { websiteURL?.appending(path: "terms/") }
     var privacyURL: URL? { websiteURL?.appending(path: "privacy/") }
 
+    /// Terms of Use for the paywall: our own page when the website is set, otherwise
+    /// Apple's standard EULA, so the paywall always carries a Terms link (App Review).
+    var paywallTermsURL: URL { Self.paywallTermsURL(for: self) }
+
+    /// Works without a config too (a build with no API base URL still shows Terms).
+    static func paywallTermsURL(for config: AppConfig?) -> URL {
+        config?.termsURL ?? appleStandardEULA
+    }
+
+    /// Apple's Licensed Application End User License Agreement.
+    static let appleStandardEULA = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+
     enum Key {
         static let apiBaseURL = "APIBaseURL"
         static let supabaseAnonKey = "SupabaseAnonKey"

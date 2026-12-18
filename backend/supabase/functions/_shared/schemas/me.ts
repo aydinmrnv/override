@@ -63,3 +63,33 @@ export const DeleteMeResponseSchema = z.object({
 }).strict();
 
 export type DeleteMeResponse = z.infer<typeof DeleteMeResponseSchema>;
+
+/** Values for `experienceLevel` after the pivot: how often the learner uses AI (docs/13-backend-api.md). */
+export const AI_FREQUENCIES = ["daily", "weekly", "sometimes", "rarely"] as const;
+/** Values for `goal`: what the learner uses AI for most. */
+export const AI_GOALS = ["work", "school", "writing", "coding", "everyday"] as const;
+
+function isTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * PATCH /me body (issue #211): the onboarding answers and settings the app keeps in sync.
+ * Every field is optional, at least one is required, and unknown fields are rejected.
+ * `null` clears an answer.
+ */
+export const PatchMeBodySchema = z.object({
+  experienceLevel: z.enum(AI_FREQUENCIES).nullable().optional(),
+  goal: z.enum(AI_GOALS).nullable().optional(),
+  dailyGoalMinutes: z.number().int().min(1).max(240).nullable().optional(),
+  timezone: z.string().min(1).max(64).refine(isTimeZone, "timezone must be an IANA time zone").optional(),
+  reminderTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "reminderTime must be HH:MM").nullable().optional(),
+  reminderAuto: z.boolean().optional(),
+}).strict().refine((body) => Object.keys(body).length > 0, "Send at least one field.");
+
+export type PatchMeBody = z.infer<typeof PatchMeBodySchema>;

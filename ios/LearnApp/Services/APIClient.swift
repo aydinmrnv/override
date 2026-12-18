@@ -26,6 +26,12 @@ actor APIClient {
         )
     }
 
+    /// `PATCH /me`: saves onboarding answers, the daily goal, and the time zone. The server
+    /// answers with the `GET /me` body; the app only needs to know it succeeded.
+    func patchMe(_ patch: ProfilePatch, accessToken: String) async throws -> PatchMeAck {
+        try await send("me", method: "PATCH", body: patch, accessToken: accessToken)
+    }
+
     /// `GET /sparks`: balance, allowance, and recent ledger entries.
     func getSparks(accessToken: String) async throws -> SparksSummary {
         try await send("sparks", method: "GET", body: Optional<EmptyRequest>.none, accessToken: accessToken)
@@ -108,6 +114,9 @@ nonisolated struct DeleteMeRequest: Encodable, Sendable {
         case appleAuthorizationCode
     }
 }
+
+/// `PATCH /me` response. It is the `GET /me` body; no field is read yet.
+nonisolated struct PatchMeAck: Decodable, Sendable {}
 
 /// `DELETE /me` response (`DeleteMeResponseSchema`).
 nonisolated struct DeleteMeResponse: Decodable, Equatable, Sendable {

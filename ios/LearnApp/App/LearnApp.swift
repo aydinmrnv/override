@@ -12,6 +12,8 @@ struct LearnApp: App {
     @State private var sparksStore = SparksStore()
     // Uploads finished lessons to `/progress/sync`; its API follows the account too.
     @State private var progressSync = ProgressSyncQueue()
+    // Sends onboarding answers to the account with PATCH /me (#211); follows the account too.
+    @State private var profileSync = ProfileSync()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -45,6 +47,8 @@ struct LearnApp: App {
                 .onChange(of: onboardingStore.answers.dailyGoal, initial: true) { _, goal in
                     progressStore?.setDailyGoal(lessonsPerDay: goal.lessons)
                 }
+                .onChange(of: onboardingStore.answers) { syncProfile() }
+                .onChange(of: onboardingStore.hasOnboarded) { syncProfile() }
                 // RevenueCat follows the account: guest, signed in, or signed out.
                 // So do Sparks: the store calls the API with this account's token.
                 .onChange(of: authService.userId, initial: true) { oldUserId, userId in
@@ -58,6 +62,9 @@ struct LearnApp: App {
                     progressSync.api = userId == nil ? nil : authService.progressAPI()
                     progressSync.onSparkBalance = { [sparksStore] balance in sparksStore.update(remaining: balance) }
                     Task { await progressSync.flush() }
+                    if oldUserId != userId { profileSync.reset() }
+                    profileSync.api = userId == nil ? nil : authService.profileAPI()
+                    syncProfile()
                 }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -73,6 +80,14 @@ struct LearnApp: App {
             Task { await sparksStore.refresh() }
             // Back online or back in the app: upload anything queued offline.
             Task { await progressSync.flush() }
+            // Retries a profile update that failed offline, and picks up a time zone change.
+            syncProfile()
         }
+    }
+
+    private func syncProfile() {
+        let answers = onboardingStore.answers
+        let hasOnboarded = onboardingStore.hasOnboarded
+        Task { await profileSync.sync(answers: answers, hasOnboarded: hasOnboarded) }
     }
 }
