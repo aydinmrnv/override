@@ -163,4 +163,8 @@ export const THRESHOLDS = {
   predictKeyRate: 0.7,
   /** ...and each distractor behavior this often or less. */
   predictDistractorRate: 0.1,
+  /** Prompt Duel: the reference prompt passes every requirement this often or more (over all runs)... */
+  duelReferencePassRate: 0.8,
+  /** ...and each weak prompt fails at least one requirement this often or more. */
+  duelWeakFailRate: 0.6,
 } as const;

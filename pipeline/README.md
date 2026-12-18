@@ -69,6 +69,10 @@ pnpm content verify --path content/exercises --write
 - `record` never decides pass or fail. `verify` scores the records with each item's fixed checks against the thresholds.
 - Predict What the AI Will Say outputs need a reviewer label before they can pass.
 
+## Live definitions
+
+Prompt Duel goals, Teach It Back items, and Explain steps live in `content/live/<kind>/<id>.json`. `pnpm bundle-packs` verifies them and writes the passing ones to `backend/supabase/functions/_shared/content/live.json` (it prints why any are held). Prompt Duel goals need recorded runs first: `pnpm content record --live`. Never edit `live.json` by hand; `pnpm test` fails when it is stale. Backend tests use `live.sample.json` instead.
+
 ## Bundled content packs
 
 ```bash

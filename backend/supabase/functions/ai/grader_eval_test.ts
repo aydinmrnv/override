@@ -8,7 +8,7 @@ import { DEFAULT_PRICES } from "../_shared/ai/pricing.ts";
 import type { AIRuntime } from "../_shared/ai/run.ts";
 import { DEFAULT_PRIMARY_MODEL } from "../_shared/ai/runtime.ts";
 import { TEACH_BACK } from "../_shared/ai/use-cases.ts";
-import { bundledCatalog } from "../_shared/live-content.ts";
+import { sampleCatalog } from "../_shared/live-sample.ts";
 import { runRubric } from "./teach-back.ts";
 
 const key = Deno.env.get("ANTHROPIC_API_KEY");
@@ -34,7 +34,7 @@ Deno.test({
       timeoutMs: 15_000,
       now: () => performance.now(),
     };
-    const item = bundledCatalog().teachItBack("tib_u01_0001")!;
+    const item = sampleCatalog().teachItBack("tib_u01_0001")!;
     for (const [answer, expected] of CASES) {
       const out = await runRubric(rt, TEACH_BACK, item, answer, { userId: "eval", tier: "free" });
       assertEquals(out.result, expected, answer);
