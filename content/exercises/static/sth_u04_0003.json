@@ -1,0 +1,58 @@
+{
+  "id": "sth_u04_0003",
+  "type": "spotHallucination",
+  "unitId": "u04",
+  "concepts": [
+    "json"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    }
+  ],
+  "explanation": "You asked for item and qty only, and the order never mentions a color. Check that JSON has exactly your fields and real values.",
+  "payload": {
+    "task": "Turn my order into JSON with fields: item, qty.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Order: 2 mugs.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "{\"item\": \"mug\",",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": " \"qty\": 2,",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": " \"color\": \"blue\"}",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Here's your JSON."
+    }
+  }
+}
