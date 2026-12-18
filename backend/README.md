@@ -98,6 +98,17 @@ Put local values in `backend/supabase/.env` (git-ignored). Later secrets (AI pro
 
 The app reads the project URL and the anon (publishable) key from an xcconfig per build configuration, never from Swift source.
 
+## RevenueCat webhook
+
+`POST /revenuecat/webhook` (function `revenuecat`) records purchases, keeps subscription state, and credits Spark packs. To switch it on:
+
+1. Pick a long random secret, for example `openssl rand -hex 32`.
+2. `supabase secrets set REVENUECAT_WEBHOOK_AUTH=<secret>` and `supabase functions deploy revenuecat`.
+3. RevenueCat dashboard > Project > Integrations > Webhooks: URL `https://<project>.supabase.co/functions/v1/revenuecat/webhook`, Authorization header value `<secret>` (with or without `Bearer `), all events, both environments.
+4. Send a test event from the dashboard. It is recorded in `revenuecat_events` with outcome `ignored`.
+
+Without `REVENUECAT_WEBHOOK_AUTH` every request is refused. The app logs in to RevenueCat with the Supabase user id, so `app_user_id` is the learner; a purchase under any other id is stored as `unmatched` and moves to the learner on a later `TRANSFER`.
+
 ## Sign in with Apple setup (owner, one time)
 
 1. Apple Developer > Certificates, Identifiers & Profiles > Identifiers: open the app's App ID (the neutral bundle id) and enable **Sign in with Apple**.
