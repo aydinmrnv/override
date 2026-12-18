@@ -42,11 +42,15 @@ struct LiveContentTests {
     }
 
     @Test func bundledCopyDecodes() throws {
+        // The ids change as the pipeline publishes live definitions, so only the shape is checked.
         let content = try JSONDecoder().decode(LiveContent.self, from: Data(contentsOf: appLive))
         #expect(content.formatVersion == 1)
-        #expect(content.teachItBack(id: "tib_u01_0001")?.keyIdeas.isEmpty == false)
-        #expect(content.promptDuelGoal(id: "goal_email_bullets")?.requirements.map(\.kind) == [.bulletCount, .wordCount, .includesAny])
-        #expect(content.explain(itemId: "sh_u05_0001")?.context != nil)
+        for item in content.teachItBack + content.explain {
+            #expect(!item.keyIdeas.isEmpty, "\(item.id) has no key ideas")
+        }
+        for goal in content.promptDuel {
+            #expect(!goal.requirements.isEmpty, "\(goal.id) has no requirements")
+        }
     }
 
     @Test func appBundleHasTheLiveContent() {
