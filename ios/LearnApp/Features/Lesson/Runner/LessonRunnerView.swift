@@ -1,3 +1,4 @@
+import Brand
 import DesignSystem
 import Grading
 import Models
@@ -8,10 +9,14 @@ import SwiftUI
 struct LessonRunnerView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// `nil` in previews, which then play boss levels in full.
+    @Environment(PurchaseService.self) private var purchases: PurchaseService?
 
     @State private var session: LessonSession?
     @State private var confirmsQuit = false
     @State private var showsOutOfHearts = false
+    /// The paywall after a boss level's free preview (S33, trigger `boss`).
+    @State private var showsBossPaywall = false
     /// The teach card reopened from the result banner ("Review the idea").
     @State private var reviewedCard: TeachCard?
     /// When the current session started, for the time on lesson complete.
@@ -124,6 +129,10 @@ struct LessonRunnerView: View {
                 onClose: { dismiss() }
             )
         }
+        .sheet(isPresented: $showsBossPaywall, onDismiss: { afterBossPaywall(session) }) {
+            PaywallScreen(trigger: .boss)
+        }
+        .onChange(of: isPaid, initial: true) { applyPreviewLimit(to: session) }
         .sheet(item: $reviewedCard) { card in
             TeachCardView(card: card) { reviewedCard = nil }
                 .presentationDragIndicator(.visible)
@@ -153,6 +162,14 @@ struct LessonRunnerView: View {
                     }
                     .animation(animation, value: session.currentResult)
             }
+        case .previewEnded:
+            // Behind the paywall, and what stays if it is swiped away.
+            endState(
+                systemImage: "flag.checkered",
+                title: Text("Preview done"),
+                message: Text("The full boss level is part of \(Brand.appName) \(Brand.paidPlanName)."),
+                button: "End boss level"
+            )
         case .outOfHearts:
             // Behind OutOfHeartsSheet, and what stays if the sheet is swiped away.
             endState(
@@ -249,6 +266,10 @@ struct LessonRunnerView: View {
     private func advance(_ session: LessonSession) {
         withAnimation(animation) { session.advance() }
         finishIfNeeded(session)
+        if session.phase == .previewEnded {
+            showsBossPaywall = true
+            return
+        }
         guard session.phase == .outOfHearts else { return }
         heartsStore?.refresh()
         // The session copied the count at start. A heart that came back during the lesson
@@ -291,6 +312,25 @@ struct LessonRunnerView: View {
             duration: base.duration,
             streak: growth.map { LessonCompleteSummary.StreakChange(from: $0.from, to: $0.to) }
         )
+    }
+
+    private var isPaid: Bool { purchases?.isPaid ?? true }
+
+    /// Free learners play only a boss level's preview steps; paid learners play it all.
+    private func applyPreviewLimit(to session: LessonSession) {
+        session.previewStepLimit = session.isBoss && !isPaid ? (session.lesson.freePreviewSteps ?? 1) : nil
+    }
+
+    /// After the boss paywall: a purchase goes on to step 2 in place; closing it ends the run
+    /// without saving (S33).
+    private func afterBossPaywall(_ session: LessonSession) {
+        applyPreviewLimit(to: session)
+        guard isPaid else {
+            dismiss()
+            return
+        }
+        withAnimation(animation) { session.continueAfterPreview() }
+        finishIfNeeded(session)
     }
 
     /// Saves a passed checkpoint once (a fail saves nothing) and freezes its result. A passed
@@ -342,6 +382,7 @@ struct LessonRunnerView: View {
         showsOutOfHearts = false
         startedAt = .now
         completion = nil
+        applyPreviewLimit(to: review)
         withAnimation(animation) { session = review }
     }
 

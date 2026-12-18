@@ -87,6 +87,12 @@ public enum XPRules {
         return isRetake ? replay(checkpointPassed) : checkpointPassed
     }
 
+    /// Boss level XP: 20 per step passed, no lesson or perfect bonus; half on a replay.
+    public static func boss(stepsPassed: Int, isReplay: Bool) -> LessonXP {
+        let steps = bossStepPassed * max(0, stepsPassed)
+        return LessonXP(exercises: isReplay ? replay(steps) : steps, completionBonus: 0, perfectBonus: 0)
+    }
+
     /// XP for a completed lesson.
     ///
     /// - Parameters:

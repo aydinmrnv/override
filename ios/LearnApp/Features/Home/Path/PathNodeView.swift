@@ -62,7 +62,7 @@ struct PathNodeView: View {
 
     private var fill: Color {
         switch node.state {
-        case .current: LearnColor.accent
+        case .current, .available: LearnColor.accent
         case .complete: LearnColor.success
         case .locked, .comingSoon: LearnColor.surface
         }
@@ -70,7 +70,7 @@ struct PathNodeView: View {
 
     private var glyphColor: Color {
         switch node.state {
-        case .current, .complete: LearnColor.textOnAccent
+        case .current, .available, .complete: LearnColor.textOnAccent
         case .locked, .comingSoon: LearnColor.textTertiary
         }
     }
@@ -82,7 +82,7 @@ struct PathNodeView: View {
         case .lesson:
             switch node.state {
             case .complete: return "checkmark"
-            case .current: return "play.fill"
+            case .current, .available: return "play.fill"
             case .locked: return "lock.fill"
             case .comingSoon: return "clock"
             }
@@ -100,6 +100,7 @@ struct PathNodeView: View {
     private var accessibilityLabel: Text {
         let state: Text = switch node.state {
         case .current: Text("current")
+        case .available: Text("available")
         case .complete: Text("complete")
         case .locked: Text("locked")
         case .comingSoon: Text("coming soon")
@@ -117,7 +118,7 @@ struct PathNodeView: View {
     private var accessibilityHint: Text {
         if node.kind == .checkpoint, node.state == .locked { return Text("Test out") }
         return switch node.state {
-        case .current: Text("Start")
+        case .current, .available: Text("Start")
         case .complete: Text("Replay")
         case .locked, .comingSoon: Text("")
         }

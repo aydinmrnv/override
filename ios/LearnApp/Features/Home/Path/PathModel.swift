@@ -14,7 +14,10 @@ import Models
 ///   lessons are done it is current, and the next unit waits for it. A locked checkpoint can
 ///   still be opened to test out (docs/19-screens.md, S30). A checkpoint without content is
 ///   coming soon and never blocks.
-/// - Boss nodes are "coming soon" until their screen exists (#89).
+/// - A boss level is optional and never gates progress (S32, docs/19-screens.md Part 4,
+///   items 2 and 23). It is available once the unit's checkpoint is passed (or, for a unit
+///   whose checkpoint has no content yet, once its playable lessons are done), locked before
+///   that, and coming soon without content. It is never the current node.
 nonisolated struct PathModel: Hashable {
     nonisolated struct UnitSection: Hashable, Identifiable {
         let id: String
@@ -37,7 +40,8 @@ nonisolated struct PathModel: Hashable {
         }
 
         nonisolated enum State: Hashable {
-            case locked, current, complete, comingSoon
+            /// `available`: open but not next on the path (a boss level).
+            case locked, current, available, complete, comingSoon
         }
 
         let id: String
@@ -47,12 +51,14 @@ nonisolated struct PathModel: Hashable {
         /// Lessons in the node's unit, for "Lesson 2 of 6".
         let lessonsInUnit: Int
         let estimatedMinutes: Int?
-        /// Graded questions, for "13 questions from the whole unit". 0 for lessons.
+        /// Graded questions, for "13 questions from the whole unit" and a boss level's steps.
+        /// 0 for lessons.
         var questionCount = 0
 
         /// Whether tapping opens a lesson (Start or Replay), or a locked checkpoint (test out).
         var isPlayable: Bool {
-            state == .current || state == .complete || (kind == .checkpoint && state == .locked)
+            state == .current || state == .available || state == .complete
+                || (kind == .checkpoint && state == .locked)
         }
     }
 
@@ -70,7 +76,8 @@ nonisolated struct PathModel: Hashable {
     ///   - lessons: Lessons that exist in content, by id.
     ///   - isPlayable: Whether this build can play a lesson (it has playable steps).
     ///   - completedLessonIds: Lessons the learner finished at least once.
-    ///   - questionCount: Graded questions this build can play in a lesson (checkpoints).
+    ///   - questionCount: Graded questions this build can play in a lesson (checkpoint
+    ///     questions, boss level steps).
     init(
         units: [Models.Unit],
         lessons: [String: Lesson],
@@ -129,8 +136,27 @@ nonisolated struct PathModel: Hashable {
                 ))
             }
             if let bossId = unit.bossLessonId {
-                nodes.append(Node(id: bossId, kind: .boss, title: "", state: .comingSoon,
-                                  lessonsInUnit: unit.lessonIds.count, estimatedMinutes: nil))
+                let boss = lessons[bossId]
+                // Lessons and checkpoint done (coming soon ones don't count).
+                let unitDone = nodes.allSatisfy { $0.state == .complete || $0.state == .comingSoon }
+                let state: Node.State = if !(boss.map(isPlayable) ?? false) {
+                    .comingSoon
+                } else if completedLessonIds.contains(bossId) {
+                    .complete
+                } else if unitDone {
+                    .available
+                } else {
+                    .locked
+                }
+                nodes.append(Node(
+                    id: bossId,
+                    kind: .boss,
+                    title: boss?.title ?? "",
+                    state: state,
+                    lessonsInUnit: unit.lessonIds.count,
+                    estimatedMinutes: boss?.estimatedMinutes,
+                    questionCount: boss.map(questionCount) ?? 0
+                ))
             }
             sections.append(UnitSection(
                 id: unit.id,
