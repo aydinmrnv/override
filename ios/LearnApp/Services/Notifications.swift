@@ -113,7 +113,8 @@ nonisolated final class NotificationDelegate: NSObject, UNUserNotificationCenter
         guard let link = response.notification.request.content.userInfo[Notifications.linkKey] as? String,
               let url = URL(string: link)
         else { return }
-        _ = await UIApplication.shared.open(url)
+        // Opened on the main actor, where UIApplication lives (the options dictionary is not Sendable).
+        await MainActor.run { UIApplication.shared.open(url, options: [:], completionHandler: nil) }
     }
 
     func userNotificationCenter(
