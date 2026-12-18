@@ -1,5 +1,7 @@
 import DesignSystem
+import Models
 import SwiftUI
+import UserNotifications
 
 @main
 struct LearnApp: App {
@@ -24,6 +26,7 @@ struct LearnApp: App {
     @State private var dailyCatchStore = DailyCatchStore.live(now: DebugClock.now)
     /// Offline notes on Learn and Profile (lessons themselves never need a connection).
     @State private var network = NetworkMonitor.live()
+    @State private var notifications = Notifications(now: DebugClock.now)
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -31,6 +34,8 @@ struct LearnApp: App {
         let purchases = PurchaseService()
         purchases.start(config: AppConfig.load())
         _purchases = State(initialValue: purchases)
+        // Tapping a reminder opens its `learn://` link.
+        UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
     }
 
     var body: some Scene {
@@ -48,6 +53,7 @@ struct LearnApp: App {
                 .environment(\.analytics, analytics)
                 .environment(dailyCatchStore)
                 .environment(network)
+                .environment(notifications)
                 .tint(LearnColor.accent)
                 // Every install starts as a guest (anonymous session), retried when offline.
                 .task { await authService.start() }
@@ -97,6 +103,11 @@ struct LearnApp: App {
                     dailyCatchStore.api = userId == nil ? nil : authService.dailyCatchAPI()
                     Task { await dailyCatchStore.refresh() }
                 }
+                // Reminders follow the goal, the Daily Catch, the trial, and the settings.
+                .onChange(of: progressStore?.lessonsToday, initial: true) { rescheduleReminders() }
+                .onChange(of: dailyCatchStore.todayResult) { rescheduleReminders() }
+                .onChange(of: purchases.entitlement) { rescheduleReminders() }
+                .onChange(of: notifications.settings) { rescheduleReminders() }
         }
         .onChange(of: scenePhase) { _, phase in
             // Queued analytics go out when the app leaves the screen.
@@ -117,6 +128,7 @@ struct LearnApp: App {
             syncProfile()
             // Today's puzzle (a new day may have started) and results played offline.
             Task { await dailyCatchStore.refresh() }
+            rescheduleReminders()
         }
     }
 
@@ -144,5 +156,19 @@ struct LearnApp: App {
         if arguments.contains("-UITestSkipOnboarding") { store.complete() }
         #endif
         return store
+    }
+
+    /// Replaces pending reminders from the learner's state now (docs/19-screens.md, Notifications).
+    private func rescheduleReminders() {
+        let entitlement = purchases.entitlement
+        let state = ReminderState(
+            streak: progressStore?.streakDays ?? 0,
+            freezes: progressStore?.streak.freezes ?? 0,
+            goalMetToday: progressStore?.goalProgress.isMet ?? false,
+            dailyCatchPlayedToday: dailyCatchStore.todayResult != nil,
+            recentPracticeMinutes: progressStore?.recentPracticeMinutes ?? [],
+            trialEndsAt: entitlement.isTrial ? entitlement.expiresAt : nil
+        )
+        Task { await notifications.reschedule(state: state) }
     }
 }
