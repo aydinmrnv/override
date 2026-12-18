@@ -12,6 +12,11 @@ struct LearnApp: App {
     @State private var sparksStore = SparksStore()
     // Its API follows the account too.
     @State private var liveAI = LiveAIService(monitorsNetwork: true)
+    // Sends onboarding answers to the account with PATCH /me (#211); follows the account too.
+    @State private var profileSync = ProfileSync()
+    /// Off until a PostHog key is set (docs/17-operations.md).
+    @State private var analytics = Analytics.live(config: AppConfig.load())
+    @AppStorage(Analytics.enabledKey) private var shareAnalytics = Analytics.enabledByDefault
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -30,9 +35,12 @@ struct LearnApp: App {
                 .environment(sparksStore)
                 .environment(liveAI)
                 .environment(progressStore)
+                .environment(\.analytics, analytics)
                 .tint(LearnColor.accent)
                 // Every install starts as a guest (anonymous session), retried when offline.
                 .task { await authService.start() }
+                .task { trackAppOpen() }
+                .onChange(of: shareAnalytics) { _, enabled in analytics.optOutChanged(enabled: enabled) }
                 // Paid learners have unlimited hearts (docs/08-monetization.md).
                 .onChange(of: purchases.isPaid, initial: true) { _, isPaid in
                     heartsStore.hasUnlimitedHearts = isPaid
@@ -45,6 +53,8 @@ struct LearnApp: App {
                 .onChange(of: onboardingStore.answers.dailyGoal, initial: true) { _, goal in
                     progressStore?.setDailyGoal(lessonsPerDay: goal.lessons)
                 }
+                .onChange(of: onboardingStore.answers) { syncProfile() }
+                .onChange(of: onboardingStore.hasOnboarded) { syncProfile() }
                 // RevenueCat follows the account: guest, signed in, or signed out.
                 // So do Sparks: the store calls the API with this account's token.
                 .onChange(of: authService.userId, initial: true) { oldUserId, userId in
@@ -53,9 +63,14 @@ struct LearnApp: App {
                     sparksStore.api = userId == nil ? nil : authService.sparksAPI()
                     liveAI.api = userId == nil ? nil : authService.liveAIAPI()
                     Task { await sparksStore.refresh() }
+                    if oldUserId != userId { profileSync.reset() }
+                    profileSync.api = userId == nil ? nil : authService.profileAPI()
+                    syncProfile()
                 }
         }
         .onChange(of: scenePhase) { _, phase in
+            // Queued analytics go out when the app leaves the screen.
+            if phase == .background { Task { await analytics.flush() } }
             guard phase == .active else { return }
             // Stores refilled hearts and keeps a clock-moved-back timer restart.
             heartsStore.refresh()
@@ -66,6 +81,22 @@ struct LearnApp: App {
             Task { await purchases.refresh() }
             // Claims today's free Sparks (or the monthly grant) and syncs the balance.
             Task { await sparksStore.refresh() }
+            // Retries a profile update that failed offline, and picks up a time zone change.
+            syncProfile()
         }
+    }
+
+    private func syncProfile() {
+        let answers = onboardingStore.answers
+        let hasOnboarded = onboardingStore.hasOnboarded
+        Task { await profileSync.sync(answers: answers, hasOnboarded: hasOnboarded) }
+    }
+
+    /// `app_open`, with `is_first_open` true only on the first launch of this install.
+    private func trackAppOpen() {
+        let key = "analytics.hasOpened"
+        let isFirst = !UserDefaults.standard.bool(forKey: key)
+        UserDefaults.standard.set(true, forKey: key)
+        analytics.track(.appOpen(isFirstOpen: isFirst))
     }
 }

@@ -9,6 +9,8 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
     case predictOutput(PredictOutput)
     case tapTheLine(TapTheLine)
     case multipleChoice(MultipleChoice)
+    case fillBlank(FillBlank)
+    case orderSteps(OrderSteps)
     case sortIt(SortIt)
     case tapThePart(TapThePart)
     case pickBetterPrompt(PickBetterPrompt)
@@ -25,6 +27,8 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .predictOutput(let item): item
         case .tapTheLine(let item): item
         case .multipleChoice(let item): item
+        case .fillBlank(let item): item
+        case .orderSteps(let item): item
         case .sortIt(let item): item
         case .tapThePart(let item): item
         case .pickBetterPrompt(let item): item
@@ -48,6 +52,8 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .predictOutput: self = .predictOutput(try PredictOutput(from: decoder))
         case .tapTheLine: self = .tapTheLine(try TapTheLine(from: decoder))
         case .multipleChoice: self = .multipleChoice(try MultipleChoice(from: decoder))
+        case .fillBlank: self = .fillBlank(try FillBlank(from: decoder))
+        case .orderSteps: self = .orderSteps(try OrderSteps(from: decoder))
         case .sortIt: self = .sortIt(try SortIt(from: decoder))
         case .tapThePart: self = .tapThePart(try TapThePart(from: decoder))
         case .pickBetterPrompt: self = .pickBetterPrompt(try PickBetterPrompt(from: decoder))
@@ -63,6 +69,8 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .predictOutput(let item): try item.encode(to: encoder)
         case .tapTheLine(let item): try item.encode(to: encoder)
         case .multipleChoice(let item): try item.encode(to: encoder)
+        case .fillBlank(let item): try item.encode(to: encoder)
+        case .orderSteps(let item): try item.encode(to: encoder)
         case .sortIt(let item): try item.encode(to: encoder)
         case .tapThePart(let item): try item.encode(to: encoder)
         case .pickBetterPrompt(let item): try item.encode(to: encoder)

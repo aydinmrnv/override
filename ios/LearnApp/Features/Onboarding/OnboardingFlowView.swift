@@ -10,6 +10,8 @@ struct OnboardingFlowView: View {
     @Environment(AuthService.self) private var auth: AuthService?
     /// Optional so previews run without purchases; without it the paywall step is skipped.
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
+    @Environment(\.analytics) private var analytics
+    @State private var startedAt = Date.now
     @State private var flow: OnboardingFlow
     private let puzzle: FirstPuzzle?
     private let permission: any NotificationPermission
@@ -107,8 +109,21 @@ struct OnboardingFlowView: View {
     }
 
     private func advance(from step: OnboardingStep) {
+        analytics.track(.onboardingStep(step: step.analyticsName, answer: answerKey(for: step)))
         if flow.advance(from: step) {
+            analytics.track(.onboardingComplete(durationSeconds: Int(Date.now.timeIntervalSince(startedAt))))
             store.complete()
+        }
+    }
+
+    /// The option key the learner picked, for choice steps (never typed text).
+    private func answerKey(for step: OnboardingStep) -> String? {
+        switch step {
+        case .firstPuzzle: store.answers.solvedFirstPuzzle.map { $0 ? "solved" : "missed" }
+        case .frequency: store.answers.frequency?.rawValue
+        case .purpose: store.answers.purpose?.rawValue
+        case .dailyGoal: String(store.answers.dailyGoal.lessons)
+        default: nil
         }
     }
 }

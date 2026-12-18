@@ -1,0 +1,64 @@
+{
+  "id": "sth_u02_0009",
+  "type": "spotHallucination",
+  "unitId": "u02",
+  "concepts": [
+    "tools"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Help: Enable and use web search",
+      "url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+    }
+  ],
+  "explanation": "The page only says Sundays. Citations don't stop extra claims, so check the answer against them.",
+  "payload": {
+    "task": "Summarize what the cited page says about the library.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Cited page: The library is open 9 a.m. to 6 p.m.",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": " It is closed on Sundays.",
+        "role": "source"
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The library opens at 9 a.m.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": " It's closed on Sundays",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": " and Mondays.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Here's what the page says.",
+      "caughtLine": "You're right. The page only lists Sundays."
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { ApiError } from "../_shared/errors.ts";
 import type { AuthUser } from "../_shared/auth.ts";
 import type { Db } from "../_shared/db.ts";
-import type { MeResponse } from "../_shared/schemas/me.ts";
+import type { MeResponse, PatchMeBody } from "../_shared/schemas/me.ts";
 
 interface ProfileRow {
   id: string;
@@ -106,4 +106,22 @@ export async function loadMe(db: Db, user: AuthUser): Promise<MeResponse> {
     Number(xp.data ?? 0),
     Number(sparks.data ?? 0),
   );
+}
+
+/** Maps a PATCH /me body to `profiles` columns. Fields left out stay as they are. */
+export function toProfileUpdate(patch: PatchMeBody): Record<string, unknown> {
+  const row: Record<string, unknown> = {};
+  if (patch.experienceLevel !== undefined) row.experience_level = patch.experienceLevel;
+  if (patch.goal !== undefined) row.goal = patch.goal;
+  if (patch.dailyGoalMinutes !== undefined) row.daily_goal_minutes = patch.dailyGoalMinutes;
+  if (patch.timezone !== undefined) row.timezone = patch.timezone;
+  if (patch.reminderTime !== undefined) row.reminder_time = patch.reminderTime;
+  if (patch.reminderAuto !== undefined) row.reminder_auto = patch.reminderAuto;
+  return row;
+}
+
+/** Writes a PATCH /me body to the learner's own profile row (service role, filtered by id). */
+export async function updateProfile(db: Db, user: AuthUser, patch: PatchMeBody): Promise<void> {
+  const { error } = await db.from("profiles").update(toProfileUpdate(patch)).eq("id", user.id);
+  if (error) throw new Error(error.message);
 }

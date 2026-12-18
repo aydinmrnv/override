@@ -90,6 +90,7 @@ struct ContentFolderTests {
         let prefixes: [ExerciseType: String] = [
             .predictOutput: "po", .tapTheLine: "ttl", .multipleChoice: "mc", .sortIt: "srt", .tapThePart: "ttp",
             .pickBetterPrompt: "pbp", .buildThePrompt: "btp", .predictAISays: "pws", .spotHallucination: "sth",
+            .fillBlank: "fb", .orderSteps: "ord",
         ]
         for card in library.teachCards.values {
             #expect(card.id.hasPrefix("tc_"), "\(card.id) prefix")

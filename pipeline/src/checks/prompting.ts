@@ -1,7 +1,7 @@
 // Verification for the prompting exercise types (docs/05-exercise-types.md).
 // Three methods: source in exercise, recorded runs, cited fact.
 import type { RecordFile, RecordStore } from "../records.ts";
-import { MIN_MODELS, MIN_RUNS_PER_MODEL, THRESHOLDS } from "../records.ts";
+import { currentRuns, MIN_MODELS, MIN_RUNS_PER_MODEL, THRESHOLDS } from "../records.ts";
 import type {
   BuildThePromptPayload,
   FixedCheck,
@@ -128,11 +128,19 @@ function thresholdResult(rates: Rate[], isKey: (o: number | string) => boolean, 
   return problems.length ? fail("recorded-runs", problems.join("; ")) : pass("recorded-runs");
 }
 
-async function loadRecord(store: RecordStore, id: string): Promise<RecordFile | CheckResult> {
+async function loadRecord(store: RecordStore, id: string, pinned?: readonly string[]): Promise<RecordFile | CheckResult> {
   const record = await store.load(id);
   if (record === undefined) return fail("recorded-runs", `no recorded runs for "${id}" (run \`pnpm content record\` first)`);
   if ("error" in record) return fail("recorded-runs", `bad record file: ${record.error}`);
-  return record;
+  const current = currentRuns(record, pinned);
+  if (pinned) {
+    const missing = pinned.filter((m) => !current.runs.some((r) => r.model === m));
+    if (missing.length) return fail("recorded-runs", `no runs on pinned model(s) ${missing.join(", ")} (run \`pnpm content record --id ${id}\`)`);
+  }
+  if (current.runs.some((r) => r.source === "fixture")) {
+    return fail("recorded-runs", "runs come from a fixture file, not a real model; record them for real before publishing");
+  }
+  return current;
 }
 
 export interface RecordedRunsResult {
@@ -142,9 +150,9 @@ export interface RecordedRunsResult {
 
 const isResult = (x: RecordFile | CheckResult): x is CheckResult => "status" in x;
 
-export async function checkPickBetterPrompt(id: string, p: PickBetterPromptPayload, store: RecordStore): Promise<RecordedRunsResult> {
+export async function checkPickBetterPrompt(id: string, p: PickBetterPromptPayload, store: RecordStore, pinned?: readonly string[]): Promise<RecordedRunsResult> {
   if (!p.checks) return { results: [fail("recorded-runs", "pickBetterPrompt needs fixed checks to score recorded runs")], rates: [] };
-  const record = await loadRecord(store, id);
+  const record = await loadRecord(store, id, pinned);
   if (isResult(record)) return { results: [record], rates: [] };
   const options = p.options.map((_, i) => i);
   const evidence = evidenceProblems(record, options);
@@ -156,8 +164,8 @@ export async function checkPickBetterPrompt(id: string, p: PickBetterPromptPaylo
   return { results, rates };
 }
 
-export async function checkBuildThePrompt(id: string, p: BuildThePromptPayload, store: RecordStore): Promise<RecordedRunsResult> {
-  const record = await loadRecord(store, id);
+export async function checkBuildThePrompt(id: string, p: BuildThePromptPayload, store: RecordStore, pinned?: readonly string[]): Promise<RecordedRunsResult> {
+  const record = await loadRecord(store, id, pinned);
   if (isResult(record)) return { results: [record], rates: [] };
   const evidence = evidenceProblems(record, ["key", "distractor"]);
   if (evidence.length) return { results: [fail("recorded-runs", evidence.join("; "))], rates: [] };
@@ -165,8 +173,8 @@ export async function checkBuildThePrompt(id: string, p: BuildThePromptPayload, 
   return { results: [thresholdResult(rates, (o) => o === "key", THRESHOLDS.keyPassRate, THRESHOLDS.otherPassRate)], rates };
 }
 
-export async function checkPredictAISays(id: string, p: PredictAISaysPayload, store: RecordStore): Promise<RecordedRunsResult> {
-  const record = await loadRecord(store, id);
+export async function checkPredictAISays(id: string, p: PredictAISaysPayload, store: RecordStore, pinned?: readonly string[]): Promise<RecordedRunsResult> {
+  const record = await loadRecord(store, id, pinned);
   if (isResult(record)) return { results: [record], rates: [] };
   const problems: string[] = [];
   const models = [...new Set(record.runs.map((r) => r.model))];

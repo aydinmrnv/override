@@ -9,6 +9,7 @@ import SwiftUI
 struct LessonRunnerView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.analytics) private var analytics
     /// `nil` in previews, which then play boss levels in full.
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
 
@@ -25,6 +26,8 @@ struct LessonRunnerView: View {
     @State private var completion: LessonCompleteSummary?
     /// Frozen when the last checkpoint question is done (S31).
     @State private var checkpointResult: CheckpointResult?
+    /// When the current step appeared, for `exercise_answer` duration.
+    @State private var stepShownAt = Date.now
 
     private let library: ContentLibrary?
     private let heartsStore: HeartsStore?
@@ -114,7 +117,7 @@ struct LessonRunnerView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .confirmationDialog("Quit this lesson?", isPresented: $confirmsQuit, titleVisibility: .visible) {
-            Button("Quit", role: .destructive) { dismiss() }
+            Button("Quit", role: .destructive) { quit(session) }
             Button("Keep going", role: .cancel) {}
         } message: {
             Text("You'll lose your progress in this lesson.")
@@ -133,6 +136,8 @@ struct LessonRunnerView: View {
             PaywallScreen(trigger: .boss)
         }
         .onChange(of: isPaid, initial: true) { applyPreviewLimit(to: session) }
+        .onAppear { analytics.track(.lessonStart(lessonId: session.lesson.id, isReplay: session.mode != .lesson)) }
+        .onChange(of: session.currentStep?.id, initial: true) { stepAppeared(session) }
         .sheet(item: $reviewedCard) { card in
             TeachCardView(card: card) { reviewedCard = nil }
                 .presentationDragIndicator(.visible)
@@ -151,7 +156,7 @@ struct LessonRunnerView: View {
                 .id(session.currentStep?.id)
                 .transition(stepTransition)
             } else if let step = session.currentStep, let exercise = step.exercise {
-                StaticExerciseView(exercise: exercise) { session.record($0) }
+                StaticExerciseView(exercise: exercise) { answered($0, type: exercise.type, session: session) }
                     .id(step.id)
                     .transition(stepTransition)
                     .overlay(alignment: .bottom) { bannerOverlay(session) }
@@ -159,7 +164,9 @@ struct LessonRunnerView: View {
             } else if let step = session.currentStep, let live = step.live {
                 LiveStepView(
                     step: live,
-                    onAnswer: { result, xp in session.record(result, xp: xp) },
+                    onAnswer: { result, xp in
+                        answered(result, type: live.exerciseType, isFallback: result.exerciseId != live.id, xp: xp, session: session)
+                    },
                     onContinue: { advance(session) }
                 )
                 .id(step.id)
@@ -248,7 +255,7 @@ struct LessonRunnerView: View {
 
     private func requestQuit(_ session: LessonSession) {
         if session.canQuitWithoutConfirmation {
-            dismiss()
+            quit(session)
         } else {
             confirmsQuit = true
         }
@@ -269,7 +276,39 @@ struct LessonRunnerView: View {
             withAnimation(animation) { session.resume(hearts: available) }
             finishIfNeeded(session)
         } else {
+            analytics.track(.heartsEmpty(lessonId: session.lesson.id))
             showsOutOfHearts = true
+        }
+    }
+
+    // MARK: - Analytics (docs/17-operations.md)
+
+    private func quit(_ session: LessonSession) {
+        if session.phase != .finished {
+            analytics.track(.lessonQuit(lessonId: session.lesson.id, exerciseIndex: session.answers.count))
+        }
+        dismiss()
+    }
+
+    private func stepAppeared(_ session: LessonSession) {
+        stepShownAt = .now
+        if let card = session.currentStep?.teachCard {
+            analytics.track(.teachCardView(lessonId: session.lesson.id, cardId: card.id))
+        }
+    }
+
+    /// Records the answer in the session, then logs it. Only ids, types, and numbers are sent.
+    private func answered(
+        _ result: AnswerResult, type: ExerciseType, isFallback: Bool = false, xp: Int? = nil, session: LessonSession
+    ) {
+        session.record(result, xp: xp)
+        let ms = Int(Date.now.timeIntervalSince(stepShownAt) * 1000)
+        analytics.track(.exerciseAnswer(
+            type: type.rawValue, lessonId: session.lesson.id,
+            correct: result.isCorrect, durationMs: max(0, ms), isFallback: isFallback
+        ))
+        if session.isBoss {
+            analytics.track(.bossStepResult(unitId: session.lesson.unitId, step: session.answers.count, passed: result.isCorrect))
         }
     }
 
@@ -292,12 +331,20 @@ struct LessonRunnerView: View {
             return
         }
         let base = summary(of: session)
+        analytics.track(.lessonComplete(
+            lessonId: session.lesson.id, isReplay: base.isReplay, accuracy: base.accuracyPercent,
+            durationSeconds: Int(base.duration), xp: base.xp.total
+        ))
         let growth = progressStore?.recordLessonCompletion(
             lessonId: session.lesson.id,
             xp: base.xp.total,
             accuracyPercent: base.accuracyPercent,
             isReplay: base.isReplay
         ).streakGrowth
+        if let growth {
+            analytics.track(.streakExtended(length: growth.to))
+            if let milestone = growth.milestone { analytics.track(.streakMilestone(length: milestone)) }
+        }
         completion = LessonCompleteSummary(
             session: session,
             duration: base.duration,
@@ -329,6 +376,10 @@ struct LessonRunnerView: View {
     private func finishCheckpoint(_ session: LessonSession) {
         guard checkpointResult == nil else { return }
         let result = makeCheckpointResult(of: session)
+        analytics.track(.checkpointResult(
+            unitId: checkpoint?.unitId ?? session.lesson.unitId, score: result.percent,
+            passed: result.passed, isTestOut: checkpoint?.isTestOut ?? false
+        ))
         if result.passed {
             progressStore?.recordCheckpointPass(
                 lessonId: session.lesson.id,

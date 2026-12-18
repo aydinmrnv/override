@@ -16,6 +16,10 @@ struct StaticExerciseView: View {
             TapTheLineExerciseView(item: item, onAnswer: onAnswer)
         case .multipleChoice(let item):
             MultipleChoiceExerciseView(item: item, onAnswer: onAnswer)
+        case .fillBlank(let item):
+            FillBlankExerciseView(item: item, onAnswer: onAnswer)
+        case .orderSteps(let item):
+            OrderStepsExerciseView(item: item, onAnswer: onAnswer)
         case .sortIt(let item):
             SortItExerciseView(item: item, onAnswer: onAnswer)
         case .tapThePart(let item):
