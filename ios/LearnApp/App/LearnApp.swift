@@ -6,7 +6,7 @@ struct LearnApp: App {
     @State private var purchases: PurchaseService
     @State private var heartsStore = HeartsStore(now: DebugClock.now)
     @State private var progressStore = ProgressStore.live(now: DebugClock.now)
-    @State private var onboardingStore = OnboardingStore()
+    @State private var onboardingStore: OnboardingStore
     @State private var authService = AuthService.live()
     // Its API follows the account (see `.onChange(of: authService.userId)` below).
     @State private var sparksStore = SparksStore()
@@ -22,6 +22,7 @@ struct LearnApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        _onboardingStore = State(initialValue: Self.makeOnboardingStore())
         let purchases = PurchaseService()
         purchases.start(config: AppConfig.load())
         _purchases = State(initialValue: purchases)
@@ -109,5 +110,17 @@ struct LearnApp: App {
         let isFirst = !UserDefaults.standard.bool(forKey: key)
         UserDefaults.standard.set(true, forKey: key)
         analytics.track(.appOpen(isFirstOpen: isFirst))
+    }
+
+    /// UI tests (LearnAppUITests) start from a known state: `-UITestResetOnboarding` shows
+    /// onboarding, `-UITestSkipOnboarding` opens the tabs. Debug builds only.
+    private static func makeOnboardingStore() -> OnboardingStore {
+        let store = OnboardingStore()
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-UITestResetOnboarding") { store.reset() }
+        if arguments.contains("-UITestSkipOnboarding") { store.complete() }
+        #endif
+        return store
     }
 }
