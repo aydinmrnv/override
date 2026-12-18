@@ -78,11 +78,17 @@ Every exercise item:
 ```json
 { "code": ["let total = 0;", "for (let i = 0; i {{0}} items.length; i++) {"], "blanks": [{ "accepted": ["<"] }], "wordBank": ["<", "<=", ">", "=="] }
 ```
+For prompts, `text` replaces `code` (exactly one of the two is set). `prompt` (the question above it) is optional; the app shows "Fill in the blanks." when it is missing.
+```json
+{ "prompt": "Fill in the blanks so the AI knows the format and the length.", "text": "Summarize this report for my team {{0}}, {{1}}.", "blanks": [{ "accepted": ["in 3 bullets"] }, { "accepted": ["under 60 words"] }], "wordBank": ["make it good", "in 3 bullets", "under 60 words", "as you see fit"] }
+```
+Placeholders are `{{0}}` to `{{n-1}}`, each once, one per blank. Every accepted token is in `wordBank`, the bank has at least one distractor, and each chip can be placed once.
 
 **orderSteps**
 ```json
-{ "prompt": "Put these in order.", "items": ["...", "..."], "correctOrder": [2, 0, 1, 3] }
+{ "prompt": "Put these in order.", "items": ["...", "..."], "correctOrder": [2, 0, 1, 3], "acceptedOrders": [[2, 1, 0, 3]] }
 ```
+`items` are shown in the stored order, so that order must not already be a right answer. `correctOrder` lists item indices in the right sequence; `acceptedOrders` (optional) lists other right sequences. Code steps (AI for Coding) set the envelope `language` and render in SF Mono.
 
 **multipleChoice**
 ```json
@@ -398,7 +404,8 @@ As built (issue #73), the response also has `referenceExplanation` (the stored r
 | `streaks` | `user_id`, `current`, `longest`, `last_active_date`, `freezes`, `freezes_granted_month` |
 | `xp_events` | `user_id`, `amount`, `reason`, `created_at` |
 | `spark_ledger` | `id`, `user_id`, `delta (int)`, `reason`, `ref_id`, `created_at` (append-only) |
-| `purchases` | `user_id`, `product_id`, `transaction_id`, `original_transaction_id`, `type`, `expires_at`, `status`, `environment`, `revenuecat_event_id` (unique) |
+| `purchases` | `user_id`, `product_id`, `transaction_id` (unique), `original_transaction_id`, `type`, `expires_at`, `status`, `environment`, `revenuecat_event_id` (latest event), `revenuecat_app_user_id`, `sparks` (pack size for consumables) |
+| `revenuecat_events` | `id` (RevenueCat event id, pk), `type`, `app_user_id`, `user_id`, `product_id`, `transaction_id`, `environment`, `outcome`, `received_at` (service role only) |
 | `entitlements` (view) | computed: `is_paid`, `plan`, `expires_at` |
 | `ai_calls` | `id`, `user_id`, `tier (free/paid)`, `use_case`, `provider`, `model`, `input_tokens`, `output_tokens`, `cost_usd`, `latency_ms`, `success`, `prompt_version`, `created_at` |
 | `daily_bugs` | `date (pk)`, `item_id` |

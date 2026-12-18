@@ -12,7 +12,7 @@ TypeScript CLI that verifies exercise content by actually running it. See [docs/
    cd pipeline && pnpm install
    ```
 
-No API keys or secrets are needed.
+No API keys or secrets are needed to verify. Recording real model runs (below) needs `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` in your shell. Never commit them.
 
 ## Commands
 
@@ -49,6 +49,25 @@ pnpm schemas
 `pnpm schemas` regenerates the JSON Schema files in [`/schemas`](../schemas) from the zod schemas in `src/schemas.ts`. A test fails if they are out of date. Cross-field rules (for example `answerIndex` must point at an option) live only in zod, since JSON Schema can't express them.
 
 Tests that need Docker are skipped automatically when the Docker daemon isn't running. Everything else runs without Docker or network.
+
+## Recorded runs
+
+Items whose key depends on model behavior (Pick the Better Prompt, Build the Prompt, Predict What the AI Will Say) are verified against real outputs from the pinned models (docs/07-content-pipeline.md, "Recorded runs").
+
+```bash
+pnpm content record --unit u03 --dry-run       # what would be sent, estimated cost, no keys needed
+pnpm content record --unit u03                 # 5 runs per prompt on each pinned model
+pnpm content record --id pbp_u03_0004          # one item (repeat --id for more)
+pnpm content rerun --model gemini-2.5-flash-lite   # re-record every item that has runs on a retired model
+pnpm content verify --path content/exercises --write
+```
+
+- Runs go to `content/records/<itemId>.json`: the exact messages sent, every output, token usage, and cost per run. Re-runs add a new set and keep the old one; verify scores only the newest set on the current pinned models.
+- 20 or more requests for one model go through the provider's Batch API (50% off, can take a while); smaller jobs use the sync API. `--sync` forces sync.
+- The command prints cost per model and in total. Pinned models and prices live in `src/runs/models.ts`; override them with `PINNED_MODELS_JSON` (same shape) when a model or price changes.
+- `--fixtures <file>` stores canned outputs instead of calling a model (shape: `{ "<itemId>": { "<option>": ["output", ...] } }`, options are `0`, `1`... or `key`, `distractor`, `prompt`). Those runs are marked as fixtures and never pass verification. Tests use this; see `test/fixtures/recorded/`.
+- `record` never decides pass or fail. `verify` scores the records with each item's fixed checks against the thresholds.
+- Predict What the AI Will Say outputs need a reviewer label before they can pass.
 
 ## Bundled content packs
 
@@ -107,6 +126,8 @@ src/
   schemas.ts         zod schemas (shared shapes)
   export-schemas.ts  writes /schemas/*.schema.json
   sandbox.ts         Docker runner
+  records.ts         run record files and which runs count
+  runs/              recorded-runs runner: pinned models, prompts per item, providers, runner
   verify.ts          per-item orchestration, file loading, --write
   checks/            individual checks
 test/                vitest suites

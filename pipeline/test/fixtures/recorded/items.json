@@ -1,0 +1,34 @@
+[
+  {
+    "id": "pbp_u99_0001",
+    "type": "pickBetterPrompt",
+    "unitId": "u99",
+    "concepts": ["format"],
+    "difficulty": 1,
+    "basedOn": [{ "label": "Doc", "url": "https://example.test/doc" }],
+    "explanation": "Naming the format gets that format back.",
+    "payload": {
+      "goal": "Get 3 bullet points about the meeting.",
+      "options": ["Summarize the meeting in exactly 3 bullet points.", "Tell me about the meeting."],
+      "answerIndex": 0,
+      "whyBetter": "It names the format and the count.",
+      "checks": [{ "id": "k1", "label": "3 bullets", "kind": "bulletCount", "equals": 3 }]
+    }
+  },
+  {
+    "id": "pws_u99_0001",
+    "type": "predictAISays",
+    "unitId": "u99",
+    "concepts": ["dates"],
+    "difficulty": 1,
+    "basedOn": [{ "label": "Doc", "url": "https://example.test/doc" }],
+    "explanation": "Without tools the model can't know today's date.",
+    "payload": {
+      "spans": [{ "id": "p1", "text": "What is today's date?", "role": "user" }],
+      "question": "What will the AI most likely do?",
+      "options": ["Says it can't know the date", "Gives a wrong date confidently", "Asks what time zone you are in"],
+      "answerIndex": 0,
+      "recordedOutput": { "model": "claude-haiku-5-5", "text": "I can't know today's date." }
+    }
+  }
+]
