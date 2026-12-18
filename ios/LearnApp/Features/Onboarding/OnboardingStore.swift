@@ -5,8 +5,8 @@ import Observation
 /// Whether the learner finished onboarding, and what they answered (docs/19-screens.md, S1 to S7).
 /// Injected through `@Environment(OnboardingStore.self)`.
 ///
-/// Answers stay on the device until accounts exist (issue #30), which send them with
-/// `PATCH /me`. They personalize copy and analytics only, never the path.
+/// Answers live on the device first; `ProfileSync` sends them to the account with `PATCH /me`
+/// (issue #211). They personalize copy and analytics only, never the path.
 @Observable
 final class OnboardingStore {
     static let storageKey = "onboarding.state"
