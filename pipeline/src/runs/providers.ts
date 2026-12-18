@@ -95,12 +95,16 @@ export class AnthropicProvider implements Provider {
   }
 
   #params(req: RunRequest) {
-    // Default temperature (decided 2026-12-17), so `temperature` is left out.
+    // Default temperature (decided 2026-12-17), so `temperature` is left out. With a JSON schema the
+    // request matches the backend's live call (_shared/ai/anthropic.ts): forced format, no thinking.
     return {
       model: req.model,
       max_tokens: req.maxTokens,
       ...(req.prompt.system ? { system: req.prompt.system } : {}),
       messages: req.prompt.messages,
+      ...(req.prompt.jsonSchema
+        ? { thinking: { type: "disabled" }, output_config: { effort: "low", format: { type: "json_schema", schema: req.prompt.jsonSchema } } }
+        : {}),
     };
   }
 
@@ -218,7 +222,11 @@ export class GeminiProvider implements Provider {
     return {
       ...(req.prompt.system ? { systemInstruction: { parts: [{ text: req.prompt.system }] } } : {}),
       contents: req.prompt.messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-      generationConfig: { maxOutputTokens: req.maxTokens },
+      generationConfig: {
+        maxOutputTokens: req.maxTokens,
+        // Same structured output as the backend's live call (_shared/ai/gemini.ts).
+        ...(req.prompt.jsonSchema ? { responseMimeType: "application/json", responseJsonSchema: req.prompt.jsonSchema } : {}),
+      },
     };
   }
 
@@ -302,8 +310,10 @@ export class FixtureProvider implements Provider {
     const list = where ? this.#outputs[where.exerciseId]?.[where.option] : undefined;
     const inputTokens = estimateTokens((req.prompt.system ?? "") + req.prompt.messages.map((m) => m.content).join(""));
     if (!where || !list?.length) return { key: req.key, error: `no fixture output for ${where?.exerciseId ?? req.key} option ${where?.option ?? "?"}`, usage: ZERO };
-    const text = list[where.runIndex % list.length]!;
-    return { key: req.key, text, usage: { inputTokens, outputTokens: estimateTokens(text) } };
+    const out = list[where.runIndex % list.length]!;
+    // Fixture files hold plain answers; wrap them the way a forced JSON answer comes back.
+    const text = req.prompt.answerField ? JSON.stringify({ [req.prompt.answerField]: out }) : out;
+    return { key: req.key, text, usage: { inputTokens, outputTokens: estimateTokens(out) } };
   }
 
   async runBatch(reqs: RunRequest[]): Promise<RunResult[]> {

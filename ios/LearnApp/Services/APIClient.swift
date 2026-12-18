@@ -50,6 +50,12 @@ actor APIClient {
     /// Live AI calls give up after 20 seconds and fall back (docs/19-screens.md, "Live AI rules").
     static let liveAITimeout: TimeInterval = 20
 
+    /// `POST /progress/sync`: stores a batch of progress events (at most
+    /// `ProgressSyncRequest.maxEvents`) and returns the streak, XP total, and Spark balance.
+    func syncProgress(_ events: [ProgressEvent], accessToken: String) async throws -> ProgressSyncResponse {
+        try await send("progress/sync", method: "POST", body: ProgressSyncRequest(events: events), accessToken: accessToken)
+    }
+
     private func send<Response: Decodable & Sendable>(
         _ path: String,
         method: String,

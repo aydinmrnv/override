@@ -116,6 +116,15 @@ Percentages are over all 10 runs (5 per model) unless the row says per model. It
 - At least every 6 months, every recorded-runs item is re-recorded on the current pinned models.
 - `content_packs` manifests list the pinned models each pack was verified on.
 
+### Live definitions (Prompt Duel, Teach It Back, Explain)
+
+The backend grades live steps against stored definitions, never against anything the app sends. They are authored one per file in `content/live/prompt-duel/`, `content/live/teach-it-back/`, and `content/live/explain/` (file name = id), and `pnpm bundle-packs` writes the ones that pass verification to `backend/supabase/functions/_shared/content/live.json`. That file is generated, never hand-edited; CI fails when it is out of date.
+
+- **Prompt Duel goals:** `pnpm content record --live` (or `--id <goalId>`) runs the reference prompt and every weak prompt through the pinned models with the live assistant prompt (`prompt-duel.v2`), the same `<source>`/`<prompt>` layout, the same forced answer schema, and the same `max_tokens`. A goal publishes only when its reference passes every requirement in 80% or more of runs and each weak prompt fails at least one in 60% or more. A goal whose reference prompt fails its own checks is rejected.
+- **Fallbacks:** a goal falls back to a Build the Prompt item, a Teach It Back item to a multiple choice item, and an Explain step to a Spot the Hallucination item. The fallback must exist in `content/exercises`.
+- **Explain** ids are the Spot the Hallucination item they belong to, which must have a made-up claim.
+- Teach It Back and Explain use a fixed, stored rubric (tier C), so they need no recorded runs.
+
 ### Cited fact checks
 - The item's `citationIds` must exist in `content/citations.json`, and each citation has a checked date under 12 months old at publish.
 - Token counts in content are produced by a script that runs the provider's tokenizer or token counting endpoint, never typed by hand.

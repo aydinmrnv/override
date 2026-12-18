@@ -7,6 +7,7 @@ struct AccountSection: View {
     @Environment(AuthService.self) private var auth: AuthService?
     @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @Environment(HeartsStore.self) private var hearts: HeartsStore?
+    @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
     @State private var showsSignIn = false
     @State private var confirmsSignOut = false
 
@@ -59,8 +60,12 @@ struct AccountSection: View {
             ) {
                 Button(role: .destructive) {
                     Task {
+                        // Upload what is still queued, so it is on the account as promised.
+                        await progressSync?.flush()
                         await auth.signOut()
-                        LocalData.wipe(onboarding: onboarding, hearts: hearts)
+                        // The device record stays: the server has no download yet (#212), so
+                        // signing back in finds the same path.
+                        LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: nil, sync: progressSync)
                     }
                 } label: {
                     Text("Sign out", comment: "Confirms sign out.")

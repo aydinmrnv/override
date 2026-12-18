@@ -37,7 +37,7 @@ ios/
 │   │   ├── APIClient.swift     # actor, typed endpoints
 │   │   ├── AuthService.swift   # Sign in with Apple + Supabase session
 │   │   ├── ContentStore.swift  # pack download, cache, lookup
-│   │   ├── ProgressStore.swift # SwiftData + sync queue
+│   │   ├── ProgressStore.swift # SwiftData record; ProgressSyncQueue.swift uploads it
 │   │   ├── PurchaseService.swift # RevenueCat (purchases, CustomerInfo, entitlements)
 │   │   ├── SparkService.swift
 │   │   ├── OnDeviceAI.swift    # Foundation Models wrapper (availability-gated)
@@ -138,7 +138,7 @@ Moved out of launch on 2026-12-17 with Hand Fix and Build Challenge (`19-screens
 SwiftData models (local):
 - `LocalProgress` (lesson/exercise completion, XP events)
 - `SeenItem` (pool item ids seen)
-- `SyncQueueItem` (pending uploads)
+- `SyncQueueItem` (pending uploads). Built in issue #31 as `ProgressSyncQueue` (Services/Progress), a JSON queue in the shared `UserDefaults` until SwiftData lands (see `docs/decisions/open/2026-12-17-progress-sync-rules.md`)
 - `CachedPack` metadata (version, checksum, path)
 
 Server is the source of truth for Sparks, purchases, streak (with local optimistic updates). Conflict rule: union of completions, max of XP, server wins for Sparks.

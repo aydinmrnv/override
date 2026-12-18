@@ -10,6 +10,7 @@ struct DeleteAccountView: View {
     @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @Environment(HeartsStore.self) private var hearts: HeartsStore?
     @Environment(ProgressStore.self) private var progress: ProgressStore?
+    @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
     @Environment(\.authorizationController) private var authorizationController
     @Environment(\.analytics) private var analytics
     @State private var confirms = false
@@ -98,7 +99,7 @@ struct DeleteAccountView: View {
         if !isSignedIn {
             isDeleting = true
             await auth.resetGuest()
-            LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress)
+            LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress, sync: progressSync)
             // Starting over also starts a new anonymous analytics id.
             analytics.resetInstallId()
             isDeleting = false
@@ -118,7 +119,7 @@ struct DeleteAccountView: View {
             analytics.track(.accountDeleted)
             await analytics.flush()
             analytics.resetInstallId()
-            LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress)
+            LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress, sync: progressSync)
         } catch {
             failed = true
         }

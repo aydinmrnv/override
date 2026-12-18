@@ -142,6 +142,12 @@ final class AuthService {
         return SessionLiveAIAPI(api: api) { [self] in try await self.accessToken() }
     }
 
+    /// The progress sync call with this account's token, or nil in builds without an API.
+    func progressAPI() -> (any ProgressAPI)? {
+        guard let api else { return nil }
+        return SessionProgressAPI(api: api) { [self] in try await self.accessToken() }
+    }
+
     /// Ends the session on this device. The account and its progress stay on the server.
     func signOut() async {
         if let client, let token = session?.accessToken {
