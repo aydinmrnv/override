@@ -53,9 +53,10 @@ struct FixedChecksTests {
         ])
     }
 
-    /// The bundled sample goal: its reference-style answer passes, a rambling one does not.
-    @Test func sampleGoalChecks() throws {
-        let goal = try #require(LiveContent.bundled().promptDuelGoal(id: "goal_email_bullets"))
+    /// The sample goal's checks: an answer that follows the goal passes, a rambling one does not.
+    @MainActor
+    @Test func sampleGoalChecks() {
+        let goal = LivePreviewData.promptDuel
         let good = "- Final photos due Friday, March 6.\n- Dana shares the product list today.\n- Price changes to Sam by Wednesday."
         #expect(FixedChecks.run(goal.requirements, on: good).allSatisfy(\.passed))
         let weak = "The printer moved the proof date and photos are due soon."
@@ -108,18 +109,18 @@ struct PromptDuelResponseTests {
         #expect(XPRules.promptDuel(requirementsPassed: 9) == 20)
     }
 
+    @MainActor
     @Test func promptDuelRefBecomesALiveStep() throws {
         var library = ContentLibrary.load(from: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appending(path: "content"))
-        library.liveContent = try JSONDecoder().decode(LiveContent.self, from: Data(contentsOf: URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().appending(path: "LearnApp/Resources/live-content.json")))
+        library.liveContent = LiveContent(promptDuel: [LivePreviewData.promptDuel])
         let lesson = Lesson(id: "u03-test", unitId: "u03", title: "Test", step: .directAI, estimatedMinutes: 3,
-                            exercises: [.live(.init(type: "promptDuel", goalId: "goal_email_bullets", fallbackId: "mc_u01_0001"))])
+                            exercises: [.live(.init(type: "promptDuel", goalId: "goal_preview", fallbackId: "mc_u01_0001"))])
         guard case .live(let step) = library.playableItems(in: lesson).first else {
             Issue.record("Expected a live Prompt Duel step")
             return
         }
         #expect(step.exerciseType == .promptDuel)
-        #expect(step.id == "live.promptDuel.goal_email_bullets")
+        #expect(step.id == "live.promptDuel.goal_preview")
     }
 }
