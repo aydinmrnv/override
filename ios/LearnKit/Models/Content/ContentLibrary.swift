@@ -59,7 +59,9 @@ public struct ContentLibrary: Sendable {
                 guard let exercise = exercises[id] else { break }
                 // `explain: true` adds the live Explain step right after the item (S22).
                 if explain, exercise.type == .spotHallucination, let item = liveContent.explain(itemId: id) {
-                    let fallback = ExplainFallback.exercise(for: item, unitId: lesson.unitId)
+                    // The authored saved version when this build has it, else one built from the rubric.
+                    let authored = item.fallbackId == id ? nil : exercises[item.fallbackId]
+                    let fallback = authored ?? ExplainFallback.exercise(for: item, unitId: lesson.unitId)
                     return [.exercise(exercise), .live(LiveStep(kind: .explain(item), fallback: fallback))]
                 }
                 return [.exercise(exercise)]

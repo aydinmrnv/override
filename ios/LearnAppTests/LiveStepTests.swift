@@ -266,6 +266,20 @@ struct ExplainStepTests {
         #expect(step.fallback?.type == .multipleChoice)
     }
 
+    @Test func authoredSavedVersionWinsWhenTheBuildHasIt() {
+        var library = library()
+        let authored = RubricItem(
+            id: explainItem.id, question: explainItem.question, referenceExplanation: explainItem.referenceExplanation,
+            keyIdeas: explainItem.keyIdeas, misconceptions: explainItem.misconceptions, fallbackId: "mc_u05_0010"
+        )
+        library.liveContent = LiveContent(explain: [authored])
+        guard case .live(let step) = library.playableItems(in: lesson(explain: true)).last else {
+            Issue.record("Expected the Explain step")
+            return
+        }
+        #expect(step.fallback?.id == "mc_u05_0010")
+    }
+
     @Test func noExplainWithoutTheFlagOrADefinition() {
         #expect(library().playableItems(in: lesson(explain: false)).count == 1)
         var bare = library()
