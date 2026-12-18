@@ -13,44 +13,64 @@ import { passesAll } from "./checks/fixedChecks.ts";
 import { fail, pass, type CheckResult } from "./checks/types.ts";
 import { currentRuns, MIN_MODELS, MIN_RUNS_PER_MODEL, THRESHOLDS, type RecordFile, type RecordStore } from "./records.ts";
 import type { RecordJob } from "./runs/prompts.ts";
-import { FixedCheckSchema } from "./schemas.ts";
+import { BasedOnSchema, FixedCheckSchema } from "./schemas.ts";
 
 const text = z.string().trim().min(1);
 const unique = (xs: string[]) => new Set(xs).size === xs.length;
 
-export const PromptDuelGoalSchema = z
-  .object({
-    id: text,
-    goal: text,
-    source: z.array(z.object({ id: text, text, role: z.literal("source") }).strict()).optional(),
-    maxPromptChars: z.int().min(1).max(400),
-    chips: z.array(text).nullable(),
-    requirements: z
-      .array(FixedCheckSchema)
-      .min(1)
-      .max(8)
-      .refine((rs) => unique(rs.map((r) => r.id)), "requirement ids must be unique"),
-    rubric: z.object({ keyIdeas: z.array(text).min(1).max(8), version: text }).strict(),
-    referencePrompt: text,
-    weakPrompts: z.array(text),
-    fallbackId: text,
-  })
-  .strict()
-  .refine((g) => (g.source ?? []).map((s) => s.text).join("\n").length <= 1500, "source is over 1,500 characters");
-export type PromptDuelGoal = z.infer<typeof PromptDuelGoalSchema>;
+const promptDuelShape = {
+  id: text,
+  goal: text,
+  source: z.array(z.object({ id: text, text, role: z.literal("source") }).strict()).optional(),
+  maxPromptChars: z.int().min(1).max(400),
+  chips: z.array(text).nullable(),
+  requirements: z
+    .array(FixedCheckSchema)
+    .min(1)
+    .max(8)
+    .refine((rs) => unique(rs.map((r) => r.id)), "requirement ids must be unique"),
+  rubric: z.object({ keyIdeas: z.array(text).min(1).max(8), version: text }).strict(),
+  referencePrompt: text,
+  weakPrompts: z.array(text),
+  fallbackId: text,
+};
+const rubricShape = {
+  id: text,
+  question: text,
+  context: z.string().max(1500).optional(),
+  referenceExplanation: text,
+  keyIdeas: z.array(text).min(1).max(6),
+  misconceptions: z.array(text).max(6),
+  fallbackId: text,
+};
+/**
+ * Fields only the authored files carry, for generating fallbacks (unit, concepts, sources).
+ * They are stripped before publishing, since the backend schema is strict.
+ */
+const authoringShape = {
+  unitId: z.string().min(1).optional(),
+  concepts: z.array(z.string().min(1)).min(1).optional(),
+  basedOn: z.array(BasedOnSchema).optional(),
+};
+const sourceCap = (g: { source?: { text: string }[] }) => (g.source ?? []).map((s) => s.text).join("\n").length <= 1500;
 
-export const RubricItemSchema = z
-  .object({
-    id: text,
-    question: text,
-    context: z.string().max(1500).optional(),
-    referenceExplanation: text,
-    keyIdeas: z.array(text).min(1).max(6),
-    misconceptions: z.array(text).max(6),
-    fallbackId: text,
-  })
-  .strict();
+/** What the backend accepts (live-content.ts). */
+export const PromptDuelGoalSchema = z.object(promptDuelShape).strict().refine(sourceCap, "source is over 1,500 characters");
+export type PromptDuelGoal = z.infer<typeof PromptDuelGoalSchema>;
+export const RubricItemSchema = z.object(rubricShape).strict();
 export type RubricItem = z.infer<typeof RubricItemSchema>;
+
+/** What content/live files may hold: the published fields plus authoring fields. */
+export const AuthoredPromptDuelGoalSchema = z.object({ ...promptDuelShape, ...authoringShape }).strict().refine(sourceCap, "source is over 1,500 characters");
+export type AuthoredPromptDuelGoal = z.infer<typeof AuthoredPromptDuelGoalSchema>;
+export const AuthoredRubricItemSchema = z.object({ ...rubricShape, ...authoringShape }).strict();
+export type AuthoredRubricItem = z.infer<typeof AuthoredRubricItemSchema>;
+
+/** Drops the authoring-only fields. */
+export function published<T extends { unitId?: unknown; concepts?: unknown; basedOn?: unknown }>(def: T): Omit<T, "unitId" | "concepts" | "basedOn"> {
+  const { unitId: _u, concepts: _c, basedOn: _b, ...rest } = def;
+  return rest;
+}
 
 export interface LiveContent {
   formatVersion: 1;
@@ -60,9 +80,9 @@ export interface LiveContent {
 }
 
 export const LIVE_KINDS = {
-  promptDuel: { dir: "prompt-duel", schema: PromptDuelGoalSchema },
-  teachItBack: { dir: "teach-it-back", schema: RubricItemSchema },
-  explain: { dir: "explain", schema: RubricItemSchema },
+  promptDuel: { dir: "prompt-duel", schema: AuthoredPromptDuelGoalSchema },
+  teachItBack: { dir: "teach-it-back", schema: AuthoredRubricItemSchema },
+  explain: { dir: "explain", schema: AuthoredRubricItemSchema },
 } as const;
 export type LiveKind = keyof typeof LIVE_KINDS;
 
@@ -175,11 +195,14 @@ export interface ExerciseIndexEntry {
   hasHallucination?: boolean;
 }
 
-/** Fallback types (docs/05-exercise-types.md): a duel falls back to Build the Prompt, Teach It Back to multiple choice, Explain to the Diagnose step of the same kind of item. */
+/**
+ * Fallback types (docs/06-ai-system.md, Fallbacks): a duel falls back to Build the Prompt with the
+ * same goal; Teach It Back and Explain fall back to "pick the best explanation", a multiple choice item.
+ */
 export const FALLBACK_TYPES: Record<LiveKind, string> = {
   promptDuel: "buildThePrompt",
   teachItBack: "multipleChoice",
-  explain: "spotHallucination",
+  explain: "multipleChoice",
 };
 
 export interface LiveReport {
@@ -189,7 +212,8 @@ export interface LiveReport {
   passed: boolean;
   results: CheckResult[];
   rates: LiveRates[];
-  definition?: PromptDuelGoal | RubricItem;
+  /** The authored definition (with authoring fields). */
+  definition?: AuthoredPromptDuelGoal | AuthoredRubricItem;
 }
 
 export interface LiveVerifyDeps {
@@ -198,7 +222,7 @@ export interface LiveVerifyDeps {
   pinnedModels?: readonly string[];
 }
 
-function staticChecks(kind: LiveKind, def: PromptDuelGoal | RubricItem, exercises: Map<string, ExerciseIndexEntry>): CheckResult[] {
+function staticChecks(kind: LiveKind, def: AuthoredPromptDuelGoal | AuthoredRubricItem, exercises: Map<string, ExerciseIndexEntry>): CheckResult[] {
   const results: CheckResult[] = [];
   const fb = exercises.get(def.fallbackId);
   if (!fb) results.push(fail("fallback", `fallbackId ${def.fallbackId} is not an exercise in content/exercises`));
@@ -252,7 +276,7 @@ export function buildLiveContent(reports: LiveReport[]): LiveContent {
   const pick = <T>(kind: LiveKind) =>
     reports
       .filter((r) => r.kind === kind && r.passed && r.definition)
-      .map((r) => r.definition as T)
+      .map((r) => published(r.definition!) as T)
       .sort((a, b) => ((a as { id: string }).id < (b as { id: string }).id ? -1 : 1));
   return { formatVersion: 1, promptDuel: pick<PromptDuelGoal>("promptDuel"), teachItBack: pick<RubricItem>("teachItBack"), explain: pick<RubricItem>("explain") };
 }

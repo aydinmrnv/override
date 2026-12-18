@@ -12,7 +12,10 @@ import { ensureSandboxReady, runJavaScript, SandboxUnavailableError } from "./sa
 import { fileRecordStore, type RecordStore } from "./records.ts";
 import { loadPinnedModels, type PinnedModel } from "./runs/models.ts";
 import { jobsFor, type RecordJob } from "./runs/prompts.ts";
-import { PromptDuelGoalSchema, promptDuelJobs, readLiveDefinitions, type PromptDuelGoal } from "./live.ts";
+import { AuthoredPromptDuelGoalSchema, promptDuelJobs, readLiveDefinitions, type LiveKind, type PromptDuelGoal } from "./live.ts";
+import { exerciseIndex } from "./live-bundle.ts";
+import { checkLesson, readLessonFile } from "./lessons.ts";
+import { fallbackCommand } from "./fallback-command.ts";
 import { AnthropicProvider, FixtureProvider, GeminiProvider, type FixtureOutputs, type Provider } from "./runs/providers.ts";
 import { estimate, formatUSD, itemsRecordedOn, recordJobs } from "./runs/runner.ts";
 import { ExerciseSchema, type Exercise } from "./schemas.ts";
@@ -45,7 +48,12 @@ record options (recorded runs on the pinned models, docs/07-content-pipeline.md)
               Fixture runs are stored but marked, and verification rejects them.
 Keys: ANTHROPIC_API_KEY and GEMINI_API_KEY from the environment. Models and prices: PINNED_MODELS_JSON.
 
-rerun re-records every item that has runs on --model, using the current pinned models.`;
+rerun re-records every item that has runs on --model, using the current pinned models.
+
+  pnpm content fallback [--id <liveId> ... | --all]
+Writes static fallback drafts for live definitions (Prompt Duel -> Build the Prompt, Teach It Back
+and Explain -> multiple choice) to a review batch in content/drafts, and points each definition's
+fallbackId at its draft. --all covers every definition whose fallback is missing.`;
 
 /** Relative paths: try the caller's directory first (pnpm sets INIT_CWD), then the repo root. */
 function resolveTarget(p: string): string {
@@ -67,6 +75,37 @@ function printReport(reports: ItemReport[]) {
   console.log(`\n${reports.length} item(s): ${reports.length - failed} passed, ${failed} failed`);
 }
 
+async function hasLessons(target: string): Promise<boolean> {
+  for (const f of await findJsonFiles(target)) if (await readLessonFile(f)) return true;
+  return false;
+}
+
+/** Checks every lesson file under `target`; prints one line per lesson and returns how many failed. */
+async function verifyLessonFiles(target: string): Promise<number> {
+  const lessons: { file: string; lesson: Record<string, unknown> }[] = [];
+  for (const file of await findJsonFiles(target)) {
+    const lesson = await readLessonFile(file);
+    if (lesson) lessons.push({ file, lesson });
+  }
+  if (!lessons.length) return 0;
+  const contentDir = path.join(REPO_ROOT, "content");
+  const index = await exerciseIndex(contentDir);
+  const liveIds = new Map<LiveKind, Set<string>>();
+  for (const d of await readLiveDefinitions(contentDir)) {
+    const id = (d.raw as { id?: unknown })?.id;
+    if (typeof id === "string") liveIds.set(d.kind, (liveIds.get(d.kind) ?? new Set()).add(id));
+  }
+  let failed = 0;
+  for (const { file, lesson } of lessons) {
+    const results = checkLesson(lesson, index, liveIds);
+    const ok = results.every((r) => r.status !== "fail");
+    if (!ok) failed++;
+    console.log(`${ok ? "PASS" : "FAIL"}  ${String(lesson.id)}  (lesson)  ${path.relative(REPO_ROOT, file)}`);
+    for (const r of results) if (r.status === "fail") console.log(`      ✗ ${r.id}: ${r.message}`);
+  }
+  return failed;
+}
+
 async function verify(args: string[]): Promise<number> {
   const { values } = parseArgs({
     args,
@@ -83,25 +122,31 @@ async function verify(args: string[]): Promise<number> {
     return 2;
   }
 
-  // Fail once, clearly, if Docker is down, instead of a sandbox error on every item.
-  await ensureSandboxReady();
+  // Fail once, clearly, if Docker is down, instead of a sandbox error on every item. Checked on
+  // first use, so verifying prompting items or lessons needs no Docker.
+  let sandbox: Promise<void> | undefined;
 
   const links = new LinkChecker({ cachePath: path.join(PIPELINE_DIR, ".cache", "links.json") });
   const reports = await verifyPath(target, {
-    run: (code) => runJavaScript(code),
+    run: async (code) => {
+      sandbox ??= ensureSandboxReady();
+      await sandbox;
+      return runJavaScript(code);
+    },
     links,
     records: recordsStore(),
     pinnedModels: loadPinnedModels().map((m) => m.id),
     write: values.write,
     pipelineVersion: PIPELINE_VERSION,
   });
-  if (reports.length === 0) {
-    console.error(`No exercise JSON files found in ${values.path}`);
+  if (reports.length === 0 && !(await hasLessons(target))) {
+    console.error(`No exercise or lesson JSON files found in ${values.path}`);
     return 1;
   }
-  printReport(reports);
+  const lessonFailures = await verifyLessonFiles(target);
+  if (reports.length) printReport(reports);
   if (values.write) console.log("Wrote verification metadata.");
-  return reports.every((r) => r.passed) ? 0 : 1;
+  return reports.every((r) => r.passed) && lessonFailures === 0 ? 0 : 1;
 }
 
 const recordsStore = () => fileRecordStore(path.join(REPO_ROOT, "content", "records"), REPO_ROOT);
@@ -177,7 +222,7 @@ async function runRecording(jobs: RecordJob[], models: PinnedModel[], store: Rec
 async function loadGoals(): Promise<PromptDuelGoal[]> {
   const defs = await readLiveDefinitions(path.join(REPO_ROOT, "content"));
   return defs.filter((d) => d.kind === "promptDuel").flatMap((d) => {
-    const g = PromptDuelGoalSchema.safeParse(d.raw);
+    const g = AuthoredPromptDuelGoalSchema.safeParse(d.raw);
     if (!g.success) console.error(`${path.relative(REPO_ROOT, d.file)}: fails the schema, skipped`);
     return g.success ? [g.data] : [];
   });
@@ -252,6 +297,8 @@ async function main(argv: string[]): Promise<number> {
       return record(rest);
     case "rerun":
       return rerun(rest);
+    case "fallback":
+      return fallbackCommand(rest, REPO_ROOT);
     case undefined:
     case "help":
     case "--help":
