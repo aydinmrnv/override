@@ -173,5 +173,26 @@ struct AppConfigWebsiteTests {
         let config = try #require(AppConfig(infoDictionary: info))
         #expect(config.websiteURL == nil)
         #expect(config.termsURL == nil)
+        #expect(config.privacyURL == nil)
+    }
+
+    @Test func paywallTermsUseTheWebsiteWhenSet() throws {
+        var info = base
+        info[AppConfig.Key.websiteURL] = "https://example.invalid/"
+        let config = try #require(AppConfig(infoDictionary: info))
+        #expect(config.paywallTermsURL.absoluteString == "https://example.invalid/terms/")
+    }
+
+    @Test(arguments: ["", "$(WEBSITE_BASE_URL)", "http://example.invalid/"])
+    func paywallTermsFallBackToAppleEULA(value: String) throws {
+        var info = base
+        info[AppConfig.Key.websiteURL] = value
+        let config = try #require(AppConfig(infoDictionary: info))
+        #expect(config.paywallTermsURL == AppConfig.appleStandardEULA)
+        #expect(config.paywallTermsURL.absoluteString.hasPrefix("https://www.apple.com/legal/"))
+    }
+
+    @Test func paywallTermsWithoutAnyConfig() {
+        #expect(AppConfig.paywallTermsURL(for: nil) == AppConfig.appleStandardEULA)
     }
 }
