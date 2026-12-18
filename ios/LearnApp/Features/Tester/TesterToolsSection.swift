@@ -9,6 +9,7 @@ struct TesterToolsSection: View {
     @Environment(HeartsStore.self) private var hearts: HeartsStore?
     @Environment(ProgressStore.self) private var progress: ProgressStore?
     @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
+    @Environment(DailyCatchStore.self) private var dailyCatch: DailyCatchStore?
     @Environment(\.openURL) private var openURL
     @State private var offsetDays = DebugClock.offsetDays
     @State private var confirmingReset = false
@@ -49,7 +50,7 @@ struct TesterToolsSection: View {
             Button(role: .destructive) {
                 DebugClock.offsetDays = 0
                 offsetDays = 0
-                LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress, sync: progressSync)
+                LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress, sync: progressSync, dailyCatch: dailyCatch)
             } label: { Text(verbatim: "Wipe and restart") }
         }
     }

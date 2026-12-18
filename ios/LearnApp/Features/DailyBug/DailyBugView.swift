@@ -1,29 +1,138 @@
 import Brand
 import DesignSystem
+import Models
 import SwiftUI
 
-/// Daily tab: the daily puzzle (`Brand.dailyPuzzleName`, M10), leagues and friends (V1.1).
-/// Placeholder for now.
+/// Daily tab (docs/19-screens.md, S34): today's Daily Catch (`Brand.dailyPuzzleName`), then
+/// past puzzles (the archive is paid). Leagues and friends come in V1.1.
 struct DailyBugView: View {
+    @Environment(DailyCatchStore.self) private var store: DailyCatchStore?
+    @Environment(PurchaseService.self) private var purchases: PurchaseService?
+    @AppStorage("dailyCatch.streakNoteSeen") private var streakNoteSeen = false
+
+    @State private var run: DailyCatchRun?
+    @State private var showPaywall = false
+    @State private var showStreakNote = false
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                PlaceholderContent(
-                    systemImage: "sparkle.magnifyingglass",
-                    title: Text(Brand.dailyPuzzleName),
-                    message: Text("Today's puzzle is on its way. Check back soon.")
-                )
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    if store?.isOffline == true, store?.api != nil {
+                        OfflineNote()
+                    }
+                    today
+                    if showStreakNote {
+                        Text("The \(Brand.dailyPuzzleName) doesn't count toward your streak. Lessons do.")
+                            .font(LearnFont.footnote)
+                            .foregroundStyle(LearnColor.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    DailyBugPastSection(isPaid: purchases?.isPaid ?? false, onLocked: { showPaywall = true }) { slot in
+                        run = DailyCatchRun(slot: slot, isArchive: true)
+                    }
+                }
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.sm)
             }
             .background(LearnColor.background)
             .navigationTitle("Daily")
+            .refreshable { await store?.refresh() }
+            .navigationDestination(for: DailyBugArchiveRoute.self) { _ in
+                DailyBugArchiveView { slot in run = DailyCatchRun(slot: slot, isArchive: true) }
+            }
+        }
+        .onAppear {
+            // The streak note shows on the first visit only.
+            showStreakNote = !streakNoteSeen
+            streakNoteSeen = true
+        }
+        .fullScreenCover(item: $run) { run in
+            if let puzzle = DailyCatchPuzzle(slot: run.slot) {
+                DailyBugPlayView(slot: run.slot, puzzle: puzzle, mode: run.isArchive ? .archive : .timed)
+            }
+        }
+        .fullScreenCover(isPresented: $showPaywall) {
+            PaywallScreen(trigger: .archive)
+        }
+    }
+
+    @ViewBuilder private var today: some View {
+        if let store, let slot = store.today, DailyCatchPuzzle(slot: slot) != nil {
+            DailyBugTodayCard(
+                slot: slot,
+                result: store.result(for: slot.day),
+                isOffline: store.isOffline,
+                nextPuzzle: store.nextPuzzleDate
+            ) {
+                run = DailyCatchRun(slot: slot, isArchive: false)
+            }
+        } else {
+            ErrorStateCard(
+                title: Text("Today's puzzle didn't load."),
+                message: Text("Check your connection and try again.")
+            ) {
+                Task { await store?.refresh() }
+            }
         }
     }
 }
 
-#Preview("Light") { DailyBugView() }
+/// Pushes the full archive.
+struct DailyBugArchiveRoute: Hashable {}
 
-#Preview("Dark") { DailyBugView().preferredColorScheme(.dark) }
+/// "You're offline. Lessons still work." (S51, compact).
+private struct OfflineNote: View {
+    var body: some View {
+        Label("You're offline. Lessons still work.", systemImage: "wifi.slash")
+            .font(LearnFont.footnote)
+            .foregroundStyle(LearnColor.textSecondary)
+    }
+}
 
-#Preview("Largest Dynamic Type") { DailyBugView().dynamicTypeSize(.accessibility5) }
+/// A full-area failure with a retry (S52).
+struct ErrorStateCard: View {
+    let title: Text
+    let message: Text
+    let retry: () -> Void
+
+    var body: some View {
+        VStack(spacing: Spacing.sm) {
+            Image(systemName: "exclamationmark.triangle")
+                .font(LearnFont.largeTitle)
+                .foregroundStyle(LearnColor.textTertiary)
+                .accessibilityHidden(true)
+            title
+                .font(LearnFont.headline)
+                .foregroundStyle(LearnColor.textPrimary)
+            message
+                .font(LearnFont.body)
+                .foregroundStyle(LearnColor.textSecondary)
+            SecondaryButton("Try again", action: retry)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(Spacing.card)
+        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
+    }
+}
+
+#Preview("Light") {
+    DailyBugView()
+        .environment(DailyCatchStore(defaults: UserDefaults()))
+        .environment(PurchaseService())
+}
+
+#Preview("Dark") {
+    DailyBugView()
+        .environment(DailyCatchStore(defaults: UserDefaults()))
+        .environment(PurchaseService())
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Largest Dynamic Type") {
+    DailyBugView()
+        .environment(DailyCatchStore(defaults: UserDefaults()))
+        .environment(PurchaseService())
+        .dynamicTypeSize(.accessibility5)
+}

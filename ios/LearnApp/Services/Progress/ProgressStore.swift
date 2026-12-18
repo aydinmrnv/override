@@ -207,6 +207,24 @@ final class ProgressStore {
                                 isReplay: isRetake, reason: XPReason.checkpoint)
     }
 
+    /// Adds XP that is not a lesson (a solved Daily Catch): it counts toward total XP, never
+    /// toward the daily goal or the streak. A second call with the same reason and `refId`
+    /// adds nothing. Returns true when XP was added.
+    @discardableResult
+    func recordBonusXP(_ amount: Int, reason: String, refId: String) -> Bool {
+        guard amount > 0 else { return false }
+        let ref: String? = refId
+        let existing = (try? context.fetch(FetchDescriptor<XPEventRecord>(
+            predicate: #Predicate { $0.reason == reason && $0.refId == ref }
+        ))) ?? []
+        guard existing.isEmpty else { return false }
+        let date = now()
+        context.insert(XPEventRecord(amount: amount, reason: reason, refId: refId, createdAt: date, day: LocalDay(date, in: timeZone())))
+        try? context.save()
+        reload(today: today)
+        return true
+    }
+
     /// Deletes every lesson, XP event and the streak on this device, and puts the daily goal
     /// back to the default (account deletion and guest reset, S45). Sync rows go with them.
     func reset() {
@@ -229,6 +247,7 @@ final class ProgressStore {
         static let lesson = "lesson"
         static let replay = "replay"
         static let checkpoint = "checkpoint"
+        static let dailyBug = "daily_bug"
     }
 
     /// Counts `day` for the streak when its goal is met.
