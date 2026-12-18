@@ -128,7 +128,7 @@ select is((select freezes from public.test_sync('99999999-9999-4999-8999-9999999
   1, 'no second top-up in the same month');
 select is((select freezes from public.test_sync('99999999-9999-4999-8999-999999999999', '[]'::jsonb, true, '2027-01-05T12:00Z')),
   2, 'topped up to 2 in the next month');
-select is((select streak_current from public.streaks where user_id = '99999999-9999-4999-8999-999999999999'), 2,
+select is((select current from public.streaks where user_id = '99999999-9999-4999-8999-999999999999'), 2,
   'an empty batch never changes the stored streak');
 select throws_ok(
   $$ select public.sync_progress('99999999-9999-4999-8999-999999999999', '{}'::jsonb, 'UTC', false, now()) $$,
