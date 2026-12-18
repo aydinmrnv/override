@@ -5,6 +5,7 @@ import SwiftUI
 /// Profile tab: streak, XP, stats, Sparks, settings, subscription. Plan, settings, and account for now.
 struct ProfileView: View {
     @AppStorage(Haptics.enabledKey) private var hapticsEnabled = Haptics.enabledByDefault
+    @AppStorage(Analytics.enabledKey) private var shareAnalytics = Analytics.enabledByDefault
 
     var body: some View {
         NavigationStack {
@@ -24,6 +25,22 @@ struct ProfileView: View {
                     .haptic(.selection, trigger: hapticsEnabled)
                 } header: {
                     Text("Settings")
+                }
+                .listRowBackground(LearnColor.surface)
+                Section {
+                    Toggle(isOn: $shareAnalytics) {
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
+                            Text("Share anonymous usage data")
+                                .font(LearnFont.body)
+                                .foregroundStyle(LearnColor.textPrimary)
+                            Text("Which screens and lessons get used, with a random id. Never your name, email, or anything you type.")
+                                .font(LearnFont.footnote)
+                                .foregroundStyle(LearnColor.textSecondary)
+                        }
+                    }
+                    .haptic(.selection, trigger: shareAnalytics)
+                } header: {
+                    Text("Privacy")
                 }
                 .listRowBackground(LearnColor.surface)
                 AccountSection()

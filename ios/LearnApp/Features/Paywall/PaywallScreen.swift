@@ -14,7 +14,7 @@ import SwiftUI
 ///
 /// The offering follows `GET /founding-remaining` (`FoundingStore`): `founding` while spots
 /// remain, with the spots strip on top, then `standard`. With no count (offline) it shows
-/// the dashboard's current offering and no strip. Not built yet: analytics.
+/// the dashboard's current offering and no strip.
 struct PaywallScreen: View {
     let trigger: PaywallTrigger
     /// Onboarding only: shows "Continue for free" instead of a close button and is
@@ -24,6 +24,7 @@ struct PaywallScreen: View {
     @Environment(PurchaseService.self) private var purchases
     @Environment(FoundingStore.self) private var founding
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.analytics) private var analytics
     /// The RevenueCat offering to show, picked once per presentation.
     @State private var offering: Offering?
     @State private var offeringReady = false
@@ -47,8 +48,13 @@ struct PaywallScreen: View {
             }
             // Never shown to paid learners: a purchase or restore closes it.
             .onChange(of: purchases.isPaid) { _, isPaid in
-                if isPaid { finish() }
+                if isPaid {
+                    let entitlement = purchases.entitlement
+                    analytics.track(.purchase(productId: entitlement.productID ?? "unknown", isTrial: entitlement.isTrial))
+                    finish()
+                }
             }
+            .onAppear { analytics.track(.paywallView(trigger: trigger.rawValue)) }
     }
 
     @ViewBuilder
