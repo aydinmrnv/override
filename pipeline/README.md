@@ -78,6 +78,19 @@ pnpm content generate --unit u06 --count 40             # needs ANTHROPIC_API_KE
 
 Drafts Spot the Hallucination items from `content/generation/specs/<unit>.json` with the strong model (structured output, Batch API for 20 or more). Each draft is verified (source tags, schema, links, length, no em dashes) and written to a review batch in `content/drafts/`. Items that fail are logged in the batch's `failed` list and can never be approved. `--fixtures <file>` uses canned drafts instead of the model (see `test/fixtures/generation-drafts.json`).
 
+## Review
+
+```bash
+pnpm content review                         # http://127.0.0.1:4321/
+pnpm content review --batch <id> --move     # move a batch's approved items into content/exercises/static
+```
+
+Every generated draft is reviewed (100%, docs/07 Step 3). The tool lists the batches in `content/drafts/`, renders each item roughly as the app does (source sentences next to each claim's tag, options with the key marked, slots and chips), and shows its verification and any review hints. Keys: `j`/`k` next and previous, `a` approve, `r` reject, `u` back to pending, `e` edit the JSON (saving re-runs verification and puts the item back to pending), `m` move approved items into content. An item that fails verification can't be approved. Decisions are saved in the batch file with who and when; moved items get `reviewedBy` and `reviewedAt`.
+
+"Recorded runs by unit" opens the run view for a unit's recorded-run items in `content/exercises`: every current output by model and prompt, and label mode for Predict What the AI Will Say (`0` to `3` label the focused output, `n` none, `[` and `]` move). Labels are written to the record file.
+
+The server listens on 127.0.0.1 only. Reviewer name: `REVIEWER`, else `git config user.name`.
+
 ## Live definitions
 
 Prompt Duel goals, Teach It Back items, and Explain steps live in `content/live/<kind>/<id>.json`. `pnpm bundle-packs` verifies them and writes the passing ones to `backend/supabase/functions/_shared/content/live.json` (it prints why any are held). Prompt Duel goals need recorded runs first: `pnpm content record --live`. Never edit `live.json` by hand; `pnpm test` fails when it is stale. Backend tests use `live.sample.json` instead.

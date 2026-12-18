@@ -165,6 +165,7 @@ Hand Fix, Build Challenge, and Code X-ray checks moved to Later with those types
   - **Flags queue:** "I think this was graded wrong" flags from tier C exercises, with the learner's answer, the rubric result, and a button to edit the rubric or reference.
   - **Re-run queue:** items that failed after a pinned model change.
 - An edit after verification sends the item back through verify (and `record`, if a prompt changed) before it can be approved.
+- Built as `pnpm content review` (local, 127.0.0.1 only). Generated items wait in review batches in `content/drafts/<batchId>.json` with a decision per item; approved items move into `content/exercises/static/`, the only folder packs are built from. The flags queue arrives with live grading flags.
 - Every item records `reviewedBy` and `reviewedAt`.
 
 ## Step 4: Publish
