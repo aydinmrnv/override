@@ -25,3 +25,18 @@ public func rubricResult(
         tier: .rubric
     )
 }
+
+extension AnswerResult {
+    /// The same result graded under another tier. The saved version of an Explain step uses
+    /// `.rubric`, so a wrong pick never costs a heart (S22).
+    public func withTier(_ tier: GradingTier) -> AnswerResult {
+        AnswerResult(
+            exerciseId: exerciseId,
+            isCorrect: isCorrect,
+            correctAnswer: correctAnswer,
+            explanation: explanation,
+            altExplanation: altExplanation,
+            tier: tier
+        )
+    }
+}

@@ -10,6 +10,13 @@ nonisolated struct TeachItBackRequest: Codable, Equatable, Sendable {
     let answer: String
 }
 
+/// `POST /ai/explain-bug` body (`ExplainRequestSchema`). `itemId` is the Spot the
+/// Hallucination item the learner explains.
+nonisolated struct ExplainRequest: Codable, Equatable, Sendable {
+    let itemId: String
+    let answer: String
+}
+
 /// `POST /ai/teach-back` and `/ai/explain-bug` response (`TeachItBackResponseSchema`,
 /// docs/12-data-models.md `TeachItBackResponse`).
 nonisolated struct RubricResponse: Codable, Equatable, Sendable {

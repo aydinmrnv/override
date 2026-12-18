@@ -207,11 +207,11 @@ struct LessonRunnerView: View {
         }
     }
 
-    /// The result banner for fixed-key answers. Live results (tiers B and C) show their own
-    /// result card with Continue inside the live view, so no banner covers it.
+    /// The result banner. A live step's own result (tiers B and C) shows its result card with
+    /// Continue inside the live view, so no banner covers it; its saved version gets the banner.
     @ViewBuilder
     private func bannerOverlay(_ session: LessonSession) -> some View {
-        if let result = session.currentResult, result.tier == .fixedKey {
+        if let result = session.currentResult, result.exerciseId != session.currentStep?.live?.id {
             banner(result, session: session)
                 .transition(bannerTransition)
         }

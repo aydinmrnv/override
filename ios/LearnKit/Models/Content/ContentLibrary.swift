@@ -53,19 +53,27 @@ public struct ContentLibrary: Sendable {
     /// lesson lists them. A live step whose definition this build doesn't have plays its saved
     /// version. Refs this build can't play (pools, missing ids) are skipped with a logged warning.
     public func playableItems(in lesson: Lesson) -> [LessonItem] {
-        lesson.exercises.compactMap { ref in
+        lesson.exercises.flatMap { ref -> [LessonItem] in
             switch ref {
-            case .staticExercise(let id, _):
-                if let exercise = exercises[id] { return .exercise(exercise) }
+            case .staticExercise(let id, let explain):
+                guard let exercise = exercises[id] else { break }
+                // `explain: true` adds the live Explain step right after the item (S22).
+                if explain, exercise.type == .spotHallucination, let item = liveContent.explain(itemId: id) {
+                    // The authored saved version when this build has it, else one built from the rubric.
+                    let authored = item.fallbackId == id ? nil : exercises[item.fallbackId]
+                    let fallback = authored ?? ExplainFallback.exercise(for: item, unitId: lesson.unitId)
+                    return [.exercise(exercise), .live(LiveStep(kind: .explain(item), fallback: fallback))]
+                }
+                return [.exercise(exercise)]
             case .teachCard(let id):
-                if let card = teachCards[id] { return .teachCard(card) }
+                if let card = teachCards[id] { return [.teachCard(card)] }
             case .live(let live):
-                if let item = liveItem(live) { return item }
+                if let item = liveItem(live) { return [item] }
             case .pool, .unknown:
                 break
             }
             Self.logger.warning("Skipping exercise ref \(String(describing: ref), privacy: .public) in \(lesson.id, privacy: .public)")
-            return nil
+            return []
         }
     }
 

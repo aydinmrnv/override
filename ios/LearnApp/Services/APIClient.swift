@@ -47,6 +47,12 @@ actor APIClient {
         try await send("ai/teach-back", method: "POST", body: body, accessToken: accessToken, timeout: Self.liveAITimeout)
     }
 
+    /// `POST /ai/explain-bug`: grades why a claim is wrong against the item's stored explanation
+    /// (1 Spark). The path keeps its pre-pivot name.
+    func explain(_ body: ExplainRequest, accessToken: String) async throws -> RubricResponse {
+        try await send("ai/explain-bug", method: "POST", body: body, accessToken: accessToken, timeout: Self.liveAITimeout)
+    }
+
     /// Live AI calls give up after 20 seconds and fall back (docs/19-screens.md, "Live AI rules").
     static let liveAITimeout: TimeInterval = 20
 
