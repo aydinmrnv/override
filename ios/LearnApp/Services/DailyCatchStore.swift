@@ -54,7 +54,7 @@ final class DailyCatchStore {
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let timeZone: () -> TimeZone
     @ObservationIgnored private var isRefreshing = false
-    /// The post in flight. Posts run one at a time so a result is never sent twice.
+    /// The last post queued. Posts run one at a time so a result is never sent twice.
     @ObservationIgnored private var postTask: Task<Void, Never>?
 
     init(
@@ -107,7 +107,7 @@ final class DailyCatchStore {
         if let existing = results[slot.day.description] { return existing }
         let result = DailyCatchResult(day: slot.day, number: slot.number, kind: slot.kind, solved: solved, timeMs: timeMs)
         save(result)
-        Task { await postPending() }
+        schedulePost()
         return result
     }
 
@@ -146,13 +146,20 @@ final class DailyCatchStore {
 
     /// Posts results that have not reached the backend, after any post already in flight.
     private func postPending() async {
-        while let running = postTask { await running.value }
+        await schedulePost().value
+    }
+
+    /// Queues a post behind the one in flight, right away, so a later `refresh()` always
+    /// waits for it (and a result is never sent twice).
+    @discardableResult
+    private func schedulePost() -> Task<Void, Never> {
+        let previous = postTask
         let task = Task {
+            await previous?.value
             await self.postPendingNow()
-            self.postTask = nil
         }
         postTask = task
-        await task.value
+        return task
     }
 
     private func postPendingNow() async {
