@@ -18,6 +18,8 @@ export interface MeDeps {
   updateProfile(user: AuthUser, patch: PatchMeBody): Promise<void>;
   /** Revokes the Sign in with Apple token for this code. Resolves false on failure or when not configured. */
   revokeApple(authorizationCode: string): Promise<boolean>;
+  /** Deletes the RevenueCat customer (same id as the user). Resolves false on failure or when not configured. */
+  deleteRevenueCatCustomer(user: AuthUser): Promise<boolean>;
   /** Deletes the auth user. Every learner table cascades from `auth.users`. */
   deleteUser(user: AuthUser): Promise<void>;
 }
@@ -109,6 +111,12 @@ async function deleteMe(deps: MeDeps, req: Request): Promise<Response> {
   // Revoke first, while the account still exists. A failed revoke never blocks deletion.
   const code = parsedBody.data.appleAuthorizationCode;
   const appleTokenRevoked = code && !user.isAnonymous ? await deps.revokeApple(code) : false;
+
+  // Same rule for RevenueCat: a failure is logged and never blocks deletion.
+  const revenueCatDeleted = await deps.deleteRevenueCatCustomer(user);
+  if (!revenueCatDeleted) {
+    console.error(JSON.stringify({ level: "warn", message: "revenuecat_customer_not_deleted" }));
+  }
 
   await deps.deleteUser(user);
 
