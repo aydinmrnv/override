@@ -42,6 +42,14 @@ struct DailyBugView: View {
                 DailyBugArchiveView { slot in run = DailyCatchRun(slot: slot, isArchive: true) }
             }
         }
+        // A widget or notification asked to play: open today's run unless it is done.
+        .onChange(of: store?.playRequested ?? false, initial: true) { _, requested in
+            guard requested, let store else { return }
+            store.playRequested = false
+            if let slot = store.today, store.result(for: slot.day) == nil, DailyCatchPuzzle(slot: slot) != nil {
+                run = DailyCatchRun(slot: slot, isArchive: false)
+            }
+        }
         .onAppear {
             // The streak note shows on the first visit only.
             showStreakNote = !streakNoteSeen

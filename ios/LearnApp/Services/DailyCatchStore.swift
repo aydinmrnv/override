@@ -1,6 +1,7 @@
 import Foundation
 import Models
 import Observation
+import WidgetKit
 
 /// The two `/daily-bug` calls the store needs. Tests pass a stub.
 nonisolated protocol DailyCatchAPI: Sendable {
@@ -47,10 +48,14 @@ final class DailyCatchStore {
     private(set) var serverToday: DailyCatchSlot?
     /// True after the last backend call failed (or there is no backend in this build).
     private(set) var isOffline = false
+    /// Set by a `learn://daily/play` link; the Daily tab opens today's run and clears it.
+    var playRequested = false
 
     @ObservationIgnored var api: (any DailyCatchAPI)?
     @ObservationIgnored private let schedule: DailyCatchSchedule?
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let sharedDefaults: UserDefaults?
+    @ObservationIgnored private let teaser: (DailyCatchSlot) -> String?
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let timeZone: () -> TimeZone
     @ObservationIgnored private var isRefreshing = false
@@ -60,12 +65,16 @@ final class DailyCatchStore {
     init(
         schedule: DailyCatchSchedule? = .bundled(),
         defaults: UserDefaults = .standard,
+        sharedDefaults: UserDefaults? = nil,
+        teaser: @escaping (DailyCatchSlot) -> String? = { _ in nil },
         api: (any DailyCatchAPI)? = nil,
         now: @escaping () -> Date = Date.init,
         timeZone: @escaping () -> TimeZone = { TimeZone.current }
     ) {
         self.schedule = schedule
         self.defaults = defaults
+        self.sharedDefaults = sharedDefaults
+        self.teaser = teaser
         self.api = api
         self.now = now
         self.timeZone = timeZone
@@ -73,6 +82,16 @@ final class DailyCatchStore {
            let saved = try? JSONDecoder().decode([String: DailyCatchResult].self, from: data) {
             results = saved
         }
+        publishToWidget()
+    }
+
+    /// The app's store: results in standard defaults, the widget's copy in the App Group.
+    static func live(now: @escaping () -> Date = Date.init) -> DailyCatchStore {
+        DailyCatchStore(
+            sharedDefaults: SharedContainer.sharedDefaults(),
+            teaser: { DailyCatchPuzzle(slot: $0)?.teaser },
+            now: now
+        )
     }
 
     // MARK: - Reads
@@ -100,6 +119,11 @@ final class DailyCatchStore {
 
     // MARK: - Writes
 
+    /// Asks the Daily tab to open today's puzzle (from a widget or notification).
+    func requestPlay() {
+        playRequested = true
+    }
+
     /// Saves a timed run for `slot` once (the first result for a day stands) and posts it.
     /// Returns the stored result.
     @discardableResult
@@ -116,6 +140,7 @@ final class DailyCatchStore {
         guard !isRefreshing else { return }
         guard let api else {
             isOffline = true
+            publishToWidget()
             return
         }
         isRefreshing = true
@@ -133,6 +158,7 @@ final class DailyCatchStore {
             isOffline = true
         }
         await postPending()
+        publishToWidget()
     }
 
     /// Deletes every result on this device (account deletion and guest reset).
@@ -140,6 +166,33 @@ final class DailyCatchStore {
         results = [:]
         serverToday = nil
         defaults.removeObject(forKey: Self.resultsKey)
+        publishToWidget()
+    }
+
+    /// Writes today's puzzle and result for the widget (`WidgetKeys`), reloading it on change.
+    func publishToWidget() {
+        guard let sharedDefaults else { return }
+        let slot = today
+        let result = slot.flatMap { self.result(for: $0.day) }
+        let state = result.map { $0.solved ? "solved" : "missed" } ?? "unplayed"
+        let values: [String: Any?] = [
+            WidgetKeys.dailyDay: slot?.day.description,
+            WidgetKeys.dailyNumber: slot?.number,
+            WidgetKeys.dailyState: slot == nil ? nil : state,
+            WidgetKeys.dailyTimeMs: result?.timeMs,
+            WidgetKeys.dailyTopPercent: result?.topPercent,
+            WidgetKeys.dailyTeaser: slot.flatMap(teaser),
+        ]
+        var changed = false
+        for (key, value) in values {
+            let old = sharedDefaults.object(forKey: key) as? NSObject
+            let new = value as? NSObject
+            if old == nil, new == nil { continue }
+            if let old, let new, old.isEqual(new) { continue }
+            changed = true
+            if let new { sharedDefaults.set(new, forKey: key) } else { sharedDefaults.removeObject(forKey: key) }
+        }
+        if changed { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     // MARK: - Private
@@ -195,6 +248,7 @@ final class DailyCatchStore {
     }
 
     private func save(_ result: DailyCatchResult) {
+        defer { publishToWidget() }
         results[result.day.description] = result
         if results.count > Self.resultsKept {
             let keep = results.keys.sorted().suffix(Self.resultsKept)

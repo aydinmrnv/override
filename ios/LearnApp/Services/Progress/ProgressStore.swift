@@ -14,9 +14,9 @@ import WidgetKit
 @Observable
 final class ProgressStore {
     static let dailyGoalKey = "progress.dailyGoalLessons"
-    /// Shared with the widget through the App Group (M10 reads it).
-    static let widgetStreakKey = "widget.streak"
-    static let widgetGoalMetKey = "widget.goalMetToday"
+    /// Shared with the widget through the App Group (`WidgetKeys`).
+    static let widgetStreakKey = WidgetKeys.streak
+    static let widgetGoalMetKey = WidgetKeys.goalMetToday
 
     /// What a completed lesson changed, for the lesson complete screen.
     struct CompletionResult: Hashable {
@@ -291,11 +291,14 @@ final class ProgressStore {
         guard let sharedDefaults else { return }
         let days = streakDays
         let goalMet = goalProgress.isMet
+        let day = today.description
         let changed = sharedDefaults.object(forKey: Self.widgetStreakKey) as? Int != days
             || sharedDefaults.object(forKey: Self.widgetGoalMetKey) as? Bool != goalMet
+            || sharedDefaults.string(forKey: WidgetKeys.goalDay) != day
         guard changed else { return }
         sharedDefaults.set(days, forKey: Self.widgetStreakKey)
         sharedDefaults.set(goalMet, forKey: Self.widgetGoalMetKey)
+        sharedDefaults.set(day, forKey: WidgetKeys.goalDay)
         WidgetCenter.shared.reloadAllTimelines()
     }
 }
