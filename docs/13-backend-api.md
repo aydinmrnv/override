@@ -40,6 +40,8 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
   "sparks": { "balance": 0 }
 }
 ```
+**`PATCH /me`** (built in issue #211): body with any of `experienceLevel` (`daily`, `weekly`, `sometimes`, `rarely`), `goal` (`work`, `school`, `writing`, `coding`, `everyday`), `dailyGoalMinutes` (1 to 240), `timezone` (IANA name), `reminderTime` (`HH:MM`), `reminderAuto`; at least one field, unknown fields rejected, `null` clears an answer. Response: the `GET /me` body. The app sends the onboarding answers, daily goal, and device time zone after onboarding, after each sign in, and whenever they change (`ProfileSync`); a failed send is retried on the next app open.
+
 **`DELETE /me`** (built in issue #30): body `{ "appleAuthorizationCode"?: string }` (from a fresh Sign in with Apple prompt; guests send `{}` or no body), response `{ "deleted": true, "appleTokenRevoked": boolean }`. The server revokes the Apple token first (when the `APPLE_*` secrets are set), then deletes the auth user; every learner table cascades, and `purchases`, `ai_calls`, and `ai_requests` keep their rows with `user_id` set to null. A failed revocation never blocks deletion.
 
 `plan` is `free`, `subscription`, or `lifetime`. After the pivot the two onboarding answers reuse the existing fields: `experienceLevel` holds how often the learner uses AI (`daily`, `weekly`, `sometimes`, `rarely`) and `goal` holds what they use it for most (`work`, `school`, `writing`, `coding`, `everyday`). Both only change example wording, never the path. Added when the AI gate and grants exist (`19-screens.md` backend gaps): `liveAI: { "available": true, "reason": null }` so a capped learner opens straight into the fallback, and `sparks.nextGrantAt` (the next monthly grant date).
