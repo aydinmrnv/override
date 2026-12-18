@@ -58,9 +58,11 @@ struct FixedChecksTests {
     @Test func sampleGoalChecks() {
         let goal = LivePreviewData.promptDuel
         let good = "- Final photos due Friday, March 6.\n- Dana shares the product list today.\n- Price changes to Sam by Wednesday."
-        #expect(FixedChecks.run(goal.requirements, on: good).allSatisfy(\.passed))
+        let goodPasses = FixedChecks.run(goal.requirements, on: good).allSatisfy { $0.passed }
+        #expect(goodPasses)
         let weak = "The printer moved the proof date and photos are due soon."
-        #expect(!FixedChecks.run(goal.requirements, on: weak).allSatisfy(\.passed))
+        let weakPasses = FixedChecks.run(goal.requirements, on: weak).allSatisfy { $0.passed }
+        #expect(!weakPasses)
     }
 }
 
