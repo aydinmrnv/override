@@ -89,6 +89,22 @@ struct LiveStepView: View {
                 onFailure: handle,
                 onContinue: onContinue
             )
+        case .promptDuel(let goal):
+            PromptDuelView(
+                goal: goal,
+                stepId: step.id,
+                cost: step.sparkCost,
+                send: { (prompt: String) async throws(LiveAIFailure) -> PromptDuelResponse in
+                    guard let liveAI else { throw LiveAIFailure.server(code: "UNAUTHORIZED") }
+                    return try await liveAI.promptDuel(goalId: goal.id, prompt: prompt)
+                },
+                onResponse: { sparks?.update(remaining: $0.sparksRemaining) },
+                onFailure: handle,
+                onFinish: { result, xp in
+                    onAnswer(result, xp)
+                    onContinue()
+                }
+            )
         case .explain(let item):
             ExplainStepView(
                 item: item,
@@ -172,6 +188,11 @@ struct LiveStepView: View {
     LiveStepView(step: LivePreviewData.explainStep, onAnswer: { _, _ in }, onContinue: {})
         .environment(LiveAIService(api: StubLiveAIAPI()))
         .dynamicTypeSize(.accessibility5)
+}
+
+#Preview("Prompt Duel, live") {
+    LiveStepView(step: LivePreviewData.promptDuelStep, onAnswer: { _, _ in }, onContinue: {})
+        .environment(LiveAIService(api: StubLiveAIAPI()))
 }
 
 #Preview("Live, dark") {

@@ -86,6 +86,10 @@ public struct ContentLibrary: Sendable {
             if let id = ref.exerciseId, let item = liveContent.teachItBack(id: id) {
                 return .live(LiveStep(kind: .teachItBack(item), fallback: fallback))
             }
+        case ExerciseType.promptDuel.rawValue:
+            if let id = ref.goalId, let goal = liveContent.promptDuelGoal(id: id) {
+                return .live(LiveStep(kind: .promptDuel(goal), fallback: fallback))
+            }
         default:
             break
         }

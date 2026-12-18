@@ -9,6 +9,9 @@ public struct LiveStep: Hashable, Sendable, Identifiable {
         /// The live Explain step after a Spot the Hallucination item (tier C, S22). Adds no XP
         /// of its own; its saved version is "Pick the best explanation", built from the rubric.
         case explain(RubricItem)
+        /// Prompt Duel: the learner's prompt goes to a real model; stored checks score the
+        /// answer (tier B) and a stored rubric gives an advisory prompt score (tier C).
+        case promptDuel(PromptDuelGoal)
     }
 
     public let kind: Kind
@@ -25,6 +28,7 @@ public struct LiveStep: Hashable, Sendable, Identifiable {
         switch kind {
         case .teachItBack(let item): "live.teachItBack.\(item.id)"
         case .explain(let item): "live.explain.\(item.id)"
+        case .promptDuel(let goal): "live.promptDuel.\(goal.id)"
         }
     }
 
@@ -32,6 +36,7 @@ public struct LiveStep: Hashable, Sendable, Identifiable {
         switch kind {
         case .teachItBack: .teachItBack
         case .explain: .spotHallucination
+        case .promptDuel: .promptDuel
         }
     }
 

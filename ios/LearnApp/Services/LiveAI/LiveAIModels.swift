@@ -1,4 +1,5 @@
 import Foundation
+import Grading
 import Models
 
 // Typed bodies for the `/ai` endpoint group (docs/13-backend-api.md, AI). They mirror the zod
@@ -8,6 +9,27 @@ import Models
 nonisolated struct TeachItBackRequest: Codable, Equatable, Sendable {
     let exerciseId: String
     let answer: String
+}
+
+/// `POST /ai/prompt-duel` body (`PromptDuelRequestSchema`).
+nonisolated struct PromptDuelRequest: Codable, Equatable, Sendable {
+    let goalId: String
+    let prompt: String
+}
+
+/// `POST /ai/prompt-duel` response (`PromptDuelResponseSchema`, docs/12-data-models.md
+/// PromptDuelResponse as built in #72).
+nonisolated struct PromptDuelResponse: Codable, Equatable, Sendable {
+    /// What the literal assistant answered.
+    let answer: String
+    /// The goal's stored checks on `answer` (tier B).
+    let requirementResults: [RequirementResult]
+    /// Advisory 1 to 5. `nil` when the scoring call failed; the answer and checks still count.
+    let promptScore: Int?
+    let missingIdeas: [String]
+    let betterPrompt: String?
+    let promptVersion: String
+    let sparksRemaining: Int
 }
 
 /// `POST /ai/explain-bug` body (`ExplainRequestSchema`). `itemId` is the Spot the
