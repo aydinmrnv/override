@@ -4,8 +4,8 @@ import SwiftUI
 @main
 struct LearnApp: App {
     @State private var purchases: PurchaseService
-    @State private var heartsStore = HeartsStore()
-    @State private var progressStore = ProgressStore.live()
+    @State private var heartsStore = HeartsStore(now: DebugClock.now)
+    @State private var progressStore = ProgressStore.live(now: DebugClock.now)
     @State private var onboardingStore = OnboardingStore()
     @State private var authService = AuthService.live()
     // Its API follows the account (see `.onChange(of: authService.userId)` below).
