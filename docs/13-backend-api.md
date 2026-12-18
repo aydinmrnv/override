@@ -19,8 +19,8 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 ### Content
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| GET | `/content/manifest` | Public | Latest pack version per unit + checksums |
-| (Storage) | `packs/{unitId}/v{n}.json.gz` | Public | Content packs, downloaded directly from Storage |
+| GET | `/content/manifest` | Public | Latest pack version per unit + checksums, `baseUrl` for downloads, and `retiredItemIds` (`ManifestResponseSchema` in `_shared/schemas/content.ts`) |
+| (Storage) | `packs/{unitId}/v{n}.json` | Public | Content packs, downloaded directly from Storage (`baseUrl + path`). Plain JSON: the CDN compresses in transit. |
 
 ### Profile and progress
 | Method | Path | Description |

@@ -48,6 +48,11 @@ struct LearnApp: App {
                 .task { await authService.start() }
                 .task { trackAppOpen() }
                 .onChange(of: shareAnalytics) { _, enabled in analytics.optOutChanged(enabled: enabled) }
+                // Downloads content packs published since this build; they show on next launch (#38).
+                .task {
+                    guard let config = AppConfig.load(), let updater = ContentUpdater.live(config: config) else { return }
+                    await updater.update()
+                }
                 // Paid learners have unlimited hearts (docs/08-monetization.md).
                 .onChange(of: purchases.isPaid, initial: true) { _, isPaid in
                     heartsStore.hasUnlimitedHearts = isPaid

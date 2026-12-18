@@ -51,7 +51,7 @@ struct LessonRunnerView: View {
     ///   - checkpoint: The checkpoint's unit and test out, in `.checkpoint` mode.
     init(
         lessonId: String,
-        library: ContentLibrary = .bundled(),
+        library: ContentLibrary = .installed(),
         mode: LessonSession.Mode = .lesson,
         heartsStore: HeartsStore? = nil,
         progressStore: ProgressStore? = nil,

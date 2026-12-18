@@ -1,5 +1,5 @@
 // Writes the content packs bundled in the iOS app, and the backend's verified live definitions.
-//   pnpm bundle-packs           rebuild ios/LearnApp/Resources/ContentPacks and the backend live.json from content/
+//   pnpm bundle-packs           rebuild ios/LearnApp/Resources/ContentPacks, the backend live.json and the app's live-content.json from content/
 //   pnpm bundle-packs --check   exit 1 if either is out of date (for CI)
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
@@ -12,6 +12,9 @@ import { bundleContent } from "./pack.ts";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const BUNDLED_PACKS_DIR = path.join(REPO_ROOT, "ios", "LearnApp", "Resources", "ContentPacks");
 export const LIVE_JSON = path.join(REPO_ROOT, "backend", "supabase", "functions", "_shared", "content", "live.json");
+/** The app's byte-for-byte copy, so it can play published live steps offline (LiveStepTests checks they match). */
+export const APP_LIVE_JSON = path.join(REPO_ROOT, "ios", "LearnApp", "Resources", "live-content.json");
+const LIVE_TARGETS = [LIVE_JSON, APP_LIVE_JSON];
 
 const { values } = parseArgs({ options: { check: { type: "boolean", default: false } }, strict: true });
 
@@ -28,8 +31,12 @@ try {
     const reasons = r.results.filter((x) => x.status === "fail").map((x) => `${x.id}: ${x.message}`);
     console.log(`live ${r.kind} ${r.id}: ${r.passed ? "published" : `held (${reasons.join("; ")})`}`);
   }
-  const current = existsSync(LIVE_JSON) ? await readFile(LIVE_JSON, "utf8") : undefined;
-  if (current !== live.text) stale.push(path.relative(REPO_ROOT, LIVE_JSON));
+  const staleLive: string[] = [];
+  for (const target of LIVE_TARGETS) {
+    const current = existsSync(target) ? await readFile(target, "utf8") : undefined;
+    if (current !== live.text) staleLive.push(target);
+  }
+  stale.push(...staleLive.map((target) => path.relative(REPO_ROOT, target)));
 
   if (values.check) {
     if (stale.length > 0) {
@@ -39,7 +46,7 @@ try {
       console.log("Bundled packs and live definitions are up to date.");
     }
   } else {
-    if (current !== live.text) await writeFile(LIVE_JSON, live.text);
+    for (const target of staleLive) await writeFile(target, live.text);
     console.log(stale.length > 0 ? `Wrote ${stale.join(", ")}` : "Nothing changed.");
   }
 } catch (e) {

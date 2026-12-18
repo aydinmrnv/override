@@ -9,9 +9,10 @@ import OSLog
 /// decodes it. If that pack is missing, corrupt, or too new for this build, the store falls back
 /// to the next version down, so the bundled pack always backs up a downloaded one.
 ///
-/// Today the app has one folder, the bundled packs (`ContentStore.bundled()`). In M8 the app adds
-/// its downloaded pack cache in front: `ContentStore(folders: [cacheFolder, bundledFolder])`.
-/// Loading is synchronous and local, so lessons render on first frame and work offline.
+/// The app loads `ContentStore.installed()`: the downloaded pack cache (`cacheFolder`, written by
+/// the app's content updater from `GET /content/manifest`) in front of the bundled packs. A broken
+/// or missing download falls back to the bundled pack. Loading is synchronous and local, so lessons
+/// render on first frame and work offline.
 public struct ContentStore: Sendable {
     /// Pack folders, highest priority first. On equal versions the earlier folder wins.
     public let folders: [URL]
@@ -26,6 +27,31 @@ public struct ContentStore: Sendable {
     /// bundle's resource folder.
     public static func bundled(in bundle: Bundle = .main) -> ContentStore {
         ContentStore(folders: bundle.resourceURL.map { [$0] } ?? [])
+    }
+
+    /// Where downloaded packs live: Application Support/ContentPacks. Nil only if the system has no
+    /// Application Support folder.
+    public static func cacheFolder(fileManager: FileManager = .default) -> URL? {
+        fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appending(path: "ContentPacks")
+    }
+
+    /// Downloaded packs first, then the bundled ones.
+    public static func installed(in bundle: Bundle = .main) -> ContentStore {
+        ContentStore(folders: [cacheFolder()].compactMap { $0 } + bundled(in: bundle).folders)
+    }
+
+    /// The highest pack version each folder's manifest lists per unit, without reading packs.
+    public func listedVersions() -> [String: Int] {
+        var out: [String: Int] = [:]
+        for folder in folders {
+            let url = folder.appending(path: Self.manifestFileName)
+            guard let data = try? Data(contentsOf: url),
+                  let manifest = try? ContentLibrary.decoder().decode(ContentManifest.self, from: data) else { continue }
+            for entry in manifest.packs where entry.version > out[entry.unitId, default: 0] {
+                out[entry.unitId] = entry.version
+            }
+        }
+        return out
     }
 
     /// Reads every manifest and the best pack per unit. Never throws: problems are logged and

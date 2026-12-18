@@ -30,6 +30,12 @@ public struct ContentLibrary: Sendable {
         return library
     }
 
+    /// Downloaded packs (newer versions published after this build) in front of the bundled ones.
+    /// This is what the app shows; see `ContentStore.installed()`.
+    public static func installed(in bundle: Bundle = .main) -> ContentLibrary {
+        ContentStore.installed(in: bundle).load()
+    }
+
     /// Loads every JSON file under `units/`, `lessons/`, and `exercises/` in `root`.
     public static func load(from root: URL) -> ContentLibrary {
         var library = ContentLibrary()
