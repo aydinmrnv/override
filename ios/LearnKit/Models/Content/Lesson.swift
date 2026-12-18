@@ -74,16 +74,27 @@ public enum LessonExerciseRef: Codable, Hashable, Sendable {
     }
 
     public struct LiveRef: Codable, Hashable, Sendable {
-        /// The live exercise type (`promptDuel`, `buildChallenge`, `teachItBack`).
+        /// The live exercise type (`promptDuel`, `teachItBack`, `buildChallenge`). The id field
+        /// that goes with each type is `LIVE_REF_ID_FIELDS` in `pipeline/src/pack.ts`.
         public let type: String
+        /// Prompt Duel goal id.
         public let goalId: String?
         public let challengeId: String?
+        /// Teach It Back item id.
+        public let exerciseId: String?
         public let fallbackId: String
 
-        public init(type: String, goalId: String? = nil, challengeId: String? = nil, fallbackId: String) {
+        public init(
+            type: String,
+            goalId: String? = nil,
+            challengeId: String? = nil,
+            exerciseId: String? = nil,
+            fallbackId: String
+        ) {
             self.type = type
             self.goalId = goalId
             self.challengeId = challengeId
+            self.exerciseId = exerciseId
             self.fallbackId = fallbackId
         }
     }

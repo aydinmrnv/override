@@ -186,6 +186,7 @@ describe("backend live.json", () => {
   it("is generated from content/live and up to date (run pnpm bundle-packs)", async () => {
     const { text } = await buildLiveFile(REPO_ROOT);
     expect(readFileSync(LIVE_JSON, "utf8")).toBe(text);
+    expect(readFileSync(path.join(REPO_ROOT, "ios", "LearnApp", "Resources", "live-content.json"), "utf8")).toBe(text);
   });
 
   it("matches the backend schema, as does the test sample", () => {

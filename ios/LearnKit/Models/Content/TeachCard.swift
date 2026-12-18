@@ -140,16 +140,34 @@ public struct TeachCardPayload: Codable, Hashable, Sendable {
 public enum LessonItem: Hashable, Sendable, Identifiable {
     case teachCard(TeachCard)
     case exercise(Exercise)
+    /// A live AI step, with its saved version.
+    case live(LiveStep)
 
     public var id: String {
         switch self {
         case .teachCard(let card): card.id
         case .exercise(let exercise): exercise.id
+        case .live(let step): step.id
         }
     }
 
     /// Teach cards are never graded (no hearts, no XP).
-    public var isGraded: Bool { exercise != nil }
+    public var isGraded: Bool { teachCard == nil }
+
+    /// Whether an answer with this exercise id belongs to this item: the exercise itself, or a
+    /// live step or its saved version.
+    public func accepts(answerFor exerciseId: String) -> Bool {
+        switch self {
+        case .teachCard: false
+        case .exercise(let exercise): exercise.id == exerciseId
+        case .live(let step): step.id == exerciseId || step.fallback?.id == exerciseId
+        }
+    }
+
+    public var live: LiveStep? {
+        if case .live(let step) = self { return step }
+        return nil
+    }
 
     public var exercise: Exercise? {
         if case .exercise(let exercise) = self { return exercise }

@@ -16,6 +16,11 @@ import { AuthoredPromptDuelGoalSchema, promptDuelJobs, readLiveDefinitions, type
 import { exerciseIndex } from "./live-bundle.ts";
 import { checkLesson, readLessonFile } from "./lessons.ts";
 import { fallbackCommand } from "./fallback-command.ts";
+import { generateCommand } from "./generate/command.ts";
+import { startReviewServer } from "./review/server.ts";
+import { moveApproved } from "./review/store.ts";
+import { spawnSync } from "node:child_process";
+import { publishCommand } from "./publish-command.ts";
 import { AnthropicProvider, FixtureProvider, GeminiProvider, type FixtureOutputs, type Provider } from "./runs/providers.ts";
 import { estimate, formatUSD, itemsRecordedOn, recordJobs } from "./runs/runner.ts";
 import { ExerciseSchema, type Exercise } from "./schemas.ts";
@@ -53,7 +58,23 @@ rerun re-records every item that has runs on --model, using the current pinned m
   pnpm content fallback [--id <liveId> ... | --all]
 Writes static fallback drafts for live definitions (Prompt Duel -> Build the Prompt, Teach It Back
 and Explain -> multiple choice) to a review batch in content/drafts, and points each definition's
-fallbackId at its draft. --all covers every definition whose fallback is missing.`;
+fallbackId at its draft. --all covers every definition whose fallback is missing.
+
+  pnpm content generate --unit <u06> [--type spot-the-hallucination] [--count 40] [--dry-run | --fixtures <file>]
+Drafts items from content/generation/specs/<unit>.json with the strong model (Batch API for 20+),
+verifies them, and writes a review batch to content/drafts. Failed items are logged, never published.
+Needs ANTHROPIC_API_KEY (model and price: GENERATION_MODEL_JSON).
+
+  pnpm content review [--port 4321]
+  pnpm content review --batch <id> --move
+Opens the local review tool (127.0.0.1 only): every draft rendered with its verification, approve /
+reject / edit with keyboard shortcuts, recorded runs, and label mode. --move moves a batch's approved
+items into content/exercises/static. Reviewer name: REVIEWER, else git user.name.
+
+  pnpm content publish [--unit <u03> ...] [--dry-run]
+Uploads the bundled packs (pnpm bundle-packs) to Supabase Storage and records them in content_packs,
+so apps download them on next launch. Refuses stale packs and items that fail verification.
+Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.`;
 
 /** Relative paths: try the caller's directory first (pnpm sets INIT_CWD), then the repo root. */
 function resolveTarget(p: string): string {
@@ -288,6 +309,41 @@ async function rerun(args: string[]): Promise<number> {
   return runRecording([...found.flatMap(jobsFor), ...goals.flatMap(promptDuelJobs)], models, store, values);
 }
 
+function reviewerName(): string {
+  if (process.env.REVIEWER) return process.env.REVIEWER;
+  const git = spawnSync("git", ["config", "user.name"], { encoding: "utf8" });
+  return git.status === 0 && git.stdout.trim() ? git.stdout.trim() : "owner";
+}
+
+async function review(args: string[]): Promise<number> {
+  const { values } = parseArgs({ args, options: { port: { type: "string", default: "4321" }, batch: { type: "string" }, move: { type: "boolean", default: false } }, strict: true });
+  let sandbox: Promise<void> | undefined;
+  const deps = {
+    contentDir: path.join(REPO_ROOT, "content"),
+    verify: {
+      run: async (code: string) => {
+        sandbox ??= ensureSandboxReady();
+        await sandbox;
+        return runJavaScript(code);
+      },
+      links: new LinkChecker({ cachePath: path.join(PIPELINE_DIR, ".cache", "links.json") }),
+    },
+    records: recordsStore(),
+    pinnedModels: loadPinnedModels().map((m) => m.id),
+    reviewer: reviewerName(),
+  };
+  if (values.move) {
+    if (!values.batch) throw new UsageError("--move needs --batch <id>");
+    const out = await moveApproved(values.batch, deps);
+    for (const id of out.moved) console.log(`MOVED    ${id} -> content/exercises/static/${id}.json`);
+    for (const s of out.skipped) console.log(`SKIPPED  ${s.id}: ${s.reason}`);
+    return 0;
+  }
+  const { url } = await startReviewServer(deps, Number(values.port));
+  console.log(`Review tool running at ${url} (reviewer: ${deps.reviewer}). Ctrl+C to stop.`);
+  return new Promise<number>(() => {});
+}
+
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   switch (command) {
@@ -299,6 +355,12 @@ async function main(argv: string[]): Promise<number> {
       return rerun(rest);
     case "fallback":
       return fallbackCommand(rest, REPO_ROOT);
+    case "generate":
+      return generateCommand(rest, REPO_ROOT);
+    case "review":
+      return review(rest);
+    case "publish":
+      return publishCommand(rest, { repoRoot: REPO_ROOT, pipelineDir: PIPELINE_DIR, pipelineVersion: PIPELINE_VERSION });
     case undefined:
     case "help":
     case "--help":

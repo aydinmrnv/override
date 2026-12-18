@@ -38,6 +38,8 @@ public enum Size {
     public static let pathNodeCurrent: CGFloat = 80
     /// Minimum width of a popover card, such as the lesson start card.
     public static let popoverMinWidth: CGFloat = 240
+    /// Smallest height of a text editor for a typed answer or prompt (about 4 lines).
+    public static let textEditorMinHeight: CGFloat = 120
 }
 
 /// Opacity tokens.

@@ -118,7 +118,7 @@ Percentages are over all 10 runs (5 per model) unless the row says per model. It
 
 ### Live definitions (Prompt Duel, Teach It Back, Explain)
 
-The backend grades live steps against stored definitions, never against anything the app sends. They are authored one per file in `content/live/prompt-duel/`, `content/live/teach-it-back/`, and `content/live/explain/` (file name = id), and `pnpm bundle-packs` writes the ones that pass verification to `backend/supabase/functions/_shared/content/live.json`. That file is generated, never hand-edited; CI fails when it is out of date.
+The backend grades live steps against stored definitions, never against anything the app sends. They are authored one per file in `content/live/prompt-duel/`, `content/live/teach-it-back/`, and `content/live/explain/` (file name = id), and `pnpm bundle-packs` writes the ones that pass verification to `backend/supabase/functions/_shared/content/live.json` and to the app's byte-for-byte copy `ios/LearnApp/Resources/live-content.json`. That file is generated, never hand-edited; CI fails when it is out of date.
 
 - **Prompt Duel goals:** `pnpm content record --live` (or `--id <goalId>`) runs the reference prompt and every weak prompt through the pinned models with the live assistant prompt (`prompt-duel.v2`), the same `<source>`/`<prompt>` layout, the same forced answer schema, and the same `max_tokens`. A goal publishes only when its reference passes every requirement in 80% or more of runs and each weak prompt fails at least one in 60% or more. A goal whose reference prompt fails its own checks is rejected.
 - **Fallbacks:** a goal falls back to a Build the Prompt item, and Teach It Back and Explain to a multiple choice item ("pick the best explanation", `06-ai-system.md`). The fallback must exist in `content/exercises`. `pnpm content fallback --id <liveId>` (or `--all`) drafts it from the definition: the key is the reference explanation and the distractors are the stored misconceptions; a duel's Build the Prompt chips come from its reference and weak prompts, with outputs shown from the duel's own recorded runs. Drafts go to a review batch in `content/drafts/`, never straight into packs.
@@ -165,15 +165,17 @@ Hand Fix, Build Challenge, and Code X-ray checks moved to Later with those types
   - **Flags queue:** "I think this was graded wrong" flags from tier C exercises, with the learner's answer, the rubric result, and a button to edit the rubric or reference.
   - **Re-run queue:** items that failed after a pinned model change.
 - An edit after verification sends the item back through verify (and `record`, if a prompt changed) before it can be approved.
+- Built as `pnpm content review` (local, 127.0.0.1 only). Generated items wait in review batches in `content/drafts/<batchId>.json` with a decision per item; approved items move into `content/exercises/static/`, the only folder packs are built from. The flags queue arrives with live grading flags.
 - Every item records `reviewedBy` and `reviewedAt`.
 
 ## Step 4: Publish
 
-- Items for a unit are bundled into a **content pack**: `packs/u03/v3.json` (gzip), plus a manifest with version, item counts, checksum, and the pinned models the pack was verified on.
+- Items for a unit are bundled into a **content pack**: `packs/u03/v3.json`, plus a manifest with version, item counts, and checksum.
 - Run records are not shipped; only each item's chosen display outputs are.
 - Uploaded to Supabase Storage (public read, signed URLs not required since content is not sensitive).
 - `content_packs` table records the latest version per unit. The app checks the manifest and downloads new versions in the background.
 - The first unit(s) are also bundled in the app binary so onboarding works offline.
+- Built (issue #38): `pnpm content publish [--unit u03] [--dry-run]` uploads the bundled packs (the same files `pnpm bundle-packs` writes) to the `content-packs` bucket and records them in `content_packs`, plus retired item ids in `content_retired_items`. It refuses stale packs and any item that fails verification, and never overwrites a published version. On launch the app calls `GET /content/manifest`, downloads every newer pack, checks its checksum and that it decodes, and saves it to its pack cache; the new content shows on the next launch, and a broken download leaves the bundled pack in place.
 
 ## Pool sizing
 

@@ -6,10 +6,12 @@ struct LearnApp: App {
     @State private var purchases: PurchaseService
     @State private var heartsStore = HeartsStore(now: DebugClock.now)
     @State private var progressStore = ProgressStore.live(now: DebugClock.now)
-    @State private var onboardingStore = OnboardingStore()
+    @State private var onboardingStore: OnboardingStore
     @State private var authService = AuthService.live()
     // Its API follows the account (see `.onChange(of: authService.userId)` below).
     @State private var sparksStore = SparksStore()
+    // Its API follows the account too.
+    @State private var liveAI = LiveAIService(monitorsNetwork: true)
     // Uploads finished lessons to `/progress/sync`; its API follows the account too.
     @State private var progressSync = ProgressSyncQueue()
     // Sends onboarding answers to the account with PATCH /me (#211); follows the account too.
@@ -18,9 +20,12 @@ struct LearnApp: App {
     /// Off until a PostHog key is set (docs/17-operations.md).
     @State private var analytics = Analytics.live(config: AppConfig.load())
     @AppStorage(Analytics.enabledKey) private var shareAnalytics = Analytics.enabledByDefault
+    /// Offline notes on Learn and Profile (lessons themselves never need a connection).
+    @State private var network = NetworkMonitor.live()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        _onboardingStore = State(initialValue: Self.makeOnboardingStore())
         let purchases = PurchaseService()
         purchases.start(config: AppConfig.load())
         _purchases = State(initialValue: purchases)
@@ -34,10 +39,12 @@ struct LearnApp: App {
                 .environment(onboardingStore)
                 .environment(authService)
                 .environment(sparksStore)
+                .environment(liveAI)
                 .environment(progressStore)
                 .environment(foundingStore)
                 .environment(progressSync)
                 .environment(\.analytics, analytics)
+                .environment(network)
                 .tint(LearnColor.accent)
                 // Every install starts as a guest (anonymous session), retried when offline.
                 .task { await authService.start() }
@@ -47,6 +54,11 @@ struct LearnApp: App {
                 .task {
                     foundingStore.api = authService.foundingAPI()
                     await foundingStore.refresh()
+                }
+                // Downloads content packs published since this build; they show on next launch (#38).
+                .task {
+                    guard let config = AppConfig.load(), let updater = ContentUpdater.live(config: config) else { return }
+                    await updater.update()
                 }
                 // Paid learners have unlimited hearts (docs/08-monetization.md).
                 .onChange(of: purchases.isPaid, initial: true) { _, isPaid in
@@ -68,6 +80,7 @@ struct LearnApp: App {
                     Task { await purchases.identify(userId: userId) }
                     if oldUserId != userId { sparksStore.reset() }
                     sparksStore.api = userId == nil ? nil : authService.sparksAPI()
+                    liveAI.api = userId == nil ? nil : authService.liveAIAPI()
                     Task { await sparksStore.refresh() }
                     // Queued progress follows the learner on this device to the new account;
                     // only the totals mirrored from the old one are cleared.
@@ -112,5 +125,17 @@ struct LearnApp: App {
         let isFirst = !UserDefaults.standard.bool(forKey: key)
         UserDefaults.standard.set(true, forKey: key)
         analytics.track(.appOpen(isFirstOpen: isFirst))
+    }
+
+    /// UI tests (LearnAppUITests) start from a known state: `-UITestResetOnboarding` shows
+    /// onboarding, `-UITestSkipOnboarding` opens the tabs. Debug builds only.
+    private static func makeOnboardingStore() -> OnboardingStore {
+        let store = OnboardingStore()
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-UITestResetOnboarding") { store.reset() }
+        if arguments.contains("-UITestSkipOnboarding") { store.complete() }
+        #endif
+        return store
     }
 }

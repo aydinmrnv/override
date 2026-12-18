@@ -264,3 +264,69 @@ struct ContentStoreTests {
         #expect(Set(pack.lessons) == Set(folder.lessons.values.filter { $0.unitId == "u01" }))
     }
 }
+
+// MARK: - Downloading newer packs (#38)
+
+struct ContentUpdaterTests {
+    private let base = URL(string: "https://project.example.invalid/storage/v1/object/public/content-packs/")!
+    private let manifestURL = URL(string: "https://project.example.invalid/functions/v1/content/manifest")!
+
+    private func remoteManifest(unitId: String = "u01", version: Int, checksum: String, retired: [String] = []) -> String {
+        """
+        {"formatVersion":1,"baseUrl":"\(base.absoluteString)","packs":[{"unitId":"\(unitId)","version":\(version),\
+        "path":"packs/\(unitId)/v\(version).json","checksum":"\(checksum)","itemCount":1,"publishedAt":"2026-12-18T10:00:00.000Z"}],\
+        "retiredItemIds":[\(retired.map { "\"\($0)\"" }.joined(separator: ","))]}
+        """
+    }
+
+    private func updater(_ transport: StubTransport, cache: URL, bundled: URL) -> ContentUpdater {
+        ContentUpdater(manifestURL: manifestURL, anonKey: "anon", transport: transport, cacheFolder: cache, installedFolders: [cache, bundled])
+    }
+
+    @Test func downloadsANewerPackAndTheStoreUsesItNextLaunch() async throws {
+        let fixture = try PackFixture()
+        let bundled = try fixture.folder("bundled", packs: [("u01", 1, packJSON(version: 1, exercises: [exerciseJSON(id: "po_u01_0001")]))])
+        let cache = fixture.root.appending(path: "cache")
+        let newer = packJSON(version: 2, exercises: [exerciseJSON(id: "po_u01_0001"), exerciseJSON(id: "po_u01_0002")])
+        let transport = StubTransport()
+        transport.on("GET /functions/v1/content/manifest", .init(status: 200, body: remoteManifest(version: 2, checksum: ContentStore.checksum(of: Data(newer.utf8)), retired: ["po_u01_0001"])))
+        transport.on("GET /storage/v1/object/public/content-packs/packs/u01/v2.json", .init(status: 200, body: newer))
+
+        let result = await updater(transport, cache: cache, bundled: bundled).update()
+        #expect(result.updated == ["u01"])
+        let library = ContentStore(folders: [cache, bundled]).load()
+        #expect(library.packVersions["u01"] == 2)
+        // Retired items from the server are dropped from every pack.
+        #expect(library.exercises.keys.sorted() == ["po_u01_0002"])
+    }
+
+    @Test func aBrokenDownloadKeepsTheBundledPack() async throws {
+        let fixture = try PackFixture()
+        let bundled = try fixture.folder("bundled", packs: [("u01", 1, packJSON(version: 1, exercises: [exerciseJSON(id: "po_u01_0001")]))])
+        let cache = fixture.root.appending(path: "cache")
+        let transport = StubTransport()
+        transport.on("GET /functions/v1/content/manifest", .init(status: 200, body: remoteManifest(version: 2, checksum: String(repeating: "a", count: 64))))
+        transport.on("GET /storage/v1/object/public/content-packs/packs/u01/v2.json", .init(status: 200, body: "{ truncated"))
+
+        let result = await updater(transport, cache: cache, bundled: bundled).update()
+        #expect(result.failed == ["u01"])
+        #expect(!FileManager.default.fileExists(atPath: cache.appending(path: "pack-u01-v2.json").path()))
+        let library = ContentStore(folders: [cache, bundled]).load()
+        #expect(library.packVersions["u01"] == 1)
+        #expect(library.exercises["po_u01_0001"] != nil)
+    }
+
+    @Test func skipsPacksTheAppAlreadyHasAndWorksOffline() async throws {
+        let fixture = try PackFixture()
+        let bundled = try fixture.folder("bundled", packs: [("u01", 3, packJSON(version: 3, exercises: [exerciseJSON(id: "po_u01_0001")]))])
+        let cache = fixture.root.appending(path: "cache")
+        let transport = StubTransport()
+        transport.on("GET /functions/v1/content/manifest", .init(status: 200, body: remoteManifest(version: 2, checksum: String(repeating: "a", count: 64))))
+        #expect(await updater(transport, cache: cache, bundled: bundled).update() == .init())
+        #expect(!transport.routes().contains { $0.contains("packs/u01") })
+
+        let offline = StubTransport()
+        offline.goOffline()
+        #expect(await updater(offline, cache: cache, bundled: bundled).update() == .init())
+    }
+}
