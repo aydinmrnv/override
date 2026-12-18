@@ -137,6 +137,11 @@ final class AuthService {
         return SessionSparksAPI(api: api) { [self] in try await self.accessToken() }
     }
 
+    func liveAIAPI() -> (any LiveAIAPI)? {
+        guard let api else { return nil }
+        return SessionLiveAIAPI(api: api) { [self] in try await self.accessToken() }
+    }
+
     /// The progress sync call with this account's token, or nil in builds without an API.
     func progressAPI() -> (any ProgressAPI)? {
         guard let api else { return nil }

@@ -158,16 +158,23 @@ struct LessonRunnerView: View {
                 .id(session.currentStep?.id)
                 .transition(stepTransition)
             } else if let step = session.currentStep, let exercise = step.exercise {
-                exerciseView(exercise, session: session)
+                StaticExerciseView(exercise: exercise) { answered($0, type: exercise.type, session: session) }
                     .id(step.id)
                     .transition(stepTransition)
-                    .overlay(alignment: .bottom) {
-                        if let result = session.currentResult {
-                            banner(result, session: session)
-                                .transition(bannerTransition)
-                        }
-                    }
+                    .overlay(alignment: .bottom) { bannerOverlay(session) }
                     .animation(animation, value: session.currentResult)
+            } else if let step = session.currentStep, let live = step.live {
+                LiveStepView(
+                    step: live,
+                    onAnswer: { result, xp in
+                        answered(result, type: live.exerciseType, isFallback: result.exerciseId != live.id, xp: xp, session: session)
+                    },
+                    onContinue: { advance(session) }
+                )
+                .id(step.id)
+                .transition(stepTransition)
+                .overlay(alignment: .bottom) { bannerOverlay(session) }
+                .animation(animation, value: session.currentResult)
             }
         case .previewEnded:
             // Behind the paywall, and what stays if it is swiped away.
@@ -200,32 +207,13 @@ struct LessonRunnerView: View {
         }
     }
 
+    /// The result banner for fixed-key answers. Live results (tiers B and C) show their own
+    /// result card with Continue inside the live view, so no banner covers it.
     @ViewBuilder
-    private func exerciseView(_ exercise: Exercise, session: LessonSession) -> some View {
-        let record = { (result: AnswerResult) in answered(result, exercise: exercise, session: session) }
-        switch exercise {
-        case .predictOutput(let item):
-            PredictOutputExerciseView(item: item, onAnswer: record)
-        case .tapTheLine(let item):
-            TapTheLineExerciseView(item: item, onAnswer: record)
-        case .multipleChoice(let item):
-            MultipleChoiceExerciseView(item: item, onAnswer: record)
-        case .fillBlank(let item):
-            FillBlankExerciseView(item: item, onAnswer: record)
-        case .orderSteps(let item):
-            OrderStepsExerciseView(item: item, onAnswer: record)
-        case .sortIt(let item):
-            SortItExerciseView(item: item, onAnswer: record)
-        case .tapThePart(let item):
-            TapThePartExerciseView(item: item, onAnswer: record)
-        case .pickBetterPrompt(let item):
-            PickBetterPromptExerciseView(item: item, onAnswer: record)
-        case .buildThePrompt(let item):
-            BuildThePromptExerciseView(item: item, onAnswer: record)
-        case .predictAISays(let item):
-            PredictAISaysExerciseView(item: item, onAnswer: record)
-        case .spotHallucination(let item):
-            SpotHallucinationExerciseView(item: item, onAnswer: record)
+    private func bannerOverlay(_ session: LessonSession) -> some View {
+        if let result = session.currentResult, result.tier == .fixedKey {
+            banner(result, session: session)
+                .transition(bannerTransition)
         }
     }
 
@@ -312,12 +300,14 @@ struct LessonRunnerView: View {
     }
 
     /// Records the answer in the session, then logs it. Only ids, types, and numbers are sent.
-    private func answered(_ result: AnswerResult, exercise: Exercise, session: LessonSession) {
-        session.record(result)
+    private func answered(
+        _ result: AnswerResult, type: ExerciseType, isFallback: Bool = false, xp: Int? = nil, session: LessonSession
+    ) {
+        session.record(result, xp: xp)
         let ms = Int(Date.now.timeIntervalSince(stepShownAt) * 1000)
         analytics.track(.exerciseAnswer(
-            type: exercise.type.rawValue, lessonId: session.lesson.id,
-            correct: result.isCorrect, durationMs: max(0, ms), isFallback: false
+            type: type.rawValue, lessonId: session.lesson.id,
+            correct: result.isCorrect, durationMs: max(0, ms), isFallback: isFallback
         ))
         if session.isBoss {
             analytics.track(.bossStepResult(unitId: session.lesson.unitId, step: session.answers.count, passed: result.isCorrect))
@@ -516,6 +506,7 @@ private enum LessonRunnerPreview {
                 switch $0 {
                 case .teachCard(let card): .teachCard(id: card.id)
                 case .exercise(let exercise): .staticExercise(id: exercise.id)
+                case .live(let step): .live(.init(type: step.exerciseType.rawValue, fallbackId: step.fallback?.id ?? ""))
                 }
             }
         )
