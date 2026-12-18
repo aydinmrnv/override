@@ -21,7 +21,7 @@ struct LearnApp: App {
     @State private var analytics = Analytics.live(config: AppConfig.load())
     @AppStorage(Analytics.enabledKey) private var shareAnalytics = Analytics.enabledByDefault
     // Today's Daily Catch and results played offline; its API follows the account too.
-    @State private var dailyCatchStore = DailyCatchStore(now: DebugClock.now)
+    @State private var dailyCatchStore = DailyCatchStore.live(now: DebugClock.now)
     /// Offline notes on Learn and Profile (lessons themselves never need a connection).
     @State private var network = NetworkMonitor.live()
     @Environment(\.scenePhase) private var scenePhase

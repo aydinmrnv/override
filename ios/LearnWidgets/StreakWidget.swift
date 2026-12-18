@@ -2,14 +2,16 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// Placeholder streak widget (M1). Real data arrives via the App Group in M10.
+/// Small streak widget (docs/19-screens.md, S49). Data from the App Group.
 struct StreakWidget: Widget {
     let kind = "StreakWidget"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: StreakProvider()) { entry in
-            StreakWidgetView(entry: entry)
+        StaticConfiguration(kind: kind, provider: LearnWidgetProvider()) { entry in
+            StreakWidgetView(data: entry.data)
+                .redacted(reason: entry.isPlaceholder ? .placeholder : [])
                 .containerBackground(LearnColor.surface, for: .widget)
+                .widgetURL(WidgetLinks.path)
         }
         .configurationDisplayName("Streak")
         .description("Keep your streak going.")
@@ -17,27 +19,16 @@ struct StreakWidget: Widget {
     }
 }
 
-struct StreakEntry: TimelineEntry {
-    let date: Date
-    let streak: Int
-}
-
-struct StreakProvider: TimelineProvider {
-    func placeholder(in context: Context) -> StreakEntry {
-        StreakEntry(date: .now, streak: 0)
-    }
-
-    func getSnapshot(in context: Context, completion: @escaping (StreakEntry) -> Void) {
-        completion(placeholder(in: context))
-    }
-
-    func getTimeline(in context: Context, completion: @escaping (Timeline<StreakEntry>) -> Void) {
-        completion(Timeline(entries: [placeholder(in: context)], policy: .never))
-    }
-}
-
+/// Flame, streak, and today's status. Also the left half of the medium widget.
 struct StreakWidgetView: View {
-    let entry: StreakEntry
+    let data: WidgetData
+
+    private var streak: Int { data.streak ?? 0 }
+
+    private var status: Text {
+        if data.goalMetToday { return Text("Done today") }
+        return streak > 0 ? Text("Keep it going") : Text("Start a streak")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -46,22 +37,34 @@ struct StreakWidgetView: View {
                 .foregroundStyle(LearnColor.celebration)
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
-            Text(entry.streak, format: .number)
+            Text(streak, format: .number)
                 .font(LearnFont.largeTitle)
                 .foregroundStyle(LearnColor.textPrimary)
                 .monospacedDigit()
-            Text("Day streak")
+            Text("day streak")
                 .font(LearnFont.footnote)
                 .foregroundStyle(LearnColor.textSecondary)
+            status
+                .font(LearnFont.footnote.weight(.semibold))
+                .foregroundStyle(data.goalMetToday ? LearnColor.success : LearnColor.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var accessibilityText: Text {
+        if data.goalMetToday { return Text("\(streak) day streak, done today") }
+        return Text("\(streak) day streak")
     }
 }
 
-#Preview(as: .systemSmall) {
+#Preview("Light", as: .systemSmall) {
     StreakWidget()
 } timeline: {
-    StreakEntry(date: .now, streak: 0)
-    StreakEntry(date: .now, streak: 12)
+    LearnWidgetEntry(date: .now, data: .empty)
+    LearnWidgetEntry(date: .now, data: .sample)
+    LearnWidgetEntry(date: .now, data: WidgetData(streak: 12, goalMetToday: true, daily: nil))
 }

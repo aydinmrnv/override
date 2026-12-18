@@ -5,5 +5,6 @@ import WidgetKit
 struct LearnWidgetsBundle: WidgetBundle {
     var body: some Widget {
         StreakWidget()
+        DailyBugWidget()
     }
 }
