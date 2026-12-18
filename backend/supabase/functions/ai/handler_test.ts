@@ -5,7 +5,7 @@ import { DEFAULT_GATE_CONFIG, type GateDeps, type GateStore } from "../_shared/a
 import { DEFAULT_PRICES } from "../_shared/ai/pricing.ts";
 import type { AICallRecord, AIRuntime } from "../_shared/ai/run.ts";
 import { type AIProvider, AIProviderError, type StructuredRequest } from "../_shared/ai/types.ts";
-import { bundledCatalog } from "../_shared/live-content.ts";
+import { sampleCatalog } from "../_shared/live-sample.ts";
 import { PromptDuelResponseSchema, TeachItBackResponseSchema } from "../_shared/schemas/ai.ts";
 import { createAIHandler } from "./handler.ts";
 
@@ -70,7 +70,7 @@ function setup(duel: Reply, score: Reply, grade: Reply = null) {
   const gate: GateDeps = { store, alerts: { spendAlert: () => Promise.resolve() }, config: DEFAULT_GATE_CONFIG };
   const handler = createAIHandler({
     authenticate: () => Promise.resolve(USER),
-    catalog: bundledCatalog(),
+    catalog: sampleCatalog(),
     runtime: () => rt,
     gate: () => gate,
   });
@@ -159,7 +159,7 @@ Deno.test("unauthenticated requests are refused", async () => {
   const { store } = setup({ answer: GOOD }, SCORE);
   const handler = createAIHandler({
     authenticate: () => Promise.reject(new ApiError("UNAUTHORIZED", "Sign in to continue.")),
-    catalog: bundledCatalog(),
+    catalog: sampleCatalog(),
     runtime: () => {
       throw new Error("not reached");
     },

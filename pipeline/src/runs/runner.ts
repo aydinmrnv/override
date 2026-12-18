@@ -114,6 +114,20 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
   return out;
 }
 
+/** The output the checks score: the raw text, or one field of a forced JSON answer. */
+export function extractAnswer(job: RecordJob, raw: string): { text: string } | { error: string } {
+  const field = job.prompt.answerField;
+  if (!field) return { text: raw };
+  try {
+    const m = raw.trim().match(/^```(?:json)?\s*\n([\s\S]*?)\n```$/);
+    const value = JSON.parse(m ? m[1]! : raw) as Record<string, unknown>;
+    const text = value?.[field];
+    return typeof text === "string" ? { text } : { error: `JSON answer has no string "${field}"` };
+  } catch {
+    return { error: "the reply was not valid JSON" };
+  }
+}
+
 export const formatUSD = (x: number) => `$${x.toFixed(x < 0.01 ? 6 : 4)}`;
 
 export async function recordJobs(jobs: RecordJob[], opts: RecordOptions): Promise<RecordSummary> {
@@ -130,7 +144,7 @@ export async function recordJobs(jobs: RecordJob[], opts: RecordOptions): Promis
   for (const model of opts.models) {
     const provider = opts.providers[model.provider];
     if (!provider) throw new Error(`no provider configured for ${model.provider} (model ${model.id})`);
-    const reqs = (byModel.get(model.id) ?? []).map((r) => ({ ...r, maxTokens }));
+    const reqs = (byModel.get(model.id) ?? []).map((r) => ({ ...r, maxTokens: r.prompt.maxTokens ?? maxTokens }));
     if (reqs.length === 0) continue;
     const batch = !opts.fixture && reqs.length >= syncBelow;
     usedBatch.set(model.id, batch);
@@ -167,11 +181,13 @@ export async function recordJobs(jobs: RecordJob[], opts: RecordOptions): Promis
         outputs: [],
       } satisfies RecordRun as RecordRun,
     };
-    if (!r || r.error !== undefined || r.text === undefined) set.errors.push(`${slot.model.id} option ${slot.job.option} run ${slot.runIndex + 1}: ${r?.error ?? "no result"}`);
+    const answer = r && r.error === undefined && r.text !== undefined ? extractAnswer(slot.job, r.text) : undefined;
+    if (answer && "error" in answer) set.errors.push(`${slot.model.id} option ${slot.job.option} run ${slot.runIndex + 1}: ${answer.error}`);
+    else if (!r || !answer) set.errors.push(`${slot.model.id} option ${slot.job.option} run ${slot.runIndex + 1}: ${r?.error ?? "no result"}`);
     else {
       const batch = usedBatch.get(slot.model.id) ?? false;
       set.run.outputs.push({
-        text: r.text,
+        text: answer.text,
         usage: r.usage,
         costUSD: opts.fixture ? 0 : Number(runCostUSD(slot.model, r.usage, batch).toFixed(8)),
       });

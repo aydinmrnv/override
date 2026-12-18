@@ -1,0 +1,115 @@
+{
+  "id": "fallbacks-20261218-1",
+  "createdAt": "2026-12-18T07:56:32Z",
+  "source": "fallbacks",
+  "items": [
+    {
+      "id": "btp_u03_0001",
+      "type": "buildThePrompt",
+      "unitId": "u03",
+      "concepts": [
+        "say-the-format"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Claude Docs: Prompting best practices",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+        }
+      ],
+      "explanation": "A prompt that gives the AI every part of the goal gets an answer that meets each requirement.",
+      "payload": {
+        "goal": "Turn this email into 3 bullet points for your boss. Under 50 words. Keep the deadline.",
+        "slots": [
+          {
+            "id": "s1",
+            "label": "Context",
+            "required": true,
+            "accepted": [
+              "c0"
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "Part 1",
+            "required": true,
+            "accepted": [
+              "c1"
+            ]
+          },
+          {
+            "id": "s3",
+            "label": "Part 2",
+            "required": true,
+            "accepted": [
+              "c2"
+            ]
+          },
+          {
+            "id": "s4",
+            "label": "Part 3",
+            "required": true,
+            "accepted": [
+              "c3"
+            ]
+          }
+        ],
+        "chips": [
+          {
+            "id": "c0",
+            "text": "Here is the text: Hi team, quick update on the spring catalog. The printer moved our proof date, so final photos are now due Friday, March 6. Dana has the product list and will share it today. Please send any price changes to Sam by Wednesday so the layout can be locked. Thanks, Priya"
+          },
+          {
+            "id": "c1",
+            "text": "Summarize this email for my boss in exactly 3 bullet points"
+          },
+          {
+            "id": "c2",
+            "text": "under 50 words total."
+          },
+          {
+            "id": "c3",
+            "text": "Keep the photo deadline."
+          },
+          {
+            "id": "w1",
+            "text": "summarize this"
+          },
+          {
+            "id": "w2",
+            "text": "Make this shorter for my boss."
+          }
+        ],
+        "checks": [
+          {
+            "id": "r1",
+            "label": "3 bullet points",
+            "kind": "bulletCount",
+            "equals": 3
+          },
+          {
+            "id": "r2",
+            "label": "Under 50 words",
+            "kind": "wordCount",
+            "max": 49
+          },
+          {
+            "id": "r3",
+            "label": "Keeps the deadline",
+            "kind": "includesAny",
+            "values": [
+              "March 6",
+              "Mar 6",
+              "Friday"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "decisions": {
+    "btp_u03_0001": {
+      "status": "pending"
+    }
+  }
+}

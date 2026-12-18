@@ -15,6 +15,7 @@ import {
   type RecordedRunsResult,
 } from "./checks/prompting.ts";
 import { checkTapTheLine } from "./checks/tapTheLine.ts";
+import { isLesson } from "./lessons.ts";
 import type { RecordStore } from "./records.ts";
 import { checkExplanation, checkLineLengths, MAX_TEACH_CARD_SENTENCES } from "./checks/text.ts";
 import { fail, pass, type CheckResult } from "./checks/types.ts";
@@ -207,7 +208,10 @@ export async function verifyPath(target: string, options: VerifyRunOptions): Pro
       reports.push({ file: f.file, id: "?", type: "?", passed: false, results: [fail("json", f.error)] });
       continue;
     }
-    f.items.forEach((raw, index) => jobs.push({ file: f, index, raw }));
+    // Lesson files are checked by lessons.ts, not as exercises.
+    f.items.forEach((raw, index) => {
+      if (!isLesson(raw)) jobs.push({ file: f, index, raw });
+    });
   }
 
   // Ids must be unique across everything verified in this run.
