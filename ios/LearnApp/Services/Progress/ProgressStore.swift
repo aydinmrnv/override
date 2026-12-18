@@ -78,9 +78,10 @@ final class ProgressStore {
 
     /// The app's store, saved on disk. Falls back to memory if the database cannot open, so
     /// lessons still work (progress is then lost at quit). `nil` only if both fail.
-    static func live() -> ProgressStore? {
+    /// - Parameter now: The clock (`DebugClock.now` in the app, so testers can skip days).
+    static func live(now: @escaping () -> Date = Date.init) -> ProgressStore? {
         let container = (try? ProgressSchema.container()) ?? (try? ProgressSchema.container(inMemory: true))
-        return container.map { ProgressStore(container: $0) }
+        return container.map { ProgressStore(container: $0, now: now) }
     }
 
     /// The store for previews: in memory, nothing shared.
