@@ -42,6 +42,11 @@ actor APIClient {
         try await send("sparks/claim-daily", method: "POST", body: Optional<EmptyRequest>.none, accessToken: accessToken)
     }
 
+    /// `GET /founding-remaining`: founding lifetime spots left. Public, no session needed.
+    func getFoundingRemaining() async throws -> FoundingSpots {
+        try await send("founding-remaining", method: "GET", body: Optional<EmptyRequest>.none, accessToken: nil)
+    }
+
     /// `POST /ai/teach-back`: grades one sentence against the item's stored rubric (1 Spark).
     func teachBack(_ body: TeachItBackRequest, accessToken: String) async throws -> RubricResponse {
         try await send("ai/teach-back", method: "POST", body: body, accessToken: accessToken, timeout: Self.liveAITimeout)
@@ -83,14 +88,16 @@ actor APIClient {
         _ path: String,
         method: String,
         body: (some Encodable & Sendable)?,
-        accessToken: String,
+        accessToken: String?,
         timeout: TimeInterval? = nil
     ) async throws -> Response {
         var request = URLRequest(url: functionsURL.appending(path: path))
         request.httpMethod = method
         if let timeout { request.timeoutInterval = timeout }
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        if let accessToken {
+            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        }
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONEncoder().encode(body)

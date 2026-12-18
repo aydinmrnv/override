@@ -16,6 +16,7 @@ struct LearnApp: App {
     @State private var progressSync = ProgressSyncQueue()
     // Sends onboarding answers to the account with PATCH /me (#211); follows the account too.
     @State private var profileSync = ProfileSync()
+    @State private var foundingStore = FoundingStore()
     /// Off until a PostHog key is set (docs/17-operations.md).
     @State private var analytics = Analytics.live(config: AppConfig.load())
     @AppStorage(Analytics.enabledKey) private var shareAnalytics = Analytics.enabledByDefault
@@ -40,6 +41,7 @@ struct LearnApp: App {
                 .environment(sparksStore)
                 .environment(liveAI)
                 .environment(progressStore)
+                .environment(foundingStore)
                 .environment(progressSync)
                 .environment(\.analytics, analytics)
                 .environment(network)
@@ -48,6 +50,11 @@ struct LearnApp: App {
                 .task { await authService.start() }
                 .task { trackAppOpen() }
                 .onChange(of: shareAnalytics) { _, enabled in analytics.optOutChanged(enabled: enabled) }
+                // Founding spots for the paywall's offering choice and count line (public call).
+                .task {
+                    foundingStore.api = authService.foundingAPI()
+                    await foundingStore.refresh()
+                }
                 // Downloads content packs published since this build; they show on next launch (#38).
                 .task {
                     guard let config = AppConfig.load(), let updater = ContentUpdater.live(config: config) else { return }
