@@ -65,11 +65,17 @@ struct LessonCompleteView: View {
                 .font(LearnFont.largeTitle)
                 .foregroundStyle(LearnColor.celebration)
                 .accessibilityHidden(true)
-            Text("Lesson complete")
-                .font(LearnFont.largeTitle)
-                .foregroundStyle(LearnColor.textPrimary)
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
+            Group {
+                if summary.isBoss {
+                    Text("Boss level beaten")
+                } else {
+                    Text("Lesson complete")
+                }
+            }
+            .font(LearnFont.largeTitle)
+            .foregroundStyle(LearnColor.textPrimary)
+            .multilineTextAlignment(.center)
+            .accessibilityAddTraits(.isHeader)
             if summary.isReplay {
                 Text("Replay: half XP")
                     .font(LearnFont.footnote)

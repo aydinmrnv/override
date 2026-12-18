@@ -36,6 +36,8 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
     let isReplay: Bool
     /// Only set when this lesson grew the streak.
     let streak: StreakChange?
+    /// A boss level: the title reads "Boss level beaten" (S29, `.boss` variant).
+    var isBoss = false
 
     init(
         xp: LessonXP,
@@ -44,7 +46,8 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
         duration: TimeInterval,
         heartsLeft: Int?,
         isReplay: Bool,
-        streak: StreakChange? = nil
+        streak: StreakChange? = nil,
+        isBoss: Bool = false
     ) {
         self.xp = xp
         self.answerCount = max(0, answerCount)
@@ -53,6 +56,7 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
         self.heartsLeft = heartsLeft
         self.isReplay = isReplay
         self.streak = streak.flatMap { $0.to > $0.from ? $0 : nil }
+        self.isBoss = isBoss
     }
 
     /// Reads the numbers of a lesson that just finished.
@@ -65,7 +69,8 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
             duration: duration,
             heartsLeft: session.hearts,
             isReplay: session.mode != .lesson,
-            streak: streak
+            streak: streak,
+            isBoss: session.isBoss
         )
     }
 

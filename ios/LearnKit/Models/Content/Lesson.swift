@@ -10,6 +10,9 @@ public struct Lesson: Codable, Hashable, Sendable, Identifiable {
     /// The lesson's primary source (docs/18-lesson-plan.md). Optional.
     public let basedOn: [BasedOn]?
     public let exercises: [LessonExerciseRef]
+    /// Boss levels: graded steps a free learner can play before the paywall (S33). Teach
+    /// cards don't count. `nil` for other lessons.
+    public let freePreviewSteps: Int?
 
     public init(
         id: String,
@@ -18,7 +21,8 @@ public struct Lesson: Codable, Hashable, Sendable, Identifiable {
         step: LessonStep,
         estimatedMinutes: Int,
         basedOn: [BasedOn]? = nil,
-        exercises: [LessonExerciseRef]
+        exercises: [LessonExerciseRef],
+        freePreviewSteps: Int? = nil
     ) {
         self.id = id
         self.unitId = unitId
@@ -27,6 +31,7 @@ public struct Lesson: Codable, Hashable, Sendable, Identifiable {
         self.estimatedMinutes = estimatedMinutes
         self.basedOn = basedOn
         self.exercises = exercises
+        self.freePreviewSteps = freePreviewSteps
     }
 }
 

@@ -35,6 +35,9 @@ final class LessonSession {
         case answered(AnswerResult)
         /// Hearts reached 0. The lesson ends without saving.
         case outOfHearts
+        /// A free learner finished a boss level's preview steps (S33). The paywall shows;
+        /// a purchase continues in place, otherwise the run ends without saving.
+        case previewEnded
         /// Every step is done.
         case finished
     }
@@ -70,6 +73,9 @@ final class LessonSession {
     private(set) var hearts: Int?
     /// XP of each graded answer at full value, in the order given (`XPRules.exercise`).
     private(set) var exerciseXP: [Int] = []
+    /// Graded steps playable before `previewEnded`, or `nil` for no limit. The runner sets it
+    /// for free learners on a boss level (`Lesson.freePreviewSteps`) and clears it on purchase.
+    var previewStepLimit: Int?
     /// Called once per heart lost, so the app's `HeartsStore` stays in step with the session.
     @ObservationIgnored var onHeartLost: (() -> Void)?
 
@@ -121,7 +127,7 @@ final class LessonSession {
     var currentStep: Step? {
         switch phase {
         case .answering, .answered: steps.indices.contains(index) ? steps[index] : nil
-        case .outOfHearts, .finished: nil
+        case .outOfHearts, .previewEnded, .finished: nil
         }
     }
 
@@ -136,7 +142,7 @@ final class LessonSession {
         switch phase {
         case .answering: index
         case .answered: index + 1
-        case .outOfHearts: index + 1
+        case .outOfHearts, .previewEnded: index + 1
         case .finished: steps.count
         }
     }
@@ -167,8 +173,14 @@ final class LessonSession {
     /// XP for this lesson if it completes now: half on replay and review, perfect bonus
     /// only in `.lesson` mode with no mistakes (docs/14-gamification.md, XP).
     var lessonXP: LessonXP {
-        XPRules.lesson(exerciseXP: exerciseXP, mistakes: mistakes, isReplay: mode != .lesson)
+        if isBoss {
+            return XPRules.boss(stepsPassed: correctCount, isReplay: mode != .lesson)
+        }
+        return XPRules.lesson(exerciseXP: exerciseXP, mistakes: mistakes, isReplay: mode != .lesson)
     }
+
+    /// A boss level: XP per step passed, free preview, "Boss level beaten".
+    var isBoss: Bool { lesson.step == .boss }
 
     /// The teach card the result banner reopens with "Review the idea": the most recent teach
     /// card before the exercise on screen in lesson order (a retry uses its original position).
@@ -217,6 +229,17 @@ final class LessonSession {
             phase = .outOfHearts
             return
         }
+        if let previewStepLimit, answers.count >= previewStepLimit, index + 1 < steps.count {
+            phase = .previewEnded
+            return
+        }
+        moveToNextStep()
+    }
+
+    /// Goes on after the boss preview once the learner bought the paid plan and the runner
+    /// cleared `previewStepLimit`. Ignored otherwise.
+    func continueAfterPreview() {
+        guard phase == .previewEnded, previewStepLimit == nil else { return }
         moveToNextStep()
     }
 

@@ -38,12 +38,13 @@ struct LessonStartCard: View {
 
 /// The popover from a node that can't be opened yet: one short line.
 struct PathNodeNote: View {
-    let state: PathModel.Node.State
+    let node: PathModel.Node
 
     var body: some View {
         Group {
-            switch state {
-            case .locked: Text("Finish the lesson before this one.")
+            switch (node.kind, node.state) {
+            case (.boss, .locked): Text("Pass this unit's checkpoint to unlock.")
+            case (_, .locked): Text("Finish the lesson before this one.")
             default: Text("Coming soon.")
             }
         }
