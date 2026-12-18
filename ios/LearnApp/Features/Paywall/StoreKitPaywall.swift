@@ -38,18 +38,21 @@ struct StoreKitPaywall: View {
     }
 }
 
-/// Terms and Privacy links (App Store paywall rule), from `WEBSITE_BASE_URL`.
-/// Left out while the website address is not set.
+/// Terms and Privacy links (App Store paywall rule). Terms is always shown: our page
+/// from `WEBSITE_BASE_URL`, or Apple's standard EULA while that is empty. Privacy needs
+/// the website, so it shows once `WEBSITE_BASE_URL` is set (required before review).
 private struct PolicyLinks: ViewModifier {
     let config: AppConfig?
 
     func body(content: Content) -> some View {
-        if let terms = config?.termsURL, let privacy = config?.privacyURL {
-            content
-                .subscriptionStorePolicyDestination(url: terms, for: .termsOfService)
-                .subscriptionStorePolicyDestination(url: privacy, for: .privacyPolicy)
+        let terms = content.subscriptionStorePolicyDestination(
+            url: AppConfig.paywallTermsURL(for: config),
+            for: .termsOfService
+        )
+        if let privacy = config?.privacyURL {
+            terms.subscriptionStorePolicyDestination(url: privacy, for: .privacyPolicy)
         } else {
-            content
+            terms
         }
     }
 }
