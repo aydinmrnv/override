@@ -54,6 +54,7 @@ Rule: **the app must never depend on the owner's server.** If the home server or
 - **Identity:** a random install UUID as the distinct id. Never the Supabase user id, never email or name.
 - **Off:** session replay, autocapture, IP capture (`$ip` discarded), feature flags at launch.
 - **Opt-out:** toggle in Settings > Privacy ("Share anonymous usage data", on by default; anonymous analytics does not require ATT).
+- **Setup (owner):** put the project key in `POSTHOG_API_KEY` (ios/Config/Secrets.*.xcconfig) and the region host in `POSTHOG_HOST` (default US Cloud). Turn on "Discard client IP data" in the PostHog project settings. With no key the app sends nothing. Client choices are in `decisions/open/2026-12-18-analytics-client.md`.
 - **App Privacy label:** PostHog data is anonymous and never used for tracking. On the label, Usage Data (Product Interaction) and Diagnostics (Performance Data) are still marked linked, because the server stores progress and AI call stats by user id; the install id is Device ID, not linked. Full answers in `20-app-store-submission.md`.
 
 ### Event list

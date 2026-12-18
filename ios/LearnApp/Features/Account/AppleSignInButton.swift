@@ -7,6 +7,7 @@ struct AppleSignInButton: View {
     let model: SignInModel
     @Environment(AuthService.self) private var auth: AuthService?
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.analytics) private var analytics
 
     var body: some View {
         SignInWithAppleButton(.continue) { request in
@@ -25,6 +26,9 @@ struct AppleSignInButton: View {
                 ProgressView()
                     .accessibilityLabel(Text("Signing in", comment: "Progress while Sign in with Apple finishes."))
             }
+        }
+        .onChange(of: model.phase) { _, phase in
+            if phase == .done { analytics.track(.signIn(method: "apple")) }
         }
     }
 }
