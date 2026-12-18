@@ -112,6 +112,16 @@ The app reads the project URL and the anon (publishable) key from an xcconfig pe
    Without them `DELETE /me` still deletes the account, logs `apple_revoke_not_configured`, and returns `appleTokenRevoked: false`.
 6. Repeat for the prod project before launch.
 
+## RevenueCat customer deletion (owner, one time)
+
+Account deletion also deletes the RevenueCat customer (issue #66). RevenueCat dashboard > Project settings > API keys: create a **v2 secret key** with `customer_information:customers:read_write`, and copy the project id. Then:
+
+```sh
+supabase secrets set REVENUECAT_SECRET_API_KEY=<sk_...> REVENUECAT_PROJECT_ID=<project id>
+```
+
+Without them `DELETE /me` still deletes the account and logs `revenuecat_customer_not_deleted`.
+
 Guests sign in anonymously. Linking Sign in with Apple to that session keeps the same user id, so progress, Sparks, and the RevenueCat app user id carry over.
 
 ## Deploying to the dev project

@@ -27,6 +27,7 @@ function handler(overrides: Partial<Parameters<typeof createMeHandler>[0]> = {})
     revokeApple: () => Promise.resolve(true),
     deleteUser: () => Promise.resolve(),
     updateProfile: () => Promise.resolve(),
+    deleteRevenueCatCustomer: () => Promise.resolve(true),
     ...overrides,
   });
 }
@@ -294,4 +295,28 @@ Deno.test("PATCH /me maps only the sent fields to profile columns, null clears",
     reminder_auto: false,
   });
   assertEquals(toProfileUpdate({ experienceLevel: "daily" }), { experience_level: "daily" });
+});
+
+Deno.test("DELETE /me deletes the RevenueCat customer before the user, and a failure never blocks", async () => {
+  for (const rcResult of [true, false]) {
+    const calls: string[] = [];
+    const original = console.error;
+    console.error = () => {};
+    try {
+      const res = await handler({
+        deleteRevenueCatCustomer: (user) => {
+          calls.push(`rc:${user.id}`);
+          return Promise.resolve(rcResult);
+        },
+        deleteUser: (user) => {
+          calls.push(`user:${user.id}`);
+          return Promise.resolve();
+        },
+      })(new Request("http://localhost/me", { method: "DELETE" }));
+      assertEquals(res.status, 200);
+    } finally {
+      console.error = original;
+    }
+    assertEquals(calls, [`rc:${USER.id}`, `user:${USER.id}`]);
+  }
 });
