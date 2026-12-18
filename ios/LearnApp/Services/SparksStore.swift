@@ -51,6 +51,15 @@ final class SparksStore {
         }
     }
 
+    /// Reads the balance from the server (no claim). Returns it, or nil when the call fails.
+    @discardableResult
+    func syncBalance() async -> Int? {
+        guard let api, let summary = try? await api.fetchSparks() else { return nil }
+        setBalance(summary.balance)
+        allowance = summary.allowance
+        return summary.balance
+    }
+
     /// Whether the learner can pay `cost` now. An unknown balance lets the server decide.
     func canAfford(_ cost: Int) -> Bool {
         SparkCheck.canAfford(balance: balance, cost: cost)

@@ -17,6 +17,7 @@ struct HomeView: View {
     /// The lesson whose Start opened `OutOfHeartsSheet`, for "Keep going".
     @State private var blockedLessonId: String?
     @State private var hasScrolledToCurrent = false
+    @State private var showsSparkStore = false
 
     var body: some View {
         NavigationStack {
@@ -63,6 +64,9 @@ struct HomeView: View {
                     reviewLessonId: progressStore?.mostRecentCompletedLessonId,
                     checkpoint: launch.checkpoint
                 )
+            }
+            .sheet(isPresented: $showsSparkStore) {
+                SparkStoreView()
             }
             .sheet(isPresented: $showsOutOfHearts, onDismiss: openPendingLaunch) {
                 OutOfHeartsSheet(
@@ -131,11 +135,20 @@ struct HomeView: View {
         let streak = progressStore?.streakDays ?? 0
         StatPill(.streak, value: streak, accessibilityLabel: Text("\(streak) day streak"))
         let sparks = sparksStore?.balance ?? 0
-        StatPill(
-            .sparks,
-            value: sparks,
-            accessibilityLabel: Text("\(sparks) \(Brand.currencyName(for: sparks))")
-        )
+        // Opens the Spark store (S41).
+        Button {
+            showsSparkStore = true
+        } label: {
+            StatPill(
+                .sparks,
+                value: sparks,
+                accessibilityLabel: Text("\(sparks) \(Brand.currencyName(for: sparks))")
+            )
+            .frame(minHeight: Size.minTouchTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Opens the \(Brand.currencyName) store"))
         if heartsStore?.hasUnlimitedHearts == true {
             // Paid learners (docs/08-monetization.md).
             StatPill(unlimited: .hearts, accessibilityLabel: Text("Unlimited hearts"))

@@ -35,6 +35,19 @@ nonisolated enum StoreCatalog {
         }
     }
 
+    /// Spark packs (consumables), smallest first.
+    static let sparkPackIDs = [Product.sparks150.rawValue, Product.sparks500.rawValue, Product.sparks1500.rawValue]
+
+    /// Sparks a pack credits (the backend credits them from the webhook; this is for display).
+    static func sparks(forPack id: String) -> Int? {
+        switch Product(rawValue: id) {
+        case .sparks150: 150
+        case .sparks500: 500
+        case .sparks1500: 1_500
+        default: nil
+        }
+    }
+
     /// Auto-renewable plans, annual first (the main plan on the paywall).
     static let subscriptionIDs = [Product.annual.rawValue, Product.monthly.rawValue]
 }

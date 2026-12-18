@@ -26,7 +26,7 @@ struct OutOfSparksSheet: View {
     let onContinueWithout: () -> Void
     /// Carry on in live mode once the balance covers `cost`.
     let onKeepGoing: () -> Void
-    /// Opens the Spark store. Nil hides "Get Sparks" until the store exists (issue #85).
+    /// Opens the Spark store (`SparkStoreView`, S41). Nil hides "Get Sparks".
     var onGetSparks: (() -> Void)?
 
     /// Optional so previews and tests can show the sheet without these services.
