@@ -69,6 +69,15 @@ pnpm content verify --path content/exercises --write
 - `record` never decides pass or fail. `verify` scores the records with each item's fixed checks against the thresholds.
 - Predict What the AI Will Say outputs need a reviewer label before they can pass.
 
+## Generation
+
+```bash
+pnpm content generate --unit u06 --count 40 --dry-run   # plan and estimated cost, no key needed
+pnpm content generate --unit u06 --count 40             # needs ANTHROPIC_API_KEY
+```
+
+Drafts Spot the Hallucination items from `content/generation/specs/<unit>.json` with the strong model (structured output, Batch API for 20 or more). Each draft is verified (source tags, schema, links, length, no em dashes) and written to a review batch in `content/drafts/`. Items that fail are logged in the batch's `failed` list and can never be approved. `--fixtures <file>` uses canned drafts instead of the model (see `test/fixtures/generation-drafts.json`).
+
 ## Live definitions
 
 Prompt Duel goals, Teach It Back items, and Explain steps live in `content/live/<kind>/<id>.json`. `pnpm bundle-packs` verifies them and writes the passing ones to `backend/supabase/functions/_shared/content/live.json` (it prints why any are held). Prompt Duel goals need recorded runs first: `pnpm content record --live`. Never edit `live.json` by hand; `pnpm test` fails when it is stale. Backend tests use `live.sample.json` instead.
