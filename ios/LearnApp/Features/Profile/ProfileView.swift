@@ -46,6 +46,7 @@ struct ProfileView: View {
                     Text("Privacy")
                 }
                 .listRowBackground(LearnColor.surface)
+                ReminderSettingsSection()
                 AccountSection()
                 #if DEBUG
                 TesterToolsSection()

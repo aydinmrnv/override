@@ -34,6 +34,9 @@ final class ProgressStore {
     var lastSettlement: Streak.Settlement?
     private(set) var dailyGoal: DailyGoal
     private(set) var lessonsToday = 0
+    /// Local time (minutes after midnight) of the first lesson on each of the last 7 active
+    /// days, newest first: the learned reminder time comes from these.
+    private(set) var recentPracticeMinutes: [Int] = []
     private(set) var totalXP = 0
     /// Lessons finished at least once, passed checkpoints, and lessons marked by a test out.
     private(set) var completedLessonIds: Set<String> = []
@@ -278,6 +281,16 @@ final class ProgressStore {
             sortBy: [SortDescriptor(\.completedAt)]
         ))) ?? []
         lessonsToday = completions.filter { $0.day == todayKey }.count
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone()
+        var firstByDay: [String: Date] = [:]
+        for completion in completions where firstByDay[completion.day] == nil {
+            firstByDay[completion.day] = completion.completedAt
+        }
+        recentPracticeMinutes = firstByDay.sorted { $0.key > $1.key }.prefix(7).map { _, date in
+            let parts = calendar.dateComponents([.hour, .minute], from: date)
+            return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+        }
         let units = (try? context.fetch(FetchDescriptor<UnitProgressRecord>())) ?? []
         let checkpointIds = Set(units.map(\.checkpointLessonId))
         completedLessonIds = Set(completions.map(\.lessonId)).union(units.flatMap(\.testedOutLessonIds))

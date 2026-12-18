@@ -1,0 +1,125 @@
+import Brand
+import Foundation
+import Models
+import Observation
+import StoreKit
+import UIKit
+import UserNotifications
+
+/// The notification center calls the service needs, behind a protocol for tests.
+nonisolated protocol NotificationCenterClient: Sendable {
+    func isAuthorized() async -> Bool
+    func pendingIds() async -> [String]
+    func remove(ids: [String])
+    func add(_ reminder: PlannedReminder) async
+}
+
+/// The real center.
+nonisolated struct SystemNotificationCenter: NotificationCenterClient {
+    func isAuthorized() async -> Bool {
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        return status == .authorized || status == .provisional || status == .ephemeral
+    }
+
+    func pendingIds() async -> [String] {
+        await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
+    }
+
+    func remove(ids: [String]) {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+    }
+
+    func add(_ reminder: PlannedReminder) async {
+        let content = UNMutableNotificationContent()
+        content.title = reminder.title
+        content.body = reminder.body
+        content.sound = .default
+        content.userInfo = [Notifications.linkKey: reminder.link, Notifications.kindKey: reminder.kind.rawValue]
+        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.fireDate)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+        try? await UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: Notifications.idPrefix + reminder.id, content: content, trigger: trigger)
+        )
+    }
+}
+
+/// Local reminders (docs/19-screens.md, Notifications copy): plans with `ReminderPlanner` and
+/// replaces every pending reminder of ours. Settings live in `UserDefaults`.
+@Observable
+final class Notifications {
+    nonisolated static let idPrefix = "reminder."
+    nonisolated static let linkKey = "link"
+    nonisolated static let kindKey = "kind"
+    static let settingsKey = "reminders.settings"
+
+    var settings: ReminderSettings {
+        didSet {
+            if let data = try? JSONEncoder().encode(settings) { defaults.set(data, forKey: Self.settingsKey) }
+        }
+    }
+    /// Whether the system allows notifications, as of the last reschedule.
+    private(set) var isAuthorized = false
+
+    @ObservationIgnored private let center: any NotificationCenterClient
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private var annualPrice: String?
+
+    init(
+        center: any NotificationCenterClient = SystemNotificationCenter(),
+        defaults: UserDefaults = .standard,
+        now: @escaping () -> Date = Date.init
+    ) {
+        self.center = center
+        self.defaults = defaults
+        self.now = now
+        settings = defaults.data(forKey: Self.settingsKey)
+            .flatMap { try? JSONDecoder().decode(ReminderSettings.self, from: $0) } ?? .default
+    }
+
+    /// Replaces our pending reminders with a fresh plan. Without permission it only clears.
+    func reschedule(state: ReminderState) async {
+        let ours = await center.pendingIds().filter { $0.hasPrefix(Self.idPrefix) }
+        center.remove(ids: ours)
+        isAuthorized = await center.isAuthorized()
+        guard isAuthorized else { return }
+        var state = state
+        if state.trialEndsAt != nil, state.annualPrice == nil {
+            state.annualPrice = await loadAnnualPrice()
+        }
+        let plan = ReminderPlanner.plan(
+            now: now(), timeZone: .current, settings: settings, state: state, dailyName: Brand.dailyPuzzleName
+        )
+        for reminder in plan { await center.add(reminder) }
+    }
+
+    private func loadAnnualPrice() async -> String? {
+        if let annualPrice { return annualPrice }
+        let product = try? await Product.products(for: [StoreCatalog.Product.annual.rawValue]).first
+        annualPrice = product?.displayPrice
+        return annualPrice
+    }
+}
+
+/// Opens a tapped reminder's `learn://` link, which the tabs handle like a widget tap, and
+/// shows reminders while the app is open.
+nonisolated final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
+    static let shared = NotificationDelegate()
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        guard let link = response.notification.request.content.userInfo[Notifications.linkKey] as? String,
+              let url = URL(string: link)
+        else { return }
+        _ = await UIApplication.shared.open(url)
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
+    }
+}
