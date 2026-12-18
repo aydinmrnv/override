@@ -9,6 +9,7 @@ import SwiftUI
 struct LessonRunnerView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.analytics) private var analytics
     /// `nil` in previews, which then play boss levels in full.
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
     /// Uploads the finished lesson to the account. `nil` in previews and tests.
@@ -27,6 +28,8 @@ struct LessonRunnerView: View {
     @State private var completion: LessonCompleteSummary?
     /// Frozen when the last checkpoint question is done (S31).
     @State private var checkpointResult: CheckpointResult?
+    /// When the current step appeared, for `exercise_answer` duration.
+    @State private var stepShownAt = Date.now
 
     private let library: ContentLibrary?
     private let heartsStore: HeartsStore?
@@ -116,7 +119,7 @@ struct LessonRunnerView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .confirmationDialog("Quit this lesson?", isPresented: $confirmsQuit, titleVisibility: .visible) {
-            Button("Quit", role: .destructive) { dismiss() }
+            Button("Quit", role: .destructive) { quit(session) }
             Button("Keep going", role: .cancel) {}
         } message: {
             Text("You'll lose your progress in this lesson.")
@@ -135,6 +138,8 @@ struct LessonRunnerView: View {
             PaywallScreen(trigger: .boss)
         }
         .onChange(of: isPaid, initial: true) { applyPreviewLimit(to: session) }
+        .onAppear { analytics.track(.lessonStart(lessonId: session.lesson.id, isReplay: session.mode != .lesson)) }
+        .onChange(of: session.currentStep?.id, initial: true) { stepAppeared(session) }
         .sheet(item: $reviewedCard) { card in
             TeachCardView(card: card) { reviewedCard = nil }
                 .presentationDragIndicator(.visible)
@@ -197,29 +202,30 @@ struct LessonRunnerView: View {
 
     @ViewBuilder
     private func exerciseView(_ exercise: Exercise, session: LessonSession) -> some View {
+        let record = { (result: AnswerResult) in answered(result, exercise: exercise, session: session) }
         switch exercise {
         case .predictOutput(let item):
-            PredictOutputExerciseView(item: item, onAnswer: session.record)
+            PredictOutputExerciseView(item: item, onAnswer: record)
         case .tapTheLine(let item):
-            TapTheLineExerciseView(item: item, onAnswer: session.record)
+            TapTheLineExerciseView(item: item, onAnswer: record)
         case .multipleChoice(let item):
-            MultipleChoiceExerciseView(item: item, onAnswer: session.record)
+            MultipleChoiceExerciseView(item: item, onAnswer: record)
         case .fillBlank(let item):
-            FillBlankExerciseView(item: item, onAnswer: session.record)
+            FillBlankExerciseView(item: item, onAnswer: record)
         case .orderSteps(let item):
-            OrderStepsExerciseView(item: item, onAnswer: session.record)
+            OrderStepsExerciseView(item: item, onAnswer: record)
         case .sortIt(let item):
-            SortItExerciseView(item: item, onAnswer: session.record)
+            SortItExerciseView(item: item, onAnswer: record)
         case .tapThePart(let item):
-            TapThePartExerciseView(item: item, onAnswer: session.record)
+            TapThePartExerciseView(item: item, onAnswer: record)
         case .pickBetterPrompt(let item):
-            PickBetterPromptExerciseView(item: item, onAnswer: session.record)
+            PickBetterPromptExerciseView(item: item, onAnswer: record)
         case .buildThePrompt(let item):
-            BuildThePromptExerciseView(item: item, onAnswer: session.record)
+            BuildThePromptExerciseView(item: item, onAnswer: record)
         case .predictAISays(let item):
-            PredictAISaysExerciseView(item: item, onAnswer: session.record)
+            PredictAISaysExerciseView(item: item, onAnswer: record)
         case .spotHallucination(let item):
-            SpotHallucinationExerciseView(item: item, onAnswer: session.record)
+            SpotHallucinationExerciseView(item: item, onAnswer: record)
         }
     }
 
@@ -263,7 +269,7 @@ struct LessonRunnerView: View {
 
     private func requestQuit(_ session: LessonSession) {
         if session.canQuitWithoutConfirmation {
-            dismiss()
+            quit(session)
         } else {
             confirmsQuit = true
         }
@@ -284,7 +290,37 @@ struct LessonRunnerView: View {
             withAnimation(animation) { session.resume(hearts: available) }
             finishIfNeeded(session)
         } else {
+            analytics.track(.heartsEmpty(lessonId: session.lesson.id))
             showsOutOfHearts = true
+        }
+    }
+
+    // MARK: - Analytics (docs/17-operations.md)
+
+    private func quit(_ session: LessonSession) {
+        if session.phase != .finished {
+            analytics.track(.lessonQuit(lessonId: session.lesson.id, exerciseIndex: session.answers.count))
+        }
+        dismiss()
+    }
+
+    private func stepAppeared(_ session: LessonSession) {
+        stepShownAt = .now
+        if let card = session.currentStep?.teachCard {
+            analytics.track(.teachCardView(lessonId: session.lesson.id, cardId: card.id))
+        }
+    }
+
+    /// Records the answer in the session, then logs it. Only ids, types, and numbers are sent.
+    private func answered(_ result: AnswerResult, exercise: Exercise, session: LessonSession) {
+        session.record(result)
+        let ms = Int(Date.now.timeIntervalSince(stepShownAt) * 1000)
+        analytics.track(.exerciseAnswer(
+            type: exercise.type.rawValue, lessonId: session.lesson.id,
+            correct: result.isCorrect, durationMs: max(0, ms), isFallback: false
+        ))
+        if session.isBoss {
+            analytics.track(.bossStepResult(unitId: session.lesson.unitId, step: session.answers.count, passed: result.isCorrect))
         }
     }
 
@@ -308,12 +344,20 @@ struct LessonRunnerView: View {
         }
         let base = summary(of: session)
         queueSync(session, xp: base.xp.total)
+        analytics.track(.lessonComplete(
+            lessonId: session.lesson.id, isReplay: base.isReplay, accuracy: base.accuracyPercent,
+            durationSeconds: Int(base.duration), xp: base.xp.total
+        ))
         let growth = progressStore?.recordLessonCompletion(
             lessonId: session.lesson.id,
             xp: base.xp.total,
             accuracyPercent: base.accuracyPercent,
             isReplay: base.isReplay
         ).streakGrowth
+        if let growth {
+            analytics.track(.streakExtended(length: growth.to))
+            if let milestone = growth.milestone { analytics.track(.streakMilestone(length: milestone)) }
+        }
         completion = LessonCompleteSummary(
             session: session,
             duration: base.duration,
@@ -363,6 +407,10 @@ struct LessonRunnerView: View {
     private func finishCheckpoint(_ session: LessonSession) {
         guard checkpointResult == nil else { return }
         let result = makeCheckpointResult(of: session)
+        analytics.track(.checkpointResult(
+            unitId: checkpoint?.unitId ?? session.lesson.unitId, score: result.percent,
+            passed: result.passed, isTestOut: checkpoint?.isTestOut ?? false
+        ))
         if result.passed {
             queueSync(session, xp: result.xp)
             progressStore?.recordCheckpointPass(

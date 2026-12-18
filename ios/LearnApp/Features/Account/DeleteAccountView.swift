@@ -12,6 +12,7 @@ struct DeleteAccountView: View {
     @Environment(ProgressStore.self) private var progress: ProgressStore?
     @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
     @Environment(\.authorizationController) private var authorizationController
+    @Environment(\.analytics) private var analytics
     @State private var confirms = false
     @State private var isDeleting = false
     @State private var failed = false
@@ -99,6 +100,8 @@ struct DeleteAccountView: View {
             isDeleting = true
             await auth.resetGuest()
             LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress, sync: progressSync)
+            // Starting over also starts a new anonymous analytics id.
+            analytics.resetInstallId()
             isDeleting = false
             return
         }
@@ -113,6 +116,9 @@ struct DeleteAccountView: View {
         isDeleting = true
         do {
             try await auth.deleteAccount(appleAuthorizationCode: code)
+            analytics.track(.accountDeleted)
+            await analytics.flush()
+            analytics.resetInstallId()
             LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress, sync: progressSync)
         } catch {
             failed = true
