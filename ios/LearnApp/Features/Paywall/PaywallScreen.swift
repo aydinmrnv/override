@@ -57,7 +57,7 @@ struct PaywallScreen: View {
         case .revenueCat:
             Group {
                 if offeringReady {
-                    PaywallView(offering: offering, displayCloseButton: onContinueFree == nil)
+                    revenueCatPaywall
                         .onPurchaseCompleted { info in
                             purchases.apply(info)
                             finish()
@@ -88,6 +88,16 @@ struct PaywallScreen: View {
         }
     }
 
+    /// The chosen offering's paywall, or the dashboard's current one.
+    @ViewBuilder
+    private var revenueCatPaywall: some View {
+        if let offering {
+            PaywallView(offering: offering, displayCloseButton: onContinueFree == nil)
+        } else {
+            PaywallView(displayCloseButton: onContinueFree == nil)
+        }
+    }
+
     /// The offering for the choice, or nil for the dashboard's current one (also when the
     /// named offering is missing, so a dashboard mistake never blanks the paywall).
     private static func offering(for choice: PaywallOfferingChoice) async -> Offering? {
@@ -97,7 +107,7 @@ struct PaywallScreen: View {
         case .standard: id = StoreCatalog.Offering.standard
         case .current: return nil
         }
-        return try? await Purchases.shared.offerings().offering(identifier: id)
+        return try? await Purchases.shared.offerings().all[id]
     }
 
     private func finish() {
