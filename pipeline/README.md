@@ -73,6 +73,8 @@ pnpm content verify --path content/exercises --write
 
 Prompt Duel goals, Teach It Back items, and Explain steps live in `content/live/<kind>/<id>.json`. `pnpm bundle-packs` verifies them and writes the passing ones to `backend/supabase/functions/_shared/content/live.json` (it prints why any are held). Prompt Duel goals need recorded runs first: `pnpm content record --live`. Never edit `live.json` by hand; `pnpm test` fails when it is stale. Backend tests use `live.sample.json` instead.
 
+Every live definition needs a static fallback. `pnpm content fallback --id <liveId>` (or `--all` for every definition missing one) drafts it into a review batch in `content/drafts/` and points the definition at it. `pnpm content verify --path content/lessons` checks that every live lesson step names a definition and a fallback in its unit.
+
 ## Bundled content packs
 
 ```bash

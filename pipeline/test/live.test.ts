@@ -147,9 +147,9 @@ describe("verifyLive", () => {
         def("promptDuel", goal),
         def("teachItBack", rubric("tib_u99_0001", "mc_u99_0001")),
         def("teachItBack", rubric("tib_u99_0002", "btp_u99_0001")),
-        def("explain", rubric("sth_u99_0001", "sth_u99_0001")),
-        def("explain", rubric("sth_u99_0002", "sth_u99_0002")),
-        def("explain", rubric("mc_u99_0001", "sth_u99_0001")),
+        def("explain", rubric("sth_u99_0001", "mc_u99_0001")),
+        def("explain", rubric("sth_u99_0002", "mc_u99_0001")),
+        def("explain", rubric("mc_u99_0001", "mc_u99_0001")),
       ],
       { exercises, records: memoryRecordStore({ pd_u99_0001: record(Array(5).fill(BULLETS), Array(5).fill(PROSE)) }), pinnedModels: MODELS },
     );
@@ -175,6 +175,14 @@ describe("verifyLive", () => {
 });
 
 describe("backend live.json", () => {
+  it("never carries authoring-only fields", () => {
+    const c = JSON.parse(readFileSync(LIVE_JSON, "utf8"));
+    for (const d of [...c.promptDuel, ...c.teachItBack, ...c.explain]) {
+      expect(d).not.toHaveProperty("unitId");
+      expect(d).not.toHaveProperty("basedOn");
+    }
+  });
+
   it("is generated from content/live and up to date (run pnpm bundle-packs)", async () => {
     const { text } = await buildLiveFile(REPO_ROOT);
     expect(readFileSync(LIVE_JSON, "utf8")).toBe(text);
