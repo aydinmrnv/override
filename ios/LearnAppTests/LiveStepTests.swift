@@ -231,3 +231,77 @@ struct LiveSessionTests {
         #expect(session.phase == .answering)
     }
 }
+
+struct ExplainStepTests {
+    private let explainItem = RubricItem(
+        id: "sth_u05_0001",
+        question: "Why is that claim a hallucination?",
+        referenceExplanation: "The source never says it.",
+        keyIdeas: ["the source never says it"],
+        misconceptions: ["it is rounded wrong", "it misread the date", "a third one"],
+        fallbackId: "unused"
+    )
+
+    private func lesson(explain: Bool) -> Lesson {
+        Lesson(id: "u05-test", unitId: "u05", title: "Test", step: .checkAI, estimatedMinutes: 3,
+               exercises: [.staticExercise(id: "sth_u05_0001", explain: explain)])
+    }
+
+    private func library() -> ContentLibrary {
+        var library = ContentLibrary.load(from: repoRoot.appending(path: "content"))
+        library.liveContent = LiveContent(explain: [explainItem])
+        return library
+    }
+
+    @Test func explainRefAddsTheLiveStepAfterTheItem() {
+        let items = library().playableItems(in: lesson(explain: true))
+        #expect(items.count == 2)
+        #expect(items.first?.exercise?.id == "sth_u05_0001")
+        guard case .live(let step) = items.last else {
+            Issue.record("Expected the Explain step")
+            return
+        }
+        #expect(step.isExplain)
+        #expect(step.id == "live.explain.sth_u05_0001")
+        #expect(step.fallback?.type == .multipleChoice)
+    }
+
+    @Test func noExplainWithoutTheFlagOrADefinition() {
+        #expect(library().playableItems(in: lesson(explain: false)).count == 1)
+        var bare = library()
+        bare.liveContent = .empty
+        #expect(bare.playableItems(in: lesson(explain: true)).count == 1)
+    }
+
+    @Test func savedVersionIsPickTheBestExplanation() throws {
+        guard case .multipleChoice(let mc) = ExplainFallback.exercise(for: explainItem, unitId: "u05") else {
+            Issue.record("Expected a multiple choice fallback")
+            return
+        }
+        #expect(mc.payload.options.count == 3)
+        #expect(mc.payload.options[mc.payload.answerIndex] == explainItem.referenceExplanation)
+        #expect(Set(mc.payload.options).isSuperset(of: ["it is rounded wrong", "it misread the date"]))
+        #expect(grade(mc, answerIndex: mc.payload.answerIndex).isCorrect)
+        // Stable across calls.
+        #expect(ExplainFallback.exercise(for: explainItem, unitId: "u05") == ExplainFallback.exercise(for: explainItem, unitId: "u05"))
+    }
+
+    @MainActor
+    @Test func explainNeverCostsAHeartOrXP() {
+        let fallback = ExplainFallback.exercise(for: explainItem, unitId: "u05")
+        let step = LiveStep(kind: .explain(explainItem), fallback: fallback)
+        let lesson = Lesson(id: "u05-test", unitId: "u05", title: "Test", step: .checkAI, estimatedMinutes: 3, exercises: [])
+        let session = LessonSession(lesson: lesson, items: [.live(step)], hearts: 1)
+        guard case .multipleChoice(let mc) = fallback else { return }
+        let wrong = grade(mc, answerIndex: (mc.payload.answerIndex + 1) % 3)
+        session.record(wrong.withTier(.rubric), xp: 0)
+        #expect(session.hearts == 1)
+        #expect(session.exerciseXP == [0])
+    }
+
+    @Test func requestEncodesTheBackendFieldNames() throws {
+        let data = try JSONEncoder().encode(ExplainRequest(itemId: "sth_u05_0001", answer: "The source never says it."))
+        let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: String])
+        #expect(object == ["itemId": "sth_u05_0001", "answer": "The source never says it."])
+    }
+}

@@ -89,6 +89,22 @@ struct LiveStepView: View {
                 onFailure: handle,
                 onContinue: onContinue
             )
+        case .explain(let item):
+            ExplainStepView(
+                item: item,
+                stepId: step.id,
+                cost: step.sparkCost,
+                grade: { (answer: String) async throws(LiveAIFailure) -> RubricResponse in
+                    guard let liveAI else { throw LiveAIFailure.server(code: "UNAUTHORIZED") }
+                    return try await liveAI.explain(itemId: item.id, answer: answer)
+                },
+                onResult: { response, result, xp in
+                    sparks?.update(remaining: response.sparksRemaining)
+                    onAnswer(result, xp)
+                },
+                onFailure: handle,
+                onContinue: onContinue
+            )
         }
     }
 
@@ -102,8 +118,13 @@ struct LiveStepView: View {
                     .padding(.horizontal, Spacing.screen)
                     .padding(.top, Spacing.xs)
                 StaticExerciseView(exercise: fallback) { result in
-                    // A saved version earns static XP and follows its fixed key.
-                    onAnswer(result, XPRules.exercise(fallback.type, isCorrect: result.isCorrect))
+                    if step.isExplain {
+                        // Explain never costs a heart and adds no XP, saved version included (S22).
+                        onAnswer(result.withTier(.rubric), 0)
+                    } else {
+                        // A saved version earns static XP and follows its fixed key.
+                        onAnswer(result, XPRules.exercise(fallback.type, isCorrect: result.isCorrect))
+                    }
                 }
             }
         }
@@ -141,6 +162,16 @@ struct LiveStepView: View {
 
 #Preview("Saved version, offline") {
     LiveStepView(step: LivePreviewData.teachItBackStep, initialMode: .fallback(.offline), onAnswer: { _, _ in }, onContinue: {})
+}
+
+#Preview("Explain, saved version") {
+    LiveStepView(step: LivePreviewData.explainStep, initialMode: .fallback(.resting), onAnswer: { _, _ in }, onContinue: {})
+}
+
+#Preview("Explain, live, largest type") {
+    LiveStepView(step: LivePreviewData.explainStep, onAnswer: { _, _ in }, onContinue: {})
+        .environment(LiveAIService(api: StubLiveAIAPI()))
+        .dynamicTypeSize(.accessibility5)
 }
 
 #Preview("Live, dark") {

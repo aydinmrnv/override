@@ -6,6 +6,9 @@ public struct LiveStep: Hashable, Sendable, Identifiable {
     public enum Kind: Hashable, Sendable {
         /// Teach It Back: one sentence, graded against a stored rubric (tier C).
         case teachItBack(RubricItem)
+        /// The live Explain step after a Spot the Hallucination item (tier C, S22). Adds no XP
+        /// of its own; its saved version is "Pick the best explanation", built from the rubric.
+        case explain(RubricItem)
     }
 
     public let kind: Kind
@@ -21,13 +24,21 @@ public struct LiveStep: Hashable, Sendable, Identifiable {
     public var id: String {
         switch kind {
         case .teachItBack(let item): "live.teachItBack.\(item.id)"
+        case .explain(let item): "live.explain.\(item.id)"
         }
     }
 
     public var exerciseType: ExerciseType {
         switch kind {
         case .teachItBack: .teachItBack
+        case .explain: .spotHallucination
         }
+    }
+
+    /// The Explain step never costs a heart and adds no XP, even in its saved version (S22).
+    public var isExplain: Bool {
+        if case .explain = kind { return true }
+        return false
     }
 
     /// Sparks one live attempt costs (docs/05-exercise-types.md, Summary).
@@ -82,5 +93,27 @@ public enum LiveRules {
         case "UNAUTHORIZED": .fallback(.unavailable)
         default: .fallback(.tripped)
         }
+    }
+}
+
+/// The saved version of an Explain step (S22): "Pick the best explanation", with the stored
+/// reference explanation and up to two stated misconceptions as options. Graded on device by
+/// that fixed key.
+public enum ExplainFallback {
+    public static func exercise(for item: RubricItem, unitId: String) -> Exercise {
+        let wrong = Array(item.misconceptions.prefix(2))
+        // A stable position for the right option, so a replay looks the same.
+        let answerIndex = item.id.unicodeScalars.reduce(0) { $0 + Int($1.value) } % (wrong.count + 1)
+        var options = wrong
+        options.insert(item.referenceExplanation, at: answerIndex)
+        return .multipleChoice(MultipleChoice(
+            id: "explain.fallback.\(item.id)",
+            unitId: unitId,
+            concepts: [],
+            difficulty: 1,
+            language: .text,
+            explanation: item.referenceExplanation,
+            payload: MultipleChoicePayload(prompt: String(localized: "Pick the best explanation."), options: options, answerIndex: answerIndex)
+        ))
     }
 }

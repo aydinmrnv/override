@@ -18,6 +18,9 @@ struct TeachItBackView: View {
     /// The call failed: the step swaps in its saved version or asks for Sparks.
     let onFailure: (LiveAIFailure) -> Void
     let onContinue: () -> Void
+    var sendTitle: LocalizedStringKey = "Check with the AI"
+    /// XP for each outcome. Teach It Back: pass 15, partial 5, fail 0.
+    var xp: (XPRules.ExplainOutcome) -> Int = XPRules.explain
 
     @State private var answer = ""
     @State private var isSending = false
@@ -32,7 +35,8 @@ struct TeachItBackView: View {
             response: response,
             modelAnswer: response?.referenceExplanation ?? item.referenceExplanation,
             cost: cost,
-            sendTitle: "Check with the AI",
+            sendTitle: sendTitle,
+            xp: xp,
             onSend: send,
             onContinue: onContinue
         )
@@ -53,7 +57,7 @@ struct TeachItBackView: View {
                     reference: graded.referenceExplanation ?? item.referenceExplanation
                 )
                 response = graded
-                onResult(graded, result, XPRules.explain(graded.result))
+                onResult(graded, result, xp(graded.result))
             } catch {
                 onFailure(error)
             }
@@ -72,6 +76,7 @@ struct RubricAnswerScaffold: View {
     let modelAnswer: String
     let cost: Int
     let sendTitle: LocalizedStringKey
+    let xp: (XPRules.ExplainOutcome) -> Int
     let onSend: () -> Void
     let onContinue: () -> Void
 
@@ -107,7 +112,7 @@ struct RubricAnswerScaffold: View {
                         missingIdea: response.missingIdea,
                         correction: response.correction,
                         modelAnswer: modelAnswer,
-                        xp: XPRules.explain(response.result)
+                        xp: xp(response.result)
                     )
                 } else if isSending {
                     LiveSkeletonCard()

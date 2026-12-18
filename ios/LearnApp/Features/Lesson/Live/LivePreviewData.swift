@@ -28,6 +28,18 @@ enum LivePreviewData {
 
     static let teachItBackStep = LiveStep(kind: .teachItBack(teachItBack), fallback: fallback)
 
+    static let explain = RubricItem(
+        id: "sh_preview",
+        question: "The AI said the pilot cut costs by 40%. Why is that a hallucination?",
+        context: "Source: \"The pilot ran for six weeks in two stores. Staff said checkout felt faster.\"\nAI answer: \"The pilot ran for six weeks and cut costs by 40%.\"",
+        referenceExplanation: "The source never mentions costs or any percentage. The AI added a number nothing supports.",
+        keyIdeas: ["the source never mentions costs", "the AI added an unsupported claim"],
+        misconceptions: ["the number is just rounded wrong", "the AI misread the length of the pilot"],
+        fallbackId: "sh_preview_fb"
+    )
+
+    static let explainStep = LiveStep(kind: .explain(explain), fallback: ExplainFallback.exercise(for: explain, unitId: "u05"))
+
     /// A grader that answers after a short pause.
     static func grade(_ outcome: XPRules.ExplainOutcome) -> (String) async throws(LiveAIFailure) -> RubricResponse {
         { _ in
@@ -57,6 +69,11 @@ nonisolated struct StubLiveAIAPI: LiveAIAPI {
     var failure: APIError?
 
     func teachBack(exerciseId: String, answer: String) async throws -> RubricResponse {
+        if let failure { throw failure }
+        return rubric
+    }
+
+    func explain(itemId: String, answer: String) async throws -> RubricResponse {
         if let failure { throw failure }
         return rubric
     }

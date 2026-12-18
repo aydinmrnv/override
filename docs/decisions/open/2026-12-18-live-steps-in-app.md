@@ -9,6 +9,7 @@ Picked the simplest option that fits the docs, for #209 (Teach It Back view), an
 - **Result and Continue.** Live (tier B and C) results show their own result card with Continue inside the live view; the runner's result banner only shows for fixed-key answers, including a saved version.
 - **XP.** Teach It Back: pass 15, partial 5, fail 0. Its saved version earns normal static XP (10) and follows its fixed key, so a wrong saved-version answer costs a heart like any static item (S28). A live partial or fail still counts as a mistake for the perfect lesson bonus.
 - **"I think this was graded wrong".** There is no flag endpoint in `13-backend-api.md` yet, so the button only says "Thanks. We'll take a look." on device. Needs an endpoint (or a PostHog event) before launch.
+- **Explain step (#210).** A `static` ref with `explain: true` on a Spot the Hallucination item adds the Explain step right after it, when the app has that item's Explain definition (keyed by the item's id). It is its own lesson step (one more on the progress bar), so it runs even if a Find, Diagnose, or Fix step was wrong. Its saved version is built on device as "Pick the best explanation." (the reference explanation plus up to two stored misconceptions, the right option at a stable position); the lesson ref's own fallback is not needed. Live or saved, it adds 0 XP and never costs a heart.
 - **Timeout.** Live calls time out after 20 seconds and fall back with the "AI tripped" note.
 
 Confirm or change.
