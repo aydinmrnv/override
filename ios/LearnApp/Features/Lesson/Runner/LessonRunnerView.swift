@@ -39,6 +39,8 @@ struct LessonRunnerView: View {
     private let reviewLessonId: String?
     /// The checkpoint's unit and test out, in `.checkpoint` mode.
     private let checkpoint: CheckpointLaunch?
+    /// A paid learner's unfinished boss level, resumed on the same step (#80).
+    private let bossRuns = BossRunStore()
 
     /// Loads `lessonId` from `library`. A missing lesson shows an error state.
     ///
@@ -137,7 +139,10 @@ struct LessonRunnerView: View {
         .sheet(isPresented: $showsBossPaywall, onDismiss: { afterBossPaywall(session) }) {
             PaywallScreen(trigger: .boss)
         }
-        .onChange(of: isPaid, initial: true) { applyPreviewLimit(to: session) }
+        .onChange(of: isPaid, initial: true) {
+            applyPreviewLimit(to: session)
+            if isPaid, let saved = bossRuns.run(for: session.lesson.id) { session.restore(saved) }
+        }
         .onAppear { analytics.track(.lessonStart(lessonId: session.lesson.id, isReplay: session.mode != .lesson)) }
         .onChange(of: session.currentStep?.id, initial: true) { stepAppeared(session) }
         .sheet(item: $reviewedCard) { card in
@@ -265,6 +270,7 @@ struct LessonRunnerView: View {
 
     private func advance(_ session: LessonSession) {
         withAnimation(animation) { session.advance() }
+        if session.previewStepLimit == nil { bossRuns.save(session) }
         finishIfNeeded(session)
         if session.phase == .previewEnded {
             showsBossPaywall = true
@@ -328,6 +334,7 @@ struct LessonRunnerView: View {
     /// streak change when this lesson met the daily goal.
     private func finishIfNeeded(_ session: LessonSession) {
         guard session.phase == .finished, completion == nil else { return }
+        if session.isBoss { bossRuns.clear(session.lesson.id) }
         if session.mode == .checkpoint {
             finishCheckpoint(session)
             return
@@ -389,6 +396,7 @@ struct LessonRunnerView: View {
             return
         }
         withAnimation(animation) { session.continueAfterPreview() }
+        bossRuns.save(session)
         finishIfNeeded(session)
     }
 
