@@ -16,6 +16,7 @@ import { AuthoredPromptDuelGoalSchema, promptDuelJobs, readLiveDefinitions, type
 import { exerciseIndex } from "./live-bundle.ts";
 import { checkLesson, readLessonFile } from "./lessons.ts";
 import { fallbackCommand } from "./fallback-command.ts";
+import { generateCommand } from "./generate/command.ts";
 import { AnthropicProvider, FixtureProvider, GeminiProvider, type FixtureOutputs, type Provider } from "./runs/providers.ts";
 import { estimate, formatUSD, itemsRecordedOn, recordJobs } from "./runs/runner.ts";
 import { ExerciseSchema, type Exercise } from "./schemas.ts";
@@ -53,7 +54,12 @@ rerun re-records every item that has runs on --model, using the current pinned m
   pnpm content fallback [--id <liveId> ... | --all]
 Writes static fallback drafts for live definitions (Prompt Duel -> Build the Prompt, Teach It Back
 and Explain -> multiple choice) to a review batch in content/drafts, and points each definition's
-fallbackId at its draft. --all covers every definition whose fallback is missing.`;
+fallbackId at its draft. --all covers every definition whose fallback is missing.
+
+  pnpm content generate --unit <u06> [--type spot-the-hallucination] [--count 40] [--dry-run | --fixtures <file>]
+Drafts items from content/generation/specs/<unit>.json with the strong model (Batch API for 20+),
+verifies them, and writes a review batch to content/drafts. Failed items are logged, never published.
+Needs ANTHROPIC_API_KEY (model and price: GENERATION_MODEL_JSON).`;
 
 /** Relative paths: try the caller's directory first (pnpm sets INIT_CWD), then the repo root. */
 function resolveTarget(p: string): string {
@@ -299,6 +305,8 @@ async function main(argv: string[]): Promise<number> {
       return rerun(rest);
     case "fallback":
       return fallbackCommand(rest, REPO_ROOT);
+    case "generate":
+      return generateCommand(rest, REPO_ROOT);
     case undefined:
     case "help":
     case "--help":

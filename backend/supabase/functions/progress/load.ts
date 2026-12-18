@@ -1,7 +1,13 @@
 import { ApiError } from "../_shared/errors.ts";
 import type { AuthUser } from "../_shared/auth.ts";
 import type { Db } from "../_shared/db.ts";
-import { effectiveStreak, type SyncRequest, type SyncResponse, toSqlEvent } from "../_shared/schemas/progress.ts";
+import {
+  effectiveStreak,
+  type MergeGuestResponse,
+  type SyncRequest,
+  type SyncResponse,
+  toSqlEvent,
+} from "../_shared/schemas/progress.ts";
 import { localPeriod, safeTimeZone } from "../_shared/sparks.ts";
 
 interface SyncRow {
@@ -44,4 +50,12 @@ export async function syncProgress(db: Db, user: AuthUser, body: SyncRequest, no
     xp: { total: data.xp_total },
     sparks: { balance: data.spark_balance },
   };
+}
+
+/** Moves the guest's rows into the target account in one transaction. */
+export async function mergeGuestProgress(db: Db, guest: AuthUser, target: AuthUser): Promise<MergeGuestResponse> {
+  const { data, error } = await db.rpc("merge_guest_progress", { p_guest: guest.id, p_target: target.id })
+    .single<{ lessons: number; xp: number }>();
+  if (error || !data) throw new Error(error?.message ?? "merge_guest_progress returned nothing");
+  return { merged: true, lessons: data.lessons, xp: Math.max(0, data.xp) };
 }
