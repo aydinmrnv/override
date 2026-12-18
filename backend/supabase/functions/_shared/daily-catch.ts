@@ -1,8 +1,8 @@
 // The Daily Catch schedule (docs/14-gamification.md, Daily Catch). Internal names keep `daily_bug`.
 //
 // Every day has one item, the same for everyone. The schedule is a pure function of the date and
-// the pool in `content/daily-catch.json` (copied here and into the app bundle, kept equal by
-// tests), so the app can show the same puzzle offline. A row in `daily_bugs` for a date overrides
+// the pool in `./content/daily-catch.json` (the source of truth; the app bundles a copy, kept
+// equal by an app test), so the app can show the same puzzle offline. A row in `daily_bugs` for a date overrides
 // the computed item, so a reviewer can swap a day without a deploy.
 import pool from "./content/daily-catch.json" with { type: "json" };
 

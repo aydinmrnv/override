@@ -1,6 +1,6 @@
 -- Daily Catch (issue #48, docs/14-gamification.md). Tables keep their `daily_bug` names.
 --
--- The schedule is computed by the `daily-bug` Edge Function from content/daily-catch.json. A row
+-- The schedule is computed by the `daily-bug` Edge Function from _shared/content/daily-catch.json. A row
 -- in `daily_bugs` is written the first time anyone submits a result for a date (results need it
 -- as a foreign key), and a row added ahead of time overrides the computed item for that date.
 

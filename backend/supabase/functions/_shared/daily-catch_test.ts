@@ -46,11 +46,6 @@ Deno.test("topPercent: fastest is Top 1%, slowest is Top 100%, never outside 1 t
   assertEquals(topPercent(50, 10), 100);
 });
 
-Deno.test("the backend pool is the repo's content/daily-catch.json", async () => {
-  const repo = JSON.parse(await Deno.readTextFile(new URL("../../../../content/daily-catch.json", import.meta.url)));
-  assertEquals(repo, DAILY_POOL);
-});
-
 Deno.test("every pool item is a published Spot the Hallucination with exactly one made-up claim", async () => {
   for (const id of DAILY_POOL.pools.hallucination) {
     const url = new URL(`../../../../content/exercises/static/${id}.json`, import.meta.url);
