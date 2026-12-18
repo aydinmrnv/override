@@ -115,6 +115,7 @@ struct LiveSendButton: View {
     let cost: Int
     let isSending: Bool
     let isEnabled: Bool
+    var progressText: LocalizedStringKey = "The AI is checking..."
     let action: () -> Void
 
     var body: some View {
@@ -122,7 +123,7 @@ struct LiveSendButton: View {
             if isSending {
                 HStack(spacing: Spacing.xs) {
                     ProgressView()
-                    Text("The AI is checking...")
+                    Text(progressText)
                         .font(LearnFont.callout)
                         .foregroundStyle(LearnColor.textSecondary)
                 }

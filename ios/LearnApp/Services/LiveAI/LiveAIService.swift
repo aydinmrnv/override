@@ -8,6 +8,7 @@ import Observation
 nonisolated protocol LiveAIAPI: Sendable {
     func teachBack(exerciseId: String, answer: String) async throws -> RubricResponse
     func explain(itemId: String, answer: String) async throws -> RubricResponse
+    func promptDuel(goalId: String, prompt: String) async throws -> PromptDuelResponse
 }
 
 /// Live AI for lesson steps. Injected through `@Environment(LiveAIService.self)`.
@@ -48,6 +49,10 @@ final class LiveAIService {
         try await call { try await $0.explain(itemId: itemId, answer: answer) }
     }
 
+    func promptDuel(goalId: String, prompt: String) async throws(LiveAIFailure) -> PromptDuelResponse {
+        try await call { try await $0.promptDuel(goalId: goalId, prompt: prompt) }
+    }
+
     private func call<T: Sendable>(_ work: (any LiveAIAPI) async throws -> T) async throws(LiveAIFailure) -> T {
         guard let api else { throw .server(code: "UNAUTHORIZED") }
         do {
@@ -65,6 +70,10 @@ nonisolated struct SessionLiveAIAPI: LiveAIAPI {
 
     func teachBack(exerciseId: String, answer: String) async throws -> RubricResponse {
         try await api.teachBack(TeachItBackRequest(exerciseId: exerciseId, answer: answer), accessToken: token())
+    }
+
+    func promptDuel(goalId: String, prompt: String) async throws -> PromptDuelResponse {
+        try await api.promptDuel(PromptDuelRequest(goalId: goalId, prompt: prompt), accessToken: token())
     }
 
     func explain(itemId: String, answer: String) async throws -> RubricResponse {

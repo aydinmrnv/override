@@ -1,4 +1,5 @@
 import Foundation
+import Grading
 import Models
 
 /// Sample live definitions and stub calls for previews.
@@ -38,6 +39,37 @@ enum LivePreviewData {
         fallbackId: "sh_preview_fb"
     )
 
+    static let promptDuel = PromptDuelGoal(
+        id: "goal_preview",
+        goal: "Turn this email into 3 bullet points for your boss. Under 50 words. Keep the deadline.",
+        source: [TextSpan(id: "e1", text: "Hi team, the printer moved our proof date, so final photos are now due Friday, March 6. Please send price changes to Sam by Wednesday.", role: .source)],
+        maxPromptChars: 400,
+        requirements: [
+            FixedCheck(id: "r1", label: "3 bullet points", kind: .bulletCount, equals: 3),
+            FixedCheck(id: "r2", label: "Under 50 words", kind: .wordCount, max: 49),
+            FixedCheck(id: "r3", label: "Keeps the deadline", kind: .includesAny, values: ["March 6", "Friday"]),
+        ],
+        rubric: .init(keyIdeas: ["states the audience", "states the length", "asks for bullets"], version: "preview"),
+        referencePrompt: "Summarize this email for my boss in exactly 3 bullet points, under 50 words. Keep the deadline.",
+        fallbackId: "btp_preview"
+    )
+
+    nonisolated static let duelResponse = PromptDuelResponse(
+        answer: "- Final photos are due Friday, March 6.\n- Send price changes to Sam by Wednesday.\n- The printer moved the proof date.",
+        requirementResults: [
+            RequirementResult(id: "r1", label: "3 bullet points", passed: true),
+            RequirementResult(id: "r2", label: "Under 50 words", passed: true),
+            RequirementResult(id: "r3", label: "Keeps the deadline", passed: true),
+        ],
+        promptScore: 3,
+        missingIdeas: ["states the audience"],
+        betterPrompt: "Summarize this email for my boss in exactly 3 bullet points, under 50 words. Keep the photo deadline.",
+        promptVersion: "preview",
+        sparksRemaining: 8
+    )
+
+    static let promptDuelStep = LiveStep(kind: .promptDuel(promptDuel), fallback: fallback)
+
     static let explainStep = LiveStep(kind: .explain(explain), fallback: ExplainFallback.exercise(for: explain, unitId: "u05"))
 
     /// A grader that answers after a short pause.
@@ -76,5 +108,10 @@ nonisolated struct StubLiveAIAPI: LiveAIAPI {
     func explain(itemId: String, answer: String) async throws -> RubricResponse {
         if let failure { throw failure }
         return rubric
+    }
+
+    func promptDuel(goalId: String, prompt: String) async throws -> PromptDuelResponse {
+        if let failure { throw failure }
+        return LivePreviewData.duelResponse
     }
 }

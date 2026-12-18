@@ -47,6 +47,12 @@ actor APIClient {
         try await send("ai/teach-back", method: "POST", body: body, accessToken: accessToken, timeout: Self.liveAITimeout)
     }
 
+    /// `POST /ai/prompt-duel`: a literal assistant answers the prompt; the goal's stored checks
+    /// score the answer and a stored rubric scores the prompt (1 Spark).
+    func promptDuel(_ body: PromptDuelRequest, accessToken: String) async throws -> PromptDuelResponse {
+        try await send("ai/prompt-duel", method: "POST", body: body, accessToken: accessToken, timeout: Self.liveAITimeout)
+    }
+
     /// `POST /ai/explain-bug`: grades why a claim is wrong against the item's stored explanation
     /// (1 Spark). The path keeps its pre-pivot name.
     func explain(_ body: ExplainRequest, accessToken: String) async throws -> RubricResponse {
