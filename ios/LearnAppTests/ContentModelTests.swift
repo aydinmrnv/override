@@ -15,10 +15,19 @@ private func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
     try ContentLibrary.decoder().decode(T.self, from: Data(json.utf8))
 }
 
+/// Folders under content/ that only the pipeline reads: authored live definitions (the app gets
+/// them from the generated live-content.json), unreviewed drafts and generation specs.
+private let pipelineOnlyFolders: Set<String> = ["live", "drafts", "generation"]
+
 private func allJSONFiles(in folder: URL) -> [URL] {
     let enumerator = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)
     return (enumerator?.compactMap { $0 as? URL } ?? [])
         .filter { $0.pathExtension == "json" }
+        .filter { file in
+            let relative = file.path.replacingOccurrences(of: folder.path + "/", with: "")
+            let top = relative.split(separator: "/").first.map(String.init) ?? ""
+            return !pipelineOnlyFolders.contains(top)
+        }
         .sorted { $0.path < $1.path }
 }
 
