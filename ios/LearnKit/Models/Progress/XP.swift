@@ -29,7 +29,8 @@ public enum XPRules {
     public static let bossStepPassed = 20
 
     /// Result of a Teach It Back or Spot the Bug Explain step.
-    public enum ExplainOutcome: Hashable, Sendable {
+    /// Raw values match the backend's `result` (`TeachItBackResponse`).
+    public enum ExplainOutcome: String, Codable, Hashable, Sendable {
         case pass, partial, fail
     }
 

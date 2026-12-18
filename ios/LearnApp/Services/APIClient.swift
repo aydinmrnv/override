@@ -36,14 +36,24 @@ actor APIClient {
         try await send("sparks/claim-daily", method: "POST", body: Optional<EmptyRequest>.none, accessToken: accessToken)
     }
 
+    /// `POST /ai/teach-back`: grades one sentence against the item's stored rubric (1 Spark).
+    func teachBack(_ body: TeachItBackRequest, accessToken: String) async throws -> RubricResponse {
+        try await send("ai/teach-back", method: "POST", body: body, accessToken: accessToken, timeout: Self.liveAITimeout)
+    }
+
+    /// Live AI calls give up after 20 seconds and fall back (docs/19-screens.md, "Live AI rules").
+    static let liveAITimeout: TimeInterval = 20
+
     private func send<Response: Decodable & Sendable>(
         _ path: String,
         method: String,
         body: (some Encodable & Sendable)?,
-        accessToken: String
+        accessToken: String,
+        timeout: TimeInterval? = nil
     ) async throws -> Response {
         var request = URLRequest(url: functionsURL.appending(path: path))
         request.httpMethod = method
+        if let timeout { request.timeoutInterval = timeout }
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         if let body {
@@ -54,6 +64,8 @@ actor APIClient {
         let response: HTTPURLResponse
         do {
             (data, response) = try await transport.send(request)
+        } catch let error as URLError where error.code == .timedOut {
+            throw APIError.timeout
         } catch {
             throw APIError.network
         }
@@ -72,6 +84,8 @@ actor APIClient {
 /// Errors from the product API. `code` is the backend's error code (`UNAUTHORIZED`, `NOT_FOUND`, ...).
 nonisolated enum APIError: Error, Equatable, Sendable {
     case network
+    /// The request took longer than its timeout.
+    case timeout
     case invalidResponse
     case server(status: Int, code: String)
 }

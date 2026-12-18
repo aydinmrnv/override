@@ -151,16 +151,21 @@ struct LessonRunnerView: View {
                 .id(session.currentStep?.id)
                 .transition(stepTransition)
             } else if let step = session.currentStep, let exercise = step.exercise {
-                exerciseView(exercise, session: session)
+                StaticExerciseView(exercise: exercise) { session.record($0) }
                     .id(step.id)
                     .transition(stepTransition)
-                    .overlay(alignment: .bottom) {
-                        if let result = session.currentResult {
-                            banner(result, session: session)
-                                .transition(bannerTransition)
-                        }
-                    }
+                    .overlay(alignment: .bottom) { bannerOverlay(session) }
                     .animation(animation, value: session.currentResult)
+            } else if let step = session.currentStep, let live = step.live {
+                LiveStepView(
+                    step: live,
+                    onAnswer: { result, xp in session.record(result, xp: xp) },
+                    onContinue: { advance(session) }
+                )
+                .id(step.id)
+                .transition(stepTransition)
+                .overlay(alignment: .bottom) { bannerOverlay(session) }
+                .animation(animation, value: session.currentResult)
             }
         case .previewEnded:
             // Behind the paywall, and what stays if it is swiped away.
@@ -193,27 +198,13 @@ struct LessonRunnerView: View {
         }
     }
 
+    /// The result banner for fixed-key answers. Live results (tiers B and C) show their own
+    /// result card with Continue inside the live view, so no banner covers it.
     @ViewBuilder
-    private func exerciseView(_ exercise: Exercise, session: LessonSession) -> some View {
-        switch exercise {
-        case .predictOutput(let item):
-            PredictOutputExerciseView(item: item, onAnswer: session.record)
-        case .tapTheLine(let item):
-            TapTheLineExerciseView(item: item, onAnswer: session.record)
-        case .multipleChoice(let item):
-            MultipleChoiceExerciseView(item: item, onAnswer: session.record)
-        case .sortIt(let item):
-            SortItExerciseView(item: item, onAnswer: session.record)
-        case .tapThePart(let item):
-            TapThePartExerciseView(item: item, onAnswer: session.record)
-        case .pickBetterPrompt(let item):
-            PickBetterPromptExerciseView(item: item, onAnswer: session.record)
-        case .buildThePrompt(let item):
-            BuildThePromptExerciseView(item: item, onAnswer: session.record)
-        case .predictAISays(let item):
-            PredictAISaysExerciseView(item: item, onAnswer: session.record)
-        case .spotHallucination(let item):
-            SpotHallucinationExerciseView(item: item, onAnswer: session.record)
+    private func bannerOverlay(_ session: LessonSession) -> some View {
+        if let result = session.currentResult, result.tier == .fixedKey {
+            banner(result, session: session)
+                .transition(bannerTransition)
         }
     }
 
@@ -442,6 +433,7 @@ private enum LessonRunnerPreview {
                 switch $0 {
                 case .teachCard(let card): .teachCard(id: card.id)
                 case .exercise(let exercise): .staticExercise(id: exercise.id)
+                case .live(let step): .live(.init(type: step.exerciseType.rawValue, fallbackId: step.fallback?.id ?? ""))
                 }
             }
         )

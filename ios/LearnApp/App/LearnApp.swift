@@ -10,6 +10,8 @@ struct LearnApp: App {
     @State private var authService = AuthService.live()
     // Its API follows the account (see `.onChange(of: authService.userId)` below).
     @State private var sparksStore = SparksStore()
+    // Its API follows the account too.
+    @State private var liveAI = LiveAIService(monitorsNetwork: true)
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -26,6 +28,7 @@ struct LearnApp: App {
                 .environment(onboardingStore)
                 .environment(authService)
                 .environment(sparksStore)
+                .environment(liveAI)
                 .environment(progressStore)
                 .tint(LearnColor.accent)
                 // Every install starts as a guest (anonymous session), retried when offline.
@@ -48,6 +51,7 @@ struct LearnApp: App {
                     Task { await purchases.identify(userId: userId) }
                     if oldUserId != userId { sparksStore.reset() }
                     sparksStore.api = userId == nil ? nil : authService.sparksAPI()
+                    liveAI.api = userId == nil ? nil : authService.liveAIAPI()
                     Task { await sparksStore.refresh() }
                 }
         }

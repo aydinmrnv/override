@@ -131,6 +131,11 @@ final class AuthService {
         return SessionSparksAPI(api: api) { [self] in try await self.accessToken() }
     }
 
+    func liveAIAPI() -> (any LiveAIAPI)? {
+        guard let api else { return nil }
+        return SessionLiveAIAPI(api: api) { [self] in try await self.accessToken() }
+    }
+
     /// Ends the session on this device. The account and its progress stay on the server.
     func signOut() async {
         if let client, let token = session?.accessToken {

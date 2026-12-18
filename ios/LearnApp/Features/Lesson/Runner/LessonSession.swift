@@ -56,6 +56,8 @@ final class LessonSession {
         var exercise: Exercise? { item.exercise }
         /// The teach card, or `nil` for an exercise.
         var teachCard: TeachCard? { item.teachCard }
+        /// The live AI step, or `nil` for a teach card or a static exercise.
+        var live: LiveStep? { item.live }
     }
 
     let lesson: Lesson
@@ -163,7 +165,7 @@ final class LessonSession {
     var mistakes: Int { answers.count - correctCount }
 
     /// Graded steps in the lesson, for the checkpoint score ("11 of 13").
-    var questionCount: Int { steps.count(where: { $0.exercise != nil }) }
+    var questionCount: Int { steps.count(where: { $0.item.isGraded }) }
 
     /// Whether a checkpoint run passes at the current score (80%, rounded up).
     var passesCheckpoint: Bool {
@@ -186,7 +188,7 @@ final class LessonSession {
     /// card before the exercise on screen in lesson order (a retry uses its original position).
     /// `nil` when no teach card came before it.
     var reviewableTeachCard: TeachCard? {
-        guard let step = currentStep, step.exercise != nil else { return nil }
+        guard let step = currentStep, step.item.isGraded else { return nil }
         return step.precedingTeachCard
     }
 
@@ -196,12 +198,16 @@ final class LessonSession {
     // MARK: - Actions
 
     /// Records the graded answer for the current step and shows the result.
-    /// Ignored unless the session is waiting for an answer to that exercise.
-    func record(_ result: AnswerResult) {
-        guard phase == .answering, let step = currentStep, let exercise = step.exercise,
-              exercise.id == result.exerciseId else { return }
+    /// Ignored unless the session is waiting for an answer to that step (a live step accepts
+    /// its own result or its saved version's).
+    ///
+    /// - Parameter xp: The answer's XP at full value. `nil` uses the static rule for the
+    ///   exercise's type. Live steps pass their own (Teach It Back, Prompt Duel).
+    func record(_ result: AnswerResult, xp: Int? = nil) {
+        guard phase == .answering, let step = currentStep, step.item.accepts(answerFor: result.exerciseId) else { return }
         answers.append(result)
-        exerciseXP.append(XPRules.exercise(exercise.type, isCorrect: result.isCorrect))
+        let type = step.exercise?.type ?? step.live?.exerciseType ?? .multipleChoice
+        exerciseXP.append(max(0, xp ?? XPRules.exercise(type, isCorrect: result.isCorrect)))
         phase = .answered(result)
         guard !result.isCorrect else { return }
         if result.tier.wrongAnswerCostsHeart, let hearts, hearts > 0 {
