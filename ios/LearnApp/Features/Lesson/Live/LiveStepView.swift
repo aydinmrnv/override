@@ -27,6 +27,7 @@ struct LiveStepView: View {
     @Environment(SparksStore.self) private var sparks: SparksStore?
     @State private var mode: Mode
     @State private var showsOutOfSparks = false
+    @State private var showsSparkStore = false
 
     init(
         step: LiveStep,
@@ -63,8 +64,13 @@ struct LiveStepView: View {
                 onKeepGoing: {
                     showsOutOfSparks = false
                     mode = .live
-                }
+                },
+                // A pack credits the balance through the webhook; "Keep going" then appears.
+                onGetSparks: { showsSparkStore = true }
             )
+            .sheet(isPresented: $showsSparkStore) {
+                SparkStoreView()
+            }
         }
     }
 
