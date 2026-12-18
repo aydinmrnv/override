@@ -3,7 +3,8 @@ import { ApiError } from "../_shared/errors.ts";
 import type { AuthUser } from "../_shared/auth.ts";
 import { MeResponseSchema } from "../_shared/schemas/me.ts";
 import { createMeHandler } from "./handler.ts";
-import { toHourMinute, toMeResponse } from "./load.ts";
+import { toHourMinute, toMeResponse, toProfileUpdate } from "./load.ts";
+import type { PatchMeBody } from "../_shared/schemas/me.ts";
 
 const USER: AuthUser = { id: "6f1c1a2e-3b4d-4c5e-8f90-112233445566", isAnonymous: true };
 
@@ -25,6 +26,8 @@ function handler(overrides: Partial<Parameters<typeof createMeHandler>[0]> = {})
     loadMe: (user) => Promise.resolve(toMeResponse(user, NEW_PROFILE, null, null, 0, 0)),
     revokeApple: () => Promise.resolve(true),
     deleteUser: () => Promise.resolve(),
+    updateProfile: () => Promise.resolve(),
+    deleteRevenueCatCustomer: () => Promise.resolve(true),
     ...overrides,
   });
 }
@@ -218,5 +221,102 @@ Deno.test("DELETE /me failing to delete returns INTERNAL", async () => {
     assertEquals((await res.json()).error.code, "INTERNAL");
   } finally {
     console.error = original;
+  }
+});
+
+function patch(body: unknown, overrides: Partial<Parameters<typeof createMeHandler>[0]> = {}) {
+  return handler(overrides)(
+    new Request("http://localhost/me", {
+      method: "PATCH",
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    }),
+  );
+}
+
+Deno.test("PATCH /me saves the onboarding answers and returns the GET /me shape", async () => {
+  const saved: PatchMeBody[] = [];
+  const res = await patch(
+    { experienceLevel: "weekly", goal: "writing", dailyGoalMinutes: 10, timezone: "America/Los_Angeles" },
+    {
+      updateProfile: (_user, body) => {
+        saved.push(body);
+        return Promise.resolve();
+      },
+    },
+  );
+  assertEquals(res.status, 200);
+  assertEquals(MeResponseSchema.safeParse(await res.json()).success, true);
+  assertEquals(saved, [{
+    experienceLevel: "weekly",
+    goal: "writing",
+    dailyGoalMinutes: 10,
+    timezone: "America/Los_Angeles",
+  }]);
+});
+
+Deno.test("PATCH /me rejects unknown fields, bad values, empty bodies, and non-JSON", async () => {
+  for (
+    const body of [
+      { isPaid: true },
+      { experienceLevel: "hourly" },
+      { goal: "games" },
+      { dailyGoalMinutes: 0 },
+      { dailyGoalMinutes: 241 },
+      { timezone: "Mars/Olympus" },
+      { reminderTime: "25:00" },
+      {},
+      "not json",
+    ]
+  ) {
+    let called = false;
+    const res = await patch(body, {
+      updateProfile: () => {
+        called = true;
+        return Promise.resolve();
+      },
+    });
+    assertEquals(res.status, 400, JSON.stringify(body));
+    assertEquals((await res.json()).error.code, "VALIDATION_ERROR");
+    assertEquals(called, false);
+  }
+});
+
+Deno.test("PATCH /me without a valid token returns UNAUTHORIZED", async () => {
+  const res = await patch({ goal: "work" }, {
+    authenticate: () => Promise.reject(new ApiError("UNAUTHORIZED", "Sign in to continue.")),
+  });
+  assertEquals(res.status, 401);
+});
+
+Deno.test("PATCH /me maps only the sent fields to profile columns, null clears", () => {
+  assertEquals(toProfileUpdate({ goal: null, reminderTime: "08:30", reminderAuto: false }), {
+    goal: null,
+    reminder_time: "08:30",
+    reminder_auto: false,
+  });
+  assertEquals(toProfileUpdate({ experienceLevel: "daily" }), { experience_level: "daily" });
+});
+
+Deno.test("DELETE /me deletes the RevenueCat customer before the user, and a failure never blocks", async () => {
+  for (const rcResult of [true, false]) {
+    const calls: string[] = [];
+    const original = console.error;
+    console.error = () => {};
+    try {
+      const res = await handler({
+        deleteRevenueCatCustomer: (user) => {
+          calls.push(`rc:${user.id}`);
+          return Promise.resolve(rcResult);
+        },
+        deleteUser: (user) => {
+          calls.push(`user:${user.id}`);
+          return Promise.resolve();
+        },
+      })(new Request("http://localhost/me", { method: "DELETE" }));
+      assertEquals(res.status, 200);
+    } finally {
+      console.error = original;
+    }
+    assertEquals(calls, [`rc:${USER.id}`, `user:${USER.id}`]);
   }
 });

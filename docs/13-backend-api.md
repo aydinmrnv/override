@@ -40,7 +40,9 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
   "sparks": { "balance": 0 }
 }
 ```
-**`DELETE /me`** (built in issue #30): body `{ "appleAuthorizationCode"?: string }` (from a fresh Sign in with Apple prompt; guests send `{}` or no body), response `{ "deleted": true, "appleTokenRevoked": boolean }`. The server revokes the Apple token first (when the `APPLE_*` secrets are set), then deletes the auth user; every learner table cascades, and `purchases`, `ai_calls`, and `ai_requests` keep their rows with `user_id` set to null. A failed revocation never blocks deletion.
+**`PATCH /me`** (built in issue #211): body with any of `experienceLevel` (`daily`, `weekly`, `sometimes`, `rarely`), `goal` (`work`, `school`, `writing`, `coding`, `everyday`), `dailyGoalMinutes` (1 to 240), `timezone` (IANA name), `reminderTime` (`HH:MM`), `reminderAuto`; at least one field, unknown fields rejected, `null` clears an answer. Response: the `GET /me` body. The app sends the onboarding answers, daily goal, and device time zone after onboarding, after each sign in, and whenever they change (`ProfileSync`); a failed send is retried on the next app open.
+
+**`DELETE /me`** (built in issue #30): body `{ "appleAuthorizationCode"?: string }` (from a fresh Sign in with Apple prompt; guests send `{}` or no body), response `{ "deleted": true, "appleTokenRevoked": boolean }`. The server revokes the Apple token first (when the `APPLE_*` secrets are set), asks RevenueCat to delete the customer with the same id (when `REVENUECAT_SECRET_API_KEY` and `REVENUECAT_PROJECT_ID` are set, issue #66), then deletes the auth user; every learner table cascades, and `purchases`, `ai_calls`, and `ai_requests` keep their rows with `user_id` set to null. A failed revocation or RevenueCat deletion never blocks deletion.
 
 `plan` is `free`, `subscription`, or `lifetime`. After the pivot the two onboarding answers reuse the existing fields: `experienceLevel` holds how often the learner uses AI (`daily`, `weekly`, `sometimes`, `rarely`) and `goal` holds what they use it for most (`work`, `school`, `writing`, `coding`, `everyday`). Both only change example wording, never the path. Added when the AI gate and grants exist (`19-screens.md` backend gaps): `liveAI: { "available": true, "reason": null }` so a capped learner opens straight into the fallback, and `sparks.nextGrantAt` (the next monthly grant date).
 
@@ -88,6 +90,13 @@ The Daily Catch rotates between Spot the Hallucination (Find mode) and Pick the 
 |---|---|---|---|
 | POST | `/revenuecat/webhook` | Shared secret | RevenueCat webhook receiver (decided 2026-12-03, replaces `/iap/verify` and `/iap/notifications`). Handles `INITIAL_PURCHASE`, `RENEWAL`, `NON_RENEWING_PURCHASE`, `CANCELLATION`, `EXPIRATION`, `BILLING_ISSUE`, `PRODUCT_CHANGE`. Records purchases, updates subscription state, credits Spark packs and monthly grants, debits refunds. Idempotent by event id and transaction id. |
 | GET | `/founding-remaining` | Public | Remaining founding lifetime spots, counted from founding purchases minus refunds (also read by the website, cached 5 minutes) |
+
+**`POST /revenuecat/webhook`** (built in issue #35, function `revenuecat`, SQL in migration `20261218000000_revenuecat_webhook.sql`). The `Authorization` header must equal the `REVENUECAT_WEBHOOK_AUTH` secret (raw or `Bearer`); without the secret every request is refused. Response `{ "received": true, "outcome": "applied" | "ignored" | "unmatched" | "duplicate" }`; a server error returns 500 so RevenueCat retries. One SQL call per event, in one transaction:
+- Every event is logged once in `revenuecat_events` (event id is the key, so a retry is a `duplicate` and changes nothing).
+- `purchases` has one row per store transaction. `INITIAL_PURCHASE`, `RENEWAL`, `NON_RENEWING_PURCHASE`, `SUBSCRIPTION_EXTENDED` upsert it as active; `CANCELLATION` sets the subscription `cancelled` (paid until it expires); `CANCELLATION` with `cancel_reason` `CUSTOMER_SUPPORT` is a refund (`refunded`, never entitles); `UNCANCELLATION` and `REFUND_REVERSED` restore it; `BILLING_ISSUE` keeps access until `expires_at`; `EXPIRATION` ends it. `PRODUCT_CHANGE`, `TEST`, and other types are recorded only.
+- Spark packs credit a `purchase` ledger row with `ref_id` = transaction id; refunds debit the whole pack as `refund` with the same `ref_id`. A unique index on `(reason, ref_id)` makes a second credit or debit impossible.
+- The learner is the first app user id (`app_user_id`, `original_app_user_id`, `aliases`; for `TRANSFER`, `transferred_to`) that is a Supabase user id. Otherwise the purchase is `unmatched`: stored without a user, and a later `TRANSFER` moves it (and credits an uncredited pack).
+- Monthly paid Sparks are not granted here: the paid learner's `POST /sparks/claim-daily` adds them once per local month.
 
 ### Referrals (V1.1)
 | Method | Path | Description |

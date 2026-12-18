@@ -1,13 +1,21 @@
 // Content pipeline CLI.
 //   pnpm content verify --path content/exercises [--write]
+//   pnpm content record [--path p | --unit u03 | --id x ...] [--dry-run | --fixtures f.json]
+//   pnpm content rerun  --model <retiredModelId> [--dry-run]
 import { existsSync, readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { LinkChecker } from "./checks/links.ts";
 import { ensureSandboxReady, runJavaScript, SandboxUnavailableError } from "./sandbox.ts";
-import { fileRecordStore } from "./records.ts";
-import { verifyPath, type ItemReport } from "./verify.ts";
+import { fileRecordStore, type RecordStore } from "./records.ts";
+import { loadPinnedModels, type PinnedModel } from "./runs/models.ts";
+import { jobsFor, type RecordJob } from "./runs/prompts.ts";
+import { AnthropicProvider, FixtureProvider, GeminiProvider, type FixtureOutputs, type Provider } from "./runs/providers.ts";
+import { estimate, formatUSD, itemsRecordedOn, recordJobs } from "./runs/runner.ts";
+import { ExerciseSchema, type Exercise } from "./schemas.ts";
+import { findJsonFiles, verifyPath, type ItemReport } from "./verify.ts";
 
 const PIPELINE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO_ROOT = path.resolve(PIPELINE_DIR, "..");
@@ -16,11 +24,26 @@ const PIPELINE_VERSION = (JSON.parse(readFileSync(path.join(PIPELINE_DIR, "packa
 
 const USAGE = `Usage:
   pnpm content verify --path <file-or-dir> [--write]
+  pnpm content record [--path <file-or-dir>] [--unit <u03>] [--id <itemId> ...] [--dry-run | --fixtures <file>]
+  pnpm content rerun  --model <retiredModelId> [--dry-run]
 
-Options:
-  --path    Exercise JSON file or directory (searched recursively).
-            Relative paths resolve from where you ran the command, then from the repo root.
-  --write   Write verification metadata back into each item.`;
+verify options:
+  --path      Exercise JSON file or directory (searched recursively).
+              Relative paths resolve from where you ran the command, then from the repo root.
+  --write     Write verification metadata back into each item.
+
+record options (recorded runs on the pinned models, docs/07-content-pipeline.md):
+  --path      Where to look for items (default content/exercises).
+  --unit      Only items of this unit.
+  --id        Only these items (repeatable).
+  --runs      Runs per prompt per model (default 5).
+  --sync      Always use the sync API, never the Batch API.
+  --dry-run   Print what would be sent and the estimated cost. Sends nothing, writes nothing, needs no keys.
+  --fixtures  Use canned outputs from a JSON file instead of real models (no network, no keys).
+              Fixture runs are stored but marked, and verification rejects them.
+Keys: ANTHROPIC_API_KEY and GEMINI_API_KEY from the environment. Models and prices: PINNED_MODELS_JSON.
+
+rerun re-records every item that has runs on --model, using the current pinned models.`;
 
 /** Relative paths: try the caller's directory first (pnpm sets INIT_CWD), then the repo root. */
 function resolveTarget(p: string): string {
@@ -65,7 +88,8 @@ async function verify(args: string[]): Promise<number> {
   const reports = await verifyPath(target, {
     run: (code) => runJavaScript(code),
     links,
-    records: fileRecordStore(path.join(REPO_ROOT, "content", "records"), REPO_ROOT),
+    records: recordsStore(),
+    pinnedModels: loadPinnedModels().map((m) => m.id),
     write: values.write,
     pipelineVersion: PIPELINE_VERSION,
   });
@@ -78,11 +102,139 @@ async function verify(args: string[]): Promise<number> {
   return reports.every((r) => r.passed) ? 0 : 1;
 }
 
+const recordsStore = () => fileRecordStore(path.join(REPO_ROOT, "content", "records"), REPO_ROOT);
+
+async function loadExercises(target: string): Promise<{ items: Exercise[]; errors: string[] }> {
+  const items: Exercise[] = [];
+  const errors: string[] = [];
+  for (const file of await findJsonFiles(target)) {
+    const data: unknown = JSON.parse(await readFile(file, "utf8"));
+    for (const raw of Array.isArray(data) ? data : [data]) {
+      const t = (raw as { type?: string } | null)?.type;
+      if (t !== "pickBetterPrompt" && t !== "buildThePrompt" && t !== "predictAISays") continue;
+      const parsed = ExerciseSchema.safeParse(raw);
+      if (parsed.success) items.push(parsed.data);
+      else errors.push(`${path.relative(REPO_ROOT, file)}: ${(raw as { id?: string }).id ?? "?"} fails the schema; run \`pnpm content verify\` first`);
+    }
+  }
+  return { items, errors };
+}
+
+function providersFor(models: readonly PinnedModel[], fixtures?: FixtureOutputs): Record<string, Provider> {
+  if (fixtures) {
+    const f = new FixtureProvider(fixtures);
+    return Object.fromEntries(models.map((m) => [m.provider, f]));
+  }
+  const keys: Record<string, string | undefined> = { anthropic: process.env.ANTHROPIC_API_KEY, gemini: process.env.GEMINI_API_KEY };
+  const missing = [...new Set(models.map((m) => m.provider))].filter((p) => !keys[p]);
+  if (missing.length) {
+    throw new UsageError(`Missing API key(s): ${missing.map((p) => (p === "anthropic" ? "ANTHROPIC_API_KEY" : "GEMINI_API_KEY")).join(", ")}. Set them in your shell (never commit them), or use --dry-run.`);
+  }
+  return {
+    anthropic: new AnthropicProvider({ apiKey: keys.anthropic ?? "" }),
+    gemini: new GeminiProvider({ apiKey: keys.gemini ?? "" }),
+  };
+}
+
+class UsageError extends Error {}
+
+async function runRecording(jobs: RecordJob[], models: PinnedModel[], store: RecordStore, values: { "dry-run"?: boolean; fixtures?: string; runs?: string; sync?: boolean }): Promise<number> {
+  const runsPerModel = values.runs ? Number(values.runs) : undefined;
+  if (runsPerModel !== undefined && (!Number.isInteger(runsPerModel) || runsPerModel < 1)) throw new UsageError("--runs must be a whole number of 1 or more");
+  const est = estimate(jobs, models, runsPerModel);
+  console.log(`${est.items} item(s), ${est.prompts} prompt(s), ${est.requests} request(s) on ${models.map((m) => m.id).join(" and ")}`);
+  for (const c of est.costs) console.log(`  ${c.model}: ${c.requests} requests via ${c.batch ? "Batch API" : "sync API"}, estimated ${formatUSD(c.costUSD)}`);
+  console.log(`  estimated total ${formatUSD(est.totalCostUSD)}`);
+  if (values["dry-run"]) {
+    for (const j of jobs) console.log(`  ${j.exerciseId} option ${j.option}: ${JSON.stringify(j.prompt.messages.at(-1)?.content.slice(0, 80))}`);
+    console.log("Dry run: nothing sent, nothing written.");
+    return 0;
+  }
+  const fixtures = values.fixtures ? (JSON.parse(await readFile(resolveTarget(values.fixtures), "utf8")) as FixtureOutputs) : undefined;
+  const summary = await recordJobs(jobs, {
+    models,
+    providers: providersFor(models, fixtures),
+    store,
+    runsPerModel,
+    fixture: fixtures !== undefined,
+    syncBelow: values.sync ? Number.POSITIVE_INFINITY : undefined,
+    log: (l) => console.log(`  ${l}`),
+  });
+  for (const id of summary.recorded) console.log(`RECORDED  ${id}  ${store.pathFor(id)}`);
+  for (const f of summary.failed) {
+    console.log(`FAILED    ${f.exerciseId}`);
+    for (const e of f.errors.slice(0, 5)) console.log(`      ✗ ${e}`);
+  }
+  for (const c of summary.costs) console.log(`cost ${c.model}: ${c.requests} runs, ${c.inputTokens} in / ${c.outputTokens} out tokens, ${formatUSD(c.costUSD)}`);
+  console.log(`total cost ${formatUSD(summary.totalCostUSD)}`);
+  if (summary.recorded.length) console.log("Next: pnpm content verify --path content/exercises --write");
+  return summary.failed.length ? 1 : 0;
+}
+
+async function record(args: string[]): Promise<number> {
+  const { values } = parseArgs({
+    args,
+    options: {
+      path: { type: "string" },
+      unit: { type: "string" },
+      id: { type: "string", multiple: true },
+      runs: { type: "string" },
+      sync: { type: "boolean", default: false },
+      "dry-run": { type: "boolean", default: false },
+      fixtures: { type: "string" },
+    },
+    strict: true,
+  });
+  if (values["dry-run"] && values.fixtures) throw new UsageError("use --dry-run or --fixtures, not both");
+  const target = resolveTarget(values.path ?? "content/exercises");
+  if (!existsSync(target)) throw new UsageError(`Not found: ${values.path}`);
+  const { items, errors } = await loadExercises(target);
+  for (const e of errors) console.error(e);
+  if (errors.length) return 1;
+  const chosen = items.filter((i) => (!values.unit || i.unitId === values.unit) && (!values.id?.length || values.id.includes(i.id)));
+  const unknown = (values.id ?? []).filter((id) => !items.some((i) => i.id === id));
+  if (unknown.length) throw new UsageError(`No recorded-runs item with id ${unknown.join(", ")} in ${path.relative(REPO_ROOT, target) || "."}`);
+  if (chosen.length === 0) {
+    console.log("No Pick the Better Prompt, Build the Prompt, or Predict What the AI Will Say items matched.");
+    return 0;
+  }
+  return runRecording(chosen.flatMap(jobsFor), loadPinnedModels(), recordsStore(), values);
+}
+
+async function rerun(args: string[]): Promise<number> {
+  const { values } = parseArgs({
+    args,
+    options: { model: { type: "string" }, path: { type: "string" }, runs: { type: "string" }, sync: { type: "boolean", default: false }, "dry-run": { type: "boolean", default: false } },
+    strict: true,
+  });
+  if (!values.model) throw new UsageError("rerun needs --model <modelId>");
+  const store = recordsStore();
+  const ids = await itemsRecordedOn(store, values.model);
+  if (ids.length === 0) {
+    console.log(`No records include runs on ${values.model}.`);
+    return 0;
+  }
+  const models = loadPinnedModels();
+  if (models.some((m) => m.id === values.model)) {
+    console.log(`Note: ${values.model} is still pinned. Replace it in PINNED_MODELS (or PINNED_MODELS_JSON) first if it is being retired.`);
+  }
+  const { items, errors } = await loadExercises(resolveTarget(values.path ?? "content/exercises"));
+  for (const e of errors) console.error(e);
+  const found = items.filter((i) => ids.includes(i.id));
+  const gone = ids.filter((id) => !found.some((i) => i.id === id));
+  if (gone.length) console.log(`Skipping records with no matching item: ${gone.join(", ")}`);
+  return runRecording(found.flatMap(jobsFor), models, store, values);
+}
+
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   switch (command) {
     case "verify":
       return verify(rest);
+    case "record":
+      return record(rest);
+    case "rerun":
+      return rerun(rest);
     case undefined:
     case "help":
     case "--help":
@@ -97,7 +249,7 @@ async function main(argv: string[]): Promise<number> {
 try {
   process.exitCode = await main(process.argv.slice(2));
 } catch (e) {
-  if (e instanceof SandboxUnavailableError) {
+  if (e instanceof SandboxUnavailableError || e instanceof UsageError) {
     console.error(e.message);
   } else {
     console.error(e);

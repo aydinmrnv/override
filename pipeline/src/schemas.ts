@@ -93,7 +93,7 @@ export type TapTheLinePayload = z.infer<typeof TapTheLinePayloadSchema>;
 // Prompting types (pivot, docs/12-data-models.md "Prompting payloads (pivot)")
 // ---------------------------------------------------------------------------
 
-const unique = (xs: readonly string[]) => new Set(xs).size === xs.length;
+const unique = <T>(xs: readonly T[]) => new Set(xs).size === xs.length;
 const text = z.string().min(1);
 
 export const SpanSchema = z
@@ -129,6 +129,62 @@ export const MultipleChoicePayloadSchema = z
   .refine((p) => p.answerIndex < p.options.length, { message: "answerIndex must point at one of the options", path: ["answerIndex"] })
   .refine((p) => unique(p.options), { message: "options must be distinct", path: ["options"] });
 export type MultipleChoicePayload = z.infer<typeof MultipleChoicePayloadSchema>;
+
+/** `{{n}}` placeholders in a Fill the Blank text or code. */
+export function blankPlaceholders(source: string): number[] {
+  return [...source.matchAll(/\{\{(\d+)\}\}/g)].map((m) => Number(m[1]));
+}
+
+/**
+ * `fillBlank` payload (docs/12-data-models.md). Blanks are `{{n}}` placeholders in `text` (a
+ * prompt) or `code` (AI for Coding), exactly one of the two. Each placeholder 0..n-1 appears once,
+ * every accepted token is in the word bank, and the bank has at least one distractor.
+ */
+export const FillBlankPayloadSchema = z
+  .object({
+    prompt: text.optional(),
+    text: text.optional(),
+    code: codeLines.optional(),
+    blanks: z.array(z.object({ accepted: z.array(text).min(1) }).strict()).min(1).max(4),
+    wordBank: z.array(text).min(2).max(8),
+  })
+  .strict()
+  .refine((p) => (p.text === undefined) !== (p.code === undefined), { message: "set exactly one of text or code", path: ["text"] })
+  .refine(
+    (p) => {
+      const found = blankPlaceholders(p.text ?? (p.code ?? []).join("\n")).sort((a, b) => a - b);
+      return found.length === p.blanks.length && found.every((n, i) => n === i);
+    },
+    { message: "placeholders must be {{0}} to {{n-1}}, each once, one per blank", path: ["blanks"] },
+  )
+  .refine((p) => p.blanks.every((b) => b.accepted.every((t) => p.wordBank.includes(t))), { message: "every accepted token must be in the word bank", path: ["wordBank"] })
+  .refine((p) => p.wordBank.some((t) => !p.blanks.some((b) => b.accepted.includes(t))), { message: "the word bank needs at least one distractor", path: ["wordBank"] })
+  .refine((p) => unique(p.wordBank), { message: "word bank tokens must be distinct", path: ["wordBank"] });
+export type FillBlankPayload = z.infer<typeof FillBlankPayloadSchema>;
+
+const isPermutation = (order: number[], n: number) => order.length === n && unique(order) && order.every((i) => i >= 0 && i < n);
+/**
+ * `orderSteps` payload. `items` are shown in the stored order, so the stored order must not
+ * already be a right answer; `correctOrder` and each of `acceptedOrders` list item indices.
+ */
+export const OrderStepsPayloadSchema = z
+  .object({
+    prompt: text,
+    items: z.array(text).min(3).max(6),
+    correctOrder: z.array(z.int().nonnegative()),
+    acceptedOrders: z.array(z.array(z.int().nonnegative())).min(1).optional(),
+  })
+  .strict()
+  .refine((p) => unique(p.items), { message: "steps must be distinct", path: ["items"] })
+  .refine((p) => [p.correctOrder, ...(p.acceptedOrders ?? [])].every((o) => isPermutation(o, p.items.length)), {
+    message: "correctOrder and acceptedOrders must each use every step index once",
+    path: ["correctOrder"],
+  })
+  .refine((p) => [p.correctOrder, ...(p.acceptedOrders ?? [])].every((o) => !o.every((v, i) => v === i)), {
+    message: "the stored order of items must not already be a right answer (shuffle them)",
+    path: ["items"],
+  });
+export type OrderStepsPayload = z.infer<typeof OrderStepsPayloadSchema>;
 
 export const SortItPayloadSchema = z
   .object({
@@ -271,6 +327,8 @@ export const PAYLOAD_SCHEMAS = {
   predictOutput: PredictOutputPayloadSchema,
   tapTheLine: TapTheLinePayloadSchema,
   multipleChoice: MultipleChoicePayloadSchema,
+  fillBlank: FillBlankPayloadSchema,
+  orderSteps: OrderStepsPayloadSchema,
   sortIt: SortItPayloadSchema,
   tapThePart: TapThePartPayloadSchema,
   pickBetterPrompt: PickBetterPromptPayloadSchema,
@@ -296,6 +354,8 @@ export const ExerciseSchema = z.discriminatedUnion("type", [
     payload: TapTheLinePayloadSchema,
   }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("multipleChoice"), payload: MultipleChoicePayloadSchema }),
+  ExerciseEnvelopeSchema.extend({ type: z.literal("fillBlank"), payload: FillBlankPayloadSchema }),
+  ExerciseEnvelopeSchema.extend({ type: z.literal("orderSteps"), payload: OrderStepsPayloadSchema }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("sortIt"), payload: SortItPayloadSchema }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("tapThePart"), payload: TapThePartPayloadSchema }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("pickBetterPrompt"), payload: PickBetterPromptPayloadSchema }),

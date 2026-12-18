@@ -10,6 +10,8 @@ struct LearnApp: App {
     @State private var authService = AuthService.live()
     // Its API follows the account (see `.onChange(of: authService.userId)` below).
     @State private var sparksStore = SparksStore()
+    // Sends onboarding answers to the account with PATCH /me (#211); follows the account too.
+    @State private var profileSync = ProfileSync()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -42,6 +44,8 @@ struct LearnApp: App {
                 .onChange(of: onboardingStore.answers.dailyGoal, initial: true) { _, goal in
                     progressStore?.setDailyGoal(lessonsPerDay: goal.lessons)
                 }
+                .onChange(of: onboardingStore.answers) { syncProfile() }
+                .onChange(of: onboardingStore.hasOnboarded) { syncProfile() }
                 // RevenueCat follows the account: guest, signed in, or signed out.
                 // So do Sparks: the store calls the API with this account's token.
                 .onChange(of: authService.userId, initial: true) { oldUserId, userId in
@@ -49,6 +53,9 @@ struct LearnApp: App {
                     if oldUserId != userId { sparksStore.reset() }
                     sparksStore.api = userId == nil ? nil : authService.sparksAPI()
                     Task { await sparksStore.refresh() }
+                    if oldUserId != userId { profileSync.reset() }
+                    profileSync.api = userId == nil ? nil : authService.profileAPI()
+                    syncProfile()
                 }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -62,6 +69,14 @@ struct LearnApp: App {
             Task { await purchases.refresh() }
             // Claims today's free Sparks (or the monthly grant) and syncs the balance.
             Task { await sparksStore.refresh() }
+            // Retries a profile update that failed offline, and picks up a time zone change.
+            syncProfile()
         }
+    }
+
+    private func syncProfile() {
+        let answers = onboardingStore.answers
+        let hasOnboarded = onboardingStore.hasOnboarded
+        Task { await profileSync.sync(answers: answers, hasOnboarded: hasOnboarded) }
     }
 }
