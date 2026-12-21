@@ -205,6 +205,9 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.3.0
+      - name: Keep the local stack's ports free
+        # Linux hands out 32768 to 60999 for outgoing connections, so one can grab 54322 before Postgres binds it.
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - name: Start local stack (applies every migration)
         run: supabase start -x studio,imgproxy,logflare,vector
       - name: Migration lint
