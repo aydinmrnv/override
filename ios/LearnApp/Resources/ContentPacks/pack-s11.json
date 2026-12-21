@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s11",
-  "version": 3,
+  "version": 5,
   "tracks": [],
   "units": [
     {
@@ -229,12 +229,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "sd_s11_0001"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s11_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s11_0001"
         },
         {
           "kind": "static",
@@ -268,12 +268,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s11_0003"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s11_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s11_0003"
         },
         {
           "kind": "static",
@@ -307,16 +307,16 @@
       ],
       "exercises": [
         {
+          "kind": "teachCard",
+          "id": "tc_s11_0003"
+        },
+        {
           "kind": "static",
           "id": "sd_s11_0004"
         },
         {
           "kind": "static",
           "id": "ttp_s11_0002"
-        },
-        {
-          "kind": "teachCard",
-          "id": "tc_s11_0003"
         },
         {
           "kind": "static",
@@ -350,12 +350,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s11_0005"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s11_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s11_0005"
         },
         {
           "kind": "static",
@@ -389,12 +389,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "ctx_s11_0003"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s11_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s11_0003"
         },
         {
           "kind": "static",
@@ -2255,8 +2255,34 @@
         }
       ],
       "payload": {
-        "title": "Tools are how it acts",
-        "body": "A model alone only writes text. Tools let it read files, run commands, and call services. A tool needs a clear name, a clear description, and one job."
+        "title": "Give your agent tools",
+        "body": "An AI model on its own only writes text. Tools let it do things: read a file, run a command, or look up a ticket.",
+        "steps": [
+          {
+            "text": "MCP is a common way to connect an agent to other services, such as an issue tracker.",
+            "flow": {
+              "items": [
+                "Agent",
+                "MCP server",
+                "Issue tracker"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "The agent picks a tool by its name and description. Make clear what each tool does.",
+            "code": [
+              "search_orders",
+              "  Find orders by email or date."
+            ]
+          },
+          {
+            "text": "Do not connect everything. With many similar tools, the agent picks the wrong one more often."
+          },
+          {
+            "text": "A connected server sends text to your agent and can act for it. Connect only servers you trust."
+          }
+        ]
       }
     },
     {
@@ -2277,8 +2303,59 @@
         }
       ],
       "payload": {
-        "title": "A skill is a recipe",
-        "body": "A folder with a SKILL.md file: when to use it, and the steps. The agent sees the short description all the time and opens the full recipe only when it fits."
+        "title": "Save a procedure as a skill",
+        "body": "If you paste the same steps into the chat again and again, save them once as a skill. A skill is a folder with a file called SKILL.md.",
+        "steps": [
+          {
+            "text": "It starts with when to use it. The agent always sees this short part.",
+            "code": [
+              "Use when: publishing a new version",
+              "1. Run all tests. Stop if one fails.",
+              "2. Back up, tag, publish.",
+              "3. Check that the site shows it."
+            ],
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "The steps are loaded only when the agent needs them.",
+            "code": [
+              "Use when: publishing a new version",
+              "1. Run all tests. Stop if one fails.",
+              "2. Back up, tag, publish.",
+              "3. Check that the site shows it."
+            ],
+            "highlight": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "text": "Remember the three places: a short fact, a list of steps, and something that must always happen.",
+            "table": {
+              "columns": [
+                "What",
+                "Where"
+              ],
+              "rows": [
+                [
+                  "short fact",
+                  "CLAUDE.md"
+                ],
+                [
+                  "steps",
+                  "skill"
+                ],
+                [
+                  "must always run",
+                  "hook"
+                ]
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -2299,8 +2376,34 @@
         }
       ],
       "payload": {
-        "title": "Helpers are not smarter",
-        "body": "They bring speed and a fresh view, and they cost tokens each. They only know what you tell them, so give each one the goal, the limits, and what to send back."
+        "title": "Split work between helpers",
+        "body": "Some jobs can be cut into parts that do not depend on each other. Then several helper agents can work at the same time.",
+        "steps": [
+          {
+            "text": "A lead agent hands out the parts and collects the results.",
+            "flow": {
+              "items": [
+                "Lead agent",
+                "Helpers, side by side",
+                "One list"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Checking 30 pages splits well: each page stands alone. Following one bug through 3 files does not, because each step depends on the last."
+          },
+          {
+            "text": "A helper knows only what you tell it. Give it the job, the limits, and what to send back.",
+            "note": {
+              "label": "Task for one helper",
+              "text": "Check every link on pages 1 to 6. Do not change any page. Report: page, link, error code."
+            }
+          },
+          {
+            "text": "Check their results as well. \"Could not open the page\" is not the same as \"no problems found\"."
+          }
+        ]
       }
     },
     {
@@ -2321,8 +2424,49 @@
         }
       ],
       "payload": {
-        "title": "Worktrees",
-        "body": "A worktree is a second folder of the same project on another branch. Each agent edits, tests, and breaks things in its own folder. Merging brings the work together."
+        "title": "One folder per agent",
+        "body": "Two agents that work in the same folder can overwrite each other's changes.",
+        "steps": [
+          {
+            "text": "A branch is a separate line of work in git. A worktree is a second folder of the same project, on its own branch.",
+            "table": {
+              "columns": [
+                "Agent",
+                "Folder",
+                "Branch"
+              ],
+              "rows": [
+                [
+                  "A",
+                  "shop-search",
+                  "search"
+                ],
+                [
+                  "B",
+                  "shop-login",
+                  "login-fix"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Each agent works in its own folder. At the end the branches are merged, which means joined together, and tested.",
+            "flow": {
+              "items": [
+                "Agents in their own folders",
+                "Merge and test",
+                "Main project"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Choose jobs that touch different files. Two agents on the same file will create conflicts."
+          },
+          {
+            "text": "Do not start more agents than you can review."
+          }
+        ]
       }
     },
     {
@@ -2343,8 +2487,53 @@
         }
       ],
       "payload": {
-        "title": "Trust is built in steps",
-        "body": "First watch it work. Then let it run alone on small, safe jobs, later on longer ones with limits and a check. Keep a person at anything you can't undo."
+        "title": "Let it work alone, step by step",
+        "body": "An agent can work for hours without you. Before that, it needs clear instructions, because nobody is there to answer questions.",
+        "steps": [
+          {
+            "text": "Say when it is done and how to check each item.",
+            "code": [
+              "Done when all items in TODO.md pass",
+              "Check each one with: make test",
+              "Stop after 3 failed tries on one item",
+              "Only touch /web. Never deploy."
+            ],
+            "highlight": [
+              0,
+              1
+            ]
+          },
+          {
+            "text": "Say when to give up on an item. Without this, it may try the same thing all night.",
+            "code": [
+              "Done when all items in TODO.md pass",
+              "Check each one with: make test",
+              "Stop after 3 failed tries on one item",
+              "Only touch /web. Never deploy."
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          {
+            "text": "Say what it must never touch.",
+            "code": [
+              "Done when all items in TODO.md pass",
+              "Check each one with: make test",
+              "Stop after 3 failed tries on one item",
+              "Only touch /web. Never deploy."
+            ],
+            "highlight": [
+              3
+            ]
+          },
+          {
+            "text": "Start small: watch it work first, then let it do safe jobs alone, then longer ones."
+          },
+          {
+            "text": "Keep a person in charge of anything that cannot be undone, such as deleting data or a release."
+          }
+        ]
       }
     },
     {

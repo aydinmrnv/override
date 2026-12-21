@@ -12,7 +12,37 @@
     }
   ],
   "payload": {
-    "title": "A replica runs behind",
-    "body": "Most setups copy with a small delay. Something you just wrote may not be on the replica yet. When the user must see their own change, read from the main database."
+    "title": "Copies of the database",
+    "body": "Most apps read far more often than they write. So you can add copies of the database that only answer reads. Such a copy is called a replica.",
+    "steps": [
+      {
+        "text": "Writes go to the main database.",
+        "flow": {
+          "items": [
+            "Save a new name",
+            "Main database",
+            "Replica"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "The change is then copied to the replica, usually a moment later.",
+        "flow": {
+          "items": [
+            "Save a new name",
+            "Main database",
+            "Replica"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "If you save your name and read it from the replica too soon, you see the old name. So read from the main database right after a save."
+      },
+      {
+        "text": "A replica is not a backup. If you delete a table by mistake, the replica deletes it too. A backup keeps an older version."
+      }
+    ]
   }
 }

@@ -16,7 +16,58 @@
     }
   ],
   "payload": {
-    "title": "Do not retry everything",
-    "body": "A timeout or a 503 may pass, so try again. A 400 or a 403 will fail the same way every time. And only retry what is safe to repeat."
+    "title": "Trying again the right way",
+    "body": "Short failures are normal. Often the same request works a second later, so your program can try again. That is a retry.",
+    "steps": [
+      {
+        "text": "Wait longer after each try. This gives the other service time to recover.",
+        "code": [
+          "try 1: wait 1 s",
+          "try 2: wait 2 s",
+          "try 3: wait 4 s",
+          "then give up"
+        ]
+      },
+      {
+        "text": "Add a little randomness to each wait. Otherwise thousands of apps all come back in the same second."
+      },
+      {
+        "text": "Retry only errors that can pass, such as a timeout or a 503. A 400 or 403 fails the same way every time.",
+        "table": {
+          "columns": [
+            "Error",
+            "Retry?"
+          ],
+          "rows": [
+            [
+              "Timeout",
+              "yes"
+            ],
+            [
+              "503 unavailable",
+              "yes"
+            ],
+            [
+              "400 bad request",
+              "no"
+            ],
+            [
+              "403 not allowed",
+              "no"
+            ]
+          ]
+        },
+        "highlight": [
+          0,
+          1
+        ]
+      },
+      {
+        "text": "Retry in one place only. If three layers each try 3 times, one click becomes 27 calls.",
+        "code": [
+          "3 x 3 x 3 = 27"
+        ]
+      }
+    ]
   }
 }

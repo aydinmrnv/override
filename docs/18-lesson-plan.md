@@ -39,11 +39,11 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s01-l01 | D | Your first session | drv, TC, sd, fb, drv |
-| s01-l02 | D | Look before you edit | drv, TC, ttp, ord, drv |
-| s01-l03 | D | Give it a finish line | drv, TC, ttp, ctx, drv |
-| s01-l04 | F | Steer while it works | drv, TC, drv, ttp, fb, drv |
-| s01-l05 | F | Drive the whole loop | ord, drv, ctx, mc |
+| s01-l01 | D | Your first session | TC, drv, sd, fb, drv |
+| s01-l02 | D | Look before you edit | TC, drv, ttp, ord, drv |
+| s01-l03 | D | Give it a finish line | TC, drv, ttp, ctx, drv |
+| s01-l04 | F | Steer while it works | TC, drv×2, ttp, fb, drv |
+| s01-l05 | F | Drive the whole loop | TC, ord, drv, ctx, mc |
 
 **Checkpoint s01-cp:** 15 items from this unit's lessons. Pass at 80%.
 
@@ -56,11 +56,11 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s02-l01 | D | Name the file, the symptom, the goal | fb, drv, TC, ttp, ctx |
-| s02-l02 | D | Say why | drv, TC, ttp, drv, fb, drv |
-| s02-l03 | D | Show, do not describe | drv, TC, ctx, ttp, drv |
-| s02-l04 | D | Set the edges | drv, TC, ttp, fb, drv×2, sth |
-| s02-l05 | F | One prompt, one job | ord, drv, TC, ttp, ctx, drv |
+| s02-l01 | D | Name the file, the symptom, the goal | TC, fb, drv, ttp, ctx |
+| s02-l02 | D | Say why | TC, drv, ttp, drv, fb, drv |
+| s02-l03 | D | Show, do not describe | TC, drv, ctx, ttp, drv |
+| s02-l04 | D | Set the edges | TC, drv, ttp, fb, drv×2, sth |
+| s02-l05 | F | One prompt, one job | TC, ord, drv, ttp, ctx, drv |
 
 **Checkpoint s02-cp:** 15 items from this unit's lessons. Pass at 80%.
 
@@ -73,11 +73,11 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s03-l01 | L | It only sees what is in the window | ctx, TC, sd, ttp, drv |
-| s03-l02 | L | More is not better | drv, TC, ctx, drv, mc, tib (live) |
-| s03-l03 | D | Let it fetch | drv, TC, sd, ttp, ctx, drv |
-| s03-l04 | F | Keep it alive on long jobs | drv, TC, ord, ctx, drv |
-| s03-l05 | D | Send a scout | sd, TC, drv, ttp, mc, drv |
+| s03-l01 | L | It only sees what is in the window | TC, ctx, sd, ttp, drv |
+| s03-l02 | L | More is not better | TC, drv, ctx, drv, mc, tib (live) |
+| s03-l03 | D | Let it fetch | TC, drv, sd, ttp, ctx, drv |
+| s03-l04 | F | Keep it alive on long jobs | TC, drv, ord, ctx, drv |
+| s03-l05 | D | Send a scout | TC, sd, drv, ttp, mc, drv |
 
 **Checkpoint s03-cp:** 15 items from this unit's lessons. Pass at 80%.
 
@@ -90,11 +90,11 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s04-l01 | D | Write it down once | drv, TC, ctx, ttp, fb |
-| s04-l02 | F | Cut it down | ctx, TC, drv, ttp, ctx |
-| s04-l03 | L | The right place | drv, TC, sd×3, mc |
-| s04-l04 | C | A note is not a lock | drv, TC, sd, ttp, drv |
-| s04-l05 | L | Let it take notes | drv, TC, sd, drv, ttp, mc |
+| s04-l01 | D | Write it down once | TC, drv, ctx, ttp, fb |
+| s04-l02 | F | Cut it down | TC, ctx, drv, ttp, ctx |
+| s04-l03 | L | The right place | TC, drv, sd×3, mc |
+| s04-l04 | C | A note is not a lock | TC, drv, sd, ttp, drv |
+| s04-l05 | L | Let it take notes | TC, drv, sd, drv, ttp, mc |
 
 **Checkpoint s04-cp:** 15 items from this unit's lessons. Pass at 80%.
 
@@ -107,11 +107,11 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s05-l01 | L | One click, many stops | sd, TC, sd×2, drv |
+| s05-l01 | L | One click, many stops | TC, sd×3, drv |
 | s05-l02 | C | Read the status | TC, sd, fb, drv, ttp, drv, sth |
-| s05-l03 | L | Who are you? | drv, sd, ttp, sd, ctx |
-| s05-l04 | L | Closer is faster | sd, TC, fb, sd, drv |
-| s05-l05 | C | Two sites, one browser | drv, TC, sd×2, mc |
+| s05-l03 | L | Who are you? | TC, drv, sd, ttp, sd, ctx |
+| s05-l04 | L | Closer is faster | TC, sd, fb, sd, drv |
+| s05-l05 | C | Two sites, one browser | TC, drv, sd×2, mc |
 
 **Checkpoint s05-cp:** 14 items from this unit's lessons. Pass at 80%.
 
@@ -120,15 +120,15 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 ## s06: APIs and data
 
 - **Goal:** You design endpoints, tables, and queries an agent can build without guessing.
-- **Sources:** [MDN: HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods), [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status), [PostgreSQL Docs: Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html), [PostgreSQL Docs: Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html), [PostgreSQL Docs: Indexes](https://www.postgresql.org/docs/current/indexes-intro.html), [OWASP: Insecure Direct Object Reference Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html), [OWASP: SQL Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html), [OWASP: Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- **Sources:** [MDN: HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods), [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status), [PostgreSQL Docs: Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html), [PostgreSQL Docs: Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html), [PostgreSQL Docs: Indexes](https://www.postgresql.org/docs/current/indexes-intro.html), [OWASP: Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), [OWASP: SQL Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html), [OWASP: Insecure Direct Object Reference Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html)
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s06-l01 | D | Design the front door | drv, fb, ctx, TC, drv |
-| s06-l02 | L | A home for the data | sd, TC, ctx, ttp, drv, sd |
-| s06-l03 | C | Why is this query slow? | drv, TC, ttl, sd, drv, sth |
-| s06-l04 | L | All or nothing | sd, TC, fb, ttp, drv |
-| s06-l05 | C | Keep the door locked | drv, ttl, sd, fb, drv |
+| s06-l01 | D | Design the front door | TC, drv, fb, ctx, drv |
+| s06-l02 | L | A home for the data | TC, sd, ctx, ttp, drv, sd |
+| s06-l03 | C | Why is this query slow? | TC, drv, ttl, sd, drv, sth |
+| s06-l04 | L | All or nothing | TC, sd, fb, ttp, drv |
+| s06-l05 | C | Keep the door locked | TC, drv, ttl, sd, fb, drv |
 
 **Checkpoint s06-cp:** 15 items from this unit's lessons. Pass at 80%.
 
@@ -141,11 +141,11 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s07-l01 | D | One server is not enough | sd, TC, sd×2, drv |
-| s07-l02 | D | Servers that forget | sd×2, TC, ttp, drv, tib (live) |
-| s07-l03 | D | Do not ask twice | sd×2, ttp, drv, TC |
-| s07-l04 | L | Copies of the database | sd, TC, sd, drv, mc |
-| s07-l05 | F | Pick the right part | sd, drv, ctx, ttp |
+| s07-l01 | D | One server is not enough | TC, sd×3, drv |
+| s07-l02 | D | Servers that forget | TC, sd×2, ttp, drv, tib (live) |
+| s07-l03 | D | Do not ask twice | TC, sd×2, ttp, drv |
+| s07-l04 | L | Copies of the database | TC, sd×2, drv, mc |
+| s07-l05 | F | Pick the right part | TC, sd, drv, ctx, ttp |
 
 **Checkpoint s07-cp:** 14 items from this unit's lessons. Pass at 80%.
 
@@ -158,11 +158,11 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s08-l01 | D | Do it later | sd, TC, ttp, sd, drv |
-| s08-l02 | C | Twice is not nice | drv, TC, ttp, sd, po, tib (live) |
-| s08-l03 | D | Try again, politely | drv, TC, ttp, fb, sd |
-| s08-l04 | C | Know when to give up | sd, drv, TC, sd, mc |
-| s08-l05 | D | One greedy caller | sd, ttp, drv, ctx |
+| s08-l01 | D | Do it later | TC, sd, ttp, sd, drv |
+| s08-l02 | C | Twice is not nice | TC, drv, ttp, sd, po, tib (live) |
+| s08-l03 | D | Try again, politely | TC, drv, ttp, fb, sd |
+| s08-l04 | C | Know when to give up | TC, sd, drv, sd, mc |
+| s08-l05 | D | One greedy caller | TC, sd, ttp, drv, ctx |
 
 **Checkpoint s08-cp:** 15 items from this unit's lessons. Pass at 80%.
 
@@ -175,11 +175,11 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s09-l01 | D | Test first, then fix | drv, TC, po, ttp, ctx |
-| s09-l02 | C | Done means shown | drv, TC, ttp, sd, drv, sth |
-| s09-l03 | F | Hunt the bug | ord, drv, ttl, TC, drv, ctx |
-| s09-l04 | C | Do not let it grade itself | sd, TC, drv, fb, drv |
-| s09-l05 | D | A check that never sleeps | sd, drv, TC, ord, drv |
+| s09-l01 | D | Test first, then fix | TC, drv, po, ttp, ctx |
+| s09-l02 | C | Done means shown | TC, drv, ttp, sd, drv, sth |
+| s09-l03 | F | Hunt the bug | TC, ord, drv, ttl, drv, ctx |
+| s09-l04 | C | Do not let it grade itself | TC, sd, drv, fb, drv |
+| s09-l05 | D | A check that never sleeps | TC, sd, drv, ord, drv |
 
 **Checkpoint s09-cp:** 15 items from this unit's lessons. Pass at 80%.
 
@@ -192,11 +192,11 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s10-l01 | C | Read a change in the right order | ord, drv, TC, ttl, ttp, sd, drv |
-| s10-l02 | C | Secrets stay secret | ttl, sd, drv, TC, drv, fb |
-| s10-l03 | C | When the text gives orders | drv, TC, sd×2, ttp, drv, tib (live) |
-| s10-l04 | D | Lock before you leave | ttp, sd, TC, drv×2 |
-| s10-l05 | C | Is that package real? | drv, ttp, TC, drv, sd, sth |
+| s10-l01 | C | Read a change in the right order | TC, ord, drv, ttl, ttp, sd, drv |
+| s10-l02 | C | Secrets stay secret | TC, ttl, sd, drv×2, fb |
+| s10-l03 | C | When the text gives orders | TC, drv, sd×2, ttp, drv, tib (live) |
+| s10-l04 | D | Lock before you leave | TC, ttp, sd, drv×2 |
+| s10-l05 | C | Is that package real? | TC, drv, ttp, drv, sd, sth |
 
 **Checkpoint s10-cp:** 15 items from this unit's lessons. Pass at 80%.
 
@@ -209,11 +209,11 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s11-l01 | D | Hands for your agent | sd, TC, ttp, drv×2 |
-| s11-l02 | D | Teach it a procedure | drv, TC, ctx, sd×2 |
-| s11-l03 | D | Many hands | sd, ttp, TC, ctx, drv, sth |
-| s11-l04 | D | Side by side | drv, TC, sd, ttp, drv |
-| s11-l05 | F | Let it run without you | ctx, TC, sd, drv, ord, mc |
+| s11-l01 | D | Hands for your agent | TC, sd, ttp, drv×2 |
+| s11-l02 | D | Teach it a procedure | TC, drv, ctx, sd×2 |
+| s11-l03 | D | Many hands | TC, sd, ttp, ctx, drv, sth |
+| s11-l04 | D | Side by side | TC, drv, sd, ttp, drv |
+| s11-l05 | F | Let it run without you | TC, ctx, sd, drv, ord, mc |
 
 **Checkpoint s11-cp:** 14 items from this unit's lessons. Pass at 80%.
 
@@ -222,15 +222,15 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 ## s12: Design real systems with AI
 
 - **Goal:** You take a product idea from requirements to a running, reviewable design with an agent.
-- **Sources:** [Azure Architecture: Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside), [AWS Docs: What is Elastic Load Balancing?](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html), [PostgreSQL Docs: Indexes](https://www.postgresql.org/docs/current/indexes-intro.html), [Azure Architecture: Queue-Based Load Leveling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling), [PostgreSQL Docs: Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html), [MDN: Overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview), [MDN Glossary: Idempotent](https://developer.mozilla.org/en-US/docs/Glossary/Idempotent), [Azure Architecture: Valet Key pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/valet-key), [MDN: CDN](https://developer.mozilla.org/en-US/docs/Glossary/CDN), [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [OWASP: LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html), [Azure Architecture: Throttling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling), [Azure Architecture: Circuit Breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker), [Claude Code Docs: Best practices](https://code.claude.com/docs/en/best-practices), [Azure Architecture: Health Endpoint Monitoring pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring)
+- **Sources:** [Azure Architecture: Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside), [Azure Architecture: Queue-Based Load Leveling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling), [AWS Docs: What is Elastic Load Balancing?](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html), [PostgreSQL Docs: Indexes](https://www.postgresql.org/docs/current/indexes-intro.html), [PostgreSQL Docs: Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html), [MDN: Overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview), [MDN Glossary: Idempotent](https://developer.mozilla.org/en-US/docs/Glossary/Idempotent), [Azure Architecture: Valet Key pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/valet-key), [MDN: CDN](https://developer.mozilla.org/en-US/docs/Glossary/CDN), [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [OWASP: LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html), [Azure Architecture: Throttling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling), [Azure Architecture: Circuit Breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker), [Azure Architecture: Health Endpoint Monitoring pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring), [Claude Code Docs: Best practices](https://code.claude.com/docs/en/best-practices)
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s12-l01 | D | Design a link shortener | ctx, sd×2, drv |
-| s12-l02 | D | Design a chat app | sd, drv, sd, ttp, drv |
-| s12-l03 | D | Design photo upload | sd×2, drv, ttp, sd |
-| s12-l04 | D | Design an AI feature | sd, TC, drv, sd, ord, drv, tib (live) |
-| s12-l05 | F | Change a system that is running | drv, ord, sd, TC, drv |
+| s12-l01 | D | Design a link shortener | TC, ctx, sd×2, drv |
+| s12-l02 | D | Design a chat app | TC, sd, drv, sd, ttp, drv |
+| s12-l03 | D | Design photo upload | TC, sd×2, drv, ttp, sd |
+| s12-l04 | D | Design an AI feature | TC, sd, drv, sd, ord, drv, tib (live) |
+| s12-l05 | F | Change a system that is running | TC, drv, ord, sd, drv |
 
 **Checkpoint s12-cp:** 14 items from this unit's lessons. Pass at 80%.
 

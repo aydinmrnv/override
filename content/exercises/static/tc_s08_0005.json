@@ -3,28 +3,46 @@
   "type": "teachCard",
   "unitId": "s08",
   "concepts": [
-    "queues"
+    "rate-limits"
   ],
   "basedOn": [
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
-      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
-    },
-    {
-      "label": "Stripe Docs: Idempotent requests",
-      "url": "https://docs.stripe.com/api/idempotent_requests"
-    },
-    {
       "label": "Azure Architecture: Throttling pattern",
       "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    },
+    {
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
     }
   ],
   "payload": {
-    "title": "It is loud",
-    "body": "Orders are up 30 times. Some customers were charged twice, and the mail service is down. You are awake."
+    "title": "Limit each caller",
+    "body": "Your API is shared by everyone. One script that sends thousands of requests can slow it down for all the others.",
+    "steps": [
+      {
+        "text": "A rate limiter counts the requests of each caller. Above the limit, it says no.",
+        "flow": {
+          "items": [
+            "Caller",
+            "Rate limiter",
+            "API"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "It answers with status 429 and says when to come back.",
+        "code": [
+          "429 Too Many Requests",
+          "Retry-After: 30"
+        ]
+      },
+      {
+        "text": "With several servers, keep the count in a shared store. Otherwise each server counts on its own."
+      },
+      {
+        "text": "If each call costs you money, such as a paid AI service, also set a limit per day and a total budget."
+      }
+    ]
   }
 }

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s01",
-  "version": 3,
+  "version": 5,
   "tracks": [],
   "units": [
     {
@@ -71,7 +71,7 @@
       "exercises": [
         {
           "kind": "teachCard",
-          "id": "tc_s01_0005"
+          "id": "tc_s01_0006"
         },
         {
           "kind": "static",
@@ -188,12 +188,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s01_0001"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s01_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s01_0001"
         },
         {
           "kind": "static",
@@ -214,7 +214,7 @@
       "unitId": "s01",
       "title": "Look before you edit",
       "step": "directAI",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 4,
       "basedOn": [
         {
           "label": "Claude Code Docs: Best practices",
@@ -227,12 +227,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s01_0003"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s01_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s01_0003"
         },
         {
           "kind": "static",
@@ -262,12 +262,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s01_0005"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s01_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s01_0005"
         },
         {
           "kind": "static",
@@ -301,12 +301,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s01_0007"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s01_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s01_0007"
         },
         {
           "kind": "static",
@@ -331,7 +331,7 @@
       "unitId": "s01",
       "title": "Drive the whole loop",
       "step": "fixFollowUp",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 4,
       "basedOn": [
         {
           "label": "Claude Code Docs: Best practices",
@@ -339,6 +339,10 @@
         }
       ],
       "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s01_0005"
+        },
         {
           "kind": "static",
           "id": "ord_s01_0002"
@@ -1968,8 +1972,39 @@
         }
       ],
       "payload": {
-        "title": "An agent works in a loop",
-        "body": "A coding agent reads files, runs commands, and edits code. After each step it looks at the result and picks the next one. You steer the loop."
+        "title": "How a coding agent works",
+        "body": "A coding agent is an AI that can work inside your project. It reads files, runs commands, and edits code. You tell it what you want in plain words.",
+        "steps": [
+          {
+            "text": "It works in a loop. It takes one step, looks at the result, and picks the next step.",
+            "flow": {
+              "items": [
+                "Read the code",
+                "Make a change",
+                "Run a check",
+                "Look at the result"
+              ],
+              "active": 0
+            }
+          },
+          {
+            "text": "A good request names a symptom: what you see go wrong. \"Fix my app\" gives it nothing to look for.",
+            "note": {
+              "label": "A good request",
+              "text": "Finished tasks come back after I refresh. Find out why, then fix it."
+            }
+          },
+          {
+            "text": "Then ask for proof. Have it run the app or a test and show you what happened.",
+            "note": {
+              "label": "Ask for proof",
+              "text": "Finish a task, refresh the page, and show me it stays finished."
+            }
+          },
+          {
+            "text": "When it works, read the change and commit it. A commit is a save point in your project that you can return to."
+          }
+        ]
       }
     },
     {
@@ -1990,8 +2025,37 @@
         }
       ],
       "payload": {
-        "title": "Plan when it is big, skip it when it is small",
-        "body": "Ask for a plan when a change touches several files or you are unsure of the approach. If you could describe the change in one sentence, just ask for it."
+        "title": "Explore, plan, then build",
+        "body": "An agent that starts typing too early often builds the wrong thing. For bigger work, go in three stages.",
+        "steps": [
+          {
+            "text": "Explore: ask it to read the code and explain it. Tell it not to change anything yet.",
+            "note": {
+              "label": "1. Explore",
+              "text": "Read how login works today and explain it. Do not change anything yet."
+            }
+          },
+          {
+            "text": "Plan: ask which files will change and what could break. You correct the plan before any code exists.",
+            "note": {
+              "label": "2. Plan",
+              "text": "Write a plan: which files change, and what could break. Wait for my OK."
+            }
+          },
+          {
+            "text": "Build: let it follow the plan, then check the result.",
+            "note": {
+              "label": "3. Build",
+              "text": "Yes. Build it, and test both ways to log in."
+            }
+          },
+          {
+            "text": "Skip the plan for tiny jobs. If you can describe the whole change in one sentence, just ask for it."
+          },
+          {
+            "text": "If your idea is still unclear, ask the agent to interview you first and write down what you decide. That document is called a spec."
+          }
+        ]
       }
     },
     {
@@ -2001,6 +2065,7 @@
       "concepts": [
         "verification"
       ],
+      "language": "javascript",
       "basedOn": [
         {
           "label": "Claude Code Docs: Best practices",
@@ -2008,8 +2073,38 @@
         }
       ],
       "payload": {
-        "title": "A check is something that can fail",
-        "body": "Tests, a build, a screenshot next to the design. If it can come out red or green, the agent can keep working until it is green."
+        "title": "Tell it when it is done",
+        "body": "An agent can fix its own mistakes if it can see them. So give it a check: something it can run that either passes or fails.",
+        "steps": [
+          {
+            "text": "This request has no check. The agent has to guess what \"fast\" means.",
+            "note": {
+              "label": "No check",
+              "text": "Make the search faster."
+            }
+          },
+          {
+            "text": "This one has a check. The agent can measure the time and keep working until it is right.",
+            "note": {
+              "label": "With a check",
+              "text": "It is done when 1,000 items load in under 200 ms."
+            }
+          },
+          {
+            "text": "Tests are the most common check. A test is a bit of code that runs your code and compares the answer.",
+            "code": [
+              "test(\"price has 2 decimals\", () => {",
+              "  expect(show(19.989)).toBe(\"19.99\");",
+              "});"
+            ],
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "Watch for one trick: an agent can make a test pass by weakening the test. Look at what changed in the test files too."
+          }
+        ]
       }
     },
     {
@@ -2030,12 +2125,117 @@
         }
       ],
       "payload": {
-        "title": "Two misses? Start clean",
-        "body": "After two failed corrections, the chat is full of wrong attempts. Clear it and write a better first message using what you learned."
+        "title": "Step in while it works",
+        "body": "You do not have to wait until the agent is finished. If it goes the wrong way, stop it and correct it.",
+        "steps": [
+          {
+            "text": "Stop early and be short. Say what you want and what you do not want.",
+            "note": {
+              "label": "A correction",
+              "text": "Stop. Only the footer text. No new packages."
+            }
+          },
+          {
+            "text": "If two corrections did not help, the chat is full of wrong attempts, and they pull the agent back to the same ideas. Start a new chat with a better first message."
+          },
+          {
+            "text": "Start a new chat for a new, unrelated task too."
+          },
+          {
+            "text": "Commit before a big change. If it goes wrong, you can go back to that save point, which is called rewinding.",
+            "flow": {
+              "items": [
+                "Commit",
+                "Try the big change",
+                "Bad result? Go back to the commit"
+              ],
+              "active": 0
+            }
+          },
+          {
+            "text": "Going back only restores files. If a command deleted data from a database, you need a backup of that data."
+          }
+        ]
       }
     },
     {
       "id": "tc_s01_0005",
+      "type": "teachCard",
+      "unitId": "s01",
+      "concepts": [
+        "agent-loop"
+      ],
+      "basedOn": [
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "payload": {
+        "title": "One full loop, start to finish",
+        "body": "Every job with an agent has the same shape. Here is a real one: a coupon code that should have expired still works.",
+        "steps": [
+          {
+            "text": "Describe the symptom and what should happen instead.",
+            "flow": {
+              "items": [
+                "Symptom",
+                "Cause",
+                "Plan",
+                "Edit",
+                "Check",
+                "Commit"
+              ],
+              "active": 0
+            }
+          },
+          {
+            "text": "Let it reproduce the bug, which means making it happen on purpose. Then it can find the cause.",
+            "flow": {
+              "items": [
+                "Symptom",
+                "Cause",
+                "Plan",
+                "Edit",
+                "Check",
+                "Commit"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Agree on the fix before it edits.",
+            "flow": {
+              "items": [
+                "Symptom",
+                "Cause",
+                "Plan",
+                "Edit",
+                "Check",
+                "Commit"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "Run the check, try it yourself, then commit.",
+            "flow": {
+              "items": [
+                "Symptom",
+                "Cause",
+                "Plan",
+                "Edit",
+                "Check",
+                "Commit"
+              ],
+              "active": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s01_0006",
       "type": "teachCard",
       "unitId": "s01",
       "concepts": [

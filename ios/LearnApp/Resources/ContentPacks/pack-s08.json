@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s08",
-  "version": 3,
+  "version": 5,
   "tracks": [],
   "units": [
     {
@@ -96,7 +96,7 @@
       "exercises": [
         {
           "kind": "teachCard",
-          "id": "tc_s08_0005"
+          "id": "tc_s08_0006"
         },
         {
           "kind": "static",
@@ -217,12 +217,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "sd_s08_0001"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s08_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0001"
         },
         {
           "kind": "static",
@@ -243,7 +243,7 @@
       "unitId": "s08",
       "title": "Twice is not nice",
       "step": "checkAI",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 4,
       "basedOn": [
         {
           "label": "MDN Glossary: Idempotent",
@@ -256,12 +256,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s08_0002"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s08_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s08_0002"
         },
         {
           "kind": "static",
@@ -288,7 +288,7 @@
       "unitId": "s08",
       "title": "Try again, politely",
       "step": "directAI",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 4,
       "basedOn": [
         {
           "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
@@ -301,12 +301,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s08_0003"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s08_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s08_0003"
         },
         {
           "kind": "static",
@@ -340,16 +340,16 @@
       ],
       "exercises": [
         {
+          "kind": "teachCard",
+          "id": "tc_s08_0004"
+        },
+        {
           "kind": "static",
           "id": "sd_s08_0005"
         },
         {
           "kind": "static",
           "id": "drv_s08_0004"
-        },
-        {
-          "kind": "teachCard",
-          "id": "tc_s08_0004"
         },
         {
           "kind": "static",
@@ -366,7 +366,7 @@
       "unitId": "s08",
       "title": "One greedy caller",
       "step": "directAI",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 4,
       "basedOn": [
         {
           "label": "Azure Architecture: Throttling pattern",
@@ -378,6 +378,10 @@
         }
       ],
       "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s08_0005"
+        },
         {
           "kind": "static",
           "id": "sd_s08_0007"
@@ -2349,8 +2353,52 @@
         }
       ],
       "payload": {
-        "title": "A queue soaks up the rush",
-        "body": "Jobs wait in line and workers take them at a steady pace. A rush makes the line longer, not the site slower. When the line keeps growing, add workers."
+        "title": "What is a queue?",
+        "body": "Some work can wait. A queue is a line of jobs: your app puts a job in, and a separate program does it later.",
+        "steps": [
+          {
+            "text": "A new user signs up. The app saves the account and puts \"send welcome email\" in the queue.",
+            "flow": {
+              "items": [
+                "Sign-up",
+                "Queue",
+                "Worker",
+                "Email sent"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "The user is done and sees the next page. They did not wait for the email.",
+            "flow": {
+              "items": [
+                "Sign-up",
+                "Queue",
+                "Worker",
+                "Email sent"
+              ],
+              "active": 0
+            }
+          },
+          {
+            "text": "A worker is the program that takes jobs from the line and does them, one after another.",
+            "flow": {
+              "items": [
+                "Sign-up",
+                "Queue",
+                "Worker",
+                "Email sent"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "If the line keeps growing, add more workers."
+          },
+          {
+            "text": "A worker should remove a job only when it is finished. If it crashes halfway, the job is still in the line."
+          }
+        ]
       }
     },
     {
@@ -2371,8 +2419,51 @@
         }
       ],
       "payload": {
-        "title": "Idempotent: same result, once or ten times",
-        "body": "\"Set the light to on\" is safe to repeat. \"Flip the light\" is not. Make anything that can be retried behave like the first kind."
+        "title": "Safe to do twice",
+        "body": "Networks drop. Your app sends a payment, gets no answer, and tries again. Did the first one go through?",
+        "steps": [
+          {
+            "text": "It may have. The server charged the card, but its answer got lost. A second try charges again.",
+            "code": [
+              "POST /charge   (no reply)",
+              "POST /charge   200 OK"
+            ],
+            "highlight": [
+              0,
+              1
+            ]
+          },
+          {
+            "text": "Some actions are safe to repeat: \"set the light to on\" ends the same way every time. \"Flip the light\" does not. The safe kind is called idempotent."
+          },
+          {
+            "text": "To make a payment safe, send a unique key with it. If the server has seen the key, it returns the first result and charges nothing.",
+            "code": [
+              "POST /charge",
+              "Idempotency-Key: order-5512"
+            ]
+          },
+          {
+            "text": "The same works for messages that arrive twice: write down each id you handled, and skip an id you already have.",
+            "table": {
+              "name": "handled",
+              "columns": [
+                "message_id"
+              ],
+              "rows": [
+                [
+                  "91"
+                ],
+                [
+                  "92"
+                ]
+              ]
+            },
+            "highlight": [
+              0
+            ]
+          }
+        ]
       }
     },
     {
@@ -2393,8 +2484,59 @@
         }
       ],
       "payload": {
-        "title": "Do not retry everything",
-        "body": "A timeout or a 503 may pass, so try again. A 400 or a 403 will fail the same way every time. And only retry what is safe to repeat."
+        "title": "Trying again the right way",
+        "body": "Short failures are normal. Often the same request works a second later, so your program can try again. That is a retry.",
+        "steps": [
+          {
+            "text": "Wait longer after each try. This gives the other service time to recover.",
+            "code": [
+              "try 1: wait 1 s",
+              "try 2: wait 2 s",
+              "try 3: wait 4 s",
+              "then give up"
+            ]
+          },
+          {
+            "text": "Add a little randomness to each wait. Otherwise thousands of apps all come back in the same second."
+          },
+          {
+            "text": "Retry only errors that can pass, such as a timeout or a 503. A 400 or 403 fails the same way every time.",
+            "table": {
+              "columns": [
+                "Error",
+                "Retry?"
+              ],
+              "rows": [
+                [
+                  "Timeout",
+                  "yes"
+                ],
+                [
+                  "503 unavailable",
+                  "yes"
+                ],
+                [
+                  "400 bad request",
+                  "no"
+                ],
+                [
+                  "403 not allowed",
+                  "no"
+                ]
+              ]
+            },
+            "highlight": [
+              0,
+              1
+            ]
+          },
+          {
+            "text": "Retry in one place only. If three layers each try 3 times, one click becomes 27 calls.",
+            "code": [
+              "3 x 3 x 3 = 27"
+            ]
+          }
+        ]
       }
     },
     {
@@ -2415,12 +2557,96 @@
         }
       ],
       "payload": {
-        "title": "Stop calling what is broken",
-        "body": "After many failures in a row, a circuit breaker stops the calls and answers at once with a fallback. After a while it lets one call through to test."
+        "title": "Set a limit on waiting",
+        "body": "Your page asks another service for something, and it does not answer. Without a limit, your page waits too, and so does your user.",
+        "steps": [
+          {
+            "text": "A timeout is that limit. After 1 second, stop waiting.",
+            "code": [
+              "wait at most 1 second"
+            ]
+          },
+          {
+            "text": "Then use a fallback: something good enough, such as the page without its tips.",
+            "flow": {
+              "items": [
+                "Ask for tips",
+                "No answer after 1 s",
+                "Show the page without tips"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "If a service keeps failing, a circuit breaker stops calling it for a while and uses the fallback at once.",
+            "flow": {
+              "items": [
+                "Shop",
+                "Circuit breaker",
+                "Broken service"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "After a pause, it lets one call through to see if the service works again."
+          },
+          {
+            "text": "Pick a timeout close to the normal time. If answers normally take 0.1 seconds, 30 seconds is far too long."
+          }
+        ]
       }
     },
     {
       "id": "tc_s08_0005",
+      "type": "teachCard",
+      "unitId": "s08",
+      "concepts": [
+        "rate-limits"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "payload": {
+        "title": "Limit each caller",
+        "body": "Your API is shared by everyone. One script that sends thousands of requests can slow it down for all the others.",
+        "steps": [
+          {
+            "text": "A rate limiter counts the requests of each caller. Above the limit, it says no.",
+            "flow": {
+              "items": [
+                "Caller",
+                "Rate limiter",
+                "API"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "It answers with status 429 and says when to come back.",
+            "code": [
+              "429 Too Many Requests",
+              "Retry-After: 30"
+            ]
+          },
+          {
+            "text": "With several servers, keep the count in a shared store. Otherwise each server counts on its own."
+          },
+          {
+            "text": "If each call costs you money, such as a paid AI service, also set a limit per day and a total budget."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s08_0006",
       "type": "teachCard",
       "unitId": "s08",
       "concepts": [

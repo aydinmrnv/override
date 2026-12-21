@@ -3,20 +3,58 @@
   "type": "teachCard",
   "unitId": "s05",
   "concepts": [
-    "cors"
+    "cdn-and-browser-cache"
   ],
   "basedOn": [
     {
-      "label": "MDN: Cross-Origin Resource Sharing",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
     },
     {
-      "label": "MDN: Overview of HTTP",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
     }
   ],
   "payload": {
-    "title": "The browser is the guard",
-    "body": "By default a page can only read answers from its own site. CORS is how another server says \"this site is allowed\". It limits browsers, not other programs, so it does not replace a login."
+    "title": "Keep copies close to the visitor",
+    "body": "Data takes time to cross the world. A CDN is a group of servers in many countries that keep copies of your files.",
+    "steps": [
+      {
+        "text": "Without a CDN, every photo comes all the way from Paris.",
+        "flow": {
+          "items": [
+            "Visitor in Sydney",
+            "Server in Paris"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "With a CDN, the copy comes from nearby. Paris is asked only when there is no copy yet.",
+        "flow": {
+          "items": [
+            "Visitor in Sydney",
+            "CDN in Sydney",
+            "Server in Paris"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Cache-Control says how long a copy may be used, in seconds. This number is one year.",
+        "code": [
+          "Cache-Control: max-age=31536000"
+        ]
+      },
+      {
+        "text": "\"no-store\" means: never keep a copy. Use it for private pages, such as an account page.",
+        "code": [
+          "Cache-Control: no-store"
+        ]
+      },
+      {
+        "text": "A copy can be out of date. If you change an image, give the new one a new name, such as banner-v2.png."
+      }
+    ]
   }
 }

@@ -5,6 +5,7 @@
   "concepts": [
     "verification"
   ],
+  "language": "javascript",
   "basedOn": [
     {
       "label": "Claude Code Docs: Best practices",
@@ -12,7 +13,37 @@
     }
   ],
   "payload": {
-    "title": "A check is something that can fail",
-    "body": "Tests, a build, a screenshot next to the design. If it can come out red or green, the agent can keep working until it is green."
+    "title": "Tell it when it is done",
+    "body": "An agent can fix its own mistakes if it can see them. So give it a check: something it can run that either passes or fails.",
+    "steps": [
+      {
+        "text": "This request has no check. The agent has to guess what \"fast\" means.",
+        "note": {
+          "label": "No check",
+          "text": "Make the search faster."
+        }
+      },
+      {
+        "text": "This one has a check. The agent can measure the time and keep working until it is right.",
+        "note": {
+          "label": "With a check",
+          "text": "It is done when 1,000 items load in under 200 ms."
+        }
+      },
+      {
+        "text": "Tests are the most common check. A test is a bit of code that runs your code and compares the answer.",
+        "code": [
+          "test(\"price has 2 decimals\", () => {",
+          "  expect(show(19.989)).toBe(\"19.99\");",
+          "});"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Watch for one trick: an agent can make a test pass by weakening the test. Look at what changed in the test files too."
+      }
+    ]
   }
 }

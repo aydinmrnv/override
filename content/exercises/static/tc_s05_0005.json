@@ -3,24 +3,53 @@
   "type": "teachCard",
   "unitId": "s05",
   "concepts": [
-    "request-path"
+    "cors"
   ],
   "basedOn": [
     {
+      "label": "MDN: Cross-Origin Resource Sharing",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+    },
+    {
       "label": "MDN: Overview of HTTP",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
-    },
-    {
-      "label": "MDN: CDN",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
-    },
-    {
-      "label": "MDN: HTTP caching",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
     }
   ],
   "payload": {
-    "title": "A real complaint",
-    "body": "\"The shop is fine in Paris. In Sydney it takes 6 seconds.\" You have the numbers below."
+    "title": "Why the browser blocks some calls",
+    "body": "Your page is at app.com and it wants data from api.com. By default the browser does not let a page read answers from another site.",
+    "steps": [
+      {
+        "text": "The other site can allow it. It adds a line to its answer that names the sites it trusts. This is called CORS.",
+        "code": [
+          "Access-Control-Allow-Origin:",
+          "  https://app.com"
+        ]
+      },
+      {
+        "text": "A star means every site. Name only the sites you really use.",
+        "code": [
+          "Access-Control-Allow-Origin: *"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Before a risky call, such as a delete, the browser first asks the other site for permission. That question is called a preflight.",
+        "flow": {
+          "items": [
+            "Page wants to delete",
+            "Browser asks api.com",
+            "Allowed",
+            "Browser sends the delete"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Only browsers follow this rule. A script or a terminal ignores it, so the API still needs a login check."
+      }
+    ]
   }
 }

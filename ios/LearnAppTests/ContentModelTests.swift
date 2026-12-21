@@ -138,6 +138,17 @@ struct ContentFolderTests {
         }
     }
 
+    /// Nothing is asked before it is taught (docs/04-curriculum.md, "Lesson recipe").
+    @Test func lessonsTeachBeforeTheyAsk() {
+        let library = ContentLibrary.load(from: repoContent)
+        for unit in library.units.values {
+            for lesson in unit.lessonIds.compactMap({ library.lessons[$0] }) {
+                let steps = library.playableItems(in: lesson).first?.teachCard?.payload.steps.count ?? 0
+                #expect(steps >= 3, "\(lesson.id) does not open with a worked example")
+            }
+        }
+    }
+
     @Test func appBundlesTheSameContent() {
         let bundled = ContentLibrary.bundled()
         let repo = ContentLibrary.load(from: repoContent)
