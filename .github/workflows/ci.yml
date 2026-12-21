@@ -54,11 +54,12 @@ jobs:
           else
             changed="$(git diff --name-only "$base" HEAD)"
             # A change to CI itself runs every job, so the workflow proves itself.
-            if echo "$changed" | grep -qE '^\.github/'; then all=true; else all=false; fi
+            if grep -qE '^\.github/' <<< "$changed"; then all=true; else all=false; fi
           fi
           echo "Changed files:"; echo "${changed:-(none)}"
 
-          area() { if [ "$all" = true ] || echo "$changed" | grep -qE "$1"; then echo true; else echo false; fi; }
+          # A here-string, not a pipe: with pipefail, `grep -q` quitting early on a long list made the check false.
+          area() { if [ "$all" = true ] || grep -qE "$1" <<< "$changed"; then echo true; else echo false; fi; }
           echo "pipeline=$(area '^(pipeline|content|schemas)/|^backend/supabase/functions/_shared/(content|ai/prompts)/')" >> "$GITHUB_OUTPUT"
           echo "backend=$(area '^backend/')" >> "$GITHUB_OUTPUT"
           # The site reads brand words from Brand.swift, so a rename rebuilds it.
@@ -204,6 +205,9 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.3.0
+      - name: Keep the local stack's ports free
+        # Linux hands out 32768 to 60999 for outgoing connections, so one can grab 54322 before Postgres binds it.
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - name: Start local stack (applies every migration)
         run: supabase start -x studio,imgproxy,logflare,vector
       - name: Migration lint

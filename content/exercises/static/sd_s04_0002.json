@@ -1,0 +1,77 @@
+{
+  "id": "sd_s04_0002",
+  "type": "systemDesign",
+  "unitId": "s04",
+  "concepts": [
+    "memory-scopes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "label": "Claude Code Docs: Extend Claude with skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    }
+  ],
+  "explanation": "Your taste is yours. In the project file it would change everyone's sessions.",
+  "payload": {
+    "mode": "find",
+    "prompt": "\"I like short answers.\" Tap where that belongs.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "agent",
+        "label": "New session"
+      },
+      {
+        "id": "pf",
+        "kind": "file",
+        "label": "Project file",
+        "detail": "the whole team"
+      },
+      {
+        "id": "sk",
+        "kind": "file",
+        "label": "Skill",
+        "detail": "a procedure"
+      },
+      {
+        "id": "me",
+        "kind": "file",
+        "label": "Personal file",
+        "detail": "only you"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "pf",
+        "sk",
+        "me"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "pf"
+      },
+      {
+        "from": "s",
+        "to": "sk",
+        "dashed": true
+      },
+      {
+        "from": "s",
+        "to": "me"
+      }
+    ],
+    "answerNodeIds": [
+      "me"
+    ]
+  }
+}

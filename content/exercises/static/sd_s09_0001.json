@@ -1,0 +1,75 @@
+{
+  "id": "sd_s09_0001",
+  "type": "systemDesign",
+  "unitId": "s09",
+  "concepts": [
+    "evidence"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Effective harnesses for long-running agents",
+      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+    }
+  ],
+  "explanation": "A 200 only means it was accepted. The message counts when it lands in the inbox.",
+  "payload": {
+    "mode": "find",
+    "prompt": "You asked for a check that covers the whole feature. Tap the box where it should look.",
+    "nodes": [
+      {
+        "id": "f",
+        "kind": "client",
+        "label": "Contact form"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "API",
+        "detail": "says 200"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Inbox",
+        "detail": "where you read it"
+      }
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "a"
+      ],
+      [
+        "q"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "f",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "q"
+      },
+      {
+        "from": "q",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "m"
+    ]
+  }
+}

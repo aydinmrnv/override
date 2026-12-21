@@ -1,0 +1,91 @@
+{
+  "id": "drv_s02_0012",
+  "type": "driveAgent",
+  "unitId": "s02",
+  "concepts": [
+    "specific-prompts"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Docs: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "explanation": "Find the real symptom, write a tight prompt, hold the edges, see it work.",
+  "payload": {
+    "task": "Turn the ticket into work.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I read the ticket. Shall I redesign the checkout?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, redesign it, and follow best practices for checkout pages.",
+            "reply": "It is a very well-made checkout with the same problem."
+          },
+          {
+            "text": "Yes, make it pop.",
+            "reply": "It pops. Customers still leave at the same step."
+          },
+          {
+            "text": "No edits yet. Where do people drop out? Look at the logs.",
+            "reply": "Two in three leave when the card form reloads and clears itself."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "One mistake in the card number clears the whole form."
+          }
+        ],
+        "question": "Now write the prompt.",
+        "choices": [
+          {
+            "text": "In checkout.js, a card error clears the form. Keep what they typed and mark the wrong field.",
+            "reply": "One file, one behavior. It is clear what to do."
+          },
+          {
+            "text": "Fix the form so people stop leaving.",
+            "reply": "It removes the check on card numbers. Now the payments fail instead."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "checkout.js  +11 -6"
+          },
+          {
+            "kind": "says",
+            "text": "The form keeps its values. I could also add one-click checkout."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Not now. Show me a wrong card number, then a right one.",
+            "reply": "You see the red field, the kept name, and a paid order."
+          },
+          {
+            "text": "Sure, add it. One-click checkout will make customers even happier.",
+            "reply": "It is 6 PM, and half a new feature sits in your checkout."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "sth_s05_0104",
+  "type": "spotHallucination",
+  "unitId": "s05",
+  "concepts": [
+    "request-path"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    }
+  ],
+  "explanation": "The download is 90 ms. The server takes 1,400 ms, so that is the part to fix.",
+  "payload": {
+    "task": "Where does the time go?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "DNS: 12 ms",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Server: 1,400 ms",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Download: 90 ms",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The server is the slow part.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The lookup is quick.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The download takes over a second.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "wrong-number",
+    "ai": {
+      "claim": "Your images are too big.",
+      "caughtLine": "The images are fine. Look at the server."
+    }
+  }
+}

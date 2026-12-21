@@ -1,0 +1,72 @@
+{
+  "id": "sd_s03_0001",
+  "type": "systemDesign",
+  "unitId": "s03",
+  "concepts": [
+    "context-window"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "explanation": "One noisy command can add more text than your whole conversation.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Everything here feeds the window. Tap the part that grows with every command the agent runs.",
+    "nodes": [
+      {
+        "id": "rules",
+        "kind": "file",
+        "label": "Memory file",
+        "detail": "same every session"
+      },
+      {
+        "id": "chat",
+        "kind": "client",
+        "label": "Your prompt",
+        "detail": "a few lines"
+      },
+      {
+        "id": "out",
+        "kind": "tool",
+        "label": "Command output",
+        "detail": "logs, test runs"
+      },
+      {
+        "id": "win",
+        "kind": "agent",
+        "label": "Context window"
+      }
+    ],
+    "rows": [
+      [
+        "rules",
+        "chat",
+        "out"
+      ],
+      [
+        "win"
+      ]
+    ],
+    "links": [
+      {
+        "from": "rules",
+        "to": "win"
+      },
+      {
+        "from": "chat",
+        "to": "win"
+      },
+      {
+        "from": "out",
+        "to": "win"
+      }
+    ],
+    "answerNodeIds": [
+      "out"
+    ]
+  }
+}

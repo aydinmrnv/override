@@ -1,0 +1,95 @@
+{
+  "id": "sd_s05_0010",
+  "type": "systemDesign",
+  "unitId": "s05",
+  "concepts": [
+    "cors"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Cross-Origin Resource Sharing",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+    },
+    {
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    }
+  ],
+  "explanation": "That first question is called a preflight. If the API says no, the real request is never sent.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Before a risky call, the browser asks for permission. Tap the order.",
+    "facts": [
+      "DELETE needs a permission check first"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Page"
+      },
+      {
+        "id": "b",
+        "kind": "gateway",
+        "label": "Browser"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "api.com"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "b"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "a"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Wants to DELETE an item"
+      },
+      {
+        "node": "b",
+        "note": "Stops and checks first"
+      },
+      {
+        "node": "a",
+        "note": "Allows app.com to delete"
+      },
+      {
+        "node": "b",
+        "note": "Now sends the real request"
+      },
+      {
+        "node": "a",
+        "note": "Deletes the item"
+      },
+      {
+        "node": "b",
+        "note": "Reads the answer"
+      },
+      {
+        "node": "p",
+        "note": "Shows \"Deleted\""
+      }
+    ]
+  }
+}

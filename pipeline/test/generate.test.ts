@@ -6,9 +6,9 @@ import { DraftSchema, generationChecks, GenerationSpecSchema, planGeneration, sp
 import { FixtureProvider } from "../src/runs/providers.ts";
 import { ExerciseSchema } from "../src/schemas.ts";
 import { verifyItem } from "../src/verify.ts";
-import { FIXTURES, offlineLinks, printed, REPO_ROOT } from "./helpers.ts";
+import { FIXTURES, offlineLinks, printed } from "./helpers.ts";
 
-const spec = GenerationSpecSchema.parse(JSON.parse(readFileSync(path.join(REPO_ROOT, "content", "generation", "specs", "u06.json"), "utf8")));
+const spec = GenerationSpecSchema.parse(JSON.parse(readFileSync(path.join(FIXTURES, "generation-spec.json"), "utf8")));
 const drafts = JSON.parse(readFileSync(path.join(FIXTURES, "generation-drafts.json"), "utf8")) as unknown[];
 const model = { id: "claude-sonnet-5-5", provider: "anthropic" as const, inputPerMTok: 2, outputPerMTok: 10, batchDiscount: 0.5 };
 

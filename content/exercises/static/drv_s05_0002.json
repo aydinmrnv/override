@@ -1,0 +1,80 @@
+{
+  "id": "drv_s05_0002",
+  "type": "driveAgent",
+  "unitId": "s05",
+  "concepts": [
+    "status-codes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+    },
+    {
+      "label": "MDN: HTTP request methods",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+    }
+  ],
+  "explanation": "The number tells you which side to look at. Read it before you change code.",
+  "payload": {
+    "task": "Users report \"saving does nothing\".",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "curl -i -X POST /api/notes"
+          },
+          {
+            "kind": "output",
+            "text": "HTTP/1.1 401 Unauthorized"
+          }
+        ],
+        "question": "What does this tell you?",
+        "choices": [
+          {
+            "text": "The server got it but does not know who is asking. Check how the login is sent.",
+            "reply": "The login cookie is missing on that one call."
+          },
+          {
+            "text": "The server crashed. Restart it.",
+            "reply": "It restarts. Still 401. It never crashed."
+          },
+          {
+            "text": "The address is wrong. Rename the page.",
+            "reply": "A wrong address would be a 404."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "api.js  +1 -0"
+          },
+          {
+            "kind": "runs",
+            "text": "curl -i -X POST /api/notes -b session.txt"
+          },
+          {
+            "kind": "output",
+            "text": "HTTP/1.1 201 Created"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. Now show users a message when saving fails.",
+            "reply": "Next time they see \"Please log in again\" instead of nothing."
+          },
+          {
+            "text": "It returns 201 now, so the bug is fixed. Close the ticket.",
+            "reply": "The next failure is just as silent."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

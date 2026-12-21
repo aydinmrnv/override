@@ -1,5 +1,7 @@
 # Content pipeline
 
+> Since 2026-12-21 the launch units are about software engineering (`04-curriculum.md`), written by hand against cited sources. Generation is still available for pool items; a sample spec is in `pipeline/test/fixtures/generation-spec.json`.
+
 > Updated 2026-12-17 for the pivot to teaching AI prompting and use. Prompting answers can't be checked by running code, so the pipeline now has three verification methods next to code execution (which still verifies the AI for Coding unit). See "Verification methods".
 
 The pipeline is how Override avoids AI slop. AI drafts content cheaply. **Fixed checks, real recorded model runs, code execution, and the owner's review decide what ships.** No item reaches a pack on an AI's opinion alone.
@@ -24,7 +26,7 @@ pnpm content publish  --unit u03 --version 3
 pnpm content rerun    --model <retiredModelId>    # re-record every item verified on that model
 ```
 
-`record` and `rerun` are new commands; their issue is "recorded-runs pipeline runner". Unit ids follow `18-lesson-plan.md` (`u01` to `u12`).
+`record` and `rerun` are new commands; their issue is "recorded-runs pipeline runner". Unit ids follow `18-lesson-plan.md` (`s01` to `s12`).
 
 ## Inputs: authored content (`content/`)
 
@@ -33,12 +35,12 @@ Authored by the owner (with AI help), reviewed in git:
 ```
 content/
 ├── tracks.json
-├── units/u03.json              # unit metadata, ideas, basedOn sources
-├── lessons/u03-l01.json        # lesson: ordered exercise refs
+├── units/s03.json              # unit metadata, ideas, basedOn sources
+├── lessons/s03-l01.json        # lesson: ordered exercise refs
 ├── exercises/static/...        # hand-authored static exercises
 ├── sources/...                 # source texts for Spot the Hallucination and Prompt Duel (authored or public domain)
 ├── citations.json              # cited facts: id, claim, source URL, quote location, checked date
-└── generation/specs/u06.json   # what to generate: ideas, hallucination or bug types, counts
+└── generation/specs/s06.json   # what to generate: ideas, hallucination or bug types, counts
 
 records/                         # recorded run outputs, one file per item (not in content/, can be large)
 ```
@@ -170,7 +172,7 @@ Hand Fix, Build Challenge, and Code X-ray checks moved to Later with those types
 
 ## Step 4: Publish
 
-- Items for a unit are bundled into a **content pack**: `packs/u03/v3.json`, plus a manifest with version, item counts, and checksum.
+- Items for a unit are bundled into a **content pack**: `packs/s03/v3.json`, plus a manifest with version, item counts, and checksum.
 - Run records are not shipped; only each item's chosen display outputs are.
 - Uploaded to Supabase Storage (public read, signed URLs not required since content is not sensitive).
 - `content_packs` table records the latest version per unit. The app checks the manifest and downloads new versions in the background.

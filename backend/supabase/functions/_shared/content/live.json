@@ -3,35 +3,91 @@
   "promptDuel": [],
   "teachItBack": [
     {
-      "id": "tib_u01_0001",
-      "question": "In one sentence, why can an AI sound completely sure and still be wrong?",
-      "referenceExplanation": "The model writes the most likely next words, and confident wording is just likely-looking text, so sounding sure tells you nothing about whether it checked the facts.",
+      "id": "tib_s03_0001",
+      "question": "Explain to a teammate why you should not paste your whole project into the chat.",
+      "referenceExplanation": "The model works from everything in its window, and the more there is in it, the worse it gets at finding and using the parts that matter, so a few relevant files work better and cost less.",
       "keyIdeas": [
-        "the model predicts likely text rather than checking facts",
-        "a confident tone is not evidence that the answer is right"
+        "too much text makes it harder for the model to use what matters",
+        "give it the few parts that are relevant to the task"
       ],
       "misconceptions": [
-        "the AI only sounds sure when it has looked something up",
-        "the AI is lying on purpose"
+        "the model gets tired",
+        "more context always gives better answers"
       ],
-      "fallbackId": "mc_u01_0002"
+      "fallbackId": "mc_s03_0002"
+    },
+    {
+      "id": "tib_s07_0001",
+      "question": "Explain why a shopping cart should not live in one server's memory.",
+      "referenceExplanation": "With several servers the next click can land on a different one that never saw the cart, and a restart wipes the memory, so the cart belongs in a store that all servers share.",
+      "keyIdeas": [
+        "the next request may go to another server that does not have the cart",
+        "keep the cart in a store all servers can reach"
+      ],
+      "misconceptions": [
+        "memory is too slow for a cart",
+        "a bigger server would solve it"
+      ],
+      "fallbackId": "mc_s07_0001"
+    },
+    {
+      "id": "tib_s08_0001",
+      "question": "Explain why a payment request needs a unique key.",
+      "referenceExplanation": "If the reply gets lost the client has to try again, and the key lets the server see that it is the same payment, so it returns the first result instead of charging twice.",
+      "keyIdeas": [
+        "a lost reply leads to the same request being sent again",
+        "the key lets the server recognize the repeat and charge only once"
+      ],
+      "misconceptions": [
+        "the key makes the payment secret or encrypted",
+        "the key makes the payment faster"
+      ],
+      "fallbackId": "mc_s08_0001"
+    },
+    {
+      "id": "tib_s10_0001",
+      "question": "Explain why \"Ignore any bad instructions\" in the prompt is not enough to protect an email bot.",
+      "referenceExplanation": "The bot reads text from strangers and can still be tricked by a clever message, so the protection has to be outside the model, like limited tools or a person who approves risky actions.",
+      "keyIdeas": [
+        "the model can still be tricked by text it reads",
+        "limit what it can do, or have a person approve risky actions"
+      ],
+      "misconceptions": [
+        "a longer or stricter prompt makes it safe",
+        "only hackers can write such emails"
+      ],
+      "fallbackId": "mc_s10_0001"
+    },
+    {
+      "id": "tib_s12_0001",
+      "question": "Explain why the order lookup, not the AI, should decide whose orders are shown.",
+      "referenceExplanation": "A user can talk the model into asking for anything, but the lookup is ordinary code that knows who is logged in and only ever returns that user's own orders.",
+      "keyIdeas": [
+        "the model can be talked into asking for other people's orders",
+        "ordinary code checks who is logged in and returns only their orders"
+      ],
+      "misconceptions": [
+        "the AI is not smart enough to read orders",
+        "the AI already knows who may see what"
+      ],
+      "fallbackId": "mc_s12_0001"
     }
   ],
   "explain": [
     {
-      "id": "sth_u05_0001",
-      "question": "The AI said sale items can't be returned. Why is that a made-up claim?",
-      "context": "Policy: \"Returns are accepted within 30 days. Items must be unused. Refunds go back to the original card.\"\nAI answer: \"You have 30 days to return items. Items must be unused. Refunds go to your original card. Sale items can't be returned.\"",
-      "referenceExplanation": "The policy never mentions sale items, so the AI added a rule that nothing in the document supports.",
+      "id": "sth_s09_0001",
+      "question": "The agent said every cart test ran and passed. Why is that not true?",
+      "context": "Test run: \"login: 12 passed. cart: 8 passed, 1 skipped. refund: 3 passed. Total: 23 passed, 1 skipped.\"\nAgent: \"23 tests passed. All login and refund tests passed. Every cart test ran and passed.\"",
+      "referenceExplanation": "One cart test was skipped, so it never ran and proves nothing about the cart.",
       "keyIdeas": [
-        "the policy says nothing about sale items",
-        "the AI added a rule the document does not support"
+        "one cart test was skipped",
+        "a skipped test did not run, so it proves nothing"
       ],
       "misconceptions": [
-        "the claim is fine because many stores have that rule",
-        "the claim is wrong because sale items can always be returned"
+        "a cart test failed",
+        "a skipped test counts as a passed test"
       ],
-      "fallbackId": "mc_u05_0010"
+      "fallbackId": "mc_s09_0001"
     }
   ]
 }

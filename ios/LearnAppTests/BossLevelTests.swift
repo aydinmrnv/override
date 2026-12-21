@@ -177,7 +177,7 @@ struct BossLevelPathTests {
 
     @Test func bundledBossesCarryTheirFreePreview() throws {
         let library = ContentLibrary.bundled()
-        let boss = try #require(library.lessons["u06-boss"])
+        let boss = try #require(library.lessons["s06-boss"])
         #expect(boss.step == .boss)
         #expect(boss.freePreviewSteps == 1)
         #expect(library.playableExercises(in: boss).count >= 3)

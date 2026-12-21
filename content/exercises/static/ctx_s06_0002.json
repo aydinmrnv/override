@@ -1,0 +1,75 @@
+{
+  "id": "ctx_s06_0002",
+  "type": "packContext",
+  "unitId": "s06",
+  "concepts": [
+    "data-modeling"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ],
+  "explanation": "Point, do not copy.",
+  "payload": {
+    "prompt": "Design the table for bookings. Which columns earn their place?",
+    "unit": "lines",
+    "budget": 6,
+    "items": [
+      {
+        "id": "i3",
+        "title": "night",
+        "detail": "A date",
+        "cost": 1,
+        "keep": "must",
+        "why": "When."
+      },
+      {
+        "id": "i2",
+        "title": "guest_id",
+        "detail": "Points to the guest",
+        "cost": 1,
+        "keep": "must",
+        "why": "Who booked it."
+      },
+      {
+        "id": "i6",
+        "title": "guest_email, guest_phone, guest_city",
+        "detail": "Copied from guests",
+        "cost": 3,
+        "keep": "cut",
+        "why": "Three copies that will go stale."
+      },
+      {
+        "id": "i5",
+        "title": "room_name",
+        "detail": "Copied from rooms",
+        "cost": 1,
+        "keep": "cut",
+        "why": "Rename the room and this is wrong."
+      },
+      {
+        "id": "i1",
+        "title": "room_id",
+        "detail": "Points to the room",
+        "cost": 1,
+        "keep": "must",
+        "why": "Which room. The room's name stays in its own table."
+      },
+      {
+        "id": "i4",
+        "title": "created_at",
+        "detail": "A time",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Useful when you have to explain what happened."
+      }
+    ]
+  }
+}

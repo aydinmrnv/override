@@ -1,0 +1,133 @@
+{
+  "id": "sd_s05_0012",
+  "type": "systemDesign",
+  "unitId": "s05",
+  "concepts": [
+    "request-path"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    },
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    }
+  ],
+  "explanation": "Shared things from nearby, live things from the source.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Fix it without moving to Australia.",
+    "facts": [
+      "40 photos per page, same for everyone",
+      "Prices change every hour"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Sydney visitor"
+      },
+      {
+        "id": "s1",
+        "label": "Serves the photos",
+        "accepted": [
+          "cdn"
+        ],
+        "ifWrong": "The photos still come from far away.",
+        "ifWrongBy": [
+          {
+            "component": "queue",
+            "note": "Nobody wants their photos \"later\"."
+          },
+          {
+            "component": "loadBalancer",
+            "note": "Two servers in Paris are both still in Paris."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Paris server",
+        "detail": "prices"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s1",
+        "s"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "db"
+      }
+    ],
+    "components": [
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "loadBalancer",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Opens the shop"
+      },
+      {
+        "node": "s1",
+        "note": "40 photos from Sydney"
+      },
+      {
+        "node": "b",
+        "note": "Asks for prices"
+      },
+      {
+        "node": "s",
+        "note": "One trip to Paris"
+      },
+      {
+        "node": "db",
+        "note": "Reads the prices"
+      }
+    ]
+  }
+}

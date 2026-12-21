@@ -1,0 +1,2155 @@
+{
+  "formatVersion": 1,
+  "unitId": "s03",
+  "version": 3,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s03",
+      "title": "Context: what the AI can see",
+      "concepts": [
+        "context-window",
+        "context-rot",
+        "just-in-time",
+        "long-tasks",
+        "subagent-context"
+      ],
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Anthropic: Effective harnesses for long-running agents",
+          "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        },
+        {
+          "label": "Claude Code Docs: Manage costs",
+          "url": "https://code.claude.com/docs/en/costs"
+        },
+        {
+          "label": "Claude Code Docs: Connect to tools via MCP",
+          "url": "https://code.claude.com/docs/en/mcp"
+        },
+        {
+          "label": "Claude Docs: Prompting best practices",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+        },
+        {
+          "label": "Claude Code Docs: Create custom subagents",
+          "url": "https://code.claude.com/docs/en/sub-agents"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        }
+      ],
+      "lessonIds": [
+        "s03-l01",
+        "s03-l02",
+        "s03-l03",
+        "s03-l04",
+        "s03-l05"
+      ],
+      "checkpointLessonId": "s03-cp",
+      "bossLessonId": "s03-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s03-boss",
+      "unitId": "s03",
+      "title": "The 40-file mystery",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s03_0006"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0010"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s03_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s03_0004"
+        }
+      ]
+    },
+    {
+      "id": "s03-cp",
+      "unitId": "s03",
+      "title": "Unit 3 checkpoint",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Anthropic: Effective harnesses for long-running agents",
+          "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        },
+        {
+          "label": "Claude Code Docs: Manage costs",
+          "url": "https://code.claude.com/docs/en/costs"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s03_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s03_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s03_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s03_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s03_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0007"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s03_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0006"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0009"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s03_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s03_0003"
+        }
+      ]
+    },
+    {
+      "id": "s03-l01",
+      "unitId": "s03",
+      "title": "It only sees what is in the window",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "ctx_s03_0001"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s03_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s03_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s03_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0001"
+        }
+      ]
+    },
+    {
+      "id": "s03-l02",
+      "unitId": "s03",
+      "title": "More is not better",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s03_0002"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s03_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s03_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s03_0001"
+        },
+        {
+          "kind": "live",
+          "type": "teachItBack",
+          "exerciseId": "tib_s03_0001",
+          "fallbackId": "mc_s03_0002"
+        }
+      ]
+    },
+    {
+      "id": "s03-l03",
+      "unitId": "s03",
+      "title": "Let it fetch",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s03_0004"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s03_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s03_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s03_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s03_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0005"
+        }
+      ]
+    },
+    {
+      "id": "s03-l04",
+      "unitId": "s03",
+      "title": "Keep it alive on long jobs",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective harnesses for long-running agents",
+          "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+        },
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s03_0006"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s03_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s03_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s03_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0007"
+        }
+      ]
+    },
+    {
+      "id": "s03-l05",
+      "unitId": "s03",
+      "title": "Send a scout",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Claude Code Docs: Create custom subagents",
+          "url": "https://code.claude.com/docs/en/sub-agents"
+        },
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s03_0003"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s03_0005"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0008"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s03_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s03_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0009"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ctx_s03_0001",
+      "type": "packContext",
+      "unitId": "s03",
+      "concepts": [
+        "context-window"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "The test, the code, the error. Small and all of it useful.",
+      "payload": {
+        "prompt": "A checkout test fails. The window is small today. Pack what helps.",
+        "unit": "tokens",
+        "budget": 8000,
+        "items": [
+          {
+            "id": "i2",
+            "title": "checkout.js",
+            "detail": "The code under test",
+            "cost": 3000,
+            "keep": "must",
+            "why": "The bug is most likely in here."
+          },
+          {
+            "id": "i3",
+            "title": "The error message",
+            "detail": "From the last run",
+            "cost": 300,
+            "keep": "must",
+            "why": "Points at the line that failed."
+          },
+          {
+            "id": "i5",
+            "title": "The whole server log from today",
+            "detail": "40,000 lines, trimmed",
+            "cost": 7000,
+            "keep": "cut",
+            "why": "Nearly fills the window, and most of it is noise."
+          },
+          {
+            "id": "i1",
+            "title": "checkout.test.js",
+            "detail": "The failing test",
+            "cost": 1500,
+            "keep": "must",
+            "why": "Says exactly what should happen."
+          },
+          {
+            "id": "i4",
+            "title": "discounts.js",
+            "detail": "checkout.js calls it",
+            "cost": 1800,
+            "keep": "ok",
+            "why": "Could matter. There is room for it."
+          },
+          {
+            "id": "i6",
+            "title": "README from 2021",
+            "detail": "Setup steps, out of date",
+            "cost": 2500,
+            "keep": "cut",
+            "why": "Old facts can send it the wrong way."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctx_s03_0002",
+      "type": "packContext",
+      "unitId": "s03",
+      "concepts": [
+        "context-rot"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "explanation": "A new task deserves a clean window. Old attempts pull it back to old ideas.",
+      "payload": {
+        "prompt": "The window is nearly full and you start a new task: \"add a sort button\". What stays?",
+        "unit": "tokens",
+        "budget": 6000,
+        "startsFull": true,
+        "items": [
+          {
+            "id": "i1",
+            "title": "The list page you will change",
+            "detail": "table.js",
+            "cost": 2500,
+            "keep": "must",
+            "why": "This is the file you edit."
+          },
+          {
+            "id": "i2",
+            "title": "How your buttons are built",
+            "detail": "button.js",
+            "cost": 900,
+            "keep": "must",
+            "why": "So the new one matches."
+          },
+          {
+            "id": "i3",
+            "title": "Six old attempts at another bug",
+            "detail": "From this morning",
+            "cost": 9000,
+            "keep": "cut",
+            "why": "Wrong ideas from another task."
+          },
+          {
+            "id": "i4",
+            "title": "Output of a 400-line install",
+            "detail": "Finished long ago",
+            "cost": 4000,
+            "keep": "cut",
+            "why": "It worked. Nobody needs to read it again."
+          },
+          {
+            "id": "i5",
+            "title": "The test file for the list",
+            "detail": "table.test.js",
+            "cost": 1500,
+            "keep": "ok",
+            "why": "Useful for the check, and it fits."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctx_s03_0003",
+      "type": "packContext",
+      "unitId": "s03",
+      "concepts": [
+        "just-in-time"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "explanation": "Point at what it can open. Write out only what it can't find.",
+      "payload": {
+        "prompt": "Ask for a new \"invoice\" page. Pick what to put in the message itself.",
+        "unit": "lines",
+        "budget": 8,
+        "items": [
+          {
+            "id": "i3",
+            "title": "Invoices need a tax number, by law",
+            "detail": "Not written anywhere",
+            "cost": 2,
+            "keep": "must",
+            "why": "It could never find this on its own."
+          },
+          {
+            "id": "i4",
+            "title": "The full text of pages/order.js",
+            "detail": "A copy",
+            "cost": 7,
+            "keep": "cut",
+            "why": "It goes stale, and the path is enough."
+          },
+          {
+            "id": "i5",
+            "title": "How to make an HTML page",
+            "detail": "A lesson",
+            "cost": 5,
+            "keep": "cut",
+            "why": "It knows this."
+          },
+          {
+            "id": "i2",
+            "title": "Design: link to the invoice mockup",
+            "detail": "A link",
+            "cost": 1,
+            "keep": "must",
+            "why": "It can open the picture when it builds."
+          },
+          {
+            "id": "i1",
+            "title": "Pattern to follow: pages/order.js",
+            "detail": "A path",
+            "cost": 1,
+            "keep": "must",
+            "why": "One line that stands for a whole file."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctx_s03_0004",
+      "type": "packContext",
+      "unitId": "s03",
+      "concepts": [
+        "long-tasks"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "Keep decisions, open problems, and changed files. Drop raw output.",
+      "payload": {
+        "prompt": "Your session is about to be summarized to free up room. What must the summary keep?",
+        "unit": "lines",
+        "budget": 9,
+        "items": [
+          {
+            "id": "i1",
+            "title": "We chose cents over decimals",
+            "detail": "A decision",
+            "cost": 2,
+            "keep": "must",
+            "why": "Lose this, and it may switch back."
+          },
+          {
+            "id": "i3",
+            "title": "Changed: cart.js, refund.js",
+            "detail": "Where the work is",
+            "cost": 2,
+            "keep": "must",
+            "why": "It knows what to look at again."
+          },
+          {
+            "id": "i2",
+            "title": "Refund test still fails on 0.00",
+            "detail": "An open bug",
+            "cost": 2,
+            "keep": "must",
+            "why": "The next step starts here."
+          },
+          {
+            "id": "i5",
+            "title": "Every file it opened",
+            "detail": "Raw content",
+            "cost": 14,
+            "keep": "cut",
+            "why": "The files are still on disk."
+          },
+          {
+            "id": "i4",
+            "title": "The full output of 30 test runs",
+            "detail": "Raw logs",
+            "cost": 12,
+            "keep": "cut",
+            "why": "Old results. It can run them again."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctx_s03_0005",
+      "type": "packContext",
+      "unitId": "s03",
+      "concepts": [
+        "context-window"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "explanation": "Carry the finding, not the search.",
+      "payload": {
+        "prompt": "Fresh session for the fix. Pack it.",
+        "unit": "tokens",
+        "budget": 5000,
+        "items": [
+          {
+            "id": "i1",
+            "title": "worker.js",
+            "detail": "The file with the bug",
+            "cost": 1800,
+            "keep": "must",
+            "why": "This is what changes."
+          },
+          {
+            "id": "i6",
+            "title": "The other 39 files",
+            "detail": "Just in case",
+            "cost": 60000,
+            "keep": "cut",
+            "why": "It can open one if it needs one."
+          },
+          {
+            "id": "i5",
+            "title": "The whole investigation chat",
+            "detail": "Every dead end",
+            "cost": 30000,
+            "keep": "cut",
+            "why": "The finding is all that is left of it."
+          },
+          {
+            "id": "i2",
+            "title": "\"Busy database: order is dropped, must be retried\"",
+            "detail": "The finding and the goal",
+            "cost": 100,
+            "keep": "must",
+            "why": "Hours of digging in one line."
+          },
+          {
+            "id": "i4",
+            "title": "The map of one order",
+            "detail": "From the helper",
+            "cost": 400,
+            "keep": "ok",
+            "why": "Short, and it shows what comes after the worker."
+          },
+          {
+            "id": "i3",
+            "title": "worker.test.js",
+            "detail": "Where the check goes",
+            "cost": 900,
+            "keep": "must",
+            "why": "The new test belongs here."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s03_0001",
+      "type": "driveAgent",
+      "unitId": "s03",
+      "concepts": [
+        "context-window"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Anthropic: Effective harnesses for long-running agents",
+          "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+        }
+      ],
+      "explanation": "A new session knows only what gets loaded. Write down what the next one needs.",
+      "payload": {
+        "task": "You fixed a tricky bug together yesterday. Today you open a new session.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Hi! What are we working on?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Read NOTES.md from yesterday, then do the next open item.",
+                "reply": "It reads 20 lines and picks up the work."
+              },
+              {
+                "text": "You should remember this. We talked about it for two hours yesterday.",
+                "reply": "It does not. A new session starts empty."
+              },
+              {
+                "text": "Continue where we left off.",
+                "reply": "It has no idea where that was. It starts to guess."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s03_0002",
+      "type": "driveAgent",
+      "unitId": "s03",
+      "concepts": [
+        "context-rot"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "explanation": "Enough to be right, not so much that the point gets lost.",
+      "payload": {
+        "task": "You want help with one function. Your project has 300 files.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Which files should I look at?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Start with invoice.js and open what it uses.",
+                "reply": "It reads 4 files and gets it right."
+              },
+              {
+                "text": "Read all 300, so you have the full picture.",
+                "reply": "The window fills up. It mixes up two functions with the same name."
+              },
+              {
+                "text": "You do not need to look at anything.",
+                "reply": "It invents a function that does not exist in your project."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s03_0003",
+      "type": "driveAgent",
+      "unitId": "s03",
+      "concepts": [
+        "context-rot"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Claude Code Docs: Manage costs",
+          "url": "https://code.claude.com/docs/en/costs"
+        }
+      ],
+      "explanation": "Filter noisy output before it lands in the window.",
+      "payload": {
+        "task": "A test run prints 9,000 lines. One test failed.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "runs",
+                "text": "npm test"
+              },
+              {
+                "kind": "output",
+                "text": "9,000 lines ..."
+              }
+            ],
+            "question": "What do you want in the window?",
+            "choices": [
+              {
+                "text": "Only the failing test and its error.",
+                "reply": "12 lines. It reads them and finds the bug."
+              },
+              {
+                "text": "None of it.",
+                "reply": "It knows something failed, but not what."
+              },
+              {
+                "text": "All 9,000 lines, so that nothing gets lost.",
+                "reply": "8,990 lines say \"ok\". They all take up room."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s03_0004",
+      "type": "driveAgent",
+      "unitId": "s03",
+      "concepts": [
+        "just-in-time"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "explanation": "A path is a tiny pointer to the full, current file.",
+      "payload": {
+        "task": "You keep pasting files into the chat.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Thanks. Can you paste the next file too?"
+              }
+            ],
+            "question": "The agent can read your project by itself. What is better?",
+            "choices": [
+              {
+                "text": "Give it the path: \"Start at src/orders/refund.js\".",
+                "reply": "It opens the live file and follows the imports."
+              },
+              {
+                "text": "Keep pasting, it is safer.",
+                "reply": "You paste an old copy by mistake. It fixes code that no longer exists."
+              },
+              {
+                "text": "Paste the whole folder as one block, so it has everything at once.",
+                "reply": "30,000 tokens, and most of them are not about refunds."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s03_0005",
+      "type": "driveAgent",
+      "unitId": "s03",
+      "concepts": [
+        "just-in-time"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Claude Docs: Prompting best practices",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+        }
+      ],
+      "explanation": "Ask it to look before it claims. Code it has not read is a guess.",
+      "payload": {
+        "task": "The bug might be in a file nobody has opened in years.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I think legacy/tax.js rounds down."
+              }
+            ],
+            "question": "It has not opened the file. What do you say?",
+            "choices": [
+              {
+                "text": "Open the file and quote the line before you change anything.",
+                "reply": "It opens it. It rounds up. The bug is somewhere else."
+              },
+              {
+                "text": "That sounds right. Change it to round up, and add a test for it.",
+                "reply": "The file rounds up. Now it rounds twice."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s03_0006",
+      "type": "driveAgent",
+      "unitId": "s03",
+      "concepts": [
+        "long-tasks"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective harnesses for long-running agents",
+          "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+        },
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "Progress lives in files and commits, not in the chat.",
+      "payload": {
+        "task": "You are moving 40 pages to a new design. It will take days and many sessions.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I can start on all 40 now."
+              }
+            ],
+            "choices": [
+              {
+                "text": "List the 40 pages in a file, all marked \"to do\". Do one, check it, mark it, commit.",
+                "reply": "Any session can open the list and take the next page."
+              },
+              {
+                "text": "Go, finish all of them.",
+                "reply": "It runs out of room at page 17, halfway through. The next session has to guess."
+              },
+              {
+                "text": "Do the 40 in one giant change.",
+                "reply": "One mistake, 40 broken pages."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s03_0007",
+      "type": "driveAgent",
+      "unitId": "s03",
+      "concepts": [
+        "long-tasks"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective harnesses for long-running agents",
+          "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+        },
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "A checklist beats a feeling. It stops an agent from calling it done too early.",
+      "payload": {
+        "task": "Session 6. The agent looks around the project.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Most pages look good. I think the job is done!"
+              }
+            ],
+            "question": "The list says 31 of 40 are done.",
+            "choices": [
+              {
+                "text": "Great work! Write a short summary of the project and close the job.",
+                "reply": "Nine pages still have the old design. A customer finds them first."
+              },
+              {
+                "text": "Go by the list: 9 pages are still \"to do\". Take the next one.",
+                "reply": "It opens the list, agrees, and does page 32."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s03_0008",
+      "type": "driveAgent",
+      "unitId": "s03",
+      "concepts": [
+        "subagent-context"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Claude Code Docs: Create custom subagents",
+          "url": "https://code.claude.com/docs/en/sub-agents"
+        },
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "Reading wide is a good job for a helper. Writing needs the clear head.",
+      "payload": {
+        "task": "You need to know how three old services handle errors, then write a fourth.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I can read all three here, or send a helper to each."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Skip it and write the fourth.",
+                "reply": "It handles errors in a brand new way. Now you have four styles."
+              },
+              {
+                "text": "Send helpers. I want one short summary from each.",
+                "reply": "Three summaries, 40 lines in total. Plenty of room left to write."
+              },
+              {
+                "text": "Read everything here.",
+                "reply": "By the third service, the first one is a blur."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s03_0009",
+      "type": "driveAgent",
+      "unitId": "s03",
+      "concepts": [
+        "subagent-context"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Claude Code Docs: Create custom subagents",
+          "url": "https://code.claude.com/docs/en/sub-agents"
+        },
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "A summary leaves things out. Look at the one line that matters before you depend on it.",
+      "payload": {
+        "task": "A helper comes back with an answer.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The helper says: permissions are checked in guard.js, line 40."
+              }
+            ],
+            "question": "You are about to build on this.",
+            "choices": [
+              {
+                "text": "Good. Build on it, the helper has read all of it.",
+                "reply": "You miss the second check. An admin gets locked out."
+              },
+              {
+                "text": "Open guard.js at line 40 first.",
+                "reply": "Line 40 is right, and there is a second check below it that the summary left out."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s03_0010",
+      "type": "driveAgent",
+      "unitId": "s03",
+      "concepts": [
+        "context-window"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "explanation": "Map first, then zoom in on one line of evidence.",
+      "payload": {
+        "task": "Find it without drowning.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Where do we begin?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Send a helper to map the path of one order. Main chat stays for the fix.",
+                "reply": "A short map comes back: page, API, queue, worker, database."
+              },
+              {
+                "text": "Guess the three most likely causes.",
+                "reply": "Three confident guesses. None of them is based on your code."
+              },
+              {
+                "text": "Read all 40 files, then tell me what is wrong.",
+                "reply": "It reads for a long time, then lists 11 things that might be wrong."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The worker drops an order when the database is busy. That code changed on Monday."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Rewrite the worker, so it is clean and handles every error.",
+                "reply": "It fixes the bug, and changes 9 other things you now have to check."
+              },
+              {
+                "text": "Show me that change and the line that drops it.",
+                "reply": "You see it: an empty catch block, added on Monday."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_s03_0001",
+      "type": "multipleChoice",
+      "unitId": "s03",
+      "concepts": [
+        "context-rot"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "explanation": "Every message sends the whole history again. Unrelated history is cost without benefit.",
+      "payload": {
+        "prompt": "Why start a new chat when you switch tasks?",
+        "options": [
+          "Old text costs tokens and pulls focus",
+          "Long chats are deleted at midnight anyway",
+          "The AI gets tired after an hour"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s03_0002",
+      "type": "multipleChoice",
+      "unitId": "s03",
+      "concepts": [
+        "context-rot"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "explanation": "As the window fills, precision drops. A few relevant files work better and cost less.",
+      "payload": {
+        "prompt": "What is the best reason not to paste your whole project into the chat?",
+        "options": [
+          "It reads only the first file anyway",
+          "The parts that matter get harder to find and use",
+          "The AI is not allowed to read whole projects"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "mc_s03_0003",
+      "type": "multipleChoice",
+      "unitId": "s03",
+      "concepts": [
+        "subagent-context"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Claude Code Docs: Create custom subagents",
+          "url": "https://code.claude.com/docs/en/sub-agents"
+        },
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "Only the short report enters the main window. That is the point.",
+      "payload": {
+        "prompt": "What does the main agent get back from a helper?",
+        "options": [
+          "A summary of what it found",
+          "Every file and page the helper read, in full",
+          "Nothing, helpers work in secret"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "ord_s03_0001",
+      "type": "orderSteps",
+      "unitId": "s03",
+      "concepts": [
+        "long-tasks"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective harnesses for long-running agents",
+          "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+        },
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "Get your bearings, do one thing, leave it clean for the next shift.",
+      "payload": {
+        "prompt": "A new session joins a long job. Put its first steps in order.",
+        "items": [
+          "Read the progress notes",
+          "Check that the app still works",
+          "Pick one open item",
+          "Update the notes and commit",
+          "Finish it and test it"
+        ],
+        "correctOrder": [
+          0,
+          1,
+          2,
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "id": "sd_s03_0001",
+      "type": "systemDesign",
+      "unitId": "s03",
+      "concepts": [
+        "context-window"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "One noisy command can add more text than your whole conversation.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Everything here feeds the window. Tap the part that grows with every command the agent runs.",
+        "nodes": [
+          {
+            "id": "rules",
+            "kind": "file",
+            "label": "Memory file",
+            "detail": "same every session"
+          },
+          {
+            "id": "chat",
+            "kind": "client",
+            "label": "Your prompt",
+            "detail": "a few lines"
+          },
+          {
+            "id": "out",
+            "kind": "tool",
+            "label": "Command output",
+            "detail": "logs, test runs"
+          },
+          {
+            "id": "win",
+            "kind": "agent",
+            "label": "Context window"
+          }
+        ],
+        "rows": [
+          [
+            "rules",
+            "chat",
+            "out"
+          ],
+          [
+            "win"
+          ]
+        ],
+        "links": [
+          {
+            "from": "rules",
+            "to": "win"
+          },
+          {
+            "from": "chat",
+            "to": "win"
+          },
+          {
+            "from": "out",
+            "to": "win"
+          }
+        ],
+        "answerNodeIds": [
+          "out"
+        ]
+      }
+    },
+    {
+      "id": "sd_s03_0002",
+      "type": "systemDesign",
+      "unitId": "s03",
+      "concepts": [
+        "just-in-time"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "explanation": "Search first, then open one file. It never loaded the other 299.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "\"Why do refunds fail?\" Watch it pull in only what it needs. Tap the order.",
+        "facts": [
+          "It does not know the file name yet"
+        ],
+        "nodes": [
+          {
+            "id": "you",
+            "kind": "client",
+            "label": "You"
+          },
+          {
+            "id": "agent",
+            "kind": "agent",
+            "label": "Agent"
+          },
+          {
+            "id": "search",
+            "kind": "tool",
+            "label": "Search",
+            "detail": "finds names"
+          },
+          {
+            "id": "file",
+            "kind": "file",
+            "label": "refund.js"
+          }
+        ],
+        "rows": [
+          [
+            "you"
+          ],
+          [
+            "agent"
+          ],
+          [
+            "search",
+            "file"
+          ]
+        ],
+        "links": [
+          {
+            "from": "you",
+            "to": "agent"
+          },
+          {
+            "from": "agent",
+            "to": "search"
+          },
+          {
+            "from": "agent",
+            "to": "file"
+          }
+        ],
+        "path": [
+          {
+            "node": "you",
+            "note": "Asks about refunds"
+          },
+          {
+            "node": "agent",
+            "note": "Has no files yet"
+          },
+          {
+            "node": "search",
+            "note": "Finds \"refund\" in 3 files"
+          },
+          {
+            "node": "agent",
+            "note": "Picks the likely one"
+          },
+          {
+            "node": "file",
+            "note": "Opens refund.js"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s03_0003",
+      "type": "systemDesign",
+      "unitId": "s03",
+      "concepts": [
+        "subagent-context"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Claude Code Docs: Create custom subagents",
+          "url": "https://code.claude.com/docs/en/sub-agents"
+        },
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "The helper reads a lot and returns a short answer. The main window stays about your task.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Your agent must search 200 files to answer one question. Keep the main window clean. Finish the setup.",
+        "facts": [
+          "The search reads 80,000 tokens",
+          "You only need the answer"
+        ],
+        "nodes": [
+          {
+            "id": "you",
+            "kind": "client",
+            "label": "You"
+          },
+          {
+            "id": "main",
+            "kind": "agent",
+            "label": "Main agent",
+            "detail": "writes the code"
+          },
+          {
+            "id": "s1",
+            "label": "Does the searching",
+            "accepted": [
+              "scout"
+            ],
+            "ifWrong": "The main window fills with search results.",
+            "ifWrongBy": [
+              {
+                "component": "dump",
+                "note": "80,000 tokens land in the main window. The plan gets lost in there."
+              },
+              {
+                "component": "cache",
+                "note": "A cache makes repeat reads faster. It does not decide what the agent has to read."
+              }
+            ]
+          },
+          {
+            "id": "repo",
+            "kind": "file",
+            "label": "200 files"
+          }
+        ],
+        "rows": [
+          [
+            "you"
+          ],
+          [
+            "main"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "repo"
+          ]
+        ],
+        "links": [
+          {
+            "from": "you",
+            "to": "main"
+          },
+          {
+            "from": "main",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "repo"
+          }
+        ],
+        "components": [
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Bigger cache"
+          },
+          {
+            "id": "dump",
+            "kind": "file",
+            "label": "Paste all 200 files"
+          },
+          {
+            "id": "scout",
+            "kind": "agent",
+            "label": "Helper, own window"
+          }
+        ],
+        "path": [
+          {
+            "node": "you",
+            "note": "Where do we check permissions?"
+          },
+          {
+            "node": "main",
+            "note": "Hands off the search"
+          },
+          {
+            "node": "s1",
+            "note": "Reads widely in its own window"
+          },
+          {
+            "node": "repo",
+            "note": "200 files, one real match"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s03_0004",
+      "type": "systemDesign",
+      "unitId": "s03",
+      "concepts": [
+        "context-window"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        }
+      ],
+      "explanation": "The worker took the order off the queue, hit an error, and told no one.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Where exactly did orders vanish? Tap the box.",
+        "nodes": [
+          {
+            "id": "web",
+            "kind": "client",
+            "label": "Checkout page"
+          },
+          {
+            "id": "api",
+            "kind": "server",
+            "label": "API",
+            "detail": "always answers 200"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Order queue",
+            "detail": "nothing left behind"
+          },
+          {
+            "id": "w",
+            "kind": "worker",
+            "label": "Worker",
+            "detail": "hides its errors"
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Orders",
+            "detail": "busy at noon"
+          }
+        ],
+        "rows": [
+          [
+            "web"
+          ],
+          [
+            "api"
+          ],
+          [
+            "q"
+          ],
+          [
+            "w"
+          ],
+          [
+            "db"
+          ]
+        ],
+        "links": [
+          {
+            "from": "web",
+            "to": "api"
+          },
+          {
+            "from": "api",
+            "to": "q"
+          },
+          {
+            "from": "q",
+            "to": "w"
+          },
+          {
+            "from": "w",
+            "to": "db"
+          }
+        ],
+        "answerNodeIds": [
+          "w"
+        ]
+      }
+    },
+    {
+      "id": "sth_s03_0101",
+      "type": "spotHallucination",
+      "unitId": "s03",
+      "concepts": [
+        "context-window"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "The email provider is still open. A wrong note like this sends the next session down the wrong road.",
+      "payload": {
+        "task": "What did we decide in the last session?",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Use Postgres, not SQLite",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Prices are stored in cents",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Email provider: still open",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "We picked Postgres.",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "Prices are in cents.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "We picked an email provider.",
+            "role": "ai",
+            "supportedBy": []
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a3"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "I remember everything.",
+          "caughtLine": "I remembered a decision nobody made."
+        }
+      }
+    },
+    {
+      "id": "sth_s03_0102",
+      "type": "spotHallucination",
+      "unitId": "s03",
+      "concepts": [
+        "context-window"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "The note says line 40. A swapped number costs the next person real time.",
+      "payload": {
+        "task": "Sum up this handoff note.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Fixed: cart total",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Broken: coupon box, test fails on line 40",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Next: read coupon.js first",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "The coupon test fails on line 14.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a2",
+            "text": "The cart total is fixed.",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "The next step is reading coupon.js.",
+            "role": "ai",
+            "supportedBy": [
+              "src3"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a1"
+        ],
+        "hallucinationType": "wrong-number",
+        "ai": {
+          "claim": "Notes copied perfectly.",
+          "caughtLine": "I heard fourteen. It said forty."
+        }
+      }
+    },
+    {
+      "id": "tc_s03_0001",
+      "type": "teachCard",
+      "unitId": "s03",
+      "concepts": [
+        "context-window"
+      ],
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "payload": {
+        "title": "Context is everything in view",
+        "body": "The model answers from what is in its window right now: your prompt, files it opened, command output, the chat so far. Not in the window means not known."
+      }
+    },
+    {
+      "id": "tc_s03_0002",
+      "type": "teachCard",
+      "unitId": "s03",
+      "concepts": [
+        "context-rot"
+      ],
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "payload": {
+        "title": "Attention is a budget",
+        "body": "As the window fills, models get less precise at recalling what is in it. Aim for the smallest set of useful text, not the largest."
+      }
+    },
+    {
+      "id": "tc_s03_0003",
+      "type": "teachCard",
+      "unitId": "s03",
+      "concepts": [
+        "just-in-time"
+      ],
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "payload": {
+        "title": "Pointers beat payloads",
+        "body": "Give a file path, a link, or an issue number and let the agent open it when needed. The window holds the pointer until the content matters."
+      }
+    },
+    {
+      "id": "tc_s03_0004",
+      "type": "teachCard",
+      "unitId": "s03",
+      "concepts": [
+        "long-tasks"
+      ],
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective harnesses for long-running agents",
+          "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+        },
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "payload": {
+        "title": "Notes survive, chats don't",
+        "body": "For long work, keep a short progress file: what is done, what is next, how to check. With git history, a fresh session can catch up in a minute."
+      }
+    },
+    {
+      "id": "tc_s03_0005",
+      "type": "teachCard",
+      "unitId": "s03",
+      "concepts": [
+        "subagent-context"
+      ],
+      "basedOn": [
+        {
+          "label": "Claude Code Docs: Create custom subagents",
+          "url": "https://code.claude.com/docs/en/sub-agents"
+        },
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "payload": {
+        "title": "A helper with a clean window",
+        "body": "A subagent works in its own context and reports back a summary. Use one when a side job would flood your main chat with text you will never read again."
+      }
+    },
+    {
+      "id": "tc_s03_0006",
+      "type": "teachCard",
+      "unitId": "s03",
+      "concepts": [
+        "context-window"
+      ],
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        }
+      ],
+      "payload": {
+        "title": "Something is eating orders",
+        "body": "Since Monday, 1 in 50 orders vanishes. The code is spread over 40 files you did not write. The window is not big enough for all of it."
+      }
+    },
+    {
+      "id": "ttp_s03_0001",
+      "type": "tapThePart",
+      "unitId": "s03",
+      "concepts": [
+        "context-window"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "It knows programming. It does not know your week.",
+      "payload": {
+        "prompt": "You ask \"why is it slow?\" in a brand new chat. Tap what the AI can't know.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "What a slow query looks like",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "That you changed the database yesterday",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "How to read a stack trace",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "That only the sales team complains",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2",
+          "s4"
+        ],
+        "allowsMultiple": true
+      }
+    },
+    {
+      "id": "ttp_s03_0002",
+      "type": "tapThePart",
+      "unitId": "s03",
+      "concepts": [
+        "just-in-time"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
+        },
+        {
+          "label": "Claude Code Docs: Connect to tools via MCP",
+          "url": "https://code.claude.com/docs/en/mcp"
+        }
+      ],
+      "explanation": "With access to your issue tracker, a number is enough. It reads the details itself.",
+      "payload": {
+        "prompt": "Tap the best way to hand over a bug report.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Pasting all 60 comments",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "\"It is that bug from last week\"",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "\"Read issue 412 and reproduce it\"",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "A photo of your screen showing the issue list",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s3"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_s03_0003",
+      "type": "tapThePart",
+      "unitId": "s03",
+      "concepts": [
+        "subagent-context"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Claude Code Docs: Create custom subagents",
+          "url": "https://code.claude.com/docs/en/sub-agents"
+        },
+        {
+          "label": "Anthropic: Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+        }
+      ],
+      "explanation": "A helper starts from zero and costs its own tokens. Tiny jobs are faster done directly.",
+      "payload": {
+        "prompt": "Tap the job that does not need a helper.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Search all logs from March for one error",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Rename one variable in the open file",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Read 30 pages of docs for one setting",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Look for unused code in the whole project",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    }
+  ]
+}

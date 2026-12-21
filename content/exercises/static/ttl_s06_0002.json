@@ -1,0 +1,30 @@
+{
+  "id": "ttl_s06_0002",
+  "type": "tapTheLine",
+  "unitId": "s06",
+  "concepts": [
+    "api-safety"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The input becomes part of the command. Pass it as a parameter instead.",
+  "payload": {
+    "prompt": "Tap the line that lets a visitor run their own database commands.",
+    "code": [
+      "const name = req.query.name;",
+      "const sql = \"SELECT * FROM users\" +",
+      "  \" WHERE name = '\" + name + \"'\";",
+      "const rows = await db.query(sql);",
+      "res.json(rows);"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "sth_s06_0102",
+  "type": "spotHallucination",
+  "unitId": "s06",
+  "concepts": [
+    "data-modeling"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP request methods",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+    }
+  ],
+  "explanation": "The email column is unique, so the database refuses a second one.",
+  "payload": {
+    "task": "Describe this table.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "users",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "id: number, primary key",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "email: text, unique, required",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src4",
+        "text": "phone: text, optional",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Two users can share an email.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "Every user has an email.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Phone can be empty.",
+        "role": "ai",
+        "supportedBy": [
+          "src4"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Flexible little table.",
+      "caughtLine": "Not that flexible. Unique means unique."
+    }
+  }
+}

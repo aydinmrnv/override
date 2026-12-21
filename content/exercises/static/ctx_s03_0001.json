@@ -1,0 +1,71 @@
+{
+  "id": "ctx_s03_0001",
+  "type": "packContext",
+  "unitId": "s03",
+  "concepts": [
+    "context-window"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "explanation": "The test, the code, the error. Small and all of it useful.",
+  "payload": {
+    "prompt": "A checkout test fails. The window is small today. Pack what helps.",
+    "unit": "tokens",
+    "budget": 8000,
+    "items": [
+      {
+        "id": "i2",
+        "title": "checkout.js",
+        "detail": "The code under test",
+        "cost": 3000,
+        "keep": "must",
+        "why": "The bug is most likely in here."
+      },
+      {
+        "id": "i3",
+        "title": "The error message",
+        "detail": "From the last run",
+        "cost": 300,
+        "keep": "must",
+        "why": "Points at the line that failed."
+      },
+      {
+        "id": "i5",
+        "title": "The whole server log from today",
+        "detail": "40,000 lines, trimmed",
+        "cost": 7000,
+        "keep": "cut",
+        "why": "Nearly fills the window, and most of it is noise."
+      },
+      {
+        "id": "i1",
+        "title": "checkout.test.js",
+        "detail": "The failing test",
+        "cost": 1500,
+        "keep": "must",
+        "why": "Says exactly what should happen."
+      },
+      {
+        "id": "i4",
+        "title": "discounts.js",
+        "detail": "checkout.js calls it",
+        "cost": 1800,
+        "keep": "ok",
+        "why": "Could matter. There is room for it."
+      },
+      {
+        "id": "i6",
+        "title": "README from 2021",
+        "detail": "Setup steps, out of date",
+        "cost": 2500,
+        "keep": "cut",
+        "why": "Old facts can send it the wrong way."
+      }
+    ]
+  }
+}

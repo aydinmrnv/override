@@ -1,0 +1,71 @@
+{
+  "id": "ctx_s01_0001",
+  "type": "packContext",
+  "unitId": "s01",
+  "concepts": [
+    "verification"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "Symptom, check, limit. Those three let it work without you.",
+  "payload": {
+    "prompt": "The agent will fix a slow search page while you sleep. Pick what goes in the task.",
+    "unit": "lines",
+    "budget": 12,
+    "items": [
+      {
+        "id": "i3",
+        "title": "Do not change the database tables",
+        "detail": "The limit",
+        "cost": 2,
+        "keep": "must",
+        "why": "Without this it may pick the risky fix."
+      },
+      {
+        "id": "i2",
+        "title": "Run bench.js: it must print under 300 ms",
+        "detail": "The check",
+        "cost": 2,
+        "keep": "must",
+        "why": "It can tell by itself when it is done."
+      },
+      {
+        "id": "i5",
+        "title": "Please do an amazing job, this matters",
+        "detail": "Encouragement",
+        "cost": 2,
+        "keep": "cut",
+        "why": "Nothing in here can be acted on."
+      },
+      {
+        "id": "i1",
+        "title": "The page takes 4 seconds with 10,000 items",
+        "detail": "The symptom",
+        "cost": 2,
+        "keep": "must",
+        "why": "Tells it what is wrong and when."
+      },
+      {
+        "id": "i4",
+        "title": "The slow code is probably in search.js",
+        "detail": "A hint",
+        "cost": 2,
+        "keep": "ok",
+        "why": "Saves it a little looking around."
+      },
+      {
+        "id": "i6",
+        "title": "The full history of the search page",
+        "detail": "How you got here",
+        "cost": 9,
+        "keep": "cut",
+        "why": "Long, and none of it changes the fix."
+      }
+    ]
+  }
+}

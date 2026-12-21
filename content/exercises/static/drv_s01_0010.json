@@ -1,0 +1,99 @@
+{
+  "id": "drv_s01_0010",
+  "type": "driveAgent",
+  "unitId": "s01",
+  "concepts": [
+    "agent-loop"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "Reproduce, decide what right looks like, fix, check. You made every decision.",
+  "payload": {
+    "task": "Users say the export button \"does nothing\" on some accounts.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Ready when you are."
+          }
+        ],
+        "question": "Kick it off.",
+        "choices": [
+          {
+            "text": "Export does nothing for accounts with no orders. Reproduce it first, then find the cause.",
+            "reply": "It makes an account with no orders, clicks export, and sees the error."
+          },
+          {
+            "text": "Make the export button better.",
+            "reply": "It adds a spinner. It still does nothing, but now it spins."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "node repro.js"
+          },
+          {
+            "kind": "output",
+            "text": "TypeError: orders[0] is undefined"
+          },
+          {
+            "kind": "says",
+            "text": "It reads the first order, and there is none. I can add a check here."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. For no orders, export a file with only the header row. Add a test for it.",
+            "reply": "Now it knows what should happen, not only what should not."
+          },
+          {
+            "text": "Good find. Hide the export button whenever there is an error, so nobody runs into it.",
+            "reply": "Users stop seeing the bug. They also stop seeing the button."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "export.js  +3 -1"
+          },
+          {
+            "kind": "edits",
+            "text": "export.test.js  +9 -0"
+          },
+          {
+            "kind": "runs",
+            "text": "npm test"
+          },
+          {
+            "kind": "output",
+            "text": "41 passed"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Read the change, try it on the empty account, commit.",
+            "reply": "You get a small file with a header row. Done."
+          },
+          {
+            "text": "Merge it right away. 41 tests passed, and the change is only a few lines.",
+            "reply": "It might be fine. You will find out when your users do."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

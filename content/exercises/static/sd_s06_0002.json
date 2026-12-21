@@ -1,0 +1,122 @@
+{
+  "id": "sd_s06_0002",
+  "type": "systemDesign",
+  "unitId": "s06",
+  "concepts": [
+    "data-modeling"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ],
+  "explanation": "A foreign key makes the database protect the link.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Orders point to customers. Finish it so an order can never point to nobody.",
+    "facts": [
+      "Order 7 belongs to customer 3",
+      "Someone tries to delete customer 3"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App"
+      },
+      {
+        "id": "s1",
+        "label": "Rule between tables",
+        "accepted": [
+          "fk"
+        ],
+        "ifWrong": "Customer 3 is deleted. Order 7 points to nobody.",
+        "ifWrongBy": [
+          {
+            "component": "note",
+            "note": "Comments are for people. The delete goes through."
+          },
+          {
+            "component": "cache",
+            "note": "A cache makes reads faster. It does not check anything."
+          }
+        ]
+      },
+      {
+        "id": "o",
+        "kind": "database",
+        "label": "Orders",
+        "detail": "customer_id: 3"
+      },
+      {
+        "id": "c",
+        "kind": "database",
+        "label": "Customers",
+        "detail": "id: 3"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "o",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "o"
+      },
+      {
+        "from": "s1",
+        "to": "c"
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "note",
+        "kind": "file",
+        "label": "Comment in the code"
+      },
+      {
+        "id": "fk",
+        "kind": "gateway",
+        "label": "Foreign key"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Deletes customer 3"
+      },
+      {
+        "node": "s1",
+        "note": "Order 7 still needs them: refused"
+      },
+      {
+        "node": "a",
+        "note": "Shows \"has open orders\""
+      }
+    ]
+  }
+}

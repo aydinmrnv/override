@@ -1,0 +1,78 @@
+{
+  "id": "sth_s09_0001",
+  "type": "spotHallucination",
+  "unitId": "s09",
+  "concepts": [
+    "evidence"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "One cart test was skipped, so it did not run. \"No failures\" and \"everything passed\" are different claims.",
+  "payload": {
+    "task": "Summarize the test run.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "login: 12 passed",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "cart: 8 passed, 1 skipped",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "refund: 3 passed",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src4",
+        "text": "Total: 23 passed, 1 skipped",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "23 tests passed.",
+        "role": "ai",
+        "supportedBy": [
+          "src4"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "All login and refund tests passed.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src3"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Every cart test ran and passed.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "All green, ready to ship.",
+      "caughtLine": "You caught it. One cart test never ran."
+    }
+  }
+}

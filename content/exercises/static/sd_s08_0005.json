@@ -1,0 +1,74 @@
+{
+  "id": "sd_s08_0005",
+  "type": "systemDesign",
+  "unitId": "s08",
+  "concepts": [
+    "timeouts"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+    }
+  ],
+  "explanation": "It waits forever for a service it does not even need. Set a timeout.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Checkout hangs for minutes. Tap the box without a limit.",
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Shopper"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Checkout",
+        "detail": "waits forever for a reply"
+      },
+      {
+        "id": "r",
+        "kind": "service",
+        "label": "Tips service",
+        "detail": "not answering"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Payments",
+        "detail": "fine"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "r",
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "r"
+      },
+      {
+        "from": "s",
+        "to": "p"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

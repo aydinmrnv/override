@@ -1,0 +1,71 @@
+{
+  "id": "sth_s03_0102",
+  "type": "spotHallucination",
+  "unitId": "s03",
+  "concepts": [
+    "context-window"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "explanation": "The note says line 40. A swapped number costs the next person real time.",
+  "payload": {
+    "task": "Sum up this handoff note.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Fixed: cart total",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Broken: coupon box, test fails on line 40",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Next: read coupon.js first",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The coupon test fails on line 14.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "The cart total is fixed.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The next step is reading coupon.js.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "wrong-number",
+    "ai": {
+      "claim": "Notes copied perfectly.",
+      "caughtLine": "I heard fourteen. It said forty."
+    }
+  }
+}

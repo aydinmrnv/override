@@ -1,0 +1,72 @@
+{
+  "id": "sd_s04_0005",
+  "type": "systemDesign",
+  "unitId": "s04",
+  "concepts": [
+    "auto-memory"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    }
+  ],
+  "explanation": "Its notes can go stale like any notes. Open them and delete the old line.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The agent keeps using a server address you retired. Tap where the wrong fact most likely lives.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "agent",
+        "label": "New session"
+      },
+      {
+        "id": "you",
+        "kind": "file",
+        "label": "CLAUDE.md",
+        "detail": "you checked it today"
+      },
+      {
+        "id": "auto",
+        "kind": "file",
+        "label": "Its own notes",
+        "detail": "saved in spring"
+      },
+      {
+        "id": "code",
+        "kind": "file",
+        "label": "Code",
+        "detail": "new address everywhere"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "you",
+        "auto",
+        "code"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "you"
+      },
+      {
+        "from": "s",
+        "to": "auto"
+      },
+      {
+        "from": "s",
+        "to": "code"
+      }
+    ],
+    "answerNodeIds": [
+      "auto"
+    ]
+  }
+}

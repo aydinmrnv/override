@@ -1,0 +1,69 @@
+{
+  "id": "drv_s01_0004",
+  "type": "driveAgent",
+  "unitId": "s01",
+  "concepts": [
+    "explore-plan"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    }
+  ],
+  "explanation": "Let it interview you, write the spec down, then build from the spec.",
+  "payload": {
+    "task": "You want your app to have \"teams\", but you are not sure how it should work.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can add teams. Shall I start?"
+          }
+        ],
+        "question": "You have a fuzzy idea. Best move?",
+        "choices": [
+          {
+            "text": "Write 40 user stories first.",
+            "reply": "You get 40 stories. The one question that matters is not in them."
+          },
+          {
+            "text": "Yes, go ahead. Use your best judgment and build it like other apps usually do.",
+            "reply": "It picks: one team per user. You needed many. Start over."
+          },
+          {
+            "text": "Interview me first. Ask about anything unclear, then write a spec.",
+            "reply": "It asks: can someone be in two teams? You had not thought about that."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "That covers it. I wrote SPEC.md: many teams per user, one owner each."
+          }
+        ],
+        "question": "The spec looks right. What now?",
+        "choices": [
+          {
+            "text": "Keep chatting in this session for a week.",
+            "reply": "Old ideas you dropped are still in the chat, mixed with the real plan."
+          },
+          {
+            "text": "Start a fresh session and tell it to build SPEC.md.",
+            "reply": "A clean start with one clear document. It gets to work."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

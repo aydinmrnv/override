@@ -1,0 +1,123 @@
+{
+  "id": "sd_s06_0005",
+  "type": "systemDesign",
+  "unitId": "s06",
+  "concepts": [
+    "api-safety"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "First who, then whose. The data comes last.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the path of a request to /invoices/812.",
+    "facts": [
+      "Ana is logged in",
+      "Invoice 812 belongs to Ben"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ana"
+      },
+      {
+        "id": "l",
+        "kind": "gateway",
+        "label": "Login check",
+        "detail": "who is it?"
+      },
+      {
+        "id": "s1",
+        "label": "Before the data",
+        "accepted": [
+          "own"
+        ],
+        "ifWrong": "Ana reads Ben's invoice.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "Now Ben's invoice is delivered to Ana even faster."
+          },
+          {
+            "component": "loadBalancer",
+            "note": "It picks a server. It does not ask whose invoice it is."
+          }
+        ]
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Invoices"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "l"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "db"
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "own",
+        "kind": "gateway",
+        "label": "Owner check"
+      },
+      {
+        "id": "loadBalancer",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Asks for invoice 812"
+      },
+      {
+        "node": "l",
+        "note": "It is Ana"
+      },
+      {
+        "node": "s1",
+        "note": "812 is not hers: 404"
+      }
+    ]
+  }
+}

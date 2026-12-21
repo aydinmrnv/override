@@ -1,0 +1,102 @@
+{
+  "id": "sd_s01_0001",
+  "type": "systemDesign",
+  "unitId": "s01",
+  "concepts": [
+    "agent-loop"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "explanation": "Every result goes back to the agent before it picks the next step.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "An agent fixes a failing test. Tap the boxes in the order it works.",
+    "facts": [
+      "It runs the tests before it changes anything",
+      "It checks again after the edit"
+    ],
+    "nodes": [
+      {
+        "id": "you",
+        "kind": "client",
+        "label": "You"
+      },
+      {
+        "id": "agent",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "file",
+        "kind": "file",
+        "label": "Your code"
+      },
+      {
+        "id": "tool",
+        "kind": "tool",
+        "label": "Test runner"
+      }
+    ],
+    "rows": [
+      [
+        "you"
+      ],
+      [
+        "agent"
+      ],
+      [
+        "file",
+        "tool"
+      ]
+    ],
+    "links": [
+      {
+        "from": "you",
+        "to": "agent"
+      },
+      {
+        "from": "agent",
+        "to": "file"
+      },
+      {
+        "from": "agent",
+        "to": "tool"
+      }
+    ],
+    "path": [
+      {
+        "node": "you",
+        "note": "Sends the task"
+      },
+      {
+        "node": "agent",
+        "note": "Picks a first step"
+      },
+      {
+        "node": "tool",
+        "note": "Runs the tests: 1 fails"
+      },
+      {
+        "node": "agent",
+        "note": "Reads the error"
+      },
+      {
+        "node": "file",
+        "note": "Edits the code"
+      },
+      {
+        "node": "agent",
+        "note": "Decides to check again"
+      },
+      {
+        "node": "tool",
+        "note": "Runs the tests: all pass"
+      }
+    ]
+  }
+}

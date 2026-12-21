@@ -1,0 +1,45 @@
+{
+  "id": "drv_s06_0004",
+  "type": "driveAgent",
+  "unitId": "s06",
+  "concepts": [
+    "indexes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+    }
+  ],
+  "explanation": "An index is like the one in a book: jump to the page instead of reading all of it.",
+  "payload": {
+    "task": "Finding a customer by email takes 4 seconds. There are 2 million customers.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Seq Scan on customers\nrows read: 2,000,000"
+          }
+        ],
+        "question": "What is going on?",
+        "choices": [
+          {
+            "text": "The database is too small. Buy a bigger one.",
+            "reply": "It reads 2 million rows a bit faster. For twice the price."
+          },
+          {
+            "text": "Too many customers. Delete some.",
+            "reply": "Please do not."
+          },
+          {
+            "text": "It reads every row. Add an index on email.",
+            "reply": "4 seconds becomes a few milliseconds."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

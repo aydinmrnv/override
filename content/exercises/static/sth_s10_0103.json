@@ -1,0 +1,77 @@
+{
+  "id": "sth_s10_0103",
+  "type": "spotHallucination",
+  "unitId": "s10",
+  "concepts": [
+    "permissions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Secure Code Review",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The network is off and it may only run tests. Limits like these keep a bad instruction small.",
+  "payload": {
+    "task": "What can this agent do?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Read: all files",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Write: /src only",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Run: tests only",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src4",
+        "text": "Network: off",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "It can install packages from the web.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "It can read every file.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "It can run the tests.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "I can fetch anything I need.",
+      "caughtLine": "I am on a short leash. Fair."
+    }
+  }
+}

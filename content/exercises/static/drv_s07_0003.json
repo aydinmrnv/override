@@ -1,0 +1,48 @@
+{
+  "id": "drv_s07_0003",
+  "type": "driveAgent",
+  "unitId": "s07",
+  "concepts": [
+    "caching"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    }
+  ],
+  "explanation": "Clear on change, plus an expiry in case the clearing fails.",
+  "payload": {
+    "task": "You changed a price. The site still shows the old one.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The cache keeps prices for 24 hours."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Ask customers to wait a day.",
+            "reply": "They screenshot the old price and want it."
+          },
+          {
+            "text": "Clear that product from the cache when its price changes, and keep a short limit as backup.",
+            "reply": "The new price shows at once. If a clear is ever missed, it fixes itself."
+          },
+          {
+            "text": "Remove the cache.",
+            "reply": "Right prices, and the database is at 95% again."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

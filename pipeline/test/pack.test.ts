@@ -19,9 +19,9 @@ const BUNDLED = path.join(REPO_ROOT, "ios", "LearnApp", "Resources", "ContentPac
 const NOW = new Date("2026-12-03T00:00:00.000Z");
 
 const TEACH_CARD = {
-  id: "tc_u01_9001",
+  id: "tc_s01_9001",
   type: "teachCard",
-  unitId: "u01",
+  unitId: "s01",
   concepts: ["strings"],
   language: "javascript",
   basedOn: [],
@@ -74,8 +74,8 @@ describe("content packs", () => {
 
   it("rejects a lesson that points at a missing exercise", async () => {
     const content = clone(await readAuthoredContent(CONTENT));
-    (content.lessons[0]!.exercises as unknown[]).push({ kind: "static", id: "po_u01_9999" });
-    expect(() => bundle(content, undefined, NOW)).toThrow(/po_u01_9999/);
+    (content.lessons[0]!.exercises as unknown[]).push({ kind: "static", id: "po_s01_9999" });
+    expect(() => bundle(content, undefined, NOW)).toThrow(/po_s01_9999/);
   });
 
   it("rejects a live step without a valid static fallback", async () => {
@@ -97,16 +97,16 @@ describe("content packs", () => {
   it("reads a teach card from content/exercises and packs it with its lesson", async () => {
     const dir = await mkdtemp(path.join(tmpdir(), "content-"));
     await cp(CONTENT, dir, { recursive: true });
-    await writeFile(path.join(dir, "exercises", "static", "tc_u01_9001.json"), JSON.stringify(TEACH_CARD));
-    const lessonFile = path.join(dir, "lessons", "u01-l01.json");
+    await writeFile(path.join(dir, "exercises", "static", "tc_s01_9001.json"), JSON.stringify(TEACH_CARD));
+    const lessonFile = path.join(dir, "lessons", "s01-l01.json");
     const lesson = JSON.parse(await readFile(lessonFile, "utf8"));
-    lesson.exercises.unshift({ kind: "teachCard", id: "tc_u01_9001" });
+    lesson.exercises.unshift({ kind: "teachCard", id: "tc_s01_9001" });
     await writeFile(lessonFile, JSON.stringify(lesson));
 
     const content = await readAuthoredContent(dir);
     const { files } = bundle(content, undefined, NOW);
-    const pack = JSON.parse(files.get(packFileName("u01"))!) as ContentPack;
-    expect(pack.exercises.find((e) => e.id === "tc_u01_9001")).toEqual(TEACH_CARD);
+    const pack = JSON.parse(files.get(packFileName("s01"))!) as ContentPack;
+    expect(pack.exercises.find((e) => e.id === "tc_s01_9001")).toEqual(TEACH_CARD);
   });
 
   it("rejects a teach card that breaks the teach card rules", async () => {
@@ -119,19 +119,19 @@ describe("content packs", () => {
     for (const card of bad) {
       const dir = await mkdtemp(path.join(tmpdir(), "content-"));
       await cp(CONTENT, dir, { recursive: true });
-      await writeFile(path.join(dir, "exercises", "static", "tc_u01_9001.json"), JSON.stringify(card));
-      await expect(readAuthoredContent(dir)).rejects.toThrow(/tc_u01_9001/);
+      await writeFile(path.join(dir, "exercises", "static", "tc_s01_9001.json"), JSON.stringify(card));
+      await expect(readAuthoredContent(dir)).rejects.toThrow(/tc_s01_9001/);
     }
   });
 
   it("rejects a lesson that points at a missing teach card", async () => {
     const content = clone(await readAuthoredContent(CONTENT));
-    (content.lessons[0]!.exercises as unknown[]).push({ kind: "teachCard", id: "tc_u01_9999" });
-    expect(() => bundle(content, undefined, NOW)).toThrow(/tc_u01_9999/);
+    (content.lessons[0]!.exercises as unknown[]).push({ kind: "teachCard", id: "tc_s01_9999" });
+    expect(() => bundle(content, undefined, NOW)).toThrow(/tc_s01_9999/);
     const asStatic = clone(await readAuthoredContent(CONTENT));
     asStatic.exercises.push(structuredClone(TEACH_CARD));
-    (asStatic.lessons[0]!.exercises as unknown[]).push({ kind: "static", id: "tc_u01_9001" });
-    expect(() => bundle(asStatic, undefined, NOW)).toThrow(/tc_u01_9001/);
+    (asStatic.lessons[0]!.exercises as unknown[]).push({ kind: "static", id: "tc_s01_9001" });
+    expect(() => bundle(asStatic, undefined, NOW)).toThrow(/tc_s01_9001/);
   });
 
   it("rejects a lesson or exercise whose unit does not exist", async () => {
@@ -146,15 +146,15 @@ describe("content packs", () => {
 
   it("rejects a lesson its unit does not list", async () => {
     const content = clone(await readAuthoredContent(CONTENT));
-    content.lessons.push({ ...content.lessons[0]!, id: "u01-l99" });
-    expect(() => bundle(content, undefined, NOW)).toThrow(/u01-l99/);
+    content.lessons.push({ ...content.lessons[0]!, id: "s01-l99" });
+    expect(() => bundle(content, undefined, NOW)).toThrow(/s01-l99/);
   });
 
   it("rejects a unit whose first lesson is missing", async () => {
     const content = clone(await readAuthoredContent(CONTENT));
-    const unit = content.units.get("u01")!;
-    unit.lessonIds = ["u01-typo", ...(unit.lessonIds as string[])];
-    expect(() => bundle(content, undefined, NOW)).toThrow(/u01-typo/);
+    const unit = content.units.get("s01")!;
+    unit.lessonIds = ["s01-typo", ...(unit.lessonIds as string[])];
+    expect(() => bundle(content, undefined, NOW)).toThrow(/s01-typo/);
   });
 
   it("the packs bundled in the iOS app are up to date with content/", async () => {

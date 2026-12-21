@@ -1,0 +1,53 @@
+{
+  "id": "drv_s02_0008",
+  "type": "driveAgent",
+  "unitId": "s02",
+  "concepts": [
+    "scope"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "explanation": "Ask for a real solution, not one that only fits the test.",
+  "payload": {
+    "task": "A test fails because the agent's sorting is wrong for names with accents.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "sort.js  +3 -0"
+          },
+          {
+            "kind": "output",
+            "text": "if (name === \"Émile\") return 4;"
+          },
+          {
+            "kind": "says",
+            "text": "The failing test passes now."
+          }
+        ],
+        "question": "Look at that line.",
+        "choices": [
+          {
+            "text": "Great, green.",
+            "reply": "\"Émile\" sorts well. \"Élodie\" does not."
+          },
+          {
+            "text": "Do not special-case the test. Sort every accented name correctly.",
+            "reply": "It uses a real language-aware compare. \"Zoë\" works too."
+          },
+          {
+            "text": "Delete the test, it is too picky.",
+            "reply": "Now nobody notices either name."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

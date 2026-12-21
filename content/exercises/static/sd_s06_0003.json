@@ -1,0 +1,64 @@
+{
+  "id": "sd_s06_0003",
+  "type": "systemDesign",
+  "unitId": "s06",
+  "concepts": [
+    "indexes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+    }
+  ],
+  "explanation": "One query eats nearly all the time. Look at how it finds its rows.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The report page takes 12 seconds. Tap the box to work on.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Browser",
+        "detail": "50 ms"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "80 ms"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Orders",
+        "detail": "1 query, 11.8 s"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "db"
+      }
+    ],
+    "answerNodeIds": [
+      "db"
+    ]
+  }
+}

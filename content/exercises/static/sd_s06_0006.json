@@ -1,0 +1,130 @@
+{
+  "id": "sd_s06_0006",
+  "type": "systemDesign",
+  "unitId": "s06",
+  "concepts": [
+    "data-modeling"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ],
+  "explanation": "The database is the only place that sees both, so the rule lives there.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Two guests want room 4 for tonight, at the same second. Finish the design.",
+    "facts": [
+      "Both requests see \"free\"",
+      "Only one may win"
+    ],
+    "nodes": [
+      {
+        "id": "g",
+        "kind": "client",
+        "label": "Two guests"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Booking API"
+      },
+      {
+        "id": "s1",
+        "label": "Guards the table",
+        "accepted": [
+          "uniq"
+        ],
+        "ifWrong": "Two bookings, one bed.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "The cache says \"free\" to both, very quickly."
+          },
+          {
+            "component": "cdn",
+            "note": "A CDN hands out copies. It can't decide who came first."
+          }
+        ]
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Bookings"
+      }
+    ],
+    "rows": [
+      [
+        "g"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "g",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "db"
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "uniq",
+        "kind": "gateway",
+        "label": "Unique rule"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "g",
+        "note": "Both click \"Book\""
+      },
+      {
+        "node": "s",
+        "note": "Tries to save both"
+      },
+      {
+        "node": "s1",
+        "note": "First one in. Second one refused."
+      },
+      {
+        "node": "s",
+        "note": "Tells the second: just taken"
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "sth_s04_0102",
+  "type": "spotHallucination",
+  "unitId": "s04",
+  "concepts": [
+    "memory-file"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    }
+  ],
+  "explanation": "The file says named exports. Default is what the AI has seen elsewhere, not what this project does.",
+  "payload": {
+    "task": "What are the style rules here?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Use 2 spaces",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Use named exports",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Keep functions under 40 lines",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Use default exports.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "Indent with 2 spaces.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Functions stay under 40 lines.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Standard rules, nothing unusual.",
+      "caughtLine": "I followed someone else's rules."
+    }
+  }
+}

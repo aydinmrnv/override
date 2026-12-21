@@ -1,0 +1,71 @@
+{
+  "id": "sth_s08_0104",
+  "type": "spotHallucination",
+  "unitId": "s08",
+  "concepts": [
+    "timeouts"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    }
+  ],
+  "explanation": "The last restore test was never. A backup you have not restored is only a hope.",
+  "payload": {
+    "task": "Read this backup report.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Backup: every night at 02:00",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Last backup: ok, 4.1 GB",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Last restore test: never",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Restoring has been tested.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "Backups run every night.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The last backup succeeded.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "You are fully protected.",
+      "caughtLine": "Probably protected. Nobody checked."
+    }
+  }
+}

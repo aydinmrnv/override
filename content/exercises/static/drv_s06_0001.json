@@ -1,0 +1,49 @@
+{
+  "id": "drv_s06_0001",
+  "type": "driveAgent",
+  "unitId": "s06",
+  "concepts": [
+    "rest-design"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP request methods",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+    },
+    {
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+    }
+  ],
+  "explanation": "GET is for reading. Browsers and bots repeat it freely, so it must not change anything.",
+  "payload": {
+    "task": "The agent drafts an API for your notes app.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "GET /getNote?id=5\nGET /deleteNote?id=5\nGET /makeNote?text=hi"
+          }
+        ],
+        "question": "What worries you most?",
+        "choices": [
+          {
+            "text": "Nothing, it is clear.",
+            "reply": "A link preview opens /deleteNote?id=5. Goodbye, note 5."
+          },
+          {
+            "text": "The names are long.",
+            "reply": "They are. That is not what breaks."
+          },
+          {
+            "text": "GET deletes things. Use DELETE and POST for changes.",
+            "reply": "A search bot follows links with GET. It would have deleted every note."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

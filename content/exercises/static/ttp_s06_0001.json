@@ -1,0 +1,52 @@
+{
+  "id": "ttp_s06_0001",
+  "type": "tapThePart",
+  "unitId": "s06",
+  "concepts": [
+    "data-modeling"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ],
+  "explanation": "Two requests can both see \"free\". Only the database can refuse the second one.",
+  "payload": {
+    "prompt": "Two guests book the same room at the same moment. Tap the line that stops it for good.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "The button turns gray after a click",
+        "role": "user"
+      },
+      {
+        "id": "s2",
+        "text": "The app checks first if it is free",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "The table has: unique (room_id, night)",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "A note says \"one booking per room\"",
+        "role": "user",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s3"
+    ],
+    "allowsMultiple": false
+  }
+}

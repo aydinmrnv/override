@@ -1,0 +1,71 @@
+{
+  "id": "sth_s08_0103",
+  "type": "spotHallucination",
+  "unitId": "s08",
+  "concepts": [
+    "idempotency"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    }
+  ],
+  "explanation": "The repeat returned the first result, with no new charge. That is what the key is for.",
+  "payload": {
+    "task": "What did this payment log record?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Key 77: charge $30, ok",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Key 77: repeat, same result returned",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Key 78: charge $12, ok",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The customer paid $30 twice.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "Key 78 charged $12.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "One request was a repeat.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Double charge! Call the bank!",
+      "caughtLine": "Nobody was charged twice. The key worked."
+    }
+  }
+}

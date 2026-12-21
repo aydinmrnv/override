@@ -1,0 +1,71 @@
+{
+  "id": "sth_s01_0102",
+  "type": "spotHallucination",
+  "unitId": "s01",
+  "concepts": [
+    "agent-loop"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "The output lists 2 warnings. \"Finished\" and \"clean\" are different things.",
+  "payload": {
+    "task": "Summarize the build output.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Compiled 48 files in 6.2 s",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "2 warnings: unused variable \"tmp\"",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Build finished: app.zip, 3.1 MB",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The build finished.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "There were no warnings.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "It took about 6 seconds.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Spotless build. Not a single complaint.",
+      "caughtLine": "Two complaints. I skipped them."
+    }
+  }
+}

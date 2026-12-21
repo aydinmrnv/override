@@ -1,0 +1,92 @@
+{
+  "id": "sd_s04_0003",
+  "type": "systemDesign",
+  "unitId": "s04",
+  "concepts": [
+    "memory-scopes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "label": "Claude Code Docs: Extend Claude with skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    }
+  ],
+  "explanation": "The project file is always there. A path rule waits until its files are touched.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "The agent opens a file in /mobile. Tap the order in which instructions reach it.",
+    "nodes": [
+      {
+        "id": "start",
+        "kind": "agent",
+        "label": "Session starts"
+      },
+      {
+        "id": "proj",
+        "kind": "file",
+        "label": "CLAUDE.md"
+      },
+      {
+        "id": "edit",
+        "kind": "file",
+        "label": "mobile/feed.swift"
+      },
+      {
+        "id": "rule",
+        "kind": "file",
+        "label": "Rule for /mobile"
+      }
+    ],
+    "rows": [
+      [
+        "start"
+      ],
+      [
+        "proj"
+      ],
+      [
+        "edit"
+      ],
+      [
+        "rule"
+      ]
+    ],
+    "links": [
+      {
+        "from": "start",
+        "to": "proj"
+      },
+      {
+        "from": "proj",
+        "to": "edit"
+      },
+      {
+        "from": "edit",
+        "to": "rule"
+      }
+    ],
+    "path": [
+      {
+        "node": "start",
+        "note": "Empty window"
+      },
+      {
+        "node": "proj",
+        "note": "Loads at the start"
+      },
+      {
+        "node": "edit",
+        "note": "It opens a file in /mobile"
+      },
+      {
+        "node": "rule",
+        "note": "Now the mobile rule loads"
+      }
+    ]
+  }
+}

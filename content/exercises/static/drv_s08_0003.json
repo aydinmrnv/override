@@ -1,0 +1,75 @@
+{
+  "id": "drv_s08_0003",
+  "type": "driveAgent",
+  "unitId": "s08",
+  "concepts": [
+    "retries"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+    },
+    {
+      "label": "Azure Architecture: Retry pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+    }
+  ],
+  "explanation": "Few tries, growing waits, a bit of random. That is a polite retry.",
+  "payload": {
+    "task": "A service you call fails about once in a hundred times, for a second.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "How should I handle the failures?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Try again right away, and keep going until it works.",
+            "reply": "When it is really down, you are the crowd at its door."
+          },
+          {
+            "text": "Show the user an error.",
+            "reply": "One in a hundred people sees an error for nothing."
+          },
+          {
+            "text": "Try again a few times, waiting longer each time.",
+            "reply": "The second try works. Nobody notices."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "client.js"
+          },
+          {
+            "kind": "output",
+            "text": "waits: 1s, 2s, 4s"
+          },
+          {
+            "kind": "says",
+            "text": "5,000 clients all failed at 12:00:00. They all retry at 12:00:01."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Add a little randomness to each wait.",
+            "reply": "5,000 retries spread out over a second. The service recovers."
+          },
+          {
+            "text": "Fine. The waits grow, so it will sort itself out soon.",
+            "reply": "12:00:01, down again. 12:00:03, down again."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

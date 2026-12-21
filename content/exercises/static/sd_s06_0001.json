@@ -1,0 +1,65 @@
+{
+  "id": "sd_s06_0001",
+  "type": "systemDesign",
+  "unitId": "s06",
+  "concepts": [
+    "data-modeling"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ],
+  "explanation": "Keep the current address in one place and let orders point to the customer. Copy it only to record where an order was sent.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A customer moves house. You must fix the address in 40 places. Tap the box with the design problem.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App"
+      },
+      {
+        "id": "c",
+        "kind": "database",
+        "label": "Customers",
+        "detail": "name, email"
+      },
+      {
+        "id": "o",
+        "kind": "database",
+        "label": "Orders",
+        "detail": "address copied 40 times"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "c",
+        "o"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "c"
+      },
+      {
+        "from": "a",
+        "to": "o"
+      }
+    ],
+    "answerNodeIds": [
+      "o"
+    ]
+  }
+}

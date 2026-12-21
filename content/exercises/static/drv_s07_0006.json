@@ -1,0 +1,79 @@
+{
+  "id": "drv_s07_0006",
+  "type": "driveAgent",
+  "unitId": "s07",
+  "concepts": [
+    "tradeoffs"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    },
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+    }
+  ],
+  "explanation": "A design is a guess until you load it and break it on purpose.",
+  "payload": {
+    "task": "8:30. One last check.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Everything is deployed. I think it will hold."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Send 20 times the normal traffic at a test copy now.",
+            "reply": "It falls over at 14 times: too few database connections. Fixed by 8:50."
+          },
+          {
+            "text": "Think positive.",
+            "reply": "It fell over at 14 times. At 9:06. With everyone watching."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "loadtest --rate 20x"
+          },
+          {
+            "kind": "output",
+            "text": "ok, slowest page 420 ms"
+          },
+          {
+            "kind": "says",
+            "text": "What if server A dies at 9:10?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Stop server A in the test and watch.",
+            "reply": "The balancer moves everyone to B. It is slower, and it stays up."
+          },
+          {
+            "text": "It will not. It ran fine for two years.",
+            "reply": "It might. Now is the free moment to find out."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

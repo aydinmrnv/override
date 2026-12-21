@@ -1,0 +1,72 @@
+{
+  "id": "sth_s07_0101",
+  "type": "spotHallucination",
+  "unitId": "s07",
+  "concepts": [
+    "caching"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    }
+  ],
+  "explanation": "9,200 of 10,000 is 92%. At 98% the database would get a quarter of the traffic it gets now.",
+  "payload": {
+    "task": "Read these cache numbers.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Hits: 9,200",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Misses: 800",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Expires after: 60 s",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Most requests hit the cache.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The hit rate is 98%.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "Entries last 60 seconds.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "math-error",
+    "ai": {
+      "claim": "Ninety-eight percent. Beautiful.",
+      "caughtLine": "Ninety-two. Still nice."
+    }
+  }
+}

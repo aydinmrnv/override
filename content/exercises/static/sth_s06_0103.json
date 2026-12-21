@@ -1,0 +1,72 @@
+{
+  "id": "sth_s06_0103",
+  "type": "spotHallucination",
+  "unitId": "s06",
+  "concepts": [
+    "data-modeling"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP request methods",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+    }
+  ],
+  "explanation": "Seq Scan means it read every row. With an index it would go straight to the 12.",
+  "payload": {
+    "task": "Why was this query slow?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Seq Scan on messages",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Rows read: 900,000",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Rows returned: 12",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "It used an index.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "It read the whole table.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "It returned 12 rows.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Index in place, all good.",
+      "caughtLine": "There was no index. That was the problem."
+    }
+  }
+}

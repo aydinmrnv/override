@@ -1,0 +1,71 @@
+{
+  "id": "sth_s04_0101",
+  "type": "spotHallucination",
+  "unitId": "s04",
+  "concepts": [
+    "memory-file"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    }
+  ],
+  "explanation": "The file says the local database must be running. Skip that and every test fails for no clear reason.",
+  "payload": {
+    "task": "What does this memory file say about tests?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Run tests: npm test",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Run one file: npm test -- cart",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Tests need the local database running",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Tests work without a database.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "npm test runs the tests.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "You can run a single file.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Just run it. It always works.",
+      "caughtLine": "It works if the database is on."
+    }
+  }
+}

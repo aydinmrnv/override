@@ -1,0 +1,122 @@
+{
+  "id": "sd_s06_0004",
+  "type": "systemDesign",
+  "unitId": "s06",
+  "concepts": [
+    "transactions"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ],
+  "explanation": "A transaction either finishes completely or leaves no trace.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Move $50 from Ana to Ben. The power can fail at any moment. Finish the design.",
+    "facts": [
+      "Step 1: take $50 from Ana",
+      "Step 2: give $50 to Ben"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App"
+      },
+      {
+        "id": "s1",
+        "label": "Holds both steps",
+        "accepted": [
+          "tx"
+        ],
+        "ifWrong": "The power fails after step 1. Ana lost $50 and Ben got nothing.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "The cache remembers Ana's old balance. The money is still gone."
+          },
+          {
+            "component": "queue",
+            "note": "Step 2 waits in line. For a while, $50 belongs to nobody."
+          }
+        ]
+      },
+      {
+        "id": "x",
+        "kind": "database",
+        "label": "Ana",
+        "detail": "-$50"
+      },
+      {
+        "id": "y",
+        "kind": "database",
+        "label": "Ben",
+        "detail": "+$50"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "x",
+        "y"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "x"
+      },
+      {
+        "from": "s1",
+        "to": "y"
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "tx",
+        "kind": "gateway",
+        "label": "Transaction"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Starts the move"
+      },
+      {
+        "node": "s1",
+        "note": "Opens both as one unit"
+      },
+      {
+        "node": "x",
+        "note": "Takes $50"
+      },
+      {
+        "node": "s1",
+        "note": "Power fails: undo everything"
+      }
+    ]
+  }
+}

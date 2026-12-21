@@ -1,0 +1,53 @@
+{
+  "id": "drv_s06_0007",
+  "type": "driveAgent",
+  "unitId": "s06",
+  "concepts": [
+    "api-safety"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Logged in is not the same as allowed. Check both, for every item.",
+  "payload": {
+    "task": "You are logged in as Ana, customer 3.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "curl /api/invoices/812 -b ana.txt"
+          },
+          {
+            "kind": "output",
+            "text": "200 OK  \"Invoice for Ben\""
+          }
+        ],
+        "question": "What is wrong?",
+        "choices": [
+          {
+            "text": "The numbers are too easy. Use longer ones.",
+            "reply": "Harder to guess, and still open to anyone who has one."
+          },
+          {
+            "text": "Nothing, Ana is logged in.",
+            "reply": "Ana can read every invoice by counting upward."
+          },
+          {
+            "text": "It checks that she is logged in, not that the invoice is hers. Check the owner.",
+            "reply": "812 now gives Ana a 404. Hers still open."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

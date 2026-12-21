@@ -1,0 +1,49 @@
+{
+  "id": "drv_s03_0004",
+  "type": "driveAgent",
+  "unitId": "s03",
+  "concepts": [
+    "just-in-time"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "A path is a tiny pointer to the full, current file.",
+  "payload": {
+    "task": "You keep pasting files into the chat.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Thanks. Can you paste the next file too?"
+          }
+        ],
+        "question": "The agent can read your project by itself. What is better?",
+        "choices": [
+          {
+            "text": "Give it the path: \"Start at src/orders/refund.js\".",
+            "reply": "It opens the live file and follows the imports."
+          },
+          {
+            "text": "Keep pasting, it is safer.",
+            "reply": "You paste an old copy by mistake. It fixes code that no longer exists."
+          },
+          {
+            "text": "Paste the whole folder as one block, so it has everything at once.",
+            "reply": "30,000 tokens, and most of them are not about refunds."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

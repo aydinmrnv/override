@@ -1,0 +1,48 @@
+{
+  "id": "drv_s12_0003",
+  "type": "driveAgent",
+  "unitId": "s12",
+  "concepts": [
+    "design-chat"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    },
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  ],
+  "explanation": "Same trick as before: answer now, do the heavy part behind.",
+  "payload": {
+    "task": "Launch day. Group chats with 5,000 people are slow.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "One message means 5,000 pushes. The sender waits for all of them."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Limit groups to 5 people, then nobody has to wait for the pushes.",
+            "reply": "Problem solved. So is the product."
+          },
+          {
+            "text": "Save it, answer the sender, and put the pushes in a queue.",
+            "reply": "The sender sees \"sent\" in 50 ms. Workers handle the rest."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

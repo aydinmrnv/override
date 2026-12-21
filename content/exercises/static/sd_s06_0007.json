@@ -1,0 +1,63 @@
+{
+  "id": "sd_s06_0007",
+  "type": "systemDesign",
+  "unitId": "s06",
+  "concepts": [
+    "data-modeling"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+    }
+  ],
+  "explanation": "An index on \"night\" lets it jump straight to the date.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Searching bookings by date is slow. Tap the box where the fix goes.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Front desk"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Booking API",
+        "detail": "20 ms"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Bookings",
+        "detail": "no index on night"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "db"
+      }
+    ],
+    "answerNodeIds": [
+      "db"
+    ]
+  }
+}

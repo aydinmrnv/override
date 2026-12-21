@@ -1,0 +1,52 @@
+{
+  "id": "drv_s04_0006",
+  "type": "driveAgent",
+  "unitId": "s04",
+  "concepts": [
+    "auto-memory"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    }
+  ],
+  "explanation": "Its own notes stay on your machine. Shared lessons belong in the project file.",
+  "payload": {
+    "task": "The agent learns something the hard way.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "pnpm build"
+          },
+          {
+            "kind": "output",
+            "text": "Error: out of memory"
+          },
+          {
+            "kind": "says",
+            "text": "It only builds with the --low-mem flag. Good to know."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Write a blog post about it.",
+            "reply": "A nice read. The next session does not read blogs."
+          },
+          {
+            "text": "Add it to CLAUDE.md so the whole team gets it.",
+            "reply": "Nobody on the team loses that half hour again."
+          },
+          {
+            "text": "Good to know. Carry on, it will remember that from now on.",
+            "reply": "It may note this for itself. The team's other sessions will not see it."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

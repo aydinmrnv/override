@@ -1,0 +1,97 @@
+{
+  "id": "drv_s01_0011",
+  "type": "driveAgent",
+  "unitId": "s01",
+  "concepts": [
+    "agent-loop"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "You looked at what changed, reproduced it, and fixed the cause.",
+  "payload": {
+    "task": "After today's update, new users cannot sign up. Old users are fine.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can start on it right away."
+          }
+        ],
+        "question": "First message?",
+        "choices": [
+          {
+            "text": "Roll everything back and rebuild it from scratch.",
+            "reply": "You lose today's other fixes, and still do not know what broke."
+          },
+          {
+            "text": "Sign-up is broken, fix it fast.",
+            "reply": "It rewrites the form. The form was fine."
+          },
+          {
+            "text": "New users cannot sign up since today's update. Look at what changed today, then reproduce it.",
+            "reply": "It lists 3 changes and tries a sign-up. It fails on the welcome email."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Error: MAIL_KEY is not set"
+          },
+          {
+            "kind": "says",
+            "text": "Sign-up stops when the welcome email fails."
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Remove the welcome email completely, so that it can never block a sign-up again.",
+            "reply": "Sign-up works. Nobody gets the email, and nobody notices for a month."
+          },
+          {
+            "text": "Set the key, and let sign-up finish even when the email fails. Test both.",
+            "reply": "The key fixes today. The second part fixes the next time."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "signup.js  +6 -2"
+          },
+          {
+            "kind": "runs",
+            "text": "npm test"
+          },
+          {
+            "kind": "output",
+            "text": "52 passed"
+          }
+        ],
+        "question": "4:40 PM. Ship it?",
+        "choices": [
+          {
+            "text": "Sign up once on the test site with the key missing, then ship.",
+            "reply": "It works, and the email is retried later. Ship."
+          },
+          {
+            "text": "Ship it now. All 52 tests are green and time is running out.",
+            "reply": "No test covers a missing key yet, so you are hoping."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

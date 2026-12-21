@@ -1,0 +1,71 @@
+{
+  "id": "sth_s03_0101",
+  "type": "spotHallucination",
+  "unitId": "s03",
+  "concepts": [
+    "context-window"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "explanation": "The email provider is still open. A wrong note like this sends the next session down the wrong road.",
+  "payload": {
+    "task": "What did we decide in the last session?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Use Postgres, not SQLite",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Prices are stored in cents",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Email provider: still open",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "We picked Postgres.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "Prices are in cents.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "We picked an email provider.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "I remember everything.",
+      "caughtLine": "I remembered a decision nobody made."
+    }
+  }
+}

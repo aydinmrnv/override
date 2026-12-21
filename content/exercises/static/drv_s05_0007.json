@@ -1,0 +1,76 @@
+{
+  "id": "drv_s05_0007",
+  "type": "driveAgent",
+  "unitId": "s05",
+  "concepts": [
+    "request-path"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    },
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    }
+  ],
+  "explanation": "Find the slow stop, fix that one, measure again.",
+  "payload": {
+    "task": "The agent sets it up.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "cdn.config"
+          },
+          {
+            "kind": "says",
+            "text": "Photos cached for a year. Prices cached for a year too, for speed."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Photos yes. Prices must be fresh, an hour at most.",
+            "reply": "Fast photos, right prices."
+          },
+          {
+            "text": "Faster is better. Keep it.",
+            "reply": "In March, Sydney still sees the January sale."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "cdn.config  +2 -1"
+          },
+          {
+            "kind": "says",
+            "text": "Changed. Sydney should be fast now."
+          }
+        ],
+        "question": "\"Should be.\" What do you ask for?",
+        "choices": [
+          {
+            "text": "Tell the customer it is fixed and close the ticket.",
+            "reply": "It might be."
+          },
+          {
+            "text": "Measure it from Sydney, before and after.",
+            "reply": "6.1 s before, 0.9 s after. Now you can tell the customer."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

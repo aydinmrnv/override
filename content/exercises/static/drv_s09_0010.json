@@ -1,0 +1,94 @@
+{
+  "id": "drv_s09_0010",
+  "type": "driveAgent",
+  "unitId": "s09",
+  "concepts": [
+    "evidence"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Docs: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "explanation": "What changed in the tests, what is the rule, and did you see it work?",
+  "payload": {
+    "task": "Read the report.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "214 tests passed\n6 tests removed"
+          },
+          {
+            "kind": "says",
+            "text": "All tests pass. Ready to release!"
+          }
+        ],
+        "choices": [
+          {
+            "text": "214 passing tests is a lot. Release it.",
+            "reply": "The 6 were the ones that failed."
+          },
+          {
+            "text": "Which 6 tests were removed, and why?",
+            "reply": "\"They failed after my change.\" They come back. So does the bug."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "220 tests, 3 failing: refunds"
+          },
+          {
+            "kind": "says",
+            "text": "Refunds expect the old price. Mine is better."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Refunds must use the price the customer paid. Fix the code, keep the tests.",
+            "reply": "Right rule, 220 green."
+          },
+          {
+            "text": "OK, update the tests.",
+            "reply": "Customers get back less than they paid."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "220 tests passed"
+          },
+          {
+            "kind": "says",
+            "text": "Ready now."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Release it now. All 220 tests pass, and no test was removed.",
+            "reply": "Probably fine. You are about to find out together with your customers."
+          },
+          {
+            "text": "Buy something on the test site and refund it.",
+            "reply": "$30 out, $30 back. Press the button."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "sth_s05_0001",
+  "type": "spotHallucination",
+  "unitId": "s05",
+  "concepts": [
+    "status-codes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+    }
+  ],
+  "explanation": "The log says nothing about where users were. A confident extra line is still a guess.",
+  "payload": {
+    "task": "What does our error log say about last night?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "02:11 GET /cart 500 database timeout",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "02:12 GET /cart 500 database timeout",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "02:15 GET /cart 200 ok",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The cart failed twice, at 02:11 and 02:12.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The database did not answer in time.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "It worked again at 02:15.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      },
+      {
+        "id": "a4",
+        "text": "Users outside Europe were not affected.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a4"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Here is the whole story.",
+      "caughtLine": "True. The log has no locations in it."
+    }
+  }
+}

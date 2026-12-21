@@ -176,4 +176,4 @@ This round **replaces the "no live AI at launch" part of the Lean MVP** above. E
 - **Visual design** (was open question 4, 2026-12-17): palette, app icon, and AI badge set in issue #52. See `11-design.md` and open question 38.
 - **Pool exercises and Sparks** (2026-12-03): kept as designed. Pre-generated Spot the Bug and Code Review items cost free users 1 Spark each; paid users draw from the monthly grant. About 2 full lessons a day on the free allowance.
 - **Paid value at launch** (was open question 1): resolved by planning round 2. Live AI, Sparks, boss levels, streak freezes, Daily Bug archive, and early access are all paid value at launch.
-- **Exercise ids and units** (was open question 6): units are `u01` to `u11`, lessons `u01-l01`, checkpoints `u01-cp`, boss levels `u01-boss`. Exercise ids keep the type prefix and use the unit id: `po_u01_0001`. See `18-lesson-plan.md`.
+- **Exercise ids and units** (was open question 6): units are `s01` to `s12` (since 2026-12-21, before that `u01` to `u12`), lessons `s01-l01`, checkpoints `s01-cp`, boss levels `s01-boss`. Exercise ids keep the type prefix and use the unit id: `po_u01_0001`. See `18-lesson-plan.md`.

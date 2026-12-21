@@ -1,0 +1,56 @@
+{
+  "id": "drv_s04_0004",
+  "type": "driveAgent",
+  "unitId": "s04",
+  "concepts": [
+    "memory-vs-enforcement"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Code Docs: Automate actions with hooks",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    },
+    {
+      "label": "Claude Code Docs: Configure permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    }
+  ],
+  "explanation": "The memory file guides. A permission rule or a hook enforces.",
+  "payload": {
+    "task": "CLAUDE.md says \"Never touch the live database\". Today the agent almost did.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "psql $LIVE_DB -c \"update users ...\""
+          },
+          {
+            "kind": "says",
+            "text": "This needs your approval."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Write the rule in capitals, three times.",
+            "reply": "It is still only text. Next time might be the time."
+          },
+          {
+            "text": "Approve it, it is probably fine.",
+            "reply": "It was not fine."
+          },
+          {
+            "text": "Deny the command, and add a rule that always blocks that database.",
+            "reply": "Now it can't, no matter what it reads or decides."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

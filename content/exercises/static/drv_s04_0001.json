@@ -1,0 +1,52 @@
+{
+  "id": "drv_s04_0001",
+  "type": "driveAgent",
+  "unitId": "s04",
+  "concepts": [
+    "memory-file"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "Correcting the same thing twice is the sign that it belongs in the file.",
+  "payload": {
+    "task": "For the third time, the agent runs \"npm test\". Your project uses \"pnpm test:unit\".",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "npm test"
+          },
+          {
+            "kind": "output",
+            "text": "Error: missing script: test"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Add \"Run tests with pnpm test:unit\" to the memory file.",
+            "reply": "Every new session starts out knowing it."
+          },
+          {
+            "text": "Rename your script to match.",
+            "reply": "That works for this one. The next surprise is waiting."
+          },
+          {
+            "text": "Tell it again.",
+            "reply": "It works today. Tomorrow you tell it a fourth time."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

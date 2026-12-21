@@ -1,0 +1,77 @@
+{
+  "id": "sd_s08_0002",
+  "type": "systemDesign",
+  "unitId": "s08",
+  "concepts": [
+    "queues"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+    }
+  ],
+  "explanation": "The line is long because one worker can't keep up. More workers, shorter line.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Receipts arrive 3 hours late. Tap the box to add more of.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Shop",
+        "detail": "20% busy"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue",
+        "detail": "40,000 jobs waiting"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Email worker",
+        "detail": "1, always busy"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Mail service",
+        "detail": "fine"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "q"
+      ],
+      [
+        "w"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "q"
+      },
+      {
+        "from": "q",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "w"
+    ]
+  }
+}

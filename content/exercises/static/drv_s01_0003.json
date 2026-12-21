@@ -1,0 +1,88 @@
+{
+  "id": "drv_s01_0003",
+  "type": "driveAgent",
+  "unitId": "s01",
+  "concepts": [
+    "explore-plan"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    }
+  ],
+  "explanation": "Explore, then plan, then build. Fixing a plan is much cheaper than fixing code.",
+  "payload": {
+    "task": "You joined a project you did not write. Your job: let people log in with Google.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Hi! What are we building?"
+          }
+        ],
+        "question": "First move?",
+        "choices": [
+          {
+            "text": "Read how login works today and explain it. Do not change anything yet.",
+            "reply": "It finds the session code, the user table, and an unused OAuth helper."
+          },
+          {
+            "text": "Add Google login. Use best practices, clean code, and the most modern library you know.",
+            "reply": "It builds a second login system next to the one that already exists."
+          },
+          {
+            "text": "Which login library is the most popular?",
+            "reply": "It names one. You still do not know what this project uses."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Sessions live in auth/session.js. There is already an OAuth helper nobody uses."
+          }
+        ],
+        "question": "And now?",
+        "choices": [
+          {
+            "text": "Write a plan: which files change, and what could break. Wait for my OK.",
+            "reply": "You get five steps. Step 3 drops the old login, so you strike it out."
+          },
+          {
+            "text": "Perfect. Go build it now, and tell me when it is all finished so I can have a look.",
+            "reply": "It drops email login, because nobody told it to keep it."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Plan updated: email login stays. 4 files change. Start?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes. Build it, and test both ways to log in.",
+            "reply": "It follows the plan. Both logins pass."
+          },
+          {
+            "text": "Yes, and clean up anything ugly you see.",
+            "reply": "4 files became 23. Good luck reviewing that."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

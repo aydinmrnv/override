@@ -1,0 +1,142 @@
+{
+  "id": "sd_s12_0004",
+  "type": "systemDesign",
+  "unitId": "s12",
+  "concepts": [
+    "design-chat"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    },
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  ],
+  "explanation": "Servers pass messages through a shared channel, so it does not matter who sits where.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Ana is connected to server 1, Ben to server 2. Finish it so they can talk.",
+    "facts": [
+      "Each phone is connected to one server",
+      "Any two people may chat"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Ana"
+      },
+      {
+        "id": "x",
+        "kind": "server",
+        "label": "Server 1"
+      },
+      {
+        "id": "s1",
+        "label": "Between the servers",
+        "accepted": [
+          "bus"
+        ],
+        "ifWrong": "Server 1 has no way to reach Ben.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "Server 1 remembers \"hi\". Server 2 never hears about it."
+          },
+          {
+            "component": "cdn",
+            "note": "It hands out files. A chat is not a file."
+          }
+        ]
+      },
+      {
+        "id": "y",
+        "kind": "server",
+        "label": "Server 2"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ben"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "x",
+        "y"
+      ],
+      [
+        "s1"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "x"
+      },
+      {
+        "from": "b",
+        "to": "y"
+      },
+      {
+        "from": "x",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "y"
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Local memory"
+      },
+      {
+        "id": "bus",
+        "kind": "queue",
+        "label": "Message channel"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "\"hi\""
+      },
+      {
+        "node": "x",
+        "note": "Ben is not here"
+      },
+      {
+        "node": "s1",
+        "note": "\"For Ben: hi\""
+      },
+      {
+        "node": "y",
+        "note": "Ben is connected here"
+      },
+      {
+        "node": "b",
+        "note": "Sees \"hi\""
+      }
+    ]
+  }
+}

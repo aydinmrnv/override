@@ -1,0 +1,127 @@
+{
+  "id": "sd_s03_0003",
+  "type": "systemDesign",
+  "unitId": "s03",
+  "concepts": [
+    "subagent-context"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Create custom subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "label": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    }
+  ],
+  "explanation": "The helper reads a lot and returns a short answer. The main window stays about your task.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Your agent must search 200 files to answer one question. Keep the main window clean. Finish the setup.",
+    "facts": [
+      "The search reads 80,000 tokens",
+      "You only need the answer"
+    ],
+    "nodes": [
+      {
+        "id": "you",
+        "kind": "client",
+        "label": "You"
+      },
+      {
+        "id": "main",
+        "kind": "agent",
+        "label": "Main agent",
+        "detail": "writes the code"
+      },
+      {
+        "id": "s1",
+        "label": "Does the searching",
+        "accepted": [
+          "scout"
+        ],
+        "ifWrong": "The main window fills with search results.",
+        "ifWrongBy": [
+          {
+            "component": "dump",
+            "note": "80,000 tokens land in the main window. The plan gets lost in there."
+          },
+          {
+            "component": "cache",
+            "note": "A cache makes repeat reads faster. It does not decide what the agent has to read."
+          }
+        ]
+      },
+      {
+        "id": "repo",
+        "kind": "file",
+        "label": "200 files"
+      }
+    ],
+    "rows": [
+      [
+        "you"
+      ],
+      [
+        "main"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "repo"
+      ]
+    ],
+    "links": [
+      {
+        "from": "you",
+        "to": "main"
+      },
+      {
+        "from": "main",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "repo"
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Bigger cache"
+      },
+      {
+        "id": "dump",
+        "kind": "file",
+        "label": "Paste all 200 files"
+      },
+      {
+        "id": "scout",
+        "kind": "agent",
+        "label": "Helper, own window"
+      }
+    ],
+    "path": [
+      {
+        "node": "you",
+        "note": "Where do we check permissions?"
+      },
+      {
+        "node": "main",
+        "note": "Hands off the search"
+      },
+      {
+        "node": "s1",
+        "note": "Reads widely in its own window"
+      },
+      {
+        "node": "repo",
+        "note": "200 files, one real match"
+      }
+    ]
+  }
+}

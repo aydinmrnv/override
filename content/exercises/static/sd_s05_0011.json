@@ -1,0 +1,85 @@
+{
+  "id": "sd_s05_0011",
+  "type": "systemDesign",
+  "unitId": "s05",
+  "concepts": [
+    "request-path"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    },
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    }
+  ],
+  "explanation": "The database is quick. Forty photos crossing the world are not.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Tap the stop that costs the most time.",
+    "facts": [
+      "Each trip to Paris and back: 280 ms"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Sydney visitor"
+      },
+      {
+        "id": "d",
+        "kind": "dns",
+        "label": "DNS",
+        "detail": "20 ms"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Paris server",
+        "detail": "40 photos, 5 s"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database",
+        "detail": "30 ms"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "d",
+        "s"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "d"
+      },
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "db"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

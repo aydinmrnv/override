@@ -1,0 +1,71 @@
+{
+  "id": "sth_s07_0105",
+  "type": "spotHallucination",
+  "unitId": "s07",
+  "concepts": [
+    "tradeoffs"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    }
+  ],
+  "explanation": "The cache is a \"next, if needed\". One server is a fine answer for 300 users.",
+  "payload": {
+    "task": "Sum up this design note.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Users today: 300",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "One server, one database",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Next: add a cache if pages get slow",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "There are 300 users.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "It runs on one server.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "A cache is already in place.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Cache is humming along.",
+      "caughtLine": "There is no cache. You may not need one."
+    }
+  }
+}

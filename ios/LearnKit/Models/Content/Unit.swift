@@ -1,6 +1,6 @@
 import Foundation
 
-/// A unit of the path (docs/12-data-models.md, Unit). Ids are `u01` to `u11`.
+/// A unit of the path (docs/12-data-models.md, Unit). Ids are `s01` to `s12`.
 public struct Unit: Codable, Hashable, Sendable, Identifiable {
     public let id: String
     /// Present in the older track-based examples. Launch units have no track.
@@ -10,7 +10,7 @@ public struct Unit: Codable, Hashable, Sendable, Identifiable {
     public let basedOn: [BasedOn]
     public let lessonIds: [String]
     public let checkpointLessonId: String?
-    /// The unit's boss level (`u01-boss`), from docs/18-lesson-plan.md.
+    /// The unit's boss level (`s01-boss`), from docs/18-lesson-plan.md.
     public let bossLessonId: String?
     /// Early access (docs/08-monetization.md): the local day (`YYYY-MM-DD`) the unit opens
     /// for free learners. Before it only paid learners can play the unit. Nil: open to all.

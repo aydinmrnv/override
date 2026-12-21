@@ -1,0 +1,49 @@
+{
+  "id": "drv_s01_0009",
+  "type": "driveAgent",
+  "unitId": "s01",
+  "concepts": [
+    "steering"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Checkpointing",
+      "url": "https://code.claude.com/docs/en/checkpointing"
+    }
+  ],
+  "explanation": "Checkpoints undo file edits, not what commands did. Back up anything a command can destroy.",
+  "payload": {
+    "task": "The agent ran a command that deleted old rows from your local database. You want them back.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "node scripts/cleanup.js"
+          },
+          {
+            "kind": "output",
+            "text": "Deleted 412 rows"
+          },
+          {
+            "kind": "says",
+            "text": "Cleaned up the old rows."
+          }
+        ],
+        "question": "What gets the rows back?",
+        "choices": [
+          {
+            "text": "Rewind the session to the point before the command ran.",
+            "reply": "Your files go back. The rows do not. Rewind covers its file edits, not what a command did."
+          },
+          {
+            "text": "Restore the database from a backup.",
+            "reply": "The rows are back. Rewind only undoes edits it made to files."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

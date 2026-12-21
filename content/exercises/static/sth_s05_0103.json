@@ -1,0 +1,77 @@
+{
+  "id": "sth_s05_0103",
+  "type": "spotHallucination",
+  "unitId": "s05",
+  "concepts": [
+    "request-path"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    }
+  ],
+  "explanation": "HttpOnly hides the cookie from page scripts. That is the whole point of the flag.",
+  "payload": {
+    "task": "Read this cookie.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Set-Cookie: session=a81f",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "HttpOnly",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Secure",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src4",
+        "text": "Max-Age=3600",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "It is only sent over HTTPS.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "It lasts an hour.",
+        "role": "ai",
+        "supportedBy": [
+          "src4"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Page scripts can read it.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Scripts can grab it any time.",
+      "caughtLine": "HttpOnly says no. Good."
+    }
+  }
+}

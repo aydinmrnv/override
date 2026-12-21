@@ -1,0 +1,118 @@
+{
+  "id": "sd_s12_0003",
+  "type": "systemDesign",
+  "unitId": "s12",
+  "concepts": [
+    "design-chat"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    },
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    }
+  ],
+  "explanation": "Save first, then deliver. If the push fails, the message is still there when Ben opens the app.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Ana sends \"hi\" to Ben, who is offline. Tap the path until his phone buzzes.",
+    "facts": [
+      "Nothing is delivered before it is saved"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Ana"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Chat server"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Messages"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Push service"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ben",
+        "detail": "app closed"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s"
+      ],
+      [
+        "db",
+        "p"
+      ],
+      [
+        "b"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "db"
+      },
+      {
+        "from": "s",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "b"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Sends \"hi\""
+      },
+      {
+        "node": "s",
+        "note": "Checks they share a chat"
+      },
+      {
+        "node": "db",
+        "note": "Saves it first"
+      },
+      {
+        "node": "s",
+        "note": "Ben is offline"
+      },
+      {
+        "node": "p",
+        "note": "Gets a note for Ben"
+      },
+      {
+        "node": "b",
+        "note": "Buzz"
+      }
+    ]
+  }
+}
