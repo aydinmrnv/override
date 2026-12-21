@@ -105,3 +105,24 @@ struct DriveAgentGradingTests {
         #expect(result.correctAnswer == .text("Fix the code, not the tests. Keep going until they pass."))
     }
 }
+
+struct RunQueryTests {
+    private let item = HandsOnPreviewData.query
+
+    @Test func onlyTheKeyIsRight() {
+        #expect(grade(item, picks: [0, 0]).isCorrect)
+        #expect(!grade(item, picks: [0, 1]).isCorrect)
+        #expect(!grade(item, picks: []).isCorrect)
+    }
+
+    @Test func rowsShowOnceEveryPartIsChosen() {
+        #expect(item.payload.result(for: [0, nil]) == nil)
+        #expect(item.payload.result(for: [0, 1])?.table?.rows == [["Ben"]])
+    }
+
+    @Test func linesSplitAtTheirSlots() {
+        #expect(RunQueryPayload.pieces(of: "FROM customers") == [.text("FROM customers")])
+        #expect(RunQueryPayload.pieces(of: "WHERE {{1}};") == [.text("WHERE "), .slot(1), .text(";")])
+        #expect(item.payload.sql(picks: [0, 0]) == ["SELECT name", "FROM customers", "WHERE city = 'Oslo';"])
+    }
+}

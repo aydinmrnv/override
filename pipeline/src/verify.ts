@@ -17,6 +17,7 @@ import {
 import { checkTapTheLine } from "./checks/tapTheLine.ts";
 import { isLesson } from "./lessons.ts";
 import type { RecordStore } from "./records.ts";
+import { checkRunQuery } from "./checks/runQuery.ts";
 import { checkExplanation, checkLineLengths, MAX_TEACH_CARD_SENTENCES } from "./checks/text.ts";
 import { fail, pass, type CheckResult } from "./checks/types.ts";
 import { ExerciseEnvelopeSchema, ExerciseSchema, isVerifiableType, TeachCardSchema, type Exercise } from "./schemas.ts";
@@ -93,6 +94,8 @@ async function typeChecks(item: Exercise, deps: VerifyDeps, onRates: (r: RunRate
     case "packContext":
     case "driveAgent":
       return [checkCitedFact(item.basedOn)];
+    case "runQuery":
+      return [...checkRunQuery(item.payload), checkCitedFact(item.basedOn)];
   }
 }
 
