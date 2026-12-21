@@ -50,8 +50,8 @@ Lessons link to sources and never copy their text.
 |---|---|
 | Coding with an agent | Claude Code docs (best practices, common workflows, memory, subagents, hooks, skills, MCP), Anthropic engineering posts (context engineering, building effective agents, long-running agents, writing tools) |
 | Prompting | Claude prompting best practices |
-| Web architecture | MDN, Cloudflare Learning |
-| System design | Azure Architecture Center patterns, AWS Builders' Library, The Twelve-Factor App, PostgreSQL docs, Stripe API docs |
+| Web architecture | MDN |
+| System design | Azure Architecture Center patterns, AWS Builders' Library and docs, The Twelve-Factor App, PostgreSQL docs, Stripe API docs |
 | Security | OWASP Cheat Sheet Series |
 
 The exact links are on every unit and lesson in `content/`, and listed in `18-lesson-plan.md`.
