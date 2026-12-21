@@ -4,6 +4,16 @@ A running log. Update it whenever something is decided or a new question comes u
 
 ## Decided
 
+### Refocus on software engineering (2026-12-21)
+
+Decided by Aydin after trying the first phone build. This **replaces the curriculum, audience, and "coding is one track" parts** of the 2026-12-17 pivot below.
+
+- **What:** the app teaches software engineering with AI. Almost every lesson is about building software: driving a coding agent, prompting for code, context and memory files, web architecture, system design, checking AI code, and running agents at scale. General "what AI is and how it works" units are retired.
+- **Sources:** Anthropic's published guides for coding with Claude come first, then primary docs for web and system design. Lessons teach the ideas and stay usable with any coding agent.
+- **Interaction:** lessons are played, not read. At least half of each lesson is hands-on (System Design, Pack the Context, Drive the Agent). At most two multiple choice questions per lesson. Sort It is retired.
+- **Kept:** the Duolingo format, hearts, streaks, XP, fixed answer keys, the stack, pricing, and the lesson, checkpoint, and boss structure.
+- **Where any doc still disagrees with this section, this section wins.**
+
 ### Pivot: teach AI prompting and use (2026-12-17)
 
 Decided by Aydin. This **replaces the product focus** in the Product and Lean MVP sections below where they disagree.

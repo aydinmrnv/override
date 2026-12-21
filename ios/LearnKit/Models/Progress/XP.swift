@@ -50,7 +50,8 @@ public enum XPRules {
             return handFixCorrect
         case .predictOutput, .tapTheLine, .fillBlank, .orderSteps, .multipleChoice,
              .pickBetterPrompt, .promptDuel, .buildChallenge, .teachItBack,
-             .sortIt, .tapThePart, .buildThePrompt, .predictAISays:
+             .sortIt, .tapThePart, .buildThePrompt, .predictAISays,
+             .systemDesign, .packContext, .driveAgent:
             return staticCorrect
         }
     }

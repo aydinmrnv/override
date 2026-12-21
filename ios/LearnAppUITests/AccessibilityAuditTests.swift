@@ -82,6 +82,48 @@ final class AccessibilityAuditTests: XCTestCase {
         }
     }
 
+    /// Audits the hands-on exercises, plays the System Design run, and keeps a screenshot of
+    /// each screen in the test results (CI uploads them, so a change can be looked at).
+    private func runHandsOn(largestText: Bool) {
+        let size = largestText ? "largest text" : "default text"
+        for name in ["build", "trace", "find", "pack", "memory", "drive"] {
+            let app = launch(["-UITestExercise", name], largestText: largestText)
+            XCTAssertTrue(app.scrollViews.firstMatch.waitForExistence(timeout: 10))
+            audit(app, screen: "Exercise \(name), \(size)")
+            keepScreenshot(app, name: "\(name)-\(largestText ? "largest" : "default")")
+            if name == "build", !largestText {
+                app.buttons["Load balancer"].firstMatch.tap()
+                app.buttons["Queue"].firstMatch.tap()
+                keepScreenshot(app, name: "build-filled")
+                app.buttons["Run it"].tap()
+                _ = app.staticTexts["Check first: A queue is for work that can wait. The shopper is waiting now."].waitForExistence(timeout: 10)
+                keepScreenshot(app, name: "build-failed-run")
+            }
+            if name == "drive", !largestText {
+                app.buttons["Great, merge it."].tap()
+                app.buttons["Send"].tap()
+                XCTAssertTrue(app.staticTexts["Rewind. Try another move."].waitForExistence(timeout: 5))
+                keepScreenshot(app, name: "drive-rewind")
+            }
+            app.terminate()
+        }
+    }
+
+    private func keepScreenshot(_ app: XCUIApplication, name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    func testHandsOnExercisesDefaultTextSize() {
+        runHandsOn(largestText: false)
+    }
+
+    func testHandsOnExercisesLargestTextSize() {
+        runHandsOn(largestText: true)
+    }
+
     func testDefaultTextSize() {
         runFlows(largestText: false)
     }

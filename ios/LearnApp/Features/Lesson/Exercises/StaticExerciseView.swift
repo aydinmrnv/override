@@ -34,6 +34,12 @@ struct StaticExerciseView: View {
             SpotHallucinationExerciseView(item: item, onAnswer: onAnswer)
         case .codeReview(let item):
             CodeReviewExerciseView(item: item, onAnswer: onAnswer)
+        case .systemDesign(let item):
+            SystemDesignExerciseView(item: item, onAnswer: onAnswer)
+        case .packContext(let item):
+            PackContextExerciseView(item: item, onAnswer: onAnswer)
+        case .driveAgent(let item):
+            DriveAgentExerciseView(item: item, onAnswer: onAnswer)
         }
     }
 }

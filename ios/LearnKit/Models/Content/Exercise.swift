@@ -18,6 +18,9 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
     case predictAISays(PredictAISays)
     case spotHallucination(SpotHallucination)
     case codeReview(CodeReview)
+    case systemDesign(SystemDesign)
+    case packContext(PackContext)
+    case driveAgent(DriveAgent)
 
     public var id: String { item.id }
     public var type: ExerciseType { item.type }
@@ -37,6 +40,9 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .predictAISays(let item): item
         case .spotHallucination(let item): item
         case .codeReview(let item): item
+        case .systemDesign(let item): item
+        case .packContext(let item): item
+        case .driveAgent(let item): item
         }
     }
 
@@ -63,6 +69,9 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .predictAISays: self = .predictAISays(try PredictAISays(from: decoder))
         case .spotHallucination: self = .spotHallucination(try SpotHallucination(from: decoder))
         case .codeReview: self = .codeReview(try CodeReview(from: decoder))
+        case .systemDesign: self = .systemDesign(try SystemDesign(from: decoder))
+        case .packContext: self = .packContext(try PackContext(from: decoder))
+        case .driveAgent: self = .driveAgent(try DriveAgent(from: decoder))
         default: throw ContentError.unsupportedExerciseType(id: probe.id, type: type)
         }
     }
@@ -81,6 +90,9 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .predictAISays(let item): try item.encode(to: encoder)
         case .spotHallucination(let item): try item.encode(to: encoder)
         case .codeReview(let item): try item.encode(to: encoder)
+        case .systemDesign(let item): try item.encode(to: encoder)
+        case .packContext(let item): try item.encode(to: encoder)
+        case .driveAgent(let item): try item.encode(to: encoder)
         }
     }
 }

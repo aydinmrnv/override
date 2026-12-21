@@ -92,6 +92,52 @@ Placeholders are `{{0}}` to `{{n-1}}`, each once, one per blank. Every accepted 
 ```
 `items` are shown in the stored order, so that order must not already be a right answer. `correctOrder` lists item indices in the right sequence; `acceptedOrders` (optional) lists other right sequences. Code steps (AI for Coding) set the envelope `language` and render in SF Mono.
 
+**systemDesign** (hands-on, 2026-12-21)
+```json
+{
+  "mode": "build",                  // build | trace | find
+  "prompt": "The product page is slow at noon. Finish the design so it stays fast.",
+  "facts": ["1,000 reads for every change"],
+  "nodes": [
+    { "id": "app", "kind": "server", "label": "App server", "detail": "95% CPU" },
+    { "id": "s1", "label": "Check first", "accepted": ["cache"], "ifWrong": "Every read still hits the database.",
+      "ifWrongBy": [{ "component": "queue", "note": "A queue is for work that can wait." }] },
+    { "id": "db", "kind": "database", "label": "Database" }
+  ],
+  "rows": [["app"], ["s1"], ["db"]],
+  "links": [{ "from": "app", "to": "s1" }, { "from": "s1", "to": "db", "dashed": true }],
+  "components": [{ "id": "cache", "kind": "cache", "label": "Cache" }, { "id": "queue", "kind": "queue", "label": "Queue" }],
+  "path": [{ "node": "app", "note": "Needs product 42" }, { "node": "s1", "note": "Has it in memory" }]
+}
+```
+A node with `accepted` is an empty slot (build only). `rows` place every node once, top to bottom, at most 3 per row. `path` is the simulated run in build mode and the answer in trace mode; each hop needs a link. Find mode has `answerNodeIds` instead. Kinds are listed in `pipeline/src/schemas.ts` (`NodeKindSchema`); the app draws an unknown kind as a plain box.
+
+**packContext** (hands-on, 2026-12-21)
+```json
+{
+  "prompt": "The login test fails. Pack what the AI needs to fix it.",
+  "unit": "tokens",                 // tokens | lines
+  "budget": 8000,
+  "startsFull": false,              // true: a memory file to trim
+  "items": [{ "id": "test", "title": "login.test.ts", "detail": "The failing test", "cost": 1200, "keep": "must", "why": "Says what should happen." }]
+}
+```
+`keep` is `must`, `ok`, or `cut`. The `must` items fit the budget and all items together do not.
+
+**driveAgent** (hands-on, 2026-12-21)
+```json
+{
+  "task": "You asked an agent to fix a coupon bug in the cart.",
+  "steps": [{
+    "agent": [{ "kind": "edits", "text": "cart.ts  +4 -2" }, { "kind": "says", "text": "Fixed!" }],
+    "question": "What do you do?",
+    "choices": [{ "text": "Merge it.", "reply": "Nobody ran it." }, { "text": "Run the cart tests.", "reply": "2 failed." }],
+    "answerIndex": 1
+  }]
+}
+```
+Event kinds: `says`, `runs`, `edits`, `output`. Every choice has a `reply`, shown when it is picked.
+
 **multipleChoice**
 ```json
 { "prompt": "...", "options": ["...", "..."], "answerIndex": 0 }
@@ -184,6 +230,9 @@ Added 2026-12-17 for the pivot (issue #108). Grading tiers and verification meth
 | `ord` | Order the Steps (`orderSteps`) | A | No | 0 |
 | `fb` | Fill the Blank (`fillBlank`); for prompts, `code` is replaced by `text` | A | No | 0 |
 | `srt` | Sort It (`sortIt`) | A | No | 0 |
+| `sd` | System Design (`systemDesign`) | A | No | 0 |
+| `ctx` | Pack the Context (`packContext`) | A | No | 0 |
+| `drv` | Drive the Agent (`driveAgent`) | A | No | 0 |
 | `ttp` | Tap the Part (`tapThePart`) | A | No | 0 |
 | `pbp` | Pick the Better Prompt (`pickBetterPrompt`), with optional follow-up mode | A | No | 0 |
 | `btp` | Build the Prompt (`buildThePrompt`) | A | No | 0 |

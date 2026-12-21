@@ -108,11 +108,24 @@ jobs:
             -scheme LearnApp \
             -destination "$DESTINATION" \
             -derivedDataPath "$DERIVED_DATA" \
+            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
             -skipPackagePluginValidation \
             -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
             | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E '(error|warning: .*deprecated|Test run|✔|✘|A11Y-AUDIT|\*\* (BUILD|TEST))' || true
           grep -q '\*\* TEST SUCCEEDED \*\*' "$RUNNER_TEMP/xcodebuild.log"
+      # Screens the UI tests photographed, so a UI change can be looked at without a Mac.
+      - name: Export screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/screenshots" || true
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload xcodebuild log
         if: failure()
         uses: actions/upload-artifact@v4

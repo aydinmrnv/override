@@ -1,0 +1,107 @@
+import Foundation
+import Grading
+import Models
+import Testing
+@testable import LearnApp
+
+@MainActor
+struct SystemDesignGradingTests {
+    @Test func buildNeedsTheRightComponentInEverySlot() {
+        let item = HandsOnPreviewData.build
+        #expect(grade(item, placements: ["front": "lb", "fast": "cache"]).isCorrect)
+        #expect(!grade(item, placements: ["front": "cache", "fast": "lb"]).isCorrect)
+        #expect(!grade(item, placements: ["front": "lb"]).isCorrect)
+        #expect(!grade(item, placements: [:]).isCorrect)
+    }
+
+    @Test func buildRevealNamesEachSlot() {
+        let result = grade(HandsOnPreviewData.build, placements: [:])
+        #expect(result.correctAnswer == .text("Spread the load: Load balancer, Check first: Cache"))
+    }
+
+    @Test func aRightBuildRunsTheWholePath() {
+        let run = simulatedRun(HandsOnPreviewData.build.payload, placements: ["front": "lb", "fast": "cache"])
+        #expect(run.map(\.nodeId) == ["phone", "front", "app2", "fast"])
+        let failures = run.filter(\.failed)
+        #expect(failures.isEmpty)
+    }
+
+    @Test func aWrongBuildStopsAtTheFirstWrongSlotAndSaysWhy() {
+        let payload = HandsOnPreviewData.build.payload
+        let run = simulatedRun(payload, placements: ["front": "lb", "fast": "queue"])
+        #expect(run.last == SystemRunStop(
+            nodeId: "fast", note: "A queue is for work that can wait. The shopper is waiting now.", failed: true
+        ))
+        let first = simulatedRun(payload, placements: ["front": "queue", "fast": "cache"])
+        #expect(first.map(\.nodeId) == ["phone", "front"])
+        #expect(first.last?.note == "All traffic still lands on one server.")
+    }
+
+    @Test func traceNeedsTheExactOrder() {
+        let item = HandsOnPreviewData.trace
+        #expect(grade(item, trace: ["phone", "api", "db"]).isCorrect)
+        #expect(!grade(item, trace: ["phone", "db", "api"]).isCorrect)
+        #expect(!grade(item, trace: ["phone", "api"]).isCorrect)
+        #expect(!grade(item, trace: []).isCorrect)
+    }
+
+    @Test func findNeedsExactlyTheAnswer() {
+        let item = HandsOnPreviewData.find
+        #expect(grade(item, foundNodeIds: ["db"]).isCorrect)
+        #expect(!grade(item, foundNodeIds: ["db", "a"]).isCorrect)
+        #expect(!grade(item, foundNodeIds: []).isCorrect)
+    }
+
+    @Test func anAnswerForAnotherModeIsWrong() {
+        #expect(!grade(HandsOnPreviewData.find, placements: [:]).isCorrect)
+        #expect(!grade(HandsOnPreviewData.build, trace: ["phone", "front", "app2", "fast"]).isCorrect)
+        #expect(!grade(HandsOnPreviewData.trace, foundNodeIds: ["db"]).isCorrect)
+    }
+
+    @Test func anUnknownNodeKindStillDecodes() throws {
+        let node = try JSONDecoder().decode(
+            SystemDesignPayload.Node.self, from: Data(#"{"id":"n","kind":"blockchain","label":"Chain"}"#.utf8)
+        )
+        #expect(node.kind.systemImage == "square")
+    }
+}
+
+@MainActor
+struct PackContextGradingTests {
+    @Test func needsEveryMustAndNoCut() {
+        let item = HandsOnPreviewData.pack
+        #expect(grade(item, includedIds: ["test", "code", "error"]).isCorrect)
+        #expect(grade(item, includedIds: ["test", "code", "error", "readme"]).isCorrect)
+        #expect(!grade(item, includedIds: ["test", "code"]).isCorrect)
+        #expect(!grade(item, includedIds: ["test", "code", "error", "lock"]).isCorrect)
+        #expect(!grade(item, includedIds: []).isCorrect)
+    }
+
+    @Test func overBudgetIsWrong() {
+        let item = ExerciseEnvelope(
+            id: "ctx_tight", unitId: "s01", concepts: ["x"], difficulty: 1, language: .text, explanation: "e",
+            payload: PackContextPayload(prompt: "p", unit: .tokens, budget: 5, items: [
+                .init(id: "a", title: "a", cost: 4, keep: .must, why: "w"),
+                .init(id: "b", title: "b", cost: 3, keep: .ok, why: "w"),
+            ])
+        )
+        #expect(grade(item, includedIds: ["a"]).isCorrect)
+        #expect(!grade(item, includedIds: ["a", "b"]).isCorrect)
+    }
+}
+
+@MainActor
+struct DriveAgentGradingTests {
+    @Test func onlyFirstPicksCount() {
+        let item = HandsOnPreviewData.drive
+        #expect(grade(item, firstPicks: [1, 0]).isCorrect)
+        #expect(!grade(item, firstPicks: [0, 0]).isCorrect)
+        #expect(!grade(item, firstPicks: [1]).isCorrect)
+        #expect(!grade(item, firstPicks: []).isCorrect)
+    }
+
+    @Test func revealShowsTheFirstMissedMove() {
+        let result = grade(HandsOnPreviewData.drive, firstPicks: [1, 1])
+        #expect(result.correctAnswer == .text("Fix the code, not the tests. Keep going until they pass."))
+    }
+}

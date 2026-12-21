@@ -1,0 +1,104 @@
+/// Pure grading for the hands-on types (docs/05-exercise-types.md, "Hands-on types"). All tier
+/// A: the learner's choices are compared to the stored key. The simulated run after a System
+/// Design answer only plays back what the key already decided.
+import Models
+
+/// System Design, build mode: every slot holds one of its accepted components.
+/// - Parameter placements: slot (node) id to component id.
+public func grade(_ item: SystemDesign, placements: [String: String]) -> AnswerResult {
+    let p = item.payload
+    let isCorrect = p.mode == .build && !p.slots.isEmpty && p.slots.allSatisfy { slot in
+        placements[slot.id].map { slot.accepted?.contains($0) ?? false } ?? false
+    }
+    return AnswerResult(item, isCorrect: isCorrect, correctAnswer: .text(systemDesignAnswer(p)))
+}
+
+/// System Design, trace mode: the boxes tapped in exactly the order the request visits them.
+public func grade(_ item: SystemDesign, trace: [String]) -> AnswerResult {
+    let p = item.payload
+    let answer = (p.path ?? []).map(\.node)
+    return AnswerResult(
+        item,
+        isCorrect: p.mode == .trace && !answer.isEmpty && trace == answer,
+        correctAnswer: .text(systemDesignAnswer(p))
+    )
+}
+
+/// System Design, find mode: exactly the answer boxes are picked.
+public func grade(_ item: SystemDesign, foundNodeIds: Set<String>) -> AnswerResult {
+    let p = item.payload
+    let answer = Set(p.answerNodeIds ?? [])
+    return AnswerResult(
+        item,
+        isCorrect: p.mode == .find && !answer.isEmpty && foundNodeIds == answer,
+        correctAnswer: .text(systemDesignAnswer(p))
+    )
+}
+
+/// The right answer in words, for the reveal.
+public func systemDesignAnswer(_ p: SystemDesignPayload) -> String {
+    switch p.mode {
+    case .build:
+        return p.slots.compactMap { slot in
+            slot.accepted?.first.flatMap(p.component(id:)).map { "\(slot.label): \($0.label)" }
+        }.joined(separator: ", ")
+    case .trace:
+        return (p.path ?? []).compactMap { p.node(id: $0.node)?.label }.joined(separator: ", then ")
+    case .find:
+        return (p.answerNodeIds ?? []).compactMap { p.node(id: $0)?.label }.joined(separator: ", ")
+    }
+}
+
+/// One stop of the simulated run after a build answer.
+public struct SystemRunStop: Hashable, Sendable {
+    public let nodeId: String
+    public let note: String
+    /// The request breaks here. Always the last stop.
+    public let failed: Bool
+
+    public init(nodeId: String, note: String, failed: Bool) {
+        self.nodeId = nodeId
+        self.note = note
+        self.failed = failed
+    }
+}
+
+/// The run for a build answer: the stored path, ending early at the first slot that holds a
+/// wrong component, with what goes wrong there.
+public func simulatedRun(_ p: SystemDesignPayload, placements: [String: String]) -> [SystemRunStop] {
+    var run: [SystemRunStop] = []
+    for stop in p.path ?? [] {
+        if let slot = p.node(id: stop.node), let accepted = slot.accepted {
+            let component = placements[slot.id]
+            if !(component.map(accepted.contains) ?? false) {
+                run.append(SystemRunStop(nodeId: stop.node, note: slot.consequence(of: component) ?? stop.note, failed: true))
+                return run
+            }
+        }
+        run.append(SystemRunStop(nodeId: stop.node, note: stop.note, failed: false))
+    }
+    return run
+}
+
+/// Pack the Context: everything needed is in, nothing harmful is in, and it fits the budget.
+public func grade(_ item: PackContext, includedIds: Set<String>) -> AnswerResult {
+    let p = item.payload
+    let must = p.items.filter { $0.keep == .must }
+    let isCorrect = !must.isEmpty
+        && must.allSatisfy { includedIds.contains($0.id) }
+        && !p.items.contains { $0.keep == .cut && includedIds.contains($0.id) }
+        && p.cost(of: includedIds) <= p.budget
+    return AnswerResult(item, isCorrect: isCorrect, correctAnswer: .text(must.map(\.title).joined(separator: ", ")))
+}
+
+/// Drive the Agent: the best move at every step, first try.
+/// - Parameter firstPicks: the first choice made at each step, in order.
+public func grade(_ item: DriveAgent, firstPicks: [Int]) -> AnswerResult {
+    let steps = item.payload.steps
+    let isCorrect = !steps.isEmpty && firstPicks == steps.map(\.answerIndex)
+    let missed = zip(steps, firstPicks).first { $0.answerIndex != $1 }?.0 ?? steps.first
+    let best = missed.flatMap { step in
+        step.choices.indices.contains(step.answerIndex) ? step.choices[step.answerIndex].text : nil
+    }
+    return AnswerResult(item, isCorrect: isCorrect, correctAnswer: .text(best ?? ""))
+}

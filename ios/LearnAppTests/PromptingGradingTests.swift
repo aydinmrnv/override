@@ -35,6 +35,18 @@ func storedAnswerGradesCorrect(_ exercise: Exercise) -> Bool {
                 slot.accepted.first.map { (slot.id, $0) }
             })
         ).isCorrect
+    case .systemDesign(let item):
+        switch item.payload.mode {
+        case .build:
+            grade(item, placements: Dictionary(uniqueKeysWithValues: item.payload.slots.compactMap { slot in
+                slot.accepted?.first.map { (slot.id, $0) }
+            })).isCorrect
+        case .trace: grade(item, trace: (item.payload.path ?? []).map(\.node)).isCorrect
+        case .find: grade(item, foundNodeIds: Set(item.payload.answerNodeIds ?? [])).isCorrect
+        }
+    case .packContext(let item):
+        grade(item, includedIds: Set(item.payload.items.filter { $0.keep == .must }.map(\.id))).isCorrect
+    case .driveAgent(let item): grade(item, firstPicks: item.payload.steps.map(\.answerIndex)).isCorrect
     }
 }
 
