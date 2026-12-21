@@ -18,7 +18,7 @@ struct WelcomeView: View {
         VStack(spacing: Spacing.md) {
             ScrollView {
                 VStack(spacing: Spacing.md) {
-                    Image(systemName: "point.3.connected.trianglepath.dotted")
+                    Image(systemName: "hammer.fill")
                         .font(.system(.largeTitle))
                         .imageScale(.large)
                         .foregroundStyle(LearnColor.accent)

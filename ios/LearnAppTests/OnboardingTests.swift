@@ -289,7 +289,8 @@ struct OnboardingStoreTests {
 
     @Test func everyAnswerHasALabel() {
         #expect(OnboardingQuestions.frequency.count == 4)
-        #expect(OnboardingQuestions.purpose.count == 5)
+        // Every purpose except `writing`, which is no longer offered.
+        #expect(Set(OnboardingQuestions.purpose.map(\.value)) == Set(AIUsePurpose.allCases).subtracting([.writing]))
         #expect(OnboardingQuestions.dailyGoal.count == 3)
         let labels = (OnboardingQuestions.frequency.map(\.label) + OnboardingQuestions.purpose.map(\.label)
             + OnboardingQuestions.dailyGoal.map(\.label))
