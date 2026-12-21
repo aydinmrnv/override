@@ -231,7 +231,6 @@ Added 2026-12-17 for the pivot (issue #108). Grading tiers and verification meth
 | `mc` | Multiple Choice (`multipleChoice`) | A | No | 0 |
 | `ord` | Order the Steps (`orderSteps`) | A | No | 0 |
 | `fb` | Fill the Blank (`fillBlank`); for prompts, `code` is replaced by `text` | A | No | 0 |
-| `srt` | Sort It (`sortIt`) | A | No | 0 |
 | `sd` | System Design (`systemDesign`) | A | No | 0 |
 | `ctx` | Pack the Context (`packContext`) | A | No | 0 |
 | `drv` | Drive the Agent (`driveAgent`) | A | No | 0 |
@@ -281,21 +280,6 @@ Used by Prompt Duel requirements and by recorded runs. Each check is determinist
 { "id": "r1", "label": "3 bullet points", "kind": "bulletCount", "equals": 3 }
 ```
 `kind` values: `bulletCount` (`equals`, `min`, `max`), `wordCount` (`min`, `max`), `includesAll` (`values`: strings, case-insensitive), `includesAny`, `excludesAll`, `matchesPattern` (`pattern`: a regular expression), `validJSON` (optional `requiredKeys`), `lineCount` (`min`, `max`), `endsWithQuestion`.
-
-### sortIt
-```json
-{
-  "prompt": "Safe to paste into a chatbot?",
-  "groups": [ { "id": "safe", "label": "Fine to paste" }, { "id": "never", "label": "Never paste" } ],
-  "items": [
-    { "id": "i1", "text": "A public news article", "group": "safe" },
-    { "id": "i2", "text": "A client's bank details", "group": "never" },
-    { "id": "i3", "text": "Your own draft email with no names", "group": "safe" },
-    { "id": "i4", "text": "Your work password", "group": "never" }
-  ]
-}
-```
-Grading: every item in its `group`. 2 to 4 groups, 4 to 8 items.
 
 ### tapThePart
 ```json

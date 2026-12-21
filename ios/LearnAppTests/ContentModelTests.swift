@@ -97,7 +97,7 @@ struct ContentFolderTests {
         // docs/18-lesson-plan.md: <prefix>_<unit>_<nnnn>
         let library = ContentLibrary.load(from: repoContent)
         let prefixes: [ExerciseType: String] = [
-            .predictOutput: "po", .tapTheLine: "ttl", .multipleChoice: "mc", .sortIt: "srt", .tapThePart: "ttp",
+            .predictOutput: "po", .tapTheLine: "ttl", .multipleChoice: "mc", .tapThePart: "ttp",
             .pickBetterPrompt: "pbp", .buildThePrompt: "btp", .predictAISays: "pws", .spotHallucination: "sth",
             .fillBlank: "fb", .orderSteps: "ord", .systemDesign: "sd", .packContext: "ctx", .driveAgent: "drv",
         ]

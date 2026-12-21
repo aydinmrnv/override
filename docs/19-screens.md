@@ -2,7 +2,7 @@
 
 The screen-by-screen spec for the iOS app. Builders implement screens directly from this doc. If something here disagrees with `00-decisions.md`, the decisions doc wins; flag the conflict to the owner.
 
-> Updated 2026-12-17 for the pivot to teaching AI prompting and use: onboarding asks about AI use, the daily puzzle is the Daily Catch, the exercise screens cover the new types (Tap the Part, Build the Prompt, Predict What the AI Will Say, Spot the Hallucination, Sort It), and the screens for Hand Fix and the code keyboard, Code X-ray, and Build Challenge moved to the "Later" appendix at the end. Screen numbers S1 to S53 keep their numbers; new screens are S54 onward.
+> Updated 2026-12-17 for the pivot to teaching AI prompting and use: onboarding asks about AI use, the daily puzzle is the Daily Catch, the exercise screens cover the new types (Tap the Part, Build the Prompt, Predict What the AI Will Say, Spot the Hallucination), and the screens for Hand Fix and the code keyboard, Code X-ray, and Build Challenge moved to the "Later" appendix at the end. Screen numbers S1 to S53 keep their numbers; new screens are S54 onward.
 
 Read with: `10-ios-app.md` (structure), `11-design.md` (tokens and components), `05-exercise-types.md` (grading), `08-monetization.md` (money), `14-gamification.md` (streaks, XP, hearts), `17-operations.md` (analytics event list).
 
@@ -119,7 +119,7 @@ Components live in `LearnKit/DesignSystem/Components` unless they need app servi
 | `ChatBubble` | No | No | A prompt (learner side) or an AI answer (AI side, with `AIBadge`) in Pick the Better Prompt, Predict What the AI Will Say, Prompt Duel, follow-up mode |
 | `SlotCard` | No | No | Build the Prompt slots (Goal, Audience, Context, Constraints, Format), each filled with a `TokenChip` |
 | `OptionCard` | Yes | No | Predict the Output, Multiple Choice, diagnose and fix steps, verdicts, plan cards (styled variant) |
-| `TokenChip` | Yes | No | Fill the Blank word bank, Build the Prompt and Prompt Duel chip builders, Sort It items |
+| `TokenChip` | Yes | No | Fill the Blank word bank, Build the Prompt and Prompt Duel chip builders |
 | `ResultBanner` | Yes | No | Every graded exercise |
 | `PathNode` | Yes | No | `HomeView` path. States: locked, available, current, complete, checkpoint, boss, early access |
 | `ProgressHeader` | Yes | No | `LessonRunnerView`, `DailyBugPlayView` ({dailyName}, timer variant) |
@@ -454,12 +454,12 @@ XP and hearts follow `14-gamification.md` unless a section says otherwise: only 
 - **Result:** banner with the explanation, then a `RecordedOutputCard` "What the AI actually said". Copy always says "most likely" or "usually", never "always".
 - **A11y:** the prompt is read before the options. The recorded output is announced as "What the AI actually said" followed by its text.
 
-### S56. Sort It
-- **View:** `SortItView`.
-- **Layout:** prompt ("Safe to paste or never paste?"), 2 to 4 group columns (stacked rows at accessibility sizes and on small screens) with headers, a pool of `TokenChip` items above, Check enabled when every item is placed.
-- **Behavior:** drag an item to a group, or tap an item then tap a group. Tap a placed item to send it back.
-- **Grading (tier A):** every item in its correct group. No partial credit at launch. Result marks each misplaced item with its correct group.
-- **A11y:** drag is optional. Each item has a group picker ("Move to: Safe to paste, Never paste") as an accessibility action and as the tap path.
+### S56. Hands-on exercises
+Added 2026-12-21. They replace Sort It, which is removed. Behavior and grading are in `05-exercise-types.md`, "Hands-on types".
+- **Views:** `SystemDesignExerciseView`, `PackContextExerciseView`, `DriveAgentExerciseView`.
+- **System Design:** prompt, the diagram in rows with arrows, then a tray of parts (build) or a hint (trace, find). Check reads "Run it" in build mode. The request travels stop by stop before the result banner.
+- **Pack the Context:** task card, budget meter, and a list of items with their size. Over budget disables Check and says by how much.
+- **Drive the Agent:** a session transcript labeled "Practice session", then 2 or 3 choices. Each choice plays out; a miss offers "Rewind".
 
 ---
 
@@ -939,7 +939,6 @@ Milestone codes below predate the current GitHub milestone numbers in `15-roadma
 | S53 | Empty states | `PlaceholderContent` | Global | Inline | `POLISH` |
 | S54 | Build the Prompt | `BuildPromptView` | Exercise | In runner | M4 |
 | S55 | Predict What the AI Will Say | `PredictAIView` | Exercise | In runner | M4 |
-| S56 | Sort It | `SortItView` | Exercise | In runner | M4 |
 | | Notification copy | `Notifications` service | Global | System | `DAILY` (trial ending: M6) |
 
 Total: 56 screens and states (3 of them Later), plus the notification copy table.
@@ -1000,7 +999,7 @@ Each is the simplest option that fits the docs. Mirror the confirmed ones into `
 37. **Onboarding questions** ask how often and what for the learner uses AI; the "what for" answer picks example wording in the lesson start card and paywall subtitle, and "Coding" shows a one-time note about the AI for Coding unit. Never changes the path.
 38. **Internal names stay** (`DailyBugView`, `daily_bugs`, `/daily-bug`, `daily_bug_complete`): copy uses `Brand.dailyPuzzleName`.
 39. **Build the Prompt slots hold one chip each**, and its result shows a recorded output.
-40. **Sort It uses tap-then-tap as the accessible path**, with drag optional.
+40. **System Design uses tap-then-tap as the accessible path**, with drag optional.
 
 **Backend gaps this doc assumes** (add to `13-backend-api.md`)
 - `GET /daily-bug` and `POST /daily-bug/result` should return the puzzle `number` and its `kind` (`hallucination` or `prompt`).

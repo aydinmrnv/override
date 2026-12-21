@@ -101,20 +101,6 @@ describe("cited-fact types", () => {
     expect(fails(await verifyItem(item, deps()))).toEqual([]);
     expect(fails(await verifyItem({ ...item, basedOn: [] }, deps()))[0]!.id).toBe("cited-source");
   });
-  it("sortIt rejects items in unknown groups", async () => {
-    const payload = {
-      prompt: "Sort",
-      groups: [{ id: "a", label: "A" }, { id: "b", label: "B" }],
-      items: [
-        { id: "1", text: "x", group: "a" },
-        { id: "2", text: "y", group: "b" },
-        { id: "3", text: "z", group: "a" },
-        { id: "4", text: "w", group: "c" },
-      ],
-    };
-    const [r] = await verifyItem({ ...base, id: "srt_u01_0001", type: "sortIt", payload }, deps());
-    expect(r).toMatchObject({ id: "schema", status: "fail" });
-  });
   it("tapThePart rejects an answer that is every span", async () => {
     const payload = { prompt: "Tap", spans: [{ id: "s1", text: "only", role: "user" }], answerSpanIds: ["s1"], allowsMultiple: false };
     const [r] = await verifyItem({ ...base, id: "ttp_u01_0001", type: "tapThePart", payload }, deps());

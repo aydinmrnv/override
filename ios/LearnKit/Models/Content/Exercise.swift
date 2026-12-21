@@ -11,7 +11,6 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
     case multipleChoice(MultipleChoice)
     case fillBlank(FillBlank)
     case orderSteps(OrderSteps)
-    case sortIt(SortIt)
     case tapThePart(TapThePart)
     case pickBetterPrompt(PickBetterPrompt)
     case buildThePrompt(BuildThePrompt)
@@ -33,7 +32,6 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .multipleChoice(let item): item
         case .fillBlank(let item): item
         case .orderSteps(let item): item
-        case .sortIt(let item): item
         case .tapThePart(let item): item
         case .pickBetterPrompt(let item): item
         case .buildThePrompt(let item): item
@@ -62,7 +60,6 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .multipleChoice: self = .multipleChoice(try MultipleChoice(from: decoder))
         case .fillBlank: self = .fillBlank(try FillBlank(from: decoder))
         case .orderSteps: self = .orderSteps(try OrderSteps(from: decoder))
-        case .sortIt: self = .sortIt(try SortIt(from: decoder))
         case .tapThePart: self = .tapThePart(try TapThePart(from: decoder))
         case .pickBetterPrompt: self = .pickBetterPrompt(try PickBetterPrompt(from: decoder))
         case .buildThePrompt: self = .buildThePrompt(try BuildThePrompt(from: decoder))
@@ -83,7 +80,6 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .multipleChoice(let item): try item.encode(to: encoder)
         case .fillBlank(let item): try item.encode(to: encoder)
         case .orderSteps(let item): try item.encode(to: encoder)
-        case .sortIt(let item): try item.encode(to: encoder)
         case .tapThePart(let item): try item.encode(to: encoder)
         case .pickBetterPrompt(let item): try item.encode(to: encoder)
         case .buildThePrompt(let item): try item.encode(to: encoder)

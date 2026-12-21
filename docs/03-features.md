@@ -12,7 +12,7 @@ Updated 2026-12-17 for the pivot to teaching AI prompting and use. Exercise type
 |---|---|---|
 | Learning path | MVP | Duolingo-style vertical path of 12 launch units (10 core units plus AI for Writing and AI for Coding, see `04-curriculum.md`). Locked/unlocked/completed states. |
 | Lessons | MVP | 3 to 6 minute sessions. Teach cards woven in before each new idea. Mix of static and AI-powered exercise types. Outlined in `18-lesson-plan.md` (still describes the coding-first plan). |
-| Static exercise types | MVP | Multiple choice, order the steps, fill the blank, Sort It, Tap the Part, Pick the Better Prompt (with follow-up mode), Build the Prompt. All tier A (fixed key). See `05-exercise-types.md`. |
+| Static exercise types | MVP | Multiple choice, order the steps, fill the blank, Tap the Part, Pick the Better Prompt (with follow-up mode), Build the Prompt. All tier A (fixed key). See `05-exercise-types.md`. |
 | Predict What the AI Will Say | MVP | Pick what the AI will most likely do with a prompt, then see a real recorded response. Generated pool backed by recorded runs. |
 | Spot the Hallucination (AI) | MVP | Pre-generated, verified pool. The AI answers from a source shown in the exercise. Find, diagnose, fix (pick the follow-up), explain (live, rubric graded). |
 | Prompt Duel (AI, live) | MVP | Learner writes or builds a prompt, a literal assistant answers, stored requirement checks score the answer. Falls back to Build the Prompt. |

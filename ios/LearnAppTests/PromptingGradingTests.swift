@@ -18,8 +18,6 @@ func storedAnswerGradesCorrect(_ exercise: Exercise) -> Bool {
     case .pickBetterPrompt(let item): grade(item, answerIndex: item.payload.answerIndex).isCorrect
     case .predictAISays(let item): grade(item, answerIndex: item.payload.answerIndex).isCorrect
     case .tapThePart(let item): grade(item, selectedSpanIds: Set(item.payload.answerSpanIds)).isCorrect
-    case .sortIt(let item):
-        grade(item, assignments: Dictionary(uniqueKeysWithValues: item.payload.items.map { ($0.id, $0.group) })).isCorrect
     case .codeReview(let item):
         grade(item, verdict: item.payload.verdict, selectedLines: Set(item.payload.problemLines)).isCorrect
     case .spotHallucination(let item):
@@ -157,22 +155,6 @@ struct SpotHallucinationGradingTests {
         )
         #expect(stages(of: findOnly) == [.find, .diagnose])
         #expect(!grade(findOnly, fixIndex: 0).isCorrect)
-    }
-}
-
-@MainActor
-struct SortItGradingTests {
-    private var item: SortIt { PromptingPreviewData.sortIt }
-
-    @Test func everyItemInItsGroup() {
-        let right = ["i1": "safe", "i2": "never", "i3": "safe", "i4": "never"]
-        #expect(grade(item, assignments: right).isCorrect)
-        var oneWrong = right
-        oneWrong["i3"] = "never"
-        #expect(!grade(item, assignments: oneWrong).isCorrect)
-        var missing = right
-        missing["i4"] = nil
-        #expect(!grade(item, assignments: missing).isCorrect)
     }
 }
 

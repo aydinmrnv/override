@@ -6,8 +6,6 @@ import Foundation
 
 /// A Multiple Choice item.
 public typealias MultipleChoice = ExerciseEnvelope<MultipleChoicePayload>
-/// A Sort It item.
-public typealias SortIt = ExerciseEnvelope<SortItPayload>
 /// A Tap the Part item.
 public typealias TapThePart = ExerciseEnvelope<TapThePartPayload>
 /// A Pick the Better Prompt item.
@@ -57,44 +55,6 @@ public struct MultipleChoicePayload: ExercisePayload {
         self.prompt = prompt
         self.options = options
         self.answerIndex = answerIndex
-    }
-}
-
-/// `sortIt` payload: every item belongs in exactly one group.
-public struct SortItPayload: ExercisePayload {
-    public static let exerciseType = ExerciseType.sortIt
-
-    public struct Group: Codable, Hashable, Sendable, Identifiable {
-        public let id: String
-        public let label: String
-
-        public init(id: String, label: String) {
-            self.id = id
-            self.label = label
-        }
-    }
-
-    public struct Item: Codable, Hashable, Sendable, Identifiable {
-        public let id: String
-        public let text: String
-        /// The id of the correct group.
-        public let group: String
-
-        public init(id: String, text: String, group: String) {
-            self.id = id
-            self.text = text
-            self.group = group
-        }
-    }
-
-    public let prompt: String
-    public let groups: [Group]
-    public let items: [Item]
-
-    public init(prompt: String, groups: [Group], items: [Item]) {
-        self.prompt = prompt
-        self.groups = groups
-        self.items = items
     }
 }
 

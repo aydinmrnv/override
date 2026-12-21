@@ -37,7 +37,6 @@ Every exercise also passes 100% owner review in the review tool.
 | Multiple Choice | authored | No | 0 | A | Cited fact |
 | Order the Steps | authored | No | 0 | A | Cited fact |
 | Fill the Blank | authored | No | 0 | A | Cited fact or recorded runs |
-| Sort It | authored | No | 0 | A | Cited fact |
 | Tap the Part | authored / pool | No | 0 | A | Source in exercise or cited fact |
 | System Design | authored | No | 0 | A | Cited fact |
 | Pack the Context | authored | No | 0 | A | Cited fact |
@@ -99,11 +98,6 @@ One architecture diagram (3 to 9 boxes joined by arrows) with three ways to play
 ### Fill the Blank
 - A prompt with one or more blanks. The learner taps chips from a word bank ("in 3 bullets", "for a 10-year-old", "under 100 words").
 - **Grading:** chip match, accepted variants listed. **Verified by:** cited fact, or recorded runs when the blank changes the output.
-
-### Sort It (carried over from M3b issue #108)
-- Drag or tap items into 2 to 4 groups: "Safe to paste / Never paste", "Good job for AI / Use a calculator / Use search", "Fact / Opinion / Made up".
-- VoiceOver alternative: each item has a group picker instead of dragging.
-- **Grading:** every item in its correct group. No partial credit at launch. **Verified by:** cited fact per item.
 
 ### Tap the Part (generalized from Tap the Line)
 - Text (a prompt, an AI answer, a document) is split into tappable spans (sentences or phrases).

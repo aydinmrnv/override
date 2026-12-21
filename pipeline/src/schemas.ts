@@ -47,7 +47,6 @@ export const ExerciseTypeSchema = z.enum([
   "codeReview",
   "handFix",
   "teachItBack",
-  "sortIt",
   "tapThePart",
   "buildThePrompt",
   "predictAISays",
@@ -188,19 +187,6 @@ export const OrderStepsPayloadSchema = z
     path: ["items"],
   });
 export type OrderStepsPayload = z.infer<typeof OrderStepsPayloadSchema>;
-
-export const SortItPayloadSchema = z
-  .object({
-    prompt: text,
-    groups: z.array(z.object({ id: text, label: text }).strict()).min(2).max(4),
-    items: z.array(z.object({ id: text, text: text, group: text }).strict()).min(4).max(8),
-  })
-  .strict()
-  .refine((p) => unique(p.groups.map((g) => g.id)), { message: "group ids must be unique", path: ["groups"] })
-  .refine((p) => unique(p.items.map((i) => i.id)), { message: "item ids must be unique", path: ["items"] })
-  .refine((p) => p.items.every((i) => p.groups.some((g) => g.id === i.group)), { message: "every item group must be one of the groups", path: ["items"] })
-  .refine((p) => p.groups.every((g) => p.items.some((i) => i.group === g.id)), { message: "every group needs at least one item", path: ["groups"] });
-export type SortItPayload = z.infer<typeof SortItPayloadSchema>;
 
 export const TapThePartPayloadSchema = z
   .object({ prompt: text, spans, answerSpanIds: z.array(text).min(1), allowsMultiple: z.boolean() })
@@ -477,7 +463,6 @@ export const PAYLOAD_SCHEMAS = {
   multipleChoice: MultipleChoicePayloadSchema,
   fillBlank: FillBlankPayloadSchema,
   orderSteps: OrderStepsPayloadSchema,
-  sortIt: SortItPayloadSchema,
   tapThePart: TapThePartPayloadSchema,
   pickBetterPrompt: PickBetterPromptPayloadSchema,
   buildThePrompt: BuildThePromptPayloadSchema,
@@ -507,7 +492,6 @@ export const ExerciseSchema = z.discriminatedUnion("type", [
   ExerciseEnvelopeSchema.extend({ type: z.literal("multipleChoice"), payload: MultipleChoicePayloadSchema }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("fillBlank"), payload: FillBlankPayloadSchema }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("orderSteps"), payload: OrderStepsPayloadSchema }),
-  ExerciseEnvelopeSchema.extend({ type: z.literal("sortIt"), payload: SortItPayloadSchema }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("tapThePart"), payload: TapThePartPayloadSchema }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("pickBetterPrompt"), payload: PickBetterPromptPayloadSchema }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("buildThePrompt"), payload: BuildThePromptPayloadSchema }),

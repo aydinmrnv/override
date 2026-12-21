@@ -37,18 +37,6 @@ public func grade(_ item: PredictAISays, answerIndex: Int) -> AnswerResult {
     )
 }
 
-/// Sort It: correct only when every item is in its group. No partial credit at launch.
-/// - Parameter assignments: item id to group id. Unassigned items are wrong.
-public func grade(_ item: SortIt, assignments: [String: String]) -> AnswerResult {
-    let p = item.payload
-    let isCorrect = !p.items.isEmpty && p.items.allSatisfy { assignments[$0.id] == $0.group }
-    let readable = p.groups.compactMap { group -> String? in
-        let members = p.items.filter { $0.group == group.id }.map(\.text)
-        return members.isEmpty ? nil : "\(group.label): \(members.joined(separator: ", "))"
-    }
-    return AnswerResult(item, isCorrect: isCorrect, correctAnswer: .text(readable.joined(separator: ". ")))
-}
-
 /// Tap the Part: correct only when the selection is exactly the answer spans.
 public func grade(_ item: TapThePart, selectedSpanIds: Set<String>) -> AnswerResult {
     let p = item.payload

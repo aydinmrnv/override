@@ -82,7 +82,7 @@ Every graded item names its method (`verification.method`), matching the "Key ve
 |---|---|---|
 | **Source in exercise** | Spot the Hallucination, Tap the Part (on a source) | Every claim is tagged `supported` (with a source sentence id) or `unsupported`. Anyone can check the key with no outside knowledge. |
 | **Recorded runs** | Pick the Better Prompt, Build the Prompt, Predict What the AI Will Say, Fill the Blank (when the blank changes the output), Prompt Duel checks | The key reflects how today's real models behave, measured, not guessed. |
-| **Cited fact** | Multiple Choice, Order the Steps, Sort It, Tap the Part (on a prompt), Fill the Blank | The key matches a cited source (provider docs, NIST, OWASP, a published case). Token counts come from running the provider's real tokenizer. |
+| **Cited fact** | Multiple Choice, Order the Steps, Tap the Part (on a prompt), Fill the Blank | The key matches a cited source (provider docs, NIST, OWASP, a published case). Token counts come from running the provider's real tokenizer. |
 | **Code execution** | Spot the Bug, Code Review, Predict the Output (AI for Coding) | Unchanged: run in the Docker sandbox. |
 
 ### Source in exercise checks
