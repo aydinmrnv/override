@@ -1,6 +1,6 @@
 import Foundation
 
-/// How often the learner uses AI (docs/19-screens.md, S3 question 1).
+/// How often the learner codes with AI (docs/19-screens.md, S3 question 1).
 ///
 /// Personalizes copy and analytics only. It never changes the path (no placement at launch,
 /// docs/00-decisions.md, Pivot follow-ups).
@@ -11,7 +11,7 @@ public enum AIUseFrequency: String, Codable, Hashable, Sendable, CaseIterable {
     case hardlyEver
 }
 
-/// What the learner uses AI for most (docs/19-screens.md, S3 question 2). Copy only.
+/// What the learner wants to build (docs/19-screens.md, S3 question 2). Copy only.
 public enum AIUsePurpose: String, Codable, Hashable, Sendable, CaseIterable {
     case work
     case school

@@ -48,7 +48,8 @@ enum OnboardingQuestions {
         FrequencyOption(value: $0, label: OnboardingQuestions.label(for: $0))
     }
 
-    static let purpose: [PurposeOption] = AIUsePurpose.allCases.map {
+    /// `writing` is no longer offered, but still decodes for people who picked it earlier.
+    static let purpose: [PurposeOption] = [AIUsePurpose.coding, .work, .school, .everyday].map {
         PurposeOption(value: $0, label: OnboardingQuestions.label(for: $0))
     }
 
@@ -58,20 +59,20 @@ enum OnboardingQuestions {
 
     static func label(for frequency: AIUseFrequency) -> String {
         switch frequency {
-        case .everyDay: String(localized: "Every day", comment: "Onboarding: how often you use AI.")
-        case .fewTimesAWeek: String(localized: "A few times a week", comment: "Onboarding: how often you use AI.")
-        case .nowAndThen: String(localized: "Now and then", comment: "Onboarding: how often you use AI.")
-        case .hardlyEver: String(localized: "Hardly ever", comment: "Onboarding: how often you use AI.")
+        case .everyDay: String(localized: "Every day", comment: "Onboarding: how often you code with AI.")
+        case .fewTimesAWeek: String(localized: "A few times a week", comment: "Onboarding: how often you code with AI.")
+        case .nowAndThen: String(localized: "Now and then", comment: "Onboarding: how often you code with AI.")
+        case .hardlyEver: String(localized: "Hardly ever", comment: "Onboarding: how often you code with AI.")
         }
     }
 
     static func label(for purpose: AIUsePurpose) -> String {
         switch purpose {
-        case .work: String(localized: "Work", comment: "Onboarding: what you use AI for most.")
-        case .school: String(localized: "School", comment: "Onboarding: what you use AI for most.")
-        case .writing: String(localized: "Writing", comment: "Onboarding: what you use AI for most.")
-        case .coding: String(localized: "Coding", comment: "Onboarding: what you use AI for most.")
-        case .everyday: String(localized: "Everyday stuff", comment: "Onboarding: what you use AI for most.")
+        case .work: String(localized: "Software at my job", comment: "Onboarding: what you want to build.")
+        case .school: String(localized: "Projects for school or a course", comment: "Onboarding: what you want to build.")
+        case .writing: String(localized: "Writing", comment: "Onboarding: what you want to build.")
+        case .coding: String(localized: "My own app or side project", comment: "Onboarding: what you want to build.")
+        case .everyday: String(localized: "Not sure yet, I want to learn", comment: "Onboarding: what you want to build.")
         }
     }
 
@@ -90,7 +91,7 @@ private struct QuestionPreview: View {
     var body: some View {
         NavigationStack {
             OnboardingQuestionView(
-                question: "How often do you use AI?",
+                question: "How often do you code with AI?",
                 options: OnboardingQuestions.frequency,
                 selection: $selection,
                 progress: 0.4

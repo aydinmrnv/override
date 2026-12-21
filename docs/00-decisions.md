@@ -12,6 +12,7 @@ Decided by Aydin after trying the first phone build. This **replaces the curricu
 - **Sources:** Anthropic's published guides for coding with Claude come first, then primary docs for web and system design. Lessons teach the ideas and stay usable with any coding agent.
 - **Interaction:** lessons are played, not read. At least half of each lesson is hands-on (System Design, Pack the Context, Drive the Agent). At most two multiple choice questions per lesson. Sort It is retired.
 - **Kept:** the Duolingo format, hearts, streaks, XP, fixed answer keys, the stack, pricing, and the lesson, checkpoint, and boss structure.
+- **Store listing and copy:** App Store name `Override: Build with AI`, subtitle `System design and AI coding`, tagline "Build real software with AI". Easy to change in `Brand` and App Store Connect.
 - **Where any doc still disagrees with this section, this section wins.**
 
 ### Pivot: teach AI prompting and use (2026-12-17)

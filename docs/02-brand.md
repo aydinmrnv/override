@@ -4,13 +4,13 @@
 
 **Working name: Override.** Everything must be built so the name can change with a one-line edit.
 
-- App Store name: `Override: Get Better at AI` (26 characters, decided 2026-12-17, replaces `Override: Code with AI`).
-- Subtitle: `Prompt smarter in 5 min a day` (29 characters, decided 2026-12-17).
+- App Store name: `Override: Build with AI` (23 characters, since the 2026-12-21 refocus, replaces `Override: Get Better at AI`).
+- Subtitle: `System design and AI coding` (27 characters, since 2026-12-21).
 - The working name stays until the name check (issue #10). Only the part before the colon is the brand.
 
 ### Why Override
 - To override is to take control back: you tell the AI what you want, decide if its answer is right, and change it when it isn't.
-- It names the core skill the app teaches: get good answers from AI, and never accept them on trust.
+- It names the core skill the app teaches: direct AI to build good software, and never accept its work on trust.
 
 ### Known considerations
 - "Override" is a common word. Search the App Store, trademarks, and domains before any paid commitment.
@@ -34,14 +34,14 @@ enum Brand {
     static let appName = "Override"
     static let currencyName = "Sparks"
     static let currencyNameSingular = "Spark"
-    static let tagline = "Get better answers from AI"
+    static let tagline = "Build real software with AI"
     static let dailyPuzzleName = "Daily Catch"
 }
 ```
 
 Localized strings reference these through interpolation, for example `"Welcome to %@"` with `Brand.appName`. Renaming = edit `Brand` + App Store metadata + icon.
 
-`Brand.tagline` changed on 2026-12-17 for the pivot. `dailyPuzzleName` is new: the daily puzzle's name appears in copy, share cards, the widget, and notifications, so it lives in `Brand` too. Internal ids (`daily_bugs` table, `DailyBug` feature folder) stay neutral and are not renamed for copy changes.
+`Brand.tagline` changed on 2026-12-21 for the refocus on software engineering. `dailyPuzzleName` is new: the daily puzzle's name appears in copy, share cards, the widget, and notifications, so it lives in `Brand` too. Internal ids (`daily_bugs` table, `DailyBug` feature folder) stay neutral and are not renamed for copy changes.
 
 ## The AI's voice (no mascot)
 
@@ -95,7 +95,7 @@ The modes make it clear when the app is teaching (trust it) versus when the AI i
 | Streak at risk (notification) | "Your streak misses you." |
 | Daily Catch share | "I caught today's AI mistake in 14s. Can you?" |
 | Out of Sparks | "The AI is out of energy for today. Get more Sparks or come back tomorrow." |
-| Paywall headline | "Get better answers from AI. Know when to trust them." |
+| Paywall headline | "Build real software with AI. Know why it works." |
 
 ## Visual identity (summary, details in 11-design.md)
 - One accent color (cobalt) plus neutrals. A warm amber `celebration` color is reserved for the streak flame and celebrations.

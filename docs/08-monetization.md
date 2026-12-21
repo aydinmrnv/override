@@ -114,7 +114,7 @@ Ids must match in App Store Connect, RevenueCat, and `ios/Config/Products.storek
 ## Paywall design rules
 
 The paywall is a **RevenueCat Paywall** (built in the RevenueCat dashboard, styled with our colors and fonts), so copy, layout, and plan order can change without an app update and can be A/B tested with RevenueCat Experiments. These rules apply to whatever is configured there:
-- Headline about outcome, not features: "Get better answers from AI. Know when to trust them."
+- Headline about outcome, not features: "Build real software with AI. Know why it works."
 - Annual plan preselected, showing per-month equivalent ($2.50/month).
 - Clear trial terms and renewal price (App Store requirement).
 - Restore purchases link. Terms and Privacy links.
