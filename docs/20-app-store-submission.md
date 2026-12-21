@@ -78,11 +78,11 @@ Age Suitability URL: leave empty (optional).
 Paste into App Review Information > Notes. Replace `[site]` with the live domain and the brand placeholders with the real words before submitting. Reaching unit 3 takes a reviewer several lessons or checkpoints: see open question 32.
 
 ```
-{appName} teaches people to prompt AI well, in short daily lessons.
+{appName} teaches software engineering with AI, in short daily lessons: directing coding agents, context, web architecture, and system design.
 
 No login is needed. Tap "Start" on the welcome screen to use the app as a guest. Sign in with Apple is optional and only saves progress across devices.
 
-Live AI exercises: the "Prompt Duel" exercise sends the learner's prompt to an AI model through our own backend (no API keys in the app). Output is shown only to that learner, uses structured output with length caps, and the backend refuses requests for harmful content. Whether an answer is right is decided by fixed checks in code, never by the AI's opinion. The first one is in Unit 3 ("Say what you want"), lesson 3. Earlier units can be skipped by passing their checkpoint (80%).
+Live AI exercises: the "Teach It Back" exercise sends the learner's short explanation to an AI model through our own backend (no API keys in the app). Output is shown only to that learner, uses structured output with length caps, and the backend refuses requests for harmful content. Answers are compared with a fixed, stored rubric. The first one is in Unit 3 ("Context: what the AI can see"), lesson 2. Earlier units can be skipped by passing their checkpoint (80%).
 
 Boss levels: each unit ends with one. Free users see a preview; the full level needs a subscription. The first one follows Unit 1's lessons, at the end of the Unit 1 path.
 

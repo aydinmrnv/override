@@ -18,7 +18,7 @@ struct WelcomeView: View {
         VStack(spacing: Spacing.md) {
             ScrollView {
                 VStack(spacing: Spacing.md) {
-                    Image(systemName: "sparkle.magnifyingglass")
+                    Image(systemName: "hammer.fill")
                         .font(.system(.largeTitle))
                         .imageScale(.large)
                         .foregroundStyle(LearnColor.accent)
@@ -28,7 +28,7 @@ struct WelcomeView: View {
                         .font(LearnFont.largeTitle)
                         .foregroundStyle(LearnColor.textPrimary)
                         .accessibilityAddTraits(.isHeader)
-                    Text("The AI answers. You catch what it made up.", comment: "Onboarding welcome headline.")
+                    Text("AI writes the code. You engineer it.", comment: "Onboarding welcome headline.")
                         .font(LearnFont.title)
                         .foregroundStyle(LearnColor.textPrimary)
                     Text(verbatim: Brand.tagline)

@@ -62,14 +62,14 @@ struct OnboardingFlowView: View {
             }
         case .frequency:
             OnboardingQuestionView(
-                question: "How often do you use AI?",
+                question: "How often do you code with AI?",
                 options: OnboardingQuestions.frequency,
                 selection: $store.answers.frequency,
                 progress: flow.progress(at: step)
             ) { advance(from: step) }
         case .purpose:
             OnboardingQuestionView(
-                question: "What do you use it for most?",
+                question: "What do you want to build?",
                 options: OnboardingQuestions.purpose,
                 selection: $store.answers.purpose,
                 progress: flow.progress(at: step)

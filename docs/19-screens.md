@@ -152,7 +152,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **Entry:** first launch; after sign out; after guest "Reset progress".
 - **Layout:**
   1. App icon (64pt), `{appName}` in `.largeTitle`.
-  2. Headline: "The AI answers. You catch what it made up." (the tagline from `Brand.tagline` sits under it in `.subheadline`)
+  2. Headline: "AI writes the code. You engineer it." (the tagline from `Brand.tagline` sits under it in `.subheadline`)
   3. Spacer.
   4. `PrimaryButton` "Start".
   5. Text button "I already have an account".
@@ -170,7 +170,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **Entry:** S1 Start.
 - **Layout:**
   1. Progress bar.
-  2. Source card: a short source (3 to 4 sentences, for example a café's opening hours notice).
+  2. Source card: a short source (3 to 4 sentences, a summary of a small code change).
   3. `AIOutputHeader(.text)` "AI said this" + line: "Here's your summary. Trust me, it's all in there."
   4. Prompt: "Tap the claim that isn't in the source."
   5. `TextBlock` (tappable claims, 3 to 4).
@@ -189,10 +189,10 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **Purpose:** collect how often and what for the learner uses AI, plus the daily goal, for `PATCH /me` (queued if offline). The first two answers personalize copy and analytics only; they never change the path (no placement at launch, decided 2026-12-17).
 - **Layout (each page):** progress bar, question in `.title3` semibold, 3 to 5 `OptionCard`s, `PrimaryButton` "Continue" (disabled until a choice). Tapping a card selects it; no auto-advance (avoids accidental taps).
 - **Questions:**
-  1. "How often do you use AI?" "Every day" / "A few times a week" / "Now and then" / "Hardly ever".
-  2. "What do you use it for most?" "Work" / "School" / "Writing" / "Coding" / "Everyday stuff". Single choice.
+  1. "How often do you code with AI?" "Every day" / "A few times a week" / "Now and then" / "Hardly ever".
+  2. "What do you want to build?" "My own app or side project" / "Software at my job" / "Projects for school or a course" / "Not sure yet, I want to learn". Single choice. Stored as `coding`, `work`, `school`, `everyday`.
   3. "Pick a daily goal." "1 lesson a day (about 5 min)" / "2 lessons a day (about 10 min)" / "3 lessons a day (about 15 min)". Default selected: 1 lesson.
-- **Personalization (copy only):** the use answer picks examples in the lesson start card and the paywall subtitle ("Get better answers at work." / "...for school." / "...when you write." / "...when you code." / "...every day."). "Coding" also shows a one-time note on the path that the AI for Coding unit is at the end.
+- **Personalization:** none at launch. The answers are kept for analytics and later copy.
 - **Analytics:** `onboarding_step` (step: `ai_frequency` / `ai_use` / `daily_goal`, answer: option key).
 - **A11y:** cards are buttons with `.isSelected` trait; the question is a header.
 
@@ -803,7 +803,7 @@ Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03)
 
 ### S48. Streak share card
 - **View:** `StreakShareCard` (same rendering and size).
-- **Card layout:** wordmark, flame, "{streak} day streak", line "Getting better answers from AI.", footer URL.
+- **Card layout:** wordmark, flame, "{streak} day streak", line "Learning to build software with AI.", footer URL.
 - **Share text:** "{streak} days in a row getting better at AI with {appName}. {appStoreURL}"
 
 ---

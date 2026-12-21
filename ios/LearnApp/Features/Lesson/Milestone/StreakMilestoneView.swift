@@ -119,7 +119,7 @@ struct StreakShareCard: View {
             Text(verbatim: "\(days) day streak")
                 .font(LearnFont.largeTitle)
                 .foregroundStyle(LearnColor.textPrimary)
-            Text(verbatim: "Getting better answers from AI.")
+            Text(verbatim: "Learning to build software with AI.")
                 .font(LearnFont.body)
                 .foregroundStyle(LearnColor.textSecondary)
             Spacer(minLength: 0)
