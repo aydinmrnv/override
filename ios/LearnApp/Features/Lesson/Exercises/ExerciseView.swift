@@ -17,6 +17,8 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
     let canCheck: Bool
     let isAnswered: Bool
     let onCheck: () -> Void
+    /// The bottom button. "Check" unless the exercise does something livelier, like "Run it".
+    var checkTitle: LocalizedStringKey = "Check"
     @ViewBuilder let content: Content
     @ViewBuilder let answer: Answer
 
@@ -42,7 +44,7 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
         .onAppear { promptFocused = true }
         .safeAreaInset(edge: .bottom) {
             if !isAnswered {
-                PrimaryButton("Check", action: onCheck)
+                PrimaryButton(checkTitle, action: onCheck)
                     .disabled(!canCheck)
                     .padding(.horizontal, Spacing.screen)
                     .padding(.vertical, Spacing.xs)

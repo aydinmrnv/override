@@ -39,6 +39,9 @@ Every exercise also passes 100% owner review in the review tool.
 | Fill the Blank | authored | No | 0 | A | Cited fact or recorded runs |
 | Sort It | authored | No | 0 | A | Cited fact |
 | Tap the Part | authored / pool | No | 0 | A | Source in exercise or cited fact |
+| System Design | authored | No | 0 | A | Cited fact |
+| Pack the Context | authored | No | 0 | A | Cited fact |
+| Drive the Agent | authored | No | 0 | A | Cited fact |
 | Pick the Better Prompt | authored / pool | No | 0 | A | Recorded runs |
 | Build the Prompt | authored | No | 0 | A | Recorded runs |
 | Predict What the AI Will Say | generated pool | No | 0 | A | Recorded runs |
@@ -56,6 +59,31 @@ Every live type ships with a pre-generated fallback (see `06-ai-system.md`). Che
 
 ## Teach Card
 Unchanged. Woven in before each new idea. 2 to 3 short sentences, an optional tiny example (a short prompt or response, max 6 lines), an optional glossary term. Continue only. No grading, hearts, or XP. Can be reopened from the result banner of the exercises that follow it.
+
+## Hands-on types
+
+Added 2026-12-21 at Aydin's request: lessons should be played, not read. Each one gives the learner something to operate and shows what their choice causes. All three are tier A: the key is fixed and stored, and what plays out on screen is authored, never live.
+
+### System Design
+One architecture diagram (3 to 9 boxes joined by arrows) with three ways to play it:
+- **Build:** drag or tap parts (cache, queue, load balancer) into the empty slots, then tap "Run it". A request travels through the design stop by stop. With a wrong part, it stops there and says what goes wrong ("A queue is for work that can wait. The shopper is waiting now.").
+- **Trace:** tap the boxes in the order a request visits them. The real path plays back either way.
+- **Find:** tap the box that answers the question: the bottleneck, the single point of failure, the box that leaks a secret.
+- **Grading:** every slot holds an accepted part (build), exact order (trace), exact boxes (find). Each part exists once, and at least one is left over.
+- **Accessibility:** everything works by tapping, dragging is optional. VoiceOver reads each box with what it connects to, and each stop of the run is announced. Rows stack at accessibility text sizes. With Reduce Motion the request jumps between boxes instead of gliding.
+
+### Pack the Context
+- A task, a budget, and 4 to 8 things that could go in (files, logs, notes, rules). A meter fills as the learner picks. Over budget, Check is off.
+- In memory file mode the file starts full and the learner cuts lines.
+- After checking, every item says why it helps or hurts.
+- **Grading:** every `must` item in, no `cut` item in, within budget. `ok` items are fine either way.
+
+### Drive the Agent
+- A scripted coding session of 1 to 4 moves. The agent writes, edits, and runs commands; the learner picks what to say or do next.
+- Every choice plays out. A bad move shows what it costs, then rewinds so the learner can try another.
+- It is labeled "Practice session", because the agent's lines are written by us, not recorded from a model.
+- **Grading:** the best move at every step on the first try.
+- **Verified by:** cited fact. The best move must follow from the cited guide, and claims about models stay out of the script.
 
 ## Static types
 

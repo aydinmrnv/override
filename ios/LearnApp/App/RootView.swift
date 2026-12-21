@@ -1,4 +1,5 @@
 import DesignSystem
+import Models
 import SwiftUI
 
 /// The three top-level tabs (docs/10-ios-app.md, Navigation).
@@ -13,13 +14,25 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if onboarding.hasOnboarded {
+            if let exercise = Self.uiTestExercise {
+                StaticExerciseView(exercise: exercise) { _ in }
+            } else if onboarding.hasOnboarded {
                 MainTabsView()
             } else {
                 OnboardingFlowView()
             }
         }
         .animation(reduceMotion ? nil : .easeInOut, value: onboarding.hasOnboarded)
+    }
+
+    /// `-UITestExercise <name>` opens one hands-on exercise on its own, so UI tests reach it
+    /// without playing a lesson. Debug builds only.
+    private static var uiTestExercise: Exercise? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "UITestExercise").flatMap(HandsOnPreviewData.exercise(named:))
+        #else
+        nil
+        #endif
     }
 }
 

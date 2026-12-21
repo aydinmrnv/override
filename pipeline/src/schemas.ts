@@ -52,6 +52,9 @@ export const ExerciseTypeSchema = z.enum([
   "buildThePrompt",
   "predictAISays",
   "spotHallucination",
+  "systemDesign",
+  "packContext",
+  "driveAgent",
 ]);
 export type ExerciseType = z.infer<typeof ExerciseTypeSchema>;
 
@@ -322,6 +325,151 @@ export const ExerciseEnvelopeSchema = z
   .strict();
 export type ExerciseEnvelope = z.infer<typeof ExerciseEnvelopeSchema>;
 
+// ---------------------------------------------------------------------------
+// Hands-on types (software engineering refocus, docs/05-exercise-types.md)
+// ---------------------------------------------------------------------------
+
+/** What a box in a system diagram is. The app picks the icon from this. */
+export const NodeKindSchema = z.enum([
+  "client", "dns", "cdn", "loadBalancer", "gateway", "server", "worker", "cache", "database", "replica", "queue", "storage", "service", "agent", "tool", "file",
+]);
+const ids = z.array(text);
+
+const diagramNode = z
+  .object({
+    id: text,
+    kind: NodeKindSchema.optional(),
+    label: text.max(24),
+    /** Small second line, such as "98% CPU". */
+    detail: text.max(40).optional(),
+    /** Makes the node an empty slot (build mode): component ids that are right here. */
+    accepted: ids.min(1).optional(),
+    /** What happens in the simulated run when a wrong component sits here. */
+    ifWrong: text.max(140).optional(),
+    /** Sharper notes for particular wrong components. */
+    ifWrongBy: z.array(z.object({ component: text, note: text.max(140) }).strict()).optional(),
+  })
+  .strict();
+
+/**
+ * `systemDesign` payload: one architecture diagram, three ways to play it.
+ * - `build`: put components into the empty slots, then watch a request run through.
+ * - `trace`: tap the boxes in the order a request visits them.
+ * - `find`: tap the box that answers the question (the bottleneck, the single point of failure).
+ */
+export const SystemDesignPayloadSchema = z
+  .object({
+    mode: z.enum(["build", "trace", "find"]),
+    prompt: text.max(180),
+    /** Requirements or numbers the design must meet. */
+    facts: z.array(text.max(70)).max(4).optional(),
+    nodes: z.array(diagramNode).min(3).max(9),
+    /** Top to bottom, left to right. Every node sits in exactly one row. */
+    rows: z.array(ids.min(1).max(3)).min(2).max(6),
+    links: z.array(z.object({ from: text, to: text, dashed: z.boolean().optional() }).strict()).min(2),
+    components: z.array(z.object({ id: text, kind: NodeKindSchema, label: text.max(24) }).strict()).min(3).max(6).optional(),
+    /** The request, stop by stop. The run in `build`, the answer in `trace`. */
+    path: z.array(z.object({ node: text, note: text.max(90) }).strict()).min(2).max(8).optional(),
+    answerNodeIds: ids.min(1).optional(),
+  })
+  .strict()
+  .superRefine((p, ctx) => {
+    const issue = (message: string, ...path: (string | number)[]) => ctx.addIssue({ code: "custom", message, path });
+    const nodeIds = new Set(p.nodes.map((n) => n.id));
+    if (nodeIds.size !== p.nodes.length) issue("node ids must be unique", "nodes");
+    const placed = p.rows.flat();
+    if (!unique(placed) || placed.length !== nodeIds.size || placed.some((id) => !nodeIds.has(id))) issue("rows must place every node exactly once", "rows");
+    if (p.links.some((l) => l.from === l.to || !nodeIds.has(l.from) || !nodeIds.has(l.to))) issue("links must join two different nodes", "links");
+    for (const n of p.nodes) if (!p.links.some((l) => l.from === n.id || l.to === n.id)) issue(`node "${n.id}" has no link`, "links");
+    const linked = (a: string, b: string) => p.links.some((l) => (l.from === a && l.to === b) || (l.from === b && l.to === a));
+    if (p.path) {
+      if (p.path.some((s) => !nodeIds.has(s.node))) issue("path must visit nodes in the diagram", "path");
+      else p.path.forEach((s, i) => i > 0 && !linked(p.path![i - 1]!.node, s.node) && issue(`no link between "${p.path![i - 1]!.node}" and "${s.node}"`, "path", i));
+    }
+    const slots = p.nodes.filter((n) => n.accepted);
+    if (p.mode !== "build") {
+      if (slots.length || p.components) issue("only build mode has slots and components", "nodes");
+      if (p.nodes.some((n) => !n.kind)) issue("every node needs a kind", "nodes");
+    }
+    if (p.mode === "build") {
+      if (!slots.length || !p.components || !p.path) return issue("build mode needs slots, components, and a path", "mode");
+      const componentIds = new Set(p.components.map((c) => c.id));
+      if (componentIds.size !== p.components.length) issue("component ids must be unique", "components");
+      if (p.components.length <= slots.length) issue("needs at least one component that is left over", "components");
+      if (p.nodes.some((n) => !n.accepted && !n.kind)) issue("every node that is not a slot needs a kind", "nodes");
+      for (const s of slots) {
+        if (!s.ifWrong) issue(`slot "${s.id}" needs ifWrong`, "nodes");
+        if (s.accepted!.some((id) => !componentIds.has(id))) issue(`slot "${s.id}" accepts an unknown component`, "nodes");
+        if ((s.ifWrongBy ?? []).some((w) => !componentIds.has(w.component) || s.accepted!.includes(w.component))) issue(`slot "${s.id}" ifWrongBy must name wrong components`, "nodes");
+        if (!p.path.some((x) => x.node === s.id)) issue(`the run never reaches slot "${s.id}"`, "path");
+      }
+      if (!assignable(slots.map((s) => s.accepted!))) issue("no way to fill every slot, each component is used once", "components");
+    }
+    if (p.mode === "trace" && !p.path) issue("trace mode needs a path", "path");
+    if (p.mode === "find") {
+      if (!p.answerNodeIds) issue("find mode needs answerNodeIds", "answerNodeIds");
+      else if (!unique(p.answerNodeIds) || p.answerNodeIds.some((id) => !nodeIds.has(id)) || p.answerNodeIds.length >= nodeIds.size) issue("answerNodeIds must be some of the nodes", "answerNodeIds");
+    } else if (p.answerNodeIds) issue("only find mode has answerNodeIds", "answerNodeIds");
+  });
+export type SystemDesignPayload = z.infer<typeof SystemDesignPayloadSchema>;
+
+/** Whether each slot can get its own accepted component. */
+function assignable(slots: string[][], used: ReadonlySet<string> = new Set()): boolean {
+  const [first, ...rest] = slots;
+  if (!first) return true;
+  return first.some((id) => !used.has(id) && assignable(rest, new Set([...used, id])));
+}
+
+/**
+ * `packContext` payload: choose what goes into the AI's context (or stays in a memory file)
+ * within a budget. `must` items are needed, `cut` items hurt, `ok` items are fine either way.
+ */
+export const PackContextPayloadSchema = z
+  .object({
+    prompt: text.max(180),
+    /** What the budget counts, shown on the meter. */
+    unit: z.enum(["tokens", "lines"]),
+    budget: z.int().positive(),
+    /** Memory files start full and get trimmed. Context starts empty. */
+    startsFull: z.boolean().optional(),
+    items: z
+      .array(z.object({ id: text, title: text.max(80), detail: text.max(90).optional(), cost: z.int().positive(), keep: z.enum(["must", "ok", "cut"]), why: text.max(120) }).strict())
+      .min(4)
+      .max(8),
+  })
+  .strict()
+  .refine((p) => unique(p.items.map((i) => i.id)), { message: "item ids must be unique", path: ["items"] })
+  .refine((p) => p.items.some((i) => i.keep === "must") && p.items.some((i) => i.keep === "cut"), { message: "needs at least one must and one cut item", path: ["items"] })
+  .refine((p) => p.items.filter((i) => i.keep === "must").reduce((n, i) => n + i.cost, 0) <= p.budget, { message: "the must items don't fit the budget", path: ["budget"] })
+  .refine((p) => p.items.reduce((n, i) => n + i.cost, 0) > p.budget, { message: "everything fits, so there is nothing to choose", path: ["budget"] });
+export type PackContextPayload = z.infer<typeof PackContextPayloadSchema>;
+
+/**
+ * `driveAgent` payload: a scripted coding session. The agent acts, the learner decides what to
+ * say or do next. Right means the best move at every step on the first try.
+ */
+export const DriveAgentPayloadSchema = z
+  .object({
+    task: text.max(180),
+    steps: z
+      .array(
+        z
+          .object({
+            agent: z.array(z.object({ kind: z.enum(["says", "runs", "edits", "output"]), text: text.max(260) }).strict()).min(1).max(4),
+            question: text.max(90).optional(),
+            choices: z.array(z.object({ text: text.max(200), reply: text.max(200) }).strict()).min(2).max(3),
+            answerIndex: z.int().nonnegative(),
+          })
+          .strict()
+          .refine((s) => s.answerIndex < s.choices.length, { message: "answerIndex must point at one of the choices", path: ["answerIndex"] })
+          .refine((s) => unique(s.choices.map((c) => c.text)), { message: "choices must be distinct", path: ["choices"] }),
+      )
+      .min(1)
+      .max(4),
+  })
+  .strict();
+export type DriveAgentPayload = z.infer<typeof DriveAgentPayloadSchema>;
+
 /** Payload schemas for the types the pipeline can verify today. */
 export const PAYLOAD_SCHEMAS = {
   predictOutput: PredictOutputPayloadSchema,
@@ -335,6 +483,9 @@ export const PAYLOAD_SCHEMAS = {
   buildThePrompt: BuildThePromptPayloadSchema,
   predictAISays: PredictAISaysPayloadSchema,
   spotHallucination: SpotHallucinationPayloadSchema,
+  systemDesign: SystemDesignPayloadSchema,
+  packContext: PackContextPayloadSchema,
+  driveAgent: DriveAgentPayloadSchema,
 } as const satisfies Partial<Record<ExerciseType, z.ZodType>>;
 
 export type VerifiableType = keyof typeof PAYLOAD_SCHEMAS;
@@ -362,6 +513,9 @@ export const ExerciseSchema = z.discriminatedUnion("type", [
   ExerciseEnvelopeSchema.extend({ type: z.literal("buildThePrompt"), payload: BuildThePromptPayloadSchema }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("predictAISays"), payload: PredictAISaysPayloadSchema }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("spotHallucination"), payload: SpotHallucinationPayloadSchema }),
+  ExerciseEnvelopeSchema.extend({ type: z.literal("systemDesign"), payload: SystemDesignPayloadSchema }),
+  ExerciseEnvelopeSchema.extend({ type: z.literal("packContext"), payload: PackContextPayloadSchema }),
+  ExerciseEnvelopeSchema.extend({ type: z.literal("driveAgent"), payload: DriveAgentPayloadSchema }),
 ]);
 export type Exercise = z.infer<typeof ExerciseSchema>;
 

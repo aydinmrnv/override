@@ -90,6 +90,9 @@ async function typeChecks(item: Exercise, deps: VerifyDeps, onRates: (r: RunRate
     case "orderSteps":
     case "sortIt":
     case "tapThePart":
+    case "systemDesign":
+    case "packContext":
+    case "driveAgent":
       return [checkCitedFact(item.basedOn)];
   }
 }

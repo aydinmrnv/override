@@ -23,6 +23,9 @@ public enum ExerciseType: String, Codable, Hashable, Sendable, CaseIterable {
     case buildThePrompt
     case predictAISays
     case spotHallucination
+    case systemDesign
+    case packContext
+    case driveAgent
 }
 
 /// The language an exercise's code is written in (`language` in the envelope).
