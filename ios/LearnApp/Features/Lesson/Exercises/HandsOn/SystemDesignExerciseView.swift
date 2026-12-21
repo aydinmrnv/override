@@ -39,26 +39,12 @@ struct SystemDesignExerciseView: ExerciseView {
             prompt: Text(verbatim: payload.prompt),
             canCheck: isRunning || canCommit,
             isAnswered: result != nil,
-            onCheck: { isRunning ? finish() : commit() },
+            onCheck: check,
             checkTitle: buttonTitle
         ) {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                if let facts = payload.facts { FactList(facts: facts) }
-                SystemDiagram(
-                    payload: payload,
-                    box: box,
-                    requestAt: shownStops > 0 ? run[shownStops - 1].nodeId : nil,
-                    requestFailed: shownStops > 0 && run[shownStops - 1].failed,
-                    onTap: graded == nil ? tapped : nil,
-                    onDrop: graded == nil && payload.mode == .build ? place : nil
-                )
-            }
+            stage
         } answer: {
-            if graded == nil {
-                controls
-            } else {
-                RunLog(stops: Array(run.prefix(shownStops)), payload: payload)
-            }
+            footer
         }
         .task(id: run) { await play() }
         .haptic(.selection, trigger: placements)
@@ -67,6 +53,48 @@ struct SystemDesignExerciseView: ExerciseView {
         .haptic(.selection, trigger: shownStops)
         .haptic(.success, trigger: result?.isCorrect == true)
         .haptic(.error, trigger: result?.isCorrect == false)
+    }
+
+    private var stage: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            if let facts = payload.facts { FactList(facts: facts) }
+            SystemDiagram(
+                payload: payload,
+                box: { box($0) },
+                requestAt: currentStop?.nodeId,
+                requestFailed: currentStop?.failed ?? false,
+                onTap: tapHandler,
+                onDrop: dropHandler
+            )
+        }
+    }
+
+    @ViewBuilder private var footer: some View {
+        if graded == nil {
+            controls
+        } else {
+            RunLog(stops: Array(run.prefix(shownStops)), payload: payload)
+        }
+    }
+
+    /// Where the request is right now.
+    private var currentStop: SystemRunStop? {
+        shownStops > 0 && shownStops <= run.count ? run[shownStops - 1] : nil
+    }
+
+    private var tapHandler: ((String) -> Void)? {
+        guard graded == nil else { return nil }
+        return { tapped($0) }
+    }
+
+    private var dropHandler: ((String, String) -> Bool)? {
+        guard graded == nil, payload.mode == .build else { return nil }
+        return { place($0, in: $1) }
+    }
+
+    /// The bottom button: commits the answer, or skips to the end of the run.
+    private func check() {
+        if isRunning { finish() } else { commit() }
     }
 
     // MARK: Before the run
