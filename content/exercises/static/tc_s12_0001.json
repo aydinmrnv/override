@@ -3,63 +3,102 @@
   "type": "teachCard",
   "unitId": "s12",
   "concepts": [
-    "queues"
+    "big-o"
   ],
+  "language": "javascript",
   "basedOn": [
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     },
     {
-      "label": "Azure Architecture: Competing Consumers pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
   "payload": {
-    "title": "What is a queue?",
-    "body": "Some work can wait. A queue is a line of jobs: your app puts a job in, and a separate program does it later.",
+    "title": "How much slower with more data?",
+    "body": "An algorithm is a list of steps that solves a problem. To compare two of them, do not measure seconds. Ask how the number of steps grows when the data grows.",
     "steps": [
       {
-        "text": "A new user signs up. The app saves the account and puts \"send welcome email\" in the queue.",
-        "flow": {
-          "items": [
-            "Sign-up",
-            "Queue",
-            "Worker",
-            "Email sent"
+        "text": "One step, however much data there is. Example: look up a key in a hash map. This is written O(1).",
+        "table": {
+          "name": "O(1)",
+          "columns": [
+            "items",
+            "steps"
           ],
-          "active": 1
+          "rows": [
+            [
+              "10",
+              "1"
+            ],
+            [
+              "1000",
+              "1"
+            ]
+          ]
         }
       },
       {
-        "text": "The user is done and sees the next page. They did not wait for the email.",
-        "flow": {
-          "items": [
-            "Sign-up",
-            "Queue",
-            "Worker",
-            "Email sent"
+        "text": "One step for each item, such as searching a list. Twice the data takes twice the time. This is O(n), where n is the number of items.",
+        "table": {
+          "name": "O(n)",
+          "columns": [
+            "items",
+            "steps"
           ],
-          "active": 0
+          "rows": [
+            [
+              "10",
+              "10"
+            ],
+            [
+              "1000",
+              "1000"
+            ]
+          ]
         }
       },
       {
-        "text": "A worker is the program that takes jobs from the line and does them, one after another.",
-        "flow": {
-          "items": [
-            "Sign-up",
-            "Queue",
-            "Worker",
-            "Email sent"
+        "text": "Each item with each other item, a loop inside a loop. Twice the data, four times the time. This is O(n^2), \"n squared\".",
+        "table": {
+          "name": "O(n^2)",
+          "columns": [
+            "items",
+            "steps"
           ],
-          "active": 2
-        }
+          "rows": [
+            [
+              "10",
+              "100"
+            ],
+            [
+              "1000",
+              "1000000"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
       },
       {
-        "text": "If the line keeps growing, add more workers."
+        "text": "It looks like this in code.",
+        "code": [
+          "for (const a of people) {",
+          "  for (const b of people) {",
+          "    compare(a, b);",
+          "  }",
+          "}"
+        ],
+        "highlight": [
+          0,
+          1
+        ]
       },
       {
-        "text": "A worker should remove a job only when it is finished. If it crashes halfway, the job is still in the line."
+        "text": "With 10 items you will not notice any of this. With 100,000 items, a loop in a loop means 10 billion steps."
       }
     ]
   }

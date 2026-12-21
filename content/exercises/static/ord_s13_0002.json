@@ -3,35 +3,33 @@
   "type": "orderSteps",
   "unitId": "s13",
   "concepts": [
-    "ci"
+    "race-conditions"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
     },
     {
-      "label": "Claude Code Docs: Automate actions with hooks",
-      "url": "https://code.claude.com/docs/en/hooks-guide"
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
     }
   ],
-  "explanation": "Cheap checks first, so slow ones and people only see what already passed.",
+  "explanation": "Ben saved an old copy. The app should notice that the page changed since he opened it.",
   "payload": {
-    "prompt": "Put these checks in order, from the quickest to the last one before release.",
+    "prompt": "Two people save the same page, and Ana's text is lost. Put the steps in order.",
     "items": [
-      "All tests on the proposed change",
-      "Tests for the changed file",
-      "A person reads the change",
-      "Release",
-      "Formatter runs on save"
+      "Ben opens the page too",
+      "Ben saves and writes over it",
+      "Ana saves her text",
+      "Ana opens the page"
     ],
     "correctOrder": [
-      4,
-      1,
+      3,
       0,
       2,
-      3
+      1
     ]
   }
 }

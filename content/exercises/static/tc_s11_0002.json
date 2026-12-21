@@ -3,48 +3,76 @@
   "type": "teachCard",
   "unitId": "s11",
   "concepts": [
-    "stateless"
+    "hash-maps"
   ],
+  "language": "javascript",
   "basedOn": [
     {
-      "label": "The Twelve-Factor App: Processes",
-      "url": "https://12factor.net/processes"
+      "label": "MDN: Keyed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections"
     },
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "MIT 6.006: Hashing",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec4/"
     }
   ],
   "payload": {
-    "title": "Servers should not remember",
-    "body": "With several servers, your next click may go to a different one. If the first server kept your cart in its own memory, the cart seems to be gone.",
+    "title": "Find it in one step",
+    "body": "Imagine a cloakroom. You do not search all the coats, you hand over ticket 42 and get your coat. A hash map works the same way.",
     "steps": [
       {
-        "text": "Click 1 goes to server A, which remembers the cart. Click 2 goes to server B, which knows nothing.",
+        "text": "A hash map stores pairs: a key and a value. In other languages it is called a dictionary or a hash table.",
+        "table": {
+          "name": "ages",
+          "columns": [
+            "key",
+            "value"
+          ],
+          "rows": [
+            [
+              "ana",
+              "31"
+            ],
+            [
+              "ben",
+              "25"
+            ],
+            [
+              "cleo",
+              "40"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "It turns the key into a box number with a small calculation, called a hash. Then it goes straight to that box.",
         "flow": {
           "items": [
-            "Click 1: server A saves the cart",
-            "Click 2: server B has no cart"
+            "\"ben\"",
+            "hash",
+            "box 5",
+            "25"
           ],
           "active": 1
         }
       },
       {
-        "text": "The fix is a shared store that all servers can read. Now any server can take any click.",
-        "flow": {
-          "items": [
-            "Any click",
-            "Any server",
-            "Shared store with the cart"
-          ],
-          "active": 2
-        }
+        "text": "So it finds a value in about one step, however many there are.",
+        "code": [
+          "const ages = new Map();",
+          "ages.set(\"ben\", 25);",
+          "ages.get(\"ben\");  // 25"
+        ]
       },
       {
-        "text": "A server that keeps nothing of its own is called stateless. You can add one, restart one, or lose one, and nobody notices."
+        "text": "A set is a hash map with only keys. It answers \"have I seen this before?\" and never holds the same thing twice.",
+        "code": [
+          "const seen = new Set([\"a\", \"b\", \"a\"]);",
+          "seen.size;  // 2"
+        ]
       },
       {
-        "text": "Ask this: if this server restarts now, does a user lose something? If yes, it belongs in the shared store."
+        "text": "The price: a hash map uses more memory, and it does not keep things sorted."
       }
     ]
   }

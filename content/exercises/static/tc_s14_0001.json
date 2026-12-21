@@ -3,61 +3,69 @@
   "type": "teachCard",
   "unitId": "s14",
   "concepts": [
-    "reading-diffs"
+    "commits"
   ],
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      "label": "Pro Git",
+      "url": "https://git-scm.com/book/en/v2"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "Pro Git: Undoing Things",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things"
     }
   ],
   "payload": {
-    "title": "How to read a change",
-    "body": "Agents write code quickly, but you are responsible for what you accept. You do not have to read every line with the same care.",
+    "title": "What Git does",
+    "body": "Git remembers every version of your project. With an agent that changes many files in a minute, this is your safety net.",
     "steps": [
       {
-        "text": "Start with the goal: what was this change supposed to do?",
-        "flow": {
-          "items": [
-            "The goal",
-            "Unexpected files",
-            "Risky parts",
-            "The rest"
-          ],
-          "active": 0
-        }
-      },
-      {
-        "text": "Then look for files that should not have changed. Why would a new button color touch the login file?",
+        "text": "You save a version with a commit. It holds the changes, and a message that says why.",
         "code": [
-          "button.css   +2 -2",
-          "auth.js      +14 -9"
-        ],
-        "highlight": [
-          1
+          "git add cart.js",
+          "git commit -m \"Fix total for 0 items\""
         ]
       },
       {
-        "text": "Read the risky parts slowly: money, login, permissions, and anything that deletes data.",
-        "flow": {
-          "items": [
-            "The goal",
-            "Unexpected files",
-            "Risky parts",
-            "The rest"
+        "text": "All commits together are the history. You can go back to any of them.",
+        "table": {
+          "name": "history",
+          "columns": [
+            "commit",
+            "message"
           ],
-          "active": 2
+          "rows": [
+            [
+              "c3",
+              "Fix total for 0 items"
+            ],
+            [
+              "b2",
+              "Add the cart page"
+            ],
+            [
+              "a1",
+              "First version"
+            ]
+          ]
         }
       },
       {
-        "text": "Size is not risk. Three lines that decide who is an admin matter more than 300 lines of help text."
+        "text": "A diff shows what changed: minus is the old line, plus is the new one.",
+        "code": [
+          "- total = 0",
+          "+ total = sum(items)"
+        ]
       },
       {
-        "text": "If a change is too big to follow, ask the agent to split it."
+        "text": "Small commits are easier to read and to undo. One commit, one purpose.",
+        "note": {
+          "label": "A good message",
+          "text": "Fix total for 0 items. Not: \"changes\", \"stuff\", \"final 2\"."
+        }
+      },
+      {
+        "text": "A file that must never be in Git, such as one with passwords, goes on a list called .gitignore."
       }
     ]
   }

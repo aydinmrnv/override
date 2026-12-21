@@ -3,139 +3,112 @@
   "type": "systemDesign",
   "unitId": "s12",
   "concepts": [
-    "queues"
+    "binary-search"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+      "label": "NIST: Binary search",
+      "url": "https://xlinux.nist.gov/dads/HTML/binarySearch.html"
     },
     {
-      "label": "Azure Architecture: Competing Consumers pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
-  "explanation": "Do now what the user waits for. Put the rest in a queue.",
+  "explanation": "After the first guess, the numbers 1 to 4 are out. The middle of 5, 6, 7 is 6.",
   "payload": {
-    "mode": "build",
-    "prompt": "Sign-up is slow because it also makes a welcome video. Add the part that lets the video wait.",
-    "facts": [
-      "The user only needs to know they are in",
-      "The video can arrive in a minute"
-    ],
+    "mode": "trace",
+    "prompt": "Guess the number 6. Always take the middle, then keep the correct half. Tap the guesses.",
     "nodes": [
       {
-        "id": "u",
-        "kind": "client",
-        "label": "New user"
+        "id": "a",
+        "kind": "item",
+        "label": "4",
+        "detail": "the middle of 1 to 7"
       },
       {
-        "id": "s",
-        "kind": "server",
-        "label": "Sign-up"
+        "id": "b",
+        "kind": "item",
+        "label": "2"
       },
       {
-        "id": "s1",
-        "label": "Holds the job",
-        "accepted": [
-          "q"
-        ],
-        "ifWrong": "Sign-up still waits for the video.",
-        "ifWrongBy": [
-          {
-            "component": "cache",
-            "note": "A new user has a new video. There is nothing to reuse."
-          },
-          {
-            "component": "lb",
-            "note": "It hands over requests that wait for an answer. You want nobody to wait."
-          }
-        ]
+        "id": "c",
+        "kind": "item",
+        "label": "6"
       },
       {
-        "id": "w",
-        "kind": "worker",
-        "label": "Video worker"
+        "id": "d",
+        "kind": "item",
+        "label": "1"
+      },
+      {
+        "id": "e",
+        "kind": "item",
+        "label": "3"
+      },
+      {
+        "id": "f",
+        "kind": "item",
+        "label": "5"
+      },
+      {
+        "id": "g",
+        "kind": "item",
+        "label": "7"
       }
     ],
     "rows": [
       [
-        "u"
+        "a"
       ],
       [
-        "s"
+        "b",
+        "c"
       ],
       [
-        "s1"
+        "d",
+        "e"
       ],
       [
-        "w"
+        "f",
+        "g"
       ]
     ],
     "links": [
       {
-        "from": "u",
-        "to": "s"
+        "from": "a",
+        "to": "b"
       },
       {
-        "from": "s",
-        "to": "s1"
+        "from": "a",
+        "to": "c"
       },
       {
-        "from": "s1",
-        "to": "w"
-      }
-    ],
-    "components": [
-      {
-        "id": "lb",
-        "kind": "loadBalancer",
-        "label": "Load balancer"
+        "from": "b",
+        "to": "d"
       },
       {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Cache"
+        "from": "b",
+        "to": "e"
       },
       {
-        "id": "q",
-        "kind": "queue",
-        "label": "Queue"
+        "from": "c",
+        "to": "f"
+      },
+      {
+        "from": "c",
+        "to": "g"
       }
     ],
     "path": [
       {
-        "node": "u",
-        "note": "Signs up"
+        "node": "a",
+        "note": "6 is bigger than 4"
       },
       {
-        "node": "s",
-        "note": "Saves the account"
-      },
-      {
-        "node": "s1",
-        "note": "\"Make a video for Ana\""
-      },
-      {
-        "node": "s",
-        "note": "Replies in 0.2 s"
-      },
-      {
-        "node": "u",
-        "note": "Is in"
-      },
-      {
-        "node": "s",
-        "note": "Meanwhile, elsewhere"
-      },
-      {
-        "node": "s1",
-        "note": "Passes the job on"
-      },
-      {
-        "node": "w",
-        "note": "Makes the video"
+        "node": "c",
+        "note": "Found it"
       }
     ]
   }

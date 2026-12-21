@@ -3,70 +3,70 @@
   "type": "teachCard",
   "unitId": "s12",
   "concepts": [
-    "retries"
+    "sorting"
   ],
+  "language": "javascript",
   "basedOn": [
     {
-      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
-      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+      "label": "MDN: Array sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
     },
     {
-      "label": "Azure Architecture: Retry pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
   "payload": {
-    "title": "Trying again the right way",
-    "body": "Short failures are normal. Often the same request works a second later, so your program can try again. That is a retry.",
+    "title": "Sorting",
+    "body": "Sorted data is easier to search, to read, and to compare. Every language can sort for you, so the question is what \"in order\" means.",
     "steps": [
       {
-        "text": "Wait longer after each try. This gives the other service time to recover.",
+        "text": "You hand the sort a rule that compares two items. A negative result means that a comes first.",
         "code": [
-          "try 1: wait 1 s",
-          "try 2: wait 2 s",
-          "try 3: wait 4 s",
-          "then give up"
+          "prices.sort((a, b) => a - b);"
         ]
       },
       {
-        "text": "Add a little randomness to each wait. Otherwise thousands of apps all come back in the same second."
-      },
-      {
-        "text": "Retry only errors that can pass, such as a timeout or a 503. A 400 or 403 fails the same way every time.",
+        "text": "The result: smallest first.",
         "table": {
           "columns": [
-            "Error",
-            "Retry?"
+            "before",
+            "after"
           ],
           "rows": [
             [
-              "Timeout",
-              "yes"
+              "40",
+              "5"
             ],
             [
-              "503 unavailable",
-              "yes"
+              "5",
+              "12"
             ],
             [
-              "400 bad request",
-              "no"
-            ],
-            [
-              "403 not allowed",
-              "no"
+              "12",
+              "40"
             ]
           ]
-        },
+        }
+      },
+      {
+        "text": "In JavaScript, sort without a rule compares items as text. \"10\" comes before \"9\", because 1 comes before 9.",
+        "code": [
+          "[9, 10, 1].sort();",
+          "// 1, 10, 9"
+        ],
         "highlight": [
-          0,
           1
         ]
       },
       {
-        "text": "Retry in one place only. If three layers each try 3 times, one click becomes 27 calls.",
+        "text": "For a second rule, compare the next field when the first is equal.",
         "code": [
-          "3 x 3 x 3 = 27"
+          "a.price - b.price || a.id - b.id"
         ]
+      },
+      {
+        "text": "Good sorting takes about n times log n steps: a million items in about 20 million steps. A home-made one often needs n squared, which is a trillion."
       }
     ]
   }

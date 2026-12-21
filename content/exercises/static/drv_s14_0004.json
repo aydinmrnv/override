@@ -3,41 +3,45 @@
   "type": "driveAgent",
   "unitId": "s14",
   "concepts": [
-    "secrets"
+    "branches"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secrets Management",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+      "label": "Pro Git: Basic Branching and Merging",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
     },
     {
-      "label": "The Twelve-Factor App: Config",
-      "url": "https://12factor.net/config"
+      "label": "GitHub Docs: GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow"
     }
   ],
-  "explanation": "Give it a safe place to work instead of the real keys.",
+  "explanation": "Experiments go on a branch. Main stays ready for a quick fix.",
   "payload": {
-    "task": "The agent needs the database to test something.",
+    "task": "You ask an agent to try a new design for the whole app.",
     "steps": [
       {
         "agent": [
           {
             "kind": "says",
-            "text": "Please paste the live database password so I can check."
+            "text": "Ready to start. I am on the branch \"main\"."
           }
         ],
         "choices": [
           {
-            "text": "Paste it, but tell it to forget the password as soon as the test is over.",
-            "reply": "It is now in the chat history and in a log."
+            "text": "Make a backup of the project and then work on main.",
+            "reply": "Main is still in pieces, and the backup gets older."
           },
           {
-            "text": "Use the test database. Its settings are already in your environment.",
-            "reply": "It tests on fake data. Nothing real is at risk."
+            "text": "Go ahead, we can always undo it later if it looks bad.",
+            "reply": "Halfway through, a customer needs a quick fix. Main is in pieces."
+          },
+          {
+            "text": "Create a new branch for this first.",
+            "reply": "You fix the bug on main in 5 minutes, while the design grows on the side."
           }
         ],
-        "answerIndex": 1,
+        "answerIndex": 2,
         "question": "What do you do next?"
       }
     ]

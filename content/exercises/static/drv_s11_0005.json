@@ -3,37 +3,49 @@
   "type": "driveAgent",
   "unitId": "s11",
   "concepts": [
-    "tradeoffs"
+    "stacks-queues"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Anthropic: Building effective agents",
-      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
+    },
+    {
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     }
   ],
-  "explanation": "Every part you add is a part that can break. Add it when a number says so.",
+  "explanation": "The code used a stack where people expect a queue.",
   "payload": {
-    "task": "Your app has 200 users a day. The agent has ideas.",
+    "task": "Customers complain that some support questions wait for days.",
     "steps": [
       {
         "agent": [
           {
+            "kind": "output",
+            "text": "const next = tickets.pop();"
+          },
+          {
             "kind": "says",
-            "text": "I suggest 6 servers, 2 caches, 3 replicas, and a queue."
+            "text": "pop takes the ticket that was added last."
           }
         ],
         "choices": [
           {
-            "text": "What do we measure today, and which part is close to its limit?",
-            "reply": "Nothing is above 5%. One server and a good backup it is."
+            "text": "Pick a random ticket each time, so it is fair to everyone.",
+            "reply": "Some people are lucky. Others still wait for days."
           },
           {
-            "text": "Do it. If the app gets popular one day, we will be glad that it is ready.",
-            "reply": "You now look after 12 machines for 200 people."
+            "text": "Good, new questions are answered while they are fresh.",
+            "reply": "And the oldest one stays at the bottom of the pile forever."
+          },
+          {
+            "text": "Take the oldest ticket first. This should be a queue.",
+            "reply": "First come, first served. Nobody waits for days."
           }
         ],
-        "answerIndex": 0,
+        "answerIndex": 2,
         "question": "What do you do next?"
       }
     ]

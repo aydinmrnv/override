@@ -1,0 +1,49 @@
+{
+  "id": "drv_s18_0003",
+  "type": "driveAgent",
+  "unitId": "s18",
+  "concepts": [
+    "secrets"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Secrets Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    },
+    {
+      "label": "The Twelve-Factor App: Config",
+      "url": "https://12factor.net/config"
+    }
+  ],
+  "explanation": "A leaked key is no longer yours. Replace it first, tidy up after.",
+  "payload": {
+    "task": "You find a live key in last month's commit.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can delete that line and commit again."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, gone.",
+            "reply": "It is still in the history. Everybody's copy has it."
+          },
+          {
+            "text": "Nobody saw it.",
+            "reply": "Bots look through public code for keys all day."
+          },
+          {
+            "text": "First cancel the key and make a new one. Then clean up.",
+            "reply": "The old key is dead, wherever it is."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

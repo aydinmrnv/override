@@ -1,0 +1,53 @@
+{
+  "id": "drv_s18_0007",
+  "type": "driveAgent",
+  "unitId": "s18",
+  "concepts": [
+    "permissions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Configure permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "label": "Claude Code Docs: Security",
+      "url": "https://code.claude.com/docs/en/security"
+    }
+  ],
+  "explanation": "Allow the boring things, so the important questions get your attention.",
+  "payload": {
+    "task": "It asks again and again for permission.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "npm run lint"
+          },
+          {
+            "kind": "says",
+            "text": "May I? (request 34 today)"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Allow everything from now on. It has asked 34 times and it was always fine.",
+            "reply": "Request 35 deletes a branch. It did not have to ask."
+          },
+          {
+            "text": "Always allow lint and tests. Keep asking for the rest.",
+            "reply": "34 questions become 3. You read those 3."
+          },
+          {
+            "text": "Click yes without reading.",
+            "reply": "You are a very slow \"allow everything\"."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

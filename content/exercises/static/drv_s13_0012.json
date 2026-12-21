@@ -1,0 +1,81 @@
+{
+  "id": "drv_s13_0012",
+  "type": "driveAgent",
+  "unitId": "s13",
+  "concepts": [
+    "race-conditions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Memory management",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+    },
+    {
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "label": "MDN: Promise.all",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+    }
+  ],
+  "explanation": "Let go of what you do not need, and do not queue up things that can wait together.",
+  "payload": {
+    "task": "First report: \"It gets slower and slower, then it closes.\"",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "photos shown:    20\nphotos in memory: 30,000"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Ask your friend to use a phone with more memory in it.",
+            "reply": "They have the newest one."
+          },
+          {
+            "text": "Make every photo half as big, then it fits in the memory.",
+            "reply": "It fits. With 60,000 photos, it crashes again."
+          },
+          {
+            "text": "Keep only the photos on screen in memory.",
+            "reply": "200 MB, however far they scroll."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "await load(photo1)\nawait load(photo2)\nawait load(photo3) ..."
+          },
+          {
+            "kind": "says",
+            "text": "Second report: the 20 photos on screen appear one by one."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Show the text \"please wait\" until all of them are there.",
+            "reply": "Now they wait and read."
+          },
+          {
+            "text": "Load the 20 photos on screen at the same time.",
+            "reply": "They all appear at once."
+          },
+          {
+            "text": "Load all the 30,000 photos first, then it is quick later.",
+            "reply": "See the first report."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

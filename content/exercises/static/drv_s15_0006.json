@@ -3,38 +3,74 @@
   "type": "driveAgent",
   "unitId": "s15",
   "concepts": [
-    "parallel-sessions"
+    "tradeoffs"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Run parallel sessions with worktrees",
-      "url": "https://code.claude.com/docs/en/worktrees"
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    },
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
     }
   ],
-  "explanation": "The limit is not how many agents you can start. It is how much you can check.",
+  "explanation": "A design is a guess until you load it and break it on purpose.",
   "payload": {
-    "task": "Four agents are running. Your job is now to review.",
+    "task": "8:30. One last check.",
     "steps": [
       {
         "agent": [
           {
             "kind": "says",
-            "text": "Agent 5 is free. Shall I start something?"
+            "text": "Everything is deployed. I think it will hold."
           }
         ],
         "choices": [
           {
-            "text": "Not until I have reviewed what is waiting.",
-            "reply": "You read two changes properly. One had a bug."
+            "text": "Send 20 times the normal traffic at a test copy now.",
+            "reply": "It falls over at 14 times: too few database connections. Fixed by 8:50."
           },
           {
-            "text": "Yes, start something. A free agent is a wasted agent.",
-            "reply": "Six changes wait for you. You start to approve without reading."
+            "text": "Think positive.",
+            "reply": "It fell over at 14 times. At 9:06. With everyone watching."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "loadtest --rate 20x"
+          },
+          {
+            "kind": "output",
+            "text": "ok, slowest page 420 ms"
+          },
+          {
+            "kind": "says",
+            "text": "What if server A dies at 9:10?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Stop server A in the test and watch.",
+            "reply": "The balancer moves everyone to B. It is slower, and it stays up."
+          },
+          {
+            "text": "It will not. It ran fine for two years.",
+            "reply": "It might. Now is the free moment to find out."
           }
         ],
         "answerIndex": 0,

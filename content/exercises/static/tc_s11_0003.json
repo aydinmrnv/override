@@ -3,60 +3,84 @@
   "type": "teachCard",
   "unitId": "s11",
   "concepts": [
-    "caching"
+    "stacks-queues"
   ],
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     },
     {
-      "label": "MDN: HTTP caching",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     }
   ],
   "payload": {
-    "title": "What is a cache?",
-    "body": "A cache is a fast place to keep an answer you will need again. It saves you from asking the database the same question many times.",
+    "title": "Who goes first?",
+    "body": "Sometimes the order is everything. Two simple structures decide who is next.",
     "steps": [
       {
-        "text": "First, the server looks in the cache.",
+        "text": "A stack is a pile of plates. You add on top and take from the top: last in, first out.",
         "flow": {
           "items": [
-            "Server",
-            "Cache",
-            "Database"
-          ],
-          "active": 1
-        }
-      },
-      {
-        "text": "If the answer is not there, that is a miss. The server asks the database.",
-        "flow": {
-          "items": [
-            "Server",
-            "Cache",
-            "Database"
+            "Plate 1",
+            "Plate 2",
+            "Plate 3 (top)"
           ],
           "active": 2
         }
       },
       {
-        "text": "Then the server saves a copy in the cache. The next request finds it there, and that is a hit.",
+        "text": "Undo works like this. The last thing you did is the first thing to be undone.",
+        "table": {
+          "name": "undo stack",
+          "columns": [
+            "step",
+            "action"
+          ],
+          "rows": [
+            [
+              "3",
+              "make bold"
+            ],
+            [
+              "2",
+              "add picture"
+            ],
+            [
+              "1",
+              "type title"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "A queue is the line at a bakery. You join at the end, and the front is served first: first in, first out.",
         "flow": {
           "items": [
-            "Database answers",
-            "Server",
-            "Copy saved in the cache"
+            "Front: Ana",
+            "Ben",
+            "Cleo: end"
           ],
-          "active": 2
+          "active": 0
         }
       },
       {
-        "text": "The price: a copy can be old. Decide how old an answer may be. A product photo may be a day old, a bank balance may not."
+        "text": "Print jobs, orders, and background jobs wait in queues, so nobody is skipped.",
+        "flow": {
+          "items": [
+            "Job 1",
+            "Job 2",
+            "Job 3"
+          ],
+          "active": 0
+        }
       },
       {
-        "text": "When a price changes, delete its copy from the cache. Set a time limit too, in case that fails."
+        "text": "Your program uses a stack too. When a function calls another one, it waits on the \"call stack\" until that one is finished."
       }
     ]
   }

@@ -3,124 +3,82 @@
   "type": "systemDesign",
   "unitId": "s13",
   "concepts": [
-    "fresh-review"
+    "async"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
     },
     {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
+      "label": "MDN: Promise.all",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
     }
   ],
-  "explanation": "A reviewer that did not write it sees what is there, not what was meant.",
+  "explanation": "The app only waits in this one function. Buttons and scrolling still work.",
   "payload": {
-    "mode": "build",
-    "prompt": "An agent wrote 300 lines. Add someone who checks the work and did not write it.",
-    "facts": [
-      "The writer thinks its own code is fine",
-      "You want bugs, not style tips"
-    ],
+    "mode": "trace",
+    "prompt": "The app loads your profile. Tap the path of the request.",
     "nodes": [
       {
-        "id": "w",
-        "kind": "agent",
-        "label": "Writer agent"
-      },
-      {
-        "id": "c",
-        "kind": "file",
-        "label": "The change"
-      },
-      {
-        "id": "s1",
-        "label": "Reads it cold",
-        "accepted": [
-          "rev"
-        ],
-        "ifWrong": "Nobody looked at it but the author.",
-        "ifWrongBy": [
-          {
-            "component": "same",
-            "note": "It remembers why it did everything, and agrees with itself."
-          },
-          {
-            "component": "cache",
-            "note": "A cache remembers answers. It has no opinion about code."
-          }
-        ]
-      },
-      {
-        "id": "y",
+        "id": "a",
         "kind": "client",
-        "label": "You",
-        "detail": "decide"
+        "label": "App",
+        "detail": "keeps running"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database"
       }
     ],
     "rows": [
       [
-        "w"
+        "a"
       ],
       [
-        "c"
+        "s"
       ],
       [
-        "s1"
-      ],
-      [
-        "y"
+        "d"
       ]
     ],
     "links": [
       {
-        "from": "w",
-        "to": "c"
+        "from": "a",
+        "to": "s"
       },
       {
-        "from": "c",
-        "to": "s1"
-      },
-      {
-        "from": "s1",
-        "to": "y"
-      }
-    ],
-    "components": [
-      {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Cache"
-      },
-      {
-        "id": "same",
-        "kind": "client",
-        "label": "The same chat"
-      },
-      {
-        "id": "rev",
-        "kind": "agent",
-        "label": "Fresh reviewer"
+        "from": "s",
+        "to": "d"
       }
     ],
     "path": [
       {
-        "node": "w",
-        "note": "Finishes the change"
+        "node": "a",
+        "note": "Asks and goes on"
       },
       {
-        "node": "c",
-        "note": "300 new lines"
+        "node": "s",
+        "note": "Asks the database"
       },
       {
-        "node": "s1",
-        "note": "\"Line 88 fails when the list is empty\""
+        "node": "d",
+        "note": "Finds the profile"
       },
       {
-        "node": "y",
-        "note": "Real bug. Fix it."
+        "node": "s",
+        "note": "Sends it back"
+      },
+      {
+        "node": "a",
+        "note": "Continues after await"
       }
     ]
   }

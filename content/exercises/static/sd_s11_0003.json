@@ -3,102 +3,75 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "load-balancing"
+    "stacks-queues"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     },
     {
-      "label": "The Twelve-Factor App: Processes",
-      "url": "https://12factor.net/processes"
-    },
-    {
-      "label": "Azure Architecture: Health Endpoint Monitoring pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     }
   ],
-  "explanation": "Health checks tell the balancer who is alive. The visitor never notices.",
+  "explanation": "A stack gives things back in reverse order.",
   "payload": {
     "mode": "trace",
-    "prompt": "Server B just crashed. A new request arrives. Tap the boxes it goes through, in order.",
-    "facts": [
-      "The balancer already knows B is down"
-    ],
+    "prompt": "Undo: the last action goes first. Tap the actions in the order they are undone.",
     "nodes": [
       {
-        "id": "u",
-        "kind": "client",
-        "label": "Visitor"
-      },
-      {
-        "id": "l",
-        "kind": "loadBalancer",
-        "label": "Load balancer",
-        "detail": "checks health"
-      },
-      {
         "id": "a",
-        "kind": "server",
-        "label": "Server A",
-        "detail": "healthy"
+        "kind": "item",
+        "label": "Make it bold",
+        "detail": "done last"
       },
       {
         "id": "b",
-        "kind": "server",
-        "label": "Server B",
-        "detail": "no answer"
+        "kind": "item",
+        "label": "Add a picture"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "Type the title",
+        "detail": "done first"
       }
     ],
     "rows": [
       [
-        "u"
+        "a"
       ],
       [
-        "l"
-      ],
-      [
-        "a",
         "b"
+      ],
+      [
+        "c"
       ]
     ],
     "links": [
       {
-        "from": "u",
-        "to": "l"
+        "from": "a",
+        "to": "b"
       },
       {
-        "from": "l",
-        "to": "a"
-      },
-      {
-        "from": "l",
-        "to": "b",
-        "dashed": true
+        "from": "b",
+        "to": "c"
       }
     ],
     "path": [
       {
-        "node": "u",
-        "note": "Opens the site"
-      },
-      {
-        "node": "l",
-        "note": "B failed its health check"
-      },
-      {
         "node": "a",
-        "note": "Gets the request"
+        "note": "Bold is gone"
       },
       {
-        "node": "l",
-        "note": "Passes the answer back"
+        "node": "b",
+        "note": "The picture is gone"
       },
       {
-        "node": "u",
-        "note": "Sees the page"
+        "node": "c",
+        "note": "The title is gone"
       }
     ]
   }

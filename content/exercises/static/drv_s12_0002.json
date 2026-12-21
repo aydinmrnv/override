@@ -3,66 +3,46 @@
   "type": "driveAgent",
   "unitId": "s12",
   "concepts": [
-    "idempotency"
+    "big-o"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "MDN Glossary: Idempotent",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     },
     {
-      "label": "Stripe Docs: Idempotent requests",
-      "url": "https://docs.stripe.com/api/idempotent_requests"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "A retry must be safe to repeat. A key lets the server recognize the second try.",
+  "explanation": "Look at how the time grows, not only at the first number. Test with as much data as you will really have.",
   "payload": {
-    "task": "A customer pays. The network drops before the reply. The app tries again.",
+    "task": "Two versions of a search.",
     "steps": [
       {
         "agent": [
           {
             "kind": "output",
-            "text": "POST /charge  (no reply)\nPOST /charge  200 OK"
+            "text": "A: 2 ms with 100 items\n   2,000 ms with 100,000 items\nB: 9 ms with 100 items\n   11 ms with 100,000 items"
           }
         ],
-        "question": "No reply came the first time. What could have happened?",
+        "question": "Your shop has 80,000 products. Which one do you take?",
         "choices": [
           {
-            "text": "The customer may be charged twice.",
-            "reply": "Right. No reply does not mean nothing happened."
+            "text": "Neither. Ask the agent to write a third one from scratch.",
+            "reply": "B is already there and does the job."
           },
           {
-            "text": "Only the second one counted, since the first got no reply.",
-            "reply": "The first charge worked too. Only its reply got lost."
-          }
-        ],
-        "answerIndex": 0
-      },
-      {
-        "agent": [
-          {
-            "kind": "says",
-            "text": "How should I prevent that?"
-          }
-        ],
-        "choices": [
-          {
-            "text": "Ask the customer to check their bank.",
-            "reply": "They do. Then they call you."
+            "text": "A, because it was more than 4 times faster in the first test.",
+            "reply": "Fast with 100 items. Your customers wait 2 seconds."
           },
           {
-            "text": "Never try again.",
-            "reply": "Now some orders are never paid, and nobody knows which."
-          },
-          {
-            "text": "Send a unique key with each payment. Same key: return the first result.",
-            "reply": "Two requests, one key, one charge."
+            "text": "B, because it barely slows down with more items.",
+            "reply": "About 11 ms, and still quick next year."
           }
         ],
-        "answerIndex": 2,
-        "question": "What do you do next?"
+        "answerIndex": 2
       }
     ]
   }

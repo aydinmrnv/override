@@ -3,50 +3,42 @@
   "type": "driveAgent",
   "unitId": "s13",
   "concepts": [
-    "debugging"
+    "async"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "MDN: Promise.all",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
     }
   ],
-  "explanation": "An empty catch hides the error. The bug is still there, and now nobody sees it.",
+  "explanation": "One after the other adds up the waiting. Together, you wait only for the slowest.",
   "payload": {
-    "task": "The page crashes on some profiles.",
+    "task": "The start page takes 3 seconds.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "edits",
-            "text": "profile.js"
-          },
-          {
             "kind": "output",
-            "text": "try { show(user) } catch {}"
-          },
-          {
-            "kind": "says",
-            "text": "No more crashes!"
+            "text": "const news = await loadNews();    // 1 s\nconst shop = await loadShop();    // 1 s\nconst mail = await loadMail();    // 1 s"
           }
         ],
+        "question": "None of them needs the others. What do you ask for?",
         "choices": [
           {
-            "text": "That hides it. Why does show(user) crash for these users?",
-            "reply": "They have no photo. It shows a default picture now."
+            "text": "Start all three at once, then wait for them together.",
+            "reply": "1 second: as long as the slowest one."
           },
           {
-            "text": "Smart.",
-            "reply": "Those profiles are now blank, and nobody gets an error to look at."
+            "text": "Remove the word await, so that nobody has to wait anymore.",
+            "reply": "The page is fast and empty."
+          },
+          {
+            "text": "Load the mail first, because that is what people want.",
+            "reply": "A different order, still 3 seconds."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "answerIndex": 0
       }
     ]
   }

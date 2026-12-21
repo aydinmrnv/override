@@ -3,41 +3,45 @@
   "type": "driveAgent",
   "unitId": "s13",
   "concepts": [
-    "fresh-review"
+    "threads"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
     },
     {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
     }
   ],
-  "explanation": "Spend review where a mistake costs the most.",
+  "explanation": "The photos do not need each other, so each core can take its share.",
   "payload": {
-    "task": "Two features are finished. One reviewer is free.",
+    "task": "You have 10,000 photos to make smaller. The computer has 8 cores.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "Feature A: 4 lines in the footer. Feature B: new payment code. Which gets the review?"
+            "kind": "output",
+            "text": "core 1: 100% busy\ncore 2 to 8: idle\ntime left: 80 minutes"
           }
         ],
         "choices": [
           {
-            "text": "The payment code.",
-            "reply": "It finds a refund that could run twice."
+            "text": "Use await for every photo, so that nothing blocks.",
+            "reply": "Resizing is work, not waiting. Still one core."
           },
           {
-            "text": "The footer, it is quicker.",
-            "reply": "The footer is fine. It was always going to be fine."
+            "text": "Buy a computer with 16 cores instead of these 8.",
+            "reply": "1 busy core, 15 idle ones."
+          },
+          {
+            "text": "Split the photos over 8 workers.",
+            "reply": "All 8 cores are busy. About 10 minutes."
           }
         ],
-        "answerIndex": 0,
+        "answerIndex": 2,
         "question": "What do you do next?"
       }
     ]

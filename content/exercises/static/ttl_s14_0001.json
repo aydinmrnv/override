@@ -3,29 +3,28 @@
   "type": "tapTheLine",
   "unitId": "s14",
   "concepts": [
-    "reading-diffs"
+    "commits"
   ],
   "difficulty": 2,
   "language": "javascript",
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      "label": "Pro Git",
+      "url": "https://git-scm.com/book/en/v2"
     }
   ],
-  "explanation": "It deletes every old post, not only drafts. The filter for drafts is missing.",
+  "explanation": "A minus means the line is gone. Now an order with a total of 0 is charged as well.",
   "payload": {
-    "prompt": "This should delete old drafts. Tap the line that would delete too much.",
+    "prompt": "Tap the line in this diff that removes a check.",
     "code": [
-      "async function cleanUp(db) {",
-      "  const old = daysAgo(30);",
-      "  await db.posts.delete({",
-      "    before: old",
-      "  });",
-      "}"
+      "  function pay(order) {",
+      "-   if (order.total <= 0) return;",
+      "+   log(\"paying\", order.id);",
+      "    charge(order.total);",
+      "  }"
     ],
     "answerLines": [
-      2
+      1
     ]
   }
 }

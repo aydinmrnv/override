@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s12",
   "concepts": [
-    "retries"
+    "big-o"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
-  "explanation": "The wait doubled from 1 to 2 seconds. Waiting longer each time gives a tired service room to recover.",
+  "explanation": "From 1 to 100 to 10,000 ms: each step is 100 times slower. That is a loop inside a loop.",
   "payload": {
-    "task": "Read this retry log.",
+    "task": "Explain these times.",
     "source": [
       {
         "id": "src1",
-        "text": "Try 1: timeout, wait 1 s",
+        "text": "100 items: 1 ms",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "Try 2: timeout, wait 2 s",
+        "text": "1,000 items: 100 ms",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Try 3: ok",
+        "text": "10,000 items: 10,000 ms",
         "role": "source",
         "break": true
       }
@@ -37,7 +37,7 @@
     "answer": [
       {
         "id": "a1",
-        "text": "It worked on the third try.",
+        "text": "10,000 items took 10 seconds.",
         "role": "ai",
         "supportedBy": [
           "src3"
@@ -45,16 +45,17 @@
       },
       {
         "id": "a2",
-        "text": "Two tries timed out.",
+        "text": "It gets slower with more items.",
         "role": "ai",
         "supportedBy": [
           "src1",
-          "src2"
+          "src2",
+          "src3"
         ]
       },
       {
         "id": "a3",
-        "text": "Each wait was the same.",
+        "text": "10 times the items takes 10 times as long.",
         "role": "ai",
         "supportedBy": []
       }
@@ -63,10 +64,10 @@
     "hallucinationSpanIds": [
       "a3"
     ],
-    "hallucinationType": "unsupported-by-source",
+    "hallucinationType": "math-error",
     "ai": {
-      "claim": "Steady rhythm, every second.",
-      "caughtLine": "It backed off. Smart of it."
+      "claim": "Grows nicely with the data.",
+      "caughtLine": "It grows a hundredfold each time. Not nice."
     }
   }
 }

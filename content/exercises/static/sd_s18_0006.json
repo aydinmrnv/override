@@ -1,0 +1,77 @@
+{
+  "id": "sd_s18_0006",
+  "type": "systemDesign",
+  "unitId": "s18",
+  "concepts": [
+    "dependencies"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Secure Code Review",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+    },
+    {
+      "label": "Claude Code Docs: Security",
+      "url": "https://code.claude.com/docs/en/security"
+    }
+  ],
+  "explanation": "The new owner shipped a bad version, and your build picked it up. Pin versions and read what updates.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Your app was hacked, but your own code has no problem. Use the notes and tap where the attack came in.",
+    "nodes": [
+      {
+        "id": "y",
+        "kind": "file",
+        "label": "Your code",
+        "detail": "reviewed"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "214 packages",
+        "detail": "1 changed owner"
+      },
+      {
+        "id": "b",
+        "kind": "tool",
+        "label": "Build"
+      },
+      {
+        "id": "l",
+        "kind": "server",
+        "label": "Live app"
+      }
+    ],
+    "rows": [
+      [
+        "y",
+        "p"
+      ],
+      [
+        "b"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "y",
+        "to": "b"
+      },
+      {
+        "from": "p",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "l"
+      }
+    ],
+    "answerNodeIds": [
+      "p"
+    ]
+  }
+}

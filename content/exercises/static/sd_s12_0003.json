@@ -3,115 +3,94 @@
   "type": "systemDesign",
   "unitId": "s12",
   "concepts": [
-    "idempotency"
+    "recursion"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
-      "url": "https://docs.stripe.com/webhooks"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
+    },
+    {
+      "label": "MIT 6.006: Binary Trees",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec6/"
     }
   ],
-  "explanation": "Write down each id you handled. If it is there, do nothing.",
+  "explanation": "Each call waits for the ones below it. The answers then travel back up.",
   "payload": {
-    "mode": "build",
-    "prompt": "The payment service may send \"paid\" twice. Add the part that makes sure the order ships once.",
-    "facts": [
-      "Each message has an id",
-      "The same message can arrive again"
-    ],
+    "mode": "trace",
+    "prompt": "size(Home) asks each folder inside for its size. Tap the calls on the way down to the photo folder.",
     "nodes": [
       {
-        "id": "b",
-        "kind": "service",
-        "label": "Payment service"
-      },
-      {
-        "id": "s",
-        "kind": "server",
-        "label": "Your webhook"
-      },
-      {
-        "id": "s1",
-        "label": "Check before acting",
-        "accepted": [
-          "seen"
-        ],
-        "ifWrong": "The second message ships a second hat.",
-        "ifWrongBy": [
-          {
-            "component": "cache",
-            "note": "A CDN serves copies of files. It has no idea which orders shipped."
-          },
-          {
-            "component": "lb",
-            "note": "Now two servers each ship one hat."
-          }
-        ]
+        "id": "h",
+        "kind": "item",
+        "label": "Home"
       },
       {
         "id": "w",
-        "kind": "worker",
-        "label": "Shipping"
+        "kind": "item",
+        "label": "Work"
+      },
+      {
+        "id": "m",
+        "kind": "item",
+        "label": "Media"
+      },
+      {
+        "id": "v",
+        "kind": "item",
+        "label": "Video"
+      },
+      {
+        "id": "p",
+        "kind": "item",
+        "label": "Photos",
+        "detail": "no folders inside"
       }
     ],
     "rows": [
       [
-        "b"
+        "h"
       ],
       [
-        "s"
+        "w",
+        "m"
       ],
       [
-        "s1"
-      ],
-      [
-        "w"
+        "v",
+        "p"
       ]
     ],
     "links": [
       {
-        "from": "b",
-        "to": "s"
-      },
-      {
-        "from": "s",
-        "to": "s1"
-      },
-      {
-        "from": "s1",
+        "from": "h",
         "to": "w"
-      }
-    ],
-    "components": [
-      {
-        "id": "seen",
-        "kind": "database",
-        "label": "Table of seen ids"
       },
       {
-        "id": "lb",
-        "kind": "loadBalancer",
-        "label": "Load balancer"
+        "from": "h",
+        "to": "m"
       },
       {
-        "id": "cache",
-        "kind": "cdn",
-        "label": "CDN"
+        "from": "m",
+        "to": "v"
+      },
+      {
+        "from": "m",
+        "to": "p"
       }
     ],
     "path": [
       {
-        "node": "b",
-        "note": "\"Order 7 paid\", id 91"
+        "node": "h",
+        "note": "Asks its folders"
       },
       {
-        "node": "s",
-        "note": "Receives it, again"
+        "node": "m",
+        "note": "Asks its folders"
       },
       {
-        "node": "s1",
-        "note": "91 is already in the table: stop"
+        "node": "p",
+        "note": "Nothing inside: answers 2 GB"
       }
     ]
   }

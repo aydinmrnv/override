@@ -1,0 +1,53 @@
+{
+  "id": "drv_s14_0012",
+  "type": "driveAgent",
+  "unitId": "s14",
+  "concepts": [
+    "releases"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    },
+    {
+      "label": "Google SRE Book: Release Engineering",
+      "url": "https://sre.google/sre-book/release-engineering/"
+    }
+  ],
+  "explanation": "First stop the damage, then look for the cause.",
+  "payload": {
+    "task": "10 minutes after a release, errors go up.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "errors: 0.1% -> 6%\nlast release: 10 minutes ago"
+          },
+          {
+            "kind": "says",
+            "text": "I think I know what it is. I can write a fix in about an hour."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Roll back now. Then write the fix in peace.",
+            "reply": "Back to 0.1% in two minutes."
+          },
+          {
+            "text": "Wait a bit. Maybe the numbers go down on their own.",
+            "reply": "They go up to 9%."
+          },
+          {
+            "text": "Great, write the fix. Going back would look bad.",
+            "reply": "One hour, 6% of all orders lost, and the fix has a typo."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

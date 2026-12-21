@@ -3,45 +3,90 @@
   "type": "teachCard",
   "unitId": "s11",
   "concepts": [
-    "replicas"
+    "trees"
   ],
   "basedOn": [
     {
-      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
-      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+      "label": "MIT 6.006: Binary Trees",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec6/"
+    },
+    {
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
   "payload": {
-    "title": "Copies of the database",
-    "body": "Most apps read far more often than they write. So you can add copies of the database that only answer reads. Such a copy is called a replica.",
+    "title": "Things inside things",
+    "body": "Folders contain folders, and comments have replies. A web page has boxes inside boxes. Data like this is a tree.",
     "steps": [
       {
-        "text": "Writes go to the main database.",
+        "text": "A tree starts with one item at the top, the root. Each item can have children below it.",
         "flow": {
           "items": [
-            "Save a new name",
-            "Main database",
-            "Replica"
+            "Documents",
+            "Work",
+            "report.pdf"
           ],
-          "active": 1
+          "active": 0
         }
       },
       {
-        "text": "The change is then copied to the replica, usually a moment later.",
+        "text": "In a table, each row can point to its parent.",
+        "table": {
+          "name": "folders",
+          "columns": [
+            "id",
+            "name",
+            "parent"
+          ],
+          "rows": [
+            [
+              "1",
+              "Documents",
+              "NULL"
+            ],
+            [
+              "2",
+              "Work",
+              "1"
+            ],
+            [
+              "3",
+              "Photos",
+              "1"
+            ],
+            [
+              "4",
+              "Trips",
+              "3"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A search tree is a sorted tree. Smaller values go left, bigger values go right.",
         "flow": {
           "items": [
-            "Save a new name",
-            "Main database",
-            "Replica"
+            "50",
+            "smaller: 30",
+            "bigger: 40"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "To find 40: it is less than 50, go left. More than 30, go right. Each step skips a whole side.",
+        "flow": {
+          "items": [
+            "50",
+            "30",
+            "40"
           ],
           "active": 2
         }
       },
       {
-        "text": "If you save your name and read it from the replica too soon, you see the old name. So read from the main database right after a save."
-      },
-      {
-        "text": "A replica is not a backup. If you delete a table by mistake, the replica deletes it too. A backup keeps an older version."
+        "text": "With a million sorted values, a balanced tree needs only about 20 steps. Database indexes work on the same idea."
       }
     ]
   }

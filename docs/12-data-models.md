@@ -4,7 +4,7 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
 
 ## Content
 
-> **Units (2026-12-21):** the launch path is `s01` to `s16`, with lessons `s01-l01`, checkpoints `s01-cp`, bosses `s01-boss`, and exercises like `sd_s07_0001`. Examples below that use `u01` ids show the shape, not current content.
+> **Units (2026-12-21):** the launch path is `s01` to `s20`, with lessons `s01-l01`, checkpoints `s01-cp`, bosses `s01-boss`, and exercises like `sd_s07_0001`. Examples below that use `u01` ids show the shape, not current content.
 
 > **Pivot (2026-12-17):** the launch path has 12 units (`u01` to `u12`). New payloads for the prompting exercise types, the `verification` record for recorded runs, and the new type prefixes are in "Prompting payloads (pivot)" below. Hand Fix, Build Challenge, and Code X-ray payloads stay documented for Later.
 

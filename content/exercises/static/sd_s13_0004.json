@@ -3,66 +3,121 @@
   "type": "systemDesign",
   "unitId": "s13",
   "concepts": [
-    "evidence"
+    "threads"
   ],
-  "difficulty": 2,
+  "difficulty": 3,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
     }
   ],
-  "explanation": "It is right up to the API. The page divides by 100, as if it were cents.",
+  "explanation": "Heavy work gets its own process, so it cannot slow down the pages.",
   "payload": {
-    "mode": "find",
-    "prompt": "The amount is right in the database and wrong on the page. Tap the part with the bug.",
+    "mode": "build",
+    "prompt": "Your server also makes videos smaller, and every page is slow while it does. Finish the design.",
+    "facts": [
+      "Making one video uses 100% of a core",
+      "Pages must stay fast"
+    ],
     "nodes": [
       {
-        "id": "db",
-        "kind": "database",
-        "label": "Orders",
-        "detail": "$100.00"
+        "id": "v",
+        "kind": "client",
+        "label": "Visitors"
       },
       {
         "id": "s",
         "kind": "server",
-        "label": "API",
-        "detail": "sends 100"
+        "label": "Web server"
       },
       {
-        "id": "p",
-        "kind": "client",
-        "label": "Bill page",
-        "detail": "shows $1.00"
+        "id": "s1",
+        "label": "Runs on its own",
+        "accepted": [
+          "w"
+        ],
+        "ifWrong": "The web server makes the videos, and every visitor waits.",
+        "ifWrongBy": [
+          {
+            "component": "a",
+            "note": "Await helps with waiting. This is hard work."
+          },
+          {
+            "component": "c",
+            "note": "The cache has nothing to give back: every video is new."
+          }
+        ]
+      },
+      {
+        "id": "x",
+        "kind": "storage",
+        "label": "Videos"
       }
     ],
     "rows": [
       [
-        "db"
+        "v"
       ],
       [
         "s"
       ],
       [
-        "p"
+        "s1"
+      ],
+      [
+        "x"
       ]
     ],
     "links": [
       {
-        "from": "db",
+        "from": "v",
         "to": "s"
       },
       {
         "from": "s",
-        "to": "p"
+        "to": "s1",
+        "dashed": true
+      },
+      {
+        "from": "s1",
+        "to": "x"
       }
     ],
-    "answerNodeIds": [
-      "p"
+    "components": [
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Separate worker"
+      },
+      {
+        "id": "a",
+        "kind": "file",
+        "label": "More await"
+      },
+      {
+        "id": "c",
+        "kind": "cache",
+        "label": "Cache"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Uploads a video"
+      },
+      {
+        "node": "s",
+        "note": "Hands it over, stays free"
+      },
+      {
+        "node": "s1",
+        "note": "Works in its own process"
+      },
+      {
+        "node": "x",
+        "note": "Smaller video saved"
+      }
     ]
   }
 }

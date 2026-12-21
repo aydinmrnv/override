@@ -3,46 +3,42 @@
   "type": "driveAgent",
   "unitId": "s14",
   "concepts": [
-    "reading-diffs"
+    "commits"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
-    },
-    {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "OWASP: Secrets Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
     }
   ],
-  "explanation": "You own what you merge. If you can't follow it, ask for smaller pieces.",
+  "explanation": "Git never forgets. What was committed once can be found again.",
   "payload": {
-    "task": "The change is too big to understand.",
+    "task": "You look at what the agent wants to commit.",
     "steps": [
       {
         "agent": [
           {
             "kind": "output",
-            "text": "48 files changed, 2,900 lines"
-          },
-          {
-            "kind": "says",
-            "text": "Ready for your review!"
+            "text": "modified:  pay.js\nnew file:  .env\nnew file:  pay.test.js"
           }
         ],
+        "question": ".env holds your passwords. What do you say?",
         "choices": [
           {
-            "text": "Skim it, look for anything strange, and approve it if the tests are green.",
-            "reply": "You approved something you did not read. That is just hoping with a signature."
+            "text": "Commit it now, and delete the file again in the next commit.",
+            "reply": "The old version stays in the history for everyone to see."
           },
           {
-            "text": "Split it into parts I can review one at a time, riskiest first.",
-            "reply": "Four parts. The first has a real problem in it."
+            "text": "Leave .env out, and add it to .gitignore.",
+            "reply": "It stays on your computer, and Git ignores it from now on."
+          },
+          {
+            "text": "Fine, the project needs that file to run on your computer.",
+            "reply": "It does. Now everyone with the code has your passwords, forever."
           }
         ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
+        "answerIndex": 1
       }
     ]
   }

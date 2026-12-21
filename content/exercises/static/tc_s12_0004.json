@@ -3,55 +3,75 @@
   "type": "teachCard",
   "unitId": "s12",
   "concepts": [
-    "timeouts"
+    "recursion"
   ],
+  "language": "javascript",
   "basedOn": [
     {
-      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
-      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     },
     {
-      "label": "Azure Architecture: Circuit Breaker pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+      "label": "MIT 6.006: Binary Trees",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec6/"
     }
   ],
   "payload": {
-    "title": "Set a limit on waiting",
-    "body": "Your page asks another service for something, and it does not answer. Without a limit, your page waits too, and so does your user.",
+    "title": "Recursion",
+    "body": "Some problems contain smaller copies of themselves. A folder contains folders. A function can solve them by calling itself.",
     "steps": [
       {
-        "text": "A timeout is that limit. After 1 second, stop waiting.",
+        "text": "How big is a folder? The size of its files, plus the size of each folder inside.",
         "code": [
-          "wait at most 1 second"
+          "function size(folder) {",
+          "  let total = folder.fileSize;",
+          "  for (const f of folder.folders) {",
+          "    total += size(f);",
+          "  }",
+          "  return total;",
+          "}"
+        ],
+        "highlight": [
+          3
         ]
       },
       {
-        "text": "Then use a fallback: something good enough, such as the page without its tips.",
+        "text": "Every recursion needs an end, the base case. Here it is a folder with no folders inside: the loop does nothing.",
         "flow": {
           "items": [
-            "Ask for tips",
-            "No answer after 1 s",
-            "Show the page without tips"
+            "Documents",
+            "Work",
+            "2026: no folders inside, stop"
           ],
           "active": 2
         }
       },
       {
-        "text": "If a service keeps failing, a circuit breaker stops calling it for a while and uses the fallback at once.",
-        "flow": {
-          "items": [
-            "Shop",
-            "Circuit breaker",
-            "Broken service"
-          ],
-          "active": 1
-        }
+        "text": "Without an end, it calls itself until the memory for calls is full. The error is called a stack overflow.",
+        "code": [
+          "function count(n) {",
+          "  return count(n + 1);",
+          "}"
+        ],
+        "highlight": [
+          1
+        ]
       },
       {
-        "text": "After a pause, it lets one call through to see if the service works again."
+        "text": "Read a recursive function in two questions: when does it stop, and does each call get closer to that?",
+        "code": [
+          "function down(n) {",
+          "  if (n === 0) return \"done\";",
+          "  return down(n - 1);",
+          "}"
+        ],
+        "highlight": [
+          1,
+          2
+        ]
       },
       {
-        "text": "Pick a timeout close to the normal time. If answers normally take 0.1 seconds, 30 seconds is far too long."
+        "text": "If there is nothing nested, a normal loop is easier to read."
       }
     ]
   }

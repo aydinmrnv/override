@@ -1,0 +1,74 @@
+{
+  "id": "sd_s13_0006",
+  "type": "systemDesign",
+  "unitId": "s13",
+  "concepts": [
+    "race-conditions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    }
+  ],
+  "explanation": "4 seconds of math on the main thread block every tap. Waiting for the network does not.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The app freezes while it looks for faces in photos. Tap the part that must move to its own thread.",
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Screen"
+      },
+      {
+        "id": "n",
+        "kind": "service",
+        "label": "Load photos",
+        "detail": "waits for network"
+      },
+      {
+        "id": "f",
+        "kind": "worker",
+        "label": "Find faces",
+        "detail": "4 s of math"
+      },
+      {
+        "id": "s",
+        "kind": "storage",
+        "label": "Save result",
+        "detail": "5 ms"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "n",
+        "f"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "n"
+      },
+      {
+        "from": "u",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "f"
+    ]
+  }
+}

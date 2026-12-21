@@ -3,75 +3,116 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "stateless"
+    "trees"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "The Twelve-Factor App: Processes",
-      "url": "https://12factor.net/processes"
+      "label": "MIT 6.006: Binary Trees",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec6/"
     },
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "The cart lives in one server's memory. The next click may land on the other server.",
+  "explanation": "3 steps for 7 values. Every step throws away half of the rest.",
   "payload": {
-    "mode": "find",
-    "prompt": "Since you added a second server, users sometimes lose their cart. Tap the box that keeps the cart only for itself.",
+    "mode": "trace",
+    "prompt": "Find 60 in this search tree. Smaller goes left, bigger goes right. Tap the path from the top.",
     "nodes": [
       {
-        "id": "u",
-        "kind": "client",
-        "label": "Shopper"
-      },
-      {
-        "id": "l",
-        "kind": "loadBalancer",
-        "label": "Load balancer"
-      },
-      {
         "id": "a",
-        "kind": "server",
-        "label": "Server A",
-        "detail": "cart in memory"
+        "kind": "item",
+        "label": "50"
       },
       {
         "id": "b",
-        "kind": "server",
-        "label": "Server B",
-        "detail": "never saw the cart"
+        "kind": "item",
+        "label": "30"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "70"
+      },
+      {
+        "id": "d",
+        "kind": "item",
+        "label": "20"
+      },
+      {
+        "id": "e",
+        "kind": "item",
+        "label": "40"
+      },
+      {
+        "id": "f",
+        "kind": "item",
+        "label": "60"
+      },
+      {
+        "id": "g",
+        "kind": "item",
+        "label": "80"
       }
     ],
     "rows": [
       [
-        "u"
+        "a"
       ],
       [
-        "l"
+        "b",
+        "c"
       ],
       [
-        "a",
-        "b"
+        "d",
+        "e"
+      ],
+      [
+        "f",
+        "g"
       ]
     ],
     "links": [
       {
-        "from": "u",
-        "to": "l"
-      },
-      {
-        "from": "l",
-        "to": "a"
-      },
-      {
-        "from": "l",
+        "from": "a",
         "to": "b"
+      },
+      {
+        "from": "a",
+        "to": "c"
+      },
+      {
+        "from": "b",
+        "to": "d"
+      },
+      {
+        "from": "b",
+        "to": "e"
+      },
+      {
+        "from": "c",
+        "to": "f"
+      },
+      {
+        "from": "c",
+        "to": "g"
       }
     ],
-    "answerNodeIds": [
-      "a"
+    "path": [
+      {
+        "node": "a",
+        "note": "60 is more than 50: go right"
+      },
+      {
+        "node": "c",
+        "note": "60 is less than 70: go left"
+      },
+      {
+        "node": "f",
+        "note": "Found it"
+      }
     ]
   }
 }

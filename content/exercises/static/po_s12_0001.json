@@ -3,39 +3,37 @@
   "type": "predictOutput",
   "unitId": "s12",
   "concepts": [
-    "idempotency"
+    "big-o"
   ],
   "difficulty": 2,
   "language": "javascript",
   "basedOn": [
     {
-      "label": "MDN Glossary: Idempotent",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     },
     {
-      "label": "Stripe Docs: Idempotent requests",
-      "url": "https://docs.stripe.com/api/idempotent_requests"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "91 counts once, 92 counts once. The repeat returns early.",
+  "explanation": "For each of the 5 outer steps, the inner loop runs 5 times.",
   "payload": {
     "code": [
-      "const seen = new Set();",
-      "let shipped = 0;",
-      "function paid(id) {",
-      "  if (seen.has(id)) return;",
-      "  seen.add(id);",
-      "  shipped += 1;",
+      "let steps = 0;",
+      "for (let i = 0; i < 5; i++) {",
+      "  for (let j = 0; j < 5; j++) {",
+      "    steps++;",
+      "  }",
       "}",
-      "paid(91); paid(91); paid(92);",
-      "console.log(shipped);"
+      "console.log(steps);"
     ],
     "options": [
-      "2",
-      "3",
-      "Error",
-      "1"
+      "55",
+      "5",
+      "25",
+      "10"
     ],
-    "answerIndex": 0
+    "answerIndex": 2
   }
 }
