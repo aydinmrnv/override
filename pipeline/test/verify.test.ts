@@ -80,6 +80,19 @@ describe("verifyItem (no Docker)", () => {
       expect(failed).toEqual(["body-length", "cited-source"]);
     });
 
+    it("checks every step of a worked example", async () => {
+      const steps = [{ text: "One.", code: ["SELECT 1;"], highlight: [0] }, { text: "A. B. C. D." }];
+      const results = await verifyItem({ ...card(), payload: { ...card().payload, steps } }, fakeDeps);
+      expect(results.filter((r) => r.status === "fail").map((r) => r.id)).toEqual(["step-2-length"]);
+    });
+
+    it("rejects a step with two pictures or a highlight outside its code", async () => {
+      for (const step of [{ text: "A.", code: ["a"], flow: { items: ["a", "b"] } }, { text: "A.", code: ["a"], highlight: [1] }]) {
+        const [r] = await verifyItem({ ...card(), payload: { ...card().payload, steps: [step] } }, fakeDeps);
+        expect(r).toMatchObject({ id: "schema", status: "fail" });
+      }
+    });
+
     it("rejects graded fields on a card", async () => {
       const [r] = await verifyItem({ ...card(), explanation: "No." }, fakeDeps);
       expect(r).toMatchObject({ id: "schema", status: "fail" });

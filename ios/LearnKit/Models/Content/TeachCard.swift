@@ -85,16 +85,22 @@ public struct TeachCardPayload: Codable, Hashable, Sendable {
     public let glossaryTerm: String?
     /// Optional line of `code` to highlight (docs/19-screens.md, S14).
     public let highlightLine: Int?
+    /// A worked example the learner taps through after the body. Empty when there is none.
+    public let steps: [TeachStep]
 
-    public init(title: String, body: String, code: [String]? = nil, glossaryTerm: String? = nil, highlightLine: Int? = nil) {
+    public init(
+        title: String, body: String, code: [String]? = nil, glossaryTerm: String? = nil,
+        highlightLine: Int? = nil, steps: [TeachStep] = []
+    ) {
         self.title = title
         self.body = body
         self.code = code
         self.glossaryTerm = glossaryTerm
         self.highlightLine = highlightLine
+        self.steps = steps
     }
 
-    private enum CodingKeys: String, CodingKey { case title, body, code, glossaryTerm, highlightLine }
+    private enum CodingKeys: String, CodingKey { case title, body, code, glossaryTerm, highlightLine, steps }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -106,7 +112,11 @@ public struct TeachCardPayload: Codable, Hashable, Sendable {
             .trimmingCharacters(in: .whitespacesAndNewlines)
         glossaryTerm = term?.isEmpty == true ? nil : term
         highlightLine = try container.decodeIfPresent(Int.self, forKey: .highlightLine)
+        steps = try container.decodeIfPresent([TeachStep].self, forKey: .steps) ?? []
 
+        if let problem = steps.lazy.compactMap(\.problem).first {
+            throw DecodingError.dataCorruptedError(forKey: .steps, in: container, debugDescription: problem)
+        }
         guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw DecodingError.dataCorruptedError(forKey: .title, in: container, debugDescription: "title is empty")
         }
@@ -133,6 +143,7 @@ public struct TeachCardPayload: Codable, Hashable, Sendable {
         try container.encodeIfPresent(code, forKey: .code)
         try container.encodeIfPresent(glossaryTerm, forKey: .glossaryTerm)
         try container.encodeIfPresent(highlightLine, forKey: .highlightLine)
+        if !steps.isEmpty { try container.encode(steps, forKey: .steps) }
     }
 }
 

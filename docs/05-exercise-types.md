@@ -57,7 +57,11 @@ Every live type ships with a pre-generated fallback (see `06-ai-system.md`). Che
 **Moved to Later** (decided 2026-12-17): Hand Fix and the code keyboard, Code X-ray, Build Challenge. They only served the coding tracks, which are now one track.
 
 ## Teach Card
-Unchanged. Woven in before each new idea. 2 to 3 short sentences, an optional tiny example (a short prompt or response, max 6 lines), an optional glossary term. Continue only. No grading, hearts, or XP. Can be reopened from the result banner of the exercises that follow it.
+Comes before each new idea, and opens every lesson: nothing is asked before it is taught (changed 2026-12-21 at Aydin's request). 2 to 3 short sentences, an optional tiny example (a short prompt or response, max 6 lines), an optional glossary term.
+
+A card can carry a **worked example** of 1 to 5 steps. Each tap of Next shows a sentence or two with one picture: code with lines marked, a small table with rows marked, a path such as Browser, Server, Database with one part marked, or a note such as a prompt. A step without a picture keeps the one before it. Back goes back a step.
+
+ No grading, hearts, or XP. Can be reopened from the result banner of the exercises that follow it.
 
 ## Hands-on types
 
