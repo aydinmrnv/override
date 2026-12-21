@@ -19,7 +19,8 @@ Every lesson follows this. A test in the app checks points 1 to 3.
 2. At most two multiple choice questions.
 3. It opens with a teach card that has a worked example of 3 to 5 steps. The card explains every idea and technical term the lesson asks about. More cards may follow later in the lesson. Boss levels open with a short story instead.
 4. No sorting things into groups.
-5. Ends on something the learner operates, or a short question that applies the idea to a new case.
+5. Plain wording (Aydin, 2026-12-21). A question says exactly what to do, in one or two short sentences: "Tap the part that needs an index", not "Tap where the fix goes". No riddles, no double meanings, no term that the lesson has not explained.
+6. Ends on something the learner operates, or a short question that applies the idea to a new case.
 
 ## Launch path
 

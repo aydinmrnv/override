@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s04",
-  "version": 5,
+  "version": 6,
   "tracks": [],
   "units": [
     {
@@ -400,7 +400,7 @@
       ],
       "explanation": "Keep what it can't see or keeps getting wrong. Skip what the code already says.",
       "payload": {
-        "prompt": "Start a memory file for your shop app. 12 lines at most. What earns a place?",
+        "prompt": "You are writing a memory file for your shop app. Pick the lines that help the agent most.",
         "unit": "lines",
         "budget": 12,
         "items": [
@@ -475,7 +475,7 @@
       ],
       "explanation": "Short files get followed. Aim for under 200 lines, and shorter is better.",
       "payload": {
-        "prompt": "This memory file has grown to 300 lines and the agent misses things. Trim it.",
+        "prompt": "This memory file is far too long, so the agent misses rules. Take out what it does not need.",
         "unit": "lines",
         "budget": 40,
         "startsFull": true,
@@ -549,9 +549,9 @@
           "url": "https://code.claude.com/docs/en/best-practices"
         }
       ],
-      "explanation": "Files rot. A temporary line with no end date becomes a trap.",
+      "explanation": "Memory files get out of date. Delete temporary lines when their time is over.",
       "payload": {
-        "prompt": "Same project, one month later. Trim again.",
+        "prompt": "One month later the file is too long again. Take out what it does not need.",
         "unit": "lines",
         "budget": 20,
         "startsFull": true,
@@ -619,7 +619,7 @@
       ],
       "explanation": "From 400 lines to about 10. The good ones are visible again.",
       "payload": {
-        "prompt": "First job: cut the file. What stays?",
+        "prompt": "The memory file has 400 lines. Pick the few that should stay.",
         "unit": "lines",
         "budget": 30,
         "startsFull": true,
@@ -722,7 +722,8 @@
                 "reply": "It works today. Tomorrow you tell it a fourth time."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -770,7 +771,8 @@
                 "reply": "It cuts to 50. The trap about \"old_users\" is gone."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -818,7 +820,8 @@
                 "reply": "Very safe there. Nobody will ever read it."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -874,7 +877,8 @@
                 "reply": "Now it can't, no matter what it reads or decides."
               }
             ],
-            "answerIndex": 2
+            "answerIndex": 2,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -914,7 +918,8 @@
                 "reply": "The edit is refused. Now it is protected."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -966,7 +971,8 @@
                 "reply": "It may note this for itself. The team's other sessions will not see it."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -1010,7 +1016,8 @@
                 "reply": "Fixed until the next session."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -1054,7 +1061,8 @@
                 "reply": "Efficient how? It runs the slow ones, efficiently."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           },
           {
             "agent": [
@@ -1063,7 +1071,7 @@
                 "text": "Mistake 2: I edited a file in /generated again."
               }
             ],
-            "question": "It is already in the file. Twice.",
+            "question": "That rule is already in the memory file, and the agent still broke it. What do you do?",
             "choices": [
               {
                 "text": "Block edits to /generated with a permission rule.",
@@ -1093,7 +1101,8 @@
                 "reply": "It has the right pattern, and knows why the other one exists."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -1118,7 +1127,7 @@
       ],
       "explanation": "You can see whether it happened. \"Be careful\" leaves no trace.",
       "payload": {
-        "prompt": "Finish the line so it can be checked.",
+        "prompt": "Finish this rule so that you can see whether the agent followed it.",
         "text": "Before you say you are done, {{0}}.",
         "blanks": [
           {
@@ -1153,9 +1162,9 @@
           "url": "https://code.claude.com/docs/en/skills"
         }
       ],
-      "explanation": "One source can't disagree with itself. AGENTS.md is a file many tools read.",
+      "explanation": "With one file, the rules can never disagree. AGENTS.md is a file that many tools read.",
       "payload": {
-        "prompt": "Your team uses two different coding agents. How do you avoid two copies of the rules?",
+        "prompt": "Your team uses two coding agents. How do you avoid keeping two copies of the rules?",
         "options": [
           "Keep one shared file and have both tools read it",
           "Copy the file by hand every Friday",
@@ -1235,7 +1244,7 @@
       "explanation": "A skill costs almost nothing until someone needs it.",
       "payload": {
         "mode": "find",
-        "prompt": "Your 40-step release guide is needed once a month. Tap where it belongs.",
+        "prompt": "You have a 40-step release guide, used once a month. Tap the place where it belongs.",
         "nodes": [
           {
             "id": "s",
@@ -1312,7 +1321,7 @@
       "explanation": "Your taste is yours. In the project file it would change everyone's sessions.",
       "payload": {
         "mode": "find",
-        "prompt": "\"I like short answers.\" Tap where that belongs.",
+        "prompt": "You like short answers. Your teammates may not. Tap the place for this instruction.",
         "nodes": [
           {
             "id": "s",
@@ -1389,7 +1398,7 @@
       "explanation": "The project file is always there. A path rule waits until its files are touched.",
       "payload": {
         "mode": "trace",
-        "prompt": "The agent opens a file in /mobile. Tap the order in which instructions reach it.",
+        "prompt": "The agent starts a session and then opens a file in /mobile. Tap the order in which things load.",
         "nodes": [
           {
             "id": "start",
@@ -1477,7 +1486,7 @@
       "explanation": "A hook runs at a fixed moment, every time. It does not depend on memory.",
       "payload": {
         "mode": "build",
-        "prompt": "Every edit must be formatted. No exceptions. Finish the setup.",
+        "prompt": "Every edit must be formatted, every time. Add the part that makes sure of it.",
         "facts": [
           "It must happen on every edit",
           "Nobody should have to remember it"
@@ -1599,7 +1608,7 @@
       "explanation": "Its notes can go stale like any notes. Open them and delete the old line.",
       "payload": {
         "mode": "find",
-        "prompt": "The agent keeps using a server address you retired. Tap where the wrong fact most likely lives.",
+        "prompt": "You never wrote down the old server address, but the agent keeps using it. Tap where the address is saved.",
         "nodes": [
           {
             "id": "s",
@@ -2251,7 +2260,7 @@
       ],
       "explanation": "Anyone who looks finds index.html. The other lines can't be guessed.",
       "payload": {
-        "prompt": "Tap the line that should not be in the file.",
+        "prompt": "Tap the line the agent does not need, because it can see it in the project.",
         "spans": [
           {
             "id": "s1",
@@ -2303,7 +2312,7 @@
       ],
       "explanation": "When rules conflict, the agent may follow either one. Delete the dead rule.",
       "payload": {
-        "prompt": "Two rules fight. Tap the one that should go.",
+        "prompt": "Two of these rules disagree. Tap the old one that should be deleted.",
         "spans": [
           {
             "id": "s1",
@@ -2353,7 +2362,7 @@
       ],
       "explanation": "If one slip would hurt, do not leave it to a reminder.",
       "payload": {
-        "prompt": "Tap the rules that need a lock, not a note.",
+        "prompt": "Tap the two rules that need a real block, because one mistake would do damage.",
         "spans": [
           {
             "id": "s1",
@@ -2406,7 +2415,7 @@
       ],
       "explanation": "Memory files get shared and committed. Say where the secret is kept, never the secret.",
       "payload": {
-        "prompt": "Tap what should never go into a memory file.",
+        "prompt": "Tap the one thing you must never write in a memory file.",
         "spans": [
           {
             "id": "s1",

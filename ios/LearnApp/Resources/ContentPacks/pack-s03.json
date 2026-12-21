@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s03",
-  "version": 5,
+  "version": 6,
   "tracks": [],
   "units": [
     {
@@ -406,7 +406,7 @@
       ],
       "explanation": "The test, the code, the error. Small and all of it useful.",
       "payload": {
-        "prompt": "A checkout test fails. The window is small today. Pack what helps.",
+        "prompt": "A checkout test fails. Pick what the AI needs to see to fix it. Not everything fits.",
         "unit": "tokens",
         "budget": 8000,
         "items": [
@@ -481,7 +481,7 @@
       ],
       "explanation": "A new task deserves a clean window. Old attempts pull it back to old ideas.",
       "payload": {
-        "prompt": "The window is nearly full and you start a new task: \"add a sort button\". What stays?",
+        "prompt": "Your new task is \"add a sort button\". Pick what the AI needs for it, and leave out the rest.",
         "unit": "tokens",
         "budget": 6000,
         "startsFull": true,
@@ -549,7 +549,7 @@
       ],
       "explanation": "Point at what it can open. Write out only what it can't find.",
       "payload": {
-        "prompt": "Ask for a new \"invoice\" page. Pick what to put in the message itself.",
+        "prompt": "You want a new invoice page. The agent can open files itself. Pick the lines for your message.",
         "unit": "lines",
         "budget": 8,
         "items": [
@@ -612,7 +612,7 @@
       ],
       "explanation": "Keep decisions, open problems, and changed files. Drop raw output.",
       "payload": {
-        "prompt": "Your session is about to be summarized to free up room. What must the summary keep?",
+        "prompt": "A long chat is about to be shortened to a summary. Pick what the summary must keep.",
         "unit": "lines",
         "budget": 9,
         "items": [
@@ -677,9 +677,9 @@
           "url": "https://code.claude.com/docs/en/best-practices"
         }
       ],
-      "explanation": "Carry the finding, not the search.",
+      "explanation": "Bring what you found, not everything you read on the way.",
       "payload": {
-        "prompt": "Fresh session for the fix. Pack it.",
+        "prompt": "You start a new session to fix the bug. Pick what the AI needs to see.",
         "unit": "tokens",
         "budget": 5000,
         "items": [
@@ -777,7 +777,8 @@
                 "reply": "It has no idea where that was. It starts to guess."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -825,7 +826,8 @@
                 "reply": "It invents a function that does not exist in your project."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -859,7 +861,7 @@
                 "text": "9,000 lines ..."
               }
             ],
-            "question": "What do you want in the window?",
+            "question": "Which part of that output should the agent read?",
             "choices": [
               {
                 "text": "Only the failing test and its error.",
@@ -908,7 +910,7 @@
                 "text": "Thanks. Can you paste the next file too?"
               }
             ],
-            "question": "The agent can read your project by itself. What is better?",
+            "question": "The agent can open files by itself. What do you do instead of pasting?",
             "choices": [
               {
                 "text": "Give it the path: \"Start at src/orders/refund.js\".",
@@ -1012,7 +1014,8 @@
                 "reply": "One mistake, 40 broken pages."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -1046,7 +1049,7 @@
                 "text": "Most pages look good. I think the job is done!"
               }
             ],
-            "question": "The list says 31 of 40 are done.",
+            "question": "But your list says 31 of 40 pages are done. What do you say?",
             "choices": [
               {
                 "text": "Great work! Write a short summary of the project and close the job.",
@@ -1105,7 +1108,8 @@
                 "reply": "By the third service, the first one is a blur."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -1139,7 +1143,7 @@
                 "text": "The helper says: permissions are checked in guard.js, line 40."
               }
             ],
-            "question": "You are about to build on this.",
+            "question": "You want to build on this answer. What do you do first?",
             "choices": [
               {
                 "text": "Good. Build on it, the helper has read all of it.",
@@ -1175,7 +1179,7 @@
       ],
       "explanation": "Map first, then zoom in on one line of evidence.",
       "payload": {
-        "task": "Find it without drowning.",
+        "task": "You need to find where orders get lost.",
         "steps": [
           {
             "agent": [
@@ -1198,7 +1202,8 @@
                 "reply": "It reads for a long time, then lists 11 things that might be wrong."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           },
           {
             "agent": [
@@ -1217,7 +1222,8 @@
                 "reply": "You see it: an empty catch block, added on Monday."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -1323,9 +1329,9 @@
           "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
         }
       ],
-      "explanation": "Get your bearings, do one thing, leave it clean for the next shift.",
+      "explanation": "First find out where things stand. Then do one item and leave good notes for the next session.",
       "payload": {
-        "prompt": "A new session joins a long job. Put its first steps in order.",
+        "prompt": "A new session continues a long job. Put its steps in order.",
         "items": [
           "Read the progress notes",
           "Check that the app still works",
@@ -1359,7 +1365,7 @@
       "explanation": "One noisy command can add more text than your whole conversation.",
       "payload": {
         "mode": "find",
-        "prompt": "Everything here feeds the window. Tap the part that grows with every command the agent runs.",
+        "prompt": "All of these fill the context window. Tap the one that grows each time the agent runs a command.",
         "nodes": [
           {
             "id": "rules",
@@ -1435,7 +1441,7 @@
       "explanation": "Search first, then open one file. It never loaded the other 299.",
       "payload": {
         "mode": "trace",
-        "prompt": "\"Why do refunds fail?\" Watch it pull in only what it needs. Tap the order.",
+        "prompt": "You ask \"Why do refunds fail?\" The agent searches, then opens one file. Tap the boxes in order.",
         "facts": [
           "It does not know the file name yet"
         ],
@@ -1533,7 +1539,7 @@
       "explanation": "The helper reads a lot and returns a short answer. The main window stays about your task.",
       "payload": {
         "mode": "build",
-        "prompt": "Your agent must search 200 files to answer one question. Keep the main window clean. Finish the setup.",
+        "prompt": "The answer is somewhere in 200 files. Add the part that reads them, so the main agent's window stays small.",
         "facts": [
           "The search reads 80,000 tokens",
           "You only need the answer"
@@ -1656,7 +1662,7 @@
       "explanation": "The worker took the order off the queue, hit an error, and told no one.",
       "payload": {
         "mode": "find",
-        "prompt": "Where exactly did orders vanish? Tap the box.",
+        "prompt": "Orders went into the queue but never reached the database. Tap the box that lost them.",
         "nodes": [
           {
             "id": "web",
@@ -2152,7 +2158,7 @@
       ],
       "explanation": "It knows programming. It does not know your week.",
       "payload": {
-        "prompt": "You ask \"why is it slow?\" in a brand new chat. Tap what the AI can't know.",
+        "prompt": "You ask \"why is it slow?\" in a new chat. Tap the two things the AI cannot know.",
         "spans": [
           {
             "id": "s1",
@@ -2205,7 +2211,7 @@
       ],
       "explanation": "With access to your issue tracker, a number is enough. It reads the details itself.",
       "payload": {
-        "prompt": "Tap the best way to hand over a bug report.",
+        "prompt": "The agent can open your issue tracker. Tap the best way to give it a bug report.",
         "spans": [
           {
             "id": "s1",
@@ -2257,7 +2263,7 @@
       ],
       "explanation": "A helper starts from zero and costs its own tokens. Tiny jobs are faster done directly.",
       "payload": {
-        "prompt": "Tap the job that does not need a helper.",
+        "prompt": "Three of these jobs mean a lot of reading. Tap the small one that needs no helper.",
         "spans": [
           {
             "id": "s1",
