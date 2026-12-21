@@ -1,0 +1,72 @@
+{
+  "id": "sth_s08_0101",
+  "type": "spotHallucination",
+  "unitId": "s08",
+  "concepts": [
+    "retries"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    }
+  ],
+  "explanation": "The wait doubled from 1 to 2 seconds. Waiting longer each time gives a tired service room to recover.",
+  "payload": {
+    "task": "Read this retry log.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Try 1: timeout, wait 1 s",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Try 2: timeout, wait 2 s",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Try 3: ok",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "It worked on the third try.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "Two tries timed out.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Each wait was the same.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Steady rhythm, every second.",
+      "caughtLine": "It backed off. Smart of it."
+    }
+  }
+}

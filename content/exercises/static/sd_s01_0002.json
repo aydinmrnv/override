@@ -1,0 +1,73 @@
+{
+  "id": "sd_s01_0002",
+  "type": "systemDesign",
+  "unitId": "s01",
+  "concepts": [
+    "agent-loop"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    }
+  ],
+  "explanation": "The account must be saved. The email can be sent again later.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The agent mapped sign-up for you. Which part should never be able to stop a sign-up?",
+    "nodes": [
+      {
+        "id": "user",
+        "kind": "client",
+        "label": "New user"
+      },
+      {
+        "id": "app",
+        "kind": "server",
+        "label": "Sign-up page"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "User table",
+        "detail": "must save"
+      },
+      {
+        "id": "mail",
+        "kind": "service",
+        "label": "Welcome email",
+        "detail": "nice to have"
+      }
+    ],
+    "rows": [
+      [
+        "user"
+      ],
+      [
+        "app"
+      ],
+      [
+        "db",
+        "mail"
+      ]
+    ],
+    "links": [
+      {
+        "from": "user",
+        "to": "app"
+      },
+      {
+        "from": "app",
+        "to": "db"
+      },
+      {
+        "from": "app",
+        "to": "mail"
+      }
+    ],
+    "answerNodeIds": [
+      "mail"
+    ]
+  }
+}

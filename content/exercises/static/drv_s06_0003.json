@@ -1,0 +1,48 @@
+{
+  "id": "drv_s06_0003",
+  "type": "driveAgent",
+  "unitId": "s06",
+  "concepts": [
+    "data-modeling"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ],
+  "explanation": "Check-then-save leaves a gap. A rule in the database closes it.",
+  "payload": {
+    "task": "You ask the agent to prevent double bookings.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "book.js  +6 -0"
+          },
+          {
+            "kind": "says",
+            "text": "I check if the room is free, then save the booking."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Makes sense. It checks first and only then saves, so two bookings for one room can't happen.",
+            "reply": "Two people click at the same time. Both see \"free\". Both get the room."
+          },
+          {
+            "text": "Add a unique rule in the database, and show \"just taken\" when it refuses.",
+            "reply": "One booking wins, the other person gets a clear message."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

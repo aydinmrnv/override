@@ -1,0 +1,52 @@
+{
+  "id": "drv_s08_0004",
+  "type": "driveAgent",
+  "unitId": "s08",
+  "concepts": [
+    "timeouts"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+    },
+    {
+      "label": "Azure Architecture: Circuit Breaker pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+    }
+  ],
+  "explanation": "Decide what the page can live without, and let it live without it.",
+  "payload": {
+    "task": "\"You may also like\" comes from another service. It just died.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "GET /tips  timeout after 30 s"
+          },
+          {
+            "kind": "says",
+            "text": "Checkout waits 30 seconds, then shows an error."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Remove checkout.",
+            "reply": "Technically, no more errors."
+          },
+          {
+            "text": "Wait 60 seconds, it may come back.",
+            "reply": "The shopper left at second 8."
+          },
+          {
+            "text": "Wait 1 second. If there are no tips, show checkout without them.",
+            "reply": "Nobody misses the tips. Everybody can pay."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "drv_s05_0003",
+  "type": "driveAgent",
+  "unitId": "s05",
+  "concepts": [
+    "status-codes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+    },
+    {
+      "label": "MDN: HTTP request methods",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+    }
+  ],
+  "explanation": "Status codes are for programs. A 200 with an error inside fools them.",
+  "payload": {
+    "task": "The agent built an API for your app.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "curl -i /api/orders/99999"
+          },
+          {
+            "kind": "output",
+            "text": "HTTP/1.1 200 OK\n{\"error\":\"no such order\"}"
+          }
+        ],
+        "question": "See the problem?",
+        "choices": [
+          {
+            "text": "It says 200 for an order that does not exist. Return 404.",
+            "reply": "Now every client can tell without reading the text."
+          },
+          {
+            "text": "No, it returns an error message.",
+            "reply": "Your app trusts the 200 and shows an empty order."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

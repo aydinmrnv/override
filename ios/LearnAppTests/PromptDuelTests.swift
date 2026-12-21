@@ -117,7 +117,7 @@ struct PromptDuelResponseTests {
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appending(path: "content"))
         library.liveContent = LiveContent(promptDuel: [LivePreviewData.promptDuel])
         let lesson = Lesson(id: "u03-test", unitId: "u03", title: "Test", step: .directAI, estimatedMinutes: 3,
-                            exercises: [.live(.init(type: "promptDuel", goalId: "goal_preview", fallbackId: "mc_u01_0001"))])
+                            exercises: [.live(.init(type: "promptDuel", goalId: "goal_preview", fallbackId: "mc_s01_0001"))])
         guard case .live(let step) = library.playableItems(in: lesson).first else {
             Issue.record("Expected a live Prompt Duel step")
             return

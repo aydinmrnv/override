@@ -1,0 +1,78 @@
+{
+  "id": "sth_s06_0001",
+  "type": "spotHallucination",
+  "unitId": "s06",
+  "concepts": [
+    "indexes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+    }
+  ],
+  "explanation": "Nothing here mentions the disk. Reading every row explains the time.",
+  "payload": {
+    "task": "Why was the report slow?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Seq Scan on orders",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Rows read: 1,200,000",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Rows returned: 40",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src4",
+        "text": "Time: 11.8 s",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "It read 1.2 million rows to return 40.",
+        "role": "ai",
+        "supportedBy": [
+          "src2",
+          "src3"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "It took 11.8 seconds.",
+        "role": "ai",
+        "supportedBy": [
+          "src4"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The disk is failing and should be replaced.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Diagnosis complete.",
+      "caughtLine": "Fair. The plan shows a full scan, not a bad disk."
+    }
+  }
+}

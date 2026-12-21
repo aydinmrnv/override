@@ -1,126 +1,237 @@
 # Lesson plan (launch units)
 
-> Rewritten 2026-12-17 for the pivot to teaching AI prompting and use (issue #110). The 11-unit coding-first plan is in git history. Unit 1 is specified in full because it is the vertical slice. Units 2 to 12 are outlines; each gets its full table in its content issue (#139 to #149) before authoring.
+> Rewritten 2026-12-21 for the refocus on software engineering (`00-decisions.md`). The 12 AI literacy units (`u01` to `u12`) are in git history and are no longer in the app.
 
-Lesson-by-lesson outline for the 12 launch units. This is the authoring spec: the pipeline turns each row into lesson JSON and generation specs. Unit list and rhythm come from `04-curriculum.md`. Exercise types and grading tiers come from `05-exercise-types.md`. Payloads and prefixes come from `12-data-models.md`. Decisions come from `00-decisions.md` (Pivot follow-ups).
+Lesson-by-lesson outline of the 12 launch units, matching what is in `content/`. Unit themes and the lesson recipe come from `04-curriculum.md`. Exercise types and grading tiers come from `05-exercise-types.md`. Payloads and prefixes come from `12-data-models.md`.
 
 ## How to read this doc
 
-- One section per unit: a header (goal, prerequisites, sources, AI angle), a lesson table, a checkpoint row, and a boss level.
-- **Step** is the lesson's main place in the rhythm and maps to the lesson `step` field: **L** learn the idea (`learnIdea`), **D** direct the AI (`directAI`), **C** predict and check the AI (`checkAI`), **F** fix it with a follow-up (`fixFollowUp`).
-- **Sequence** is the exercise order. `pbp×3` means three Pick the Better Prompt items. `TC` is a teach card. `pbp-f` is Pick the Better Prompt in follow-up mode.
-- **Graded** counts every item except `TC`. Target: 8 to 12 graded items, at most 15 screens, 3 to 6 minutes.
-- **Live AI** lists live exercises and the fallback served when the learner is out of Sparks or the daily AI cap is hit.
-- **Verified by** says how the lesson's keys are checked: **R** recorded runs, **S** source in the exercise, **F** cited fact, **X** code execution.
-- **basedOn** is the primary source. Lessons cite sources, they never copy them.
+- One section per unit: goal, sources, lesson table, checkpoint, boss level.
+- **Step** maps to the lesson's `step` field: **L** learn the idea (`learnIdea`), **D** direct the AI (`directAI`), **C** check the AI (`checkAI`), **F** fix it (`fixFollowUp`).
+- **Sequence** is the exercise order, by id prefix. `sd` System Design, `ctx` Pack the Context, `drv` Drive the Agent, `TC` teach card. The other prefixes are in `12-data-models.md`.
+- **(live)** steps call the AI and always carry a saved fallback, used offline, out of Sparks, or past the daily cap.
 
 ### Ids
 
 | Thing | Pattern | Example |
 |---|---|---|
-| Unit | `u01` to `u12` | `u06` |
-| Lesson | `<unit>-l<nn>` | `u06-l03` |
-| Checkpoint | `<unit>-cp` | `u06-cp` |
-| Boss level | `<unit>-boss` | `u06-boss` |
-| Exercise | `<prefix>_<unit>_<nnnn>` | `sth_u06_0012` |
+| Unit | `s01` to `s12` | `s07` |
+| Lesson | `<unit>-l<nn>` | `s07-l03` |
+| Checkpoint | `<unit>-cp` | `s07-cp` |
+| Boss level | `<unit>-boss` | `s07-boss` |
+| Exercise | `<prefix>_<unit>_<nnnn>` | `sd_s07_0012` |
 
-Type prefixes are in `12-data-models.md` ("Type prefixes (pivot)").
+The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusing `u01-l01` would have marked new lessons as already done.
 
-### Lesson anatomy
+### Rules for a new item
 
-1. **Teach card** right before each new idea: 2 to 3 sentences plus a tiny example prompt or answer (max 6 lines). Any AI output shown on a teach card is a real recorded output.
-2. **Quick taps** on that idea (mc, srt, ttp, ord, fb).
-3. **AI exercises**: direct it (pbp, btp, pd), predict it (pws), check it (sth).
-4. **Fix**: end on a follow-up or explain beat (pbp-f, sth Fix mode, tib) when the idea allows it.
-
-Lessons unlock in order. Any unit can be skipped by passing its checkpoint.
-
-### Sparks and hearts reminder
-
-Prompt Duel 1, Teach It Back 1, Spot the Hallucination Explain 1. Free: 10 Sparks per day. Paid: 1,500 per month. Out of Sparks or past the daily AI cap, the fallback runs and no Spark is charged. Pool items (sth) follow the pool rules in `08-monetization.md`. Only fixed-key (tier A) answers cost a heart. Checkpoints never use live AI.
-
-### How the pipeline consumes this doc
-
-1. Each unit header becomes `content/units/uNN.json`.
-2. Each lesson row becomes `content/lessons/uNN-lNN.json`; the sequence expands into exercise refs.
-3. Sequence counts feed `content/generation/specs/uNN.json`. Pools are sized at 3 times the slots that use them.
-4. Every item passes verification (`pnpm content verify`, including recorded-run thresholds) and owner review before it ships.
+1. Follow the lesson recipe in `04-curriculum.md`. A test in the app fails if a lesson drifts from it.
+2. The right choice must not be the longest one as a habit. Learners spot that pattern quickly.
+3. Every wrong choice says what would really happen, so a miss still teaches.
+4. Run `pnpm content verify`, then `pnpm bundle-packs`.
 
 ---
 
-## u01: What the AI is actually doing
+## s01: Drive a coding agent
 
-- **Goal:** After this unit you can explain in plain words that the AI predicts likely text, and you stop trusting an answer just because it sounds sure.
-- **Prerequisites:** none (first unit, the vertical slice).
-- **Sources:** Anthropic and OpenAI docs on how models generate text and on tokens; NIST AI 600-1 ("confabulation"); provider docs on knowledge cutoffs; Mata v. Avianca (2023) for fabricated citations.
-- **AI angle:** the AI sounds equally sure when it is right and when it is wrong. Predict before you trust.
+- **Goal:** You run a coding agent the way strong engineers do: explore, plan, code, check, commit.
+- **Sources:** [Claude Code Docs: Best practices](https://code.claude.com/docs/en/best-practices), [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [Claude Code Docs: Common workflows](https://code.claude.com/docs/en/common-workflows), [Claude Docs: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), [Claude Code Docs: Checkpointing](https://code.claude.com/docs/en/checkpointing), [Azure Architecture: Queue-Based Load Leveling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling), [Anthropic: Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
 
-| Id | Step | Title | Learning goal | Sequence | Live AI (fallback) | Verified by | basedOn |
-|---|---|---|---|---|---|---|---|
-| u01-l01 | L | Predicting, not looking up | The AI writes the most likely next words; it does not look facts up unless it has a search tool | TC, mc×2, pws×2, TC, srt×1, ttp×2, mc×1 | none | F, R | Provider docs: how models generate text |
-| u01-l02 | L | Tokens | Text is split into tokens; that is why it miscounts letters and why long chats cost more | TC, mc×2, pws×2, TC, ord×1, fb×2, mc×1 | none | F (real tokenizer), R | Provider docs: tokens |
-| u01-l03 | C | Confident and wrong | Fluent text is not evidence; the AI fills gaps with plausible inventions | TC, pws×2, sth×3, TC, srt×1, sth×2 | none | S, R | NIST AI 600-1: confabulation |
-| u01-l04 | D | Ask it better | A clear goal and a format beat a one-line question | TC, pbp×3, TC, btp×2, pd×1, pbp×1 | pd (fallback: btp with recorded output) | R | Anthropic prompt docs: be clear and direct |
-| u01-l05 | C | Same question, different answer | The same prompt can give different answers; ask twice or ask for its uncertainty when it matters | TC, pws×2, mc×2, TC, sth×2, sth+ex×1, pbp×1 | sth+ex (fallback: Diagnose mode) | R, S | Provider docs: sampling and temperature |
-| u01-l06 | F | Catch it and fix it | When the answer is wrong, a targeted follow-up fixes it faster than starting over | TC, sth×2, pbp-f×3, TC, tib×1, mc×1 | tib (fallback: mc of the same question) | S, R | Anthropic prompt docs: chain prompts and iterate |
+| Id | Step | Title | Sequence |
+|---|---|---|---|
+| s01-l01 | D | Your first session | drv, TC, sd, fb, drv |
+| s01-l02 | D | Look before you edit | drv, TC, ttp, ord, drv |
+| s01-l03 | D | Give it a finish line | drv, TC, ttp, ctx, drv |
+| s01-l04 | F | Steer while it works | drv, TC, drv, ttp, fb, drv |
+| s01-l05 | F | Drive the whole loop | ord, drv, ctx, mc |
 
-Targets (hallucination tags and misconceptions): `invented-fact`, `invented-source`, `wrong-number`; "the AI looks things up", "it would tell me if it wasn't sure", "a new chat fixes it".
+**Checkpoint s01-cp:** 15 items from this unit's lessons. Pass at 80%.
 
-**Checkpoint u01-cp:** 13 items: mc×3, pws×2, srt×1, ttp×1, sth×3, pbp×2, ord×1. Pass at 80% (11 of 13). No live AI.
+**Boss s01-boss: Rescue the release.** 4 steps: TC, drv, sd, ctx. The first graded step is the free preview.
 
-**Boss u01-boss: The confident intern.** A scenario: you ask the AI for facts about a topic for a short report.
-1. `btp`: build the prompt (goal, audience, format).
-2. `pws`: predict what it will do with "include sources".
-3. `sth`: find the invented source in its answer (source: a short real reference list).
-4. `pbp-f`: pick the follow-up that gets a checkable answer.
+## s02: Prompts that ship code
 
-Free preview: step 1. Every step is tier A, so the boss has no live AI and costs 0 Sparks.
+- **Goal:** Your prompts name the files, the pattern to follow, the limits, and how to check the result.
+- **Sources:** [Claude Code Docs: Best practices](https://code.claude.com/docs/en/best-practices), [Claude Docs: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), [Claude Code Docs: Common workflows](https://code.claude.com/docs/en/common-workflows)
 
----
+| Id | Step | Title | Sequence |
+|---|---|---|---|
+| s02-l01 | D | Name the file, the symptom, the goal | fb, drv, TC, ttp, ctx |
+| s02-l02 | D | Say why | drv, TC, ttp, drv, fb, drv |
+| s02-l03 | D | Show, do not describe | drv, TC, ctx, ttp, drv |
+| s02-l04 | D | Set the edges | drv, TC, ttp, fb, drv×2, sth |
+| s02-l05 | F | One prompt, one job | ord, drv, TC, ttp, ctx, drv |
 
-## Units 2 to 12 (outlines)
+**Checkpoint s02-cp:** 15 items from this unit's lessons. Pass at 80%.
 
-Each outline lists the lessons and the main exercise types. The full table (sequence, fallbacks, sources) is written in the unit's content issue before authoring.
+**Boss s02-boss: The vague ticket.** 4 steps: TC, drv, fb, ctx. The first graded step is the free preview.
 
-### u02: Tokens, context, and memory (#139)
-Prerequisite: u01. Lessons: What the AI can see (context), Context windows and forgetting, Knowledge cutoff, What tools change (search, files), Long chats drift, Start fresh with a summary. Types: srt, pws, mc, ttp, pbp-f. Verified by F, R.
+## s03: Context: what the AI can see
 
-### u03: Say what you want (#140)
-Prerequisite: u01. Lessons: Say the goal, Who it's for, Constraints, Must include and must avoid, One ask or several steps, Putting it together. Types: pbp, btp, pd, ttp. Verified by R. Prompt Duel in lessons 3 and 6.
+- **Goal:** You choose what goes in the context window, and you notice when it is full of the wrong things.
+- **Sources:** [Anthropic: Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), [Anthropic: Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents), [Claude Code Docs: Best practices](https://code.claude.com/docs/en/best-practices), [Claude Code Docs: Manage costs](https://code.claude.com/docs/en/costs), [Claude Code Docs: Connect to tools via MCP](https://code.claude.com/docs/en/mcp), [Claude Docs: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), [Claude Code Docs: Create custom subagents](https://code.claude.com/docs/en/sub-agents), [Azure Architecture: Retry pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry)
 
-### u04: Examples and formats (#141)
-Prerequisite: u03. Lessons: Show one example, Bad examples teach bad habits, Ask for a format, Tables and lists, Structured output (JSON for tools), Drafts with options. Types: pbp, btp, fb, pd, pws. Verified by R.
+| Id | Step | Title | Sequence |
+|---|---|---|---|
+| s03-l01 | L | It only sees what is in the window | ctx, TC, sd, ttp, drv |
+| s03-l02 | L | More is not better | drv, TC, ctx, drv, mc, tib (live) |
+| s03-l03 | D | Let it fetch | drv, TC, sd, ttp, ctx, drv |
+| s03-l04 | F | Keep it alive on long jobs | drv, TC, ord, ctx, drv |
+| s03-l05 | D | Send a scout | sd, TC, drv, ttp, mc, drv |
 
-### u05: Context and follow-ups (#142)
-Prerequisite: u03. Lessons: Give it the document, Leave out the noise, Targeted follow-ups, Ask it to ask you, Reusable instructions, When to start over. Types: pbp-f, ttp, btp, pd, mc. Verified by R, F.
+**Checkpoint s03-cp:** 15 items from this unit's lessons. Pass at 80%.
 
-### u06: Catch the made-up stuff (#143)
-Prerequisite: u01. Lessons: Invented facts, Fake sources, Wrong numbers, Quotes that changed meaning, Ask it to quote the source, All supported (trust when you checked). Types: sth (all modes), sth+ex, tib, pbp-f. Verified by S.
+**Boss s03-boss: The 40-file mystery.** 4 steps: TC, drv, ctx, sd. The first graded step is the free preview.
 
-### u07: When not to trust it (#144)
-Prerequisite: u06. Lessons: Math and counting, Dates and recent events, It agrees with you, High-stakes topics, Ask for the counter-argument, Verify with another source. Types: srt, sth, pws, pbp-f, mc. Verified by S, R, F.
+## s04: CLAUDE.md and memory files
 
-### u08: Fast, cheap, and right (#145)
-Prerequisite: u03. Lessons: Right tool for the job, Small model or big model, Tokens are money and time, The cheapest prompt is a clear one, Reuse what works, When not to use AI. Types: srt, mc, pbp, ord. Verified by F (ratios and habits, never exact prices).
+- **Goal:** You write a short project memory file that changes how the agent works, and you keep it healthy.
+- **Sources:** [Claude Code Docs: How Claude remembers your project](https://code.claude.com/docs/en/memory), [Claude Code Docs: Best practices](https://code.claude.com/docs/en/best-practices), [Claude Code Docs: Extend Claude with skills](https://code.claude.com/docs/en/skills), [Claude Code Docs: Automate actions with hooks](https://code.claude.com/docs/en/hooks-guide), [Claude Code Docs: Configure permissions](https://code.claude.com/docs/en/permissions), [OWASP: Secrets Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
 
-### u09: What not to paste (#146)
-Prerequisite: u01. Lessons: Secrets and passwords, Other people's data, Work and client data, Where your data goes, Scrub before you paste, Prompt injection basics. Types: srt, ttp, mc, pbp. Verified by F (OWASP LLM Top 10, provider policies).
+| Id | Step | Title | Sequence |
+|---|---|---|---|
+| s04-l01 | D | Write it down once | drv, TC, ctx, ttp, fb |
+| s04-l02 | F | Cut it down | ctx, TC, drv, ttp, ctx |
+| s04-l03 | L | The right place | drv, TC, sd×3, mc |
+| s04-l04 | C | A note is not a lock | drv, TC, sd, ttp, drv |
+| s04-l05 | L | Let it take notes | drv, TC, sd, drv, ttp, mc |
 
-### u10: Honest and fair use (#147)
-Prerequisite: u09. Lessons: School rules, Work disclosure, Your voice vs its voice, Bias in answers, Images and deepfakes, Using AI to learn, not skip learning. Types: mc, ord, tib, srt, sth. Verified by F, S.
+**Checkpoint s04-cp:** 15 items from this unit's lessons. Pass at 80%.
 
-### u11: AI for Writing (#148)
-Prerequisite: u05, u06. Lessons: Drafting from notes, Editing without losing your voice, Emails that get answers, Summaries you can trust, Feedback on your writing. Types: pd, pbp, pbp-f, sth, btp. Verified by R, S.
+**Boss s04-boss: Adopt a messy project.** 4 steps: TC, ctx, drv, mc. The first graded step is the free preview.
 
-### u12: AI for Coding (#149)
-Prerequisite: u05, u06. Lessons: Spec before code, Small steps, Spot the bug, Made-up packages and APIs, Secrets in code, Test before you trust. Types: stb, cr, pbp, po, sth. Verified by X (JavaScript in the sandbox), R. Boss chains stb, cr, and pbp (no Build Challenge).
+## s05: How the web works
 
----
+- **Goal:** You can follow a request from the browser to the database and back, and say which part owns which job.
+- **Sources:** [MDN: Overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview), [Cloudflare Learning: What is DNS?](https://www.cloudflare.com/learning/dns/what-is-dns/), [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status), [MDN: HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods), [MDN: Using HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies), [OWASP: Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), [Cloudflare Learning: What is a CDN?](https://www.cloudflare.com/learning/cdn/what-is-a-cdn/), [MDN: HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching), [MDN: Cross-Origin Resource Sharing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
 
-## Assumptions
+| Id | Step | Title | Sequence |
+|---|---|---|---|
+| s05-l01 | L | One click, many stops | sd, TC, sd×2, drv |
+| s05-l02 | C | Read the status | TC, sd, fb, drv, ttp, drv, sth |
+| s05-l03 | L | Who are you? | drv, sd, ttp, sd, ctx |
+| s05-l04 | L | Closer is faster | sd, TC, fb, sd, drv |
+| s05-l05 | C | Two sites, one browser | drv, TC, sd×2, mc |
 
-1. 6 lessons per unit except where an outline lists 5.
-2. Boss levels never use live AI unless a step is a Prompt Duel; u01's boss has none.
-3. Checkpoint pass at 80% rounds up (11 of 13, 12 of 14, 12 of 15), as before.
-4. The u01 checkpoint has no live AI and no Teach It Back.
-5. Unit prerequisites are for ordering only; every learner follows the same order and can test out of any unit.
+**Checkpoint s05-cp:** 14 items from this unit's lessons. Pass at 80%.
+
+**Boss s05-boss: Why is it slow in Sydney?.** 4 steps: TC, sd×2, drv. The first graded step is the free preview.
+
+## s06: APIs and data
+
+- **Goal:** You design endpoints, tables, and queries an agent can build without guessing.
+- **Sources:** [MDN: HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods), [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status), [PostgreSQL Docs: Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html), [PostgreSQL Docs: Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html), [PostgreSQL Docs: Indexes](https://www.postgresql.org/docs/current/indexes-intro.html), [OWASP: Insecure Direct Object Reference Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html), [OWASP: SQL Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html), [OWASP: Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+
+| Id | Step | Title | Sequence |
+|---|---|---|---|
+| s06-l01 | D | Design the front door | drv, fb, ctx, TC, drv |
+| s06-l02 | L | A home for the data | sd, TC, ctx, ttp, drv, sd |
+| s06-l03 | C | Why is this query slow? | drv, TC, ttl, sd, drv, sth |
+| s06-l04 | L | All or nothing | sd, TC, fb, ttp, drv |
+| s06-l05 | C | Keep the door locked | drv, ttl, sd, fb, drv |
+
+**Checkpoint s06-cp:** 15 items from this unit's lessons. Pass at 80%.
+
+**Boss s06-boss: The booking app.** 4 steps: TC, sd, drv, sd. The first graded step is the free preview.
+
+## s07: System design: building blocks
+
+- **Goal:** You place load balancers, caches, replicas, and queues where they solve a real problem, and nowhere else.
+- **Sources:** [Cloudflare Learning: What is load balancing?](https://www.cloudflare.com/learning/performance/what-is-load-balancing/), [The Twelve-Factor App: Processes](https://12factor.net/processes), [Azure Architecture: Health Endpoint Monitoring pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring), [PostgreSQL Docs: High Availability, Load Balancing, and Replication](https://www.postgresql.org/docs/current/high-availability.html), [Azure Architecture: Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside), [MDN: HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching), [Cloudflare Learning: What is a CDN?](https://www.cloudflare.com/learning/cdn/what-is-a-cdn/), [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+
+| Id | Step | Title | Sequence |
+|---|---|---|---|
+| s07-l01 | D | One server is not enough | sd, TC, sd×2, drv |
+| s07-l02 | D | Servers that forget | sd×2, TC, ttp, drv, tib (live) |
+| s07-l03 | D | Do not ask twice | sd×2, ttp, drv, TC |
+| s07-l04 | L | Copies of the database | sd, TC, sd, drv, mc |
+| s07-l05 | F | Pick the right part | sd, drv, ctx, ttp |
+
+**Checkpoint s07-cp:** 14 items from this unit's lessons. Pass at 80%.
+
+**Boss s07-boss: Survive the launch.** 4 steps: TC, sd×2, drv. The first graded step is the free preview.
+
+## s08: System design: when things fail
+
+- **Goal:** You design for the day a part breaks: timeouts, retries, limits, queues, and backups.
+- **Sources:** [Azure Architecture: Queue-Based Load Leveling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling), [Azure Architecture: Competing Consumers pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers), [MDN Glossary: Idempotent](https://developer.mozilla.org/en-US/docs/Glossary/Idempotent), [Stripe Docs: Idempotent requests](https://docs.stripe.com/api/idempotent_requests), [Stripe Docs: Receive Stripe events in your webhook endpoint](https://docs.stripe.com/webhooks), [Amazon Builders' Library: Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/), [Azure Architecture: Retry pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry), [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status), [Azure Architecture: Circuit Breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker), [Azure Architecture: Throttling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling)
+
+| Id | Step | Title | Sequence |
+|---|---|---|---|
+| s08-l01 | D | Do it later | sd, TC, ttp, sd, drv |
+| s08-l02 | C | Twice is not nice | drv, TC, ttp, sd, po, tib (live) |
+| s08-l03 | D | Try again, politely | drv, TC, ttp, fb, sd |
+| s08-l04 | C | Know when to give up | sd, drv, TC, sd, mc |
+| s08-l05 | D | One greedy caller | sd, ttp, drv, ctx |
+
+**Checkpoint s08-cp:** 15 items from this unit's lessons. Pass at 80%.
+
+**Boss s08-boss: Black Friday, 00:03.** 4 steps: TC, sd×2, drv. The first graded step is the free preview.
+
+## s09: Make it prove it
+
+- **Goal:** You make the agent prove its work with tests, logs, and evidence before you accept it.
+- **Sources:** [Claude Code Docs: Best practices](https://code.claude.com/docs/en/best-practices), [Claude Docs: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), [Anthropic: Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents), [Claude Code Docs: Create custom subagents](https://code.claude.com/docs/en/sub-agents), [Claude Code Docs: Automate actions with hooks](https://code.claude.com/docs/en/hooks-guide)
+
+| Id | Step | Title | Sequence |
+|---|---|---|---|
+| s09-l01 | D | Test first, then fix | drv, TC, po, ttp, ctx |
+| s09-l02 | C | Done means shown | drv, TC, ttp, sd, drv, sth |
+| s09-l03 | F | Hunt the bug | ord, drv, ttl, TC, drv, ctx |
+| s09-l04 | C | Do not let it grade itself | sd, TC, drv, fb, drv |
+| s09-l05 | D | A check that never sleeps | sd, drv, TC, ord, drv |
+
+**Checkpoint s09-cp:** 15 items from this unit's lessons. Pass at 80%.
+
+**Boss s09-boss: Ship it or stop it?.** 4 steps: TC, drv, sd, ctx. The first graded step is the free preview.
+
+## s10: Review AI code and keep it safe
+
+- **Goal:** You review a diff for bugs and security holes, and you limit what an agent can touch.
+- **Sources:** [OWASP: Secure Code Review](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html), [Claude Code Docs: Best practices](https://code.claude.com/docs/en/best-practices), [OWASP: Secrets Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html), [The Twelve-Factor App: Config](https://12factor.net/config), [OWASP: LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html), [Claude Code Docs: Security](https://code.claude.com/docs/en/security), [Claude Code Docs: Configure permissions](https://code.claude.com/docs/en/permissions), [OWASP: Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+
+| Id | Step | Title | Sequence |
+|---|---|---|---|
+| s10-l01 | C | Read a change in the right order | ord, drv, TC, ttl, ttp, sd, drv |
+| s10-l02 | C | Secrets stay secret | ttl, sd, drv, TC, drv, fb |
+| s10-l03 | C | When the text gives orders | drv, TC, sd×2, ttp, drv, tib (live) |
+| s10-l04 | D | Lock before you leave | ttp, sd, TC, drv×2 |
+| s10-l05 | C | Is that package real? | drv, ttp, TC, drv, sd, sth |
+
+**Checkpoint s10-cp:** 15 items from this unit's lessons. Pass at 80%.
+
+**Boss s10-boss: The Friday review.** 4 steps: TC, drv, sd, mc. The first graded step is the free preview.
+
+## s11: Agents and tools at scale
+
+- **Goal:** You know when to add tools, skills, hooks, and more agents, and when one agent is enough.
+- **Sources:** [Claude Code Docs: Connect to tools via MCP](https://code.claude.com/docs/en/mcp), [Claude Code Docs: Best practices](https://code.claude.com/docs/en/best-practices), [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [Anthropic: Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), [Claude Code Docs: Extend Claude with skills](https://code.claude.com/docs/en/skills), [Claude Code Docs: How Claude remembers your project](https://code.claude.com/docs/en/memory), [Claude Code Docs: Automate actions with hooks](https://code.claude.com/docs/en/hooks-guide), [Claude Code Docs: Create custom subagents](https://code.claude.com/docs/en/sub-agents), [Claude Code Docs: Manage costs](https://code.claude.com/docs/en/costs), [Claude Code Docs: Run parallel sessions with worktrees](https://code.claude.com/docs/en/worktrees), [Anthropic: Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents), [Claude Code Docs: Configure permissions](https://code.claude.com/docs/en/permissions), [Claude Docs: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+
+| Id | Step | Title | Sequence |
+|---|---|---|---|
+| s11-l01 | D | Hands for your agent | sd, TC, ttp, drv×2 |
+| s11-l02 | D | Teach it a procedure | drv, TC, ctx, sd×2 |
+| s11-l03 | D | Many hands | sd, ttp, TC, ctx, drv, sth |
+| s11-l04 | D | Side by side | drv, TC, sd, ttp, drv |
+| s11-l05 | F | Let it run without you | ctx, TC, sd, drv, ord, mc |
+
+**Checkpoint s11-cp:** 14 items from this unit's lessons. Pass at 80%.
+
+**Boss s11-boss: Run the night shift.** 4 steps: TC, sd, drv, mc. The first graded step is the free preview.
+
+## s12: Design real systems with AI
+
+- **Goal:** You take a product idea from requirements to a running, reviewable design with an agent.
+- **Sources:** [Azure Architecture: Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside), [Cloudflare Learning: What is load balancing?](https://www.cloudflare.com/learning/performance/what-is-load-balancing/), [PostgreSQL Docs: Indexes](https://www.postgresql.org/docs/current/indexes-intro.html), [Azure Architecture: Queue-Based Load Leveling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling), [PostgreSQL Docs: Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html), [MDN: Overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview), [MDN Glossary: Idempotent](https://developer.mozilla.org/en-US/docs/Glossary/Idempotent), [Azure Architecture: Valet Key pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/valet-key), [Cloudflare Learning: What is a CDN?](https://www.cloudflare.com/learning/cdn/what-is-a-cdn/), [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [OWASP: LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html), [Azure Architecture: Throttling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling), [Azure Architecture: Circuit Breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker), [Claude Code Docs: Best practices](https://code.claude.com/docs/en/best-practices), [Azure Architecture: Health Endpoint Monitoring pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring)
+
+| Id | Step | Title | Sequence |
+|---|---|---|---|
+| s12-l01 | D | Design a link shortener | ctx, sd×2, drv |
+| s12-l02 | D | Design a chat app | sd, drv, sd, ttp, drv |
+| s12-l03 | D | Design photo upload | sd×2, drv, ttp, sd |
+| s12-l04 | D | Design an AI feature | sd, TC, drv, sd, ord, drv, tib (live) |
+| s12-l05 | F | Change a system that is running | drv, ord, sd, TC, drv |
+
+**Checkpoint s12-cp:** 14 items from this unit's lessons. Pass at 80%.
+
+**Boss s12-boss: The interview.** 4 steps: TC, ctx, sd, drv. The first graded step is the free preview.

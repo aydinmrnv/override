@@ -33,7 +33,7 @@ Without them: the app uses plain StoreKit with `Products.storekit` locally, so p
 ## 4. AI providers
 
 - [ ] `supabase secrets set ANTHROPIC_API_KEY=...` (live exercises: Prompt Duel, Teach It Back, Explain). Optional fallback: `GEMINI_API_KEY`. Models and prices have defaults (`docs/06-ai-system.md`).
-- [ ] Same two keys in your shell on the machine that runs the pipeline, then record runs per unit: `pnpm content record --unit u01` (`pipeline/README.md`). This unlocks the held exercise types (Predict, Build the Prompt, Which is better) in units 1 to 12 (#135).
+- [ ] Same two keys in your shell on the machine that runs the pipeline, then record runs per unit: `pnpm content record --unit s01` (`pipeline/README.md`). This unlocks the held exercise types (Predict, Build the Prompt, Which is better) in units 1 to 12 (#135).
 
 Without them: live exercises show their static fallback, and lessons use the static item types only.
 

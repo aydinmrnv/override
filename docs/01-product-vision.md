@@ -1,53 +1,53 @@
 # Product vision
 
-> Rewritten for the pivot on 2026-12-17: the app now mainly teaches people to prompt AI well and use it efficiently and responsibly. Coding with AI is one track, not the core. See `00-decisions.md`.
+> Rewritten 2026-12-21 for the refocus on software engineering. See `00-decisions.md`.
 
 ## One sentence
 
-Override teaches people to get great results from AI (ask clearly, give it the right context, check what it says, and know when not to use it) in five minutes a day, on their phone.
+Override teaches people to build real software with AI (direct the agent, give it the right context, design the system, prove it works) in five minutes a day, on their phone.
 
 ## The problem
 
-1. **Almost everyone uses AI now, and most people use it badly.** They type one vague line, get a generic answer, and either accept it or start a new chat. Nobody taught them how.
-2. **AI sounds sure even when it is wrong.** People paste invented facts, fake sources, and wrong numbers into school work, emails, and reports because the answer looked confident.
-3. **People don't know what not to share.** Client data, passwords, health details, and private documents get pasted into chat windows without a second thought.
-4. **People waste time and money.** They use the biggest model for a one-word task, redo the same chat five times instead of following up, or use AI where a search or a calculator would be faster and right.
-5. **Existing "learn AI" apps mostly teach by telling.** Many are video or slide courses, tool tours, or prompt libraries. Practice, when it exists, is graded by another AI with no fixed answer, so learners can't trust the feedback.
+1. **AI writes the code, but people still have to engineer.** Someone has to decide what to build, how the parts fit, and whether the result is right.
+2. **People drive coding agents badly.** One vague line, no plan, no check, then ten rounds of "it still doesn't work".
+3. **Context is invisible.** Long sessions fill with junk, instructions get lost, and nobody taught people what a memory file is for.
+4. **System design is locked behind interview prep.** Load balancers, queues, and retries are taught with long videos and whiteboards, mostly to people who already work as engineers.
+5. **Existing apps teach by telling.** Video courses, tool tours, and quizzes. Little of it lets you try a design and see it break.
 
 ## The solution
 
 A Duolingo-style app where:
-- **You learn by doing and judging, not by reading about AI.** Short, tap-first exercises: pick the better prompt, predict what the AI will say, spot the made-up claim, choose the best follow-up.
-- **The AI is the exercise.** It answers your prompts, confidently and sometimes wrongly. Your job is to direct it, check it, and catch it.
-- **Every answer has a fixed, checkable key.** Hallucinations are checked against a source shown in the exercise. "Better prompt" and "what the AI will say" are backed by real recorded model runs in the content pipeline. Open answers are graded against a fixed, stored rubric, never by a live AI's opinion alone.
+- **You learn by operating things.** Place parts in an architecture and run a request through it. Pack a context window with a real budget. Steer an agent mid-task.
+- **Mistakes play out.** You see what a wrong cache or a vague prompt costs, then try again.
+- **Every answer has a fixed, checkable key** tied to a published guide or doc, never a live AI's opinion alone.
 - **Short daily habit.** Streaks, XP, hearts, a daily puzzle. Five minutes a day.
 
 ## Who it's for
 
 **Primary:**
-- **Everyday AI users:** people who use ChatGPT, Claude, Gemini, or Copilot at least weekly for work or life and feel they get mediocre results. Office workers, freelancers, small business owners.
-- **Students (13+):** people who use AI for studying and writing and need to use it well and honestly.
+- **Builders who use coding agents:** people shipping apps with Claude Code, Cursor, Copilot, or similar who never learned the engineering underneath.
+- **Students and new developers (13+):** learning software engineering in a world where AI writes much of the code.
 
 **Secondary:**
-- **Vibe coders and builders:** people who build things with AI tools. Served by the AI for Coding track.
-- **Managers and teams** who want a shared baseline for AI use (later: team plans).
+- **Working engineers** who want better habits with agents, or a light system design refresher.
+- **Teams** who want a shared way of working with agents (later: team plans).
 
-**Not for (v1):** ML engineers, people who want to train or fine-tune models, kids under 13.
+**Not for (v1):** people who want general AI tips for writing or office work, ML engineers who train models, kids under 13.
 
 ## What success looks like for a learner
 
 After the core path, a learner can:
-1. Explain in plain words what a model is doing (predicting text from tokens and context) and why that makes it sound confident when it is wrong.
-2. Write a clear prompt: goal, audience, context, constraints, examples, and output format.
-3. Fix a bad answer with a targeted follow-up instead of starting over.
-4. Check an answer: find unsupported claims, fake sources, and wrong numbers, and know which tasks need checking most.
-5. Pick the right tool and model size for a task, and know when not to use AI at all.
-6. Decide what is safe to paste in, and be honest about AI-written work.
-7. Use these skills for a real job: writing, research, studying, or coding.
+1. Run a coding agent through explore, plan, code, check, and commit, and step in early when it drifts.
+2. Write a prompt that names the files, the pattern to follow, the limits, and the check.
+3. Decide what belongs in the context window and in a memory file like CLAUDE.md.
+4. Trace a request through a web app and say which part owns which job.
+5. Sketch a system with load balancing, caching, queues, and replicas, and explain why each part is there.
+6. Design for failure: timeouts, retries, limits, and backups.
+7. Review AI-written code for bugs and security holes, and ask for proof before accepting it.
 
 ## Competitors (researched December 2026)
 
-The "learn AI" app space is crowded. The lists below come from app roundups written by competitors themselves (Iro AI, Unrot), so treat the details as a starting point, not as verified fact.
+Researched when the app taught general AI skills. The "learn AI" app space is crowded, and the refocus moves away from the middle of it. The lists below come from app roundups written by competitors themselves (Iro AI, Unrot), so treat the details as a starting point, not as verified fact.
 
 | App | What it does | Price signal | How Override differs |
 |---|---|---|---|
@@ -63,14 +63,14 @@ Sources: [Iro AI comparison](https://tryiro.com/blog/best-iphone-apps-to-learn-a
 
 ## Positioning
 
-**For** people who use AI every week **who** feel they get average results or can't tell when it is wrong, **Override is** a five-minute daily app **that** teaches you to prompt clearly, check what the AI says, and use it efficiently and responsibly. **Unlike** other "learn AI" apps, the AI in Override is the exercise itself, every answer has a fixed key backed by real model runs or a source you can see, and it costs $4.99/month.
+**For** people who build software with AI **who** want to understand and direct what gets built, **Override is** a five-minute daily app **that** teaches agent workflows, context, and system design by letting you operate them. **Unlike** video courses and "learn AI" apps, every lesson is something you play, every answer has a fixed key with a source, and it costs $4.99/month.
 
 ## Key selling points (use in marketing)
 
-1. "Get better answers from AI in five minutes a day."
-2. "Catch the AI when it makes things up." (Spot the Hallucination.)
-3. "Every answer is checked, not guessed by another AI." (Fixed keys and rubrics.)
-4. "Know what never to paste into a chatbot."
+1. "Learn to build real software with AI in five minutes a day."
+2. "Design a system, press run, see if it survives."
+3. "Drive a coding agent without wrecking the codebase."
+4. "Every answer is checked against a real guide, not guessed by another AI."
 5. "$4.99/month. No weekly plans."
 
 ## Risks
@@ -78,8 +78,8 @@ Sources: [Iro AI comparison](https://tryiro.com/blog/best-iphone-apps-to-learn-a
 | Risk | Mitigation |
 |---|---|
 | Crowded market, competitors launched first | Sharper promise (checked answers, the AI is the exercise), cheaper price, puzzle content marketing |
-| "Better prompt" answers depend on the model and go stale as models change | Back every such answer with recorded runs on pinned models, re-run on model updates, phrase answers as "most likely" (see `05-exercise-types.md`) |
-| Prompting advice becomes less needed as models improve | Teach durable skills (clear goals, context, checking, privacy, cost) more than tricks |
+| Agent tools change fast and lessons go stale | Teach the ideas (context, planning, verification, architecture), cite the guides, keep tool commands out of the answer keys |
+| Smaller audience than general AI tips | Builders have a stronger reason to pay and to come back; system design has steady demand |
 | Lesson quality is weak, retention suffers | Owner reviews 100% of content, start with one excellent unit |
 | AI costs exceed revenue | Pre-generated and recorded content, Spark caps, cheap models |
 | Duolingo or a big AI lab ships a free course | Niche habit app, community, speed |

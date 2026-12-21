@@ -1,0 +1,2659 @@
+{
+  "formatVersion": 1,
+  "unitId": "s08",
+  "version": 3,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s08",
+      "title": "System design: when things fail",
+      "concepts": [
+        "queues",
+        "idempotency",
+        "retries",
+        "timeouts",
+        "rate-limits"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        },
+        {
+          "label": "MDN Glossary: Idempotent",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        },
+        {
+          "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+          "url": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        },
+        {
+          "label": "Azure Architecture: Circuit Breaker pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        }
+      ],
+      "lessonIds": [
+        "s08-l01",
+        "s08-l02",
+        "s08-l03",
+        "s08-l04",
+        "s08-l05"
+      ],
+      "checkpointLessonId": "s08-cp",
+      "bossLessonId": "s08-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s08-boss",
+      "unitId": "s08",
+      "title": "Black Friday, 00:03",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s08_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0008"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0009"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s08_0006"
+        }
+      ]
+    },
+    {
+      "id": "s08-cp",
+      "unitId": "s08",
+      "title": "Unit 8 checkpoint",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        },
+        {
+          "label": "MDN Glossary: Idempotent",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s08_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s08_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0003"
+        },
+        {
+          "kind": "static",
+          "id": "po_s08_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s08_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0004"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s08_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s08_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0006"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s08_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s08_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s08_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0007"
+        }
+      ]
+    },
+    {
+      "id": "s08-l01",
+      "unitId": "s08",
+      "title": "Do it later",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s08_0001"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s08_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s08_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s08_0001"
+        }
+      ]
+    },
+    {
+      "id": "s08-l02",
+      "unitId": "s08",
+      "title": "Twice is not nice",
+      "step": "checkAI",
+      "estimatedMinutes": 3,
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Idempotent",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s08_0002"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s08_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s08_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0003"
+        },
+        {
+          "kind": "static",
+          "id": "po_s08_0001"
+        },
+        {
+          "kind": "live",
+          "type": "teachItBack",
+          "exerciseId": "tib_s08_0001",
+          "fallbackId": "mc_s08_0001"
+        }
+      ]
+    },
+    {
+      "id": "s08-l03",
+      "unitId": "s08",
+      "title": "Try again, politely",
+      "step": "directAI",
+      "estimatedMinutes": 3,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s08_0003"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s08_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s08_0003"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s08_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0004"
+        }
+      ]
+    },
+    {
+      "id": "s08-l04",
+      "unitId": "s08",
+      "title": "Know when to give up",
+      "step": "checkAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Azure Architecture: Circuit Breaker pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s08_0005"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s08_0004"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s08_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s08_0006"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s08_0002"
+        }
+      ]
+    },
+    {
+      "id": "s08-l05",
+      "unitId": "s08",
+      "title": "One greedy caller",
+      "step": "directAI",
+      "estimatedMinutes": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s08_0007"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s08_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s08_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s08_0001"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ctx_s08_0001",
+      "type": "packContext",
+      "unitId": "s08",
+      "concepts": [
+        "rate-limits"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "explanation": "A number, a place to count, and a test.",
+      "payload": {
+        "prompt": "Ask the agent for a limiter. Pack the rule.",
+        "unit": "lines",
+        "budget": 7,
+        "items": [
+          {
+            "id": "i2",
+            "title": "Count in the shared store",
+            "detail": "We run 3 servers",
+            "cost": 2,
+            "keep": "must",
+            "why": "Otherwise the real limit is 30."
+          },
+          {
+            "id": "i1",
+            "title": "10 a second per user, 429 above that",
+            "detail": "The rule",
+            "cost": 2,
+            "keep": "must",
+            "why": "Exact, and easy to test."
+          },
+          {
+            "id": "i3",
+            "title": "Test: 11 calls in a second, the last gets 429",
+            "detail": "The check",
+            "cost": 2,
+            "keep": "must",
+            "why": "Proves it works."
+          },
+          {
+            "id": "i5",
+            "title": "The script's 5,000 log lines",
+            "detail": "Evidence",
+            "cost": 8,
+            "keep": "cut",
+            "why": "You already know what they say."
+          },
+          {
+            "id": "i4",
+            "title": "Block bad people",
+            "detail": "A wish",
+            "cost": 1,
+            "keep": "cut",
+            "why": "It can't tell who is bad. It can count."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s08_0001",
+      "type": "driveAgent",
+      "unitId": "s08",
+      "concepts": [
+        "queues"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        }
+      ],
+      "explanation": "Take it off the list when it is finished, not when you start.",
+      "payload": {
+        "task": "A worker crashes halfway through a job.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The worker removes a job from the queue, then does it."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Remove it only after the work is done.",
+                "reply": "It crashes, the job comes back, another worker does it."
+              },
+              {
+                "text": "Good. That way no other worker can pick up the same job.",
+                "reply": "It crashes in the middle. The job is gone and nobody knows."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s08_0002",
+      "type": "driveAgent",
+      "unitId": "s08",
+      "concepts": [
+        "idempotency"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Idempotent",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        }
+      ],
+      "explanation": "A retry must be safe to repeat. A key lets the server recognize the second try.",
+      "payload": {
+        "task": "A customer pays. The network drops before the reply. The app tries again.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "POST /charge  (no reply)\nPOST /charge  200 OK"
+              }
+            ],
+            "question": "What could have happened?",
+            "choices": [
+              {
+                "text": "The customer may be charged twice.",
+                "reply": "Right. No reply does not mean nothing happened."
+              },
+              {
+                "text": "Only the second one counted, since the first got no reply.",
+                "reply": "The first charge worked too. Only its reply got lost."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "How should I prevent that?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Ask the customer to check their bank.",
+                "reply": "They do. Then they call you."
+              },
+              {
+                "text": "Never try again.",
+                "reply": "Now some orders are never paid, and nobody knows which."
+              },
+              {
+                "text": "Send a unique key with each payment. Same key: return the first result.",
+                "reply": "Two requests, one key, one charge."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s08_0003",
+      "type": "driveAgent",
+      "unitId": "s08",
+      "concepts": [
+        "retries"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        }
+      ],
+      "explanation": "Few tries, growing waits, a bit of random. That is a polite retry.",
+      "payload": {
+        "task": "A service you call fails about once in a hundred times, for a second.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "How should I handle the failures?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Try again right away, and keep going until it works.",
+                "reply": "When it is really down, you are the crowd at its door."
+              },
+              {
+                "text": "Show the user an error.",
+                "reply": "One in a hundred people sees an error for nothing."
+              },
+              {
+                "text": "Try again a few times, waiting longer each time.",
+                "reply": "The second try works. Nobody notices."
+              }
+            ],
+            "answerIndex": 2
+          },
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "client.js"
+              },
+              {
+                "kind": "output",
+                "text": "waits: 1s, 2s, 4s"
+              },
+              {
+                "kind": "says",
+                "text": "5,000 clients all failed at 12:00:00. They all retry at 12:00:01."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Add a little randomness to each wait.",
+                "reply": "5,000 retries spread out over a second. The service recovers."
+              },
+              {
+                "text": "Fine. The waits grow, so it will sort itself out soon.",
+                "reply": "12:00:01, down again. 12:00:03, down again."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s08_0004",
+      "type": "driveAgent",
+      "unitId": "s08",
+      "concepts": [
+        "timeouts"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Azure Architecture: Circuit Breaker pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+        }
+      ],
+      "explanation": "Decide what the page can live without, and let it live without it.",
+      "payload": {
+        "task": "\"You may also like\" comes from another service. It just died.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "GET /tips  timeout after 30 s"
+              },
+              {
+                "kind": "says",
+                "text": "Checkout waits 30 seconds, then shows an error."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Remove checkout.",
+                "reply": "Technically, no more errors."
+              },
+              {
+                "text": "Wait 60 seconds, it may come back.",
+                "reply": "The shopper left at second 8."
+              },
+              {
+                "text": "Wait 1 second. If there are no tips, show checkout without them.",
+                "reply": "Nobody misses the tips. Everybody can pay."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s08_0005",
+      "type": "driveAgent",
+      "unitId": "s08",
+      "concepts": [
+        "rate-limits"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "explanation": "If a call costs you money, someone else can spend it. Set a cap.",
+      "payload": {
+        "task": "Your app calls a paid AI service. Each call costs money.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I added an \"Explain this\" button. It is public, no login."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Limit it per user and per day, and stop everything at a total budget.",
+                "reply": "The worst night costs what you decided."
+              },
+              {
+                "text": "Hide the button.",
+                "reply": "The address behind it still works."
+              },
+              {
+                "text": "Great. The more people use it, the better. We can look at the cost at the end of the month.",
+                "reply": "Someone finds it overnight. The bill is $4,000."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s08_0006",
+      "type": "driveAgent",
+      "unitId": "s08",
+      "concepts": [
+        "queues"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        }
+      ],
+      "explanation": "Ease the pressure, keep retries safe, then clean up what already went wrong.",
+      "payload": {
+        "task": "00:10. The agent wants to help.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Payments is slow. I can retry every 100 ms, with no limit."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes. Every order counts tonight, so keep pushing until it answers.",
+                "reply": "Payments goes from slow to down."
+              },
+              {
+                "text": "Three tries, growing waits, same key.",
+                "reply": "Payments breathes. Orders go through."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Orders are fine. 212 people were charged twice before the fix."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Wait and see who complains, and refund those people quickly and without any questions.",
+                "reply": "40 complain tonight. The others tell their friends."
+              },
+              {
+                "text": "List them from the payment records, refund the extra charge, and tell them.",
+                "reply": "212 short emails. Most people reply \"thanks\"."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_s08_0001",
+      "type": "fillBlank",
+      "unitId": "s08",
+      "concepts": [
+        "retries"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        }
+      ],
+      "explanation": "A limit, a wait, and an exception. All three can be tested.",
+      "payload": {
+        "prompt": "Give the agent a retry rule.",
+        "text": "On a timeout or 503, retry {{0}}, with {{1}}. Never retry {{2}}.",
+        "blanks": [
+          {
+            "accepted": [
+              "at most 3 times"
+            ]
+          },
+          {
+            "accepted": [
+              "growing, slightly random waits"
+            ]
+          },
+          {
+            "accepted": [
+              "a payment without a key"
+            ]
+          }
+        ],
+        "wordBank": [
+          "forever",
+          "a payment without a key",
+          "growing, slightly random waits",
+          "no waits",
+          "at most 3 times"
+        ]
+      }
+    },
+    {
+      "id": "mc_s08_0001",
+      "type": "multipleChoice",
+      "unitId": "s08",
+      "concepts": [
+        "idempotency"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Idempotent",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        }
+      ],
+      "explanation": "The reply can get lost after the charge worked. Same key, same payment.",
+      "payload": {
+        "prompt": "What does the unique key on a payment do?",
+        "options": [
+          "It keeps the card number secret on the way to the bank",
+          "It makes the payment go through faster",
+          "It lets the server recognize a retry and charge once"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "mc_s08_0002",
+      "type": "multipleChoice",
+      "unitId": "s08",
+      "concepts": [
+        "timeouts"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        }
+      ],
+      "explanation": "A slow dependency can take you down with it. Pick a limit near the normal time.",
+      "payload": {
+        "prompt": "Your timeout is 30 seconds. The service normally answers in 0.1. What is wrong with that?",
+        "options": [
+          "Nothing. A longer limit is safer, because more of the slow answers still make it in time",
+          "While you wait, stuck requests pile up and your own server runs out of room"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "po_s08_0001",
+      "type": "predictOutput",
+      "unitId": "s08",
+      "concepts": [
+        "idempotency"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Idempotent",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        }
+      ],
+      "explanation": "91 counts once, 92 counts once. The repeat returns early.",
+      "payload": {
+        "code": [
+          "const seen = new Set();",
+          "let shipped = 0;",
+          "function paid(id) {",
+          "  if (seen.has(id)) return;",
+          "  seen.add(id);",
+          "  shipped += 1;",
+          "}",
+          "paid(91); paid(91); paid(92);",
+          "console.log(shipped);"
+        ],
+        "options": [
+          "2",
+          "3",
+          "Error",
+          "1"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "sd_s08_0001",
+      "type": "systemDesign",
+      "unitId": "s08",
+      "concepts": [
+        "queues"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        }
+      ],
+      "explanation": "Do now what the user waits for. Put the rest in a queue.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Sign-up takes 9 seconds because it makes a welcome video. Finish the design.",
+        "facts": [
+          "The user only needs to know they are in",
+          "The video can arrive in a minute"
+        ],
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "New user"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Sign-up"
+          },
+          {
+            "id": "s1",
+            "label": "Holds the job",
+            "accepted": [
+              "q"
+            ],
+            "ifWrong": "Sign-up still waits for the video.",
+            "ifWrongBy": [
+              {
+                "component": "cache",
+                "note": "A new user has a new video. There is nothing to reuse."
+              },
+              {
+                "component": "lb",
+                "note": "It hands over requests that wait for an answer. You want nobody to wait."
+              }
+            ]
+          },
+          {
+            "id": "w",
+            "kind": "worker",
+            "label": "Video worker"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "w"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "w"
+          }
+        ],
+        "components": [
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue"
+          }
+        ],
+        "path": [
+          {
+            "node": "u",
+            "note": "Signs up"
+          },
+          {
+            "node": "s",
+            "note": "Saves the account"
+          },
+          {
+            "node": "s1",
+            "note": "\"Make a video for Ana\""
+          },
+          {
+            "node": "s",
+            "note": "Replies in 0.2 s"
+          },
+          {
+            "node": "u",
+            "note": "Is in"
+          },
+          {
+            "node": "s",
+            "note": "Meanwhile, elsewhere"
+          },
+          {
+            "node": "s1",
+            "note": "Passes the job on"
+          },
+          {
+            "node": "w",
+            "note": "Makes the video"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s08_0002",
+      "type": "systemDesign",
+      "unitId": "s08",
+      "concepts": [
+        "queues"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        }
+      ],
+      "explanation": "The line is long because one worker can't keep up. More workers, shorter line.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Receipts arrive 3 hours late. Tap the box to add more of.",
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Shop",
+            "detail": "20% busy"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue",
+            "detail": "40,000 jobs waiting"
+          },
+          {
+            "id": "w",
+            "kind": "worker",
+            "label": "Email worker",
+            "detail": "1, always busy"
+          },
+          {
+            "id": "m",
+            "kind": "service",
+            "label": "Mail service",
+            "detail": "fine"
+          }
+        ],
+        "rows": [
+          [
+            "s"
+          ],
+          [
+            "q"
+          ],
+          [
+            "w"
+          ],
+          [
+            "m"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "q"
+          },
+          {
+            "from": "q",
+            "to": "w"
+          },
+          {
+            "from": "w",
+            "to": "m"
+          }
+        ],
+        "answerNodeIds": [
+          "w"
+        ]
+      }
+    },
+    {
+      "id": "sd_s08_0003",
+      "type": "systemDesign",
+      "unitId": "s08",
+      "concepts": [
+        "idempotency"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+          "url": "https://docs.stripe.com/webhooks"
+        }
+      ],
+      "explanation": "Write down each id you handled. If it is there, do nothing.",
+      "payload": {
+        "mode": "build",
+        "prompt": "The bank may send \"paid\" twice. The order must ship once.",
+        "facts": [
+          "Each message has an id",
+          "The same message can arrive again"
+        ],
+        "nodes": [
+          {
+            "id": "b",
+            "kind": "service",
+            "label": "Payment service"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Your webhook"
+          },
+          {
+            "id": "s1",
+            "label": "Check before acting",
+            "accepted": [
+              "seen"
+            ],
+            "ifWrong": "The second message ships a second hat.",
+            "ifWrongBy": [
+              {
+                "component": "cache",
+                "note": "A CDN serves copies of files. It has no idea which orders shipped."
+              },
+              {
+                "component": "lb",
+                "note": "Now two servers each ship one hat."
+              }
+            ]
+          },
+          {
+            "id": "w",
+            "kind": "worker",
+            "label": "Shipping"
+          }
+        ],
+        "rows": [
+          [
+            "b"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "w"
+          ]
+        ],
+        "links": [
+          {
+            "from": "b",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "w"
+          }
+        ],
+        "components": [
+          {
+            "id": "seen",
+            "kind": "database",
+            "label": "Table of seen ids"
+          },
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "cache",
+            "kind": "cdn",
+            "label": "CDN"
+          }
+        ],
+        "path": [
+          {
+            "node": "b",
+            "note": "\"Order 7 paid\", id 91"
+          },
+          {
+            "node": "s",
+            "note": "Receives it, again"
+          },
+          {
+            "node": "s1",
+            "note": "91 is already in the table: stop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s08_0004",
+      "type": "systemDesign",
+      "unitId": "s08",
+      "concepts": [
+        "retries"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        }
+      ],
+      "explanation": "3 times 3 times 3 is 27 calls for one click. Retry at one level only.",
+      "payload": {
+        "mode": "find",
+        "prompt": "One service is slow and everything is on fire. Tap the layer that is turning 1 request into 27.",
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "client",
+            "label": "App",
+            "detail": "no retries"
+          },
+          {
+            "id": "g",
+            "kind": "gateway",
+            "label": "Gateway",
+            "detail": "no retries"
+          },
+          {
+            "id": "o",
+            "kind": "server",
+            "label": "Three services in a row",
+            "detail": "each tries 3 times"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Slow database"
+          }
+        ],
+        "rows": [
+          [
+            "a"
+          ],
+          [
+            "g"
+          ],
+          [
+            "o"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "g"
+          },
+          {
+            "from": "g",
+            "to": "o"
+          },
+          {
+            "from": "o",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "o"
+        ]
+      }
+    },
+    {
+      "id": "sd_s08_0005",
+      "type": "systemDesign",
+      "unitId": "s08",
+      "concepts": [
+        "timeouts"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        }
+      ],
+      "explanation": "It waits forever for a service it does not even need. Set a timeout.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Checkout hangs for minutes. Tap the box without a limit.",
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Shopper"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Checkout",
+            "detail": "waits forever for a reply"
+          },
+          {
+            "id": "r",
+            "kind": "service",
+            "label": "Tips service",
+            "detail": "not answering"
+          },
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Payments",
+            "detail": "fine"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "s"
+          ],
+          [
+            "r",
+            "p"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "r"
+          },
+          {
+            "from": "s",
+            "to": "p"
+          }
+        ],
+        "answerNodeIds": [
+          "s"
+        ]
+      }
+    },
+    {
+      "id": "sd_s08_0006",
+      "type": "systemDesign",
+      "unitId": "s08",
+      "concepts": [
+        "timeouts"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Circuit Breaker pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+        }
+      ],
+      "explanation": "It fails fast, uses the last good rate, and gives the service room to recover.",
+      "payload": {
+        "mode": "build",
+        "prompt": "The rates service is down and every call hangs. Protect your shop.",
+        "facts": [
+          "Old rates are fine for an hour",
+          "Shoppers must not wait"
+        ],
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Shopper"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Shop"
+          },
+          {
+            "id": "s1",
+            "label": "Between you and them",
+            "accepted": [
+              "brk"
+            ],
+            "ifWrong": "Every page hangs on a service that is down.",
+            "ifWrongBy": [
+              {
+                "component": "queue",
+                "note": "The rate is needed to show the price now."
+              },
+              {
+                "component": "lb",
+                "note": "There is no healthy one to send the call to."
+              }
+            ]
+          },
+          {
+            "id": "r",
+            "kind": "service",
+            "label": "Rates service",
+            "detail": "down"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "r"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "r",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "brk",
+            "kind": "gateway",
+            "label": "Circuit breaker"
+          },
+          {
+            "id": "queue",
+            "kind": "queue",
+            "label": "Queue"
+          }
+        ],
+        "path": [
+          {
+            "node": "u",
+            "note": "Opens a product"
+          },
+          {
+            "node": "s",
+            "note": "Needs today's rate"
+          },
+          {
+            "node": "s1",
+            "note": "Circuit is open: use the saved rate"
+          },
+          {
+            "node": "s",
+            "note": "Shows the price at once"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s08_0007",
+      "type": "systemDesign",
+      "unitId": "s08",
+      "concepts": [
+        "rate-limits"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "explanation": "A limit per caller keeps one from using up what belongs to all.",
+      "payload": {
+        "mode": "build",
+        "prompt": "One script sends 5,000 requests a second. Everyone else gets errors. Finish the design.",
+        "facts": [
+          "A normal user sends 1 or 2 a second",
+          "The script's owner is a paying customer"
+        ],
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "client",
+            "label": "Users"
+          },
+          {
+            "id": "b",
+            "kind": "client",
+            "label": "The script"
+          },
+          {
+            "id": "s1",
+            "label": "At the front door",
+            "accepted": [
+              "lim"
+            ],
+            "ifWrong": "The script takes every slot. Users see errors.",
+            "ifWrongBy": [
+              {
+                "component": "queue",
+                "note": "The line fills with the script's requests. Users wait behind 5,000 of them."
+              },
+              {
+                "component": "rep",
+                "note": "More room, and the script fills that too."
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "API"
+          }
+        ],
+        "rows": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "s1"
+          },
+          {
+            "from": "b",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s"
+          }
+        ],
+        "components": [
+          {
+            "id": "lim",
+            "kind": "gateway",
+            "label": "Rate limiter"
+          },
+          {
+            "id": "rep",
+            "kind": "replica",
+            "label": "Read replica"
+          },
+          {
+            "id": "queue",
+            "kind": "queue",
+            "label": "Queue"
+          }
+        ],
+        "path": [
+          {
+            "node": "b",
+            "note": "Request 11 in one second"
+          },
+          {
+            "node": "s1",
+            "note": "Over the limit: 429, try later"
+          },
+          {
+            "node": "a",
+            "note": "Request 1 in one second"
+          },
+          {
+            "node": "s1",
+            "note": "Fine, go ahead"
+          },
+          {
+            "node": "s",
+            "note": "Answers the user"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s08_0008",
+      "type": "systemDesign",
+      "unitId": "s08",
+      "concepts": [
+        "queues"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        }
+      ],
+      "explanation": "Mail is down, and that is not the disaster. Checkout waiting for it is.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Tap what makes checkout fail.",
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Shoppers"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Checkout",
+            "detail": "waits for the email"
+          },
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Payments",
+            "detail": "slow, working"
+          },
+          {
+            "id": "m",
+            "kind": "service",
+            "label": "Mail service",
+            "detail": "down"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "s"
+          ],
+          [
+            "p",
+            "m"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "p"
+          },
+          {
+            "from": "s",
+            "to": "m"
+          }
+        ],
+        "answerNodeIds": [
+          "s"
+        ]
+      }
+    },
+    {
+      "id": "sd_s08_0009",
+      "type": "systemDesign",
+      "unitId": "s08",
+      "concepts": [
+        "queues"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        }
+      ],
+      "explanation": "One charge, a fast answer, and receipts that wait their turn.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Rebuild checkout for the rush.",
+        "facts": [
+          "Pay now, email later",
+          "A retry must never charge twice"
+        ],
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Shopper"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Checkout"
+          },
+          {
+            "id": "s1",
+            "label": "On the way to payment",
+            "accepted": [
+              "key"
+            ],
+            "ifWrong": "The retry charges the card again.",
+            "ifWrongBy": [
+              {
+                "component": "cache",
+                "note": "Never answer \"paid\" from memory you can lose."
+              },
+              {
+                "component": "q",
+                "note": "Then the shopper does not know if it worked."
+              },
+              {
+                "component": "cdn",
+                "note": "A payment is not a file."
+              }
+            ]
+          },
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Payments"
+          },
+          {
+            "id": "s2",
+            "label": "Holds the emails",
+            "accepted": [
+              "q"
+            ],
+            "ifWrong": "No mail service, no checkout.",
+            "ifWrongBy": [
+              {
+                "component": "cache",
+                "note": "A cache may drop things when it is full. That would be the receipt."
+              },
+              {
+                "component": "key",
+                "note": "A key stops repeats. It does not hold a job until mail is back."
+              },
+              {
+                "component": "cdn",
+                "note": "A CDN hands out files. It can't hold a to-do list."
+              }
+            ]
+          },
+          {
+            "id": "w",
+            "kind": "worker",
+            "label": "Email worker"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1",
+            "s2"
+          ],
+          [
+            "p",
+            "w"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "p"
+          },
+          {
+            "from": "s",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "w"
+          }
+        ],
+        "components": [
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue"
+          },
+          {
+            "id": "key",
+            "kind": "gateway",
+            "label": "Idempotency key"
+          }
+        ],
+        "path": [
+          {
+            "node": "u",
+            "note": "Clicks \"Pay\", twice"
+          },
+          {
+            "node": "s",
+            "note": "Same order, same key"
+          },
+          {
+            "node": "s1",
+            "note": "Seen it: one charge"
+          },
+          {
+            "node": "p",
+            "note": "Paid"
+          },
+          {
+            "node": "s1",
+            "note": "Back with the result"
+          },
+          {
+            "node": "s",
+            "note": "Order saved"
+          },
+          {
+            "node": "s2",
+            "note": "\"Send the receipt\", when mail is back"
+          },
+          {
+            "node": "w",
+            "note": "Sends it at 00:20"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sth_s08_0101",
+      "type": "spotHallucination",
+      "unitId": "s08",
+      "concepts": [
+        "retries"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        }
+      ],
+      "explanation": "The wait doubled from 1 to 2 seconds. Waiting longer each time gives a tired service room to recover.",
+      "payload": {
+        "task": "Read this retry log.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Try 1: timeout, wait 1 s",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Try 2: timeout, wait 2 s",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Try 3: ok",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "It worked on the third try.",
+            "role": "ai",
+            "supportedBy": [
+              "src3"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "Two tries timed out.",
+            "role": "ai",
+            "supportedBy": [
+              "src1",
+              "src2"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "Each wait was the same.",
+            "role": "ai",
+            "supportedBy": []
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a3"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "Steady rhythm, every second.",
+          "caughtLine": "It backed off. Smart of it."
+        }
+      }
+    },
+    {
+      "id": "sth_s08_0102",
+      "type": "spotHallucination",
+      "unitId": "s08",
+      "concepts": [
+        "queues"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        }
+      ],
+      "explanation": "500 come in and 300 go out, so it grows by 200 a minute. It will never empty without more workers.",
+      "payload": {
+        "task": "What is happening in this queue?",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Waiting: 12,000",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Added per minute: 500",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Finished per minute: 300",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "It will be empty in 40 minutes.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a2",
+            "text": "12,000 jobs are waiting.",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "The queue is getting longer.",
+            "role": "ai",
+            "supportedBy": [
+              "src2",
+              "src3"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a1"
+        ],
+        "hallucinationType": "math-error",
+        "ai": {
+          "claim": "Almost done. Grab a coffee.",
+          "caughtLine": "You would need a very big coffee."
+        }
+      }
+    },
+    {
+      "id": "sth_s08_0103",
+      "type": "spotHallucination",
+      "unitId": "s08",
+      "concepts": [
+        "idempotency"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        }
+      ],
+      "explanation": "The repeat returned the first result, with no new charge. That is what the key is for.",
+      "payload": {
+        "task": "What did this payment log record?",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Key 77: charge $30, ok",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Key 77: repeat, same result returned",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Key 78: charge $12, ok",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "The customer paid $30 twice.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a2",
+            "text": "Key 78 charged $12.",
+            "role": "ai",
+            "supportedBy": [
+              "src3"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "One request was a repeat.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a1"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "Double charge! Call the bank!",
+          "caughtLine": "Nobody was charged twice. The key worked."
+        }
+      }
+    },
+    {
+      "id": "sth_s08_0104",
+      "type": "spotHallucination",
+      "unitId": "s08",
+      "concepts": [
+        "timeouts"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        }
+      ],
+      "explanation": "The last restore test was never. A backup you have not restored is only a hope.",
+      "payload": {
+        "task": "Read this backup report.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Backup: every night at 02:00",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Last backup: ok, 4.1 GB",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Last restore test: never",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "Restoring has been tested.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a2",
+            "text": "Backups run every night.",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "The last backup succeeded.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a1"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "You are fully protected.",
+          "caughtLine": "Probably protected. Nobody checked."
+        }
+      }
+    },
+    {
+      "id": "sth_s08_0105",
+      "type": "spotHallucination",
+      "unitId": "s08",
+      "concepts": [
+        "rate-limits"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        }
+      ],
+      "explanation": "A 429 means slow down. Wait 20 seconds and carry on.",
+      "payload": {
+        "task": "Explain this rate limit.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Limit: 100 requests per minute",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Over the limit: 429",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Header: Retry-After: 20",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "Over the limit you get a 429.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "Over the limit your account is closed.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a3",
+            "text": "You can retry after 20 seconds.",
+            "role": "ai",
+            "supportedBy": [
+              "src3"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a2"
+        ],
+        "hallucinationType": "invented-fact",
+        "ai": {
+          "claim": "They will ban you for life.",
+          "caughtLine": "They will ask you to wait. Politely."
+        }
+      }
+    },
+    {
+      "id": "tc_s08_0001",
+      "type": "teachCard",
+      "unitId": "s08",
+      "concepts": [
+        "queues"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        }
+      ],
+      "payload": {
+        "title": "A queue soaks up the rush",
+        "body": "Jobs wait in line and workers take them at a steady pace. A rush makes the line longer, not the site slower. When the line keeps growing, add workers."
+      }
+    },
+    {
+      "id": "tc_s08_0002",
+      "type": "teachCard",
+      "unitId": "s08",
+      "concepts": [
+        "idempotency"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Idempotent",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        }
+      ],
+      "payload": {
+        "title": "Idempotent: same result, once or ten times",
+        "body": "\"Set the light to on\" is safe to repeat. \"Flip the light\" is not. Make anything that can be retried behave like the first kind."
+      }
+    },
+    {
+      "id": "tc_s08_0003",
+      "type": "teachCard",
+      "unitId": "s08",
+      "concepts": [
+        "retries"
+      ],
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        }
+      ],
+      "payload": {
+        "title": "Do not retry everything",
+        "body": "A timeout or a 503 may pass, so try again. A 400 or a 403 will fail the same way every time. And only retry what is safe to repeat."
+      }
+    },
+    {
+      "id": "tc_s08_0004",
+      "type": "teachCard",
+      "unitId": "s08",
+      "concepts": [
+        "timeouts"
+      ],
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Azure Architecture: Circuit Breaker pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+        }
+      ],
+      "payload": {
+        "title": "Stop calling what is broken",
+        "body": "After many failures in a row, a circuit breaker stops the calls and answers at once with a fallback. After a while it lets one call through to test."
+      }
+    },
+    {
+      "id": "tc_s08_0005",
+      "type": "teachCard",
+      "unitId": "s08",
+      "concepts": [
+        "queues"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        }
+      ],
+      "payload": {
+        "title": "It is loud",
+        "body": "Orders are up 30 times. Some customers were charged twice, and the mail service is down. You are awake."
+      }
+    },
+    {
+      "id": "ttp_s08_0001",
+      "type": "tapThePart",
+      "unitId": "s08",
+      "concepts": [
+        "queues"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        }
+      ],
+      "explanation": "If someone is staring at the screen for the answer, do it now. The rest can wait.",
+      "payload": {
+        "prompt": "Tap everything that can go in a queue.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Is this password right?",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Resize the uploaded photo",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "What is in my cart?",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Send the receipt by email",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2",
+          "s4"
+        ],
+        "allowsMultiple": true
+      }
+    },
+    {
+      "id": "ttp_s08_0002",
+      "type": "tapThePart",
+      "unitId": "s08",
+      "concepts": [
+        "idempotency"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Idempotent",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        }
+      ],
+      "explanation": "Setting and deleting end in the same place. Adding and posting pile up.",
+      "payload": {
+        "prompt": "Tap the requests that are safe to repeat.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Set the address to \"5 Main St\"",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Add $10 to the balance",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Delete note 5",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Post a new comment",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s1",
+          "s3"
+        ],
+        "allowsMultiple": true
+      }
+    },
+    {
+      "id": "ttp_s08_0003",
+      "type": "tapThePart",
+      "unitId": "s08",
+      "concepts": [
+        "retries"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        }
+      ],
+      "explanation": "503 is about this moment. The others are about your request.",
+      "payload": {
+        "prompt": "Tap the error worth retrying.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "400: the date is not valid",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "403: you may not do this",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "503: service unavailable",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "404: no such page",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s3"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_s08_0004",
+      "type": "tapThePart",
+      "unitId": "s08",
+      "concepts": [
+        "rate-limits"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "explanation": "It says what happened and when to come back. A polite client will wait.",
+      "payload": {
+        "prompt": "Tap the most helpful answer for a caller over the limit.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "500 Server Error",
+            "role": "source"
+          },
+          {
+            "id": "s2",
+            "text": "No answer at all",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "429 Too Many Requests, Retry-After: 30",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "200 OK, with an empty list",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s3"
+        ],
+        "allowsMultiple": false
+      }
+    }
+  ]
+}

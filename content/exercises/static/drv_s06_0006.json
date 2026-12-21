@@ -1,0 +1,49 @@
+{
+  "id": "drv_s06_0006",
+  "type": "driveAgent",
+  "unitId": "s06",
+  "concepts": [
+    "transactions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ],
+  "explanation": "A transaction covers your own database. Emails and charges can't be undone, so do them after.",
+  "payload": {
+    "task": "The agent wrote your checkout.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "checkout.js"
+          },
+          {
+            "kind": "output",
+            "text": "1 save order\n2 lower stock\n3 charge card\n4 send email"
+          }
+        ],
+        "question": "Step 2 can fail when stock is 0. What do you ask?",
+        "choices": [
+          {
+            "text": "Put 1 and 2 in one transaction. Charge and email only after it worked.",
+            "reply": "No stock, no order, no charge."
+          },
+          {
+            "text": "Leave it, stock is rarely 0.",
+            "reply": "On sale day it is 0 all day."
+          },
+          {
+            "text": "Put all four in one transaction, so that they all succeed or they all fail together.",
+            "reply": "The card company is not part of your database. It can't be rolled back."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

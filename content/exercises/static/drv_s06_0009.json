@@ -1,0 +1,71 @@
+{
+  "id": "drv_s06_0009",
+  "type": "driveAgent",
+  "unitId": "s06",
+  "concepts": [
+    "data-modeling"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ],
+  "explanation": "Whose is it, and what can a plain link do? Two questions for every API.",
+  "payload": {
+    "task": "Review what the agent built.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "GET /bookings/77 -> 200\n{\"guest\":\"Ben\",\"room\":4}"
+          },
+          {
+            "kind": "says",
+            "text": "Any logged-in guest can load a booking. Handy for sharing!"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Handy. The guests are logged in, so we know who they are.",
+            "reply": "Now anyone can see who sleeps in room 4."
+          },
+          {
+            "text": "Only the guest who booked it, and hotel staff.",
+            "reply": "Everyone else gets a 404."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "To cancel, I made a link: GET /bookings/77/cancel"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, one click and done. Guests love simple links in emails.",
+            "reply": "An email scanner opens the link to check it. The booking is gone."
+          },
+          {
+            "text": "Make it a button that sends a POST or DELETE.",
+            "reply": "Email scanners can open links all day. Nothing gets canceled."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

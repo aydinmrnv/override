@@ -1,0 +1,2829 @@
+{
+  "formatVersion": 1,
+  "unitId": "s07",
+  "version": 3,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s07",
+      "title": "System design: building blocks",
+      "concepts": [
+        "load-balancing",
+        "stateless",
+        "caching",
+        "replicas",
+        "tradeoffs"
+      ],
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Azure Architecture: Health Endpoint Monitoring pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "label": "Cloudflare Learning: What is a CDN?",
+          "url": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+        },
+        {
+          "label": "Anthropic: Building effective agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents"
+        }
+      ],
+      "lessonIds": [
+        "s07-l01",
+        "s07-l02",
+        "s07-l03",
+        "s07-l04",
+        "s07-l05"
+      ],
+      "checkpointLessonId": "s07-cp",
+      "bossLessonId": "s07-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s07-boss",
+      "unitId": "s07",
+      "title": "Survive the launch",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s07_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0011"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0012"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s07_0006"
+        }
+      ]
+    },
+    {
+      "id": "s07-cp",
+      "unitId": "s07",
+      "title": "Unit 7 checkpoint",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Azure Architecture: Health Endpoint Monitoring pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s07_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s07_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s07_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s07_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s07_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0006"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s07_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s07_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0008"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s07_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s07_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0010"
+        }
+      ]
+    },
+    {
+      "id": "s07-l01",
+      "unitId": "s07",
+      "title": "One server is not enough",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Azure Architecture: Health Endpoint Monitoring pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s07_0001"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s07_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s07_0001"
+        }
+      ]
+    },
+    {
+      "id": "s07-l02",
+      "unitId": "s07",
+      "title": "Servers that forget",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s07_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0005"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s07_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s07_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s07_0002"
+        },
+        {
+          "kind": "live",
+          "type": "teachItBack",
+          "exerciseId": "tib_s07_0001",
+          "fallbackId": "mc_s07_0001"
+        }
+      ]
+    },
+    {
+      "id": "s07-l03",
+      "unitId": "s07",
+      "title": "Do not ask twice",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s07_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0007"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s07_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s07_0003"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s07_0003"
+        }
+      ]
+    },
+    {
+      "id": "s07-l04",
+      "unitId": "s07",
+      "title": "Copies of the database",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s07_0008"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s07_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0009"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s07_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s07_0002"
+        }
+      ]
+    },
+    {
+      "id": "s07-l05",
+      "unitId": "s07",
+      "title": "Pick the right part",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 3,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s07_0010"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s07_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s07_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s07_0003"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ctx_s07_0001",
+      "type": "packContext",
+      "unitId": "s07",
+      "concepts": [
+        "tradeoffs"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "explanation": "Load, freshness, limits. Without numbers, any design looks right.",
+      "payload": {
+        "prompt": "Ask the agent for a design. Pack the numbers it needs.",
+        "unit": "lines",
+        "budget": 9,
+        "items": [
+          {
+            "id": "i1",
+            "title": "2,000 readers a minute, 20 writers a day",
+            "detail": "Load",
+            "cost": 2,
+            "keep": "must",
+            "why": "Mostly reading. That points to caching."
+          },
+          {
+            "id": "i2",
+            "title": "A story may be 1 minute old",
+            "detail": "How fresh",
+            "cost": 1,
+            "keep": "must",
+            "why": "This allows the cache."
+          },
+          {
+            "id": "i5",
+            "title": "Design it like a big tech company would",
+            "detail": "A style",
+            "cost": 2,
+            "keep": "cut",
+            "why": "They have other problems than you."
+          },
+          {
+            "id": "i4",
+            "title": "It must survive one server dying",
+            "detail": "How safe",
+            "cost": 1,
+            "keep": "ok",
+            "why": "Tells it whether you need two of things."
+          },
+          {
+            "id": "i6",
+            "title": "Explain what a server is",
+            "detail": "A lesson",
+            "cost": 6,
+            "keep": "cut",
+            "why": "You need a design, not a course."
+          },
+          {
+            "id": "i3",
+            "title": "One person runs this, budget $50 a month",
+            "detail": "Limits",
+            "cost": 2,
+            "keep": "must",
+            "why": "Rules out half of the fancy answers."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s07_0001",
+      "type": "driveAgent",
+      "unitId": "s07",
+      "concepts": [
+        "load-balancing"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        }
+      ],
+      "explanation": "With several servers, nothing important may live on just one of them.",
+      "payload": {
+        "task": "You want to go from one server to three.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Uploaded photos are saved in a folder on the server. OK?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "No. Put them in shared storage that all servers can reach.",
+                "reply": "Any server can show any photo."
+              },
+              {
+                "text": "Sure, it works today.",
+                "reply": "A photo lands on server A. Two out of three visits do not find it."
+              },
+              {
+                "text": "Copy the folder to all three every night.",
+                "reply": "Until tonight, two servers show a broken image."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s07_0002",
+      "type": "driveAgent",
+      "unitId": "s07",
+      "concepts": [
+        "stateless"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        }
+      ],
+      "explanation": "A counter in memory is one counter per server.",
+      "payload": {
+        "task": "The agent adds a login limit: 5 tries, then wait.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "login.js  +8 -0"
+              },
+              {
+                "kind": "says",
+                "text": "I count the tries in a variable. Works in my test."
+              }
+            ],
+            "question": "You run three servers.",
+            "choices": [
+              {
+                "text": "Count in the shared store, so all servers see the same number.",
+                "reply": "Five tries means five."
+              },
+              {
+                "text": "Ship it. Your test passes, and 5 tries is a sensible limit for a login.",
+                "reply": "An attacker gets 5 tries on each server, and 5 more after every restart."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s07_0003",
+      "type": "driveAgent",
+      "unitId": "s07",
+      "concepts": [
+        "caching"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ],
+      "explanation": "Clear on change, plus an expiry in case the clearing fails.",
+      "payload": {
+        "task": "You changed a price. The site still shows the old one.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The cache keeps prices for 24 hours."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Ask customers to wait a day.",
+                "reply": "They screenshot the old price and want it."
+              },
+              {
+                "text": "Clear that product from the cache when its price changes, and keep a short limit as backup.",
+                "reply": "The new price shows at once. If a clear is ever missed, it fixes itself."
+              },
+              {
+                "text": "Remove the cache.",
+                "reply": "Right prices, and the database is at 95% again."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s07_0004",
+      "type": "driveAgent",
+      "unitId": "s07",
+      "concepts": [
+        "replicas"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "explanation": "Send only the reads that can't wait to the main database.",
+      "payload": {
+        "task": "You can't live with the old name showing.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I can wait 5 seconds before each page load."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Remove the replica.",
+                "reply": "Then the reports slow down the shop again."
+              },
+              {
+                "text": "Right after a save, read that user's data from the main database.",
+                "reply": "Ana sees her new name at once. Everyone else still uses the copy."
+              },
+              {
+                "text": "Good idea. By then the copy has surely caught up, and it is easy to build.",
+                "reply": "Every page is now 5 seconds slower. On a bad day the copy is 8 seconds behind."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s07_0005",
+      "type": "driveAgent",
+      "unitId": "s07",
+      "concepts": [
+        "tradeoffs"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Anthropic: Building effective agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents"
+        }
+      ],
+      "explanation": "Every part you add is a part that can break. Add it when a number says so.",
+      "payload": {
+        "task": "Your app has 200 users a day. The agent has ideas.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I suggest 6 servers, 2 caches, 3 replicas, and a queue."
+              }
+            ],
+            "choices": [
+              {
+                "text": "What do we measure today, and which part is close to its limit?",
+                "reply": "Nothing is above 5%. One server and a good backup it is."
+              },
+              {
+                "text": "Do it. If the app gets popular one day, we will be glad that it is ready.",
+                "reply": "You now look after 12 machines for 200 people."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s07_0006",
+      "type": "driveAgent",
+      "unitId": "s07",
+      "concepts": [
+        "tradeoffs"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "explanation": "A design is a guess until you load it and break it on purpose.",
+      "payload": {
+        "task": "8:30. One last check.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Everything is deployed. I think it will hold."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Send 20 times the normal traffic at a test copy now.",
+                "reply": "It falls over at 14 times: too few database connections. Fixed by 8:50."
+              },
+              {
+                "text": "Think positive.",
+                "reply": "It fell over at 14 times. At 9:06. With everyone watching."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "runs",
+                "text": "loadtest --rate 20x"
+              },
+              {
+                "kind": "output",
+                "text": "ok, slowest page 420 ms"
+              },
+              {
+                "kind": "says",
+                "text": "What if server A dies at 9:10?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Stop server A in the test and watch.",
+                "reply": "The balancer moves everyone to B. It is slower, and it stays up."
+              },
+              {
+                "text": "It will not. It ran fine for two years.",
+                "reply": "It might. Now is the free moment to find out."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_s07_0001",
+      "type": "multipleChoice",
+      "unitId": "s07",
+      "concepts": [
+        "stateless"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        }
+      ],
+      "explanation": "Keep it in a shared store, and any server can handle the next click.",
+      "payload": {
+        "prompt": "Why should a cart not live in one server's memory?",
+        "options": [
+          "Carts are too big to fit in memory",
+          "Memory is slower than a database",
+          "The next click may land on a server that never saw it"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "mc_s07_0002",
+      "type": "multipleChoice",
+      "unitId": "s07",
+      "concepts": [
+        "replicas"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "explanation": "A replica follows every change, including the bad ones. Backups keep the past.",
+      "payload": {
+        "prompt": "Is a replica a backup?",
+        "options": [
+          "Yes. It is a second, complete copy of everything, on another machine",
+          "No. If you delete a table by mistake, the copy deletes it too"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "sd_s07_0001",
+      "type": "systemDesign",
+      "unitId": "s07",
+      "concepts": [
+        "load-balancing"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Azure Architecture: Health Endpoint Monitoring pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+        }
+      ],
+      "explanation": "A load balancer spreads the requests, so three servers share the work.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Your app got famous. One server is at 100%. Finish the design.",
+        "facts": [
+          "3 times more visitors than one server can handle",
+          "If a server dies, the site must stay up"
+        ],
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Visitors"
+          },
+          {
+            "id": "s1",
+            "label": "Spreads the visitors",
+            "accepted": [
+              "lb"
+            ],
+            "ifWrong": "All visitors still land on one server.",
+            "ifWrongBy": [
+              {
+                "component": "cache",
+                "note": "A cache saves repeat work. It does not send people to servers B and C."
+              },
+              {
+                "component": "queue",
+                "note": "Visitors are waiting for a page now, not a place in line."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Server A"
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Server B"
+          },
+          {
+            "id": "c",
+            "kind": "server",
+            "label": "Server C"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "a"
+          },
+          {
+            "from": "s1",
+            "to": "b"
+          },
+          {
+            "from": "s1",
+            "to": "c"
+          }
+        ],
+        "components": [
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "queue",
+            "kind": "queue",
+            "label": "Queue"
+          }
+        ],
+        "path": [
+          {
+            "node": "u",
+            "note": "900 requests a second"
+          },
+          {
+            "node": "s1",
+            "note": "Sends each to a free server"
+          },
+          {
+            "node": "b",
+            "note": "Handles its third"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s07_0002",
+      "type": "systemDesign",
+      "unitId": "s07",
+      "concepts": [
+        "load-balancing"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "explanation": "Two servers, two balancers, one database. That is the single point of failure.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Three servers, one still-scary spot. Tap the box that takes everything down if it fails.",
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Visitors"
+          },
+          {
+            "id": "l",
+            "kind": "loadBalancer",
+            "label": "Load balancer",
+            "detail": "a pair"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Server A"
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Server B"
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Database",
+            "detail": "only one"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "l"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            "db"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "l"
+          },
+          {
+            "from": "l",
+            "to": "a"
+          },
+          {
+            "from": "l",
+            "to": "b"
+          },
+          {
+            "from": "a",
+            "to": "db"
+          },
+          {
+            "from": "b",
+            "to": "db"
+          }
+        ],
+        "answerNodeIds": [
+          "db"
+        ]
+      }
+    },
+    {
+      "id": "sd_s07_0003",
+      "type": "systemDesign",
+      "unitId": "s07",
+      "concepts": [
+        "load-balancing"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Azure Architecture: Health Endpoint Monitoring pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+        }
+      ],
+      "explanation": "Health checks tell the balancer who is alive. The visitor never notices.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "Server B just crashed. A new request arrives. Tap its path.",
+        "facts": [
+          "The balancer already knows B is down"
+        ],
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Visitor"
+          },
+          {
+            "id": "l",
+            "kind": "loadBalancer",
+            "label": "Load balancer",
+            "detail": "checks health"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Server A",
+            "detail": "healthy"
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Server B",
+            "detail": "no answer"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "l"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "l"
+          },
+          {
+            "from": "l",
+            "to": "a"
+          },
+          {
+            "from": "l",
+            "to": "b",
+            "dashed": true
+          }
+        ],
+        "path": [
+          {
+            "node": "u",
+            "note": "Opens the site"
+          },
+          {
+            "node": "l",
+            "note": "B failed its health check"
+          },
+          {
+            "node": "a",
+            "note": "Gets the request"
+          },
+          {
+            "node": "l",
+            "note": "Passes the answer back"
+          },
+          {
+            "node": "u",
+            "note": "Sees the page"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s07_0004",
+      "type": "systemDesign",
+      "unitId": "s07",
+      "concepts": [
+        "stateless"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        }
+      ],
+      "explanation": "The cart lives in one server's memory. The next click may land on the other server.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Users lose their cart at random since you added a second server. Tap the cause.",
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Shopper"
+          },
+          {
+            "id": "l",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Server A",
+            "detail": "cart in memory"
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Server B",
+            "detail": "never saw the cart"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "l"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "l"
+          },
+          {
+            "from": "l",
+            "to": "a"
+          },
+          {
+            "from": "l",
+            "to": "b"
+          }
+        ],
+        "answerNodeIds": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "sd_s07_0005",
+      "type": "systemDesign",
+      "unitId": "s07",
+      "concepts": [
+        "stateless"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        }
+      ],
+      "explanation": "Keep state in a shared place, and any server can take any request.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Fix the lost carts.",
+        "facts": [
+          "Any server may get any click",
+          "A restart must not empty the carts"
+        ],
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Shopper"
+          },
+          {
+            "id": "l",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Server A"
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Server B"
+          },
+          {
+            "id": "s1",
+            "label": "Shared by all servers",
+            "accepted": [
+              "kv"
+            ],
+            "ifWrong": "Server B has no way to see the cart.",
+            "ifWrongBy": [
+              {
+                "component": "note",
+                "note": "Server B can't read a file on server A."
+              },
+              {
+                "component": "cdn",
+                "note": "A CDN shares the same file with everyone. A cart belongs to one person."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "l"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            "s1"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "l"
+          },
+          {
+            "from": "l",
+            "to": "a"
+          },
+          {
+            "from": "l",
+            "to": "b"
+          },
+          {
+            "from": "a",
+            "to": "s1"
+          },
+          {
+            "from": "b",
+            "to": "s1"
+          }
+        ],
+        "components": [
+          {
+            "id": "note",
+            "kind": "file",
+            "label": "File on server A"
+          },
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN"
+          },
+          {
+            "id": "kv",
+            "kind": "cache",
+            "label": "Shared cart store"
+          }
+        ],
+        "path": [
+          {
+            "node": "u",
+            "note": "Adds a hat"
+          },
+          {
+            "node": "l",
+            "note": "Picks A"
+          },
+          {
+            "node": "a",
+            "note": "Saves the cart outside itself"
+          },
+          {
+            "node": "s1",
+            "note": "Cart: 1 hat"
+          },
+          {
+            "node": "b",
+            "note": "Next click: finds the hat here"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s07_0006",
+      "type": "systemDesign",
+      "unitId": "s07",
+      "concepts": [
+        "caching"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ],
+      "explanation": "Read often, changed rarely, a little old is fine. That is what caches are for.",
+      "payload": {
+        "mode": "build",
+        "prompt": "The product page asks the database for the same 20 products, 1,000 times a minute.",
+        "facts": [
+          "1,000 reads for every change",
+          "A price may be 1 minute old"
+        ],
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server"
+          },
+          {
+            "id": "s1",
+            "label": "Ask here first",
+            "accepted": [
+              "cache"
+            ],
+            "ifWrong": "Every read still hits the database.",
+            "ifWrongBy": [
+              {
+                "component": "queue",
+                "note": "The shopper is waiting now. A line does not answer faster."
+              },
+              {
+                "component": "lb",
+                "note": "More servers would ask the same database even more often."
+              }
+            ]
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Database",
+            "detail": "95% busy"
+          }
+        ],
+        "rows": [
+          [
+            "s"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "db"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "db",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "queue",
+            "kind": "queue",
+            "label": "Queue"
+          },
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          }
+        ],
+        "path": [
+          {
+            "node": "s",
+            "note": "Needs product 42"
+          },
+          {
+            "node": "s1",
+            "note": "Has it in memory: 1 ms"
+          },
+          {
+            "node": "s",
+            "note": "Sends the page"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s07_0007",
+      "type": "systemDesign",
+      "unitId": "s07",
+      "concepts": [
+        "caching"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ],
+      "explanation": "Look in the cache, fall back to the database, store a copy. The next request is a hit.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "The cache is empty this time. Tap the path of the first request.",
+        "facts": [
+          "The server does the asking, not the cache"
+        ],
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server"
+          },
+          {
+            "id": "c",
+            "kind": "cache",
+            "label": "Cache",
+            "detail": "empty"
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Database"
+          }
+        ],
+        "rows": [
+          [
+            "s"
+          ],
+          [
+            "c",
+            "db"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "c"
+          },
+          {
+            "from": "s",
+            "to": "db"
+          }
+        ],
+        "path": [
+          {
+            "node": "s",
+            "note": "Needs product 42"
+          },
+          {
+            "node": "c",
+            "note": "Not here: a miss"
+          },
+          {
+            "node": "s",
+            "note": "Has to ask the source"
+          },
+          {
+            "node": "db",
+            "note": "Returns product 42"
+          },
+          {
+            "node": "s",
+            "note": "Keeps a copy for next time"
+          },
+          {
+            "node": "c",
+            "note": "Stored for 60 seconds"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s07_0008",
+      "type": "systemDesign",
+      "unitId": "s07",
+      "concepts": [
+        "replicas"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "explanation": "Writes go to the main one. Copies share the reading.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Reports and shoppers fight over one database. Writes are few, reads are many.",
+        "facts": [
+          "95% of the work is reading",
+          "Reports may be a few seconds behind"
+        ],
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Shop"
+          },
+          {
+            "id": "r",
+            "kind": "client",
+            "label": "Reports"
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Main database",
+            "detail": "all writes"
+          },
+          {
+            "id": "s1",
+            "label": "Read-only copy",
+            "accepted": [
+              "rep"
+            ],
+            "ifWrong": "Reports slow down the shop again.",
+            "ifWrongBy": [
+              {
+                "component": "queue",
+                "note": "A queue holds jobs. You can't run a report on it."
+              },
+              {
+                "component": "cdn",
+                "note": "A CDN stores files. It can't answer \"sales by week\"."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "s",
+            "r"
+          ],
+          [
+            "db",
+            "s1"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "db"
+          },
+          {
+            "from": "r",
+            "to": "s1"
+          },
+          {
+            "from": "db",
+            "to": "s1",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "queue",
+            "kind": "queue",
+            "label": "Queue"
+          },
+          {
+            "id": "rep",
+            "kind": "replica",
+            "label": "Read replica"
+          },
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN"
+          }
+        ],
+        "path": [
+          {
+            "node": "s",
+            "note": "Writes a new order"
+          },
+          {
+            "node": "db",
+            "note": "Saves it"
+          },
+          {
+            "node": "s1",
+            "note": "Copies it a moment later"
+          },
+          {
+            "node": "r",
+            "note": "Runs a heavy report here"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s07_0009",
+      "type": "systemDesign",
+      "unitId": "s07",
+      "concepts": [
+        "replicas"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "explanation": "The write went to the main one, the read to a copy that had not caught up.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Ana saves her new name. The page reloads with the old one. Tap the box that answered too early.",
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server"
+          },
+          {
+            "id": "m",
+            "kind": "database",
+            "label": "Main",
+            "detail": "new name"
+          },
+          {
+            "id": "r",
+            "kind": "replica",
+            "label": "Replica",
+            "detail": "2 s behind"
+          }
+        ],
+        "rows": [
+          [
+            "s"
+          ],
+          [
+            "m",
+            "r"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "m"
+          },
+          {
+            "from": "s",
+            "to": "r"
+          },
+          {
+            "from": "m",
+            "to": "r",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "sd_s07_0010",
+      "type": "systemDesign",
+      "unitId": "s07",
+      "concepts": [
+        "tradeoffs"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is a CDN?",
+          "url": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ],
+      "explanation": "Same for everyone: stop it at the edge. The rest is caught one layer in.",
+      "payload": {
+        "mode": "build",
+        "prompt": "A news site. One story goes viral: 50,000 readers a minute, all on the same page.",
+        "facts": [
+          "The page is the same for everyone",
+          "It changes a few times a day"
+        ],
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Readers"
+          },
+          {
+            "id": "s1",
+            "label": "First stop",
+            "accepted": [
+              "cdn"
+            ],
+            "ifWrong": "All 50,000 readers reach your server.",
+            "ifWrongBy": [
+              {
+                "component": "queue",
+                "note": "Readers want the story now, not in ten minutes."
+              },
+              {
+                "component": "rep",
+                "note": "That helps the database. Readers never talk to it directly."
+              },
+              {
+                "component": "cache",
+                "note": "Useful, but it sits behind the server. The crowd still reaches your server."
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server"
+          },
+          {
+            "id": "s2",
+            "label": "Saves the database",
+            "accepted": [
+              "cache"
+            ],
+            "ifWrong": "Every page the server builds asks the database again.",
+            "ifWrongBy": [
+              {
+                "component": "cdn",
+                "note": "The CDN belongs near the readers, not behind the server."
+              },
+              {
+                "component": "rep",
+                "note": "It would help a bit. A story that never changes should not need a query at all."
+              },
+              {
+                "component": "queue",
+                "note": "The server needs the story now."
+              }
+            ]
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Stories"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "db"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s",
+            "dashed": true
+          },
+          {
+            "from": "s",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "db",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN"
+          },
+          {
+            "id": "queue",
+            "kind": "queue",
+            "label": "Queue"
+          },
+          {
+            "id": "rep",
+            "kind": "replica",
+            "label": "Read replica"
+          },
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          }
+        ],
+        "path": [
+          {
+            "node": "u",
+            "note": "Opens the story"
+          },
+          {
+            "node": "s1",
+            "note": "Usually has a copy"
+          },
+          {
+            "node": "s",
+            "note": "Builds it when the copy is old"
+          },
+          {
+            "node": "s2",
+            "note": "Story still in memory"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s07_0011",
+      "type": "systemDesign",
+      "unitId": "s07",
+      "concepts": [
+        "tradeoffs"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "explanation": "Two servers share the crowd, one cache shields the database.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Finish the design for tomorrow.",
+        "facts": [
+          "20 times the normal visitors",
+          "Mostly people reading the same pages"
+        ],
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Visitors"
+          },
+          {
+            "id": "s1",
+            "label": "Shares the work",
+            "accepted": [
+              "lb"
+            ],
+            "ifWrong": "Everyone lands on server A. It is down at 9:01.",
+            "ifWrongBy": [
+              {
+                "component": "cache",
+                "note": "It remembers answers. It does not split a crowd."
+              },
+              {
+                "component": "queue",
+                "note": "A visitor in a queue is a visitor who leaves."
+              },
+              {
+                "component": "dns",
+                "note": "DNS gives out addresses. It does not notice quickly when server A dies."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Server A"
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Server B"
+          },
+          {
+            "id": "s2",
+            "label": "Remembers answers",
+            "accepted": [
+              "cache"
+            ],
+            "ifWrong": "Both servers ask the database the same thing, 20 times as often.",
+            "ifWrongBy": [
+              {
+                "component": "queue",
+                "note": "The page needs the answer now."
+              },
+              {
+                "component": "lb",
+                "note": "There is one database behind it, so there is nothing to balance."
+              },
+              {
+                "component": "dns",
+                "note": "It finds addresses, not answers."
+              }
+            ]
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Database"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "db"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "a"
+          },
+          {
+            "from": "s1",
+            "to": "b"
+          },
+          {
+            "from": "a",
+            "to": "s2"
+          },
+          {
+            "from": "b",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "db",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "queue",
+            "kind": "queue",
+            "label": "Queue"
+          },
+          {
+            "id": "dns",
+            "kind": "dns",
+            "label": "DNS"
+          }
+        ],
+        "path": [
+          {
+            "node": "u",
+            "note": "Clicks the front page link"
+          },
+          {
+            "node": "s1",
+            "note": "Picks a server"
+          },
+          {
+            "node": "b",
+            "note": "Builds the page"
+          },
+          {
+            "node": "s2",
+            "note": "Answer already here"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s07_0012",
+      "type": "systemDesign",
+      "unitId": "s07",
+      "concepts": [
+        "tradeoffs"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        }
+      ],
+      "explanation": "Each server knows only its own logins. Move them to a shared store.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Before you sleep: tap the box that breaks when you go from one server to two.",
+        "nodes": [
+          {
+            "id": "l",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Servers",
+            "detail": "logins kept in memory"
+          },
+          {
+            "id": "c",
+            "kind": "cache",
+            "label": "Cache",
+            "detail": "shared"
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Database",
+            "detail": "shared"
+          }
+        ],
+        "rows": [
+          [
+            "l"
+          ],
+          [
+            "a"
+          ],
+          [
+            "c",
+            "db"
+          ]
+        ],
+        "links": [
+          {
+            "from": "l",
+            "to": "a"
+          },
+          {
+            "from": "a",
+            "to": "c"
+          },
+          {
+            "from": "a",
+            "to": "db"
+          }
+        ],
+        "answerNodeIds": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "sth_s07_0101",
+      "type": "spotHallucination",
+      "unitId": "s07",
+      "concepts": [
+        "caching"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        }
+      ],
+      "explanation": "9,200 of 10,000 is 92%. At 98% the database would get a quarter of the traffic it gets now.",
+      "payload": {
+        "task": "Read these cache numbers.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Hits: 9,200",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Misses: 800",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Expires after: 60 s",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "Most requests hit the cache.",
+            "role": "ai",
+            "supportedBy": [
+              "src1",
+              "src2"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "The hit rate is 98%.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a3",
+            "text": "Entries last 60 seconds.",
+            "role": "ai",
+            "supportedBy": [
+              "src3"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a2"
+        ],
+        "hallucinationType": "math-error",
+        "ai": {
+          "claim": "Ninety-eight percent. Beautiful.",
+          "caughtLine": "Ninety-two. Still nice."
+        }
+      }
+    },
+    {
+      "id": "sth_s07_0102",
+      "type": "spotHallucination",
+      "unitId": "s07",
+      "concepts": [
+        "load-balancing"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        }
+      ],
+      "explanation": "app-3 is failing. Users don't notice, which is exactly why you should.",
+      "payload": {
+        "task": "What is the load balancer doing?",
+        "source": [
+          {
+            "id": "src1",
+            "text": "app-1: healthy, 50%",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "app-2: healthy, 50%",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "app-3: failing, 0%",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "Two servers share the traffic.",
+            "role": "ai",
+            "supportedBy": [
+              "src1",
+              "src2"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "All three are healthy.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a3",
+            "text": "app-3 gets no requests.",
+            "role": "ai",
+            "supportedBy": [
+              "src3"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a2"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "Full team on the field.",
+          "caughtLine": "One of them is on the bench."
+        }
+      }
+    },
+    {
+      "id": "sth_s07_0103",
+      "type": "spotHallucination",
+      "unitId": "s07",
+      "concepts": [
+        "stateless"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        }
+      ],
+      "explanation": "Uploads sit on each server's own disk. Half the time, your photo is on the other server.",
+      "payload": {
+        "task": "Describe this setup.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "2 app servers",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Sessions: stored in Redis",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Uploads: stored on each server's own disk",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "Sessions are shared.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "Uploads are shared too.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a3",
+            "text": "There are two app servers.",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a2"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "Everything is shared. Scale away.",
+          "caughtLine": "Except the photos."
+        }
+      }
+    },
+    {
+      "id": "sth_s07_0104",
+      "type": "spotHallucination",
+      "unitId": "s07",
+      "concepts": [
+        "replicas"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        }
+      ],
+      "explanation": "The replica runs about 2 seconds behind. Someone who just saved a change may not see it.",
+      "payload": {
+        "task": "Explain the database setup.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Primary: takes all writes",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Replica: read only",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Replica lag: about 2 s",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "Writes go to the primary.",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "The replica only serves reads.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "The replica is always up to date.",
+            "role": "ai",
+            "supportedBy": []
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a3"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "Perfect copies, always.",
+          "caughtLine": "Two seconds from perfect."
+        }
+      }
+    },
+    {
+      "id": "sth_s07_0105",
+      "type": "spotHallucination",
+      "unitId": "s07",
+      "concepts": [
+        "tradeoffs"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        }
+      ],
+      "explanation": "The cache is a \"next, if needed\". One server is a fine answer for 300 users.",
+      "payload": {
+        "task": "Sum up this design note.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Users today: 300",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "One server, one database",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Next: add a cache if pages get slow",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "There are 300 users.",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "It runs on one server.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "A cache is already in place.",
+            "role": "ai",
+            "supportedBy": []
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a3"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "Cache is humming along.",
+          "caughtLine": "There is no cache. You may not need one."
+        }
+      }
+    },
+    {
+      "id": "tc_s07_0001",
+      "type": "teachCard",
+      "unitId": "s07",
+      "concepts": [
+        "load-balancing"
+      ],
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Azure Architecture: Health Endpoint Monitoring pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+        }
+      ],
+      "payload": {
+        "title": "Bigger or more",
+        "body": "You can buy a bigger server or add more of the same. Bigger is simple but has a limit, and it is still one machine that can fail. More needs something in front to share the work."
+      }
+    },
+    {
+      "id": "tc_s07_0002",
+      "type": "teachCard",
+      "unitId": "s07",
+      "concepts": [
+        "stateless"
+      ],
+      "basedOn": [
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        }
+      ],
+      "payload": {
+        "title": "Stateless means replaceable",
+        "body": "A stateless server keeps nothing between requests that others would miss. You can add one, restart one, or lose one, and nobody notices."
+      }
+    },
+    {
+      "id": "tc_s07_0003",
+      "type": "teachCard",
+      "unitId": "s07",
+      "concepts": [
+        "caching"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ],
+      "payload": {
+        "title": "The cost of a cache",
+        "body": "A cache is a second copy, and copies go stale. Before you add one, decide how old an answer may be. If the reply is \"never\", do not cache it."
+      }
+    },
+    {
+      "id": "tc_s07_0004",
+      "type": "teachCard",
+      "unitId": "s07",
+      "concepts": [
+        "replicas"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "payload": {
+        "title": "A replica runs behind",
+        "body": "Most setups copy with a small delay. Something you just wrote may not be on the replica yet. When the user must see their own change, read from the main database."
+      }
+    },
+    {
+      "id": "tc_s07_0005",
+      "type": "teachCard",
+      "unitId": "s07",
+      "concepts": [
+        "tradeoffs"
+      ],
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "payload": {
+        "title": "Tomorrow, 9:00",
+        "body": "Your app is on the front page tomorrow. Today it is one server and one database. You have the evening."
+      }
+    },
+    {
+      "id": "ttp_s07_0001",
+      "type": "tapThePart",
+      "unitId": "s07",
+      "concepts": [
+        "stateless"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        }
+      ],
+      "explanation": "Any server can load the country list again. The rest would be lost.",
+      "payload": {
+        "prompt": "Tap what may safely stay in one server's memory.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "The shopper's cart",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "A copy of the list of countries",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Who is logged in",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "A half-finished upload",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_s07_0002",
+      "type": "tapThePart",
+      "unitId": "s07",
+      "concepts": [
+        "caching"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ],
+      "explanation": "An old photo hurts nobody. An old balance lets someone spend money they no longer have.",
+      "payload": {
+        "prompt": "Tap the data that should not come from a 10-minute cache.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "The list of countries",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "A blog post",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "The balance before a payment",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "A product photo",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s3"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_s07_0003",
+      "type": "tapThePart",
+      "unitId": "s07",
+      "concepts": [
+        "tradeoffs"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Cloudflare Learning: What is load balancing?",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "explanation": "You are allowed to be 5 minutes old, so use it.",
+      "payload": {
+        "prompt": "Reads are slow and data may be 5 minutes old. Tap the cheapest fix to try first.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Buy a bigger database",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Cache the slow result for 5 minutes",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Split the database into ten",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Rewrite the app in another language",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    }
+  ]
+}

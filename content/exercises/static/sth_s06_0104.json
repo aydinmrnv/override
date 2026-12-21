@@ -1,0 +1,71 @@
+{
+  "id": "sth_s06_0104",
+  "type": "spotHallucination",
+  "unitId": "s06",
+  "concepts": [
+    "rest-design"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP request methods",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+    }
+  ],
+  "explanation": "All URLs are unchanged. The removed field is the change that breaks old apps.",
+  "payload": {
+    "task": "What changed in version 2?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Added: field \"currency\"",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Removed: field \"price_text\"",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Unchanged: all URLs",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The URLs moved to /v2.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "Prices now come with a currency.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "price_text is gone.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "invented-fact",
+    "ai": {
+      "claim": "New version, new URLs. Naturally.",
+      "caughtLine": "I assumed. The URLs never moved."
+    }
+  }
+}

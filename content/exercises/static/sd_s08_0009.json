@@ -1,0 +1,196 @@
+{
+  "id": "sd_s08_0009",
+  "type": "systemDesign",
+  "unitId": "s08",
+  "concepts": [
+    "queues"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+    },
+    {
+      "label": "Stripe Docs: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    }
+  ],
+  "explanation": "One charge, a fast answer, and receipts that wait their turn.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Rebuild checkout for the rush.",
+    "facts": [
+      "Pay now, email later",
+      "A retry must never charge twice"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Shopper"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Checkout"
+      },
+      {
+        "id": "s1",
+        "label": "On the way to payment",
+        "accepted": [
+          "key"
+        ],
+        "ifWrong": "The retry charges the card again.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "Never answer \"paid\" from memory you can lose."
+          },
+          {
+            "component": "q",
+            "note": "Then the shopper does not know if it worked."
+          },
+          {
+            "component": "cdn",
+            "note": "A payment is not a file."
+          }
+        ]
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Payments"
+      },
+      {
+        "id": "s2",
+        "label": "Holds the emails",
+        "accepted": [
+          "q"
+        ],
+        "ifWrong": "No mail service, no checkout.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "A cache may drop things when it is full. That would be the receipt."
+          },
+          {
+            "component": "key",
+            "note": "A key stops repeats. It does not hold a job until mail is back."
+          },
+          {
+            "component": "cdn",
+            "note": "A CDN hands out files. It can't hold a to-do list."
+          }
+        ]
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Email worker"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "s2"
+      ],
+      [
+        "p",
+        "w"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "p"
+      },
+      {
+        "from": "s",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "w"
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "key",
+        "kind": "gateway",
+        "label": "Idempotency key"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Clicks \"Pay\", twice"
+      },
+      {
+        "node": "s",
+        "note": "Same order, same key"
+      },
+      {
+        "node": "s1",
+        "note": "Seen it: one charge"
+      },
+      {
+        "node": "p",
+        "note": "Paid"
+      },
+      {
+        "node": "s1",
+        "note": "Back with the result"
+      },
+      {
+        "node": "s",
+        "note": "Order saved"
+      },
+      {
+        "node": "s2",
+        "note": "\"Send the receipt\", when mail is back"
+      },
+      {
+        "node": "w",
+        "note": "Sends it at 00:20"
+      }
+    ]
+  }
+}

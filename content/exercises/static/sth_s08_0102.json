@@ -1,0 +1,72 @@
+{
+  "id": "sth_s08_0102",
+  "type": "spotHallucination",
+  "unitId": "s08",
+  "concepts": [
+    "queues"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    }
+  ],
+  "explanation": "500 come in and 300 go out, so it grows by 200 a minute. It will never empty without more workers.",
+  "payload": {
+    "task": "What is happening in this queue?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Waiting: 12,000",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Added per minute: 500",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Finished per minute: 300",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "It will be empty in 40 minutes.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "12,000 jobs are waiting.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The queue is getting longer.",
+        "role": "ai",
+        "supportedBy": [
+          "src2",
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "math-error",
+    "ai": {
+      "claim": "Almost done. Grab a coffee.",
+      "caughtLine": "You would need a very big coffee."
+    }
+  }
+}

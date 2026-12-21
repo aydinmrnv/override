@@ -1,0 +1,122 @@
+{
+  "id": "sd_s04_0004",
+  "type": "systemDesign",
+  "unitId": "s04",
+  "concepts": [
+    "memory-vs-enforcement"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Automate actions with hooks",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    }
+  ],
+  "explanation": "A hook runs at a fixed moment, every time. It does not depend on memory.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Every edit must be formatted. No exceptions. Finish the setup.",
+    "facts": [
+      "It must happen on every edit",
+      "Nobody should have to remember it"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "f",
+        "kind": "file",
+        "label": "Your code"
+      },
+      {
+        "id": "s1",
+        "label": "After each edit",
+        "accepted": [
+          "hook"
+        ],
+        "ifWrong": "Some edits stay unformatted.",
+        "ifWrongBy": [
+          {
+            "component": "note",
+            "note": "Usually works. On the 30th edit it forgets, and nothing catches it."
+          },
+          {
+            "component": "you",
+            "note": "You remember on Monday. On Friday you do not."
+          }
+        ]
+      },
+      {
+        "id": "ok",
+        "kind": "storage",
+        "label": "Formatted file"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "f"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "ok"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "ok"
+      }
+    ],
+    "components": [
+      {
+        "id": "note",
+        "kind": "file",
+        "label": "Line in CLAUDE.md"
+      },
+      {
+        "id": "you",
+        "kind": "client",
+        "label": "You, by hand"
+      },
+      {
+        "id": "hook",
+        "kind": "tool",
+        "label": "Hook runs formatter"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Edits a file"
+      },
+      {
+        "node": "f",
+        "note": "Saved, messy"
+      },
+      {
+        "node": "s1",
+        "note": "The formatter runs by itself"
+      },
+      {
+        "node": "ok",
+        "note": "Same style every time"
+      }
+    ]
+  }
+}

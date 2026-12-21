@@ -1,0 +1,71 @@
+{
+  "id": "sth_s04_0103",
+  "type": "spotHallucination",
+  "unitId": "s04",
+  "concepts": [
+    "memory-file"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    }
+  ],
+  "explanation": "The file says never edit /generated. Those edits vanish the next time the files are made.",
+  "payload": {
+    "task": "Who may deploy, according to this file?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Deploys: only from the main branch",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Ask before touching /billing",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Never edit files in /generated",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Deploys come from main.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "Generated files are fine to edit.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "Billing needs a question first.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "I respect every rule in here.",
+      "caughtLine": "Every rule except the last one."
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "drv_s03_0010",
+  "type": "driveAgent",
+  "unitId": "s03",
+  "concepts": [
+    "context-window"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "Map first, then zoom in on one line of evidence.",
+  "payload": {
+    "task": "Find it without drowning.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Where do we begin?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Send a helper to map the path of one order. Main chat stays for the fix.",
+            "reply": "A short map comes back: page, API, queue, worker, database."
+          },
+          {
+            "text": "Guess the three most likely causes.",
+            "reply": "Three confident guesses. None of them is based on your code."
+          },
+          {
+            "text": "Read all 40 files, then tell me what is wrong.",
+            "reply": "It reads for a long time, then lists 11 things that might be wrong."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The worker drops an order when the database is busy. That code changed on Monday."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Rewrite the worker, so it is clean and handles every error.",
+            "reply": "It fixes the bug, and changes 9 other things you now have to check."
+          },
+          {
+            "text": "Show me that change and the line that drops it.",
+            "reply": "You see it: an empty catch block, added on Monday."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

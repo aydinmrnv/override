@@ -1,0 +1,74 @@
+{
+  "id": "sd_s08_0008",
+  "type": "systemDesign",
+  "unitId": "s08",
+  "concepts": [
+    "queues"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    }
+  ],
+  "explanation": "Mail is down, and that is not the disaster. Checkout waiting for it is.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Tap what makes checkout fail.",
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Shoppers"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Checkout",
+        "detail": "waits for the email"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Payments",
+        "detail": "slow, working"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Mail service",
+        "detail": "down"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "p",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "p"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

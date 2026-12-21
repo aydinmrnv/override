@@ -1,0 +1,73 @@
+{
+  "id": "sd_s04_0001",
+  "type": "systemDesign",
+  "unitId": "s04",
+  "concepts": [
+    "memory-scopes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Extend Claude with skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    }
+  ],
+  "explanation": "A skill costs almost nothing until someone needs it.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Your 40-step release guide is needed once a month. Tap where it belongs.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "agent",
+        "label": "New session"
+      },
+      {
+        "id": "pf",
+        "kind": "file",
+        "label": "Project file",
+        "detail": "loads every time"
+      },
+      {
+        "id": "sk",
+        "kind": "file",
+        "label": "Skill",
+        "detail": "loads when used"
+      },
+      {
+        "id": "me",
+        "kind": "file",
+        "label": "Personal file",
+        "detail": "only you"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "pf",
+        "sk",
+        "me"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "pf"
+      },
+      {
+        "from": "s",
+        "to": "sk",
+        "dashed": true
+      },
+      {
+        "from": "s",
+        "to": "me"
+      }
+    ],
+    "answerNodeIds": [
+      "sk"
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "sd_s05_0004",
+  "type": "systemDesign",
+  "unitId": "s05",
+  "concepts": [
+    "status-codes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+    },
+    {
+      "label": "MDN: HTTP request methods",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+    }
+  ],
+  "explanation": "A 5xx is the server saying \"I failed\". Its log has the reason.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The browser shows 500 on the orders page. Tap the first place to look.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Browser",
+        "detail": "sent a normal request"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "returned 500"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "db"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

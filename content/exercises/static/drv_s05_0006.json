@@ -1,0 +1,75 @@
+{
+  "id": "drv_s05_0006",
+  "type": "driveAgent",
+  "unitId": "s05",
+  "concepts": [
+    "cors"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Cross-Origin Resource Sharing",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+    },
+    {
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    }
+  ],
+  "explanation": "The API decides which sites may read its answers. Name the ones you mean.",
+  "payload": {
+    "task": "Your page at app.com calls the API at api.com. It fails.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Blocked by CORS policy: no\nAccess-Control-Allow-Origin header"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Send the request again.",
+            "reply": "Same answer. The rule did not change."
+          },
+          {
+            "text": "Tell every visitor to turn off browser security.",
+            "reply": "No."
+          },
+          {
+            "text": "Tell api.com to allow app.com.",
+            "reply": "One header on the API, and the page may read the answer."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "api/cors.js"
+          },
+          {
+            "kind": "output",
+            "text": "Access-Control-Allow-Origin: *"
+          },
+          {
+            "kind": "says",
+            "text": "Fixed. Any site may call it now."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Allow only app.com.",
+            "reply": "Your page works. Other pages can't read the answers."
+          },
+          {
+            "text": "Fine, it works now. Leave it like that.",
+            "reply": "Now a page on any site can read those answers in its visitors' browsers."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

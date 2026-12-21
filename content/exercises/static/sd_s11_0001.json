@@ -1,0 +1,122 @@
+{
+  "id": "sd_s11_0001",
+  "type": "systemDesign",
+  "unitId": "s11",
+  "concepts": [
+    "tools-mcp"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Connect to tools via MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "explanation": "MCP is a common way to plug tools and data into an agent.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The agent keeps asking you to copy tickets into the chat. Finish the setup.",
+    "facts": [
+      "Tickets live in your issue tracker",
+      "It should read them by itself"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "s1",
+        "label": "Connects the two",
+        "accepted": [
+          "mcp"
+        ],
+        "ifWrong": "It still can't see the tickets.",
+        "ifWrongBy": [
+          {
+            "component": "paste",
+            "note": "It works. You are now the slowest part of the system."
+          },
+          {
+            "component": "cache",
+            "note": "There is nothing to remember. It never saw a ticket."
+          }
+        ]
+      },
+      {
+        "id": "t",
+        "kind": "service",
+        "label": "Issue tracker"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "t"
+      }
+    ],
+    "components": [
+      {
+        "id": "paste",
+        "kind": "client",
+        "label": "You, copying text"
+      },
+      {
+        "id": "mcp",
+        "kind": "tool",
+        "label": "MCP server"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "\"What is ticket 412?\""
+      },
+      {
+        "node": "s1",
+        "note": "Offers a tool: read ticket"
+      },
+      {
+        "node": "t",
+        "note": "Returns ticket 412"
+      },
+      {
+        "node": "s1",
+        "note": "Passes it back"
+      },
+      {
+        "node": "a",
+        "note": "Starts on the fix"
+      }
+    ]
+  }
+}

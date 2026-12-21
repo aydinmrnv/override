@@ -114,13 +114,28 @@ struct ContentFolderTests {
 
     @Test func sampleLessonHasTheExpectedItems() throws {
         let library = ContentLibrary.load(from: repoContent)
-        let lesson = try #require(library.lessons["u01-l01"])
+        let lesson = try #require(library.lessons["s01-l01"])
         #expect(library.playableItems(in: lesson).count == lesson.exercises.count)
         let exercises = library.playableExercises(in: lesson)
-        #expect(lesson.step == .learnIdea)
-        #expect(exercises.contains { $0.type == .multipleChoice })
-        #expect(exercises.contains { $0.type == .tapThePart })
+        #expect(lesson.step == .directAI)
+        #expect(exercises.contains { $0.type == .driveAgent })
+        #expect(exercises.contains { $0.type == .systemDesign })
         #expect(exercises.allSatisfy { $0.item.language == .text })
+    }
+
+    /// docs/04-curriculum.md, "Lesson recipe": lessons are played, not read.
+    @Test func lessonsAreMostlyHandsOn() {
+        let library = ContentLibrary.load(from: repoContent)
+        let handsOn: Set<ExerciseType> = [.systemDesign, .packContext, .driveAgent]
+        for unit in library.units.values {
+            for lesson in unit.lessonIds.compactMap({ library.lessons[$0] }) {
+                let exercises = library.playableExercises(in: lesson)
+                let played = exercises.filter { handsOn.contains($0.type) }.count
+                #expect(played >= 2, "\(lesson.id) has only \(played) hands-on exercises")
+                let questions = exercises.filter { $0.type == .multipleChoice }.count
+                #expect(questions <= 2, "\(lesson.id) has \(questions) multiple choice questions")
+            }
+        }
     }
 
     @Test func appBundlesTheSameContent() {
@@ -254,10 +269,10 @@ struct LessonDecodingTests {
 
     @Test func playableExercisesSkipRefsThisBuildCannotPlay() throws {
         let root = repoContent
-        var lessonJSON = try String(contentsOf: root.appending(path: "lessons/u01-l01.json"), encoding: .utf8)
+        var lessonJSON = try String(contentsOf: root.appending(path: "lessons/s01-l01.json"), encoding: .utf8)
         lessonJSON = lessonJSON.replacingOccurrences(
             of: #""exercises": ["#,
-            with: #""exercises": [ { "kind": "teachCard", "id": "tc_u01_0001" }, { "kind": "static", "id": "missing_u01_0001" },"#
+            with: #""exercises": [ { "kind": "teachCard", "id": "tc_s01_0001" }, { "kind": "static", "id": "missing_s01_0001" },"#
         )
         let lesson = try decode(Lesson.self, lessonJSON)
         let library = ContentLibrary.load(from: root)

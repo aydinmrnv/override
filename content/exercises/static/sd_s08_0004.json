@@ -1,0 +1,80 @@
+{
+  "id": "sd_s08_0004",
+  "type": "systemDesign",
+  "unitId": "s08",
+  "concepts": [
+    "retries"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+    },
+    {
+      "label": "Azure Architecture: Retry pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+    }
+  ],
+  "explanation": "3 times 3 times 3 is 27 calls for one click. Retry at one level only.",
+  "payload": {
+    "mode": "find",
+    "prompt": "One service is slow and everything is on fire. Tap the layer that is turning 1 request into 27.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "App",
+        "detail": "no retries"
+      },
+      {
+        "id": "g",
+        "kind": "gateway",
+        "label": "Gateway",
+        "detail": "no retries"
+      },
+      {
+        "id": "o",
+        "kind": "server",
+        "label": "Three services in a row",
+        "detail": "each tries 3 times"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Slow database"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "g"
+      ],
+      [
+        "o"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "g"
+      },
+      {
+        "from": "g",
+        "to": "o"
+      },
+      {
+        "from": "o",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "o"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "ttl_s06_0001",
+  "type": "tapTheLine",
+  "unitId": "s06",
+  "concepts": [
+    "indexes"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+    }
+  ],
+  "explanation": "One query per order adds up. Ask for all the users at once.",
+  "payload": {
+    "prompt": "This page loads 100 orders and is very slow. Tap the line that asks the database 100 times.",
+    "code": [
+      "const orders = await db.orders();",
+      "for (const o of orders) {",
+      "  o.user = await db.user(o.userId);",
+      "}",
+      "render(orders);"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

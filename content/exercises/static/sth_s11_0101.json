@@ -1,0 +1,71 @@
+{
+  "id": "sth_s11_0101",
+  "type": "spotHallucination",
+  "unitId": "s11",
+  "concepts": [
+    "tools-mcp"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Connect to tools via MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    }
+  ],
+  "explanation": "The tool is read only. An agent that thinks it cancelled an order will tell the customer so.",
+  "payload": {
+    "task": "Read this tool description.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "search_orders(email, limit)",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Returns up to 50 orders",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Read only",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "It can also cancel orders.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "It finds orders by email.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "It returns at most 50.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "invented-fact",
+    "ai": {
+      "claim": "Order cancelled, done!",
+      "caughtLine": "I can look, not touch."
+    }
+  }
+}

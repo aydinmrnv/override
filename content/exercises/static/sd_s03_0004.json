@@ -1,0 +1,89 @@
+{
+  "id": "sd_s03_0004",
+  "type": "systemDesign",
+  "unitId": "s03",
+  "concepts": [
+    "context-window"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Retry pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+    }
+  ],
+  "explanation": "The worker took the order off the queue, hit an error, and told no one.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Where exactly did orders vanish? Tap the box.",
+    "nodes": [
+      {
+        "id": "web",
+        "kind": "client",
+        "label": "Checkout page"
+      },
+      {
+        "id": "api",
+        "kind": "server",
+        "label": "API",
+        "detail": "always answers 200"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Order queue",
+        "detail": "nothing left behind"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Worker",
+        "detail": "hides its errors"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Orders",
+        "detail": "busy at noon"
+      }
+    ],
+    "rows": [
+      [
+        "web"
+      ],
+      [
+        "api"
+      ],
+      [
+        "q"
+      ],
+      [
+        "w"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "web",
+        "to": "api"
+      },
+      {
+        "from": "api",
+        "to": "q"
+      },
+      {
+        "from": "q",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "db"
+      }
+    ],
+    "answerNodeIds": [
+      "w"
+    ]
+  }
+}

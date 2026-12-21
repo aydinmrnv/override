@@ -1,0 +1,89 @@
+{
+  "id": "sd_s10_0001",
+  "type": "systemDesign",
+  "unitId": "s10",
+  "concepts": [
+    "reading-diffs"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Secure Code Review",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "A city needs no change in who may do what. One line about roles deserves the first look.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The agent changed four files for \"show the user's city on the profile\". Tap the one to open first.",
+    "nodes": [
+      {
+        "id": "g",
+        "kind": "agent",
+        "label": "The change"
+      },
+      {
+        "id": "p",
+        "kind": "file",
+        "label": "profile.html",
+        "detail": "+2 lines"
+      },
+      {
+        "id": "c",
+        "kind": "file",
+        "label": "profile.css",
+        "detail": "+4 lines"
+      },
+      {
+        "id": "r",
+        "kind": "file",
+        "label": "roles.js",
+        "detail": "+1 line"
+      },
+      {
+        "id": "t",
+        "kind": "file",
+        "label": "profile.test.js",
+        "detail": "+9 lines"
+      }
+    ],
+    "rows": [
+      [
+        "g"
+      ],
+      [
+        "p",
+        "c"
+      ],
+      [
+        "r",
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "g",
+        "to": "p"
+      },
+      {
+        "from": "g",
+        "to": "c"
+      },
+      {
+        "from": "g",
+        "to": "r"
+      },
+      {
+        "from": "g",
+        "to": "t"
+      }
+    ],
+    "answerNodeIds": [
+      "r"
+    ]
+  }
+}

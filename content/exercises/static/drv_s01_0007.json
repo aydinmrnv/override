@@ -1,0 +1,76 @@
+{
+  "id": "drv_s01_0007",
+  "type": "driveAgent",
+  "unitId": "s01",
+  "concepts": [
+    "steering"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Code Docs: Checkpointing",
+      "url": "https://code.claude.com/docs/en/checkpointing"
+    }
+  ],
+  "explanation": "Stop early. A short correction now beats a long cleanup later.",
+  "payload": {
+    "task": "You asked for a small change to the footer.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "First I will move the site to a new CSS framework."
+          },
+          {
+            "kind": "edits",
+            "text": "package.json  +6 -2"
+          }
+        ],
+        "question": "It is going somewhere else. What now?",
+        "choices": [
+          {
+            "text": "Close the laptop.",
+            "reply": "Now the project is half moved, and you still have the old footer."
+          },
+          {
+            "text": "Let it finish first. It probably has a reason, and you can look at everything later.",
+            "reply": "40 files later you have a new look you never asked for."
+          },
+          {
+            "text": "Stop it now. \"Only the footer text. No new packages.\"",
+            "reply": "It undoes the package change and edits one line."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "footer.html  +1 -1"
+          },
+          {
+            "kind": "says",
+            "text": "Footer updated."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Ask for the CSS framework after all, since it offered.",
+            "reply": "You do not need it. Now you have to check it."
+          },
+          {
+            "text": "Look at the page, then commit.",
+            "reply": "Right text, right place. Saved."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "id": "sd_s12_0001",
+  "type": "systemDesign",
+  "unitId": "s12",
+  "concepts": [
+    "design-shortener"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+      "label": "Cloudflare Learning: What is load balancing?",
+      "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+    },
+    {
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+    }
+  ],
+  "explanation": "Few links, many clicks: keep the popular ones in memory.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Now draw it. The same few links get most of the clicks.",
+    "facts": [
+      "100 reads for every write",
+      "Redirect in under 100 ms"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Redirect server"
+      },
+      {
+        "id": "s1",
+        "label": "Popular links",
+        "accepted": [
+          "cache"
+        ],
+        "ifWrong": "Every click goes to the database, and most ask for the same 50 links.",
+        "ifWrongBy": [
+          {
+            "component": "queue",
+            "note": "The visitor is waiting for the page."
+          },
+          {
+            "component": "gateway",
+            "note": "Anyone may click a short link. There is nobody to log in."
+          }
+        ]
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "All links",
+        "detail": "indexed by code"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "db",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "gateway",
+        "kind": "gateway",
+        "label": "Login check"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Opens go.to/x7f"
+      },
+      {
+        "node": "s",
+        "note": "Needs the long address"
+      },
+      {
+        "node": "s1",
+        "note": "Popular one: right here"
+      },
+      {
+        "node": "s",
+        "note": "Sends the visitor on"
+      },
+      {
+        "node": "u",
+        "note": "Arrives in 20 ms"
+      }
+    ]
+  }
+}

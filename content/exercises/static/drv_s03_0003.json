@@ -1,0 +1,49 @@
+{
+  "id": "drv_s03_0003",
+  "type": "driveAgent",
+  "unitId": "s03",
+  "concepts": [
+    "context-rot"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Manage costs",
+      "url": "https://code.claude.com/docs/en/costs"
+    }
+  ],
+  "explanation": "Filter noisy output before it lands in the window.",
+  "payload": {
+    "task": "A test run prints 9,000 lines. One test failed.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "npm test"
+          },
+          {
+            "kind": "output",
+            "text": "9,000 lines ..."
+          }
+        ],
+        "question": "What do you want in the window?",
+        "choices": [
+          {
+            "text": "Only the failing test and its error.",
+            "reply": "12 lines. It reads them and finds the bug."
+          },
+          {
+            "text": "None of it.",
+            "reply": "It knows something failed, but not what."
+          },
+          {
+            "text": "All 9,000 lines, so that nothing gets lost.",
+            "reply": "8,990 lines say \"ok\". They all take up room."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

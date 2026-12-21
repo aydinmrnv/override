@@ -1,0 +1,140 @@
+{
+  "id": "sd_s11_0006",
+  "type": "systemDesign",
+  "unitId": "s11",
+  "concepts": [
+    "unattended-runs"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Anthropic: Effective harnesses for long-running agents",
+      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+    }
+  ],
+  "explanation": "Let it do the work at night, and keep the last step for a person.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Every night an agent fixes small bugs. Finish the chain so nothing bad goes live.",
+    "facts": [
+      "It works while you sleep",
+      "You start at 9:00"
+    ],
+    "nodes": [
+      {
+        "id": "q",
+        "kind": "file",
+        "label": "Bug list"
+      },
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "t",
+        "kind": "tool",
+        "label": "Tests"
+      },
+      {
+        "id": "s1",
+        "label": "Before release",
+        "accepted": [
+          "you"
+        ],
+        "ifWrong": "Nobody looked before it went live.",
+        "ifWrongBy": [
+          {
+            "component": "auto",
+            "note": "The tests were green. Nobody had a test for this one."
+          },
+          {
+            "component": "a2",
+            "note": "It wrote the change. Of course it approves."
+          }
+        ]
+      },
+      {
+        "id": "l",
+        "kind": "server",
+        "label": "Live app"
+      }
+    ],
+    "rows": [
+      [
+        "q"
+      ],
+      [
+        "a",
+        "t"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "q",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "t"
+      },
+      {
+        "from": "t",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "l"
+      }
+    ],
+    "components": [
+      {
+        "id": "auto",
+        "kind": "gateway",
+        "label": "Auto-release"
+      },
+      {
+        "id": "a2",
+        "kind": "agent",
+        "label": "The same agent"
+      },
+      {
+        "id": "you",
+        "kind": "client",
+        "label": "You, at 9:00"
+      }
+    ],
+    "path": [
+      {
+        "node": "q",
+        "note": "Three small bugs"
+      },
+      {
+        "node": "a",
+        "note": "Fixes them"
+      },
+      {
+        "node": "t",
+        "note": "All green"
+      },
+      {
+        "node": "s1",
+        "note": "Two are fine, one goes back"
+      },
+      {
+        "node": "l",
+        "note": "Two fixes go live"
+      }
+    ]
+  }
+}

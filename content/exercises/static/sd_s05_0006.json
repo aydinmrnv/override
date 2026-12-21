@@ -1,0 +1,64 @@
+{
+  "id": "sd_s05_0006",
+  "type": "systemDesign",
+  "unitId": "s05",
+  "concepts": [
+    "sessions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Anyone can change what a browser sends. The server must look up the role itself.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Any visitor can become admin. Tap the box that trusts the wrong thing.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Browser",
+        "detail": "sends admin=true"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "believes it"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Users",
+        "detail": "knows who is admin"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "db"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

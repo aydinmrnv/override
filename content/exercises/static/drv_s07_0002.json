@@ -1,0 +1,49 @@
+{
+  "id": "drv_s07_0002",
+  "type": "driveAgent",
+  "unitId": "s07",
+  "concepts": [
+    "stateless"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    },
+    {
+      "label": "Cloudflare Learning: What is load balancing?",
+      "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+    }
+  ],
+  "explanation": "A counter in memory is one counter per server.",
+  "payload": {
+    "task": "The agent adds a login limit: 5 tries, then wait.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "login.js  +8 -0"
+          },
+          {
+            "kind": "says",
+            "text": "I count the tries in a variable. Works in my test."
+          }
+        ],
+        "question": "You run three servers.",
+        "choices": [
+          {
+            "text": "Count in the shared store, so all servers see the same number.",
+            "reply": "Five tries means five."
+          },
+          {
+            "text": "Ship it. Your test passes, and 5 tries is a sensible limit for a login.",
+            "reply": "An attacker gets 5 tries on each server, and 5 more after every restart."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

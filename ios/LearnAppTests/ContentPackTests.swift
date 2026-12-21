@@ -18,7 +18,7 @@ struct BundledPackTests {
         let manifest = try ContentLibrary.decoder().decode(ContentManifest.self, from: Data(contentsOf: url))
         #expect(manifest.formatVersion == supportedContentFormatVersion)
         #expect(!manifest.packs.isEmpty)
-        #expect(manifest.packs.contains { $0.unitId == "u01" })
+        #expect(manifest.packs.contains { $0.unitId == "s01" })
     }
 
     /// Acceptance: decoding tests for the bundled pack. Every item decodes, checksums match.
@@ -42,7 +42,7 @@ struct BundledPackTests {
     }
 
     @Test func appBundlesTheCommittedPacks() throws {
-        for name in [ContentStore.manifestFileName, "pack-u01.json"] {
+        for name in [ContentStore.manifestFileName, "pack-s01.json"] {
             let committed = try Data(contentsOf: repoPacks.appending(path: name))
             let bundled = try Data(contentsOf: #require(Bundle.main.resourceURL).appending(path: name))
             #expect(committed == bundled, "\(name) in the app differs from the repo")
@@ -52,15 +52,15 @@ struct BundledPackTests {
     @Test func bundledStoreLoadsWithoutIssues() {
         let library = ContentStore.bundled().load()
         #expect(library.issues.isEmpty, "\(library.issues)")
-        #expect(library.packVersions["u01"] != nil)
-        #expect(library.units["u01"] != nil)
+        #expect(library.packVersions["s01"] != nil)
+        #expect(library.units["s01"] != nil)
     }
 
     /// Acceptance: a lesson plays fully offline. Everything comes from the app bundle (no network
     /// code exists in this path), every ref resolves, and every item grades.
     @Test func firstLessonPlaysFullyOffline() throws {
         let library = ContentLibrary.bundled()
-        let unit = try #require(library.units["u01"])
+        let unit = try #require(library.units["s01"])
         let lessonId = try #require(unit.lessonIds.first)
         let lesson = try #require(library.lessons[lessonId])
         let exercises = library.playableExercises(in: lesson)
@@ -255,13 +255,13 @@ struct ContentStoreTests {
     }
 
     @Test func packFromTheRepoDecodesWithTheSameItemsAsContentFolder() throws {
-        let data = try Data(contentsOf: repoPacks.appending(path: "pack-u01.json"))
+        let data = try Data(contentsOf: repoPacks.appending(path: "pack-s01.json"))
         let pack = try ContentLibrary.decoder().decode(ContentPack.self, from: data)
         let folder = ContentLibrary.load(from: repoPacks
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "content"))
-        #expect(Set(pack.exercises) == Set(folder.exercises.values.filter { $0.item.id.contains("_u01_") }))
-        #expect(Set(pack.lessons) == Set(folder.lessons.values.filter { $0.unitId == "u01" }))
+        #expect(Set(pack.exercises) == Set(folder.exercises.values.filter { $0.item.id.contains("_s01_") }))
+        #expect(Set(pack.lessons) == Set(folder.lessons.values.filter { $0.unitId == "s01" }))
     }
 }
 

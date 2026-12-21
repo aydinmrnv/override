@@ -1,0 +1,118 @@
+{
+  "id": "sd_s08_0003",
+  "type": "systemDesign",
+  "unitId": "s08",
+  "concepts": [
+    "idempotency"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
+    }
+  ],
+  "explanation": "Write down each id you handled. If it is there, do nothing.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The bank may send \"paid\" twice. The order must ship once.",
+    "facts": [
+      "Each message has an id",
+      "The same message can arrive again"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "service",
+        "label": "Payment service"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your webhook"
+      },
+      {
+        "id": "s1",
+        "label": "Check before acting",
+        "accepted": [
+          "seen"
+        ],
+        "ifWrong": "The second message ships a second hat.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "A CDN serves copies of files. It has no idea which orders shipped."
+          },
+          {
+            "component": "lb",
+            "note": "Now two servers each ship one hat."
+          }
+        ]
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Shipping"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "w"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "w"
+      }
+    ],
+    "components": [
+      {
+        "id": "seen",
+        "kind": "database",
+        "label": "Table of seen ids"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "cache",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "\"Order 7 paid\", id 91"
+      },
+      {
+        "node": "s",
+        "note": "Receives it, again"
+      },
+      {
+        "node": "s1",
+        "note": "91 is already in the table: stop"
+      }
+    ]
+  }
+}

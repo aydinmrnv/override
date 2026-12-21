@@ -1,0 +1,44 @@
+{
+  "id": "drv_s06_0008",
+  "type": "driveAgent",
+  "unitId": "s06",
+  "concepts": [
+    "api-safety"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "What you send is public to whoever asked, shown or not.",
+  "payload": {
+    "task": "The API returns more than the page shows.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "curl /api/users/3"
+          },
+          {
+            "kind": "output",
+            "text": "{\"name\":\"Ana\",\"city\":\"Oslo\",\n\"passwordHash\":\"$2b$10$...\"}"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Send only the fields the page needs.",
+            "reply": "name and city. Nothing else leaves the server."
+          },
+          {
+            "text": "The page does not show it, so nobody will ever see it.",
+            "reply": "Anyone can open the network tab and read it."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

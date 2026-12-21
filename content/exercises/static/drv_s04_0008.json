@@ -1,0 +1,83 @@
+{
+  "id": "drv_s04_0008",
+  "type": "driveAgent",
+  "unitId": "s04",
+  "concepts": [
+    "memory-file"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "A command, a lock, and a pointer. Three mistakes, three different fixes.",
+  "payload": {
+    "task": "Now the three repeated mistakes.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Mistake 1: I keep running the slow tests first."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Add: \"Run make test-fast first, make test-all before a commit\".",
+            "reply": "A clear command it can follow."
+          },
+          {
+            "text": "Add: \"Always be smart and efficient about which tests you run, and do not waste time\".",
+            "reply": "Efficient how? It runs the slow ones, efficiently."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Mistake 2: I edited a file in /generated again."
+          }
+        ],
+        "question": "It is already in the file. Twice.",
+        "choices": [
+          {
+            "text": "Block edits to /generated with a permission rule.",
+            "reply": "It tries once, gets refused, and changes the source instead."
+          },
+          {
+            "text": "Add it a third time.",
+            "reply": "Three signs, still no fence."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Mistake 3: I used the old login code as an example."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Delete the old login code right now, so it can't be copied again.",
+            "reply": "400 users still log in with it."
+          },
+          {
+            "text": "Add: \"Follow auth/new.js. auth/old.js goes away in May\".",
+            "reply": "It has the right pattern, and knows why the other one exists."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

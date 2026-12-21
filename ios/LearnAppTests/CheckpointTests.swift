@@ -146,11 +146,11 @@ struct CheckpointPathTests {
 
     @Test func bundledUnitSixCheckpointIsPlayable() throws {
         let model = PathModel(library: .bundled(), completedLessonIds: [])
-        let checkpoint = try #require(model.units.flatMap(\.nodes).first { $0.id == "u06-cp" })
+        let checkpoint = try #require(model.units.flatMap(\.nodes).first { $0.id == "s06-cp" })
         #expect(checkpoint.state == .locked)
         #expect(checkpoint.questionCount >= 12)
         let launch = try #require(model.checkpointLaunch(for: checkpoint))
-        #expect(launch.isTestOut && launch.testOutLessonIds.contains("u06-l01"))
+        #expect(launch.isTestOut && launch.testOutLessonIds.contains("s06-l01"))
     }
 }
 

@@ -1,0 +1,83 @@
+{
+  "id": "sth_s02_0101",
+  "type": "spotHallucination",
+  "unitId": "s02",
+  "concepts": [
+    "specific-prompts"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "The ticket says Safari only. That detail tells you where to look.",
+  "payload": {
+    "task": "Turn this ticket into a summary.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Title: Search returns nothing",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Steps: type \"red shoes\", press Enter",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Expected: list of shoes",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src4",
+        "text": "Actual: empty page",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src5",
+        "text": "Browser: Safari only",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Search shows an empty page.",
+        "role": "ai",
+        "supportedBy": [
+          "src4"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "It happens in Safari and Chrome.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "The user expected a list of shoes.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "I read the ticket very carefully.",
+      "caughtLine": "I did not read the last line."
+    }
+  }
+}

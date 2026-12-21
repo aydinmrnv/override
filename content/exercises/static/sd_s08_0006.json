@@ -1,0 +1,124 @@
+{
+  "id": "sd_s08_0006",
+  "type": "systemDesign",
+  "unitId": "s08",
+  "concepts": [
+    "timeouts"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Circuit Breaker pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+    }
+  ],
+  "explanation": "It fails fast, uses the last good rate, and gives the service room to recover.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The rates service is down and every call hangs. Protect your shop.",
+    "facts": [
+      "Old rates are fine for an hour",
+      "Shoppers must not wait"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Shopper"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Shop"
+      },
+      {
+        "id": "s1",
+        "label": "Between you and them",
+        "accepted": [
+          "brk"
+        ],
+        "ifWrong": "Every page hangs on a service that is down.",
+        "ifWrongBy": [
+          {
+            "component": "queue",
+            "note": "The rate is needed to show the price now."
+          },
+          {
+            "component": "lb",
+            "note": "There is no healthy one to send the call to."
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "kind": "service",
+        "label": "Rates service",
+        "detail": "down"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "r",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "brk",
+        "kind": "gateway",
+        "label": "Circuit breaker"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Opens a product"
+      },
+      {
+        "node": "s",
+        "note": "Needs today's rate"
+      },
+      {
+        "node": "s1",
+        "note": "Circuit is open: use the saved rate"
+      },
+      {
+        "node": "s",
+        "note": "Shows the price at once"
+      }
+    ]
+  }
+}

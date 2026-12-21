@@ -1,0 +1,111 @@
+{
+  "id": "sd_s10_0005",
+  "type": "systemDesign",
+  "unitId": "s10",
+  "concepts": [
+    "permissions"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Configure permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "label": "Claude Code Docs: Security",
+      "url": "https://code.claude.com/docs/en/security"
+    }
+  ],
+  "explanation": "In a sandbox, a mistake costs a reset.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The agent may work alone tonight. Give it a safe place.",
+    "facts": [
+      "It may break anything in its own space",
+      "It must not reach real customers"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "s1",
+        "label": "Where it runs",
+        "accepted": [
+          "box"
+        ],
+        "ifWrong": "It has no safe place to run anything.",
+        "ifWrongBy": [
+          {
+            "component": "live",
+            "note": "One wrong command and customers notice."
+          },
+          {
+            "component": "lap",
+            "note": "Your photos, your keys, and your email are one command away."
+          }
+        ]
+      },
+      {
+        "id": "t",
+        "kind": "database",
+        "label": "Test data",
+        "detail": "fake"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "t"
+      }
+    ],
+    "components": [
+      {
+        "id": "live",
+        "kind": "server",
+        "label": "The live server"
+      },
+      {
+        "id": "box",
+        "kind": "gateway",
+        "label": "Sandbox"
+      },
+      {
+        "id": "lap",
+        "kind": "client",
+        "label": "Your laptop, full access"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Tries a risky command"
+      },
+      {
+        "node": "s1",
+        "note": "Only its own files are here"
+      },
+      {
+        "node": "t",
+        "note": "Breaks fake data, tries again"
+      }
+    ]
+  }
+}

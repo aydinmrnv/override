@@ -88,7 +88,7 @@ nonisolated struct PathModel: Hashable {
     }
 
     /// - Parameters:
-    ///   - units: Every unit, in any order. Sorted by id (`u01`, `u02`, ...).
+    ///   - units: Every unit, in any order. Sorted by id (`s01`, `s02`, ...).
     ///   - lessons: Lessons that exist in content, by id.
     ///   - isPlayable: Whether this build can play a lesson (it has playable steps).
     ///   - completedLessonIds: Lessons the learner finished at least once.

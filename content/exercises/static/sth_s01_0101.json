@@ -1,0 +1,74 @@
+{
+  "id": "sth_s01_0101",
+  "type": "spotHallucination",
+  "unitId": "s01",
+  "concepts": [
+    "agent-loop"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "The log says no other files changed. The README line is made up.",
+  "payload": {
+    "task": "What changed in this commit?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "login.js: 4 lines added, 1 removed",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "login.test.js: 22 lines added",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "No other files changed",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "It also updated the README.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "It touched two files.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2",
+          "src3"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Most of the new lines are tests.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "invented-fact",
+    "ai": {
+      "claim": "Clean little commit. All documented.",
+      "caughtLine": "Fine. The README never moved."
+    }
+  }
+}

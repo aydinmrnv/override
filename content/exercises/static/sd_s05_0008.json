@@ -1,0 +1,68 @@
+{
+  "id": "sd_s05_0008",
+  "type": "systemDesign",
+  "unitId": "s05",
+  "concepts": [
+    "cdn-and-browser-cache"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Cloudflare Learning: What is a CDN?",
+      "url": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+    },
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    }
+  ],
+  "explanation": "It serves its copy until the time is up. New name for a new version: banner-v2.png.",
+  "payload": {
+    "mode": "find",
+    "prompt": "You fixed a typo in the shop's banner image. Sydney still sees the old one. Tap why.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Sydney visitor"
+      },
+      {
+        "id": "c",
+        "kind": "cdn",
+        "label": "CDN",
+        "detail": "keeps copies for 1 year"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Paris server",
+        "detail": "new banner"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "c"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "s",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

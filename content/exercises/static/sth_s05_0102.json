@@ -1,0 +1,72 @@
+{
+  "id": "sth_s05_0102",
+  "type": "spotHallucination",
+  "unitId": "s05",
+  "concepts": [
+    "request-path"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    }
+  ],
+  "explanation": "401 means the login was refused. A crash would be a 500.",
+  "payload": {
+    "task": "What does this log show?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "10:00:01 POST /login 401",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "10:00:04 POST /login 401",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "10:00:09 POST /login 200",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Two logins failed.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The server crashed twice.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "The third one worked.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "invented-fact",
+    "ai": {
+      "claim": "Rough morning for that server.",
+      "caughtLine": "The server was fine. The password was not."
+    }
+  }
+}

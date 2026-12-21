@@ -1,0 +1,31 @@
+{
+  "id": "ttl_s10_0001",
+  "type": "tapTheLine",
+  "unitId": "s10",
+  "concepts": [
+    "reading-diffs"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP: Secure Code Review",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "It deletes every old post, not only drafts. The filter for drafts is missing.",
+  "payload": {
+    "prompt": "This should delete old drafts. Tap the line that would delete too much.",
+    "code": [
+      "async function cleanUp(db) {",
+      "  const old = daysAgo(30);",
+      "  await db.posts.delete({",
+      "    before: old",
+      "  });",
+      "}"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

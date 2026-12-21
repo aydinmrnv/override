@@ -1,0 +1,98 @@
+{
+  "id": "sd_s03_0002",
+  "type": "systemDesign",
+  "unitId": "s03",
+  "concepts": [
+    "just-in-time"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Effective context engineering for AI agents",
+      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "Search first, then open one file. It never loaded the other 299.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "\"Why do refunds fail?\" Watch it pull in only what it needs. Tap the order.",
+    "facts": [
+      "It does not know the file name yet"
+    ],
+    "nodes": [
+      {
+        "id": "you",
+        "kind": "client",
+        "label": "You"
+      },
+      {
+        "id": "agent",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "search",
+        "kind": "tool",
+        "label": "Search",
+        "detail": "finds names"
+      },
+      {
+        "id": "file",
+        "kind": "file",
+        "label": "refund.js"
+      }
+    ],
+    "rows": [
+      [
+        "you"
+      ],
+      [
+        "agent"
+      ],
+      [
+        "search",
+        "file"
+      ]
+    ],
+    "links": [
+      {
+        "from": "you",
+        "to": "agent"
+      },
+      {
+        "from": "agent",
+        "to": "search"
+      },
+      {
+        "from": "agent",
+        "to": "file"
+      }
+    ],
+    "path": [
+      {
+        "node": "you",
+        "note": "Asks about refunds"
+      },
+      {
+        "node": "agent",
+        "note": "Has no files yet"
+      },
+      {
+        "node": "search",
+        "note": "Finds \"refund\" in 3 files"
+      },
+      {
+        "node": "agent",
+        "note": "Picks the likely one"
+      },
+      {
+        "node": "file",
+        "note": "Opens refund.js"
+      }
+    ]
+  }
+}

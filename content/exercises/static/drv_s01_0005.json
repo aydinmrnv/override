@@ -1,0 +1,73 @@
+{
+  "id": "drv_s01_0005",
+  "type": "driveAgent",
+  "unitId": "s01",
+  "concepts": [
+    "verification"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "With a check it can run, the agent finds its own mistakes. Without one, you are the check.",
+  "payload": {
+    "task": "A price shows as $19.989999. You want it fixed for good.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can see the price code. What do you want?"
+          }
+        ],
+        "question": "Which message gives it a finish line?",
+        "choices": [
+          {
+            "text": "Prices look weird, please fix.",
+            "reply": "It hides the extra digits on one page. The cart still shows them."
+          },
+          {
+            "text": "Prices must show 2 decimals. Write a failing test for 19.99 first, then make it pass.",
+            "reply": "It writes the test, sees it fail, fixes the code, sees it pass."
+          },
+          {
+            "text": "Prices look weird in some places. Please fix them all, and be very careful, because this is important.",
+            "reply": "It is very careful. It still does not know what right looks like."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "npm test -- price"
+          },
+          {
+            "kind": "output",
+            "text": "1 passed"
+          },
+          {
+            "kind": "says",
+            "text": "Fixed. The price test passes."
+          }
+        ],
+        "question": "One more check?",
+        "choices": [
+          {
+            "text": "No. There is a test for it now and it passes, so we are done here.",
+            "reply": "A customer sends you a screenshot of the cart: $19.989999."
+          },
+          {
+            "text": "Show me the cart and product pages with a real price.",
+            "reply": "The product page is right. The cart rounds in its own way, so it fixes that too."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

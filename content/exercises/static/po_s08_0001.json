@@ -1,0 +1,41 @@
+{
+  "id": "po_s08_0001",
+  "type": "predictOutput",
+  "unitId": "s08",
+  "concepts": [
+    "idempotency"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "MDN Glossary: Idempotent",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+    },
+    {
+      "label": "Stripe Docs: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    }
+  ],
+  "explanation": "91 counts once, 92 counts once. The repeat returns early.",
+  "payload": {
+    "code": [
+      "const seen = new Set();",
+      "let shipped = 0;",
+      "function paid(id) {",
+      "  if (seen.has(id)) return;",
+      "  seen.add(id);",
+      "  shipped += 1;",
+      "}",
+      "paid(91); paid(91); paid(92);",
+      "console.log(shipped);"
+    ],
+    "options": [
+      "2",
+      "3",
+      "Error",
+      "1"
+    ],
+    "answerIndex": 0
+  }
+}

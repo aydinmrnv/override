@@ -1,0 +1,134 @@
+{
+  "id": "sd_s09_0003",
+  "type": "systemDesign",
+  "unitId": "s09",
+  "concepts": [
+    "ci"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Code Docs: Automate actions with hooks",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    }
+  ],
+  "explanation": "A check nobody has to remember is the one that always runs.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Tests exist, but people forget to run them. Finish the setup.",
+    "facts": [
+      "Every change must pass before it goes live",
+      "Humans and agents both forget"
+    ],
+    "nodes": [
+      {
+        "id": "d",
+        "kind": "agent",
+        "label": "You or an agent"
+      },
+      {
+        "id": "r",
+        "kind": "file",
+        "label": "Proposed change"
+      },
+      {
+        "id": "s1",
+        "label": "Runs by itself",
+        "accepted": [
+          "ci"
+        ],
+        "ifWrong": "A broken change goes live on Friday evening.",
+        "ifWrongBy": [
+          {
+            "component": "note",
+            "note": "Everyone agrees with the reminder. Someone still forgets."
+          },
+          {
+            "component": "queue",
+            "note": "The change waits its turn, then goes live just as broken."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "server",
+        "label": "Live app"
+      }
+    ],
+    "rows": [
+      [
+        "d"
+      ],
+      [
+        "r"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "d",
+        "to": "r"
+      },
+      {
+        "from": "r",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "note",
+        "kind": "file",
+        "label": "A reminder in the docs"
+      },
+      {
+        "id": "ci",
+        "kind": "tool",
+        "label": "Tests on every change"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "d",
+        "note": "Proposes a change"
+      },
+      {
+        "node": "r",
+        "note": "40 lines"
+      },
+      {
+        "node": "s1",
+        "note": "1 test fails: blocked"
+      },
+      {
+        "node": "r",
+        "note": "Fixed"
+      },
+      {
+        "node": "s1",
+        "note": "All green"
+      },
+      {
+        "node": "m",
+        "note": "Goes live"
+      }
+    ]
+  }
+}

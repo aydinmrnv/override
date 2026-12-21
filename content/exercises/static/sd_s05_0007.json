@@ -1,0 +1,111 @@
+{
+  "id": "sd_s05_0007",
+  "type": "systemDesign",
+  "unitId": "s05",
+  "concepts": [
+    "cdn-and-browser-cache"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Cloudflare Learning: What is a CDN?",
+      "url": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+    },
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    }
+  ],
+  "explanation": "A CDN keeps copies near visitors. Paris is only asked when there is no copy.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Your shop is in Paris. Visitors in Sydney wait 3 seconds for photos. Finish the design.",
+    "facts": [
+      "Photos rarely change",
+      "Visitors are all over the world"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Sydney visitor"
+      },
+      {
+        "id": "s1",
+        "label": "Close to the visitor",
+        "accepted": [
+          "cdn"
+        ],
+        "ifWrong": "The photo still travels from Paris.",
+        "ifWrongBy": [
+          {
+            "component": "queue",
+            "note": "The visitor is waiting right now. A queue makes them wait longer."
+          },
+          {
+            "component": "database",
+            "note": "The trip is slow, not the lookup. A bigger database in Paris is still in Paris."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Paris server"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "database",
+        "kind": "database",
+        "label": "Bigger database"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Asks for a photo"
+      },
+      {
+        "node": "s1",
+        "note": "Has a copy in Sydney"
+      },
+      {
+        "node": "b",
+        "note": "Shows it at once"
+      }
+    ]
+  }
+}

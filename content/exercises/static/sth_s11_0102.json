@@ -1,0 +1,71 @@
+{
+  "id": "sth_s11_0102",
+  "type": "spotHallucination",
+  "unitId": "s11",
+  "concepts": [
+    "subagents"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Connect to tools via MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    }
+  ],
+  "explanation": "Helper C ran out of time, so a third of the site is unchecked.",
+  "payload": {
+    "task": "What did the helpers report?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Helper A: 3 slow pages found",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Helper B: 0 slow pages found",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Helper C: stopped, ran out of time",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Helper A found 3 slow pages.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "All helpers finished.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "Helper B found none.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Full sweep, whole site.",
+      "caughtLine": "Two thirds of a sweep."
+    }
+  }
+}

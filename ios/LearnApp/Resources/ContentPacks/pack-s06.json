@@ -1,0 +1,2437 @@
+{
+  "formatVersion": 1,
+  "unitId": "s06",
+  "version": 3,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s06",
+      "title": "APIs and data",
+      "concepts": [
+        "rest-design",
+        "data-modeling",
+        "indexes",
+        "transactions",
+        "api-safety"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN: HTTP request methods",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        },
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        },
+        {
+          "label": "OWASP: Insecure Direct Object Reference Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "OWASP: SQL Injection Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "OWASP: Authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "lessonIds": [
+        "s06-l01",
+        "s06-l02",
+        "s06-l03",
+        "s06-l04",
+        "s06-l05"
+      ],
+      "checkpointLessonId": "s06-cp",
+      "bossLessonId": "s06-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s06-boss",
+      "unitId": "s06",
+      "title": "The booking app",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "OWASP: Insecure Direct Object Reference Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s06_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s06_0006"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0009"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s06_0007"
+        }
+      ]
+    },
+    {
+      "id": "s06-cp",
+      "unitId": "s06",
+      "title": "Unit 6 checkpoint",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP request methods",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        },
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s06_0002"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s06_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s06_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s06_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s06_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sth_s06_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0006"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s06_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s06_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0008"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s06_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0007"
+        }
+      ]
+    },
+    {
+      "id": "s06-l01",
+      "unitId": "s06",
+      "title": "Design the front door",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP request methods",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s06_0001"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s06_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s06_0001"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s06_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0002"
+        }
+      ]
+    },
+    {
+      "id": "s06-l02",
+      "unitId": "s06",
+      "title": "A home for the data",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s06_0001"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s06_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s06_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s06_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s06_0002"
+        }
+      ]
+    },
+    {
+      "id": "s06-l03",
+      "unitId": "s06",
+      "title": "Why is this query slow?",
+      "step": "checkAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s06_0004"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s06_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s06_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s06_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sth_s06_0001"
+        }
+      ]
+    },
+    {
+      "id": "s06-l04",
+      "unitId": "s06",
+      "title": "All or nothing",
+      "step": "learnIdea",
+      "estimatedMinutes": 3,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s06_0004"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s06_0004"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s06_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s06_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0006"
+        }
+      ]
+    },
+    {
+      "id": "s06-l05",
+      "unitId": "s06",
+      "title": "Keep the door locked",
+      "step": "checkAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "OWASP: Insecure Direct Object Reference Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "OWASP: SQL Injection Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s06_0007"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s06_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s06_0005"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s06_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0008"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ctx_s06_0001",
+      "type": "packContext",
+      "unitId": "s06",
+      "concepts": [
+        "rest-design"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP request methods",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "explanation": "Rules of the business and what the client should see. The rest it can do.",
+      "payload": {
+        "prompt": "Ask for the API of a booking app. Pack what it can't guess.",
+        "unit": "lines",
+        "budget": 10,
+        "items": [
+          {
+            "id": "i4",
+            "title": "Follow the style of /api/users",
+            "detail": "A pattern",
+            "cost": 1,
+            "keep": "ok",
+            "why": "Keeps the API consistent."
+          },
+          {
+            "id": "i5",
+            "title": "What REST stands for",
+            "detail": "Theory",
+            "cost": 3,
+            "keep": "cut",
+            "why": "It knows."
+          },
+          {
+            "id": "i2",
+            "title": "Guests cancel free until 24 h before",
+            "detail": "A rule",
+            "cost": 2,
+            "keep": "must",
+            "why": "It would have to invent this."
+          },
+          {
+            "id": "i1",
+            "title": "A room can't be booked twice for a night",
+            "detail": "A rule",
+            "cost": 2,
+            "keep": "must",
+            "why": "The rule the whole design depends on."
+          },
+          {
+            "id": "i6",
+            "title": "Make it scalable",
+            "detail": "A wish",
+            "cost": 1,
+            "keep": "cut",
+            "why": "To what? Say the number or leave it out."
+          },
+          {
+            "id": "i3",
+            "title": "Return 409 when the room is taken",
+            "detail": "What clients see",
+            "cost": 2,
+            "keep": "must",
+            "why": "Your app can show \"just taken\" instead of \"error\"."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctx_s06_0002",
+      "type": "packContext",
+      "unitId": "s06",
+      "concepts": [
+        "data-modeling"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "explanation": "Point, do not copy.",
+      "payload": {
+        "prompt": "Design the table for bookings. Which columns earn their place?",
+        "unit": "lines",
+        "budget": 6,
+        "items": [
+          {
+            "id": "i3",
+            "title": "night",
+            "detail": "A date",
+            "cost": 1,
+            "keep": "must",
+            "why": "When."
+          },
+          {
+            "id": "i2",
+            "title": "guest_id",
+            "detail": "Points to the guest",
+            "cost": 1,
+            "keep": "must",
+            "why": "Who booked it."
+          },
+          {
+            "id": "i6",
+            "title": "guest_email, guest_phone, guest_city",
+            "detail": "Copied from guests",
+            "cost": 3,
+            "keep": "cut",
+            "why": "Three copies that will go stale."
+          },
+          {
+            "id": "i5",
+            "title": "room_name",
+            "detail": "Copied from rooms",
+            "cost": 1,
+            "keep": "cut",
+            "why": "Rename the room and this is wrong."
+          },
+          {
+            "id": "i1",
+            "title": "room_id",
+            "detail": "Points to the room",
+            "cost": 1,
+            "keep": "must",
+            "why": "Which room. The room's name stays in its own table."
+          },
+          {
+            "id": "i4",
+            "title": "created_at",
+            "detail": "A time",
+            "cost": 1,
+            "keep": "ok",
+            "why": "Useful when you have to explain what happened."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s06_0001",
+      "type": "driveAgent",
+      "unitId": "s06",
+      "concepts": [
+        "rest-design"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP request methods",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "explanation": "GET is for reading. Browsers and bots repeat it freely, so it must not change anything.",
+      "payload": {
+        "task": "The agent drafts an API for your notes app.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "GET /getNote?id=5\nGET /deleteNote?id=5\nGET /makeNote?text=hi"
+              }
+            ],
+            "question": "What worries you most?",
+            "choices": [
+              {
+                "text": "Nothing, it is clear.",
+                "reply": "A link preview opens /deleteNote?id=5. Goodbye, note 5."
+              },
+              {
+                "text": "The names are long.",
+                "reply": "They are. That is not what breaks."
+              },
+              {
+                "text": "GET deletes things. Use DELETE and POST for changes.",
+                "reply": "A search bot follows links with GET. It would have deleted every note."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s06_0002",
+      "type": "driveAgent",
+      "unitId": "s06",
+      "concepts": [
+        "rest-design"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP request methods",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "explanation": "You can update your server today. You can't update everyone's phone.",
+      "payload": {
+        "task": "Phones in the wild use your API. You want to rename \"name\" to \"fullName\".",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Renamed everywhere. 14 files changed."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Ship it. All 14 files changed together, so the names match everywhere in our code.",
+                "reply": "Everyone who has not updated the app sees \"Hello, undefined\"."
+              },
+              {
+                "text": "Send both fields for now. Remove \"name\" when old apps are gone.",
+                "reply": "Old apps keep working, new ones move over."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s06_0003",
+      "type": "driveAgent",
+      "unitId": "s06",
+      "concepts": [
+        "data-modeling"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "explanation": "Check-then-save leaves a gap. A rule in the database closes it.",
+      "payload": {
+        "task": "You ask the agent to prevent double bookings.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "book.js  +6 -0"
+              },
+              {
+                "kind": "says",
+                "text": "I check if the room is free, then save the booking."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Makes sense. It checks first and only then saves, so two bookings for one room can't happen.",
+                "reply": "Two people click at the same time. Both see \"free\". Both get the room."
+              },
+              {
+                "text": "Add a unique rule in the database, and show \"just taken\" when it refuses.",
+                "reply": "One booking wins, the other person gets a clear message."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s06_0004",
+      "type": "driveAgent",
+      "unitId": "s06",
+      "concepts": [
+        "indexes"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        }
+      ],
+      "explanation": "An index is like the one in a book: jump to the page instead of reading all of it.",
+      "payload": {
+        "task": "Finding a customer by email takes 4 seconds. There are 2 million customers.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "Seq Scan on customers\nrows read: 2,000,000"
+              }
+            ],
+            "question": "What is going on?",
+            "choices": [
+              {
+                "text": "The database is too small. Buy a bigger one.",
+                "reply": "It reads 2 million rows a bit faster. For twice the price."
+              },
+              {
+                "text": "Too many customers. Delete some.",
+                "reply": "Please do not."
+              },
+              {
+                "text": "It reads every row. Add an index on email.",
+                "reply": "4 seconds becomes a few milliseconds."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s06_0005",
+      "type": "driveAgent",
+      "unitId": "s06",
+      "concepts": [
+        "indexes"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        }
+      ],
+      "explanation": "Measure, add the one that helps, measure again.",
+      "payload": {
+        "task": "The agent wants to help with speed.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I can add indexes to all 30 columns, to be safe."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes. Reads are what is slow, and an index makes reads fast.",
+                "reply": "Every new order now updates 30 indexes. Checkout slows down."
+              },
+              {
+                "text": "Only for the slow query. Show its time before and after.",
+                "reply": "11.8 s before, 40 ms after, one index."
+              },
+              {
+                "text": "No indexes, they sound risky.",
+                "reply": "The report still takes 12 seconds."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s06_0006",
+      "type": "driveAgent",
+      "unitId": "s06",
+      "concepts": [
+        "transactions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "explanation": "A transaction covers your own database. Emails and charges can't be undone, so do them after.",
+      "payload": {
+        "task": "The agent wrote your checkout.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "checkout.js"
+              },
+              {
+                "kind": "output",
+                "text": "1 save order\n2 lower stock\n3 charge card\n4 send email"
+              }
+            ],
+            "question": "Step 2 can fail when stock is 0. What do you ask?",
+            "choices": [
+              {
+                "text": "Put 1 and 2 in one transaction. Charge and email only after it worked.",
+                "reply": "No stock, no order, no charge."
+              },
+              {
+                "text": "Leave it, stock is rarely 0.",
+                "reply": "On sale day it is 0 all day."
+              },
+              {
+                "text": "Put all four in one transaction, so that they all succeed or they all fail together.",
+                "reply": "The card company is not part of your database. It can't be rolled back."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s06_0007",
+      "type": "driveAgent",
+      "unitId": "s06",
+      "concepts": [
+        "api-safety"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OWASP: Insecure Direct Object Reference Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "OWASP: SQL Injection Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        }
+      ],
+      "explanation": "Logged in is not the same as allowed. Check both, for every item.",
+      "payload": {
+        "task": "You are logged in as Ana, customer 3.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "runs",
+                "text": "curl /api/invoices/812 -b ana.txt"
+              },
+              {
+                "kind": "output",
+                "text": "200 OK  \"Invoice for Ben\""
+              }
+            ],
+            "question": "What is wrong?",
+            "choices": [
+              {
+                "text": "The numbers are too easy. Use longer ones.",
+                "reply": "Harder to guess, and still open to anyone who has one."
+              },
+              {
+                "text": "Nothing, Ana is logged in.",
+                "reply": "Ana can read every invoice by counting upward."
+              },
+              {
+                "text": "It checks that she is logged in, not that the invoice is hers. Check the owner.",
+                "reply": "812 now gives Ana a 404. Hers still open."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s06_0008",
+      "type": "driveAgent",
+      "unitId": "s06",
+      "concepts": [
+        "api-safety"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OWASP: Authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "explanation": "What you send is public to whoever asked, shown or not.",
+      "payload": {
+        "task": "The API returns more than the page shows.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "runs",
+                "text": "curl /api/users/3"
+              },
+              {
+                "kind": "output",
+                "text": "{\"name\":\"Ana\",\"city\":\"Oslo\",\n\"passwordHash\":\"$2b$10$...\"}"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Send only the fields the page needs.",
+                "reply": "name and city. Nothing else leaves the server."
+              },
+              {
+                "text": "The page does not show it, so nobody will ever see it.",
+                "reply": "Anyone can open the network tab and read it."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s06_0009",
+      "type": "driveAgent",
+      "unitId": "s06",
+      "concepts": [
+        "data-modeling"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "OWASP: Insecure Direct Object Reference Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "explanation": "Whose is it, and what can a plain link do? Two questions for every API.",
+      "payload": {
+        "task": "Review what the agent built.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "GET /bookings/77 -> 200\n{\"guest\":\"Ben\",\"room\":4}"
+              },
+              {
+                "kind": "says",
+                "text": "Any logged-in guest can load a booking. Handy for sharing!"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Handy. The guests are logged in, so we know who they are.",
+                "reply": "Now anyone can see who sleeps in room 4."
+              },
+              {
+                "text": "Only the guest who booked it, and hotel staff.",
+                "reply": "Everyone else gets a 404."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "To cancel, I made a link: GET /bookings/77/cancel"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Good, one click and done. Guests love simple links in emails.",
+                "reply": "An email scanner opens the link to check it. The booking is gone."
+              },
+              {
+                "text": "Make it a button that sends a POST or DELETE.",
+                "reply": "Email scanners can open links all day. Nothing gets canceled."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_s06_0001",
+      "type": "fillBlank",
+      "unitId": "s06",
+      "concepts": [
+        "rest-design"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP request methods",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "explanation": "Same address, different method. That is most of a tidy API.",
+      "payload": {
+        "prompt": "Name the thing, let the method say what happens.",
+        "text": "Read: {{0}} /notes/5. Create: {{1}} /notes. Remove: {{2}} /notes/5.",
+        "blanks": [
+          {
+            "accepted": [
+              "GET"
+            ]
+          },
+          {
+            "accepted": [
+              "POST"
+            ]
+          },
+          {
+            "accepted": [
+              "DELETE"
+            ]
+          }
+        ],
+        "wordBank": [
+          "GET",
+          "POST",
+          "DELETE",
+          "OPEN",
+          "SAVE"
+        ]
+      }
+    },
+    {
+      "id": "fb_s06_0002",
+      "type": "fillBlank",
+      "unitId": "s06",
+      "concepts": [
+        "transactions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "explanation": "Until COMMIT, nobody else sees half of the move.",
+      "payload": {
+        "prompt": "Finish it.",
+        "text": "{{0}}; take 50 from Ana; give 50 to Ben; {{1}};",
+        "blanks": [
+          {
+            "accepted": [
+              "BEGIN"
+            ]
+          },
+          {
+            "accepted": [
+              "COMMIT"
+            ]
+          }
+        ],
+        "wordBank": [
+          "BEGIN",
+          "MAYBE",
+          "COMMIT",
+          "SAVE"
+        ]
+      }
+    },
+    {
+      "id": "fb_s06_0003",
+      "type": "fillBlank",
+      "unitId": "s06",
+      "concepts": [
+        "api-safety"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OWASP: Insecure Direct Object Reference Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "OWASP: SQL Injection Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        }
+      ],
+      "explanation": "A test that tries to break in is worth more than a promise that nobody can.",
+      "payload": {
+        "prompt": "Ask the agent for the right check.",
+        "text": "For every /invoices request, return 404 unless {{0}}. Test it by {{1}}.",
+        "blanks": [
+          {
+            "accepted": [
+              "the invoice belongs to the logged-in user"
+            ]
+          },
+          {
+            "accepted": [
+              "asking for Ben's invoice as Ana"
+            ]
+          }
+        ],
+        "wordBank": [
+          "the invoice belongs to the logged-in user",
+          "the user is nice",
+          "reading the code again",
+          "asking for Ben's invoice as Ana"
+        ]
+      }
+    },
+    {
+      "id": "sd_s06_0001",
+      "type": "systemDesign",
+      "unitId": "s06",
+      "concepts": [
+        "data-modeling"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "explanation": "Keep the current address in one place and let orders point to the customer. Copy it only to record where an order was sent.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A customer moves house. You must fix the address in 40 places. Tap the box with the design problem.",
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "App"
+          },
+          {
+            "id": "c",
+            "kind": "database",
+            "label": "Customers",
+            "detail": "name, email"
+          },
+          {
+            "id": "o",
+            "kind": "database",
+            "label": "Orders",
+            "detail": "address copied 40 times"
+          }
+        ],
+        "rows": [
+          [
+            "a"
+          ],
+          [
+            "c",
+            "o"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "c"
+          },
+          {
+            "from": "a",
+            "to": "o"
+          }
+        ],
+        "answerNodeIds": [
+          "o"
+        ]
+      }
+    },
+    {
+      "id": "sd_s06_0002",
+      "type": "systemDesign",
+      "unitId": "s06",
+      "concepts": [
+        "data-modeling"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "explanation": "A foreign key makes the database protect the link.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Orders point to customers. Finish it so an order can never point to nobody.",
+        "facts": [
+          "Order 7 belongs to customer 3",
+          "Someone tries to delete customer 3"
+        ],
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "App"
+          },
+          {
+            "id": "s1",
+            "label": "Rule between tables",
+            "accepted": [
+              "fk"
+            ],
+            "ifWrong": "Customer 3 is deleted. Order 7 points to nobody.",
+            "ifWrongBy": [
+              {
+                "component": "note",
+                "note": "Comments are for people. The delete goes through."
+              },
+              {
+                "component": "cache",
+                "note": "A cache makes reads faster. It does not check anything."
+              }
+            ]
+          },
+          {
+            "id": "o",
+            "kind": "database",
+            "label": "Orders",
+            "detail": "customer_id: 3"
+          },
+          {
+            "id": "c",
+            "kind": "database",
+            "label": "Customers",
+            "detail": "id: 3"
+          }
+        ],
+        "rows": [
+          [
+            "a"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "o",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "o"
+          },
+          {
+            "from": "s1",
+            "to": "c"
+          }
+        ],
+        "components": [
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "note",
+            "kind": "file",
+            "label": "Comment in the code"
+          },
+          {
+            "id": "fk",
+            "kind": "gateway",
+            "label": "Foreign key"
+          }
+        ],
+        "path": [
+          {
+            "node": "a",
+            "note": "Deletes customer 3"
+          },
+          {
+            "node": "s1",
+            "note": "Order 7 still needs them: refused"
+          },
+          {
+            "node": "a",
+            "note": "Shows \"has open orders\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s06_0003",
+      "type": "systemDesign",
+      "unitId": "s06",
+      "concepts": [
+        "indexes"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        }
+      ],
+      "explanation": "One query eats nearly all the time. Look at how it finds its rows.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The report page takes 12 seconds. Tap the box to work on.",
+        "nodes": [
+          {
+            "id": "b",
+            "kind": "client",
+            "label": "Browser",
+            "detail": "50 ms"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server",
+            "detail": "80 ms"
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Orders",
+            "detail": "1 query, 11.8 s"
+          }
+        ],
+        "rows": [
+          [
+            "b"
+          ],
+          [
+            "s"
+          ],
+          [
+            "db"
+          ]
+        ],
+        "links": [
+          {
+            "from": "b",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "db"
+          }
+        ],
+        "answerNodeIds": [
+          "db"
+        ]
+      }
+    },
+    {
+      "id": "sd_s06_0004",
+      "type": "systemDesign",
+      "unitId": "s06",
+      "concepts": [
+        "transactions"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "explanation": "A transaction either finishes completely or leaves no trace.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Move $50 from Ana to Ben. The power can fail at any moment. Finish the design.",
+        "facts": [
+          "Step 1: take $50 from Ana",
+          "Step 2: give $50 to Ben"
+        ],
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "App"
+          },
+          {
+            "id": "s1",
+            "label": "Holds both steps",
+            "accepted": [
+              "tx"
+            ],
+            "ifWrong": "The power fails after step 1. Ana lost $50 and Ben got nothing.",
+            "ifWrongBy": [
+              {
+                "component": "cache",
+                "note": "The cache remembers Ana's old balance. The money is still gone."
+              },
+              {
+                "component": "queue",
+                "note": "Step 2 waits in line. For a while, $50 belongs to nobody."
+              }
+            ]
+          },
+          {
+            "id": "x",
+            "kind": "database",
+            "label": "Ana",
+            "detail": "-$50"
+          },
+          {
+            "id": "y",
+            "kind": "database",
+            "label": "Ben",
+            "detail": "+$50"
+          }
+        ],
+        "rows": [
+          [
+            "a"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "x",
+            "y"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "x"
+          },
+          {
+            "from": "s1",
+            "to": "y"
+          }
+        ],
+        "components": [
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "queue",
+            "kind": "queue",
+            "label": "Queue"
+          },
+          {
+            "id": "tx",
+            "kind": "gateway",
+            "label": "Transaction"
+          }
+        ],
+        "path": [
+          {
+            "node": "a",
+            "note": "Starts the move"
+          },
+          {
+            "node": "s1",
+            "note": "Opens both as one unit"
+          },
+          {
+            "node": "x",
+            "note": "Takes $50"
+          },
+          {
+            "node": "s1",
+            "note": "Power fails: undo everything"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s06_0005",
+      "type": "systemDesign",
+      "unitId": "s06",
+      "concepts": [
+        "api-safety"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "OWASP: Insecure Direct Object Reference Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "OWASP: SQL Injection Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        }
+      ],
+      "explanation": "First who, then whose. The data comes last.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Finish the path of a request to /invoices/812.",
+        "facts": [
+          "Ana is logged in",
+          "Invoice 812 belongs to Ben"
+        ],
+        "nodes": [
+          {
+            "id": "b",
+            "kind": "client",
+            "label": "Ana"
+          },
+          {
+            "id": "l",
+            "kind": "gateway",
+            "label": "Login check",
+            "detail": "who is it?"
+          },
+          {
+            "id": "s1",
+            "label": "Before the data",
+            "accepted": [
+              "own"
+            ],
+            "ifWrong": "Ana reads Ben's invoice.",
+            "ifWrongBy": [
+              {
+                "component": "cache",
+                "note": "Now Ben's invoice is delivered to Ana even faster."
+              },
+              {
+                "component": "loadBalancer",
+                "note": "It picks a server. It does not ask whose invoice it is."
+              }
+            ]
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Invoices"
+          }
+        ],
+        "rows": [
+          [
+            "b"
+          ],
+          [
+            "l"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "db"
+          ]
+        ],
+        "links": [
+          {
+            "from": "b",
+            "to": "l"
+          },
+          {
+            "from": "l",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "db"
+          }
+        ],
+        "components": [
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "own",
+            "kind": "gateway",
+            "label": "Owner check"
+          },
+          {
+            "id": "loadBalancer",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          }
+        ],
+        "path": [
+          {
+            "node": "b",
+            "note": "Asks for invoice 812"
+          },
+          {
+            "node": "l",
+            "note": "It is Ana"
+          },
+          {
+            "node": "s1",
+            "note": "812 is not hers: 404"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s06_0006",
+      "type": "systemDesign",
+      "unitId": "s06",
+      "concepts": [
+        "data-modeling"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "OWASP: Insecure Direct Object Reference Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "explanation": "The database is the only place that sees both, so the rule lives there.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Two guests want room 4 for tonight, at the same second. Finish the design.",
+        "facts": [
+          "Both requests see \"free\"",
+          "Only one may win"
+        ],
+        "nodes": [
+          {
+            "id": "g",
+            "kind": "client",
+            "label": "Two guests"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Booking API"
+          },
+          {
+            "id": "s1",
+            "label": "Guards the table",
+            "accepted": [
+              "uniq"
+            ],
+            "ifWrong": "Two bookings, one bed.",
+            "ifWrongBy": [
+              {
+                "component": "cache",
+                "note": "The cache says \"free\" to both, very quickly."
+              },
+              {
+                "component": "cdn",
+                "note": "A CDN hands out copies. It can't decide who came first."
+              }
+            ]
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Bookings"
+          }
+        ],
+        "rows": [
+          [
+            "g"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "db"
+          ]
+        ],
+        "links": [
+          {
+            "from": "g",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "db"
+          }
+        ],
+        "components": [
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "uniq",
+            "kind": "gateway",
+            "label": "Unique rule"
+          },
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN"
+          }
+        ],
+        "path": [
+          {
+            "node": "g",
+            "note": "Both click \"Book\""
+          },
+          {
+            "node": "s",
+            "note": "Tries to save both"
+          },
+          {
+            "node": "s1",
+            "note": "First one in. Second one refused."
+          },
+          {
+            "node": "s",
+            "note": "Tells the second: just taken"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s06_0007",
+      "type": "systemDesign",
+      "unitId": "s06",
+      "concepts": [
+        "data-modeling"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        }
+      ],
+      "explanation": "An index on \"night\" lets it jump straight to the date.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Searching bookings by date is slow. Tap the box where the fix goes.",
+        "nodes": [
+          {
+            "id": "b",
+            "kind": "client",
+            "label": "Front desk"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Booking API",
+            "detail": "20 ms"
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Bookings",
+            "detail": "no index on night"
+          }
+        ],
+        "rows": [
+          [
+            "b"
+          ],
+          [
+            "s"
+          ],
+          [
+            "db"
+          ]
+        ],
+        "links": [
+          {
+            "from": "b",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "db"
+          }
+        ],
+        "answerNodeIds": [
+          "db"
+        ]
+      }
+    },
+    {
+      "id": "sth_s06_0001",
+      "type": "spotHallucination",
+      "unitId": "s06",
+      "concepts": [
+        "indexes"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        }
+      ],
+      "explanation": "Nothing here mentions the disk. Reading every row explains the time.",
+      "payload": {
+        "task": "Why was the report slow?",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Seq Scan on orders",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Rows read: 1,200,000",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Rows returned: 40",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src4",
+            "text": "Time: 11.8 s",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "It read 1.2 million rows to return 40.",
+            "role": "ai",
+            "supportedBy": [
+              "src2",
+              "src3"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "It took 11.8 seconds.",
+            "role": "ai",
+            "supportedBy": [
+              "src4"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "The disk is failing and should be replaced.",
+            "role": "ai",
+            "supportedBy": []
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a3"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "Diagnosis complete.",
+          "caughtLine": "Fair. The plan shows a full scan, not a bad disk."
+        }
+      }
+    },
+    {
+      "id": "sth_s06_0101",
+      "type": "spotHallucination",
+      "unitId": "s06",
+      "concepts": [
+        "rest-design"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP request methods",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        }
+      ],
+      "explanation": "It needs a login token. An open orders list would show strangers what your customers buy.",
+      "payload": {
+        "task": "What does this endpoint do?",
+        "source": [
+          {
+            "id": "src1",
+            "text": "GET /orders?page=2&limit=20",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Returns: 20 orders, newest first",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Needs: a login token",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "It returns 20 orders.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          },
+          {
+            "id": "a2",
+            "text": "Newest orders come first.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "Anyone can call it.",
+            "role": "ai",
+            "supportedBy": []
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a3"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "Open and friendly API.",
+          "caughtLine": "It is locked. Thankfully."
+        }
+      }
+    },
+    {
+      "id": "sth_s06_0102",
+      "type": "spotHallucination",
+      "unitId": "s06",
+      "concepts": [
+        "data-modeling"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP request methods",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        }
+      ],
+      "explanation": "The email column is unique, so the database refuses a second one.",
+      "payload": {
+        "task": "Describe this table.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "users",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "id: number, primary key",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "email: text, unique, required",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src4",
+            "text": "phone: text, optional",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "Two users can share an email.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a2",
+            "text": "Every user has an email.",
+            "role": "ai",
+            "supportedBy": [
+              "src3"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "Phone can be empty.",
+            "role": "ai",
+            "supportedBy": [
+              "src4"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a1"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "Flexible little table.",
+          "caughtLine": "Not that flexible. Unique means unique."
+        }
+      }
+    },
+    {
+      "id": "sth_s06_0103",
+      "type": "spotHallucination",
+      "unitId": "s06",
+      "concepts": [
+        "data-modeling"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP request methods",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        }
+      ],
+      "explanation": "Seq Scan means it read every row. With an index it would go straight to the 12.",
+      "payload": {
+        "task": "Why was this query slow?",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Seq Scan on messages",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Rows read: 900,000",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Rows returned: 12",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "It used an index.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a2",
+            "text": "It read the whole table.",
+            "role": "ai",
+            "supportedBy": [
+              "src1",
+              "src2"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "It returned 12 rows.",
+            "role": "ai",
+            "supportedBy": [
+              "src3"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a1"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "Index in place, all good.",
+          "caughtLine": "There was no index. That was the problem."
+        }
+      }
+    },
+    {
+      "id": "sth_s06_0104",
+      "type": "spotHallucination",
+      "unitId": "s06",
+      "concepts": [
+        "rest-design"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP request methods",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        }
+      ],
+      "explanation": "All URLs are unchanged. The removed field is the change that breaks old apps.",
+      "payload": {
+        "task": "What changed in version 2?",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Added: field \"currency\"",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Removed: field \"price_text\"",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Unchanged: all URLs",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "The URLs moved to /v2.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a2",
+            "text": "Prices now come with a currency.",
+            "role": "ai",
+            "supportedBy": [
+              "src1"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "price_text is gone.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a1"
+        ],
+        "hallucinationType": "invented-fact",
+        "ai": {
+          "claim": "New version, new URLs. Naturally.",
+          "caughtLine": "I assumed. The URLs never moved."
+        }
+      }
+    },
+    {
+      "id": "tc_s06_0001",
+      "type": "teachCard",
+      "unitId": "s06",
+      "concepts": [
+        "rest-design"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN: HTTP request methods",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "payload": {
+        "title": "An API is a promise",
+        "body": "Once an app uses your API, changing it can break that app. Adding a field is usually safe. Renaming or removing one is not."
+      }
+    },
+    {
+      "id": "tc_s06_0002",
+      "type": "teachCard",
+      "unitId": "s06",
+      "concepts": [
+        "data-modeling"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "payload": {
+        "title": "One fact, one place",
+        "body": "Each kind of thing gets a table. Each row gets an id. Other tables point to it by that id instead of copying it."
+      }
+    },
+    {
+      "id": "tc_s06_0003",
+      "type": "teachCard",
+      "unitId": "s06",
+      "concepts": [
+        "indexes"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        }
+      ],
+      "payload": {
+        "title": "Fast to read, a bit slower to write",
+        "body": "An index lets the database jump to matching rows. It must be updated on every write, so add one for lookups you really do, not for every column."
+      }
+    },
+    {
+      "id": "tc_s06_0004",
+      "type": "teachCard",
+      "unitId": "s06",
+      "concepts": [
+        "transactions"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "payload": {
+        "title": "One unit of work",
+        "body": "Put steps that belong together in a transaction. If any step fails, the database rolls all of them back, as if nothing happened."
+      }
+    },
+    {
+      "id": "tc_s06_0005",
+      "type": "teachCard",
+      "unitId": "s06",
+      "concepts": [
+        "data-modeling"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "OWASP: Insecure Direct Object Reference Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "payload": {
+        "title": "Ten rooms, one agent",
+        "body": "A small hotel wants online booking. You design, the agent types."
+      }
+    },
+    {
+      "id": "ttl_s06_0001",
+      "type": "tapTheLine",
+      "unitId": "s06",
+      "concepts": [
+        "indexes"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        }
+      ],
+      "explanation": "One query per order adds up. Ask for all the users at once.",
+      "payload": {
+        "prompt": "This page loads 100 orders and is very slow. Tap the line that asks the database 100 times.",
+        "code": [
+          "const orders = await db.orders();",
+          "for (const o of orders) {",
+          "  o.user = await db.user(o.userId);",
+          "}",
+          "render(orders);"
+        ],
+        "answerLines": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "ttl_s06_0002",
+      "type": "tapTheLine",
+      "unitId": "s06",
+      "concepts": [
+        "api-safety"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "OWASP: SQL Injection Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        }
+      ],
+      "explanation": "The input becomes part of the command. Pass it as a parameter instead.",
+      "payload": {
+        "prompt": "Tap the line that lets a visitor run their own database commands.",
+        "code": [
+          "const name = req.query.name;",
+          "const sql = \"SELECT * FROM users\" +",
+          "  \" WHERE name = '\" + name + \"'\";",
+          "const rows = await db.query(sql);",
+          "res.json(rows);"
+        ],
+        "answerLines": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "ttp_s06_0001",
+      "type": "tapThePart",
+      "unitId": "s06",
+      "concepts": [
+        "data-modeling"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "explanation": "Two requests can both see \"free\". Only the database can refuse the second one.",
+      "payload": {
+        "prompt": "Two guests book the same room at the same moment. Tap the line that stops it for good.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "The button turns gray after a click",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "The app checks first if it is free",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "The table has: unique (room_id, night)",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "A note says \"one booking per room\"",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s3"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_s06_0002",
+      "type": "tapThePart",
+      "unitId": "s06",
+      "concepts": [
+        "transactions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transactions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        }
+      ],
+      "explanation": "Two changes that must agree. An order without the stock change oversells.",
+      "payload": {
+        "prompt": "Tap the job that needs a transaction.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Show the list of products",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Create an order and lower the stock",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Change a user's nickname",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Count the visitors",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    }
+  ]
+}

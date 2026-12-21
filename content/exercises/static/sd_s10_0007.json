@@ -1,0 +1,74 @@
+{
+  "id": "sd_s10_0007",
+  "type": "systemDesign",
+  "unitId": "s10",
+  "concepts": [
+    "reading-diffs"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Secrets Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Passwords now sit in plain text in the logs. Log what happened, not what was typed.",
+  "payload": {
+    "mode": "find",
+    "prompt": "One change logs every request to help with debugging. Tap where secrets now leak.",
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "User",
+        "detail": "sends password"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Login API"
+      },
+      {
+        "id": "l",
+        "kind": "storage",
+        "label": "Log files",
+        "detail": "everyone can read"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Users",
+        "detail": "hashed"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "a"
+      ],
+      [
+        "l",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "l"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "l"
+    ]
+  }
+}

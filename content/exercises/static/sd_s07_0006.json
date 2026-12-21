@@ -1,0 +1,112 @@
+{
+  "id": "sd_s07_0006",
+  "type": "systemDesign",
+  "unitId": "s07",
+  "concepts": [
+    "caching"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    }
+  ],
+  "explanation": "Read often, changed rarely, a little old is fine. That is what caches are for.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The product page asks the database for the same 20 products, 1,000 times a minute.",
+    "facts": [
+      "1,000 reads for every change",
+      "A price may be 1 minute old"
+    ],
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "s1",
+        "label": "Ask here first",
+        "accepted": [
+          "cache"
+        ],
+        "ifWrong": "Every read still hits the database.",
+        "ifWrongBy": [
+          {
+            "component": "queue",
+            "note": "The shopper is waiting now. A line does not answer faster."
+          },
+          {
+            "component": "lb",
+            "note": "More servers would ask the same database even more often."
+          }
+        ]
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database",
+        "detail": "95% busy"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "db",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      }
+    ],
+    "path": [
+      {
+        "node": "s",
+        "note": "Needs product 42"
+      },
+      {
+        "node": "s1",
+        "note": "Has it in memory: 1 ms"
+      },
+      {
+        "node": "s",
+        "note": "Sends the page"
+      }
+    ]
+  }
+}
