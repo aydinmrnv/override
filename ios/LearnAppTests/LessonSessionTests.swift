@@ -11,6 +11,7 @@ private func item(_ n: Int) -> PredictOutput {
         concepts: ["types"],
         difficulty: 1,
         language: .javascript,
+        basedOn: [BasedOn(label: "Guide \(n)", url: URL(filePath: "/guide/\(n)"))],
         explanation: "Because.",
         payload: PredictOutputPayload(code: ["console.log(\(n));"], options: ["\(n)", "Error"], answerIndex: 0)
     )
@@ -49,6 +50,17 @@ private func answer(_ session: LessonSession, correct: Bool) {
 
 @MainActor
 struct LessonSessionAdvanceTests {
+    @Test func bannerLinksTheGuideOfTheAnsweredExercise() {
+        let (session, _) = makeSession(count: 2)
+        #expect(session.currentSource == nil)
+        answer(session, correct: true)
+        #expect(session.currentSource?.label == "Guide 1")
+        session.advance()
+        #expect(session.currentSource == nil)
+        answer(session, correct: false)
+        #expect(session.currentSource?.label == "Guide 2")
+    }
+
     @Test func startsOnFirstStep() {
         let (session, items) = makeSession()
         #expect(session.phase == .answering)

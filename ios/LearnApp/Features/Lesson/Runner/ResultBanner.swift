@@ -1,5 +1,6 @@
 import DesignSystem
 import Grading
+import Models
 import SwiftUI
 
 /// The result of a graded exercise (docs/19-screens.md, S15). Slides up from the bottom
@@ -8,6 +9,8 @@ struct ResultBanner: View {
     let result: AnswerResult
     /// Picks one of the rotating titles. The runner passes the answer count.
     let variant: Int
+    /// The guide this exercise is based on. `nil` hides the link.
+    var source: BasedOn? = nil
     /// Reopens the teach card before this exercise ("Review the idea",
     /// docs/05-exercise-types.md). `nil` hides the button.
     var onReviewIdea: (() -> Void)? = nil
@@ -56,6 +59,15 @@ struct ResultBanner: View {
                     .font(LearnFont.callout)
                     .foregroundStyle(LearnColor.accent)
                     .frame(minHeight: Size.minTouchTarget)
+            }
+            if let source {
+                Link(destination: source.url) {
+                    Text("Based on \(source.label)", comment: "Link to the source a teach card or exercise is grounded in.")
+                        .font(LearnFont.callout)
+                        .foregroundStyle(LearnColor.accent)
+                        .multilineTextAlignment(.leading)
+                        .frame(minHeight: Size.minTouchTarget, alignment: .leading)
+                }
             }
             PrimaryButton("Continue", action: onContinue)
         }
@@ -126,8 +138,12 @@ private let previewRight = AnswerResult(
     altExplanation: nil
 )
 
+private let previewSource = URL(string: "https://code.claude.com/docs/en/best-practices").map {
+    BasedOn(label: "Claude Code Docs: Best practices", url: $0)
+}
+
 #Preview("Light") {
-    VStack { Spacer(); ResultBanner(result: previewWrong, variant: 0, onReviewIdea: {}) {} }
+    VStack { Spacer(); ResultBanner(result: previewWrong, variant: 0, source: previewSource, onReviewIdea: {}) {} }
         .background(LearnColor.background)
 }
 
@@ -138,7 +154,7 @@ private let previewRight = AnswerResult(
 }
 
 #Preview("Largest Dynamic Type") {
-    ScrollView { ResultBanner(result: previewWrong, variant: 1) {} }
+    ScrollView { ResultBanner(result: previewWrong, variant: 1, source: previewSource) {} }
         .background(LearnColor.background)
         .dynamicTypeSize(.accessibility5)
 }

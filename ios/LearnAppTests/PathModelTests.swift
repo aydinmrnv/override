@@ -105,4 +105,12 @@ struct PathModelTests {
         #expect(path.units.count >= 11)
         #expect(path.currentLessonId != nil)
     }
+
+    @Test func everyBundledUnitListsItsGuides() {
+        let path = PathModel(library: .bundled(), completedLessonIds: [])
+        for unit in path.units {
+            #expect(!unit.guides.isEmpty, "\(unit.id) has no guides")
+            #expect(Set(unit.guides.map(\.url)).count == unit.guides.count, "\(unit.id) lists a guide twice")
+        }
+    }
 }

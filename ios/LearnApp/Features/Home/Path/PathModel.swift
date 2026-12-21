@@ -35,6 +35,8 @@ nonisolated struct PathModel: Hashable {
         let nodes: [Node]
         /// Set while the unit is early access.
         var earlyAccess: EarlyAccess?
+        /// The published guides the unit is built on, for the header's Guides button.
+        var guides: [BasedOn] = []
     }
 
     nonisolated enum EarlyAccess: Hashable {
@@ -191,7 +193,8 @@ nonisolated struct PathModel: Hashable {
                 completed: unit.lessonIds.filter(completedLessonIds.contains).count,
                 total: unit.lessonIds.count,
                 nodes: nodes,
-                earlyAccess: isEarly ? .open : nil
+                earlyAccess: isEarly ? .open : nil,
+                guides: unit.basedOn
             ))
         }
         self.units = sections
@@ -236,7 +239,8 @@ nonisolated struct PathModel: Hashable {
             completed: unit.lessonIds.filter(completedLessonIds.contains).count,
             total: unit.lessonIds.count,
             nodes: nodes,
-            earlyAccess: .lockedUntil(unit.freeFrom ?? "")
+            earlyAccess: .lockedUntil(unit.freeFrom ?? ""),
+            guides: unit.basedOn
         )
     }
 }

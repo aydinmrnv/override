@@ -33,7 +33,7 @@ struct TeachCardView: View {
                 }
                 if let source = card.basedOn.first {
                     Link(destination: source.url) {
-                        Text("Based on \(source.label)", comment: "Link to the source a teach card is grounded in.")
+                        Text("Based on \(source.label)", comment: "Link to the source a teach card or exercise is grounded in.")
                             .font(LearnFont.footnote)
                             .foregroundStyle(LearnColor.accent)
                             .frame(minHeight: Size.minTouchTarget, alignment: .leading)

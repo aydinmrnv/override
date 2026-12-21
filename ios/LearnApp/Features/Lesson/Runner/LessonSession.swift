@@ -139,6 +139,14 @@ final class LessonSession {
         return nil
     }
 
+    /// The guide the graded exercise is based on, for the banner's "Based on" link. A live
+    /// step's result has none.
+    var currentSource: BasedOn? {
+        guard let result = currentResult, let exercise = currentStep?.exercise,
+              exercise.id == result.exerciseId else { return nil }
+        return exercise.item.basedOn.first
+    }
+
     /// Steps finished, for the progress bar. The answered step counts as done.
     var completedSteps: Int {
         switch phase {
