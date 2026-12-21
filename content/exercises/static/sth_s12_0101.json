@@ -3,39 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s12",
   "concepts": [
-    "design-chat"
+    "retries"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
     }
   ],
-  "explanation": "Chat is not in version 1. What you leave out is part of the design.",
+  "explanation": "The wait doubled from 1 to 2 seconds. Waiting longer each time gives a tired service room to recover.",
   "payload": {
-    "task": "Sum up these requirements.",
+    "task": "Read this retry log.",
     "source": [
       {
         "id": "src1",
-        "text": "Users: 2,000 a day",
+        "text": "Try 1: timeout, wait 1 s",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "Photos up to 10 MB",
+        "text": "Try 2: timeout, wait 2 s",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Must work on slow phones",
-        "role": "source",
-        "break": true
-      },
-      {
-        "id": "src4",
-        "text": "Chat: not in version 1",
+        "text": "Try 3: ok",
         "role": "source",
         "break": true
       }
@@ -43,35 +37,36 @@
     "answer": [
       {
         "id": "a1",
-        "text": "About 2,000 people use it daily.",
-        "role": "ai",
-        "supportedBy": [
-          "src1"
-        ]
-      },
-      {
-        "id": "a2",
-        "text": "Version 1 includes chat.",
-        "role": "ai",
-        "supportedBy": []
-      },
-      {
-        "id": "a3",
-        "text": "It must work on slow phones.",
+        "text": "It worked on the third try.",
         "role": "ai",
         "supportedBy": [
           "src3"
         ]
+      },
+      {
+        "id": "a2",
+        "text": "Two tries timed out.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Each wait was the same.",
+        "role": "ai",
+        "supportedBy": []
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a2"
+      "a3"
     ],
     "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "Chat will be everyone's favorite.",
-      "caughtLine": "In version 2, maybe."
+      "claim": "Steady rhythm, every second.",
+      "caughtLine": "It backed off. Smart of it."
     }
   }
 }

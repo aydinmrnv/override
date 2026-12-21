@@ -1,0 +1,49 @@
+{
+  "id": "drv_s08_0007",
+  "type": "driveAgent",
+  "unitId": "s08",
+  "concepts": [
+    "db-migrations"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Modifying Tables",
+      "url": "https://www.postgresql.org/docs/current/ddl-alter.html"
+    }
+  ],
+  "explanation": "A new rule must be true for the old rows too. Add the column, fill it, then add the rule.",
+  "payload": {
+    "task": "You ask for a phone number on every customer.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "ALTER TABLE customers\nADD COLUMN phone text NOT NULL;"
+          },
+          {
+            "kind": "output",
+            "text": "ERROR: column \"phone\" contains\nnull values"
+          }
+        ],
+        "question": "There are 8,000 customers already. What is going on?",
+        "choices": [
+          {
+            "text": "The table is too big to change. Make a new one.",
+            "reply": "8,000 rows is small. The new table has the same problem."
+          },
+          {
+            "text": "They have no phone yet, so NOT NULL fails. Allow empty for now.",
+            "reply": "The column is there. You can ask people for their number later."
+          },
+          {
+            "text": "Fill in 000 for everyone who has none, so that the rule passes.",
+            "reply": "You now have 8,000 wrong phone numbers."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

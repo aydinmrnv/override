@@ -3,42 +3,46 @@
   "type": "driveAgent",
   "unitId": "s07",
   "concepts": [
-    "replicas"
+    "sql-group"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
-      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
     }
   ],
-  "explanation": "Send only the reads that can't wait to the main database.",
+  "explanation": "The query did what it says: add up everything. Always ask which rows are in the number.",
   "payload": {
-    "task": "You can't live with the old name showing.",
+    "task": "Your report should show the money you earned this month.",
     "steps": [
       {
         "agent": [
           {
+            "kind": "output",
+            "text": "SELECT SUM(total)\nFROM orders;\n\nsum: 170"
+          },
+          {
             "kind": "says",
-            "text": "I can wait 5 seconds before each page load."
+            "text": "You earned 170 this month."
           }
         ],
+        "question": "The table has open and canceled orders too. What do you say?",
         "choices": [
           {
-            "text": "Remove the replica.",
-            "reply": "Then the reports slow down the shop again."
+            "text": "Count only paid orders, and only from this month.",
+            "reply": "It is 65. The rest was never paid."
           },
           {
-            "text": "Right after a save, read that user's data from the main database.",
-            "reply": "Ana sees her new name at once. Everyone else still uses the copy."
+            "text": "Great month, put 170 in the report.",
+            "reply": "That includes a canceled order and two that nobody paid yet."
           },
           {
-            "text": "Good idea. By then the copy has surely caught up, and it is easy to build.",
-            "reply": "Every page is now 5 seconds slower. On a bad day the copy is 8 seconds behind."
+            "text": "Use COUNT instead of SUM, because it is more precise.",
+            "reply": "Now the report says you earned 5."
           }
         ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
+        "answerIndex": 0
       }
     ]
   }

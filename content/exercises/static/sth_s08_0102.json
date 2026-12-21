@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s08",
   "concepts": [
-    "queues"
+    "db-migrations"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+      "label": "Microsoft Learn: Database normalization description",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
     }
   ],
-  "explanation": "500 come in and 300 go out, so it grows by 200 a minute. It will never empty without more workers.",
+  "explanation": "It only adds the column. In the old orders the note stays empty.",
   "payload": {
-    "task": "What is happening in this queue?",
+    "task": "What does this migration do?",
     "source": [
       {
         "id": "src1",
-        "text": "Waiting: 12,000",
+        "text": "-- 021_orders.sql",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "Added per minute: 500",
+        "text": "ALTER TABLE orders",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Finished per minute: 300",
+        "text": "ADD COLUMN note text;",
         "role": "source",
         "break": true
       }
@@ -37,24 +37,23 @@
     "answer": [
       {
         "id": "a1",
-        "text": "It will be empty in 40 minutes.",
+        "text": "It fills the notes of old orders.",
         "role": "ai",
         "supportedBy": []
       },
       {
         "id": "a2",
-        "text": "12,000 jobs are waiting.",
+        "text": "It changes the table orders.",
         "role": "ai",
         "supportedBy": [
-          "src1"
+          "src2"
         ]
       },
       {
         "id": "a3",
-        "text": "The queue is getting longer.",
+        "text": "It adds a column for notes.",
         "role": "ai",
         "supportedBy": [
-          "src2",
           "src3"
         ]
       }
@@ -63,10 +62,10 @@
     "hallucinationSpanIds": [
       "a1"
     ],
-    "hallucinationType": "math-error",
+    "hallucinationType": "invented-fact",
     "ai": {
-      "claim": "Almost done. Grab a coffee.",
-      "caughtLine": "You would need a very big coffee."
+      "claim": "Old orders are all set too.",
+      "caughtLine": "They are empty. I got ahead of myself."
     }
   }
 }

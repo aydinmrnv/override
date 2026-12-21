@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s08",
   "concepts": [
-    "retries"
+    "db-constraints"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+      "label": "Microsoft Learn: Database normalization description",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
     }
   ],
-  "explanation": "The wait doubled from 1 to 2 seconds. Waiting longer each time gives a tired service room to recover.",
+  "explanation": "Only email says NOT NULL. City may stay empty.",
   "payload": {
-    "task": "Read this retry log.",
+    "task": "What are the rules of this table?",
     "source": [
       {
         "id": "src1",
-        "text": "Try 1: timeout, wait 1 s",
+        "text": "email text NOT NULL UNIQUE",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "Try 2: timeout, wait 2 s",
+        "text": "age integer CHECK (age >= 18)",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Try 3: ok",
+        "text": "city text",
         "role": "source",
         "break": true
       }
@@ -37,36 +37,35 @@
     "answer": [
       {
         "id": "a1",
-        "text": "It worked on the third try.",
+        "text": "Everyone must fill in a city.",
         "role": "ai",
-        "supportedBy": [
-          "src3"
-        ]
+        "supportedBy": []
       },
       {
         "id": "a2",
-        "text": "Two tries timed out.",
+        "text": "Two people cannot share an email.",
         "role": "ai",
         "supportedBy": [
-          "src1",
-          "src2"
+          "src1"
         ]
       },
       {
         "id": "a3",
-        "text": "Each wait was the same.",
+        "text": "Nobody under 18 gets in.",
         "role": "ai",
-        "supportedBy": []
+        "supportedBy": [
+          "src2"
+        ]
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a3"
+      "a1"
     ],
     "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "Steady rhythm, every second.",
-      "caughtLine": "It backed off. Smart of it."
+      "claim": "Three columns, all required.",
+      "caughtLine": "One of them. City has no rule at all."
     }
   }
 }

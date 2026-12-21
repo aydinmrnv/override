@@ -1,0 +1,158 @@
+{
+  "id": "rq_s07_0010",
+  "type": "runQuery",
+  "unitId": "s07",
+  "concepts": [
+    "sql-join"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    }
+  ],
+  "explanation": "LEFT JOIN keeps Dan, with NULL where the total would be.",
+  "payload": {
+    "prompt": "List every customer and their orders, also customers without any.",
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          "id",
+          "name",
+          "city"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana",
+            "Oslo"
+          ],
+          [
+            "2",
+            "Ben",
+            "Rome"
+          ],
+          [
+            "3",
+            "Cleo",
+            "Oslo"
+          ],
+          [
+            "4",
+            "Dan",
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          "id",
+          "customer_id",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "1",
+            "40"
+          ],
+          [
+            "2",
+            "2",
+            "15"
+          ],
+          [
+            "3",
+            "1",
+            "25"
+          ],
+          [
+            "4",
+            "3",
+            "60"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name, total",
+      "FROM customers",
+      "{{0}} orders",
+      "ON orders.customer_id = customers.id;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "JOIN",
+          "LEFT JOIN"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "name",
+          "total"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "25"
+          ],
+          [
+            "Ana",
+            "40"
+          ],
+          [
+            "Ben",
+            "15"
+          ],
+          [
+            "Cleo",
+            "60"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "name",
+          "total"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "25"
+          ],
+          [
+            "Ana",
+            "40"
+          ],
+          [
+            "Ben",
+            "15"
+          ],
+          [
+            "Cleo",
+            "60"
+          ],
+          [
+            "Dan",
+            "NULL"
+          ]
+        ]
+      }
+    ]
+  }
+}

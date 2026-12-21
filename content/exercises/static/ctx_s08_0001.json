@@ -3,64 +3,64 @@
   "type": "packContext",
   "unitId": "s08",
   "concepts": [
-    "rate-limits"
+    "db-tables"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Throttling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+      "label": "Microsoft Learn: Database normalization description",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
     },
     {
-      "label": "MDN: HTTP response status codes",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
     }
   ],
-  "explanation": "A number, a place to count, and a test.",
+  "explanation": "One table for each kind of thing. An action, like borrowing, is often a thing too.",
   "payload": {
-    "prompt": "You ask the agent for a rate limiter. Pick the lines it needs.",
+    "prompt": "You are building a library app: members borrow books. Which tables do you need?",
     "unit": "lines",
-    "budget": 7,
+    "budget": 4,
     "items": [
       {
-        "id": "i2",
-        "title": "Count in the shared store",
-        "detail": "We run 3 servers",
-        "cost": 2,
+        "id": "i3",
+        "title": "loans",
+        "detail": "Who has which book, since when",
+        "cost": 1,
         "keep": "must",
-        "why": "Otherwise the real limit is 30."
+        "why": "The act of borrowing has its own facts: a start and an end."
       },
       {
         "id": "i1",
-        "title": "10 a second per user, 429 above that",
-        "detail": "The rule",
-        "cost": 2,
+        "title": "members",
+        "detail": "One row for each person",
+        "cost": 1,
         "keep": "must",
-        "why": "Exact, and easy to test."
+        "why": "The people who borrow."
       },
       {
-        "id": "i3",
-        "title": "Test: 11 calls in a second, the last gets 429",
-        "detail": "The check",
-        "cost": 2,
+        "id": "i2",
+        "title": "books",
+        "detail": "One row for each book",
+        "cost": 1,
         "keep": "must",
-        "why": "Proves it works."
+        "why": "The things they borrow."
       },
       {
         "id": "i5",
-        "title": "The script's 5,000 log lines",
-        "detail": "Evidence",
-        "cost": 8,
+        "title": "members_oslo, members_rome",
+        "detail": "One table for each city",
+        "cost": 2,
         "keep": "cut",
-        "why": "You already know what they say."
+        "why": "The city is a fact about a member. It is a column, not a table."
       },
       {
         "id": "i4",
-        "title": "Block bad people",
-        "detail": "A wish",
+        "title": "borrowed_books",
+        "detail": "Copies of books that are out",
         "cost": 1,
         "keep": "cut",
-        "why": "It can't tell who is bad. It can count."
+        "why": "The loans already tell you which books are out."
       }
     ]
   }

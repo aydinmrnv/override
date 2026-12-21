@@ -3,42 +3,42 @@
   "type": "driveAgent",
   "unitId": "s09",
   "concepts": [
-    "fresh-review"
+    "db-concurrency"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
     }
   ],
-  "explanation": "Spend review where a mistake costs the most.",
+  "explanation": "A deadlock is two people who each hold what the other one needs. Taking things in the same order prevents it.",
   "payload": {
-    "task": "Two features are finished. One reviewer is free.",
+    "task": "On sale day, some orders hang and then fail.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "Feature A: 4 lines in the footer. Feature B: new payment code. Which gets the review?"
+            "kind": "output",
+            "text": "ERROR: deadlock detected\nOrder A holds lamp, waits for mug\nOrder B holds mug, waits for lamp"
           }
         ],
+        "question": "The agent found the cause. What do you ask for?",
         "choices": [
           {
-            "text": "The payment code.",
-            "reply": "It finds a refund that could run twice."
+            "text": "Let each order wait longer before it gives up.",
+            "reply": "They wait for each other. Longer does not help."
           },
           {
-            "text": "The footer, it is quicker.",
-            "reply": "The footer is fine. It was always going to be fine."
+            "text": "Always lock the products in the same order, by id.",
+            "reply": "Both start with the lamp now. One waits a moment, and both finish."
+          },
+          {
+            "text": "Remove all the locks, since they are causing the trouble.",
+            "reply": "No more waiting. You also sell more lamps than you have."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "answerIndex": 1
       }
     ]
   }

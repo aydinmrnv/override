@@ -1,0 +1,74 @@
+{
+  "id": "sd_s09_0005",
+  "type": "systemDesign",
+  "unitId": "s09",
+  "concepts": [
+    "db-concurrency"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  ],
+  "explanation": "The report locks the table that every order needs. Stop it now, and run it on a copy later.",
+  "payload": {
+    "mode": "find",
+    "prompt": "It is 00:05 and orders hang. Tap the box to look at first.",
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitors",
+        "detail": "5,000"
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Checkout",
+        "detail": "300 waiting"
+      },
+      {
+        "id": "r",
+        "kind": "server",
+        "label": "Stock report",
+        "detail": "locks products"
+      },
+      {
+        "id": "p",
+        "kind": "database",
+        "label": "products"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "c",
+        "r"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "p"
+      },
+      {
+        "from": "r",
+        "to": "p"
+      }
+    ],
+    "answerNodeIds": [
+      "r"
+    ]
+  }
+}

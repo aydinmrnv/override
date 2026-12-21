@@ -3,75 +3,63 @@
   "type": "teachCard",
   "unitId": "s12",
   "concepts": [
-    "design-shortener"
+    "queues"
   ],
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
-    },
-    {
       "label": "Azure Architecture: Queue-Based Load Leveling pattern",
       "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
     }
   ],
   "payload": {
-    "title": "How to start a design",
-    "body": "A system design starts with questions, not with boxes. Let us design a link shortener: a short link that sends you to a long one.",
+    "title": "What is a queue?",
+    "body": "Some work can wait. A queue is a line of jobs: your app puts a job in, and a separate program does it later.",
     "steps": [
       {
-        "text": "First, the numbers. Each new link gets about 100 clicks, so this system mostly reads.",
-        "table": {
-          "name": "what we know",
-          "columns": [
-            "Question",
-            "Answer"
-          ],
-          "rows": [
-            [
-              "Clicks per link",
-              "100"
-            ],
-            [
-              "Time to redirect",
-              "under 100 ms"
-            ],
-            [
-              "Click counts",
-              "may be late"
-            ]
-          ]
-        },
-        "highlight": [
-          0
-        ]
-      },
-      {
-        "text": "Then, what must always be true. Here: a link must never lead to the wrong page."
-      },
-      {
-        "text": "Now pick parts that fit. Many reads of the same links means a cache.",
+        "text": "A new user signs up. The app saves the account and puts \"send welcome email\" in the queue.",
         "flow": {
           "items": [
-            "Visitor",
-            "Redirect server",
-            "Cache with popular links",
-            "All links"
+            "Sign-up",
+            "Queue",
+            "Worker",
+            "Email sent"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "The user is done and sees the next page. They did not wait for the email.",
+        "flow": {
+          "items": [
+            "Sign-up",
+            "Queue",
+            "Worker",
+            "Email sent"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "A worker is the program that takes jobs from the line and does them, one after another.",
+        "flow": {
+          "items": [
+            "Sign-up",
+            "Queue",
+            "Worker",
+            "Email sent"
           ],
           "active": 2
         }
       },
       {
-        "text": "Counting clicks may be late, so it goes in a queue and does not slow down the visitor.",
-        "flow": {
-          "items": [
-            "Redirect server",
-            "Queue",
-            "Counter",
-            "Totals"
-          ],
-          "active": 1
-        }
+        "text": "If the line keeps growing, add more workers."
+      },
+      {
+        "text": "A worker should remove a job only when it is finished. If it crashes halfway, the job is still in the line."
       }
     ]
   }

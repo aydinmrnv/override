@@ -1,0 +1,242 @@
+{
+  "id": "rq_s08_0002",
+  "type": "runQuery",
+  "unitId": "s08",
+  "concepts": [
+    "db-normalize"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    }
+  ],
+  "explanation": "The join brings the city in when you need it. It is stored once and always up to date.",
+  "payload": {
+    "prompt": "Get the order list with the current city, without copying it into orders.",
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          "id",
+          "name",
+          "city"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana",
+            "Oslo"
+          ],
+          [
+            "2",
+            "Ben",
+            "Rome"
+          ],
+          [
+            "3",
+            "Cleo",
+            "Oslo"
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          "id",
+          "customer_id",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "1",
+            "40"
+          ],
+          [
+            "2",
+            "2",
+            "15"
+          ],
+          [
+            "3",
+            "2",
+            "25"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT orders.id, {{0}}",
+      "FROM orders",
+      "JOIN customers",
+      "ON {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "customer_id",
+          "name",
+          "city"
+        ]
+      },
+      {
+        "options": [
+          "customers.id = orders.id",
+          "customers.id = customer_id"
+        ]
+      }
+    ],
+    "answer": [
+      2,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "id",
+          "customer_id"
+        ],
+        "rows": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "id",
+          "customer_id"
+        ],
+        "rows": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "id",
+          "name"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana"
+          ],
+          [
+            "2",
+            "Ben"
+          ],
+          [
+            "3",
+            "Cleo"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "id",
+          "name"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana"
+          ],
+          [
+            "2",
+            "Ben"
+          ],
+          [
+            "3",
+            "Ben"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "id",
+          "city"
+        ],
+        "rows": [
+          [
+            "1",
+            "Oslo"
+          ],
+          [
+            "2",
+            "Rome"
+          ],
+          [
+            "3",
+            "Oslo"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "id",
+          "city"
+        ],
+        "rows": [
+          [
+            "1",
+            "Oslo"
+          ],
+          [
+            "2",
+            "Rome"
+          ],
+          [
+            "3",
+            "Rome"
+          ]
+        ]
+      }
+    ]
+  }
+}

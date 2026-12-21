@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s10",
   "concepts": [
-    "reading-diffs"
+    "auth-basics"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
     }
   ],
-  "explanation": "The old key was in the code, so it is in the history too. Replace it with a new one.",
+  "explanation": "The log shows no reset. Maybe it was a typo, maybe someone guessed it.",
   "payload": {
-    "task": "Review this change.",
+    "task": "What happened to this account?",
     "source": [
       {
         "id": "src1",
-        "text": "+ const key = process.env.PAY_KEY",
+        "text": "09:01 login failed user=17",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "- const key = \"sk_live_82...\"",
+        "text": "09:01 login failed user=17",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "1 file changed",
+        "text": "09:02 login ok user=17",
         "role": "source",
         "break": true
       }
@@ -37,35 +37,36 @@
     "answer": [
       {
         "id": "a1",
-        "text": "The key now comes from the environment.",
+        "text": "Two logins failed.",
         "role": "ai",
         "supportedBy": [
-          "src1"
-        ]
-      },
-      {
-        "id": "a2",
-        "text": "The old key was in the code.",
-        "role": "ai",
-        "supportedBy": [
+          "src1",
           "src2"
         ]
       },
       {
-        "id": "a3",
-        "text": "The old key is now safe to keep using.",
+        "id": "a2",
+        "text": "The user reset the password in between.",
         "role": "ai",
         "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "Then one worked.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a3"
+      "a2"
     ],
     "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "Problem solved. Move along.",
-      "caughtLine": "It is still in the history. Change the key."
+      "claim": "A classic password reset.",
+      "caughtLine": "That is a story, not a log line."
     }
   }
 }

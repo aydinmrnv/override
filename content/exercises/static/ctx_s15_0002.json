@@ -1,0 +1,75 @@
+{
+  "id": "ctx_s15_0002",
+  "type": "packContext",
+  "unitId": "s15",
+  "concepts": [
+    "subagents"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Create custom subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "label": "Claude Code Docs: Manage costs",
+      "url": "https://code.claude.com/docs/en/costs"
+    }
+  ],
+  "explanation": "Tell it the job, what to send back, and what not to touch. It knows nothing else.",
+  "payload": {
+    "prompt": "One helper checks pages 1 to 6. Pick the lines it needs.",
+    "unit": "lines",
+    "budget": 8,
+    "items": [
+      {
+        "id": "i6",
+        "title": "Four other helpers do the other pages",
+        "detail": "Who else works",
+        "cost": 4,
+        "keep": "cut",
+        "why": "It changes nothing for this one."
+      },
+      {
+        "id": "i5",
+        "title": "Our whole chat so far",
+        "detail": "History",
+        "cost": 40,
+        "keep": "cut",
+        "why": "It needs the task, not the story."
+      },
+      {
+        "id": "i1",
+        "title": "Check every link on pages 1 to 6",
+        "detail": "The job",
+        "cost": 1,
+        "keep": "must",
+        "why": "Clear start and end."
+      },
+      {
+        "id": "i2",
+        "title": "Report: page, link, error code",
+        "detail": "What to send back",
+        "cost": 2,
+        "keep": "must",
+        "why": "Five helpers, one format. Easy to join."
+      },
+      {
+        "id": "i4",
+        "title": "A redirect counts as working",
+        "detail": "A detail",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Saves a round of questions."
+      },
+      {
+        "id": "i3",
+        "title": "Do not change any page",
+        "detail": "The limit",
+        "cost": 1,
+        "keep": "must",
+        "why": "Five helpers fixing things at once gets messy."
+      }
+    ]
+  }
+}

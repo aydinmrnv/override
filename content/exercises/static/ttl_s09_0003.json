@@ -1,0 +1,29 @@
+{
+  "id": "ttl_s09_0003",
+  "type": "tapTheLine",
+  "unitId": "s09",
+  "concepts": [
+    "db-safety"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Glue is the problem. Write \"WHERE id = $1\" and pass the id separately.",
+  "payload": {
+    "prompt": "Tap the line that lets a visitor write SQL.",
+    "code": [
+      "const id = req.query.id;",
+      "const q = \"... WHERE id = \" + id;",
+      "const rows = await db.query(q);",
+      "res.json(rows);"
+    ],
+    "answerLines": [
+      1
+    ]
+  }
+}

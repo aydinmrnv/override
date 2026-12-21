@@ -1,0 +1,66 @@
+{
+  "id": "sd_s11_0009",
+  "type": "systemDesign",
+  "unitId": "s11",
+  "concepts": [
+    "replicas"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+    }
+  ],
+  "explanation": "The write went to the main one, the read to a copy that had not caught up.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Ana saves a new name, but the page still shows the old one. Tap the box that gave the old answer.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "m",
+        "kind": "database",
+        "label": "Main",
+        "detail": "new name"
+      },
+      {
+        "id": "r",
+        "kind": "replica",
+        "label": "Replica",
+        "detail": "2 s behind"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "m",
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "s",
+        "to": "r"
+      },
+      {
+        "from": "m",
+        "to": "r",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "r"
+    ]
+  }
+}

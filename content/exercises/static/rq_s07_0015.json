@@ -1,0 +1,206 @@
+{
+  "id": "rq_s07_0015",
+  "type": "runQuery",
+  "unitId": "s07",
+  "concepts": [
+    "sql-review"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    }
+  ],
+  "explanation": "Keep everyone with LEFT JOIN, then look for the ones with no order next to them.",
+  "payload": {
+    "prompt": "Your boss asks: which customers never ordered anything?",
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          "id",
+          "name",
+          "city"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana",
+            "Oslo"
+          ],
+          [
+            "2",
+            "Ben",
+            "Rome"
+          ],
+          [
+            "3",
+            "Cleo",
+            "Oslo"
+          ],
+          [
+            "4",
+            "Dan",
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          "id",
+          "customer_id",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "1",
+            "40"
+          ],
+          [
+            "2",
+            "2",
+            "15"
+          ],
+          [
+            "3",
+            "1",
+            "25"
+          ],
+          [
+            "4",
+            "3",
+            "60"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name",
+      "FROM customers",
+      "{{0}} orders ON customer_id = customers.id",
+      "WHERE {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "LEFT JOIN",
+          "JOIN"
+        ]
+      },
+      {
+        "options": [
+          "orders.id = 0",
+          "orders.id IS NOT NULL",
+          "orders.id IS NULL"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Ana"
+          ],
+          [
+            "Ben"
+          ],
+          [
+            "Ana"
+          ],
+          [
+            "Cleo"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          2
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Dan"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Ana"
+          ],
+          [
+            "Ben"
+          ],
+          [
+            "Ana"
+          ],
+          [
+            "Cleo"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          2
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

@@ -3,124 +3,90 @@
   "type": "systemDesign",
   "unitId": "s09",
   "concepts": [
-    "fresh-review"
+    "n-plus-one"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
     }
   ],
-  "explanation": "A reviewer that did not write it sees what is there, not what was meant.",
+  "explanation": "First the list, then everything the list needs, in one go.",
   "payload": {
-    "mode": "build",
-    "prompt": "An agent wrote 300 lines. Add someone who checks the work and did not write it.",
+    "mode": "trace",
+    "prompt": "Two queries instead of 101. Tap the path of the page load.",
     "facts": [
-      "The writer thinks its own code is fine",
-      "You want bugs, not style tips"
+      "The server asks for orders first"
     ],
     "nodes": [
       {
-        "id": "w",
-        "kind": "agent",
-        "label": "Writer agent"
-      },
-      {
-        "id": "c",
-        "kind": "file",
-        "label": "The change"
-      },
-      {
-        "id": "s1",
-        "label": "Reads it cold",
-        "accepted": [
-          "rev"
-        ],
-        "ifWrong": "Nobody looked at it but the author.",
-        "ifWrongBy": [
-          {
-            "component": "same",
-            "note": "It remembers why it did everything, and agrees with itself."
-          },
-          {
-            "component": "cache",
-            "note": "A cache remembers answers. It has no opinion about code."
-          }
-        ]
-      },
-      {
-        "id": "y",
+        "id": "b",
         "kind": "client",
-        "label": "You",
-        "detail": "decide"
+        "label": "Browser"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "o",
+        "kind": "database",
+        "label": "orders"
+      },
+      {
+        "id": "u",
+        "kind": "database",
+        "label": "users"
       }
     ],
     "rows": [
       [
-        "w"
+        "b"
       ],
       [
-        "c"
+        "s"
       ],
       [
-        "s1"
-      ],
-      [
-        "y"
+        "o",
+        "u"
       ]
     ],
     "links": [
       {
-        "from": "w",
-        "to": "c"
+        "from": "b",
+        "to": "s"
       },
       {
-        "from": "c",
-        "to": "s1"
+        "from": "s",
+        "to": "o"
       },
       {
-        "from": "s1",
-        "to": "y"
-      }
-    ],
-    "components": [
-      {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Cache"
-      },
-      {
-        "id": "same",
-        "kind": "client",
-        "label": "The same chat"
-      },
-      {
-        "id": "rev",
-        "kind": "agent",
-        "label": "Fresh reviewer"
+        "from": "s",
+        "to": "u"
       }
     ],
     "path": [
       {
-        "node": "w",
-        "note": "Finishes the change"
+        "node": "b",
+        "note": "Opens the order page"
       },
       {
-        "node": "c",
-        "note": "300 new lines"
+        "node": "s",
+        "note": "Needs 100 orders"
       },
       {
-        "node": "s1",
-        "note": "\"Line 88 fails when the list is empty\""
+        "node": "o",
+        "note": "Returns 100 orders"
       },
       {
-        "node": "y",
-        "note": "Real bug. Fix it."
+        "node": "s",
+        "note": "Collects their user ids"
+      },
+      {
+        "node": "u",
+        "note": "Returns all those users at once"
       }
     ]
   }

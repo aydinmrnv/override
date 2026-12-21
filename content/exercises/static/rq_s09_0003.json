@@ -1,0 +1,104 @@
+{
+  "id": "rq_s09_0003",
+  "type": "runQuery",
+  "unitId": "s09",
+  "concepts": [
+    "db-safety"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The quote ends the text early, and the rest becomes part of the command. With a parameter, all three would just be names.",
+  "payload": {
+    "prompt": "This is what an attacker does. Which text returns everybody?",
+    "tables": [
+      {
+        "name": "users",
+        "columns": [
+          "id",
+          "name",
+          "email"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana",
+            "ana@mail.com"
+          ],
+          [
+            "2",
+            "Ben",
+            "ben@mail.com"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name, email",
+      "FROM users",
+      "WHERE name = '{{0}}';"
+    ],
+    "slots": [
+      {
+        "options": [
+          "x' OR '1'='1",
+          "OR 1=1",
+          "Ana"
+        ]
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "name",
+          "email"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "ana@mail.com"
+          ],
+          [
+            "Ben",
+            "ben@mail.com"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "name",
+          "email"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "name",
+          "email"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "ana@mail.com"
+          ]
+        ]
+      }
+    ]
+  }
+}

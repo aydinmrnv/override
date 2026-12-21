@@ -1,0 +1,251 @@
+{
+  "id": "rq_s07_0011",
+  "type": "runQuery",
+  "unitId": "s07",
+  "concepts": [
+    "sql-join"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    }
+  ],
+  "explanation": "Join first, keep the Oslo rows, then add up for each name.",
+  "payload": {
+    "prompt": "How much did customers from Oslo spend, per person?",
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          "id",
+          "name",
+          "city"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana",
+            "Oslo"
+          ],
+          [
+            "2",
+            "Ben",
+            "Rome"
+          ],
+          [
+            "3",
+            "Cleo",
+            "Oslo"
+          ],
+          [
+            "4",
+            "Dan",
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          "id",
+          "customer_id",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "1",
+            "40"
+          ],
+          [
+            "2",
+            "2",
+            "15"
+          ],
+          [
+            "3",
+            "1",
+            "25"
+          ],
+          [
+            "4",
+            "3",
+            "60"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name, {{0}}",
+      "FROM orders",
+      "JOIN customers ON customers.id = customer_id",
+      "WHERE {{1}}",
+      "GROUP BY name;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "MAX(total)",
+          "COUNT(*)",
+          "SUM(total)"
+        ]
+      },
+      {
+        "options": [
+          "name = 'Oslo'",
+          "city = 'Rome'",
+          "city = 'Oslo'"
+        ]
+      }
+    ],
+    "answer": [
+      2,
+      2
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "name",
+          "MAX(total)"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "name",
+          "MAX(total)"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "15"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          2
+        ],
+        "columns": [
+          "name",
+          "MAX(total)"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "40"
+          ],
+          [
+            "Cleo",
+            "60"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "name",
+          "COUNT(*)"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "name",
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          2
+        ],
+        "columns": [
+          "name",
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "2"
+          ],
+          [
+            "Cleo",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "name",
+          "SUM(total)"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "name",
+          "SUM(total)"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "15"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          2
+        ],
+        "columns": [
+          "name",
+          "SUM(total)"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "65"
+          ],
+          [
+            "Cleo",
+            "60"
+          ]
+        ]
+      }
+    ]
+  }
+}

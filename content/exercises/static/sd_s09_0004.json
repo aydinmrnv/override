@@ -3,66 +3,124 @@
   "type": "systemDesign",
   "unitId": "s09",
   "concepts": [
-    "evidence"
+    "db-safety"
   ],
-  "difficulty": 2,
+  "difficulty": 3,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
     }
   ],
-  "explanation": "It is right up to the API. The page divides by 100, as if it were cents.",
+  "explanation": "A replica copies your mistakes. A backup remembers how it was before.",
   "payload": {
-    "mode": "find",
-    "prompt": "The amount is right in the database and wrong on the page. Tap the part with the bug.",
+    "mode": "build",
+    "prompt": "A mistake deletes the orders table at 14:00. Finish the design so you can recover.",
+    "facts": [
+      "At most 1 hour of orders may be lost",
+      "The mistake is copied everywhere in a second"
+    ],
     "nodes": [
-      {
-        "id": "db",
-        "kind": "database",
-        "label": "Orders",
-        "detail": "$100.00"
-      },
       {
         "id": "s",
         "kind": "server",
-        "label": "API",
-        "detail": "sends 100"
+        "label": "Shop"
       },
       {
-        "id": "p",
-        "kind": "client",
-        "label": "Bill page",
-        "detail": "shows $1.00"
+        "id": "d",
+        "kind": "database",
+        "label": "Live database"
+      },
+      {
+        "id": "r",
+        "kind": "replica",
+        "label": "Replica",
+        "detail": "exact copy"
+      },
+      {
+        "id": "s1",
+        "label": "Every hour",
+        "accepted": [
+          "bak"
+        ],
+        "ifWrong": "The orders are gone, in every copy.",
+        "ifWrongBy": [
+          {
+            "component": "r2",
+            "note": "The deletion is copied to the second replica too, a second later."
+          },
+          {
+            "component": "cache",
+            "note": "It still knows a few recent orders. Not the other 80,000."
+          }
+        ]
       }
     ],
     "rows": [
       [
-        "db"
-      ],
-      [
         "s"
       ],
       [
-        "p"
+        "d"
+      ],
+      [
+        "r",
+        "s1"
       ]
     ],
     "links": [
       {
-        "from": "db",
-        "to": "s"
+        "from": "s",
+        "to": "d"
       },
       {
-        "from": "s",
-        "to": "p"
+        "from": "d",
+        "to": "r"
+      },
+      {
+        "from": "d",
+        "to": "s1",
+        "dashed": true
       }
     ],
-    "answerNodeIds": [
-      "p"
+    "components": [
+      {
+        "id": "bak",
+        "kind": "storage",
+        "label": "Backups"
+      },
+      {
+        "id": "r2",
+        "kind": "replica",
+        "label": "Second replica"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      }
+    ],
+    "path": [
+      {
+        "node": "s",
+        "note": "Deletes orders at 14:00"
+      },
+      {
+        "node": "d",
+        "note": "The table is gone"
+      },
+      {
+        "node": "r",
+        "note": "Gone here too"
+      },
+      {
+        "node": "d",
+        "note": "Needs an older copy"
+      },
+      {
+        "node": "s1",
+        "note": "13:30 backup: restore it"
+      }
     ]
   }
 }

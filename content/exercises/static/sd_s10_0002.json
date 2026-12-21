@@ -3,108 +3,76 @@
   "type": "systemDesign",
   "unitId": "s10",
   "concepts": [
-    "secrets"
+    "request-lifecycle"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secrets Management",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
     },
     {
-      "label": "The Twelve-Factor App: Config",
-      "url": "https://12factor.net/config"
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
     }
   ],
-  "explanation": "Secrets live on a server you control. The app only talks to that server.",
+  "explanation": "The router picks the code for an address. It also has to answer when there is none.",
   "payload": {
-    "mode": "build",
-    "prompt": "Your phone app uses an AI service that needs a secret key. Add the part that should hold the key.",
-    "facts": [
-      "Anything inside an app can be dug out",
-      "The key can spend your money"
-    ],
+    "mode": "find",
+    "prompt": "Every request with a wrong address gets \"500 Server error\". It should be 404. Tap the part to fix.",
     "nodes": [
       {
-        "id": "a",
+        "id": "c",
         "kind": "client",
-        "label": "Phone app"
+        "label": "Browser"
       },
       {
-        "id": "s1",
-        "label": "Holds the key",
-        "accepted": [
-          "srv"
-        ],
-        "ifWrong": "The key has nowhere safe to live.",
-        "ifWrongBy": [
-          {
-            "component": "code",
-            "note": "Someone opens the app file and copies the key. The bill arrives on Monday."
-          },
-          {
-            "component": "cdn",
-            "note": "A CDN hands out files to anybody. That includes your key."
-          }
-        ]
+        "id": "r",
+        "kind": "gateway",
+        "label": "Router",
+        "detail": "no rule for unknown pages"
       },
       {
-        "id": "ai",
-        "kind": "service",
-        "label": "AI service"
+        "id": "h",
+        "kind": "server",
+        "label": "Order code"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database"
       }
     ],
     "rows": [
       [
-        "a"
+        "c"
       ],
       [
-        "s1"
+        "r"
       ],
       [
-        "ai"
+        "h"
+      ],
+      [
+        "d"
       ]
     ],
     "links": [
       {
-        "from": "a",
-        "to": "s1"
+        "from": "c",
+        "to": "r"
       },
       {
-        "from": "s1",
-        "to": "ai"
+        "from": "r",
+        "to": "h"
+      },
+      {
+        "from": "h",
+        "to": "d"
       }
     ],
-    "components": [
-      {
-        "id": "srv",
-        "kind": "server",
-        "label": "Your server"
-      },
-      {
-        "id": "code",
-        "kind": "file",
-        "label": "Key hidden in the app"
-      },
-      {
-        "id": "cdn",
-        "kind": "cdn",
-        "label": "CDN"
-      }
-    ],
-    "path": [
-      {
-        "node": "a",
-        "note": "\"Explain this\", no key inside"
-      },
-      {
-        "node": "s1",
-        "note": "Adds the key, checks the limits"
-      },
-      {
-        "node": "ai",
-        "note": "Answers"
-      }
+    "answerNodeIds": [
+      "r"
     ]
   }
 }

@@ -1,0 +1,160 @@
+{
+  "id": "rq_s07_0007",
+  "type": "runQuery",
+  "unitId": "s07",
+  "concepts": [
+    "sql-group"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    }
+  ],
+  "explanation": "One group for each status. Grouping by id makes a group for every single order.",
+  "payload": {
+    "prompt": "How many orders are there for each status?",
+    "tables": [
+      {
+        "name": "orders",
+        "columns": [
+          "id",
+          "status",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "paid",
+            "40"
+          ],
+          [
+            "2",
+            "open",
+            "15"
+          ],
+          [
+            "3",
+            "paid",
+            "25"
+          ],
+          [
+            "4",
+            "canceled",
+            "60"
+          ],
+          [
+            "5",
+            "open",
+            "30"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT status, COUNT(*)",
+      "FROM orders",
+      "GROUP BY {{0}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "status, id",
+          "id",
+          "status"
+        ]
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "status",
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "canceled",
+            "1"
+          ],
+          [
+            "open",
+            "1"
+          ],
+          [
+            "open",
+            "1"
+          ],
+          [
+            "paid",
+            "1"
+          ],
+          [
+            "paid",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "status",
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "paid",
+            "1"
+          ],
+          [
+            "open",
+            "1"
+          ],
+          [
+            "paid",
+            "1"
+          ],
+          [
+            "canceled",
+            "1"
+          ],
+          [
+            "open",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "status",
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "canceled",
+            "1"
+          ],
+          [
+            "open",
+            "2"
+          ],
+          [
+            "paid",
+            "2"
+          ]
+        ]
+      }
+    ]
+  }
+}

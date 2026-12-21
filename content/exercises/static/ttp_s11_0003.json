@@ -3,49 +3,53 @@
   "type": "tapThePart",
   "unitId": "s11",
   "concepts": [
-    "parallel-sessions"
+    "tradeoffs"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Run parallel sessions with worktrees",
-      "url": "https://code.claude.com/docs/en/worktrees"
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
     }
   ],
-  "explanation": "They touch different files. Every overlap comes back as a merge conflict.",
+  "explanation": "The data may be 5 minutes old, so a cache is enough. The other fixes cost far more.",
   "payload": {
-    "prompt": "Tap the two jobs that can safely run at the same time.",
+    "prompt": "Reading is slow, and the data may be 5 minutes old. Tap the cheapest fix to try first.",
     "spans": [
       {
         "id": "s1",
-        "text": "Two redesigns of the same page",
+        "text": "Buy a bigger database",
         "role": "user"
       },
       {
         "id": "s2",
-        "text": "Rename a table, and add a column to it",
+        "text": "Cache the slow result for 5 minutes",
         "role": "user",
         "break": true
       },
       {
         "id": "s3",
-        "text": "A new help page, and a faster export",
+        "text": "Split the database into ten",
         "role": "user",
         "break": true
       },
       {
         "id": "s4",
-        "text": "Two fixes in one file",
+        "text": "Rewrite the app in another language",
         "role": "user",
         "break": true
       }
     ],
     "answerSpanIds": [
-      "s3"
+      "s2"
     ],
     "allowsMultiple": false
   }
