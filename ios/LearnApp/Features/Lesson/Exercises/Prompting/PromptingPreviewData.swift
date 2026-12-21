@@ -105,21 +105,6 @@ enum PromptingPreviewData {
         )
     )
 
-    static let sortIt: SortIt = envelope(
-        "srt_preview",
-        "Anything that identifies a person or unlocks an account stays out of chatbots.",
-        SortItPayload(
-            prompt: "Safe to paste into a chatbot?",
-            groups: [.init(id: "safe", label: "Fine to paste"), .init(id: "never", label: "Never paste")],
-            items: [
-                .init(id: "i1", text: "A public news article", group: "safe"),
-                .init(id: "i2", text: "A client's bank details", group: "never"),
-                .init(id: "i3", text: "Your own draft email with no names", group: "safe"),
-                .init(id: "i4", text: "Your work password", group: "never"),
-            ]
-        )
-    )
-
     static let buildThePrompt: BuildThePrompt = envelope(
         "btp_preview",
         "A clear goal, audience, and format get a reply you can send.",

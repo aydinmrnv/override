@@ -20,8 +20,6 @@ struct StaticExerciseView: View {
             FillBlankExerciseView(item: item, onAnswer: onAnswer)
         case .orderSteps(let item):
             OrderStepsExerciseView(item: item, onAnswer: onAnswer)
-        case .sortIt(let item):
-            SortItExerciseView(item: item, onAnswer: onAnswer)
         case .tapThePart(let item):
             TapThePartExerciseView(item: item, onAnswer: onAnswer)
         case .pickBetterPrompt(let item):

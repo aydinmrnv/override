@@ -13,7 +13,7 @@ Goal: bring people back daily without feeling manipulative. Keep it honest and c
 ## XP
 | Action | XP |
 |---|---|
-| Correct static exercise (tier A: multiple choice, Sort It, Tap the Part, Pick the Better Prompt, Build the Prompt, Predict What the AI Will Say, and the rest) | 10 |
+| Correct static exercise (tier A: multiple choice, Tap the Part, Pick the Better Prompt, Build the Prompt, Predict What the AI Will Say, and the rest) | 10 |
 | Correct pool AI exercise (Spot the Hallucination; Spot the Bug and Code Review in AI for Coding) | 15 |
 | Prompt Duel | 10 + 2 × requirements passed (max 20) |
 | Lesson complete bonus | 10 |
