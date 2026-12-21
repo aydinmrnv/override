@@ -32,21 +32,38 @@ final class AccessibilityAuditTests: XCTestCase {
     }
 
     private func audit(_ app: XCUIApplication, screen: String) {
-        var findings: [String] = []
         do {
-            try app.performAccessibilityAudit { issue in
-                let label = issue.element?.label ?? ""
-                let isContrast = issue.auditType == .contrast
-                let line = "A11Y-AUDIT [\(screen)]\(isContrast ? " warning" : "") \(issue.auditType): \(issue.compactDescription) | element: \"\(label)\" | \(issue.detailedDescription)"
-                print(line)
-                let known = Self.knownIssues.contains { !$0.isEmpty && label.contains($0) }
-                if !known && !isContrast { findings.append(line) }
-                return true
+            let findings: [String]
+            do {
+                findings = try runAudit(app, screen: screen)
+            } catch let error as NSError where error.code == Self.auditTimedOut {
+                // The audit has a fixed time limit, and a busy CI machine can miss it. It checked
+                // nothing then, so run it again. A second timeout fails the test.
+                print("A11Y-AUDIT [\(screen)] timed out, running it again")
+                findings = try runAudit(app, screen: screen)
             }
+            XCTAssertTrue(findings.isEmpty, "\(findings.count) accessibility findings on \(screen):\n" + findings.joined(separator: "\n"))
         } catch {
             XCTFail("Audit could not run on \(screen): \(error)")
         }
-        XCTAssertTrue(findings.isEmpty, "\(findings.count) accessibility findings on \(screen):\n" + findings.joined(separator: "\n"))
+    }
+
+    /// `com.apple.xcode.xctest.accessibilityAudit`, "Audit failed to complete in time".
+    private static let auditTimedOut = -56
+
+    /// Audits the screen once and returns the findings that fail the test.
+    private func runAudit(_ app: XCUIApplication, screen: String) throws -> [String] {
+        var findings: [String] = []
+        try app.performAccessibilityAudit { issue in
+            let label = issue.element?.label ?? ""
+            let isContrast = issue.auditType == .contrast
+            let line = "A11Y-AUDIT [\(screen)]\(isContrast ? " warning" : "") \(issue.auditType): \(issue.compactDescription) | element: \"\(label)\" | \(issue.detailedDescription)"
+            print(line)
+            let known = Self.knownIssues.contains { !$0.isEmpty && label.contains($0) }
+            if !known && !isContrast { findings.append(line) }
+            return true
+        }
+        return findings
     }
 
     private func runFlows(largestText: Bool) {

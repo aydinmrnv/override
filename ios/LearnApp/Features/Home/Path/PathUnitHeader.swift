@@ -3,33 +3,58 @@ import Models
 import SwiftUI
 
 /// "Unit 3", the unit title, and progress ("2 of 6") above the unit's nodes (S8). A header
-/// for VoiceOver, so the rotor can move unit by unit.
+/// for VoiceOver, so the rotor can move unit by unit. "Guides" lists the published guides the
+/// unit is built on.
 struct PathUnitHeader: View {
     let unit: PathModel.UnitSection
 
+    @State private var showsGuides = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text("Unit \(unit.number)")
-                .font(LearnFont.caption)
-                .foregroundStyle(LearnColor.textSecondary)
-            Text(verbatim: unit.title)
-                .font(LearnFont.title)
-                .foregroundStyle(LearnColor.textPrimary)
-            Text("\(unit.completed) of \(unit.total)")
-                .font(LearnFont.footnote)
-                .foregroundStyle(LearnColor.textSecondary)
-            if let tag = earlyAccessTag {
-                tag
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text("Unit \(unit.number)")
                     .font(LearnFont.caption)
-                    .foregroundStyle(LearnColor.accent)
+                    .foregroundStyle(LearnColor.textSecondary)
+                Text(verbatim: unit.title)
+                    .font(LearnFont.title)
+                    .foregroundStyle(LearnColor.textPrimary)
+                Text("\(unit.completed) of \(unit.total)")
+                    .font(LearnFont.footnote)
+                    .foregroundStyle(LearnColor.textSecondary)
+                if let tag = earlyAccessTag {
+                    tag
+                        .font(LearnFont.caption)
+                        .foregroundStyle(LearnColor.accent)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityText)
+            .accessibilityAddTraits(.isHeader)
+            if !unit.guides.isEmpty {
+                guidesButton
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.card)
         .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText)
-        .accessibilityAddTraits(.isHeader)
+        .sheet(isPresented: $showsGuides) {
+            UnitGuidesView(title: unit.title, guides: unit.guides)
+        }
+    }
+
+    private var guidesButton: some View {
+        Button {
+            showsGuides = true
+        } label: {
+            Label("Guides", systemImage: "book")
+                .font(LearnFont.callout)
+                .foregroundStyle(LearnColor.accent)
+                .frame(minHeight: Size.minTouchTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Guides for unit \(unit.number)"))
     }
 
     private var accessibilityText: Text {

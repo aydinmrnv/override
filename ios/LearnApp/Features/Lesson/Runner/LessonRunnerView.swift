@@ -233,9 +233,9 @@ struct LessonRunnerView: View {
         let card = session.reviewableTeachCard
         let reviewIdea: (() -> Void)? = card.map { card in { reviewedCard = card } }
         return ViewThatFits(in: .vertical) {
-            ResultBanner(result: result, variant: session.answers.count - 1, onReviewIdea: reviewIdea) { advance(session) }
+            ResultBanner(result: result, variant: session.answers.count - 1, source: session.currentSource, onReviewIdea: reviewIdea) { advance(session) }
             ScrollView {
-                ResultBanner(result: result, variant: session.answers.count - 1, onReviewIdea: reviewIdea) { advance(session) }
+                ResultBanner(result: result, variant: session.answers.count - 1, source: session.currentSource, onReviewIdea: reviewIdea) { advance(session) }
             }
         }
     }
