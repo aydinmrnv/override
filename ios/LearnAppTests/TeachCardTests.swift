@@ -98,6 +98,44 @@ struct TeachCardDecodingTests {
     }
 }
 
+struct TeachStepTests {
+    private let payload = #"""
+    { "title": "T", "body": "B.", "code": ["a"], "steps": [
+      { "text": "One." },
+      { "text": "Two.", "table": { "name": "users", "columns": ["id", "name"], "rows": [["1", "Ana"]] }, "highlight": [0] },
+      { "text": "Three." },
+      { "text": "Four.", "flow": { "items": ["Browser", "Server"], "active": 1 } }
+    ] }
+    """#
+
+    @Test func aStepWithoutAPictureKeepsTheOneBefore() throws {
+        let card = try decode(TeachCard.self, teachCardJSON(payload: payload)).payload
+        let table = DataTable(name: "users", columns: ["id", "name"], rows: [["1", "Ana"]])
+        #expect(card.visual(at: 0) == .code(["a"], highlighted: []))
+        #expect(card.visual(at: 1) == .code(["a"], highlighted: []))
+        #expect(card.visual(at: 2) == .table(table, highlighted: [0]))
+        #expect(card.visual(at: 3) == .table(table, highlighted: [0]))
+        #expect(card.visual(at: 4) == .flow(TeachStep.Flow(items: ["Browser", "Server"], active: 1)))
+    }
+
+    @Test func stepsRoundTrip() throws {
+        let card = try decode(TeachCard.self, teachCardJSON(payload: payload))
+        #expect(try decode(TeachCard.self, String(decoding: JSONEncoder().encode(card), as: UTF8.self)) == card)
+    }
+
+    @Test(arguments: [
+        #"{ "text": " " }"#,
+        #"{ "text": "A.", "code": ["a"], "flow": { "items": ["a", "b"] } }"#,
+        #"{ "text": "A.", "code": ["a"], "highlight": [1] }"#,
+        #"{ "text": "A.", "flow": { "items": ["a", "b"], "active": 2 } }"#,
+        #"{ "text": "A.", "table": { "columns": ["a", "b"], "rows": [["1"]] } }"#,
+    ])
+    func rejectsBrokenSteps(step: String) {
+        let json = teachCardJSON(payload: #"{ "title": "T", "body": "B.", "steps": ["# + step + "] }")
+        #expect(throws: DecodingError.self) { try decode(TeachCard.self, json) }
+    }
+}
+
 struct TeachCardPackTests {
     private func packJSON() -> String {
         """

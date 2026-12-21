@@ -3,28 +3,59 @@
   "type": "teachCard",
   "unitId": "s12",
   "concepts": [
-    "design-ai-feature"
+    "design-upload"
   ],
   "basedOn": [
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "Azure Architecture: Valet Key pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/valet-key"
     },
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
-    },
-    {
-      "label": "PostgreSQL Docs: Constraints",
-      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
     }
   ],
   "payload": {
-    "title": "One whiteboard",
-    "body": "\"Design a site that sells 500 concert tickets. 100,000 people will click at 10:00.\" This is a classic. You know all the parts."
+    "title": "How photo upload works",
+    "body": "Photos are big. If each one passes through your server, the server is soon busy with nothing else.",
+    "steps": [
+      {
+        "text": "Instead, the phone asks your server for permission. The server gives it a pass for one file, for a few minutes.",
+        "flow": {
+          "items": [
+            "Phone",
+            "Your server gives a pass",
+            "Phone uploads to storage"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "With that pass, the phone sends the photo straight to file storage.",
+        "flow": {
+          "items": [
+            "Phone",
+            "Your server gives a pass",
+            "Phone uploads to storage"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Then a worker makes a small version, with a queue in between.",
+        "flow": {
+          "items": [
+            "Storage",
+            "Queue",
+            "Worker makes a small copy",
+            "CDN"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Check every upload: who sends it, whether it is really a photo, and how big it is."
+      }
+    ]
   }
 }

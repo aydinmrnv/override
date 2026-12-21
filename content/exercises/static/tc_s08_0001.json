@@ -16,7 +16,51 @@
     }
   ],
   "payload": {
-    "title": "A queue soaks up the rush",
-    "body": "Jobs wait in line and workers take them at a steady pace. A rush makes the line longer, not the site slower. When the line keeps growing, add workers."
+    "title": "What is a queue?",
+    "body": "Some work can wait. A queue is a line of jobs: your app puts a job in, and a separate program does it later.",
+    "steps": [
+      {
+        "text": "A new user signs up. The app saves the account and puts \"send welcome email\" in the queue.",
+        "flow": {
+          "items": [
+            "Sign-up",
+            "Queue",
+            "Worker",
+            "Email sent"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "The user is done and sees the next page. They did not wait for the email.",
+        "flow": {
+          "items": [
+            "Sign-up",
+            "Queue",
+            "Worker",
+            "Email sent"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "A worker is the program that takes jobs from the line and does them, one after another.",
+        "flow": {
+          "items": [
+            "Sign-up",
+            "Queue",
+            "Worker",
+            "Email sent"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "If the line keeps growing, add more workers."
+      },
+      {
+        "text": "A worker should remove a job only when it is finished. If it crashes halfway, the job is still in the line."
+      }
+    ]
   }
 }

@@ -3,24 +3,60 @@
   "type": "teachCard",
   "unitId": "s06",
   "concepts": [
-    "data-modeling"
+    "api-safety"
   ],
   "basedOn": [
     {
-      "label": "PostgreSQL Docs: Constraints",
-      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
     },
     {
-      "label": "OWASP: Insecure Direct Object Reference Prevention",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
-    },
-    {
-      "label": "PostgreSQL Docs: Transactions",
-      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+      "label": "OWASP: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
     }
   ],
   "payload": {
-    "title": "Ten rooms, one agent",
-    "body": "A small hotel wants online booking. You design, the agent types."
+    "title": "Who may see what",
+    "body": "Logging in answers one question: who are you? There is a second one: are you allowed to see this?",
+    "steps": [
+      {
+        "text": "Ana is logged in and asks for invoice 812, but it belongs to Ben. The server must check the owner.",
+        "table": {
+          "name": "invoices",
+          "columns": [
+            "id",
+            "owner"
+          ],
+          "rows": [
+            [
+              "811",
+              "Ana"
+            ],
+            [
+              "812",
+              "Ben"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Another classic hole is SQL injection. Here the visitor's text is glued into the query, so they can add commands of their own.",
+        "code": [
+          "\" WHERE name = '\" + name + \"'\""
+        ]
+      },
+      {
+        "text": "The fix: send the text separately, as a parameter. Then the database treats it only as text.",
+        "code": [
+          "db.query(\"... name = $1\", [name])"
+        ]
+      },
+      {
+        "text": "And send only the fields the page needs. People can read everything your API returns, even if the page hides it."
+      }
+    ]
   }
 }

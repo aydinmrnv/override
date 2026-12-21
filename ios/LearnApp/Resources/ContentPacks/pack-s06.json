@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s06",
-  "version": 3,
+  "version": 5,
   "tracks": [],
   "units": [
     {
@@ -36,16 +36,16 @@
           "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
         },
         {
-          "label": "OWASP: Insecure Direct Object Reference Prevention",
-          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+          "label": "OWASP: Authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
         },
         {
           "label": "OWASP: SQL Injection Prevention",
           "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
         },
         {
-          "label": "OWASP: Authorization",
-          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+          "label": "OWASP: Insecure Direct Object Reference Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
         }
       ],
       "lessonIds": [
@@ -84,7 +84,7 @@
       "exercises": [
         {
           "kind": "teachCard",
-          "id": "tc_s06_0005"
+          "id": "tc_s06_0006"
         },
         {
           "kind": "static",
@@ -205,6 +205,10 @@
       ],
       "exercises": [
         {
+          "kind": "teachCard",
+          "id": "tc_s06_0001"
+        },
+        {
           "kind": "static",
           "id": "drv_s06_0001"
         },
@@ -217,10 +221,6 @@
           "id": "ctx_s06_0001"
         },
         {
-          "kind": "teachCard",
-          "id": "tc_s06_0001"
-        },
-        {
           "kind": "static",
           "id": "drv_s06_0002"
         }
@@ -231,7 +231,7 @@
       "unitId": "s06",
       "title": "A home for the data",
       "step": "learnIdea",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "basedOn": [
         {
           "label": "PostgreSQL Docs: Constraints",
@@ -244,12 +244,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "sd_s06_0001"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s06_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s06_0001"
         },
         {
           "kind": "static",
@@ -283,12 +283,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s06_0004"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s06_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s06_0004"
         },
         {
           "kind": "static",
@@ -313,7 +313,7 @@
       "unitId": "s06",
       "title": "All or nothing",
       "step": "learnIdea",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 4,
       "basedOn": [
         {
           "label": "PostgreSQL Docs: Transactions",
@@ -322,12 +322,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "sd_s06_0004"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s06_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s06_0004"
         },
         {
           "kind": "static",
@@ -360,6 +360,10 @@
         }
       ],
       "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s06_0005"
+        },
         {
           "kind": "static",
           "id": "drv_s06_0007"
@@ -2178,15 +2182,51 @@
         {
           "label": "MDN: HTTP request methods",
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
-        },
-        {
-          "label": "MDN: HTTP response status codes",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
         }
       ],
       "payload": {
-        "title": "An API is a promise",
-        "body": "Once an app uses your API, changing it can break that app. Adding a field is usually safe. Renaming or removing one is not."
+        "title": "What is an API?",
+        "body": "An API is how one program asks another for something. Your app sends a request to an address on the server, and the server sends data back.",
+        "steps": [
+          {
+            "text": "The address names the thing. The method says what to do with it.",
+            "table": {
+              "columns": [
+                "Method",
+                "What_it_does"
+              ],
+              "rows": [
+                [
+                  "GET",
+                  "read"
+                ],
+                [
+                  "POST",
+                  "create"
+                ],
+                [
+                  "DELETE",
+                  "remove"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "This reads note 5. GET must never change anything, because browsers and bots repeat it freely.",
+            "code": [
+              "GET /notes/5"
+            ]
+          },
+          {
+            "text": "Same address, different method: this removes note 5.",
+            "code": [
+              "DELETE /notes/5"
+            ]
+          },
+          {
+            "text": "Once other apps use your API, a change can break them. Adding a field is usually safe. Renaming or removing one is not."
+          }
+        ]
       }
     },
     {
@@ -2200,15 +2240,75 @@
         {
           "label": "PostgreSQL Docs: Constraints",
           "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
-        },
-        {
-          "label": "PostgreSQL Docs: Transactions",
-          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
         }
       ],
       "payload": {
-        "title": "One fact, one place",
-        "body": "Each kind of thing gets a table. Each row gets an id. Other tables point to it by that id instead of copying it."
+        "title": "Tables, rows, and ids",
+        "body": "A database keeps data in tables. Each table holds one kind of thing. Each row is one item, and each column is one fact about it.",
+        "steps": [
+          {
+            "text": "Every row gets an id, a number that no other row in the table has.",
+            "table": {
+              "name": "customers",
+              "columns": [
+                "id",
+                "name",
+                "city"
+              ],
+              "rows": [
+                [
+                  "3",
+                  "Ana",
+                  "Oslo"
+                ],
+                [
+                  "4",
+                  "Ben",
+                  "Rome"
+                ]
+              ]
+            },
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "Other tables point to a row by its id. This order belongs to customer 3, so it belongs to Ana.",
+            "table": {
+              "name": "orders",
+              "columns": [
+                "id",
+                "customer_id",
+                "total"
+              ],
+              "rows": [
+                [
+                  "7",
+                  "3",
+                  "40"
+                ]
+              ]
+            },
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "So Ana's city is written in one place. If she moves, you change one row, not every order."
+          },
+          {
+            "text": "The database can also refuse bad data. A unique rule means the same pair can only be saved once.",
+            "code": [
+              "unique (room_id, night)"
+            ]
+          },
+          {
+            "text": "A foreign key is a rule that a link must point to a row that exists.",
+            "code": [
+              "customer_id references customers(id)"
+            ]
+          }
+        ]
       }
     },
     {
@@ -2225,8 +2325,40 @@
         }
       ],
       "payload": {
-        "title": "Fast to read, a bit slower to write",
-        "body": "An index lets the database jump to matching rows. It must be updated on every write, so add one for lookups you really do, not for every column."
+        "title": "Why some queries are slow",
+        "body": "A query is a question to the database. Without help, the database reads every row in the table to find the ones you want.",
+        "steps": [
+          {
+            "text": "With 2 million customers, that takes seconds. The database calls it a sequential scan, or \"Seq Scan\".",
+            "code": [
+              "Seq Scan on customers",
+              "rows read: 2,000,000"
+            ],
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "An index works like the one at the back of a book. The database jumps straight to the matching rows.",
+            "code": [
+              "CREATE INDEX ON customers (email);"
+            ]
+          },
+          {
+            "text": "An index makes reading faster and writing a little slower, so add one only for searches you really do."
+          },
+          {
+            "text": "Another cause is asking too often. This loop sends one query per order: 100 orders, 100 queries.",
+            "code": [
+              "for (const o of orders) {",
+              "  o.user = await db.user(o.userId);",
+              "}"
+            ],
+            "highlight": [
+              1
+            ]
+          }
+        ]
       }
     },
     {
@@ -2243,12 +2375,138 @@
         }
       ],
       "payload": {
-        "title": "One unit of work",
-        "body": "Put steps that belong together in a transaction. If any step fails, the database rolls all of them back, as if nothing happened."
+        "title": "All of it, or none of it",
+        "body": "Moving $50 takes two steps: take it from Ana, give it to Ben. If the power fails in between, the money is gone.",
+        "steps": [
+          {
+            "text": "Before the move, both have $100.",
+            "table": {
+              "name": "accounts",
+              "columns": [
+                "name",
+                "balance"
+              ],
+              "rows": [
+                [
+                  "Ana",
+                  "100"
+                ],
+                [
+                  "Ben",
+                  "100"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "After step 1 only, $50 is missing. Nobody should ever see this.",
+            "table": {
+              "name": "accounts",
+              "columns": [
+                "name",
+                "balance"
+              ],
+              "rows": [
+                [
+                  "Ana",
+                  "50"
+                ],
+                [
+                  "Ben",
+                  "100"
+                ]
+              ]
+            },
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "A transaction groups the steps. BEGIN starts it and COMMIT saves everything at once.",
+            "code": [
+              "BEGIN;",
+              "take 50 from Ana;",
+              "give 50 to Ben;",
+              "COMMIT;"
+            ],
+            "highlight": [
+              0,
+              3
+            ]
+          },
+          {
+            "text": "If a step fails before COMMIT, the database undoes all of them. That is called a rollback."
+          },
+          {
+            "text": "A transaction only covers your own database. An email or a card payment cannot be undone, so do those after it worked."
+          }
+        ]
       }
     },
     {
       "id": "tc_s06_0005",
+      "type": "teachCard",
+      "unitId": "s06",
+      "concepts": [
+        "api-safety"
+      ],
+      "basedOn": [
+        {
+          "label": "OWASP: Authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "label": "OWASP: SQL Injection Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        }
+      ],
+      "payload": {
+        "title": "Who may see what",
+        "body": "Logging in answers one question: who are you? There is a second one: are you allowed to see this?",
+        "steps": [
+          {
+            "text": "Ana is logged in and asks for invoice 812, but it belongs to Ben. The server must check the owner.",
+            "table": {
+              "name": "invoices",
+              "columns": [
+                "id",
+                "owner"
+              ],
+              "rows": [
+                [
+                  "811",
+                  "Ana"
+                ],
+                [
+                  "812",
+                  "Ben"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "Another classic hole is SQL injection. Here the visitor's text is glued into the query, so they can add commands of their own.",
+            "code": [
+              "\" WHERE name = '\" + name + \"'\""
+            ]
+          },
+          {
+            "text": "The fix: send the text separately, as a parameter. Then the database treats it only as text.",
+            "code": [
+              "db.query(\"... name = $1\", [name])"
+            ]
+          },
+          {
+            "text": "And send only the fields the page needs. People can read everything your API returns, even if the page hides it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s06_0006",
       "type": "teachCard",
       "unitId": "s06",
       "concepts": [

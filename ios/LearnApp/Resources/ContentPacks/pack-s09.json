@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s09",
-  "version": 3,
+  "version": 5,
   "tracks": [],
   "units": [
     {
@@ -177,7 +177,7 @@
       "unitId": "s09",
       "title": "Test first, then fix",
       "step": "directAI",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 4,
       "basedOn": [
         {
           "label": "Claude Code Docs: Best practices",
@@ -190,12 +190,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s09_0001"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s09_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s09_0001"
         },
         {
           "kind": "static",
@@ -225,12 +225,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s09_0002"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s09_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s09_0002"
         },
         {
           "kind": "static",
@@ -269,6 +269,10 @@
       ],
       "exercises": [
         {
+          "kind": "teachCard",
+          "id": "tc_s09_0003"
+        },
+        {
           "kind": "static",
           "id": "ord_s09_0001"
         },
@@ -279,10 +283,6 @@
         {
           "kind": "static",
           "id": "ttl_s09_0001"
-        },
-        {
-          "kind": "teachCard",
-          "id": "tc_s09_0003"
         },
         {
           "kind": "static",
@@ -312,12 +312,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "sd_s09_0002"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s09_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s09_0002"
         },
         {
           "kind": "static",
@@ -351,16 +351,16 @@
       ],
       "exercises": [
         {
+          "kind": "teachCard",
+          "id": "tc_s09_0005"
+        },
+        {
           "kind": "static",
           "id": "sd_s09_0003"
         },
         {
           "kind": "static",
           "id": "drv_s09_0008"
-        },
-        {
-          "kind": "teachCard",
-          "id": "tc_s09_0005"
         },
         {
           "kind": "static",
@@ -2033,6 +2033,7 @@
       "concepts": [
         "test-first"
       ],
+      "language": "javascript",
       "basedOn": [
         {
           "label": "Claude Code Docs: Best practices",
@@ -2044,8 +2045,55 @@
         }
       ],
       "payload": {
-        "title": "Red, green",
-        "body": "A test you have never seen fail proves little. Watch it fail for the right reason, fix the code, watch it pass."
+        "title": "Write the test first",
+        "body": "A test is code that runs your code and compares the result with what you expect. It passes or it fails.",
+        "steps": [
+          {
+            "text": "This test says: a $120 order with 10% off should cost $108.",
+            "code": [
+              "expect(discount(120)).toBe(108);"
+            ]
+          },
+          {
+            "text": "Run it before the fix. It fails, which proves that the test can see the bug. People call this \"red\".",
+            "code": [
+              "expected 108, got 120"
+            ]
+          },
+          {
+            "text": "Now fix the code, not the test. When it passes, it is \"green\", and that means something.",
+            "code": [
+              "1 passed"
+            ]
+          },
+          {
+            "text": "Test the edges too. If the discount starts at $100, bugs hide at $99.99 and $100, not at $500.",
+            "table": {
+              "columns": [
+                "Order",
+                "Discount?"
+              ],
+              "rows": [
+                [
+                  "$99.99",
+                  "no"
+                ],
+                [
+                  "$100",
+                  "yes"
+                ],
+                [
+                  "$500",
+                  "yes"
+                ]
+              ]
+            },
+            "highlight": [
+              0,
+              1
+            ]
+          }
+        ]
       }
     },
     {
@@ -2062,8 +2110,37 @@
         }
       ],
       "payload": {
-        "title": "Good evidence",
-        "body": "The command and its output, a screenshot, the saved row in the database. Anything you could not get from code that does not work."
+        "title": "Ask for proof",
+        "body": "\"Done, it works perfectly\" is a claim. An agent can say it without having run anything.",
+        "steps": [
+          {
+            "text": "Proof is something you could not get from broken code: the output of a command, a screenshot, or the saved row in the database."
+          },
+          {
+            "text": "Check at the end of the path. The contact form works only when the message arrives in the inbox.",
+            "flow": {
+              "items": [
+                "Form",
+                "API",
+                "Queue",
+                "Inbox"
+              ],
+              "active": 3
+            }
+          },
+          {
+            "text": "Read test results closely. \"Skipped\" means the test did not run.",
+            "code": [
+              "cart: 8 passed, 1 skipped"
+            ],
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "So \"nothing failed\" and \"everything passed\" are two different things."
+          }
+        ]
       }
     },
     {
@@ -2073,6 +2150,7 @@
       "concepts": [
         "debugging"
       ],
+      "language": "javascript",
       "basedOn": [
         {
           "label": "Claude Code Docs: Best practices",
@@ -2084,8 +2162,65 @@
         }
       ],
       "payload": {
-        "title": "Cause, not symptom",
-        "body": "Hiding an error makes it quiet, not gone. Ask \"why did this happen?\" until the answer is a line of code or a wrong assumption."
+        "title": "How to find a bug",
+        "body": "Do not start by changing code. First make the bug happen on purpose, so you can see when it is gone.",
+        "steps": [
+          {
+            "text": "Make it happen, then shrink it to the smallest case that still fails.",
+            "flow": {
+              "items": [
+                "Make it happen",
+                "Make it small",
+                "Find the cause",
+                "Fix it",
+                "Keep a test"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Collect real cases and ask what they share. Here, both wrong orders used a gift card.",
+            "table": {
+              "name": "wrong orders",
+              "columns": [
+                "id",
+                "total",
+                "gift_card"
+              ],
+              "rows": [
+                [
+                  "5512",
+                  "99.00",
+                  "yes"
+                ],
+                [
+                  "5530",
+                  "49.00",
+                  "yes"
+                ]
+              ]
+            },
+            "highlight": [
+              0,
+              1
+            ]
+          },
+          {
+            "text": "Fix the cause, not the symptom. This code only hides the error, and the bug is still there.",
+            "code": [
+              "try { show(user) } catch {}"
+            ],
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "Watch for empty data. The average of zero items is 0 divided by 0, and the computer calls that NaN: not a number.",
+            "code": [
+              "0 / 0   // NaN"
+            ]
+          }
+        ]
       }
     },
     {
@@ -2106,8 +2241,35 @@
         }
       ],
       "payload": {
-        "title": "Tell the reviewer what counts",
-        "body": "Give it the change and the goal. Ask for bugs and missing requirements only. A reviewer asked to \"find problems\" will find some, even when there are none that matter."
+        "title": "Let someone else review",
+        "body": "An agent that wrote the code tends to believe it is right. So give the review to a second agent that did not write it.",
+        "steps": [
+          {
+            "text": "The reviewer sees only the change and the goal, so it judges what is really there.",
+            "flow": {
+              "items": [
+                "Writer agent",
+                "The change",
+                "Reviewer agent",
+                "You"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "Tell it what to look for. Otherwise it reports small matters of taste too.",
+            "note": {
+              "label": "The reviewer's job",
+              "text": "Compare the change to SPEC.md. Report bugs and missing parts. Skip style."
+            }
+          },
+          {
+            "text": "Then you decide. Fix what is broken, and skip the rest."
+          },
+          {
+            "text": "Use reviews where a mistake costs the most, such as payment code."
+          }
+        ]
       }
     },
     {
@@ -2119,17 +2281,49 @@
       ],
       "basedOn": [
         {
-          "label": "Claude Code Docs: Best practices",
-          "url": "https://code.claude.com/docs/en/best-practices"
-        },
-        {
           "label": "Claude Code Docs: Automate actions with hooks",
           "url": "https://code.claude.com/docs/en/hooks-guide"
+        },
+        {
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
         }
       ],
       "payload": {
-        "title": "Make the loop short",
-        "body": "The faster a check answers, the more often it gets run. Run the few tests for the file you changed while working, and all of them before you merge."
+        "title": "Checks that run by themselves",
+        "body": "People forget to run tests, and so do agents. A computer can run them on every change. This is called CI, short for continuous integration.",
+        "steps": [
+          {
+            "text": "You propose a change. CI runs the checks. Only a change that passes can go live.",
+            "flow": {
+              "items": [
+                "Your change",
+                "CI runs the tests",
+                "Live app"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Put the quick checks first, so you hear about simple mistakes right away.",
+            "flow": {
+              "items": [
+                "Formatter",
+                "Tests for this file",
+                "All tests",
+                "A person reads it",
+                "Release"
+              ],
+              "active": 0
+            }
+          },
+          {
+            "text": "When a check is red, find out why. Do not skip it, because then it protects nobody."
+          },
+          {
+            "text": "When a bug still gets through, fix it and add a test for it. Then it cannot come back unnoticed."
+          }
+        ]
       }
     },
     {

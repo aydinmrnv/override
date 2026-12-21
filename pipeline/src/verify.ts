@@ -101,10 +101,13 @@ async function checkTeachCard(raw: unknown, deps: VerifyDeps): Promise<CheckResu
   const parsed = TeachCardSchema.safeParse(raw);
   if (!parsed.success) return [fail("schema", formatZodError(parsed.error))];
   const card = parsed.data;
+  const steps = card.payload.steps ?? [];
   return [
     pass("schema"),
     checkExplanation("body", card.payload.body, MAX_TEACH_CARD_SENTENCES),
+    ...steps.map((s, i) => checkExplanation(`step-${i + 1}`, s.text, MAX_TEACH_CARD_SENTENCES)),
     ...checkLineLengths("line-length", (card.payload.code ?? []).map((text, i) => ({ label: `code line ${i + 1}`, text }))),
+    ...steps.flatMap((s, i) => checkLineLengths("line-length", (s.code ?? []).map((text, n) => ({ label: `step ${i + 1} line ${n + 1}`, text })))),
     checkCitedFact(card.basedOn),
     await deps.links.check(card.basedOn.map((b) => b.url)),
   ];

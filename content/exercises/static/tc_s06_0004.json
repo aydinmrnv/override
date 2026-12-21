@@ -12,7 +12,71 @@
     }
   ],
   "payload": {
-    "title": "One unit of work",
-    "body": "Put steps that belong together in a transaction. If any step fails, the database rolls all of them back, as if nothing happened."
+    "title": "All of it, or none of it",
+    "body": "Moving $50 takes two steps: take it from Ana, give it to Ben. If the power fails in between, the money is gone.",
+    "steps": [
+      {
+        "text": "Before the move, both have $100.",
+        "table": {
+          "name": "accounts",
+          "columns": [
+            "name",
+            "balance"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "100"
+            ],
+            [
+              "Ben",
+              "100"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "After step 1 only, $50 is missing. Nobody should ever see this.",
+        "table": {
+          "name": "accounts",
+          "columns": [
+            "name",
+            "balance"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "50"
+            ],
+            [
+              "Ben",
+              "100"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "A transaction groups the steps. BEGIN starts it and COMMIT saves everything at once.",
+        "code": [
+          "BEGIN;",
+          "take 50 from Ana;",
+          "give 50 to Ben;",
+          "COMMIT;"
+        ],
+        "highlight": [
+          0,
+          3
+        ]
+      },
+      {
+        "text": "If a step fails before COMMIT, the database undoes all of them. That is called a rollback."
+      },
+      {
+        "text": "A transaction only covers your own database. An email or a card payment cannot be undone, so do those after it worked."
+      }
+    ]
   }
 }

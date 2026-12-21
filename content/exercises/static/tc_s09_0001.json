@@ -5,6 +5,7 @@
   "concepts": [
     "test-first"
   ],
+  "language": "javascript",
   "basedOn": [
     {
       "label": "Claude Code Docs: Best practices",
@@ -16,7 +17,54 @@
     }
   ],
   "payload": {
-    "title": "Red, green",
-    "body": "A test you have never seen fail proves little. Watch it fail for the right reason, fix the code, watch it pass."
+    "title": "Write the test first",
+    "body": "A test is code that runs your code and compares the result with what you expect. It passes or it fails.",
+    "steps": [
+      {
+        "text": "This test says: a $120 order with 10% off should cost $108.",
+        "code": [
+          "expect(discount(120)).toBe(108);"
+        ]
+      },
+      {
+        "text": "Run it before the fix. It fails, which proves that the test can see the bug. People call this \"red\".",
+        "code": [
+          "expected 108, got 120"
+        ]
+      },
+      {
+        "text": "Now fix the code, not the test. When it passes, it is \"green\", and that means something.",
+        "code": [
+          "1 passed"
+        ]
+      },
+      {
+        "text": "Test the edges too. If the discount starts at $100, bugs hide at $99.99 and $100, not at $500.",
+        "table": {
+          "columns": [
+            "Order",
+            "Discount?"
+          ],
+          "rows": [
+            [
+              "$99.99",
+              "no"
+            ],
+            [
+              "$100",
+              "yes"
+            ],
+            [
+              "$500",
+              "yes"
+            ]
+          ]
+        },
+        "highlight": [
+          0,
+          1
+        ]
+      }
+    ]
   }
 }

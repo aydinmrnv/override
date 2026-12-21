@@ -1,0 +1,53 @@
+{
+  "id": "tc_s12_0004",
+  "type": "teachCard",
+  "unitId": "s12",
+  "concepts": [
+    "design-ai-feature"
+  ],
+  "basedOn": [
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "label": "OWASP: LLM Prompt Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "payload": {
+    "title": "How to add AI to a product",
+    "body": "Say a shop wants a box that answers \"Where is my order?\". The AI model does not know your orders, so your code has to look them up.",
+    "steps": [
+      {
+        "text": "Your server gets the facts, and the model turns them into a clear answer.",
+        "flow": {
+          "items": [
+            "Shopper",
+            "Your server",
+            "Look up the order",
+            "AI model"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Put the limits in your code, not in the prompt. The lookup returns only orders that belong to this shopper, whatever the model asks for."
+      },
+      {
+        "text": "Start with one call to the model. Add more steps only when you can show that it is not enough.",
+        "flow": {
+          "items": [
+            "Question",
+            "One AI call",
+            "Answer"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "To know if it is good, collect real questions and write down what a good answer needs. Run them all again after every change."
+      }
+    ]
+  }
+}

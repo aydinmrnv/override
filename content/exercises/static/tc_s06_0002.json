@@ -9,14 +9,74 @@
     {
       "label": "PostgreSQL Docs: Constraints",
       "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
-    },
-    {
-      "label": "PostgreSQL Docs: Transactions",
-      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
     }
   ],
   "payload": {
-    "title": "One fact, one place",
-    "body": "Each kind of thing gets a table. Each row gets an id. Other tables point to it by that id instead of copying it."
+    "title": "Tables, rows, and ids",
+    "body": "A database keeps data in tables. Each table holds one kind of thing. Each row is one item, and each column is one fact about it.",
+    "steps": [
+      {
+        "text": "Every row gets an id, a number that no other row in the table has.",
+        "table": {
+          "name": "customers",
+          "columns": [
+            "id",
+            "name",
+            "city"
+          ],
+          "rows": [
+            [
+              "3",
+              "Ana",
+              "Oslo"
+            ],
+            [
+              "4",
+              "Ben",
+              "Rome"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Other tables point to a row by its id. This order belongs to customer 3, so it belongs to Ana.",
+        "table": {
+          "name": "orders",
+          "columns": [
+            "id",
+            "customer_id",
+            "total"
+          ],
+          "rows": [
+            [
+              "7",
+              "3",
+              "40"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "So Ana's city is written in one place. If she moves, you change one row, not every order."
+      },
+      {
+        "text": "The database can also refuse bad data. A unique rule means the same pair can only be saved once.",
+        "code": [
+          "unique (room_id, night)"
+        ]
+      },
+      {
+        "text": "A foreign key is a rule that a link must point to a row that exists.",
+        "code": [
+          "customer_id references customers(id)"
+        ]
+      }
+    ]
   }
 }

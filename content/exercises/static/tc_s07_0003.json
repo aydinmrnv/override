@@ -16,7 +16,48 @@
     }
   ],
   "payload": {
-    "title": "The cost of a cache",
-    "body": "A cache is a second copy, and copies go stale. Before you add one, decide how old an answer may be. If the reply is \"never\", do not cache it."
+    "title": "What is a cache?",
+    "body": "A cache is a fast place to keep an answer you will need again. It saves you from asking the database the same question many times.",
+    "steps": [
+      {
+        "text": "First, the server looks in the cache.",
+        "flow": {
+          "items": [
+            "Server",
+            "Cache",
+            "Database"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "If the answer is not there, that is a miss. The server asks the database.",
+        "flow": {
+          "items": [
+            "Server",
+            "Cache",
+            "Database"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Then the server saves a copy in the cache. The next request finds it there, and that is a hit.",
+        "flow": {
+          "items": [
+            "Database answers",
+            "Server",
+            "Copy saved in the cache"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "The price: a copy can be old. Decide how old an answer may be. A product photo may be a day old, a bank balance may not."
+      },
+      {
+        "text": "When a price changes, delete its copy from the cache. Set a time limit too, in case that fails."
+      }
+    ]
   }
 }

@@ -3,20 +3,66 @@
   "type": "teachCard",
   "unitId": "s05",
   "concepts": [
-    "cdn-and-browser-cache"
+    "sessions"
   ],
   "basedOn": [
     {
-      "label": "MDN: CDN",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
-    },
-    {
-      "label": "MDN: HTTP caching",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+      "label": "MDN: Using HTTP cookies",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
     }
   ],
   "payload": {
-    "title": "Copies need an end date",
-    "body": "A cached copy is fast and may be old. Cache-Control says how long a copy may be used. Long for photos, short or never for prices and private pages."
+    "title": "How a site remembers you",
+    "body": "To a server, every request is new. It does not know that the last one came from you too. Cookies solve that.",
+    "steps": [
+      {
+        "text": "You log in. The server saves a session, which is a note that says who you are, under a random id.",
+        "table": {
+          "name": "sessions",
+          "columns": [
+            "id",
+            "user"
+          ],
+          "rows": [
+            [
+              "a3fWa",
+              "ana"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "The server gives your browser a cookie with that id. A cookie is a small text the browser keeps.",
+        "code": [
+          "Set-Cookie: id=a3fWa; HttpOnly"
+        ]
+      },
+      {
+        "text": "The browser sends the cookie back with every request. The server looks up the id and knows it is you.",
+        "flow": {
+          "items": [
+            "Browser sends the cookie",
+            "Server",
+            "Looks up the session"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "HttpOnly means that scripts on the page cannot read the cookie. That makes it harder to steal.",
+        "code": [
+          "Set-Cookie: id=a3fWa; HttpOnly"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "People can change anything their own browser sends. So the server must look up who is an admin, never believe the browser."
+      }
+    ]
   }
 }

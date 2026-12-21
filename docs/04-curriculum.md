@@ -5,7 +5,7 @@
 ## Philosophy
 
 - **Software engineering first.** Almost every lesson is about building software with AI: directing a coding agent, giving it the right context, designing the system, and proving the result works. General "what AI is and how it works" lessons are out.
-- **Played, not read.** The learner does something within seconds: place a cache, pack a context window, answer a running agent. Reading supports the play, not the other way around.
+- **Taught, then played.** A lesson first shows the idea with a worked example the learner taps through. Then they use it: place a cache, pack a context window, answer a running agent. Nothing is asked before it is taught (Aydin, 2026-12-21).
 - **Show the consequence.** A wrong choice plays out. The request stops at the wrong box, the agent edits the wrong file, the context window overflows.
 - **Durable skills over tool trivia.** Lessons use ideas from the Claude guides (explore then plan then code, CLAUDE.md, context windows, subagents) and work with any coding agent. No menus, no shortcuts, no version-specific commands as the thing being tested.
 - **Checkable.** Every graded answer has a fixed key tied to a cited source.
@@ -13,11 +13,11 @@
 
 ## Lesson recipe
 
-Every lesson follows this. A test in the app checks points 1 and 2.
+Every lesson follows this. A test in the app checks points 1 to 3.
 
 1. At least two of its exercises are hands-on: System Design, Pack the Context, or Drive the Agent. Aim for half the lesson.
 2. At most two multiple choice questions.
-3. At most two teach cards, each 3 sentences or fewer. A lesson can open with a hands-on exercise and explain afterwards.
+3. It opens with a teach card that has a worked example of 3 to 5 steps. The card explains every idea and technical term the lesson asks about. More cards may follow later in the lesson. Boss levels open with a short story instead.
 4. No sorting things into groups.
 5. Ends on something the learner operates, or a short question that applies the idea to a new case.
 

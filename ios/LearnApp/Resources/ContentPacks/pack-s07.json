@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s07",
-  "version": 4,
+  "version": 6,
   "tracks": [],
   "units": [
     {
@@ -88,7 +88,7 @@
       "exercises": [
         {
           "kind": "teachCard",
-          "id": "tc_s07_0005"
+          "id": "tc_s07_0006"
         },
         {
           "kind": "static",
@@ -209,12 +209,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "sd_s07_0001"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s07_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0001"
         },
         {
           "kind": "static",
@@ -248,16 +248,16 @@
       ],
       "exercises": [
         {
+          "kind": "teachCard",
+          "id": "tc_s07_0002"
+        },
+        {
           "kind": "static",
           "id": "sd_s07_0004"
         },
         {
           "kind": "static",
           "id": "sd_s07_0005"
-        },
-        {
-          "kind": "teachCard",
-          "id": "tc_s07_0002"
         },
         {
           "kind": "static",
@@ -293,6 +293,10 @@
       ],
       "exercises": [
         {
+          "kind": "teachCard",
+          "id": "tc_s07_0003"
+        },
+        {
           "kind": "static",
           "id": "sd_s07_0006"
         },
@@ -307,10 +311,6 @@
         {
           "kind": "static",
           "id": "drv_s07_0003"
-        },
-        {
-          "kind": "teachCard",
-          "id": "tc_s07_0003"
         }
       ]
     },
@@ -328,12 +328,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "sd_s07_0008"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s07_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s07_0008"
         },
         {
           "kind": "static",
@@ -354,7 +354,7 @@
       "unitId": "s07",
       "title": "Pick the right part",
       "step": "fixFollowUp",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 4,
       "basedOn": [
         {
           "label": "AWS Docs: What is Elastic Load Balancing?",
@@ -370,6 +370,10 @@
         }
       ],
       "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s07_0005"
+        },
         {
           "kind": "static",
           "id": "sd_s07_0010"
@@ -2569,8 +2573,47 @@
         }
       ],
       "payload": {
-        "title": "Bigger or more",
-        "body": "You can buy a bigger server or add more of the same. Bigger is simple but has a limit, and it is still one machine that can fail. More needs something in front to share the work."
+        "title": "From one server to many",
+        "body": "One server can only handle so many visitors. You can buy a bigger one, or add more of the same size.",
+        "steps": [
+          {
+            "text": "With several servers, something has to share the visitors between them. That is a load balancer.",
+            "flow": {
+              "items": [
+                "Visitors",
+                "Load balancer",
+                "Server A, B, or C"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "It also checks which servers are healthy. If server B crashes, it sends everyone to A and C.",
+            "flow": {
+              "items": [
+                "Visitors",
+                "Load balancer",
+                "Server A or C"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "Now look for a part that exists only once. If it stops, everything stops. That is called a single point of failure.",
+            "flow": {
+              "items": [
+                "Visitors",
+                "2 load balancers",
+                "3 servers",
+                "1 database"
+              ],
+              "active": 3
+            }
+          },
+          {
+            "text": "Files must not live on just one server either, or the other servers cannot find them. Put them in shared storage."
+          }
+        ]
       }
     },
     {
@@ -2591,8 +2634,37 @@
         }
       ],
       "payload": {
-        "title": "Stateless means replaceable",
-        "body": "A stateless server keeps nothing between requests that others would miss. You can add one, restart one, or lose one, and nobody notices."
+        "title": "Servers should not remember",
+        "body": "With several servers, your next click may go to a different one. If the first server kept your cart in its own memory, the cart seems to be gone.",
+        "steps": [
+          {
+            "text": "Click 1 goes to server A, which remembers the cart. Click 2 goes to server B, which knows nothing.",
+            "flow": {
+              "items": [
+                "Click 1: server A saves the cart",
+                "Click 2: server B has no cart"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "The fix is a shared store that all servers can read. Now any server can take any click.",
+            "flow": {
+              "items": [
+                "Any click",
+                "Any server",
+                "Shared store with the cart"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "A server that keeps nothing of its own is called stateless. You can add one, restart one, or lose one, and nobody notices."
+          },
+          {
+            "text": "Ask this: if this server restarts now, does a user lose something? If yes, it belongs in the shared store."
+          }
+        ]
       }
     },
     {
@@ -2613,8 +2685,49 @@
         }
       ],
       "payload": {
-        "title": "The cost of a cache",
-        "body": "A cache is a second copy, and copies go stale. Before you add one, decide how old an answer may be. If the reply is \"never\", do not cache it."
+        "title": "What is a cache?",
+        "body": "A cache is a fast place to keep an answer you will need again. It saves you from asking the database the same question many times.",
+        "steps": [
+          {
+            "text": "First, the server looks in the cache.",
+            "flow": {
+              "items": [
+                "Server",
+                "Cache",
+                "Database"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "If the answer is not there, that is a miss. The server asks the database.",
+            "flow": {
+              "items": [
+                "Server",
+                "Cache",
+                "Database"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "Then the server saves a copy in the cache. The next request finds it there, and that is a hit.",
+            "flow": {
+              "items": [
+                "Database answers",
+                "Server",
+                "Copy saved in the cache"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "The price: a copy can be old. Decide how old an answer may be. A product photo may be a day old, a bank balance may not."
+          },
+          {
+            "text": "When a price changes, delete its copy from the cache. Set a time limit too, in case that fails."
+          }
+        ]
       }
     },
     {
@@ -2631,12 +2744,106 @@
         }
       ],
       "payload": {
-        "title": "A replica runs behind",
-        "body": "Most setups copy with a small delay. Something you just wrote may not be on the replica yet. When the user must see their own change, read from the main database."
+        "title": "Copies of the database",
+        "body": "Most apps read far more often than they write. So you can add copies of the database that only answer reads. Such a copy is called a replica.",
+        "steps": [
+          {
+            "text": "Writes go to the main database.",
+            "flow": {
+              "items": [
+                "Save a new name",
+                "Main database",
+                "Replica"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "The change is then copied to the replica, usually a moment later.",
+            "flow": {
+              "items": [
+                "Save a new name",
+                "Main database",
+                "Replica"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "If you save your name and read it from the replica too soon, you see the old name. So read from the main database right after a save."
+          },
+          {
+            "text": "A replica is not a backup. If you delete a table by mistake, the replica deletes it too. A backup keeps an older version."
+          }
+        ]
       }
     },
     {
       "id": "tc_s07_0005",
+      "type": "teachCard",
+      "unitId": "s07",
+      "concepts": [
+        "tradeoffs"
+      ],
+      "basedOn": [
+        {
+          "label": "AWS Docs: What is Elastic Load Balancing?",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "payload": {
+        "title": "Choose the part that fits the problem",
+        "body": "You now know the main parts. Each one solves one problem, and each one is also something that can break.",
+        "steps": [
+          {
+            "text": "Match the part to the problem you have.",
+            "table": {
+              "columns": [
+                "Part",
+                "Solves"
+              ],
+              "rows": [
+                [
+                  "CDN",
+                  "files far from users"
+                ],
+                [
+                  "Load balancer",
+                  "too many requests"
+                ],
+                [
+                  "Cache",
+                  "same reads again"
+                ],
+                [
+                  "Replica",
+                  "too many reads"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Start with numbers: how many people read, how many write, and how old an answer may be."
+          },
+          {
+            "text": "Try the cheap fix first. If data may be 5 minutes old, keep the slow result for 5 minutes."
+          },
+          {
+            "text": "With 200 users a day, one server and one database are usually enough. Add a part when a number says you need it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s07_0006",
       "type": "teachCard",
       "unitId": "s07",
       "concepts": [

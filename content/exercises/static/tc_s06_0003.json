@@ -12,7 +12,39 @@
     }
   ],
   "payload": {
-    "title": "Fast to read, a bit slower to write",
-    "body": "An index lets the database jump to matching rows. It must be updated on every write, so add one for lookups you really do, not for every column."
+    "title": "Why some queries are slow",
+    "body": "A query is a question to the database. Without help, the database reads every row in the table to find the ones you want.",
+    "steps": [
+      {
+        "text": "With 2 million customers, that takes seconds. The database calls it a sequential scan, or \"Seq Scan\".",
+        "code": [
+          "Seq Scan on customers",
+          "rows read: 2,000,000"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "An index works like the one at the back of a book. The database jumps straight to the matching rows.",
+        "code": [
+          "CREATE INDEX ON customers (email);"
+        ]
+      },
+      {
+        "text": "An index makes reading faster and writing a little slower, so add one only for searches you really do."
+      },
+      {
+        "text": "Another cause is asking too often. This loop sends one query per order: 100 orders, 100 queries.",
+        "code": [
+          "for (const o of orders) {",
+          "  o.user = await db.user(o.userId);",
+          "}"
+        ],
+        "highlight": [
+          1
+        ]
+      }
+    ]
   }
 }

@@ -508,6 +508,37 @@ export const TEACH_CARD_MAX_CODE_LINES = 6;
 
 const nonBlank = z.string().refine((s) => s.trim().length > 0, { message: "must not be blank" });
 
+/** A small table of data. Matches `DataTable` in the app. */
+export const DataTableSchema = z
+  .object({
+    name: z.string().min(1).optional(),
+    columns: z.array(z.string().min(1)).min(1).max(5),
+    rows: z.array(z.array(z.string())).max(8),
+  })
+  .strict()
+  .refine((t) => t.rows.every((r) => r.length === t.columns.length), { message: "every row needs one cell per column", path: ["rows"] });
+
+/** One tap of a teach card's worked example. Matches `TeachStep` in the app. */
+export const TeachStepSchema = z
+  .object({
+    text: nonBlank,
+    code: z.array(z.string()).min(1).max(8).optional(),
+    table: DataTableSchema.optional(),
+    flow: z.object({ items: z.array(nonBlank).min(2).max(6), active: z.int().nonnegative().optional() }).strict().optional(),
+    note: z.object({ label: nonBlank, text: nonBlank }).strict().optional(),
+    highlight: z.array(z.int().nonnegative()).optional(),
+  })
+  .strict()
+  .refine((s) => [s.code, s.table, s.flow, s.note].filter((v) => v !== undefined).length <= 1, { message: "a step shows one picture at most" })
+  .refine((s) => s.flow?.active === undefined || s.flow.active < s.flow.items.length, {
+    message: "active must point at a flow item",
+    path: ["flow"],
+  })
+  .refine((s) => (s.highlight ?? []).every((i) => i < (s.code?.length ?? s.table?.rows.length ?? 0)), {
+    message: "highlight must point at a code line or table row",
+    path: ["highlight"],
+  });
+
 /** `teachCard` payload (docs/12-data-models.md). `highlightLine` is zero-based (docs/19-screens.md, S14). */
 export const TeachCardPayloadSchema = z
   .object({
@@ -516,6 +547,7 @@ export const TeachCardPayloadSchema = z
     code: z.array(z.string()).max(TEACH_CARD_MAX_CODE_LINES).optional(),
     glossaryTerm: z.string().optional(),
     highlightLine: z.int().nonnegative().optional(),
+    steps: z.array(TeachStepSchema).min(1).max(5).optional(),
   })
   .strict()
   .refine((p) => p.highlightLine === undefined || p.highlightLine < (p.code?.length ?? 0), {

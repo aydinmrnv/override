@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s03",
-  "version": 3,
+  "version": 5,
   "tracks": [],
   "units": [
     {
@@ -197,12 +197,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "ctx_s03_0001"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s03_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s03_0001"
         },
         {
           "kind": "static",
@@ -236,12 +236,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s03_0002"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s03_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0002"
         },
         {
           "kind": "static",
@@ -268,7 +268,7 @@
       "unitId": "s03",
       "title": "Let it fetch",
       "step": "directAI",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "basedOn": [
         {
           "label": "Anthropic: Effective context engineering for AI agents",
@@ -281,12 +281,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s03_0004"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s03_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0004"
         },
         {
           "kind": "static",
@@ -324,12 +324,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s03_0006"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s03_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s03_0006"
         },
         {
           "kind": "static",
@@ -363,12 +363,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "sd_s03_0003"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s03_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s03_0003"
         },
         {
           "kind": "static",
@@ -1884,8 +1884,34 @@
         }
       ],
       "payload": {
-        "title": "Context is everything in view",
-        "body": "The model answers from what is in its window right now: your prompt, files it opened, command output, the chat so far. Not in the window means not known."
+        "title": "What is a context window?",
+        "body": "The AI answers from the text it has in front of it. That text is called the context window, and it has a size limit.",
+        "steps": [
+          {
+            "text": "Your prompt goes in. So does the chat so far, every file the agent opens, and everything its commands print.",
+            "flow": {
+              "items": [
+                "Your prompt",
+                "Files it opened",
+                "Command output",
+                "The chat so far"
+              ]
+            }
+          },
+          {
+            "text": "The size is counted in tokens. A token is a short piece of text, often part of a word."
+          },
+          {
+            "text": "If something is not in the window, the AI does not know it. It knows programming in general, but not what you did yesterday."
+          },
+          {
+            "text": "A new chat starts empty. To continue older work, have it read your notes first.",
+            "note": {
+              "label": "Start of a new chat",
+              "text": "Read NOTES.md from yesterday, then do the next open item."
+            }
+          }
+        ]
       }
     },
     {
@@ -1906,8 +1932,32 @@
         }
       ],
       "payload": {
-        "title": "Attention is a budget",
-        "body": "As the window fills, models get less precise at recalling what is in it. Aim for the smallest set of useful text, not the largest."
+        "title": "Give it less, but the right things",
+        "body": "It is tempting to give the AI everything. But as the window fills up, it gets worse at finding what matters in it.",
+        "steps": [
+          {
+            "text": "Say you need help with one function in a project with 300 files. Start with the file you need and let the agent open what it uses.",
+            "note": {
+              "label": "Enough to start",
+              "text": "Start with invoice.js and open what it uses."
+            }
+          },
+          {
+            "text": "Keep long output out. If one test failed, you need that one error, not 9,000 lines.",
+            "code": [
+              "9,000 lines of test output",
+              "FAIL cart.test.js",
+              "  expected 20, got 19.99"
+            ],
+            "highlight": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "Old attempts at a different bug also take up room. Start a new chat when you switch tasks."
+          }
+        ]
       }
     },
     {
@@ -1928,8 +1978,39 @@
         }
       ],
       "payload": {
-        "title": "Pointers beat payloads",
-        "body": "Give a file path, a link, or an issue number and let the agent open it when needed. The window holds the pointer until the content matters."
+        "title": "Point at files, do not paste them",
+        "body": "An agent can open files, search your project, and read issues by itself. So give it a pointer: a path, a link, or a number.",
+        "steps": [
+          {
+            "text": "A path is short, and the agent always gets the latest version of the file.",
+            "note": {
+              "label": "A pointer",
+              "text": "Start at src/orders/refund.js."
+            }
+          },
+          {
+            "text": "If it does not know the file name, it searches first and then opens one file. The rest of the project stays out of the window.",
+            "flow": {
+              "items": [
+                "Question",
+                "Search",
+                "Open refund.js",
+                "Answer"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Write out only what it cannot look up, such as a rule from your accountant."
+          },
+          {
+            "text": "If it makes a claim about a file it has not opened, ask it to look first.",
+            "note": {
+              "label": "Check first",
+              "text": "Open the file and quote the line before you change anything."
+            }
+          }
+        ]
       }
     },
     {
@@ -1950,8 +2031,36 @@
         }
       ],
       "payload": {
-        "title": "Notes survive, chats don't",
-        "body": "For long work, keep a short progress file: what is done, what is next, how to check. With git history, a fresh session can catch up in a minute."
+        "title": "Keep notes for long jobs",
+        "body": "A chat has no memory of earlier chats. On a job that takes days, progress has to live somewhere else: in a file.",
+        "steps": [
+          {
+            "text": "Make a list of the work and mark each item.",
+            "note": {
+              "label": "PROGRESS.md",
+              "text": "[x] Home page\n[x] Prices page\n[ ] Contact page\nCheck with: npm test"
+            }
+          },
+          {
+            "text": "Each new session reads the notes, does one item, tests it, and updates the notes.",
+            "flow": {
+              "items": [
+                "Read the notes",
+                "Check the app works",
+                "Do one item",
+                "Test it",
+                "Update the notes"
+              ],
+              "active": 0
+            }
+          },
+          {
+            "text": "Long chats can also be summarized to free up room. A good summary keeps decisions, open problems, and which files changed. It drops raw output."
+          },
+          {
+            "text": "The list also tells you when the job is really done. Trust the list, not a feeling."
+          }
+        ]
       }
     },
     {
@@ -1972,8 +2081,37 @@
         }
       ],
       "payload": {
-        "title": "A helper with a clean window",
-        "body": "A subagent works in its own context and reports back a summary. Use one when a side job would flood your main chat with text you will never read again."
+        "title": "Send a helper to do the reading",
+        "body": "A subagent is a helper agent with its own, separate context window. Your main agent gives it a job and gets back a short summary.",
+        "steps": [
+          {
+            "text": "Say the answer to one question is somewhere in 200 files. If the main agent reads them all, its window fills up.",
+            "flow": {
+              "items": [
+                "Main agent",
+                "200 files"
+              ],
+              "active": 0
+            }
+          },
+          {
+            "text": "A helper can read them instead. Only its short answer comes back to the main window.",
+            "flow": {
+              "items": [
+                "Main agent",
+                "Helper",
+                "200 files"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "For a tiny job, skip the helper. It starts from zero, and it uses tokens of its own."
+          },
+          {
+            "text": "A summary leaves things out. Before you build on it, open the exact line it mentions."
+          }
+        ]
       }
     },
     {

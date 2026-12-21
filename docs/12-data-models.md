@@ -204,8 +204,15 @@ Event kinds: `says`, `runs`, `edits`, `output`. Every choice has a `reply`, show
 
 **teachCard**
 ```json
-{ "title": "Strings and numbers", "body": "Text in quotes is a string, even when it looks like a number. Adding a string and a number joins them.", "code": ["\"2\" + 2  // \"22\""], "glossaryTerm": "string" }
+{ "title": "Strings and numbers", "body": "Text in quotes is a string, even when it looks like a number. Adding a string and a number joins them.", "code": ["\"2\" + 2  // \"22\""], "glossaryTerm": "string",
+  "steps": [
+    { "text": "...", "code": ["..."], "highlight": [0] },
+    { "text": "...", "table": { "name": "orders", "columns": ["id", "total"], "rows": [["1", "40"]] }, "highlight": [0] },
+    { "text": "...", "flow": { "items": ["Browser", "Server", "Database"], "active": 1 } },
+    { "text": "...", "note": { "label": "Prompt", "text": "..." } }
+  ] }
 ```
+`steps` is optional (1 to 5). Each step has `text` and at most one of `code` (max 8 lines), `table` (max 5 columns, 8 rows), `flow` (2 to 6 items), or `note`. `highlight` marks zero-based code lines or table rows.
 
 **bossLevel** (lesson with `step: "boss"`)
 ```json

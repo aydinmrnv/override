@@ -16,7 +16,36 @@
     }
   ],
   "payload": {
-    "title": "A helper with a clean window",
-    "body": "A subagent works in its own context and reports back a summary. Use one when a side job would flood your main chat with text you will never read again."
+    "title": "Send a helper to do the reading",
+    "body": "A subagent is a helper agent with its own, separate context window. Your main agent gives it a job and gets back a short summary.",
+    "steps": [
+      {
+        "text": "Say the answer to one question is somewhere in 200 files. If the main agent reads them all, its window fills up.",
+        "flow": {
+          "items": [
+            "Main agent",
+            "200 files"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "A helper can read them instead. Only its short answer comes back to the main window.",
+        "flow": {
+          "items": [
+            "Main agent",
+            "Helper",
+            "200 files"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "For a tiny job, skip the helper. It starts from zero, and it uses tokens of its own."
+      },
+      {
+        "text": "A summary leaves things out. Before you build on it, open the exact line it mentions."
+      }
+    ]
   }
 }

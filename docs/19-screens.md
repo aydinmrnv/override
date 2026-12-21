@@ -323,7 +323,7 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 ### S14. Teach card
 - **View:** `TeachCardView`.
 - **Purpose:** introduce one idea in under 20 seconds.
-- **Layout:** no badge (teacher mode; an example that is real AI output gets `AIOutputHeader(.text)`), title (`.title3` semibold), body (max 3 short sentences, glossary terms underlined), optional example: a short prompt or response in a `TextBlock`, or code in a `CodeBlock` (read-only, max 6 lines, optional highlighted part), optional "Based on {source}" link, `PrimaryButton` "Got it".
+- **Layout:** no badge (teacher mode; an example that is real AI output gets `AIOutputHeader(.text)`), title (`.title3` semibold), body (max 3 short sentences, glossary terms underlined), optional example: a short prompt or response in a `TextBlock`, or code in a `CodeBlock` (read-only, max 6 lines, optional highlighted part), optional "Based on {source}" link, `PrimaryButton` "Got it". With a worked example (`steps`), "Next" swaps the text and picture (`TeachVisualView`) in place, "Back" returns, and the link and "Got it" appear on the last step.
 - **States:** none beyond default. No hearts, no XP.
 - **Analytics:** `teach_card_view` (lesson_id, card_id).
 - **A11y:** title is a header. A highlighted part reads "Highlighted: ...".

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s02",
-  "version": 3,
+  "version": 5,
   "tracks": [],
   "units": [
     {
@@ -164,7 +164,7 @@
       "unitId": "s02",
       "title": "Name the file, the symptom, the goal",
       "step": "directAI",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 4,
       "basedOn": [
         {
           "label": "Claude Code Docs: Best practices",
@@ -173,16 +173,16 @@
       ],
       "exercises": [
         {
+          "kind": "teachCard",
+          "id": "tc_s02_0001"
+        },
+        {
           "kind": "static",
           "id": "fb_s02_0001"
         },
         {
           "kind": "static",
           "id": "drv_s02_0001"
-        },
-        {
-          "kind": "teachCard",
-          "id": "tc_s02_0001"
         },
         {
           "kind": "static",
@@ -208,12 +208,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s02_0002"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s02_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s02_0002"
         },
         {
           "kind": "static",
@@ -251,12 +251,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s02_0005"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s02_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s02_0005"
         },
         {
           "kind": "static",
@@ -277,7 +277,7 @@
       "unitId": "s02",
       "title": "Set the edges",
       "step": "directAI",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "basedOn": [
         {
           "label": "Claude Code Docs: Best practices",
@@ -290,12 +290,12 @@
       ],
       "exercises": [
         {
-          "kind": "static",
-          "id": "drv_s02_0007"
-        },
-        {
           "kind": "teachCard",
           "id": "tc_s02_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s02_0007"
         },
         {
           "kind": "static",
@@ -337,16 +337,16 @@
       ],
       "exercises": [
         {
+          "kind": "teachCard",
+          "id": "tc_s02_0005"
+        },
+        {
           "kind": "static",
           "id": "ord_s02_0001"
         },
         {
           "kind": "static",
           "id": "drv_s02_0010"
-        },
-        {
-          "kind": "teachCard",
-          "id": "tc_s02_0005"
         },
         {
           "kind": "static",
@@ -1783,8 +1783,41 @@
         }
       ],
       "payload": {
-        "title": "Say what it can't see",
-        "body": "The agent can read your code. It can't read your mind, your users' complaints, or the meeting where you decided how this should work. Put that in the prompt."
+        "title": "Say what the agent cannot see",
+        "body": "The agent can read your code. It cannot read your mind, your users' complaints, or the meeting where you made a decision.",
+        "steps": [
+          {
+            "text": "This prompt is a wish. The agent does not know where to look or what is wrong.",
+            "note": {
+              "label": "Weak",
+              "text": "The upload is broken. Make it nicer."
+            }
+          },
+          {
+            "text": "First add the place: which file or page.",
+            "note": {
+              "label": "Better",
+              "text": "In upload.js, the upload is broken."
+            }
+          },
+          {
+            "text": "Then add the symptom: what happens now.",
+            "note": {
+              "label": "Better still",
+              "text": "In upload.js, files over 5 MB fail with no message."
+            }
+          },
+          {
+            "text": "Then add the goal: what should happen instead. Place, symptom, goal.",
+            "note": {
+              "label": "Good",
+              "text": "In upload.js, files over 5 MB fail with no message. Show \"Too large\" instead."
+            }
+          },
+          {
+            "text": "You can leave out things the AI already knows, such as what a database is."
+          }
+        ]
       }
     },
     {
@@ -1801,8 +1834,34 @@
         }
       ],
       "payload": {
-        "title": "Shouting does not help",
-        "body": "Capital letters and \"IMPORTANT\" are not needed with current models. A calm rule and the reason behind it work better."
+        "title": "Add the reason",
+        "body": "A rule tells the agent what to do. A reason helps it handle cases you did not mention.",
+        "steps": [
+          {
+            "text": "Here is a rule on its own. The agent will follow it in one place.",
+            "note": {
+              "label": "Rule only",
+              "text": "Store prices as whole cents."
+            }
+          },
+          {
+            "text": "With the reason, it also knows to fix the refund code, which has the same problem.",
+            "note": {
+              "label": "Rule and reason",
+              "text": "Store prices as whole cents. Decimals gave us rounding errors on invoices."
+            }
+          },
+          {
+            "text": "You do not need capital letters or \"IMPORTANT\". A calm rule with its reason works better."
+          },
+          {
+            "text": "Saying who uses the thing is a reason too.",
+            "note": {
+              "label": "Who it is for",
+              "text": "Most people open this page on old phones. Load 50 products at a time."
+            }
+          }
+        ]
       }
     },
     {
@@ -1823,8 +1882,30 @@
         }
       ],
       "payload": {
-        "title": "Point at a pattern",
-        "body": "Your project already has good code in it. Name the best example and say \"follow this\". For formats, 3 to 5 varied examples are plenty."
+        "title": "Show an example",
+        "body": "\"Make it clean and friendly\" can mean anything. An example shows exactly what you mean.",
+        "steps": [
+          {
+            "text": "Your project already has good files. Name one and ask the agent to follow it.",
+            "note": {
+              "label": "Point at a file",
+              "text": "Copy how errors/404.html is built. Same layout, same tone."
+            }
+          },
+          {
+            "text": "For a format, show one input and the output you want.",
+            "note": {
+              "label": "Before and after",
+              "text": "2026-03-09 becomes \"Mon 9 Mar\"."
+            }
+          },
+          {
+            "text": "When you give several examples, make them different from each other. Three copies of the normal case teach less than one normal case and two unusual ones."
+          },
+          {
+            "text": "For a design, paste a screenshot. The agent can compare its own result with it."
+          }
+        ]
       }
     },
     {
@@ -1834,6 +1915,7 @@
       "concepts": [
         "scope"
       ],
+      "language": "javascript",
       "basedOn": [
         {
           "label": "Claude Code Docs: Best practices",
@@ -1845,8 +1927,36 @@
         }
       ],
       "payload": {
-        "title": "Small on purpose",
-        "body": "Agents can overbuild: extra files, extra options, helpers nobody needs. Ask for the simplest change that works, and say what must not change."
+        "title": "Say what must not change",
+        "body": "Agents sometimes do more than you asked: extra files, extra options, a cleanup nobody wanted. More code means more for you to check.",
+        "steps": [
+          {
+            "text": "Say what is included and what is not.",
+            "note": {
+              "label": "Clear limits",
+              "text": "Fix the crash in profile.js. Do not touch other files. It must still accept photos up to 10 MB."
+            }
+          },
+          {
+            "text": "Watch for a fix that only fits the test. This line returns the right answer for one name and is wrong for all others.",
+            "code": [
+              "if (name === \"Émile\") return 4;"
+            ],
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "When you only want an answer, say so.",
+            "note": {
+              "label": "Just a question",
+              "text": "Explain how the tax code works. No edits."
+            }
+          },
+          {
+            "text": "After the work, compare what the agent says it did with the files that really changed."
+          }
+        ]
       }
     },
     {
@@ -1867,8 +1977,39 @@
         }
       ],
       "payload": {
-        "title": "Slice it so you can try it",
-        "body": "A good slice ends in something you can click, run, or see. \"The database part\" is not a slice. \"I can add one note\" is."
+        "title": "Build in small slices",
+        "body": "A big request like \"build me a shop\" is hard to check. Cut it into slices, and finish one before you start the next.",
+        "steps": [
+          {
+            "text": "A good slice ends in something you can try yourself.",
+            "flow": {
+              "items": [
+                "Show products",
+                "Add to cart",
+                "Pay",
+                "Email a receipt"
+              ],
+              "active": 0
+            }
+          },
+          {
+            "text": "\"All the database tables\" is not a good slice. There is nothing to try yet.",
+            "note": {
+              "label": "Not a slice",
+              "text": "Create all the database tables."
+            }
+          },
+          {
+            "text": "\"I can add a recipe and see it in a list\" is a good slice. It is small, but it works from the screen to the database.",
+            "note": {
+              "label": "A good slice",
+              "text": "A form with a name and steps, and a list that shows saved recipes. Done when a recipe is still there after a refresh."
+            }
+          },
+          {
+            "text": "Commit each slice when it works. Keep later ideas in your own notes, not in the prompt."
+          }
+        ]
       }
     },
     {

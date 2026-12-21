@@ -5,6 +5,7 @@
   "concepts": [
     "scope"
   ],
+  "language": "javascript",
   "basedOn": [
     {
       "label": "Claude Code Docs: Best practices",
@@ -16,7 +17,35 @@
     }
   ],
   "payload": {
-    "title": "Small on purpose",
-    "body": "Agents can overbuild: extra files, extra options, helpers nobody needs. Ask for the simplest change that works, and say what must not change."
+    "title": "Say what must not change",
+    "body": "Agents sometimes do more than you asked: extra files, extra options, a cleanup nobody wanted. More code means more for you to check.",
+    "steps": [
+      {
+        "text": "Say what is included and what is not.",
+        "note": {
+          "label": "Clear limits",
+          "text": "Fix the crash in profile.js. Do not touch other files. It must still accept photos up to 10 MB."
+        }
+      },
+      {
+        "text": "Watch for a fix that only fits the test. This line returns the right answer for one name and is wrong for all others.",
+        "code": [
+          "if (name === \"Émile\") return 4;"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "When you only want an answer, say so.",
+        "note": {
+          "label": "Just a question",
+          "text": "Explain how the tax code works. No edits."
+        }
+      },
+      {
+        "text": "After the work, compare what the agent says it did with the files that really changed."
+      }
+    ]
   }
 }
