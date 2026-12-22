@@ -58,9 +58,17 @@ final class OnboardingUITests: XCTestCase {
         app.terminate()
     }
 
+    /// XCUITest calls an element behind the pinned footer hittable, and the tap then lands on the
+    /// footer, so the middle of the element must also be above the footer's button.
+    private func isInReach(_ app: XCUIApplication, _ element: XCUIElement) -> Bool {
+        guard element.isHittable else { return false }
+        let footer = app.buttons.matching(NSPredicate(format: "label IN {'Check', 'Continue'}")).firstMatch
+        return !footer.exists || element.frame.midY < footer.frame.minY
+    }
+
     private func scrollAndTap(_ app: XCUIApplication, _ element: XCUIElement) -> Bool {
         for _ in 0..<8 {
-            if element.waitForExistence(timeout: 1), element.isHittable {
+            if element.waitForExistence(timeout: 1), isInReach(app, element) {
                 element.tap()
                 return true
             }

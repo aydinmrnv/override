@@ -56,6 +56,13 @@ struct PathModelTests {
         #expect(path.units[0].total == 3)
     }
 
+    @Test func onlyTheFirstTwoNodesAreNearTheTop() {
+        #expect(model().isCurrentNearTop)
+        #expect(model(completed: ["u01-l01"]).isCurrentNearTop)
+        #expect(!model(completed: ["u01-l01", "u01-l02"]).isCurrentNearTop)
+        #expect(!model(completed: ["u01-l01", "u01-l02", "u01-l03"]).isCurrentNearTop)
+    }
+
     @Test func laterCompletedLessonStaysComplete() {
         // Test out can complete lessons past the current one.
         let path = model(completed: ["u02-l01"])
