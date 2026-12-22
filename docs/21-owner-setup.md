@@ -54,7 +54,7 @@ Without it: analytics are off (nothing is sent).
 - [ ] Fill `contactEmail`, `legalEntity`, `governingLaw`, `effectiveDate` in `web/site.config.json` (`pnpm build:release` fails until set), and get the Terms and Privacy pages reviewed.
 - [ ] Host the site (#11) and put its address in `WEBSITE_BASE_URL` (`ios/Config/Base.xcconfig`).
 
-Without it: the paywall links to Apple's standard EULA for Terms, and the Privacy link is hidden.
+Without it: Profile and the paywall link to Apple's standard EULA for Terms, and the Privacy policy and Support links are hidden.
 
 ## 8. App Store submission (on hold)
 
