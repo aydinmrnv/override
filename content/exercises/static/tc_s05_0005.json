@@ -37,12 +37,34 @@
       },
       {
         "text": "Before a risky call, such as a delete, the browser first asks the other site for permission. That question is called a preflight.",
-        "flow": {
-          "items": [
-            "Page wants to delete",
-            "Browser asks api.com",
-            "Allowed",
-            "Browser sends the delete"
+        "sequence": {
+          "actors": [
+            "Page",
+            "Browser",
+            "api.com"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "delete note 5"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "may app.com delete?"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "yes, allowed",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "delete note 5"
+            }
           ],
           "active": 1
         }
