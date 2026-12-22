@@ -204,6 +204,31 @@ final class AccessibilityAuditTests: XCTestCase {
         app.terminate()
     }
 
+    /// Quitting after an answer asks first, with both choices on screen.
+    private func runQuitAlert(largestText: Bool) {
+        let app = launch(["-UITestExercise", "find"], largestText: largestText)
+        let box = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Database")).firstMatch
+        XCTAssertTrue(box.waitForExistence(timeout: 10))
+        box.tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        app.buttons["Quit lesson"].tap()
+        XCTAssertTrue(app.alerts.buttons["Keep going"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alerts.buttons["Quit"].exists)
+        keepScreenshot(app, name: "quit-alert-\(largestText ? "largest" : "default")")
+        app.alerts.buttons["Keep going"].tap()
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        app.terminate()
+    }
+
+    func testQuitAlertDefaultTextSize() {
+        runQuitAlert(largestText: false)
+    }
+
+    func testQuitAlertLargestTextSize() {
+        runQuitAlert(largestText: true)
+    }
+
     func testResultBannerDefaultTextSize() {
         runResultBanner(largestText: false)
     }
