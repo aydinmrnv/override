@@ -7,8 +7,15 @@ import { fail, pass, type CheckResult } from "./types.ts";
 
 export const LINK_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 10_000;
-/** Tries per link when the connection itself fails. A status the site sends, such as 404, is final. */
+/**
+ * Tries per link when the connection itself fails, or when the site says "too many requests",
+ * which is about us and not about the page. Any other status, such as 404, is final.
+ */
 const ATTEMPTS = 3;
+const TOO_MANY_REQUESTS = 429;
+/** A site that asks us to slow down gets this many times the usual wait, or what it asks for. */
+const BUSY_DELAY_FACTOR = 10;
+const MAX_BUSY_DELAY_MS = 60_000;
 
 type CacheFile = Record<string, { status: number; checkedAt: string }>;
 
@@ -76,16 +83,18 @@ export class LinkChecker {
   }
 
   private async request(url: string): Promise<number | string> {
-    let result: number | string = "";
-    for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-      if (attempt > 1) await new Promise((resolve) => setTimeout(resolve, this.retryDelayMs * (attempt - 1)));
-      result = await this.requestOnce(url);
-      if (typeof result === "number") break;
+    for (let attempt = 1; ; attempt++) {
+      const { result, retryAfterMs } = await this.requestOnce(url);
+      const isBusy = result === TOO_MANY_REQUESTS;
+      if (attempt === ATTEMPTS || (typeof result === "number" && !isBusy)) return result;
+      const wait = isBusy
+        ? Math.min(retryAfterMs ?? this.retryDelayMs * BUSY_DELAY_FACTOR * attempt, MAX_BUSY_DELAY_MS)
+        : this.retryDelayMs * attempt;
+      await new Promise((resolve) => setTimeout(resolve, wait));
     }
-    return result;
   }
 
-  private async requestOnce(url: string): Promise<number | string> {
+  private async requestOnce(url: string): Promise<{ result: number | string; retryAfterMs?: number }> {
     try {
       const res = await this.fetchImpl(url, {
         method: "GET",
@@ -94,12 +103,14 @@ export class LinkChecker {
         headers: { "user-agent": "content-pipeline-link-check/1.0" },
       });
       await res.body?.cancel().catch(() => {});
-      return res.status;
+      // Seconds. The header can also be a date, which no source of ours sends.
+      const retryAfter = Number(res.headers.get("retry-after") || NaN);
+      return { result: res.status, ...(retryAfter >= 0 ? { retryAfterMs: retryAfter * 1000 } : {}) };
     } catch (e) {
-      if (!(e instanceof Error)) return String(e);
+      if (!(e instanceof Error)) return { result: String(e) };
       // Node's fetch wraps the useful part (ENOTFOUND, ECONNREFUSED...) in `cause`.
       const code = (e.cause as { code?: string } | undefined)?.code;
-      return code ? `${e.message} (${code})` : e.message;
+      return { result: code ? `${e.message} (${code})` : e.message };
     }
   }
 

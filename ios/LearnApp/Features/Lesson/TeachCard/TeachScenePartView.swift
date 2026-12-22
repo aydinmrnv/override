@@ -153,7 +153,7 @@ struct TeachScenePartView: View {
     /// "Web server, 203.0.113.7". A marked item is read as highlighted, and so is a part the
     /// text talks about when none of its items is.
     private var spoken: Text {
-        let items = (part.items ?? []).enumerated().map { index, item in
+        let items: [String?] = (part.items ?? []).enumerated().map { index, item in
             let line = [item.label, item.value].compactMap(\.self).joined(separator: " ")
             return index == part.marked ? String(localized: "Highlighted: \(line)") : line
         }

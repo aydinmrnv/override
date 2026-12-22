@@ -117,7 +117,8 @@ struct TeachMapTests {
     @Test func thePathStartsAndEndsAtThePlaces() throws {
         let path = TeachMap(places: [paris, sydney], trip: .init(from: 0, to: 1)).path(points: 5)
         #expect(path.count == 5)
-        for (point, place) in [(try #require(path.first), paris), (try #require(path.last), sydney)] {
+        let (first, last) = (try #require(path.first), try #require(path.last))
+        for (point, place) in [(first, paris), (last, sydney)] {
             #expect(abs(point.latitude - place.latitude) < 0.001)
             #expect(abs(point.longitude - place.longitude) < 0.001)
         }

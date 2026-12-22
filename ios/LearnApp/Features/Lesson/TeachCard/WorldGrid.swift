@@ -11,7 +11,7 @@ nonisolated enum WorldGrid {
 
     /// The column and row of every cell with land in its middle.
     static let land: [(column: Int, row: Int)] = map.split(separator: "\n").enumerated().flatMap { row, line in
-        line.enumerated().compactMap { column, character in character == "#" ? (column, row) : nil }
+        line.enumerated().compactMap { column, character in character == "#" ? (column: column, row: row) : nil }
     }
 
     private static let map = """
