@@ -140,6 +140,79 @@ final class AccessibilityAuditTests: XCTestCase {
         }
     }
 
+    /// Answers a one-tap exercise and checks the result banner: Continue is on screen without
+    /// scrolling, part of the exercise stays above the banner, and its end can be read there.
+    private func runResultBanner(largestText: Bool) {
+        let size = largestText ? "largest" : "default"
+        for (name, choice) in [("find", "Server 1"), ("find", "Database")] {
+            let app = launch(["-UITestExercise", name], largestText: largestText)
+            // Other boxes name this one in their label ("connects to Server 1").
+            let box = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", choice)).firstMatch
+            XCTAssertTrue(box.waitForExistence(timeout: 10))
+            box.tap()
+            let checkFrame = app.buttons["Check"].frame
+            app.buttons["Check"].tap()
+            let next = app.buttons["Continue"]
+            XCTAssertTrue(next.waitForExistence(timeout: 5))
+            // Let the banner finish sliding in.
+            Thread.sleep(forTimeInterval: 1)
+            XCTAssertTrue(next.isHittable, "Continue is off screen at \(size) text")
+            XCTAssertTrue(app.windows.firstMatch.frame.contains(next.frame))
+            XCTAssertEqual(next.frame.midY, checkFrame.midY, accuracy: 2, "Continue moved from where Check was")
+            XCTAssertEqual(next.frame.width, checkFrame.width, accuracy: 2)
+            keepScreenshot(app, name: "banner-\(name)-\(choice)-\(size)")
+            // One audit is enough: the banner is the same view either way, and each one is slow.
+            if choice == "Server 1" { audit(app, screen: "Result banner, \(size)") }
+            app.terminate()
+        }
+    }
+
+    /// Picks a move in Drive the Agent. The transcript scrolls as it grows, so this waits until
+    /// the card is above the Send button and has stopped moving before it taps.
+    private func choose(_ move: String, in app: XCUIApplication) {
+        let card = app.buttons[move]
+        let send = app.buttons["Send"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "\(move) never appeared")
+        var last = CGRect.null
+        for _ in 0..<20 where card.frame != last || card.frame.maxY > send.frame.minY {
+            if card.frame == last { app.swipeUp(velocity: .slow) }
+            last = card.frame
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        card.tap()
+        let picked = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: send)
+        XCTAssertEqual(XCTWaiter.wait(for: [picked], timeout: 5), .completed, "\(move) was not picked")
+    }
+
+    /// Plays Drive the Agent to the end: the last outcome sits above the banner.
+    func testDriveOutcomeStaysAboveTheBanner() {
+        let app = launch(["-UITestExercise", "drive"], largestText: false)
+        let moves = [
+            "Great, merge it.", "Run the cart tests and show me the output.",
+            "Fix the code, not the tests. Keep going until they pass.",
+        ]
+        for move in moves {
+            choose(move, in: app)
+            app.buttons["Send"].tap()
+        }
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot(app, name: "banner-drive-default")
+        let outcome = app.staticTexts["16 passed. The coupon applies once."]
+        let title = app.staticTexts["Not quite."]
+        XCTAssertTrue(outcome.exists && title.exists)
+        XCTAssertLessThanOrEqual(outcome.frame.maxY, title.frame.minY)
+        app.terminate()
+    }
+
+    func testResultBannerDefaultTextSize() {
+        runResultBanner(largestText: false)
+    }
+
+    func testResultBannerLargestTextSize() {
+        runResultBanner(largestText: true)
+    }
+
     /// Opens the lesson, checkpoint and locked boss cards on the path, audits them, and keeps a
     /// screenshot of each.
     private func runPathCards(largestText: Bool) {
