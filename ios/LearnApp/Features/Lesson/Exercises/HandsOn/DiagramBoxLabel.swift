@@ -39,25 +39,30 @@ struct DiagramBoxLabel: View {
         .contentShape(shape)
     }
 
-    @ViewBuilder private var corner: some View {
+    private var corner: some View {
+        HStack(spacing: Spacing.xxs) {
+            if let badge = state.badge {
+                Text(verbatim: badge)
+                    .font(LearnFont.caption.weight(.bold))
+                    .foregroundStyle(LearnColor.textOnAccent)
+                    .padding(.horizontal, Spacing.xs)
+                    .padding(.vertical, Spacing.xxs / 2)
+                    .background(LearnColor.accent, in: Capsule())
+            }
+            cornerIcon
+        }
+        .padding(Spacing.xxs)
+    }
+
+    @ViewBuilder private var cornerIcon: some View {
         if state.status == .correct || state.status == .incorrect {
             Image(systemName: state.status == .correct ? "checkmark.circle.fill" : "xmark.circle.fill")
                 .font(LearnFont.callout)
                 .foregroundStyle(border)
-                .padding(Spacing.xxs)
         } else if state.isRemovable {
             Image(systemName: "xmark.circle.fill")
                 .font(LearnFont.callout)
                 .foregroundStyle(LearnColor.textSecondary)
-                .padding(Spacing.xxs)
-        } else if let badge = state.badge {
-            Text(verbatim: badge)
-                .font(LearnFont.caption.weight(.bold))
-                .foregroundStyle(LearnColor.textOnAccent)
-                .padding(.horizontal, Spacing.xs)
-                .padding(.vertical, Spacing.xxs / 2)
-                .background(LearnColor.accent, in: Capsule())
-                .padding(Spacing.xxs)
         }
     }
 

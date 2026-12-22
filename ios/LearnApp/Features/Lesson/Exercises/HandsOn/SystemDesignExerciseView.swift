@@ -40,7 +40,9 @@ struct SystemDesignExerciseView: ExerciseView {
             canCheck: isRunning || canCommit,
             isAnswered: result != nil,
             onCheck: check,
-            checkTitle: buttonTitle
+            checkTitle: buttonTitle,
+            scrollTarget: scrollTarget,
+            caption: caption
         ) {
             stage
         } answer: {
@@ -72,9 +74,25 @@ struct SystemDesignExerciseView: ExerciseView {
     @ViewBuilder private var footer: some View {
         if graded == nil {
             controls
-        } else {
-            RunLog(stops: Array(run.prefix(shownStops)), payload: payload)
+        } else if result != nil {
+            RunLog(stops: run, payload: payload)
         }
+    }
+
+    /// During the run the diagram follows the request. After it, the last stop comes on screen.
+    private var scrollTarget: AnyHashable? {
+        if isRunning { return currentStop.map { AnyHashable($0.nodeId) } }
+        return result != nil && !run.isEmpty ? AnyHashable(RunLog.lastStopId) : nil
+    }
+
+    /// The current stop, right above Skip, so it is readable wherever the diagram is scrolled.
+    /// Capped in size to leave room for the diagram; the log after the run scales fully.
+    private var caption: AnyView? {
+        guard isRunning, let currentStop else { return nil }
+        return AnyView(
+            RunStopRow(stop: currentStop, payload: payload)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        )
     }
 
     /// Where the request is right now.
@@ -123,18 +141,7 @@ struct SystemDesignExerciseView: ExerciseView {
                 }
             }
         case .trace:
-            HStack {
-                Text("Stop \(trace.count) of \(payload.path?.count ?? 0)")
-                    .font(LearnFont.callout)
-                    .foregroundStyle(LearnColor.textSecondary)
-                    .monospacedDigit()
-                Spacer()
-                Button("Undo") { trace.removeLast() }
-                    .font(LearnFont.callout.weight(.semibold))
-                    .foregroundStyle(LearnColor.accent)
-                    .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget)
-                    .disabled(trace.isEmpty)
-            }
+            TraceBar(count: trace.count, total: payload.path?.count ?? 0) { trace.removeLast() }
         case .find:
             if (payload.answerNodeIds?.count ?? 0) > 1 {
                 Text("Tap every part that applies.")
@@ -218,8 +225,12 @@ struct SystemDesignExerciseView: ExerciseView {
         guard !run.isEmpty else { return }
         while shownStops < run.count, result == nil {
             shownStops += 1
-            AccessibilityNotification.Announcement(run[shownStops - 1].note).post()
-            try? await Task.sleep(for: .seconds(voiceOverEnabled ? RunPace.voiceOver : RunPace.normal))
+            let spoken = RunStopRow.spoken(run[shownStops - 1], in: payload)
+            // High priority, so the result banner's announcement can't cut off the last stop.
+            var announcement = AttributedString(spoken)
+            announcement.accessibilitySpeechAnnouncementPriority = .high
+            AccessibilityNotification.Announcement(announcement).post()
+            try? await Task.sleep(for: .seconds(voiceOverEnabled ? RunPace.voiceOver(for: spoken) : RunPace.normal))
             if Task.isCancelled { return }
         }
         finish()
@@ -248,11 +259,12 @@ struct SystemDesignExerciseView: ExerciseView {
                 state.isEmptySlot = true
             }
         }
-        if payload.mode == .trace, graded == nil {
+        if payload.mode == .trace {
+            // The learner's order stays on the boxes, to compare with the real run.
             let stops = trace.indices.filter { trace[$0] == node.id }.map { String($0 + 1) }
             if !stops.isEmpty {
                 state.badge = stops.joined(separator: ", ")
-                state.status = .selected
+                if graded == nil { state.status = .selected }
             }
         }
         if payload.mode == .find {
@@ -269,60 +281,10 @@ struct SystemDesignExerciseView: ExerciseView {
         if let last = seen.last {
             state.status = last.failed ? .incorrect : (node.isSlot ? .correct : .visited)
         }
+        if payload.mode == .trace, result != nil, let isRight = traceMark(payload, trace: trace, nodeId: node.id) {
+            state.status = isRight ? .correct : .incorrect
+        }
         return state
-    }
-}
-
-/// Seconds the request rests at each stop.
-private enum RunPace {
-    static let normal = 1.1
-    static let voiceOver = 3.0
-}
-
-/// The requirements a design has to meet.
-private struct FactList: View {
-    let facts: [String]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            ForEach(facts, id: \.self) { fact in
-                Label {
-                    Text(verbatim: fact)
-                        .fixedSize(horizontal: false, vertical: true)
-                } icon: {
-                    Image(systemName: "smallcircle.filled.circle")
-                        .foregroundStyle(LearnColor.accent)
-                        .accessibilityHidden(true)
-                }
-                .font(LearnFont.callout)
-                .foregroundStyle(LearnColor.textPrimary)
-            }
-        }
-    }
-}
-
-/// What happened at each stop, so there is time to read it after the request moved on.
-private struct RunLog: View {
-    let stops: [SystemRunStop]
-    let payload: SystemDesignPayload
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            ForEach(Array(stops.enumerated()), id: \.offset) { _, stop in
-                Label {
-                    Text(verbatim: "\(payload.node(id: stop.nodeId)?.label ?? ""): \(stop.note)")
-                        .fixedSize(horizontal: false, vertical: true)
-                } icon: {
-                    Image(systemName: stop.failed ? "xmark.circle.fill" : "checkmark.circle.fill")
-                        .foregroundStyle(stop.failed ? LearnColor.error : LearnColor.success)
-                        .accessibilityLabel(stop.failed ? Text("Failed") : Text("Passed"))
-                }
-                .font(LearnFont.callout)
-                .foregroundStyle(LearnColor.textPrimary)
-                .transition(.opacity)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
