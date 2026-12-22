@@ -16,6 +16,8 @@ struct RootView: View {
         Group {
             if let exercise = Self.uiTestExercise {
                 StaticExerciseView(exercise: exercise) { _ in }
+            } else if Self.isUITestSparkStore {
+                SparkStoreView(seller: SparkStorePreviewSeller())
             } else if onboarding.hasOnboarded {
                 MainTabsView()
             } else {
@@ -32,6 +34,16 @@ struct RootView: View {
         UserDefaults.standard.string(forKey: "UITestExercise").flatMap(HandsOnPreviewData.exercise(named:))
         #else
         nil
+        #endif
+    }
+
+    /// `-UITestSparkStore` opens the Spark store with sample packs, because the App Store has no
+    /// products in CI. Debug builds only.
+    private static var isUITestSparkStore: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-UITestSparkStore")
+        #else
+        false
         #endif
     }
 }
