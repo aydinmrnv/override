@@ -80,8 +80,8 @@ struct SystemDiagram: View {
                 if let requestAt, let anchor = bounds[requestAt] {
                     let rect = proxy[anchor]
                     requestDot
-                        // On the corner, so it never covers the box's icon or name.
-                        .position(x: rect.minX + Spacing.xs, y: rect.minY)
+                        // On the lower corner, so it never covers the box's icon, name or stop number.
+                        .position(x: rect.minX + Spacing.xs, y: rect.maxY)
                 }
             }
             .allowsHitTesting(false)

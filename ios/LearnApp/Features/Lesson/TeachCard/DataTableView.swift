@@ -93,7 +93,8 @@ struct DataTableView: View {
             ForEach(table.rows.indices, id: \.self) { row in
                 // Rows have no column names above them, so the first needs a line only under a name.
                 if row > 0 || table.name != nil { Divider() }
-                ForEach(table.columns.indices, id: \.self) { column in
+                // An empty cell has nothing to say without its column above it.
+                ForEach(table.columns.indices.filter { !table.rows[row][$0].isEmpty }, id: \.self) { column in
                     valueCell(
                         cell(named(row: row, column: column)).frame(maxWidth: .infinity, alignment: .leading),
                         row: row, column: column
@@ -105,11 +106,12 @@ struct DataTableView: View {
 
     // MARK: Cells
 
-    /// "city: Oslo". A column without a name is only its value.
+    /// "city: Oslo", or "Fits? yes". A column without a name is only its value.
     private func named(row: Int, column: Int) -> String {
         let name = table.columns[column]
         let value = table.rows[row][column]
-        return name.isEmpty ? value : "\(name): \(value)"
+        if name.isEmpty { return value }
+        return name.hasSuffix("?") ? "\(name) \(value)" : "\(name): \(value)"
     }
 
     private func valueCell(_ cell: some View, row: Int, column: Int) -> some View {

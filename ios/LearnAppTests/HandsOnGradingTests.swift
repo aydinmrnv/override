@@ -106,6 +106,10 @@ struct PackContextGradingTests {
         #expect(SoftBreaks.adding(to: "localhost:3000") == "localhost:\u{200B}3000")
         #expect(SoftBreaks.adding(to: "deleted_at") == "deleted_\u{200B}at")
         #expect(SoftBreaks.adding(to: "Version 3.5.") == "Version 3.5.")
+        #expect(SoftBreaks.adding(to: "crash()") == "crash()")
+        #expect(SoftBreaks.adding(to: "until...") == "until...")
+        #expect(SoftBreaks.adding(to: "\"reset/\"") == "\"reset/\"")
+        #expect(SoftBreaks.adding(to: "find(\"Dune\")") == "find(\u{200B}\"Dune\")")
         #expect(SoftBreaks.adding(to: "At 10:30: go") == "At 10:30: go")
     }
 }

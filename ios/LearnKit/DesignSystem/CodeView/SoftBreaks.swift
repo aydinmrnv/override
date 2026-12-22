@@ -15,6 +15,14 @@ public enum SoftBreaks {
 
     private static let joints: Set<Character> = ["_", ".", "/", "@", ":", "("]
 
+    /// Keeps "()", "..." and a closing quote together, so none of them starts a line.
+    static func allowsBreak(after character: Character, before next: Character) -> Bool {
+        if next.isWhitespace || ")]},;:".contains(next) { return false }
+        if next == "." { return character != "." }
+        if "\"'`".contains(next) { return "([{,=".contains(character) }
+        return true
+    }
+
     /// Adds a break after each joint between a letter and the next part. Numbers such as "3.14"
     /// and "10:30" stay whole.
     public static func adding(to text: String) -> String {
@@ -23,7 +31,7 @@ public enum SoftBreaks {
         for (index, character) in characters.enumerated() {
             result.append(character)
             guard joints.contains(character), index > 0, index + 1 < characters.count,
-                  characters[index - 1].isLetter, !characters[index + 1].isWhitespace else { continue }
+                  characters[index - 1].isLetter, allowsBreak(after: character, before: characters[index + 1]) else { continue }
             result += mark
         }
         return result

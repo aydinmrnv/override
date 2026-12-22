@@ -192,7 +192,7 @@ struct CodeLineRow: View {
     static func segments(for tokens: [CodeToken], softBreaks: Bool = false) -> [Segment] {
         var result: [Segment] = []
         var run = AttributedString()
-        for token in tokens {
+        for (position, token) in tokens.enumerated() {
             if case .blank(let index) = token.kind {
                 if !run.characters.isEmpty { result.append(.code(run)) }
                 run = AttributedString()
@@ -202,7 +202,11 @@ struct CodeLineRow: View {
             var text = token.text
             if softBreaks {
                 text = SoftBreaks.adding(to: text)
-                if token.kind == .punctuation { text += SoftBreaks.mark }
+                if token.kind == .punctuation, let last = token.text.last,
+                   let next = tokens.dropFirst(position + 1).first?.text.first,
+                   SoftBreaks.allowsBreak(after: last, before: next) {
+                    text += SoftBreaks.mark
+                }
             }
             var piece = AttributedString(text)
             piece.foregroundColor = token.kind.color
