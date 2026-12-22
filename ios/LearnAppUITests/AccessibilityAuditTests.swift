@@ -154,6 +154,11 @@ final class AccessibilityAuditTests: XCTestCase {
                 app.buttons["Send"].tap()
                 XCTAssertTrue(app.staticTexts["Rewind. Try another move."].waitForExistence(timeout: 5))
                 keepScreenshot(app, name: "drive-rewind")
+                choose("Run the cart tests and show me the output.", in: app)
+                app.buttons["Send"].tap()
+                XCTAssertTrue(app.buttons["Delete the failing tests."].waitForExistence(timeout: 5))
+                sleep(1)
+                keepScreenshot(app, name: "drive-move-2")
             }
             app.terminate()
         }
@@ -217,7 +222,9 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot(app, name: "banner-drive-default")
-        let outcome = app.staticTexts["16 passed. The coupon applies once."]
+        // Spoken as one row: "Good move", then the text.
+        let outcome = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label ENDSWITH %@", "16 passed. The coupon applies once.")).firstMatch
         let title = app.staticTexts["Not quite."]
         XCTAssertTrue(outcome.exists && title.exists)
         XCTAssertTrue(app.staticTexts["Move 1: Run the cart tests and show me the output."].exists)

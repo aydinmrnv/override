@@ -659,7 +659,7 @@ Folder `Features/Profile/`.
 | Reminders | Streak reminder | Toggle | On if permission granted | Fires only if today's goal isn't done |
 | Reminders | Reminder time | Picker: "Automatic" or a custom time | Automatic | Automatic row shows "Around {time}" once learned, else "7:00 PM" |
 | Reminders | {dailyName} | Toggle | On if permission granted | Fires 9:00 AM local *(decision)* |
-| Reminders | (footer when permission denied) | Button "Turn on notifications in Settings" | | Opens `UIApplication.openNotificationSettingsURLString` |
+| Reminders | (footer when notifications are off) | Text "Notifications are off, so reminders won't arrive." and a button | | Never asked: "Turn on notifications" shows the system prompt, and so does switching a reminder on. Denied: "Turn on notifications in Settings" opens `UIApplication.openNotificationSettingsURLString` |
 | Feedback | Haptics | Toggle | On | Existing key `settings.hapticsEnabled` |
 | Feedback | Sounds | Toggle | Off | |
 | Purchases | Restore purchases | Button | | `Purchases.shared.restorePurchases()`. Result alert: "Purchases restored." or "No purchases found for this Apple ID." |

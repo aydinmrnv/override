@@ -20,7 +20,7 @@ struct ReminderSettingsSection: View {
     private func content(_ notifications: Notifications) -> some View {
         @Bindable var notifications = notifications
         Section {
-            Toggle("Streak reminder", isOn: $notifications.settings.streakEnabled)
+            Toggle("Streak reminder", isOn: askingFirst($notifications.settings.streakEnabled, notifications))
             if notifications.settings.streakEnabled {
                 Toggle(isOn: automatic(notifications)) {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -34,24 +34,50 @@ struct ReminderSettingsSection: View {
                     DatePicker("Reminder time", selection: customTime(notifications), displayedComponents: .hourAndMinute)
                 }
             }
-            Toggle(isOn: $notifications.settings.dailyCatchEnabled) {
+            Toggle(isOn: askingFirst($notifications.settings.dailyCatchEnabled, notifications)) {
                 Text(verbatim: Brand.dailyPuzzleName)
             }
         } header: {
             Text("Reminders")
         } footer: {
             if !notifications.isAuthorized {
-                Button("Turn on notifications in Settings") {
-                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-                        UIApplication.shared.open(url)
-                    }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Notifications are off, so reminders won't arrive.")
+                    turnOnButton(notifications)
+                        .frame(minHeight: Size.minTouchTarget)
                 }
-                .frame(minHeight: Size.minTouchTarget)
             } else {
                 Text("At most one streak reminder a day, only if today's goal isn't done.")
             }
         }
         .listRowBackground(LearnColor.surface)
+    }
+
+    /// The system prompt if it was never shown, otherwise iOS Settings.
+    @ViewBuilder
+    private func turnOnButton(_ notifications: Notifications) -> some View {
+        if notifications.isUndetermined {
+            Button("Turn on notifications") {
+                Task { await notifications.requestPermissionIfNeeded() }
+            }
+        } else {
+            Button("Turn on notifications in Settings") {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+        }
+    }
+
+    /// Switching a reminder on also shows the system prompt if the learner never saw it.
+    private func askingFirst(_ setting: Binding<Bool>, _ notifications: Notifications) -> Binding<Bool> {
+        Binding(
+            get: { setting.wrappedValue },
+            set: { isOn in
+                setting.wrappedValue = isOn
+                if isOn { Task { await notifications.requestPermissionIfNeeded() } }
+            }
+        )
     }
 
     private var learnedMinutes: Int {
