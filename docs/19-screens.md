@@ -644,7 +644,7 @@ Folder `Features/Profile/`.
   3. Streak calendar: current month grid, done days filled, frozen days with a snowflake glyph, today outlined. Swipe or arrows for previous months (6 months back).
   4. {Sparks} card: balance; free: "Free {Sparks} refill to 10 every day."; paid: "{monthly} {Sparks} every month. Next grant {date}." Button "Get more" (opens `SparkStoreView`).
   5. Streak freezes: "{n} streak freezes ready."
-  6. Plan card: free: "{appName} Pro: unlimited hearts, more {Sparks}, boss levels." `PrimaryButton` "See plans" (paywall, trigger `profile` *(new trigger value)*); trial: "Free trial ends {date}" + "Manage"; paid: plan name, "Renews {date}" or "Lifetime", "Manage subscription" (system `manageSubscriptionsSheet`; hidden for lifetime).
+  6. Plan card: free: "{appName} Pro: unlimited hearts, more {Sparks}, boss levels." `PrimaryButton` "See plans" (paywall, trigger `profile` *(new trigger value)*); trial: "Free trial ends {date}" + "Manage"; paid: plan name, "Renews {date}" ("Ends {date}" once cancelled) or "Lifetime", "Manage subscription" (system `manageSubscriptionsSheet`; hidden for lifetime).
 - **States:** loading: local values render immediately; server values (Sparks, plan) show last cached and refresh silently. Offline: same, with `OfflineBanner`.
 - **Analytics:** none on view.
 - **A11y:** stat tiles read "Current streak, 12 days". Calendar days read "December 3, done". Gear is "Settings".
@@ -840,7 +840,7 @@ Local notifications only at launch (`Services/Notifications.swift`). The system 
 | Streak reminder (streak 0) | Same | "Got 5 minutes?" | "One short lesson starts a new streak." | `learn://path` |
 | Streak at risk, freeze ready | Same, if a freeze is available | "Your streak misses you." | "You have a freeze, but a lesson is better." | `learn://path` |
 | {dailyName} | 9:00 AM local, if enabled and today's puzzle is unsolved | "Today's {dailyName} is live." | "Can you catch it faster than everyone else?" | `learn://daily/play` |
-| Trial ending | 2 days before the trial ends (scheduled at purchase from the `pro` entitlement's expiration date in RevenueCat `CustomerInfo`) | "Your free trial ends in 2 days." | "After that it's {annualPrice}/year. Manage it any time in Settings." | `learn://path` |
+| Trial ending | 2 days before the trial ends, unless it was cancelled (scheduled at purchase from the `pro` entitlement's expiration date in RevenueCat `CustomerInfo`) | "Your free trial ends in 2 days." | "After that it's {annualPrice}/year. Manage it any time in Settings." | `learn://path` |
 
 - Reminders are rescheduled on app launch, lesson complete, and settings change. Completing the goal cancels today's reminder.
 - **Analytics:** `notification_open` (kind: `streak`, `daily_bug`, `trial_end`).
