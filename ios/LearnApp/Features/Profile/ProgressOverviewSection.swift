@@ -28,6 +28,8 @@ struct ProgressOverviewSection: View {
                         lessons(progress.completedLessonIds.count)
                     }
                 }
+                // The List rounds the section's corners, which would cut into the first tile.
+                .padding(.top, isGuest ? 0 : Spacing.xs)
                 freezes(progress.streak.freezes)
             }
             .listRowInsets(EdgeInsets())
@@ -42,6 +44,9 @@ struct ProgressOverviewSection: View {
                 .font(LearnFont.headline)
                 .foregroundStyle(LearnColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
+                // Clear of the section's rounded corner, in line with the other section headers.
+                .padding(.horizontal, Spacing.sm)
+                .padding(.top, Spacing.xs)
             SecondaryButton("Save your progress", action: onSaveProgress)
         }
         .padding(.bottom, Spacing.xs)
@@ -109,6 +114,7 @@ struct ProgressOverviewSection: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .font(LearnFont.footnote)
+        .padding(.horizontal, Spacing.sm)
         .padding(.vertical, Spacing.xs)
     }
 }
