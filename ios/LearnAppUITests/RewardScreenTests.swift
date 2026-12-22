@@ -84,6 +84,21 @@ final class RewardScreenTests: XCTestCase {
         }
     }
 
+    func testStreakMilestones() {
+        for look in Self.looks {
+            for screen in ["milestone-7", "milestone-100"] {
+                let app = open(screen, look)
+                XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 10))
+                XCTAssertTrue(app.buttons["Continue"].isHittable)
+                XCTAssertTrue(app.buttons["Share"].isHittable)
+                // After the celebration.
+                Thread.sleep(forTimeInterval: 2)
+                keepScreenshot(app, "\(screen)-\(look.name)")
+                app.terminate()
+            }
+        }
+    }
+
     func testDailyCatchArchive() {
         for look in Self.looks {
             let app = open("daily-archive", look)

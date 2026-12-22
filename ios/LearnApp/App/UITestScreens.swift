@@ -28,6 +28,8 @@ enum UITestScreens {
             OutOfSparksSheet(context: .live, cost: 1, onContinueWithout: {}, onKeepGoing: {}, onGetSparks: {})
                 .environment(SparksStore(defaults: UserDefaults(suiteName: "uitest.sparks.empty") ?? .standard))
         })
+        case "milestone-7": AnyView(StreakMilestoneView(growth: .preview(to: 7, earnedFreeze: true)) {})
+        case "milestone-100": AnyView(StreakMilestoneView(growth: .preview(to: 100, earnedFreeze: false)) {})
         default: nil
         }
     }
