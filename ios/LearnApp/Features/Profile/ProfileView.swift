@@ -6,6 +6,8 @@ import SwiftUI
 struct ProfileView: View {
     @AppStorage(Haptics.enabledKey) private var hapticsEnabled = Haptics.enabledByDefault
     @AppStorage(Analytics.enabledKey) private var shareAnalytics = Analytics.enabledByDefault
+    @State private var plan = PlanSection.Presented()
+    @State private var account = AccountSection.Presented()
 
     var body: some View {
         NavigationStack {
@@ -13,7 +15,7 @@ struct ProfileView: View {
                 OfflineBanner(message: Text("You're offline. Signing in, restoring, and buying need a connection."))
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
-                PlanSection()
+                PlanSection(presented: $plan)
                 Section {
                     Toggle(isOn: $hapticsEnabled) {
                         VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -47,7 +49,7 @@ struct ProfileView: View {
                 }
                 .listRowBackground(LearnColor.surface)
                 ReminderSettingsSection()
-                AccountSection()
+                AccountSection(presented: $account)
                 #if DEBUG
                 TesterToolsSection()
                 #endif
@@ -55,6 +57,8 @@ struct ProfileView: View {
             .scrollContentBackground(.hidden)
             .background(LearnColor.background)
             .navigationTitle("Profile")
+            .planPresentations($plan)
+            .accountPresentations($account)
         }
     }
 }

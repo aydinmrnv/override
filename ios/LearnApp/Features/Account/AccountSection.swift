@@ -5,11 +5,14 @@ import SwiftUI
 /// guests, Sign out for signed-in learners, and Delete account or Reset progress.
 struct AccountSection: View {
     @Environment(AuthService.self) private var auth: AuthService?
-    @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
-    @Environment(HeartsStore.self) private var hearts: HeartsStore?
-    @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
-    @State private var showsSignIn = false
-    @State private var confirmsSignOut = false
+    /// Owned by `ProfileView`, which presents it with `accountPresentations`.
+    @Binding var presented: Presented
+
+    /// What the account rows can open.
+    struct Presented {
+        var signIn = false
+        var signOut = false
+    }
 
     var body: some View {
         if let auth, auth.isAvailable {
@@ -28,11 +31,11 @@ struct AccountSection: View {
                         .foregroundStyle(LearnColor.textPrimary)
                 }
                 if auth.isSignedIn {
-                    Button { confirmsSignOut = true } label: {
+                    Button { presented.signOut = true } label: {
                         Text("Sign out", comment: "Settings button.")
                     }
                 } else {
-                    Button { showsSignIn = true } label: {
+                    Button { presented.signIn = true } label: {
                         Text("Sign in with Apple", comment: "Settings button for guests. Opens the sign in prompt.")
                     }
                 }
@@ -52,21 +55,35 @@ struct AccountSection: View {
                 Text("Account", comment: "Settings section header.")
             }
             .listRowBackground(LearnColor.surface)
-            .sheet(isPresented: $showsSignIn) { SignInPromptView() }
+        }
+    }
+}
+
+extension View {
+    /// Presents what `AccountSection` opens. Attach it to the List, never to a Section or a row:
+    /// SwiftUI applies a Section's modifiers to every row, and the sheet then never stays open.
+    func accountPresentations(_ presented: Binding<AccountSection.Presented>) -> some View {
+        modifier(AccountPresentations(presented: presented))
+    }
+}
+
+private struct AccountPresentations: ViewModifier {
+    @Binding var presented: AccountSection.Presented
+    @Environment(AuthService.self) private var auth: AuthService?
+    @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
+    @Environment(HeartsStore.self) private var hearts: HeartsStore?
+    @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $presented.signIn) { SignInPromptView() }
             .confirmationDialog(
                 Text("Sign out?", comment: "Sign out dialog title."),
-                isPresented: $confirmsSignOut,
+                isPresented: $presented.signOut,
                 titleVisibility: .visible
             ) {
                 Button(role: .destructive) {
-                    Task {
-                        // Upload what is still queued, so it is on the account as promised.
-                        await progressSync?.flush()
-                        await auth.signOut()
-                        // The device record stays: the server has no download yet (#212), so
-                        // signing back in finds the same path.
-                        LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: nil, sync: progressSync)
-                    }
+                    Task { await signOut() }
                 } label: {
                     Text("Sign out", comment: "Confirms sign out.")
                 }
@@ -77,6 +94,14 @@ struct AccountSection: View {
                     comment: "Sign out dialog message."
                 )
             }
-        }
+    }
+
+    private func signOut() async {
+        // Upload what is still queued, so it is on the account as promised.
+        await progressSync?.flush()
+        await auth?.signOut()
+        // The device record stays: the server has no download yet (#212), so signing back in
+        // finds the same path.
+        LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: nil, sync: progressSync)
     }
 }
