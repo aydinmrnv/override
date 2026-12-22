@@ -1,0 +1,163 @@
+{
+  "id": "rq_s54_0001",
+  "type": "runQuery",
+  "unitId": "s54",
+  "concepts": [
+    "reversible"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Deleting Data",
+      "url": "https://www.postgresql.org/docs/current/dml-delete.html"
+    }
+  ],
+  "explanation": "Photos 2 and 5. Look at this list first, then use exactly the same WHERE in the DELETE.",
+  "payload": {
+    "prompt": "Dry run before a delete: list the photos that belong to no flat and are older than 30 days.",
+    "tables": [
+      {
+        "name": "photos",
+        "columns": [
+          "id",
+          "flat",
+          "age_days"
+        ],
+        "rows": [
+          [
+            "1",
+            "88",
+            "400"
+          ],
+          [
+            "2",
+            "none",
+            "45"
+          ],
+          [
+            "3",
+            "none",
+            "3"
+          ],
+          [
+            "4",
+            "91",
+            "12"
+          ],
+          [
+            "5",
+            "none",
+            "200"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, flat, age_days",
+      "FROM photos",
+      "WHERE flat {{0}}",
+      "  AND age_days {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "!= 'none'",
+          "= 'none'"
+        ]
+      },
+      {
+        "options": [
+          "> 30",
+          "< 30"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "id",
+          "flat",
+          "age_days"
+        ],
+        "rows": [
+          [
+            "1",
+            "88",
+            "400"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "id",
+          "flat",
+          "age_days"
+        ],
+        "rows": [
+          [
+            "4",
+            "91",
+            "12"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "id",
+          "flat",
+          "age_days"
+        ],
+        "rows": [
+          [
+            "2",
+            "none",
+            "45"
+          ],
+          [
+            "5",
+            "none",
+            "200"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "id",
+          "flat",
+          "age_days"
+        ],
+        "rows": [
+          [
+            "3",
+            "none",
+            "3"
+          ]
+        ]
+      }
+    ]
+  }
+}

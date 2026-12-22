@@ -1,0 +1,61 @@
+{
+  "id": "drv_s64_0007",
+  "type": "driveAgent",
+  "unitId": "s64",
+  "concepts": [
+    "local-server"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: How do you set up a local testing server?",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Tools_and_setup/set_up_a_local_testing_server"
+    },
+    {
+      "label": "Node.js Docs: Net, server.listen()",
+      "url": "https://nodejs.org/api/net.html"
+    },
+    {
+      "label": "Vercel Academy: Run your website",
+      "url": "https://vercel.com/academy/build-and-launch-with-ai/run-your-website"
+    }
+  ],
+  "explanation": "Two servers cannot normally share one port on a computer. Stop the old one, or give the new one another port.",
+  "payload": {
+    "task": "You start your project and get an error.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "npm run dev"
+          },
+          {
+            "kind": "output",
+            "text": "Error: listen EADDRINUSE: address already in use :::3000"
+          },
+          {
+            "kind": "says",
+            "text": "Another terminal still runs this project from this morning."
+          }
+        ],
+        "question": "What do you do?",
+        "choices": [
+          {
+            "text": "Stop the old one with Ctrl + C and start again.",
+            "reply": "Port 3000 is free now, and the server starts."
+          },
+          {
+            "text": "Delete the project and copy it again.",
+            "reply": "The new copy wants port 3000 too. Same error."
+          },
+          {
+            "text": "Run the same command again until it works.",
+            "reply": "Same error every time. The old server still has the port."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

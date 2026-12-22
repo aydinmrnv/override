@@ -1,0 +1,108 @@
+{
+  "id": "tc_s32_0002",
+  "type": "teachCard",
+  "unitId": "s32",
+  "concepts": [
+    "key-value"
+  ],
+  "basedOn": [
+    {
+      "label": "Redis Docs: Session store",
+      "url": "https://redis.io/docs/latest/develop/use-cases/session-store/"
+    },
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    },
+    {
+      "label": "Redis Docs: Persistence",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/"
+    }
+  ],
+  "payload": {
+    "title": "One key, one value",
+    "body": "A key-value store works like a coat check. You hand over a ticket, and you get the coat back. It does not look inside the coats.",
+    "steps": [
+      {
+        "text": "The app gives a key and gets the value stored under it. Here the key is a session id: the long random text that shows who is logged in.",
+        "sequence": {
+          "actors": [
+            "App",
+            "Key-value store"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET session:8f2"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "user 17, English",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "You can set a time limit. After 30 minutes the entry disappears by itself, so nobody has to clean up old sessions.",
+        "flow": {
+          "items": [
+            "Save session",
+            "30 minutes",
+            "Gone"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "What you give up: the basic store finds things by key. \"Who uses English?\" means reading every value, unless you prepared for that question.",
+        "table": {
+          "columns": [
+            "Question",
+            "Work"
+          ],
+          "rows": [
+            [
+              "Session 8f2",
+              "read 1 value"
+            ],
+            [
+              "All English users",
+              "read every value"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "You can prepare with a second key. It holds a list, and your code must keep that list up to date.",
+        "table": {
+          "columns": [
+            "Key",
+            "Value"
+          ],
+          "rows": [
+            [
+              "session:8f2",
+              "user 17"
+            ],
+            [
+              "user-sessions:17",
+              "8f2, c41"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Many of these stores work in memory. That is fast, but after a crash the newest changes may be missing. How much you can lose depends on the settings."
+      }
+    ]
+  }
+}

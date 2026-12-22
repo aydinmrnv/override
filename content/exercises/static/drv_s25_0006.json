@@ -1,0 +1,81 @@
+{
+  "id": "drv_s25_0006",
+  "type": "driveAgent",
+  "unitId": "s25",
+  "concepts": [
+    "sharding"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Sharding pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+    },
+    {
+      "label": "AWS Docs: Using write sharding to distribute workloads evenly",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+    },
+    {
+      "label": "Azure Docs: Consistency levels in Cosmos DB",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+    }
+  ],
+  "explanation": "Split the one busy key, and let people see their own writes. The other parts can stay as they are.",
+  "payload": {
+    "task": "The split is live. Two problems come up.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "shard 2: 100% busy\nreason: 1 public channel, 40% of all new messages"
+          },
+          {
+            "kind": "says",
+            "text": "I can add 4 more shards."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Use the day as key for all conversations.",
+            "reply": "Now all messages of today go to one shard. It is full too."
+          },
+          {
+            "text": "Yes, twice as many shards means half the work for each.",
+            "reply": "The channel is one key. It stays on one shard, and that one stays full."
+          },
+          {
+            "text": "Split that channel into 10 parts.",
+            "reply": "The writes spread out. A reader of this channel asks all 10 parts and gets one merged list."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. I also send reads to replicas. Users say: \"I sent a message, and it was gone after a reload.\""
+          }
+        ],
+        "choices": [
+          {
+            "text": "Turn off all replicas in the system.",
+            "reply": "The messages appear, and the main databases have to do every read again."
+          },
+          {
+            "text": "Ask users to wait a few seconds before they reload.",
+            "reply": "They do not know that. They send the message again."
+          },
+          {
+            "text": "After sending, accept only answers that have the new message.",
+            "reply": "If the replica is behind, the main copy answers. The user sees the message."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

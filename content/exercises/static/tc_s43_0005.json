@@ -1,0 +1,137 @@
+{
+  "id": "tc_s43_0005",
+  "type": "teachCard",
+  "unitId": "s43",
+  "concepts": [
+    "postmortem"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Postmortem Culture",
+      "url": "https://sre.google/sre-book/postmortem-culture/"
+    },
+    {
+      "label": "Google SRE Workbook: Postmortem Culture",
+      "url": "https://sre.google/workbook/postmortem-culture/"
+    }
+  ],
+  "payload": {
+    "title": "Learn from it once",
+    "body": "After an outage, write a short report: what happened, who was affected, why, and what will change. It is called a postmortem.",
+    "steps": [
+      {
+        "text": "A site stores family photos. On Monday, Ben ran a cleanup and deleted the live folder instead of the test folder. Start with the facts.",
+        "code": [
+          "10:00 live folder deleted",
+          "11:10 first customer writes to us",
+          "11:25 cause found",
+          "11:50 photos back from the backup",
+          "Affected: 3,200 families"
+        ]
+      },
+      {
+        "text": "Do not stop at \"Ben made a mistake\". Ask what made it easy to make. If people are blamed, they may hide problems next time.",
+        "table": {
+          "columns": [
+            "Blame",
+            "Better question"
+          ],
+          "rows": [
+            [
+              "Ben was careless",
+              "Why did both folders look the same?"
+            ],
+            [
+              "Nobody was watching",
+              "Why was there no alert?"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Often several causes come together. Each one is a chance to change something.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "item",
+              "label": "Names look alike",
+              "detail": "photos, photos2"
+            },
+            {
+              "id": "b",
+              "kind": "item",
+              "label": "No question",
+              "detail": "deletes at once"
+            },
+            {
+              "id": "c",
+              "kind": "item",
+              "label": "No alert",
+              "detail": "nobody knew for 70 min"
+            },
+            {
+              "id": "o",
+              "kind": "item",
+              "label": "110 minutes of outage"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            [
+              "o"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "o"
+            },
+            {
+              "from": "b",
+              "to": "o"
+            },
+            {
+              "from": "c",
+              "to": "o"
+            }
+          ],
+          "active": [
+            "a",
+            "b",
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "Finish with a few actions. Each has one owner and a date, and you can check if it is done.",
+        "table": {
+          "columns": [
+            "Action",
+            "Owner",
+            "Until"
+          ],
+          "rows": [
+            [
+              "Ask for the folder name before deleting",
+              "Ben",
+              "12 May"
+            ],
+            [
+              "Alert when photos fail to load",
+              "Ida",
+              "15 May"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "\"Be more careful\" is not a useful action. People get tired and make mistakes. Change the tool, so that the same mistake is harder to make."
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "sd_s26_0004",
+  "type": "systemDesign",
+  "unitId": "s26",
+  "concepts": [
+    "service-boundaries"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microservices.io: Shared database",
+      "url": "https://microservices.io/patterns/data/shared-database.html"
+    }
+  ],
+  "explanation": "A shared table ties two services together. Reports should ask the snack service, or get its messages.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The snack team changed a table yesterday. Since then, the monthly report is wrong. Tap the box that both services depend on.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "service",
+        "label": "Snacks",
+        "detail": "changed a column"
+      },
+      {
+        "id": "r",
+        "kind": "service",
+        "label": "Reports",
+        "detail": "reads the table itself"
+      },
+      {
+        "id": "t",
+        "kind": "database",
+        "label": "Table: snack_sales"
+      }
+    ],
+    "rows": [
+      [
+        "s",
+        "r"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "t"
+      },
+      {
+        "from": "r",
+        "to": "t"
+      }
+    ],
+    "answerNodeIds": [
+      "t"
+    ]
+  }
+}

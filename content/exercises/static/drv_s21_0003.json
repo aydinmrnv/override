@@ -1,0 +1,81 @@
+{
+  "id": "drv_s21_0003",
+  "type": "driveAgent",
+  "unitId": "s21",
+  "concepts": [
+    "bottleneck"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Design to scale out",
+      "url": "https://learn.microsoft.com/en-us/Azure/architecture/guide/design-principles/scale-out"
+    },
+    {
+      "label": "Brendan Gregg: The USE Method",
+      "url": "https://www.brendangregg.com/usemethod.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
+    }
+  ],
+  "explanation": "The numbers say where to look. Then look at the work itself, because wasted work is cheaper to remove than to feed.",
+  "payload": {
+    "task": "The agent wants to fix the slow bus app.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "app server  CPU 20%\ndatabase    CPU 97%"
+          },
+          {
+            "kind": "says",
+            "text": "I will add two more app servers."
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. The database is full. Find what keeps it busy.",
+            "reply": "One query runs 900 times a minute and reads the whole table."
+          },
+          {
+            "text": "Good. Three app servers can do three times the work.",
+            "reply": "They wait for the same database. It is still at 97%, and pages are just as slow."
+          },
+          {
+            "text": "Restart both machines and see if the numbers go down.",
+            "reply": "Fast for two minutes. At 8:10 the database is at 97% again."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "That query reads 2,000,000 rows to find 12 bus stops."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Add three more machines tonight, each with a different job.",
+            "reply": "Something helped. You do not know what, and you have three more machines to run."
+          },
+          {
+            "text": "Make it read fewer rows. Then measure again.",
+            "reply": "It now reads 12 rows. The database drops to 20%, for no extra money."
+          },
+          {
+            "text": "Move the database to a machine that is four times as big.",
+            "reply": "It helps, and you pay four times as much for reading rows nobody needs."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

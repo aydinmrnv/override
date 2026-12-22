@@ -1,0 +1,164 @@
+{
+  "id": "rq_s43_0001",
+  "type": "runQuery",
+  "unitId": "s43",
+  "concepts": [
+    "change-timeline"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    }
+  ],
+  "explanation": "The setting from 14:05 is on top, two minutes before the first failure. Test that one first, then go down the list.",
+  "payload": {
+    "prompt": "The first booking failed at 14:07. Show the changes before that, latest first. DESC sorts from high to low.",
+    "tables": [
+      {
+        "name": "changes",
+        "columns": [
+          "time",
+          "what"
+        ],
+        "rows": [
+          [
+            "13:40",
+            "new icons on the map"
+          ],
+          [
+            "14:05",
+            "setting: longest wait 3 s"
+          ],
+          [
+            "14:15",
+            "second server started"
+          ],
+          [
+            "11:30",
+            "new text on start page"
+          ],
+          [
+            "14:25",
+            "old icons put back"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT time, what",
+      "FROM changes",
+      "WHERE time {{0}}",
+      "ORDER BY time {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "< '14:07'",
+          "> '14:07'"
+        ]
+      },
+      {
+        "options": [
+          "DESC",
+          "ASC"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "time",
+          "what"
+        ],
+        "rows": [
+          [
+            "14:05",
+            "setting: longest wait 3 s"
+          ],
+          [
+            "13:40",
+            "new icons on the map"
+          ],
+          [
+            "11:30",
+            "new text on start page"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "time",
+          "what"
+        ],
+        "rows": [
+          [
+            "11:30",
+            "new text on start page"
+          ],
+          [
+            "13:40",
+            "new icons on the map"
+          ],
+          [
+            "14:05",
+            "setting: longest wait 3 s"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "time",
+          "what"
+        ],
+        "rows": [
+          [
+            "14:25",
+            "old icons put back"
+          ],
+          [
+            "14:15",
+            "second server started"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "time",
+          "what"
+        ],
+        "rows": [
+          [
+            "14:15",
+            "second server started"
+          ],
+          [
+            "14:25",
+            "old icons put back"
+          ]
+        ]
+      }
+    ]
+  }
+}

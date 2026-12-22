@@ -1,0 +1,43 @@
+{
+  "id": "fb_s48_0001",
+  "type": "fillBlank",
+  "unitId": "s48",
+  "concepts": [
+    "sql-injection"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The command has only placeholders. The values travel next to it, in the same order.",
+  "payload": {
+    "prompt": "Repair the query.",
+    "code": [
+      "const q = \"SELECT * FROM trees \" +",
+      "  \"WHERE town = {{0}} AND year = $2\";",
+      "await db.query(q, {{1}});"
+    ],
+    "blanks": [
+      {
+        "accepted": [
+          "$1"
+        ]
+      },
+      {
+        "accepted": [
+          "[town, year]"
+        ]
+      }
+    ],
+    "wordBank": [
+      "$1",
+      "[q + town]",
+      "[town, year]",
+      "\" + town + \""
+    ]
+  }
+}

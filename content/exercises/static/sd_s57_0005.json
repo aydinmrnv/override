@@ -1,0 +1,79 @@
+{
+  "id": "sd_s57_0005",
+  "type": "systemDesign",
+  "unitId": "s57",
+  "concepts": [
+    "grounding"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "label": "OpenAI Docs: Prompt engineering",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering"
+    }
+  ],
+  "explanation": "The right fact is in the database, but the server never sends it. The model cannot look into your database by itself.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The assistant says \"We are open!\" The pool is closed until May. Tap the part to change.",
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Swimmer",
+        "detail": "\"Are you open?\""
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server",
+        "detail": "sends only the question"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Opening hours",
+        "detail": "\"closed until May\""
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "gets no opening hours"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

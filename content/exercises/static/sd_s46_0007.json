@@ -1,0 +1,169 @@
+{
+  "id": "sd_s46_0007",
+  "type": "systemDesign",
+  "unitId": "s46",
+  "concepts": [
+    "security-check"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP API Security: Unrestricted Resource Consumption",
+      "url": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+    },
+    {
+      "label": "PostgreSQL Docs: Row Security Policies",
+      "url": "https://www.postgresql.org/docs/18/ddl-rowsecurity.html"
+    },
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "How often, who, and whose: three questions before anything changes.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the path of a request to change a loan.",
+    "facts": [
+      "A script may send thousands of requests",
+      "Ben is logged in, but the loan is Ana's"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ben or a script"
+      },
+      {
+        "id": "s1",
+        "label": "Stops the flood",
+        "accepted": [
+          "limit"
+        ],
+        "ifWrong": "5,000 requests a minute reach the app.",
+        "ifWrongBy": [
+          {
+            "component": "own",
+            "note": "It checks whose row it is. It does not count requests."
+          },
+          {
+            "component": "hide",
+            "note": "A script does not use buttons."
+          },
+          {
+            "component": "alert",
+            "note": "It sends you a message, and the flood goes on."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Login check",
+        "detail": "who is it?"
+      },
+      {
+        "id": "s2",
+        "label": "Whose loan is it?",
+        "accepted": [
+          "own"
+        ],
+        "ifWrong": "Ben changes Ana's loan.",
+        "ifWrongBy": [
+          {
+            "component": "limit",
+            "note": "One request is enough to change Ana's loan."
+          },
+          {
+            "component": "hide",
+            "note": "Ben sends the request without the button."
+          },
+          {
+            "component": "alert",
+            "note": "This request costs nothing extra, so no alert comes."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Loans"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "hide",
+        "kind": "file",
+        "label": "Hidden button"
+      },
+      {
+        "id": "alert",
+        "kind": "service",
+        "label": "Cost alert"
+      },
+      {
+        "id": "limit",
+        "kind": "gateway",
+        "label": "Request limit"
+      },
+      {
+        "id": "own",
+        "kind": "gateway",
+        "label": "Owner rule"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Sends: change loan 12"
+      },
+      {
+        "node": "s1",
+        "note": "First request this minute: fine"
+      },
+      {
+        "node": "a",
+        "note": "It is Ben"
+      },
+      {
+        "node": "s2",
+        "note": "Loan 12 is Ana's: refused"
+      }
+    ]
+  }
+}

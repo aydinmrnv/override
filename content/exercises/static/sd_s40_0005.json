@@ -1,0 +1,169 @@
+{
+  "id": "sd_s40_0005",
+  "type": "systemDesign",
+  "unitId": "s40",
+  "concepts": [
+    "build-cache"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Docker Docs: Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    },
+    {
+      "label": "Docker Docs: Multi-stage builds",
+      "url": "https://docs.docker.com/build/building/multi-stage/"
+    }
+  ],
+  "explanation": "One list keeps private files out. The second stage leaves the build tools behind.",
+  "payload": {
+    "mode": "build",
+    "prompt": "An image for a ski club is 1.2 GB and contains a password file. Finish the way from project to image.",
+    "facts": [
+      "The build tools take 900 MB and are not needed later",
+      "The project folder holds a file with passwords"
+    ],
+    "nodes": [
+      {
+        "id": "f",
+        "kind": "folder",
+        "label": "Project folder"
+      },
+      {
+        "id": "s1",
+        "label": "Checks what may go in",
+        "accepted": [
+          "ign"
+        ],
+        "ifWrong": "The password file is copied into the build.",
+        "ifWrongBy": [
+          {
+            "component": "slim",
+            "note": "It decides what is shipped. The password file is already in the build by then."
+          },
+          {
+            "component": "zip",
+            "note": "The passwords are still inside, just compressed."
+          },
+          {
+            "component": "log",
+            "note": "It tells you what happened. It does not keep files out."
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "kind": "worker",
+        "label": "Build stage",
+        "detail": "900 MB of tools"
+      },
+      {
+        "id": "s2",
+        "label": "What we ship",
+        "accepted": [
+          "slim"
+        ],
+        "ifWrong": "All 900 MB of tools are shipped.",
+        "ifWrongBy": [
+          {
+            "component": "ign",
+            "note": "It keeps project files out. The build tools come from the base image."
+          },
+          {
+            "component": "zip",
+            "note": "The tools are still in there and are unpacked on the server."
+          },
+          {
+            "component": "log",
+            "note": "It lists the steps. The image stays as big as before."
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "kind": "storage",
+        "label": "Registry"
+      }
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "b"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "f",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "r"
+      }
+    ],
+    "components": [
+      {
+        "id": "ign",
+        "kind": "file",
+        "label": ".dockerignore"
+      },
+      {
+        "id": "log",
+        "kind": "file",
+        "label": "Build log"
+      },
+      {
+        "id": "zip",
+        "kind": "tool",
+        "label": "Compress the big image"
+      },
+      {
+        "id": "slim",
+        "kind": "storage",
+        "label": "Final stage, small base"
+      }
+    ],
+    "path": [
+      {
+        "node": "f",
+        "note": "Has code, logs, passwords"
+      },
+      {
+        "node": "s1",
+        "note": "Lets the code through"
+      },
+      {
+        "node": "b",
+        "note": "Builds the app with the big tools"
+      },
+      {
+        "node": "s2",
+        "note": "Takes only the finished app"
+      },
+      {
+        "node": "r",
+        "note": "Stores a small image"
+      }
+    ]
+  }
+}

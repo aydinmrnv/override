@@ -1,0 +1,81 @@
+{
+  "id": "drv_s21_0004",
+  "type": "driveAgent",
+  "unitId": "s21",
+  "concepts": [
+    "match-part-to-symptom"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    }
+  ],
+  "explanation": "The same question all day fits a cache. After it helped, the next part can wait for the next symptom.",
+  "payload": {
+    "task": "The lesson app is slow.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "database  CPU 92%\ntop query: \"lesson of the day\"\n           3,000 times a minute"
+          },
+          {
+            "kind": "says",
+            "text": "I can add a cache, a replica, and a CDN tonight."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Just the cache for that query. Then we measure.",
+            "reply": "The answer is made once and used 3,000 times. The database is at 30%."
+          },
+          {
+            "text": "Just the CDN. It makes every kind of app faster.",
+            "reply": "The audio starts a bit sooner. The database is still at 92%."
+          },
+          {
+            "text": "Yes, all three. Then we are safe for a long time.",
+            "reply": "It is faster. You run three new parts and do not know which one helped."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "database  CPU 30%\nslowest page: 200 ms"
+          },
+          {
+            "kind": "says",
+            "text": "Shall I add the replica now?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes. We will need it one day anyway.",
+            "reply": "One more machine to pay for and watch, for a problem you do not have."
+          },
+          {
+            "text": "Not now. Warn me when the database passes 70%.",
+            "reply": "The numbers are fine. You get a message long before it is full."
+          },
+          {
+            "text": "No. And we can stop measuring, the problem is solved.",
+            "reply": "In spring the database fills up again. Your users tell you first."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

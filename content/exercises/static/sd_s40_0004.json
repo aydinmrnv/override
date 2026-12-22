@@ -1,0 +1,146 @@
+{
+  "id": "sd_s40_0004",
+  "type": "systemDesign",
+  "unitId": "s40",
+  "concepts": [
+    "images-layers"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Docker Docs: What is a container?",
+      "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+    },
+    {
+      "label": "Docker Docs: Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    }
+  ],
+  "explanation": "The registry gives every server the same package. Building three times can give three different results.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Three servers should run exactly the same image. Now each one builds its own, and they differ. Finish the design.",
+    "facts": [
+      "Build once, use the same result three times"
+    ],
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "client",
+        "label": "Laptop",
+        "detail": "builds quiz:20"
+      },
+      {
+        "id": "s1",
+        "label": "Holds the finished image",
+        "accepted": [
+          "reg"
+        ],
+        "ifWrong": "The servers have no way to get the finished image.",
+        "ifWrongBy": [
+          {
+            "component": "rec",
+            "note": "Each server would build again. A library may have a newer version by then."
+          },
+          {
+            "component": "lb",
+            "note": "It spreads visitors over servers. It does not hold images."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B"
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Server C"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "s1",
+        "to": "c"
+      }
+    ],
+    "components": [
+      {
+        "id": "reg",
+        "kind": "storage",
+        "label": "Registry"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "rec",
+        "kind": "file",
+        "label": "Copy of the Dockerfile"
+      }
+    ],
+    "path": [
+      {
+        "node": "l",
+        "note": "Builds quiz:20 once, pushes it"
+      },
+      {
+        "node": "s1",
+        "note": "Keeps quiz:20"
+      },
+      {
+        "node": "a",
+        "note": "Pulls quiz:20"
+      },
+      {
+        "node": "s1",
+        "note": "Gives the same image again"
+      },
+      {
+        "node": "b",
+        "note": "Pulls quiz:20"
+      },
+      {
+        "node": "s1",
+        "note": "And once more"
+      },
+      {
+        "node": "c",
+        "note": "Pulls quiz:20"
+      }
+    ]
+  }
+}

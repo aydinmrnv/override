@@ -1,0 +1,77 @@
+{
+  "id": "drv_s21_0002",
+  "type": "driveAgent",
+  "unitId": "s21",
+  "concepts": [
+    "separate-database"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Database Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Backup and Restore",
+      "url": "https://www.postgresql.org/docs/16/backup.html"
+    }
+  ],
+  "explanation": "Close the door first. Delete the old copy when the numbers match and a backup exists.",
+  "payload": {
+    "task": "The agent moves the gym database.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The new database server has a public address, so the app can reach it from anywhere."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. A long password is enough protection for the data in it.",
+            "reply": "Strangers can now knock all day. One leaked password opens everything."
+          },
+          {
+            "text": "Keep it public, but use an unusual port number.",
+            "reply": "Programs that scan the internet try all the ports. They find it."
+          },
+          {
+            "text": "Use a private address, and let just the app server connect.",
+            "reply": "The app works as before. The internet cannot reach the database."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "old database: 48,210 bookings\nnew database: 48,196 bookings"
+          },
+          {
+            "kind": "says",
+            "text": "The app uses the new one. Can I delete the old one?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, and ask members to book again if something is missing.",
+            "reply": "You had the data and threw it away."
+          },
+          {
+            "text": "No. Find the 14 missing bookings, and keep a backup.",
+            "reply": "They came in during the copy. You add them, check again, then delete."
+          },
+          {
+            "text": "Yes. 14 of 48,210 is a tiny part, and two databases cost more.",
+            "reply": "14 members arrive at a class and are not on the list."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

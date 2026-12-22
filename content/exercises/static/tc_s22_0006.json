@@ -1,0 +1,147 @@
+{
+  "id": "tc_s22_0006",
+  "type": "teachCard",
+  "unitId": "s22",
+  "concepts": [
+    "percentiles"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/"
+    },
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    },
+    {
+      "label": "Marc Brooker: Latency Sneaks Up On You",
+      "url": "https://brooker.co.za/blog/2021/08/05/utilization/"
+    },
+    {
+      "label": "The Morning Paper: The Tail at Scale",
+      "url": "https://blog.acolyer.org/2015/01/15/the-tail-at-scale/"
+    }
+  ],
+  "payload": {
+    "title": "An average can hide pain",
+    "body": "Latency is how long one request takes. Throughput is how many requests are done per second. For latency, the average can look fine while some users wait far too long.",
+    "steps": [
+      {
+        "text": "100 people search for a bus. 90 wait 100 ms, 6 wait 400 ms, and 4 wait 4 seconds. The average is 274 ms, a time that nobody had.",
+        "chart": {
+          "kind": "bar",
+          "title": "Waiting time",
+          "unit": "ms",
+          "labels": [
+            "90 people",
+            "Average",
+            "6 people",
+            "4 people"
+          ],
+          "series": [
+            {
+              "values": [
+                100,
+                274,
+                400,
+                4000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "(90 x 100 + 6 x 400 + 4 x 4,000) / 100 = 274"
+        }
+      },
+      {
+        "text": "Percentiles show more. Sort all times from fast to slow. p95 is the time that 95 of 100 requests needed at most.",
+        "table": {
+          "columns": [
+            "Name",
+            "Meaning",
+            "Bus search"
+          ],
+          "rows": [
+            [
+              "p50",
+              "50 of 100 are this fast or faster",
+              "100 ms"
+            ],
+            [
+              "p95",
+              "95 of 100 are this fast or faster",
+              "400 ms"
+            ],
+            [
+              "p99",
+              "99 of 100 are this fast or faster",
+              "4,000 ms"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "\"1 in 100 is slow\" sounds rare. But if a page needs 20 requests, about 18 of 100 pages have at least one slow part.",
+        "chart": {
+          "kind": "bar",
+          "title": "Pages with a slow part",
+          "unit": "%",
+          "labels": [
+            "1 request",
+            "5 requests",
+            "20 requests",
+            "50 requests"
+          ],
+          "series": [
+            {
+              "values": [
+                1,
+                5,
+                18,
+                39
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "1 - 0.99 to the power of n, if slow requests happen independently"
+        }
+      },
+      {
+        "text": "More load raises throughput until a part is full. Close to that point, requests wait in line, and latency climbs fast.",
+        "chart": {
+          "kind": "line",
+          "title": "Latency as the load grows",
+          "unit": "ms",
+          "labels": [
+            "20%",
+            "40%",
+            "60%",
+            "80%",
+            "90%",
+            "95%"
+          ],
+          "xLabel": "How busy the server is",
+          "series": [
+            {
+              "values": [
+                100,
+                105,
+                120,
+                190,
+                380,
+                800
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "More servers raise throughput: more requests at once. They do not make a request faster that is slow even on an empty server."
+      }
+    ]
+  }
+}

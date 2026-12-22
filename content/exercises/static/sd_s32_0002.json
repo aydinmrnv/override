@@ -1,0 +1,131 @@
+{
+  "id": "sd_s32_0002",
+  "type": "systemDesign",
+  "unitId": "s32",
+  "concepts": [
+    "key-value"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Redis Docs: Session store",
+      "url": "https://redis.io/docs/latest/develop/use-cases/session-store/"
+    },
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    }
+  ],
+  "explanation": "Read by one id, ends by itself, shared by all servers, and not a disaster to lose: that fits a key-value store.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Every click reads the visitor's session. Finish the design.",
+    "facts": [
+      "12 servers must all see the same sessions",
+      "A session is read by its id, and ends after 30 minutes",
+      "The main database is already at its limit",
+      "If a session is lost, the visitor logs in again"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "12 servers"
+      },
+      {
+        "id": "s1",
+        "label": "Holds the sessions",
+        "accepted": [
+          "kv"
+        ],
+        "ifWrong": "Visitors are asked to log in again and again.",
+        "ifWrongBy": [
+          {
+            "component": "mem",
+            "note": "The next click goes to another server, which does not know the visitor."
+          },
+          {
+            "component": "t",
+            "note": "One more read for each click. A database at 95% has no room for that."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Main database",
+        "detail": "95% busy"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "mem",
+        "kind": "file",
+        "label": "Memory of one server"
+      },
+      {
+        "id": "t",
+        "kind": "database",
+        "label": "Table in main database"
+      },
+      {
+        "id": "kv",
+        "kind": "key",
+        "label": "Key-value store"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Clicks, and sends id 8f2"
+      },
+      {
+        "node": "s",
+        "note": "Any of the 12 servers takes it"
+      },
+      {
+        "node": "s1",
+        "note": "GET session:8f2 gives user 17"
+      },
+      {
+        "node": "s",
+        "note": "Knows who it is"
+      },
+      {
+        "node": "v",
+        "note": "Sees the page"
+      }
+    ]
+  }
+}

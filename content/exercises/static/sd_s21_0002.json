@@ -1,0 +1,86 @@
+{
+  "id": "sd_s21_0002",
+  "type": "systemDesign",
+  "unitId": "s21",
+  "concepts": [
+    "single-server"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+      "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+    },
+    {
+      "label": "Martin Fowler: Monolith First",
+      "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Backup and Restore",
+      "url": "https://www.postgresql.org/docs/16/backup.html"
+    }
+  ],
+  "explanation": "The programs share one CPU. Run the report at night, or move it to another machine.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Every evening at 18:00 all pages get slow. Tap the program that takes the CPU from the others.",
+    "facts": [
+      "All four programs run on one server"
+    ],
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "gateway",
+        "label": "Web server",
+        "detail": "3% of the CPU"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App code",
+        "detail": "6% of the CPU"
+      },
+      {
+        "id": "r",
+        "kind": "worker",
+        "label": "Daily report",
+        "detail": "88% of the CPU"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "3% of the CPU"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "a",
+        "r"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "r",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "r"
+    ]
+  }
+}

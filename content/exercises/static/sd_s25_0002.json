@@ -1,0 +1,74 @@
+{
+  "id": "sd_s25_0002",
+  "type": "systemDesign",
+  "unitId": "s25",
+  "concepts": [
+    "consistency"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Docs: Consistency levels in Cosmos DB",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+    }
+  ],
+  "explanation": "The second read went to a replica that is further behind. If one reader stays on one replica, the page does not jump back like this.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Omar sees 12 comments. He reloads and sees 10. Nothing was deleted. Tap the box that gave him the older answer.",
+    "nodes": [
+      {
+        "id": "o",
+        "kind": "client",
+        "label": "Omar"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "picks any replica"
+      },
+      {
+        "id": "a",
+        "kind": "replica",
+        "label": "Replica A",
+        "detail": "12 comments"
+      },
+      {
+        "id": "b",
+        "kind": "replica",
+        "label": "Replica B",
+        "detail": "10 comments"
+      }
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "s"
+      ],
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "links": [
+      {
+        "from": "o",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "a"
+      },
+      {
+        "from": "s",
+        "to": "b"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

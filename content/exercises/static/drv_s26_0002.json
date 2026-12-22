@@ -1,0 +1,81 @@
+{
+  "id": "drv_s26_0002",
+  "type": "driveAgent",
+  "unitId": "s26",
+  "concepts": [
+    "cost-of-split"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Microservice Trade-Offs",
+      "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+    },
+    {
+      "label": "Martin Fowler: Parallel Change",
+      "url": "https://www.martinfowler.com/bliki/ParallelChange.html"
+    }
+  ],
+  "explanation": "Old and new versions meet, and parts fail alone. Plan for both before you split.",
+  "payload": {
+    "task": "The hotel service of a travel site wants a new answer format.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "hotels: \"price\" is now \"priceEuro\""
+          },
+          {
+            "kind": "says",
+            "text": "Tests pass. The travel page uses \"price\" and gets its release on Thursday. Release hotels today?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Release both of them in the same second.",
+            "reply": "That is hard to do. For a moment, old and new still meet."
+          },
+          {
+            "text": "Send both names first. Remove \"price\" later.",
+            "reply": "The old page and the new page both work."
+          },
+          {
+            "text": "Yes. The tests of the hotel service all pass.",
+            "reply": "Until Thursday, the travel page shows hotels without a price."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "weather service: no answer for 10 minutes"
+          },
+          {
+            "kind": "says",
+            "text": "The whole travel page shows an error now."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Keep on waiting until the weather service is back.",
+            "reply": "The page loads for 10 minutes. The travelers have left long ago."
+          },
+          {
+            "text": "Good. An honest error is better than a page with gaps.",
+            "reply": "People cannot book flights because the weather is missing."
+          },
+          {
+            "text": "Wait 1 second, then show the page without weather.",
+            "reply": "Flights and hotels work. A small box says \"no weather right now\"."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

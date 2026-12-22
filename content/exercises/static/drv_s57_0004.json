@@ -1,0 +1,73 @@
+{
+  "id": "drv_s57_0004",
+  "type": "driveAgent",
+  "unitId": "s57",
+  "concepts": [
+    "grounding"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "explanation": "Let the model say that it does not know. Then use those cases to find out which facts to add.",
+  "payload": {
+    "task": "A swimmer asks: \"Is there a student price?\"",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "facts sent: adult ticket 6 euros\nanswer: \"Yes, students pay half!\""
+          }
+        ],
+        "question": "There is no student price in your facts. What do you change?",
+        "choices": [
+          {
+            "text": "Say: use only these facts. If one is missing, say so.",
+            "reply": "\"I do not know about a student price. Please call us.\""
+          },
+          {
+            "text": "Add to the prompt: \"Never make a mistake.\"",
+            "reply": "It still has no fact about students, so it still has to guess."
+          },
+          {
+            "text": "Move to the largest and newest model that you can get.",
+            "reply": "It has not seen your price list either."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The made-up prices are rare now. But 1 in 3 answers is \"I do not know\"."
+          },
+          {
+            "kind": "output",
+            "text": "asked most: student price, parking, towels"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Remove the rule, so that it gives a real answer more often.",
+            "reply": "It answers more often, and it makes up prices again."
+          },
+          {
+            "text": "Hide the answers that say \"I do not know\".",
+            "reply": "Swimmers ask and see nothing at all."
+          },
+          {
+            "text": "Add the facts about those three topics.",
+            "reply": "Those questions now get real answers."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

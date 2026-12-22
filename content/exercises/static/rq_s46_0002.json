@@ -1,0 +1,193 @@
+{
+  "id": "rq_s46_0002",
+  "type": "runQuery",
+  "unitId": "s46",
+  "concepts": [
+    "public-limits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP API Security: Unrestricted Resource Consumption",
+      "url": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+    }
+  ],
+  "explanation": "k77x and zz01 are over the limit. Omar made exactly 100, which is still allowed.",
+  "payload": {
+    "prompt": "Members may make 100 calls a day. List only those over the limit, biggest first. DESC puts the biggest first, ASC the smallest.",
+    "tables": [
+      {
+        "name": "usage",
+        "columns": [
+          "account",
+          "calls"
+        ],
+        "rows": [
+          [
+            "lena",
+            "14"
+          ],
+          [
+            "k77x",
+            "2300"
+          ],
+          [
+            "omar",
+            "100"
+          ],
+          [
+            "zz01",
+            "640"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT account, calls",
+      "FROM usage",
+      "WHERE calls {{0}}",
+      "ORDER BY calls {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          ">= 100",
+          "< 100",
+          "> 100"
+        ]
+      },
+      {
+        "options": [
+          "ASC",
+          "DESC"
+        ]
+      }
+    ],
+    "answer": [
+      2,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "account",
+          "calls"
+        ],
+        "rows": [
+          [
+            "omar",
+            "100"
+          ],
+          [
+            "zz01",
+            "640"
+          ],
+          [
+            "k77x",
+            "2300"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "account",
+          "calls"
+        ],
+        "rows": [
+          [
+            "k77x",
+            "2300"
+          ],
+          [
+            "zz01",
+            "640"
+          ],
+          [
+            "omar",
+            "100"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "account",
+          "calls"
+        ],
+        "rows": [
+          [
+            "lena",
+            "14"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "account",
+          "calls"
+        ],
+        "rows": [
+          [
+            "lena",
+            "14"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "account",
+          "calls"
+        ],
+        "rows": [
+          [
+            "zz01",
+            "640"
+          ],
+          [
+            "k77x",
+            "2300"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "account",
+          "calls"
+        ],
+        "rows": [
+          [
+            "k77x",
+            "2300"
+          ],
+          [
+            "zz01",
+            "640"
+          ]
+        ]
+      }
+    ]
+  }
+}

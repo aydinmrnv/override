@@ -1,0 +1,45 @@
+{
+  "id": "fb_s39_0001",
+  "type": "fillBlank",
+  "unitId": "s39",
+  "concepts": [
+    "environments"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "The Twelve-Factor App: Config",
+      "url": "https://12factor.net/config"
+    }
+  ],
+  "explanation": "It names the missing setting and stops. Printing all settings would put your keys into the log.",
+  "payload": {
+    "prompt": "Complete the check that runs when the app starts.",
+    "code": [
+      "const names = [\"PAY_KEY\", \"MAIL_MODE\"];",
+      "for (const n of {{0}}) {",
+      "  if (!process.env[n])",
+      "    {{1}};",
+      "}"
+    ],
+    "blanks": [
+      {
+        "accepted": [
+          "names"
+        ]
+      },
+      {
+        "accepted": [
+          "throw new Error(n + \" is missing\")"
+        ]
+      }
+    ],
+    "wordBank": [
+      "process",
+      "console.log(process.env)",
+      "names",
+      "throw new Error(n + \" is missing\")"
+    ]
+  }
+}

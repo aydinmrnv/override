@@ -1,0 +1,45 @@
+{
+  "id": "drv_s50_0009",
+  "type": "driveAgent",
+  "unitId": "s50",
+  "concepts": [
+    "plan-file"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Cookbook: Using PLANS.md for multi-hour problem solving",
+      "url": "https://developers.openai.com/cookbook/articles/codex_exec_plans"
+    }
+  ],
+  "explanation": "When a reader gets stuck, fix the file and not only the conversation.",
+  "payload": {
+    "task": "You test the plan. A new session gets only the file.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I read PLAN.md. Step 4 says \"notify people\". Who, and by email or text message?"
+          }
+        ],
+        "question": "You know the answer. What do you do?",
+        "choices": [
+          {
+            "text": "Tell it to choose whatever makes the most sense for the shelter.",
+            "reply": "It sends text messages to all 240 volunteers."
+          },
+          {
+            "text": "Write \"email the volunteer who took the shift\" into PLAN.md.",
+            "reply": "Now every session reads the same clear line."
+          },
+          {
+            "text": "Answer in this chat: \"volunteers, by email\". Then start building.",
+            "reply": "It works today. Tomorrow's session reads the same unclear line and guesses."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

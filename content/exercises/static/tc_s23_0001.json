@@ -1,0 +1,175 @@
+{
+  "id": "tc_s23_0001",
+  "type": "teachCard",
+  "unitId": "s23",
+  "concepts": [
+    "cache-layers"
+  ],
+  "basedOn": [
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    },
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "Amazon Builders' Library: Caching challenges and strategies",
+      "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+    }
+  ],
+  "payload": {
+    "title": "Where copies can live",
+    "body": "A cache keeps a copy of an answer, so the slow work is not repeated. A copy can live in four places. Each place serves a different group of people.",
+    "steps": [
+      {
+        "text": "A train site. A request meets the caches one by one and stops at the first one that has a copy.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Browser",
+              "detail": "copies for one person"
+            },
+            {
+              "id": "c",
+              "kind": "cdn",
+              "label": "CDN",
+              "detail": "copies near many visitors"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Server",
+              "detail": "copies in its own memory"
+            },
+            {
+              "id": "k",
+              "kind": "cache",
+              "label": "Shared cache",
+              "detail": "one for all servers"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database",
+              "detail": "the original"
+            }
+          ],
+          "rows": [
+            [
+              "b"
+            ],
+            [
+              "c"
+            ],
+            [
+              "s"
+            ],
+            [
+              "k"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "c"
+            },
+            {
+              "from": "c",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "k"
+            },
+            {
+              "from": "k",
+              "to": "d",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "The earlier it stops, the less work is left. A copy in the browser even saves the trip over the network.",
+        "chart": {
+          "kind": "bar",
+          "title": "Example: where 1,000 requests stop",
+          "labels": [
+            "Browser",
+            "CDN",
+            "Server memory",
+            "Shared cache",
+            "Database"
+          ],
+          "series": [
+            {
+              "values": [
+                500,
+                300,
+                100,
+                80,
+                20
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "A CDN is a group of servers around the world. It fits files that are the same for everyone, such as a station map.",
+        "sequence": {
+          "actors": [
+            "Rider in Rome",
+            "CDN in Rome",
+            "Server in Oslo"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET /map.png"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "the map, from a copy",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Server memory is very fast, but each server has its own copy. Two servers can show two different answers, and a restart empties it.",
+        "table": {
+          "columns": [
+            "Server",
+            "Platform in memory"
+          ],
+          "rows": [
+            [
+              "A",
+              "6"
+            ],
+            [
+              "B",
+              "4 (old)"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "A shared cache is a separate machine that all servers ask. It costs a short network trip, but all servers see the same copy."
+      }
+    ]
+  }
+}

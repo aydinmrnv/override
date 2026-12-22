@@ -1,0 +1,105 @@
+{
+  "id": "sd_s58_0007",
+  "type": "systemDesign",
+  "unitId": "s58",
+  "concepts": [
+    "flow-or-agent"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "explanation": "The agent is kept for messages that fit no known kind.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Most messages to a bank app are about a new card PIN. Those go to a fixed flow. Tap the path of such a message.",
+    "facts": [
+      "Known kinds do not need an agent"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Customer"
+      },
+      {
+        "id": "r",
+        "kind": "gateway",
+        "label": "Sort step"
+      },
+      {
+        "id": "f",
+        "kind": "server",
+        "label": "PIN flow"
+      },
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "e",
+        "kind": "service",
+        "label": "Reply"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "r"
+      ],
+      [
+        "f",
+        "a"
+      ],
+      [
+        "e"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "r"
+      },
+      {
+        "from": "r",
+        "to": "f"
+      },
+      {
+        "from": "r",
+        "to": "a"
+      },
+      {
+        "from": "f",
+        "to": "e"
+      },
+      {
+        "from": "a",
+        "to": "e"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "\"I need a new PIN\""
+      },
+      {
+        "node": "r",
+        "note": "Known kind: PIN"
+      },
+      {
+        "node": "f",
+        "note": "Does the same 3 steps each time"
+      },
+      {
+        "node": "e",
+        "note": "\"Your new PIN is on its way.\""
+      }
+    ]
+  }
+}

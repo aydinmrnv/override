@@ -1,0 +1,134 @@
+{
+  "id": "sd_s41_0008",
+  "type": "systemDesign",
+  "unitId": "s41",
+  "concepts": [
+    "rollback"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Feature Toggles",
+      "url": "https://martinfowler.com/articles/feature-toggles.html"
+    }
+  ],
+  "explanation": "The code is already there. The flag decides who sees it, and can turn it off in seconds.",
+  "payload": {
+    "mode": "build",
+    "prompt": "On Monday, 5% of the customers should get the new checkout. Finish the design.",
+    "facts": [
+      "Old and new checkout both run",
+      "You must be able to stop it in seconds, without a release"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Customers"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Shop"
+      },
+      {
+        "id": "s1",
+        "label": "Picks the checkout",
+        "accepted": [
+          "flag"
+        ],
+        "ifWrong": "Everyone gets the same checkout, and you cannot stop it quickly.",
+        "ifWrongBy": [
+          {
+            "component": "bk",
+            "note": "It brings back lost data. It does not choose who sees what."
+          },
+          {
+            "component": "q",
+            "note": "It holds work for later. The customer wants to pay now."
+          }
+        ]
+      },
+      {
+        "id": "o",
+        "kind": "server",
+        "label": "Old checkout",
+        "detail": "95%"
+      },
+      {
+        "id": "n",
+        "kind": "server",
+        "label": "New checkout",
+        "detail": "5%"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "o",
+        "n"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "o"
+      },
+      {
+        "from": "s1",
+        "to": "n"
+      }
+    ],
+    "components": [
+      {
+        "id": "bk",
+        "kind": "storage",
+        "label": "Backup of the shop"
+      },
+      {
+        "id": "flag",
+        "kind": "key",
+        "label": "Feature flag"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "Opens the checkout"
+      },
+      {
+        "node": "s",
+        "note": "Asks which one to show"
+      },
+      {
+        "node": "s1",
+        "note": "This customer is in the 5%"
+      },
+      {
+        "node": "n",
+        "note": "Shows the delivery hours"
+      }
+    ]
+  }
+}

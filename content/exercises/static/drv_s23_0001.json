@@ -1,0 +1,85 @@
+{
+  "id": "drv_s23_0001",
+  "type": "driveAgent",
+  "unitId": "s23",
+  "concepts": [
+    "cache-layers"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    },
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "Amazon Builders' Library: Caching challenges and strategies",
+      "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+    }
+  ],
+  "explanation": "The browser helps with repeat visits. The CDN helps with first visits from far away.",
+  "payload": {
+    "task": "Riders open about 5 pages per visit. Each page downloads the same 2 MB network map again.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "page 1: map.png 2 MB\npage 2: map.png 2 MB\npage 3: map.png 2 MB"
+          },
+          {
+            "kind": "says",
+            "text": "Where should I keep a copy of the map?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "In the rider's browser, for one day.",
+            "reply": "Page 1 loads the map. Pages 2 to 5 use the copy on the phone."
+          },
+          {
+            "text": "In the memory of each server.",
+            "reply": "Quick to find, but the 2 MB still travel to the rider on every page."
+          },
+          {
+            "text": "In the shared cache, next to our servers.",
+            "reply": "The server finds the map faster. The 2 MB still travel to the rider on every page."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "map.png now has a 1 day limit"
+          },
+          {
+            "kind": "says",
+            "text": "Page 1 is still slow for riders in Peru. The server is in Oslo."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Give the server in Oslo twice the memory.",
+            "reply": "The server was not the slow part. The distance was."
+          },
+          {
+            "text": "Raise the browser limit from 1 day to 1 month.",
+            "reply": "That helps the next visit. A rider who comes for the first time has no copy yet."
+          },
+          {
+            "text": "Add a CDN, so page 1 gets the map from nearby.",
+            "reply": "The first download now comes from a place much closer to Peru."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

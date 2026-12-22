@@ -1,0 +1,198 @@
+{
+  "id": "tc_s54_0001",
+  "type": "teachCard",
+  "unitId": "s54",
+  "concepts": [
+    "separate-environments"
+  ],
+  "basedOn": [
+    {
+      "label": "The Twelve-Factor App: Config",
+      "url": "https://12factor.net/config"
+    },
+    {
+      "label": "Stripe Docs: API keys",
+      "url": "https://docs.stripe.com/keys"
+    },
+    {
+      "label": "AI Incident Database: Replit agent deletes production data",
+      "url": "https://incidentdatabase.ai/reports/5593/"
+    }
+  ],
+  "payload": {
+    "title": "Practice here, not there",
+    "body": "The live system that real people use is called production. An agent that builds and tests should work on a practice copy, with its own database and its own keys.",
+    "steps": [
+      {
+        "text": "Same code, two places. The agent works on the left. Real patients of a clinic are on the right.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "agent",
+              "label": "Agent"
+            },
+            {
+              "id": "p",
+              "kind": "server",
+              "label": "Practice app"
+            },
+            {
+              "id": "l",
+              "kind": "server",
+              "label": "Live app"
+            },
+            {
+              "id": "q",
+              "kind": "database",
+              "label": "Practice data",
+              "detail": "made up"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Live data",
+              "detail": "4,000 patients"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "p",
+              "l"
+            ],
+            [
+              "q",
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "p"
+            },
+            {
+              "from": "p",
+              "to": "q"
+            },
+            {
+              "from": "l",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "a",
+            "p",
+            "q"
+          ]
+        }
+      },
+      {
+        "text": "Only the settings differ: which database, which payment key, which email service.",
+        "table": {
+          "columns": [
+            "Setting",
+            "Practice",
+            "Live"
+          ],
+          "rows": [
+            [
+              "Database",
+              "practice-db",
+              "live-db"
+            ],
+            [
+              "Payment key",
+              "test key",
+              "live key"
+            ],
+            [
+              "Email",
+              "test inbox",
+              "real email"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "One wrong setting is enough. Here the practice app points to the live database, so a \"test\" delete is real.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "agent",
+              "label": "Agent"
+            },
+            {
+              "id": "p",
+              "kind": "server",
+              "label": "Practice app",
+              "detail": "database: live-db"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Live data"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "p"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "p"
+            },
+            {
+              "from": "p",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "p"
+          ]
+        }
+      },
+      {
+        "text": "So use separate passwords too. The practice password should not open the live database.",
+        "sequence": {
+          "actors": [
+            "Agent",
+            "Live database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Delete all bookings"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Refused: wrong password",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "A script that deletes things can check first where it is, and stop if the name is not the practice one.",
+        "code": [
+          "if (db.name !== \"practice-db\") {",
+          "  throw new Error(\"Not practice!\");",
+          "}"
+        ]
+      }
+    ]
+  }
+}

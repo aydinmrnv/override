@@ -1,0 +1,77 @@
+{
+  "id": "drv_s23_0004",
+  "type": "driveAgent",
+  "unitId": "s23",
+  "concepts": [
+    "cache-stampede"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS: Caching best practices",
+      "url": "https://aws.amazon.com/caching/best-practices/"
+    },
+    {
+      "label": "Amazon Builders' Library: Caching challenges and strategies",
+      "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+    },
+    {
+      "label": "Redis Docs: Distributed locks",
+      "url": "https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/"
+    }
+  ],
+  "explanation": "Spread the expiry times, and make sure that one crashed server cannot block the others.",
+  "payload": {
+    "task": "The database of a bookshop is overloaded for a minute, every day at 07:00.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "06:00 loaded 10,000 books, TTL 60 min\n07:00 10,000 copies expired\n07:00 database: 100% busy"
+          }
+        ],
+        "question": "What do you ask the agent to change?",
+        "choices": [
+          {
+            "text": "Load all the books at 05:00 instead.",
+            "reply": "The same rush now happens at 06:00."
+          },
+          {
+            "text": "Add 0 to 20 random minutes to each TTL.",
+            "reply": "The copies now expire between 07:00 and 07:20, a few at a time."
+          },
+          {
+            "text": "Set the TTL to 2 hours for all books.",
+            "reply": "The same rush now happens at 08:00."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. I also added a lock, so one server rebuilds each page. A server crashed while it held the lock. Nobody could rebuild that page."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Give the lock a time limit of a few seconds.",
+            "reply": "The lock opens by itself. Another server takes over."
+          },
+          {
+            "text": "Remove the lock again, because it can block a page.",
+            "reply": "The page works, and a popular book can cause a stampede again."
+          },
+          {
+            "text": "Restart all servers when this happens.",
+            "reply": "The lock is in the shared cache. A restart of the servers does not open it."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

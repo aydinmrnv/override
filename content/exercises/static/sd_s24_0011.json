@@ -1,0 +1,76 @@
+{
+  "id": "sd_s24_0011",
+  "type": "systemDesign",
+  "unitId": "s24",
+  "concepts": [
+    "outbox"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+    }
+  ],
+  "explanation": "The warehouse tried them, failed, and set them aside. Fix the cause, put them back, and add an alert for next time.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The log is healthy and the warehouse is running. But 23 customers wait for a parcel that was never packed. Tap the box where their orders are.",
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "queue",
+        "label": "Event log",
+        "detail": "all events were read"
+      },
+      {
+        "id": "w",
+        "kind": "service",
+        "label": "Warehouse",
+        "detail": "running"
+      },
+      {
+        "id": "k",
+        "kind": "service",
+        "label": "Parcels",
+        "detail": "packed: 9,977"
+      },
+      {
+        "id": "d",
+        "kind": "queue",
+        "label": "Dead letter queue",
+        "detail": "23, error: bad postcode"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "w"
+      ],
+      [
+        "k",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "k"
+      },
+      {
+        "from": "w",
+        "to": "d",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "sd_s23_0008",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "write-strategies"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Redis: Cache consistency strategies",
+      "url": "https://redis.io/blog/cache-consistency-strategies/"
+    }
+  ],
+  "explanation": "For 40 seconds the new scores existed only in the cache. The database never received them.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A game uses write-behind for scores. After a crash, the last 40 seconds of scores are gone. Tap the box where those scores were lost.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Players"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Game server",
+        "detail": "told players \"saved\""
+      },
+      {
+        "id": "k",
+        "kind": "cache",
+        "label": "Cache",
+        "detail": "crashed and restarted empty"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "last write: 40 s before crash"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s"
+      ],
+      [
+        "k"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "k"
+      },
+      {
+        "from": "k",
+        "to": "d",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "k"
+    ]
+  }
+}

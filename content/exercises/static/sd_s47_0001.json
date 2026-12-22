@@ -1,0 +1,73 @@
+{
+  "id": "sd_s47_0001",
+  "type": "systemDesign",
+  "unitId": "s47",
+  "concepts": [
+    "session-or-token"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Session Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Delete 7f3 from the list, and the next request from the tablet is refused. You do not need the tablet for that.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A nurse loses a tablet that is still logged in. Tap the place where you can end this login right now.",
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Lost tablet",
+        "detail": "session number 7f3"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Hospital server"
+      },
+      {
+        "id": "l",
+        "kind": "database",
+        "label": "Session list",
+        "detail": "7f3 = nurse Kim"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Shift plan"
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "s"
+      ],
+      [
+        "l",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "l"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "l"
+    ]
+  }
+}

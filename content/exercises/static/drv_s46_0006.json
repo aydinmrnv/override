@@ -1,0 +1,105 @@
+{
+  "id": "drv_s46_0006",
+  "type": "driveAgent",
+  "unitId": "s46",
+  "concepts": [
+    "security-check"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP Top 10: Broken Access Control",
+      "url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/index.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Row Security Policies",
+      "url": "https://www.postgresql.org/docs/18/ddl-rowsecurity.html"
+    },
+    {
+      "label": "OWASP API Security: Unrestricted Resource Consumption",
+      "url": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+    }
+  ],
+  "explanation": "A secret address, a filter in the page, and an alert have one thing in common: none of them refuses a request.",
+  "payload": {
+    "task": "You go through the app with the agent.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The admin page is safe. Its address is secret: /admin-x7. No link leads to it."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Check for the admin role on every admin request.",
+            "reply": "A normal neighbour now gets 403, on the page and on each action."
+          },
+          {
+            "text": "Good. Make the address even longer, so that nobody can guess it.",
+            "reply": "It is in the page code, and in the history of each admin's browser."
+          },
+          {
+            "text": "Ask the admins not to share the address with others.",
+            "reply": "Nobody shares it. A neighbour finds it in the page code."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "as Ben, ask for Ana's loans"
+          },
+          {
+            "kind": "output",
+            "text": "3 rows, with phone numbers"
+          }
+        ],
+        "question": "The page asks the database service directly.",
+        "choices": [
+          {
+            "text": "Hide the phone numbers on the loan page with a style rule.",
+            "reply": "They are still in the answer, only not on the screen."
+          },
+          {
+            "text": "Add an owner rule in the database. Repeat this test.",
+            "reply": "The same request as Ben now returns 0 rows."
+          },
+          {
+            "text": "Change the page, so that it never asks for other people's loans.",
+            "reply": "Ben asked without the page. He can still do that."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Visitors can let the AI describe a tool from a photo, without a login. I set a cost alert at $20."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. The alert will protect us from a high bill.",
+            "reply": "At 03:00 it sends an email. At 08:00 the bill is $400."
+          },
+          {
+            "text": "Require a login, limit it per person, and set a cap.",
+            "reply": "A script gets 429 after a few photos, and the cap stops the rest."
+          },
+          {
+            "text": "Make it $10, so that we get the message earlier.",
+            "reply": "The message comes earlier. The calls go on."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "drv_s43_0001",
+  "type": "driveAgent",
+  "unitId": "s43",
+  "concepts": [
+    "mitigate-first"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    },
+    {
+      "label": "Google SRE Workbook: Incident Response",
+      "url": "https://sre.google/workbook/incident-response/"
+    }
+  ],
+  "explanation": "Undoing the release bought you time. Use it to find the cause.",
+  "payload": {
+    "task": "Nobody can open a book since 14:05. A release went out at 14:00.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I have three ideas about the cause. I would like to test them one by one. About an hour."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Write to all readers that they should try again tomorrow.",
+            "reply": "They read that they cannot read."
+          },
+          {
+            "text": "Go on. If we do not know the cause, we cannot help anyone.",
+            "reply": "After an hour the cause is clear, and 3,000 readers have failed."
+          },
+          {
+            "text": "First undo the 14:00 release. Test your ideas after that.",
+            "reply": "At 14:12 books open again. The ideas can still be tested."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "release undone, 14:12\nbooks opened per minute: 49"
+          },
+          {
+            "kind": "says",
+            "text": "It works. Shall I close the case?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes. It works, so there is nothing left to do.",
+            "reply": "The next release brings the same mistake back on Thursday."
+          },
+          {
+            "text": "Not yet. Find the mistake on the test server.",
+            "reply": "A setting was missing. Now a check looks for it before each release."
+          },
+          {
+            "text": "No. Put the release back at once and watch it fail.",
+            "reply": "50 readers a minute are your test persons."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

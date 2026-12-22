@@ -1,0 +1,158 @@
+{
+  "id": "tc_s22_0002",
+  "type": "teachCard",
+  "unitId": "s22",
+  "concepts": [
+    "peak-load"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Managing Load",
+      "url": "https://sre.google/workbook/managing-load/"
+    },
+    {
+      "label": "AlgoMaster: Estimation cheatsheet",
+      "url": "https://algomaster.io/learn/system-design-interviews/estimation-cheatsheet"
+    },
+    {
+      "label": "Firebase Docs: Send messages at scale",
+      "url": "https://firebase.google.com/docs/cloud-messaging/scale-fcm"
+    }
+  ],
+  "payload": {
+    "title": "Average and peak",
+    "body": "People do not use an app evenly. The average spreads all requests over 24 hours, and the peak is the busiest moment. Your servers have to survive the peak.",
+    "steps": [
+      {
+        "text": "An app for ordering lunch: at night almost nothing, at 12:00 a rush. The average is 15 a second, the peak is 80.",
+        "chart": {
+          "kind": "line",
+          "title": "Requests per second",
+          "labels": [
+            "0:00",
+            "3:00",
+            "6:00",
+            "9:00",
+            "12:00",
+            "15:00",
+            "18:00",
+            "21:00"
+          ],
+          "xLabel": "Time of day",
+          "series": [
+            {
+              "name": "Real",
+              "values": [
+                0,
+                0,
+                5,
+                20,
+                80,
+                10,
+                4,
+                1
+              ]
+            },
+            {
+              "name": "Average",
+              "values": [
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "A server that can handle 20 a second looks big enough for the average. At 12:00, four times that many arrive, and people wait or see errors.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "Hungry people",
+              "detail": "80 requests a second"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Server",
+              "detail": "can handle 20 a second"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "If you have data, take the busiest hour and divide by 3,600, the seconds in an hour. Half of 1,000,000 daily requests in one hour is 139 a second.",
+        "chart": {
+          "kind": "bar",
+          "title": "The same day, two numbers",
+          "unit": "a second",
+          "labels": [
+            "Average",
+            "Busiest hour"
+          ],
+          "series": [
+            {
+              "values": [
+                11.6,
+                138.9
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "1,000,000 / 86,400 and 500,000 / 3,600"
+        }
+      },
+      {
+        "text": "No data yet? Multiply the average by a factor. People often start with 2 or 3, but that is a guess, so measure as soon as you can.",
+        "chart": {
+          "kind": "bar",
+          "title": "1,200,000 requests a day",
+          "unit": "a second",
+          "labels": [
+            "Average",
+            "Times 3"
+          ],
+          "series": [
+            {
+              "values": [
+                14,
+                42
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "1,200,000 / 86,400 = 13.9, and 3 times that = 41.7"
+        }
+      },
+      {
+        "text": "You can also make a peak yourself. One message to all phones at 12:00:00 can bring a crowd in the same minute."
+      }
+    ]
+  }
+}

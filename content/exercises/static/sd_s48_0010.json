@@ -1,0 +1,152 @@
+{
+  "id": "sd_s48_0010",
+  "type": "systemDesign",
+  "unitId": "s48",
+  "concepts": [
+    "denial-of-service"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: Denial of Service",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html"
+    },
+    {
+      "label": "AWS: What is a DDoS attack?",
+      "url": "https://aws.amazon.com/shield/ddos-attack-protection/"
+    }
+  ],
+  "explanation": "The CDN takes the large, simple part. The limit deals with the smaller, costly part.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A flood hits a festival site: the home page, and the search, which is different each time. Finish the design.",
+    "facts": [
+      "The server can do 500 requests per second",
+      "The home page is the same for everyone"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Fans and attackers"
+      },
+      {
+        "id": "s1",
+        "label": "In front of everything",
+        "accepted": [
+          "cdn"
+        ],
+        "ifWrong": "All requests reach your own server, and it stops answering.",
+        "ifWrongBy": [
+          {
+            "component": "limit",
+            "note": "The whole flood still reaches you, and each request from a new device looks like a first visit."
+          },
+          {
+            "component": "log",
+            "note": "You can read later how the site went down."
+          },
+          {
+            "component": "bk",
+            "note": "No data was lost. The site is still down."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Before the search",
+        "accepted": [
+          "limit"
+        ],
+        "ifWrong": "The searches come through, each one with a new word.",
+        "ifWrongBy": [
+          {
+            "component": "cdn",
+            "note": "A second CDN has no stored copy of a new search either."
+          },
+          {
+            "component": "log",
+            "note": "It writes down each search and makes the server even busier."
+          },
+          {
+            "component": "bk",
+            "note": "A backup helps after data is lost. It does not slow anyone down."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Festival server"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "a"
+      }
+    ],
+    "components": [
+      {
+        "id": "bk",
+        "kind": "storage",
+        "label": "Nightly backup"
+      },
+      {
+        "id": "log",
+        "kind": "file",
+        "label": "Detailed log"
+      },
+      {
+        "id": "limit",
+        "kind": "gateway",
+        "label": "Limit per visitor"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN with stored copies"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "20,000 requests a second"
+      },
+      {
+        "node": "s1",
+        "note": "Answers the home page from copies"
+      },
+      {
+        "node": "s2",
+        "note": "Too many searches from one visitor: 429"
+      },
+      {
+        "node": "a",
+        "note": "Has time for the real searches"
+      }
+    ]
+  }
+}

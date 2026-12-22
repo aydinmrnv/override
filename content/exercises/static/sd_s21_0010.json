@@ -1,0 +1,78 @@
+{
+  "id": "sd_s21_0010",
+  "type": "systemDesign",
+  "unitId": "s21",
+  "concepts": [
+    "vertical-horizontal"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Design to scale out",
+      "url": "https://learn.microsoft.com/en-us/Azure/architecture/guide/design-principles/scale-out"
+    }
+  ],
+  "explanation": "Twice the hikers means about twice the questions: 65% would become 130%. The app servers stay near 60%.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Twice as many hikers will come, and you double the app servers. Nothing else changes. Tap the part that will be too small.",
+    "facts": [
+      "Twice the hikers makes twice the work for each part"
+    ],
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer",
+        "detail": "10% busy"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App servers",
+        "detail": "60% busy, will be doubled"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "65% busy"
+      },
+      {
+        "id": "s",
+        "kind": "storage",
+        "label": "Map pictures",
+        "detail": "15% busy"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d",
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "a",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

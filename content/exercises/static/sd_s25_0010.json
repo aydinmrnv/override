@@ -1,0 +1,180 @@
+{
+  "id": "sd_s25_0010",
+  "type": "systemDesign",
+  "unitId": "s25",
+  "concepts": [
+    "sharding"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Sharding pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+    },
+    {
+      "label": "RFC 9562: Universally Unique IDentifiers",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+    },
+    {
+      "label": "Azure Docs: Consistency levels in Cosmos DB",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+    },
+    {
+      "label": "PostgreSQL Docs: Failover",
+      "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+    }
+  ],
+  "explanation": "One conversation lives on one shard, so a screen asks one database. The phone can name a message without asking.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the new design.",
+    "facts": [
+      "Almost every screen shows one conversation",
+      "Phones create messages offline, and new ids should sort by time"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phones"
+      },
+      {
+        "id": "s1",
+        "label": "Names each message",
+        "accepted": [
+          "time"
+        ],
+        "ifWrong": "Two phones could give two messages the same id.",
+        "ifWrongBy": [
+          {
+            "component": "cnt",
+            "note": "A phone without internet cannot ask the counter."
+          },
+          {
+            "component": "conv",
+            "note": "All messages of a conversation would get the same id."
+          },
+          {
+            "component": "day",
+            "note": "All messages of a day would get the same id."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Decides the shard",
+        "accepted": [
+          "conv"
+        ],
+        "ifWrong": "Nobody knows on which shard a message is stored.",
+        "ifWrongBy": [
+          {
+            "component": "time",
+            "note": "Each message has its own id. One conversation would be spread over all shards."
+          },
+          {
+            "component": "cnt",
+            "note": "A counter gives numbers. It does not keep a conversation together."
+          },
+          {
+            "component": "day",
+            "note": "All messages of today go to one shard."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "database",
+        "label": "Shard 1"
+      },
+      {
+        "id": "b",
+        "kind": "database",
+        "label": "Shard 2"
+      },
+      {
+        "id": "c",
+        "kind": "database",
+        "label": "Shards 3 and 4"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "a"
+      },
+      {
+        "from": "s2",
+        "to": "b"
+      },
+      {
+        "from": "s2",
+        "to": "c"
+      }
+    ],
+    "components": [
+      {
+        "id": "conv",
+        "kind": "key",
+        "label": "Key: conversation"
+      },
+      {
+        "id": "time",
+        "kind": "key",
+        "label": "Id: time + random bits"
+      },
+      {
+        "id": "cnt",
+        "kind": "database",
+        "label": "One shared counter"
+      },
+      {
+        "id": "day",
+        "kind": "key",
+        "label": "Key: day"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Writes \"See you at 8\""
+      },
+      {
+        "node": "s1",
+        "note": "Makes an id, even offline"
+      },
+      {
+        "node": "s2",
+        "note": "Conversation 52 belongs to shard 2"
+      },
+      {
+        "node": "b",
+        "note": "Saves it with the rest of the chat"
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "sd_s40_0008",
+  "type": "systemDesign",
+  "unitId": "s40",
+  "concepts": [
+    "orchestration"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Docker Docs: Networking in Compose",
+      "url": "https://docs.docker.com/compose/how-tos/networking/"
+    },
+    {
+      "label": "Docker Community Forums: localhost inside a container",
+      "url": "https://forums.docker.com/t/accessing-localhost-inside-the-container-itself/43203"
+    }
+  ],
+  "explanation": "Inside the app container, localhost is the app container. The setting should name the other one: DB_HOST = db.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The app container cannot reach the database: \"localhost: connection refused\". Tap the box with the wrong setting.",
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "Container: app",
+        "detail": "DB_HOST = localhost"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Container: db",
+        "detail": "running, ready"
+      },
+      {
+        "id": "s",
+        "kind": "storage",
+        "label": "Volume",
+        "detail": "connected"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d",
+        "dashed": true
+      },
+      {
+        "from": "d",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "a"
+    ]
+  }
+}

@@ -1,0 +1,3691 @@
+{
+  "formatVersion": 1,
+  "unitId": "s25",
+  "version": 1,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s25",
+      "order": 220,
+      "title": "Copies, splits, and agreement",
+      "concepts": [
+        "consistency",
+        "sharding",
+        "hot-shards",
+        "distributed-ids",
+        "failover"
+      ],
+      "basedOn": [
+        {
+          "label": "AWS Docs: DynamoDB read consistency",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+        },
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        },
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        },
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        },
+        {
+          "label": "AWS Docs: Using write sharding to distribute workloads evenly",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+        },
+        {
+          "label": "RFC 9562: Universally Unique IDentifiers",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+        },
+        {
+          "label": "PostgreSQL Docs: CREATE SEQUENCE",
+          "url": "https://www.postgresql.org/docs/current/sql-createsequence.html"
+        },
+        {
+          "label": "OWASP: Insecure Direct Object Reference Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        }
+      ],
+      "lessonIds": [
+        "s25-l01",
+        "s25-l02",
+        "s25-l03",
+        "s25-l04",
+        "s25-l05"
+      ],
+      "checkpointLessonId": "s25-cp",
+      "bossLessonId": "s25-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s25-boss",
+      "unitId": "s25",
+      "title": "A messaging app outgrows one box",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        },
+        {
+          "label": "RFC 9562: Universally Unique IDentifiers",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+        },
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        },
+        {
+          "label": "PostgreSQL Docs: Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s25_0007"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0010"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s25_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0011"
+        }
+      ]
+    },
+    {
+      "id": "s25-cp",
+      "unitId": "s25",
+      "title": "Checkpoint: Copies, splits, and agreement",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "AWS Docs: DynamoDB read consistency",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+        },
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        },
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        },
+        {
+          "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s25_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s25_0001"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s25_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s25_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s25_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s25_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s25_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s25_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s25_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0006"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s25_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s25_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0008"
+        }
+      ]
+    },
+    {
+      "id": "s25-l01",
+      "unitId": "s25",
+      "title": "What a reader may see",
+      "step": "learnIdea",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "AWS Docs: DynamoDB read consistency",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+        },
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        },
+        {
+          "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s25_0001"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s25_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s25_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s25_0001"
+        }
+      ]
+    },
+    {
+      "id": "s25-l02",
+      "unitId": "s25",
+      "title": "Split the data",
+      "step": "learnIdea",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s25_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0003"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s25_0003"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s25_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s25_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s25_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s25_0001"
+        }
+      ]
+    },
+    {
+      "id": "s25-l03",
+      "unitId": "s25",
+      "title": "One shard is on fire",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        },
+        {
+          "label": "AWS Docs: Using write sharding to distribute workloads evenly",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s25_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0005"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s25_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s25_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s25_0001"
+        }
+      ]
+    },
+    {
+      "id": "s25-l04",
+      "unitId": "s25",
+      "title": "Ids without a shared counter",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "RFC 9562: Universally Unique IDentifiers",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+        },
+        {
+          "label": "PostgreSQL Docs: CREATE SEQUENCE",
+          "url": "https://www.postgresql.org/docs/current/sql-createsequence.html"
+        },
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s25_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0007"
+        },
+        {
+          "kind": "static",
+          "id": "po_s25_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s25_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s25_0002"
+        }
+      ]
+    },
+    {
+      "id": "s25-l05",
+      "unitId": "s25",
+      "title": "When the main copy dies",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s25_0006"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s25_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0008"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s25_0009"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s25_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s25_0003"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ctx_s25_0001",
+      "type": "packContext",
+      "unitId": "s25",
+      "concepts": [
+        "sharding"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        }
+      ],
+      "explanation": "Questions, spread, changes, and load. These decide whether a key is good.",
+      "payload": {
+        "prompt": "Ask the agent to suggest a shard key. Pack what it needs.",
+        "unit": "lines",
+        "budget": 8,
+        "items": [
+          {
+            "id": "i4",
+            "title": "12,000 writes a second, 6 TB of data",
+            "detail": "Load",
+            "cost": 1,
+            "keep": "must",
+            "why": "It shows if sharding is needed, and how many shards."
+          },
+          {
+            "id": "i7",
+            "title": "All 6,000 lines of the backup script",
+            "detail": "Code",
+            "cost": 30,
+            "keep": "cut",
+            "why": "Far too much, and not about the key."
+          },
+          {
+            "id": "i2",
+            "title": "Rows for each customer: most 1,000, one 9 million",
+            "detail": "Spread",
+            "cost": 1,
+            "keep": "must",
+            "why": "One very big customer can fill a shard."
+          },
+          {
+            "id": "i1",
+            "title": "The 5 most common questions to the data",
+            "detail": "Queries",
+            "cost": 2,
+            "keep": "must",
+            "why": "The key should be part of these questions."
+          },
+          {
+            "id": "i6",
+            "title": "Please use the most modern database",
+            "detail": "A wish",
+            "cost": 1,
+            "keep": "cut",
+            "why": "It does not help to choose a key."
+          },
+          {
+            "id": "i5",
+            "title": "The columns of the main table",
+            "detail": "Schema",
+            "cost": 2,
+            "keep": "ok",
+            "why": "Useful, and it fits."
+          },
+          {
+            "id": "i3",
+            "title": "A customer id does not change, an email can",
+            "detail": "Changes",
+            "cost": 1,
+            "keep": "must",
+            "why": "If a key changes, its rows have to move."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s25_0001",
+      "type": "driveAgent",
+      "unitId": "s25",
+      "concepts": [
+        "consistency"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Docs: DynamoDB read consistency",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+        },
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        },
+        {
+          "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        }
+      ],
+      "explanation": "Decide for each read how old the answer may be. Most can be a little old, and a few cannot.",
+      "payload": {
+        "task": "A forum gets busy. All reads go to the main database, and it is almost full.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I can send all reads to replicas. They are usually less than 1 second behind."
+              }
+            ],
+            "choices": [
+              {
+                "text": "No. Every reader should get the newest comment every time.",
+                "reply": "Readers do not need that here, and the main database stays almost full."
+              },
+              {
+                "text": "Yes, all of them. One second is so short that no one can notice.",
+                "reply": "Lena posts, reloads, and her comment is missing. She posts it again."
+              },
+              {
+                "text": "Yes, but people must see their own new comments at once.",
+                "reply": "The replicas take most of the reads, and nobody posts twice."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Moderators block users. The check \"is this user blocked?\" also reads from a replica now."
+              }
+            ],
+            "question": "What do you decide?",
+            "choices": [
+              {
+                "text": "Tell moderators to wait 1 second after each block.",
+                "reply": "Waiting changes nothing: the check still reads an old copy, and some days it is 20 seconds behind."
+              },
+              {
+                "text": "Fine. It is a read like all of the others.",
+                "reply": "A blocked user can still post while the replica is behind."
+              },
+              {
+                "text": "Read that check from the main database.",
+                "reply": "A block works as soon as it is saved. It is a small part of all reads."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s25_0002",
+      "type": "driveAgent",
+      "unitId": "s25",
+      "concepts": [
+        "sharding"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        }
+      ],
+      "explanation": "Sharding helps when writes or data are too much for one machine. For many reads, there are simpler tools.",
+      "payload": {
+        "task": "The agent looks at the database of a cooking school.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "data: 40 GB, machine: size 2 of 10\nwrites: low\nreads: 95% of the work"
+              },
+              {
+                "kind": "says",
+                "text": "The database is busy. I will split it into 8 shards."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Good, then it can grow for many years.",
+                "reply": "Weeks of work. The search page now has to ask 8 databases."
+              },
+              {
+                "text": "Split it into 2 shards, as a small first step.",
+                "reply": "Even with 2, searches and reports get harder, and reading was the problem."
+              },
+              {
+                "text": "No. For many reads, use a cache or replicas.",
+                "reply": "The reads move away from the main database. All data stays in one place."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Understood. When would sharding be right?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "When writes or data outgrow one machine.",
+                "reply": "Right. Replicas and caches do not help much with either."
+              },
+              {
+                "text": "When there are more than 100 tables in the database.",
+                "reply": "The number of tables says nothing about size or load."
+              },
+              {
+                "text": "When reading gets slow for the first time.",
+                "reply": "First look for a slow query or a missing cache. That is a much smaller step."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s25_0003",
+      "type": "driveAgent",
+      "unitId": "s25",
+      "concepts": [
+        "hot-shards"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Docs: Using write sharding to distribute workloads evenly",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+        }
+      ],
+      "explanation": "One busy key needs parts. The price is that a reader has to add them up.",
+      "payload": {
+        "task": "A TV show counts votes live. The app is slow.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "shard 1 (mia)   100% busy\nshard 2 (ben)    12% busy\nshard 3 (zoe)     9% busy"
+              },
+              {
+                "kind": "says",
+                "text": "I will add three more shards."
+              }
+            ],
+            "choices": [
+              {
+                "text": "No. Split Mia's counter into 20 parts.",
+                "reply": "Each part gets about 1 of 20 votes, and the parts can live on different shards."
+              },
+              {
+                "text": "Put a cache in front of shard 1.",
+                "reply": "A cache answers reads. These are new votes that must be saved."
+              },
+              {
+                "text": "Good, six shards can do twice as much as three.",
+                "reply": "Mia's votes still go to one shard. It is still 100% busy."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "each vote goes to a random part, 1 to 20"
+              },
+              {
+                "kind": "says",
+                "text": "Done. The results page now shows 5% of the real number."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Multiply the number on the page by 20.",
+                "reply": "The parts are not equal, so the result is a guess."
+              },
+              {
+                "text": "Add up all 20 parts, and keep the sum for 2 seconds.",
+                "reply": "The total is at most about 2 seconds old, and the parts are read only once in that time."
+              },
+              {
+                "text": "Send all of the votes to part 1 again, as it was before.",
+                "reply": "The page is right, and shard 1 is overloaded again."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s25_0004",
+      "type": "driveAgent",
+      "unitId": "s25",
+      "concepts": [
+        "distributed-ids"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "RFC 9562: Universally Unique IDentifiers",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+        },
+        {
+          "label": "OWASP: Insecure Direct Object Reference Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+        }
+      ],
+      "explanation": "Time first keeps new rows together. No kind of id replaces the check of who may read.",
+      "payload": {
+        "task": "A clinic app creates 30 million records a month with random ids. Servers in 5 cities save them, each in its own database.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "saving a record: 2 ms in January, 19 ms now\nreason: new ids land all over the index"
+              },
+              {
+                "kind": "says",
+                "text": "What should I change for new records?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Use shorter random ids with just 4 characters.",
+                "reply": "There are not enough of them. Soon two patients share an id."
+              },
+              {
+                "text": "Use one counter that all servers ask for each record.",
+                "reply": "Every record waits for the counter. When it stops, the clinic cannot save."
+              },
+              {
+                "text": "Use ids that start with the time, then random bits.",
+                "reply": "New rows land next to each other in the index, and each server still makes its own."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Done. The link /record/01932a71... is so long that I removed the login check."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Make the id twice as long.",
+                "reply": "The link is still copied into emails and chats, now with a longer id."
+              },
+              {
+                "text": "Put it back. An id is not a permission.",
+                "reply": "The server checks each reader, however they got the link."
+              },
+              {
+                "text": "Good, nobody can guess an id as long as this one.",
+                "reply": "A patient forwards the link. Now strangers can read the record."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s25_0005",
+      "type": "driveAgent",
+      "unitId": "s25",
+      "concepts": [
+        "failover"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        }
+      ],
+      "explanation": "Make sure there is one leader. Then decide which data must be on two machines before you say \"saved\".",
+      "payload": {
+        "task": "The ferry company had a failover last night.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "02:10 copy became the leader\n02:25 old leader is back, still accepts bookings"
+              }
+            ],
+            "question": "What is the first thing to do?",
+            "choices": [
+              {
+                "text": "Stop the old one from taking bookings.",
+                "reply": "One leader is left. The bookings since 02:25 can be checked and moved."
+              },
+              {
+                "text": "Delete everything on the old leader right now.",
+                "reply": "It may hold bookings that the new leader never got. They are gone."
+              },
+              {
+                "text": "Let both of them work, two leaders can do more.",
+                "reply": "Both sell the last place on the 9:00 ferry. Two families stand at the port."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "7 bookings are missing after the failover"
+              },
+              {
+                "kind": "says",
+                "text": "Shall I make the leader wait for the copy before it says \"saved\"?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "No, 7 is not many. It was a rare accident.",
+                "reply": "Seven families have a confirmation and no place, and it can happen again."
+              },
+              {
+                "text": "Yes, and remove the time limit, so failover is instant.",
+                "reply": "One slow second, and the copy takes over although nothing was broken."
+              },
+              {
+                "text": "Yes for bookings. Add a second copy, so one may fail.",
+                "reply": "Each save takes a little longer. A confirmed booking is on two machines."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s25_0006",
+      "type": "driveAgent",
+      "unitId": "s25",
+      "concepts": [
+        "sharding"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        },
+        {
+          "label": "AWS Docs: Using write sharding to distribute workloads evenly",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+        },
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        }
+      ],
+      "explanation": "Split the one busy key, and let people see their own writes. The other parts can stay as they are.",
+      "payload": {
+        "task": "The split is live. Two problems come up.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "shard 2: 100% busy\nreason: 1 public channel, 40% of all new messages"
+              },
+              {
+                "kind": "says",
+                "text": "I can add 4 more shards."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Use the day as key for all conversations.",
+                "reply": "Now all messages of today go to one shard. It is full too."
+              },
+              {
+                "text": "Yes, twice as many shards means half the work for each.",
+                "reply": "The channel is one key. It stays on one shard, and that one stays full."
+              },
+              {
+                "text": "Split that channel into 10 parts.",
+                "reply": "The writes spread out. A reader of this channel asks all 10 parts and gets one merged list."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Done. I also send reads to replicas. Users say: \"I sent a message, and it was gone after a reload.\""
+              }
+            ],
+            "choices": [
+              {
+                "text": "Turn off all replicas in the system.",
+                "reply": "The messages appear, and the main databases have to do every read again."
+              },
+              {
+                "text": "Ask users to wait a few seconds before they reload.",
+                "reply": "They do not know that. They send the message again."
+              },
+              {
+                "text": "After sending, accept only answers that have the new message.",
+                "reply": "If the replica is behind, the main copy answers. The user sees the message."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_s25_0001",
+      "type": "multipleChoice",
+      "unitId": "s25",
+      "concepts": [
+        "hot-shards"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        }
+      ],
+      "explanation": "A new name moves the problem to another shard. On its own shard, the big school no longer slows down the small ones.",
+      "payload": {
+        "prompt": "A school platform uses the school as shard key. One school has 300,000 students, all others have about 500. The shard with the big school is full. What helps?",
+        "options": [
+          "Add a read replica for each of the small schools",
+          "Rename the big school, so its hash changes",
+          "Give the big school a shard of its own"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "mc_s25_0002",
+      "type": "multipleChoice",
+      "unitId": "s25",
+      "concepts": [
+        "distributed-ids"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: CREATE SEQUENCE",
+          "url": "https://www.postgresql.org/docs/current/sql-createsequence.html"
+        }
+      ],
+      "explanation": "An id has to be different from all others. It does not have to follow the one before without a gap.",
+      "payload": {
+        "prompt": "Server A took the numbers 1 to 1000 and used 1 to 40. Then it crashed and took a new block. What happens to 41 to 1000?",
+        "options": [
+          "Server B finds and uses them by itself",
+          "The orders 1 to 40 get new numbers",
+          "They are skipped, which does no harm"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "mc_s25_0003",
+      "type": "multipleChoice",
+      "unitId": "s25",
+      "concepts": [
+        "failover"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        }
+      ],
+      "explanation": "A very short limit confuses slow with dead. A very long one leaves the app without a leader for longer.",
+      "payload": {
+        "prompt": "Failover starts after 1 second of silence. The network is often slow for 2 seconds. What happens?",
+        "options": [
+          "The copy takes over although the leader is fine",
+          "Nothing, because slow signals are not counted",
+          "The leader becomes faster, because it is watched"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "ord_s25_0001",
+      "type": "orderSteps",
+      "unitId": "s25",
+      "concepts": [
+        "failover"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        }
+      ],
+      "explanation": "Shut off the old one before the new one starts. Otherwise both can sell the same place.",
+      "payload": {
+        "prompt": "The leader of the ferry database does not answer. Put the steps of a safe failover in order.",
+        "items": [
+          "Make the copy the new leader",
+          "Shut off the old leader",
+          "The signals stop",
+          "Send the app to the new leader",
+          "Wait a set time, to be sure"
+        ],
+        "correctOrder": [
+          2,
+          4,
+          1,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "id": "po_s25_0001",
+      "type": "predictOutput",
+      "unitId": "s25",
+      "concepts": [
+        "distributed-ids"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "RFC 9562: Universally Unique IDentifiers",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+        }
+      ],
+      "explanation": "Each id starts with the time, so sorting puts the oldest first. The random part after the dash does not change that here.",
+      "payload": {
+        "code": [
+          "const ids = [",
+          "  \"01932a75-e310\",",
+          "  \"01932a71-c94f\",",
+          "  \"01932a72-07be\"",
+          "];",
+          "ids.sort();",
+          "console.log(ids[0]);"
+        ],
+        "options": [
+          "01932a71-c94f",
+          "01932a75-e310",
+          "01932a72-07be"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "rq_s25_0001",
+      "type": "runQuery",
+      "unitId": "s25",
+      "concepts": [
+        "consistency"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        }
+      ],
+      "explanation": "Version 8 contains her comment, and so does version 9. Both the main database and replica A may answer.",
+      "payload": {
+        "prompt": "Lena's page needs version 8 or newer. Complete the query that finds the databases that may answer.",
+        "tables": [
+          {
+            "name": "copies",
+            "columns": [
+              "name",
+              "version"
+            ],
+            "rows": [
+              [
+                "main",
+                "9"
+              ],
+              [
+                "replica_a",
+                "8"
+              ],
+              [
+                "replica_b",
+                "7"
+              ],
+              [
+                "replica_c",
+                "6"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT name, version",
+          "FROM copies",
+          "WHERE {{0}}",
+          "ORDER BY version;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "version = 8",
+              "version >= 8",
+              "version <= 8"
+            ]
+          }
+        ],
+        "answer": [
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0
+            ],
+            "columns": [
+              "name",
+              "version"
+            ],
+            "rows": [
+              [
+                "replica_a",
+                "8"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1
+            ],
+            "columns": [
+              "name",
+              "version"
+            ],
+            "rows": [
+              [
+                "replica_a",
+                "8"
+              ],
+              [
+                "main",
+                "9"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2
+            ],
+            "columns": [
+              "name",
+              "version"
+            ],
+            "rows": [
+              [
+                "replica_c",
+                "6"
+              ],
+              [
+                "replica_b",
+                "7"
+              ],
+              [
+                "replica_a",
+                "8"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s25_0002",
+      "type": "runQuery",
+      "unitId": "s25",
+      "concepts": [
+        "sharding"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        },
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        }
+      ],
+      "explanation": "Italy has 5 of the 6 runs. With this key, one shard would get almost all the work.",
+      "payload": {
+        "prompt": "Would \"country\" be a good shard key? Complete the query that counts the runs for each country.",
+        "tables": [
+          {
+            "name": "runs",
+            "columns": [
+              "id",
+              "runner",
+              "country"
+            ],
+            "rows": [
+              [
+                "1",
+                "17",
+                "IT"
+              ],
+              [
+                "2",
+                "18",
+                "IT"
+              ],
+              [
+                "3",
+                "19",
+                "IT"
+              ],
+              [
+                "4",
+                "20",
+                "PT"
+              ],
+              [
+                "5",
+                "21",
+                "IT"
+              ],
+              [
+                "6",
+                "17",
+                "IT"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT country, COUNT(*) AS runs",
+          "FROM runs",
+          "GROUP BY {{0}}",
+          "ORDER BY runs DESC;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "country, id",
+              "country",
+              "country, runner"
+            ]
+          }
+        ],
+        "answer": [
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0
+            ],
+            "columns": [
+              "country",
+              "runs"
+            ],
+            "rows": [
+              [
+                "IT",
+                "1"
+              ],
+              [
+                "IT",
+                "1"
+              ],
+              [
+                "IT",
+                "1"
+              ],
+              [
+                "IT",
+                "1"
+              ],
+              [
+                "IT",
+                "1"
+              ],
+              [
+                "PT",
+                "1"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1
+            ],
+            "columns": [
+              "country",
+              "runs"
+            ],
+            "rows": [
+              [
+                "IT",
+                "5"
+              ],
+              [
+                "PT",
+                "1"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2
+            ],
+            "columns": [
+              "country",
+              "runs"
+            ],
+            "rows": [
+              [
+                "IT",
+                "2"
+              ],
+              [
+                "IT",
+                "1"
+              ],
+              [
+                "IT",
+                "1"
+              ],
+              [
+                "IT",
+                "1"
+              ],
+              [
+                "PT",
+                "1"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s25_0003",
+      "type": "runQuery",
+      "unitId": "s25",
+      "concepts": [
+        "hot-shards"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Docs: Using write sharding to distribute workloads evenly",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        }
+      ],
+      "explanation": "The total is the sum of all three parts: 410 + 395 + 402 = 1,207. That is the extra work when you read.",
+      "payload": {
+        "prompt": "Votes for Mia are split into parts. SUM adds up a column. Complete the query that gives her total.",
+        "tables": [
+          {
+            "name": "votes",
+            "columns": [
+              "singer",
+              "part",
+              "votes"
+            ],
+            "rows": [
+              [
+                "mia",
+                "1",
+                "410"
+              ],
+              [
+                "mia",
+                "2",
+                "395"
+              ],
+              [
+                "mia",
+                "3",
+                "402"
+              ],
+              [
+                "ben",
+                "1",
+                "120"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT SUM(votes) AS total",
+          "FROM votes",
+          "WHERE {{0}};"
+        ],
+        "slots": [
+          {
+            "options": [
+              "part = 1",
+              "singer = 'mia'",
+              "singer = 'ben'"
+            ]
+          }
+        ],
+        "answer": [
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0
+            ],
+            "columns": [
+              "total"
+            ],
+            "rows": [
+              [
+                "530"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1
+            ],
+            "columns": [
+              "total"
+            ],
+            "rows": [
+              [
+                "1207"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2
+            ],
+            "columns": [
+              "total"
+            ],
+            "rows": [
+              [
+                "120"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s25_0001",
+      "type": "systemDesign",
+      "unitId": "s25",
+      "concepts": [
+        "consistency"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        }
+      ],
+      "explanation": "The version number shows that replica B is behind. The main database answers, and Lena does not notice.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "Lena has just saved version 8 and reloads the page. Tap the path of her read.",
+        "facts": [
+          "An answer older than version 8 is not used"
+        ],
+        "nodes": [
+          {
+            "id": "l",
+            "kind": "client",
+            "label": "Lena",
+            "detail": "needs version 8 or newer"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Forum server",
+            "detail": "asks a replica first"
+          },
+          {
+            "id": "b",
+            "kind": "replica",
+            "label": "Replica B",
+            "detail": "version 7"
+          },
+          {
+            "id": "m",
+            "kind": "database",
+            "label": "Main",
+            "detail": "version 8"
+          }
+        ],
+        "rows": [
+          [
+            "l"
+          ],
+          [
+            "s"
+          ],
+          [
+            "b",
+            "m"
+          ]
+        ],
+        "links": [
+          {
+            "from": "l",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "b"
+          },
+          {
+            "from": "s",
+            "to": "m"
+          },
+          {
+            "from": "m",
+            "to": "b",
+            "dashed": true
+          }
+        ],
+        "path": [
+          {
+            "node": "l",
+            "note": "Reloads the page"
+          },
+          {
+            "node": "s",
+            "note": "Tries the replica first"
+          },
+          {
+            "node": "b",
+            "note": "Has version 7: too old"
+          },
+          {
+            "node": "s",
+            "note": "Does not use that answer"
+          },
+          {
+            "node": "m",
+            "note": "Has version 8"
+          },
+          {
+            "node": "s",
+            "note": "Builds the page"
+          },
+          {
+            "node": "l",
+            "note": "Sees her own comment"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s25_0002",
+      "type": "systemDesign",
+      "unitId": "s25",
+      "concepts": [
+        "consistency"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        }
+      ],
+      "explanation": "The second read went to a replica that is further behind. If one reader stays on one replica, the page does not jump back like this.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Omar sees 12 comments. He reloads and sees 10. Nothing was deleted. Tap the box that gave him the older answer.",
+        "nodes": [
+          {
+            "id": "o",
+            "kind": "client",
+            "label": "Omar"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server",
+            "detail": "picks any replica"
+          },
+          {
+            "id": "a",
+            "kind": "replica",
+            "label": "Replica A",
+            "detail": "12 comments"
+          },
+          {
+            "id": "b",
+            "kind": "replica",
+            "label": "Replica B",
+            "detail": "10 comments"
+          }
+        ],
+        "rows": [
+          [
+            "o"
+          ],
+          [
+            "s"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "links": [
+          {
+            "from": "o",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "a"
+          },
+          {
+            "from": "s",
+            "to": "b"
+          }
+        ],
+        "answerNodeIds": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "sd_s25_0003",
+      "type": "systemDesign",
+      "unitId": "s25",
+      "concepts": [
+        "sharding"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        }
+      ],
+      "explanation": "Most pages are about one runner. With the runner as key, those pages ask one shard.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Choose the shard key for the running app.",
+        "facts": [
+          "9 of 10 pages show the runs of one runner",
+          "60% of the runners live in one country"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Runner's phone"
+          },
+          {
+            "id": "s1",
+            "label": "Decides the shard",
+            "accepted": [
+              "run"
+            ],
+            "ifWrong": "Without a key, nobody knows where a run is stored.",
+            "ifWrongBy": [
+              {
+                "component": "cou",
+                "note": "60% of the runners land on one shard. It is full while the others wait."
+              },
+              {
+                "component": "len",
+                "note": "The runs of one runner are spread out. \"My runs\" has to ask every shard."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "database",
+            "label": "Shard 1"
+          },
+          {
+            "id": "b",
+            "kind": "database",
+            "label": "Shard 2"
+          },
+          {
+            "id": "c",
+            "kind": "database",
+            "label": "Shard 3"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "a"
+          },
+          {
+            "from": "s1",
+            "to": "b"
+          },
+          {
+            "from": "s1",
+            "to": "c"
+          }
+        ],
+        "components": [
+          {
+            "id": "run",
+            "kind": "key",
+            "label": "Key: runner"
+          },
+          {
+            "id": "len",
+            "kind": "key",
+            "label": "Key: length of the run"
+          },
+          {
+            "id": "cou",
+            "kind": "key",
+            "label": "Key: country"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Asks for the runs of runner 17"
+          },
+          {
+            "node": "s1",
+            "note": "Runner 17 belongs to shard 2"
+          },
+          {
+            "node": "b",
+            "note": "Has all of these runs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s25_0004",
+      "type": "systemDesign",
+      "unitId": "s25",
+      "concepts": [
+        "hot-shards"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        }
+      ],
+      "explanation": "Every new row has the key \"June\". Shards 1 and 2 hold old data and receive nothing new.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Weather stations send data all day. The shard key is the month. It is June. Tap the hot shard.",
+        "nodes": [
+          {
+            "id": "w",
+            "kind": "client",
+            "label": "Weather stations"
+          },
+          {
+            "id": "a",
+            "kind": "database",
+            "label": "Shard 1",
+            "detail": "April"
+          },
+          {
+            "id": "b",
+            "kind": "database",
+            "label": "Shard 2",
+            "detail": "May"
+          },
+          {
+            "id": "c",
+            "kind": "database",
+            "label": "Shard 3",
+            "detail": "June"
+          }
+        ],
+        "rows": [
+          [
+            "w"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "w",
+            "to": "a"
+          },
+          {
+            "from": "w",
+            "to": "b"
+          },
+          {
+            "from": "w",
+            "to": "c"
+          }
+        ],
+        "answerNodeIds": [
+          "c"
+        ]
+      }
+    },
+    {
+      "id": "sd_s25_0005",
+      "type": "systemDesign",
+      "unitId": "s25",
+      "concepts": [
+        "hot-shards"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        },
+        {
+          "label": "AWS Docs: Using write sharding to distribute workloads evenly",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+        }
+      ],
+      "explanation": "Every station sends at the same speed, so 3,000 stations spread the work. The page of one station asks one shard.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Fix the weather data. New rows must spread over all shards.",
+        "facts": [
+          "3,000 stations send at the same speed",
+          "Most pages show one station"
+        ],
+        "nodes": [
+          {
+            "id": "w",
+            "kind": "client",
+            "label": "Weather stations"
+          },
+          {
+            "id": "s1",
+            "label": "Decides the shard",
+            "accepted": [
+              "sta"
+            ],
+            "ifWrong": "Without a key, a row has no fixed place.",
+            "ifWrongBy": [
+              {
+                "component": "day",
+                "note": "All rows of today still go to one shard. Tomorrow it is another one."
+              },
+              {
+                "component": "typ",
+                "note": "There are three values. On a rainy day, most rows go to one shard."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "database",
+            "label": "Shard 1"
+          },
+          {
+            "id": "b",
+            "kind": "database",
+            "label": "Shard 2"
+          },
+          {
+            "id": "c",
+            "kind": "database",
+            "label": "Shard 3"
+          }
+        ],
+        "rows": [
+          [
+            "w"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "w",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "a"
+          },
+          {
+            "from": "s1",
+            "to": "b"
+          },
+          {
+            "from": "s1",
+            "to": "c"
+          }
+        ],
+        "components": [
+          {
+            "id": "typ",
+            "kind": "key",
+            "label": "Key: sun, rain, or snow"
+          },
+          {
+            "id": "sta",
+            "kind": "key",
+            "label": "Key: station"
+          },
+          {
+            "id": "day",
+            "kind": "key",
+            "label": "Key: day"
+          }
+        ],
+        "path": [
+          {
+            "node": "w",
+            "note": "Station 88 sends a value"
+          },
+          {
+            "node": "s1",
+            "note": "Station 88 belongs to shard 1"
+          },
+          {
+            "node": "a",
+            "note": "Saves it"
+          },
+          {
+            "node": "s1",
+            "note": "Next is station 91: shard 3"
+          },
+          {
+            "node": "c",
+            "note": "Saves it"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s25_0006",
+      "type": "systemDesign",
+      "unitId": "s25",
+      "concepts": [
+        "distributed-ids"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "RFC 9562: Universally Unique IDentifiers",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+        }
+      ],
+      "explanation": "The phone does not need to ask anybody. With 122 random bits, a repeat is extremely unlikely.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Nurses visit patients in villages without internet. Each visit needs an id at once. Choose where it comes from.",
+        "facts": [
+          "The phone can be offline for a whole day",
+          "40 phones send their visits in the evening"
+        ],
+        "nodes": [
+          {
+            "id": "n",
+            "kind": "user",
+            "label": "Nurse"
+          },
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Phone",
+            "detail": "offline"
+          },
+          {
+            "id": "s1",
+            "label": "Gives the visit its id",
+            "accepted": [
+              "rnd"
+            ],
+            "ifWrong": "A visit without an id cannot be sent safely in the evening.",
+            "ifWrongBy": [
+              {
+                "component": "srv",
+                "note": "The phone is offline, so it cannot ask the server for a number."
+              },
+              {
+                "component": "own",
+                "note": "Each phone starts with visit 1. In the evening, 40 visits have the id 1."
+              },
+              {
+                "component": "day",
+                "note": "All visits of one day get the same id."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "All visits",
+            "detail": "filled in the evening"
+          }
+        ],
+        "rows": [
+          [
+            "n"
+          ],
+          [
+            "p"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "n",
+            "to": "p"
+          },
+          {
+            "from": "p",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "d",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "own",
+            "kind": "key",
+            "label": "Counter on each phone"
+          },
+          {
+            "id": "srv",
+            "kind": "server",
+            "label": "Counter on the server"
+          },
+          {
+            "id": "day",
+            "kind": "key",
+            "label": "Today's date"
+          },
+          {
+            "id": "rnd",
+            "kind": "key",
+            "label": "Random id, made here"
+          }
+        ],
+        "path": [
+          {
+            "node": "n",
+            "note": "Finishes a visit"
+          },
+          {
+            "node": "p",
+            "note": "Saves it without internet"
+          },
+          {
+            "node": "s1",
+            "note": "Makes a random id on the phone"
+          },
+          {
+            "node": "d",
+            "note": "In the evening: a repeat is very unlikely"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s25_0007",
+      "type": "systemDesign",
+      "unitId": "s25",
+      "concepts": [
+        "distributed-ids"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: CREATE SEQUENCE",
+          "url": "https://www.postgresql.org/docs/current/sql-createsequence.html"
+        }
+      ],
+      "explanation": "Server B asks once for 1,000 numbers. The next 999 orders do not need the counter.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "Server B has used its last number, 2000. A new order arrives. Tap the path until the order is saved.",
+        "facts": [
+          "The order was sent to server B"
+        ],
+        "nodes": [
+          {
+            "id": "c",
+            "kind": "client",
+            "label": "Customer"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Server A",
+            "detail": "uses 1 to 1000"
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Server B",
+            "detail": "block is used up"
+          },
+          {
+            "id": "k",
+            "kind": "key",
+            "label": "Block counter",
+            "detail": "next free: 2001"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Orders"
+          }
+        ],
+        "rows": [
+          [
+            "c"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            "k",
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "c",
+            "to": "a"
+          },
+          {
+            "from": "c",
+            "to": "b"
+          },
+          {
+            "from": "b",
+            "to": "k"
+          },
+          {
+            "from": "b",
+            "to": "d"
+          },
+          {
+            "from": "a",
+            "to": "d"
+          }
+        ],
+        "path": [
+          {
+            "node": "c",
+            "note": "Sends the order to server B"
+          },
+          {
+            "node": "b",
+            "note": "Has no numbers left"
+          },
+          {
+            "node": "k",
+            "note": "Gives it 2001 to 3000"
+          },
+          {
+            "node": "b",
+            "note": "Uses 2001, keeps the rest"
+          },
+          {
+            "node": "d",
+            "note": "Saves order 2001"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s25_0008",
+      "type": "systemDesign",
+      "unitId": "s25",
+      "concepts": [
+        "failover"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        }
+      ],
+      "explanation": "One second of bookings exists only on the old disk. Keep that disk: its bookings may still be found and added by hand.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Leader and copy were equal until 09:14:02. The leader took bookings until it died at 09:14:03, and the copy took over. Tap the box that has the missing bookings.",
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Booking server",
+            "detail": "keeps no bookings"
+          },
+          {
+            "id": "x",
+            "kind": "database",
+            "label": "Old leader",
+            "detail": "off, last save 09:14:03"
+          },
+          {
+            "id": "y",
+            "kind": "database",
+            "label": "New leader",
+            "detail": "copied until 09:14:02"
+          }
+        ],
+        "rows": [
+          [
+            "s"
+          ],
+          [
+            "x",
+            "y"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "x",
+            "dashed": true
+          },
+          {
+            "from": "s",
+            "to": "y"
+          },
+          {
+            "from": "x",
+            "to": "y",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "x"
+        ]
+      }
+    },
+    {
+      "id": "sd_s25_0009",
+      "type": "systemDesign",
+      "unitId": "s25",
+      "concepts": [
+        "failover"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        },
+        {
+          "label": "etcd Docs: FAQ (why a majority)",
+          "url": "https://etcd.io/docs/next/faq"
+        }
+      ],
+      "explanation": "Two sides of a broken cable cannot both have 2 of 3 votes. So there is at most one new leader, and the other side must stop.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Two machines cannot tell a dead partner from a broken cable. Add the part that decides safely.",
+        "facts": [
+          "A leader needs 2 of 3 votes",
+          "The third voter does not have to store bookings"
+        ],
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Booking server"
+          },
+          {
+            "id": "x",
+            "kind": "database",
+            "label": "Database 1",
+            "detail": "leader, 1 vote"
+          },
+          {
+            "id": "y",
+            "kind": "database",
+            "label": "Database 2",
+            "detail": "copy, 1 vote"
+          },
+          {
+            "id": "s1",
+            "label": "In a third place",
+            "accepted": [
+              "wit"
+            ],
+            "ifWrong": "After a cable break, each side has 1 vote. Nobody can decide safely.",
+            "ifWrongBy": [
+              {
+                "component": "lb",
+                "note": "It sends requests on. It has no vote about who the leader is."
+              },
+              {
+                "component": "bak",
+                "note": "A backup keeps old data. It cannot vote."
+              },
+              {
+                "component": "cache",
+                "note": "A cache keeps answers. It cannot vote."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "s"
+          ],
+          [
+            "x",
+            "y"
+          ],
+          [
+            "s1"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "x"
+          },
+          {
+            "from": "s",
+            "to": "y",
+            "dashed": true
+          },
+          {
+            "from": "x",
+            "to": "y"
+          },
+          {
+            "from": "x",
+            "to": "s1"
+          },
+          {
+            "from": "y",
+            "to": "s1"
+          }
+        ],
+        "components": [
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "wit",
+            "kind": "service",
+            "label": "Third voter"
+          },
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "bak",
+            "kind": "storage",
+            "label": "Nightly backup"
+          }
+        ],
+        "path": [
+          {
+            "node": "x",
+            "note": "Its cable breaks"
+          },
+          {
+            "node": "s1",
+            "note": "Hears nothing from database 1"
+          },
+          {
+            "node": "y",
+            "note": "Asks for a vote"
+          },
+          {
+            "node": "s1",
+            "note": "Votes for database 2"
+          },
+          {
+            "node": "y",
+            "note": "Has 2 of 3 votes: new leader"
+          },
+          {
+            "node": "s",
+            "note": "Books here from now on"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s25_0010",
+      "type": "systemDesign",
+      "unitId": "s25",
+      "concepts": [
+        "sharding"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        },
+        {
+          "label": "RFC 9562: Universally Unique IDentifiers",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+        },
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        },
+        {
+          "label": "PostgreSQL Docs: Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        }
+      ],
+      "explanation": "One conversation lives on one shard, so a screen asks one database. The phone can name a message without asking.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Finish the new design.",
+        "facts": [
+          "Almost every screen shows one conversation",
+          "Phones create messages offline, and new ids should sort by time"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Phones"
+          },
+          {
+            "id": "s1",
+            "label": "Names each message",
+            "accepted": [
+              "time"
+            ],
+            "ifWrong": "Two phones could give two messages the same id.",
+            "ifWrongBy": [
+              {
+                "component": "cnt",
+                "note": "A phone without internet cannot ask the counter."
+              },
+              {
+                "component": "conv",
+                "note": "All messages of a conversation would get the same id."
+              },
+              {
+                "component": "day",
+                "note": "All messages of a day would get the same id."
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "Decides the shard",
+            "accepted": [
+              "conv"
+            ],
+            "ifWrong": "Nobody knows on which shard a message is stored.",
+            "ifWrongBy": [
+              {
+                "component": "time",
+                "note": "Each message has its own id. One conversation would be spread over all shards."
+              },
+              {
+                "component": "cnt",
+                "note": "A counter gives numbers. It does not keep a conversation together."
+              },
+              {
+                "component": "day",
+                "note": "All messages of today go to one shard."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "database",
+            "label": "Shard 1"
+          },
+          {
+            "id": "b",
+            "kind": "database",
+            "label": "Shard 2"
+          },
+          {
+            "id": "c",
+            "kind": "database",
+            "label": "Shards 3 and 4"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "a"
+          },
+          {
+            "from": "s2",
+            "to": "b"
+          },
+          {
+            "from": "s2",
+            "to": "c"
+          }
+        ],
+        "components": [
+          {
+            "id": "conv",
+            "kind": "key",
+            "label": "Key: conversation"
+          },
+          {
+            "id": "time",
+            "kind": "key",
+            "label": "Id: time + random bits"
+          },
+          {
+            "id": "cnt",
+            "kind": "database",
+            "label": "One shared counter"
+          },
+          {
+            "id": "day",
+            "kind": "key",
+            "label": "Key: day"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Writes \"See you at 8\""
+          },
+          {
+            "node": "s1",
+            "note": "Makes an id, even offline"
+          },
+          {
+            "node": "s2",
+            "note": "Conversation 52 belongs to shard 2"
+          },
+          {
+            "node": "b",
+            "note": "Saves it with the rest of the chat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s25_0011",
+      "type": "systemDesign",
+      "unitId": "s25",
+      "concepts": [
+        "sharding"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        },
+        {
+          "label": "etcd Docs: FAQ (why a majority)",
+          "url": "https://etcd.io/docs/next/faq"
+        }
+      ],
+      "explanation": "Two leaders save different messages. Shut off the one without the majority, then check what it saved on its own.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Shard 1 had a failover. Since then, some messages appear for half of the people only. Tap the box that must stop taking messages.",
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Phones",
+            "detail": "half use each leader"
+          },
+          {
+            "id": "x",
+            "kind": "database",
+            "label": "Old leader",
+            "detail": "lost the vote, still saves"
+          },
+          {
+            "id": "y",
+            "kind": "database",
+            "label": "New leader",
+            "detail": "2 of 3 votes"
+          },
+          {
+            "id": "r",
+            "kind": "replica",
+            "label": "Copy of the new leader"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "x",
+            "y"
+          ],
+          [
+            "r"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "x"
+          },
+          {
+            "from": "p",
+            "to": "y"
+          },
+          {
+            "from": "y",
+            "to": "r",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "x"
+        ]
+      }
+    },
+    {
+      "id": "tc_s25_0001",
+      "type": "teachCard",
+      "unitId": "s25",
+      "concepts": [
+        "consistency"
+      ],
+      "basedOn": [
+        {
+          "label": "AWS Docs: DynamoDB read consistency",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+        },
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        },
+        {
+          "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        }
+      ],
+      "payload": {
+        "title": "Old answers and new answers",
+        "body": "A forum keeps one main database and two copies, called replicas. New comments are saved in the main one. The replicas receive them a moment later and help to answer readers.",
+        "steps": [
+          {
+            "text": "Lena posts comment 8. For a moment, the three databases do not agree. What a reader sees depends on which one answers.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Forum server"
+                },
+                {
+                  "id": "m",
+                  "kind": "database",
+                  "label": "Main",
+                  "detail": "8 comments"
+                },
+                {
+                  "id": "a",
+                  "kind": "replica",
+                  "label": "Replica A",
+                  "detail": "8 comments"
+                },
+                {
+                  "id": "b",
+                  "kind": "replica",
+                  "label": "Replica B",
+                  "detail": "7 comments, behind"
+                }
+              ],
+              "rows": [
+                [
+                  "s"
+                ],
+                [
+                  "a",
+                  "m",
+                  "b"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "s",
+                  "to": "a"
+                },
+                {
+                  "from": "s",
+                  "to": "m"
+                },
+                {
+                  "from": "s",
+                  "to": "b"
+                },
+                {
+                  "from": "m",
+                  "to": "a",
+                  "dashed": true
+                },
+                {
+                  "from": "m",
+                  "to": "b",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "b"
+              ]
+            }
+          },
+          {
+            "text": "Strong consistency: after a save is confirmed, every later read shows it, or something newer. Eventual consistency: a read may be old, but if no new changes come, all copies agree in the end.",
+            "table": {
+              "columns": [
+                "Kind",
+                "Can a read be old?"
+              ],
+              "rows": [
+                [
+                  "Strong",
+                  "no"
+                ],
+                [
+                  "Eventual",
+                  "yes, for a while"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Strong reads cost more. The answer comes from the main database, or the copies must agree first. So choose for each read, not once for the whole app.",
+            "table": {
+              "columns": [
+                "Read",
+                "Choose"
+              ],
+              "rows": [
+                [
+                  "Number of likes",
+                  "eventual"
+                ],
+                [
+                  "Is seat 14 still free?",
+                  "strong"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Read your own write is a promise in between: Lena sees her own comment at once, others may see it later. One way: the page remembers the version it saved, and accepts no older answer.",
+            "sequence": {
+              "actors": [
+                "Lena's page",
+                "Server",
+                "Replica B"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "save comment"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "saved, version 8",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "show version 8 or newer"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "what do you have?"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "version 7: too old",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "A reader can also go back in time: first replica A answers with 8 comments, then replica B with 7. Sending the same reader to the same replica helps to avoid this."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s25_0002",
+      "type": "teachCard",
+      "unitId": "s25",
+      "concepts": [
+        "sharding"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        }
+      ],
+      "payload": {
+        "title": "What is sharding?",
+        "body": "A running app stores 4 billion runs. The database can hardly hold them, and it cannot save new runs fast enough. Replicas do not solve this, because each replica holds all the data and takes every write.",
+        "steps": [
+          {
+            "text": "Sharding means: split the rows over several databases. Each one is called a shard and holds a part of the data.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "App server"
+                },
+                {
+                  "id": "a",
+                  "kind": "database",
+                  "label": "Shard 1",
+                  "detail": "a third of the runners"
+                },
+                {
+                  "id": "b",
+                  "kind": "database",
+                  "label": "Shard 2",
+                  "detail": "a third of the runners"
+                },
+                {
+                  "id": "c",
+                  "kind": "database",
+                  "label": "Shard 3",
+                  "detail": "a third of the runners"
+                }
+              ],
+              "rows": [
+                [
+                  "s"
+                ],
+                [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "s",
+                  "to": "a"
+                },
+                {
+                  "from": "s",
+                  "to": "b"
+                },
+                {
+                  "from": "s",
+                  "to": "c"
+                }
+              ],
+              "active": [
+                "a",
+                "b",
+                "c"
+              ]
+            }
+          },
+          {
+            "text": "The shard key is the value that decides where a row goes. Here it is the runner. A hash turns the key into a number that looks random, so runners spread evenly.",
+            "code": [
+              "shard = hash(runner) % 3 + 1",
+              "",
+              "runner 17  -> shard 2",
+              "runner 18  -> shard 1"
+            ],
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "A question that contains the key goes to one shard. A question without it has to ask all shards and put the answers together.",
+            "chart": {
+              "kind": "bar",
+              "title": "Shards that must answer",
+              "labels": [
+                "Runs of runner 17",
+                "All runs in Rome"
+              ],
+              "series": [
+                {
+                  "values": [
+                    1,
+                    3
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "3 shards. The city does not tell you which shard to ask."
+            }
+          },
+          {
+            "text": "A good key has many different values, spreads the work, does not change, and is part of your most common questions.",
+            "table": {
+              "columns": [
+                "Key",
+                "Problem"
+              ],
+              "rows": [
+                [
+                  "country",
+                  "few values, some huge"
+                ],
+                [
+                  "favorite shoes",
+                  "can change"
+                ],
+                [
+                  "runner",
+                  "none for this app"
+                ]
+              ]
+            },
+            "highlight": [
+              2
+            ]
+          },
+          {
+            "text": "Sharding makes many things harder: searches over all data, changes across shards, a new key later. Try a bigger machine, a cache, replicas, and better queries first."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s25_0003",
+      "type": "teachCard",
+      "unitId": "s25",
+      "concepts": [
+        "sharding"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        }
+      ],
+      "payload": {
+        "title": "Count rows for each value",
+        "body": "Before you pick a key, count how the rows would spread. In SQL, GROUP BY makes one group for each value, and COUNT(*) counts the rows in each group.",
+        "code": [
+          "SELECT city, COUNT(*)",
+          "FROM runs",
+          "GROUP BY city;"
+        ]
+      }
+    },
+    {
+      "id": "tc_s25_0004",
+      "type": "teachCard",
+      "unitId": "s25",
+      "concepts": [
+        "hot-shards"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        },
+        {
+          "label": "AWS Docs: Using write sharding to distribute workloads evenly",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+        }
+      ],
+      "payload": {
+        "title": "What is a hot shard?",
+        "body": "A city stores data from 50,000 parking sensors in 3 shards. Two are almost idle, and one is full. The full one is called a hot shard.",
+        "steps": [
+          {
+            "text": "The reason is the key. It is the date, so each new row of today goes to the same shard. Tomorrow another shard is hot.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "client",
+                  "label": "50,000 sensors"
+                },
+                {
+                  "id": "a",
+                  "kind": "database",
+                  "label": "Shard 1",
+                  "detail": "Monday"
+                },
+                {
+                  "id": "b",
+                  "kind": "database",
+                  "label": "Shard 2",
+                  "detail": "Tuesday"
+                },
+                {
+                  "id": "c",
+                  "kind": "database",
+                  "label": "Shard 3",
+                  "detail": "today: 100% busy"
+                }
+              ],
+              "rows": [
+                [
+                  "s"
+                ],
+                [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "s",
+                  "to": "a",
+                  "dashed": true
+                },
+                {
+                  "from": "s",
+                  "to": "b",
+                  "dashed": true
+                },
+                {
+                  "from": "s",
+                  "to": "c"
+                }
+              ],
+              "active": [
+                "c"
+              ]
+            }
+          },
+          {
+            "text": "Fix 1: a better key. With the sensor as key, the new rows of every day spread over all shards.",
+            "chart": {
+              "kind": "bar",
+              "title": "New rows per second on the fullest shard",
+              "labels": [
+                "Key: date",
+                "Key: sensor"
+              ],
+              "series": [
+                {
+                  "values": [
+                    21000,
+                    7000
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "21,000 rows a second. All on 1 shard, or spread evenly over 3."
+            }
+          },
+          {
+            "text": "Sometimes one single key is too busy. In a TV vote, millions of votes have the key \"mia\". More shards do not help, because one key stays on one shard.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "v",
+                  "kind": "client",
+                  "label": "Voters"
+                },
+                {
+                  "id": "a",
+                  "kind": "database",
+                  "label": "Shard 1: mia",
+                  "detail": "100% busy"
+                },
+                {
+                  "id": "b",
+                  "kind": "database",
+                  "label": "Shard 2: ben",
+                  "detail": "10% busy"
+                },
+                {
+                  "id": "c",
+                  "kind": "database",
+                  "label": "Shard 3: new, empty"
+                }
+              ],
+              "rows": [
+                [
+                  "v"
+                ],
+                [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "v",
+                  "to": "a"
+                },
+                {
+                  "from": "v",
+                  "to": "b"
+                },
+                {
+                  "from": "v",
+                  "to": "c",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "a"
+              ]
+            }
+          },
+          {
+            "text": "Fix 2: split the key into parts. Each vote goes to a random part, and the result is the sum of all parts. Writing gets easier, reading gets a little harder.",
+            "code": [
+              "mia-1   410 votes",
+              "mia-2   395 votes",
+              "mia-3   402 votes",
+              "total  1207 votes"
+            ],
+            "highlight": [
+              3
+            ]
+          },
+          {
+            "text": "Fix 3: give one very big customer their own shard. For this you keep a list that says which customer lives where. Whatever you choose, a new key means moving data, so plan it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s25_0005",
+      "type": "teachCard",
+      "unitId": "s25",
+      "concepts": [
+        "distributed-ids"
+      ],
+      "basedOn": [
+        {
+          "label": "RFC 9562: Universally Unique IDentifiers",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+        },
+        {
+          "label": "PostgreSQL Docs: CREATE SEQUENCE",
+          "url": "https://www.postgresql.org/docs/current/sql-createsequence.html"
+        },
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        }
+      ],
+      "payload": {
+        "title": "Who hands out the numbers?",
+        "body": "With one database, a counter gives each row the next number: 1, 2, 3. When several databases or phones create rows, they need another way, or two rows get the same id.",
+        "steps": [
+          {
+            "text": "Two shards that each count for themselves both create row 1. Asking one shared counter is safe, but each new row needs a trip to it, and if it stops, nobody can create rows.",
+            "table": {
+              "columns": [
+                "Shard",
+                "Id",
+                "Patient"
+              ],
+              "rows": [
+                [
+                  "A",
+                  "1",
+                  "Ada"
+                ],
+                [
+                  "B",
+                  "1",
+                  "Noor"
+                ]
+              ]
+            },
+            "highlight": [
+              0,
+              1
+            ]
+          },
+          {
+            "text": "Way 1: ranges. Each server takes a block of numbers and uses it up alone. Numbers can be skipped after a crash, and they no longer show the order in time.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "k",
+                  "kind": "key",
+                  "label": "Counter",
+                  "detail": "next free block: 2001"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "Server A",
+                  "detail": "uses 1 to 1000"
+                },
+                {
+                  "id": "b",
+                  "kind": "server",
+                  "label": "Server B",
+                  "detail": "uses 1001 to 2000"
+                }
+              ],
+              "rows": [
+                [
+                  "k"
+                ],
+                [
+                  "a",
+                  "b"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "k",
+                  "to": "a"
+                },
+                {
+                  "from": "k",
+                  "to": "b"
+                }
+              ],
+              "active": [
+                "k"
+              ]
+            }
+          },
+          {
+            "text": "Way 2: a random id, such as a UUID with 122 random bits. Any device can make one alone, even offline. If the random numbers are good, two equal ones are extremely unlikely.",
+            "code": [
+              "3f0c9a52-7d1e-4b86-",
+              "9c47-e18f5a2b6d03"
+            ]
+          },
+          {
+            "text": "Random ids have no order, so a database puts new rows all over its index. That can slow down a big table. Way 3: start the id with the time, so new ids sort near the end.",
+            "code": [
+              "time      random",
+              "01932a71  c94f...",
+              "01932a72  07be...",
+              "01932a75  e310..."
+            ]
+          },
+          {
+            "text": "A long id is not a lock. Links get shared and copied, so the server still has to check who may open a record. And an id with a time in it shows when the record was made."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s25_0006",
+      "type": "teachCard",
+      "unitId": "s25",
+      "concepts": [
+        "failover"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        },
+        {
+          "label": "etcd Docs: FAQ (why a majority)",
+          "url": "https://etcd.io/docs/next/faq"
+        }
+      ],
+      "payload": {
+        "title": "What is failover?",
+        "body": "A ferry company saves bookings in a main database, also called the leader. A second database follows it as a copy. If the leader dies, the copy takes over: that is failover.",
+        "steps": [
+          {
+            "text": "First, somebody has to notice. The leader sends a short \"I am alive\" signal every second. After some silence, the copy becomes the new leader, and the app is told to use it.",
+            "flow": {
+              "items": [
+                "Signal",
+                "Signal",
+                "Silence for 10 s",
+                "Copy becomes leader"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "Often the leader says \"saved\" first and sends the change to the copy a moment later. If it dies in between, that booking is lost, although the customer saw \"saved\".",
+            "sequence": {
+              "actors": [
+                "Customer",
+                "Leader",
+                "Copy"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "book the 9:00 ferry"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "saved",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "dies before it sends the booking",
+                  "dashed": true
+                }
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "To prevent this, the leader can wait until the copy has the change too. Then each save takes longer, and if the only copy is down, saves have to wait.",
+            "sequence": {
+              "actors": [
+                "Customer",
+                "Leader",
+                "Copy"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "book the 9:00 ferry"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "booking"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "I have it",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "saved",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "Silence can also mean a broken network. Then the old leader still works while the copy takes over. Two leaders sell the last place: this is called split brain.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "client",
+                  "label": "Port North"
+                },
+                {
+                  "id": "b",
+                  "kind": "client",
+                  "label": "Port South"
+                },
+                {
+                  "id": "x",
+                  "kind": "database",
+                  "label": "Old leader",
+                  "detail": "still sells"
+                },
+                {
+                  "id": "y",
+                  "kind": "database",
+                  "label": "New leader",
+                  "detail": "also sells"
+                }
+              ],
+              "rows": [
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "x",
+                  "y"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "x"
+                },
+                {
+                  "from": "b",
+                  "to": "y"
+                }
+              ],
+              "active": [
+                "x",
+                "y"
+              ]
+            }
+          },
+          {
+            "text": "Two protections: three machines vote, and a leader needs two of the three votes. And the old leader is shut off before the new one starts, and later comes back as a copy."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s25_0007",
+      "type": "teachCard",
+      "unitId": "s25",
+      "concepts": [
+        "sharding"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        },
+        {
+          "label": "RFC 9562: Universally Unique IDentifiers",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+        },
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        },
+        {
+          "label": "PostgreSQL Docs: Failover",
+          "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+        }
+      ],
+      "payload": {
+        "title": "900 million messages",
+        "body": "A messaging app stores everything in one database. New messages arrive faster than it can save them. You split the data over 4 shards."
+      }
+    },
+    {
+      "id": "ttp_s25_0001",
+      "type": "tapThePart",
+      "unitId": "s25",
+      "concepts": [
+        "consistency"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Docs: DynamoDB read consistency",
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+        },
+        {
+          "label": "Azure Docs: Consistency levels in Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        },
+        {
+          "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+        }
+      ],
+      "explanation": "Both reads decide something that is hard to undo. A like count that is a few seconds old hurts nobody.",
+      "payload": {
+        "prompt": "Tap the reads that need the newest value, because an old one does real damage.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "How many people liked this photo",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Is the last hotel room still free, before booking it",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Which articles are popular today",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "How much money is left, before paying it out",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2",
+          "s4"
+        ],
+        "allowsMultiple": true
+      }
+    },
+    {
+      "id": "ttp_s25_0002",
+      "type": "tapThePart",
+      "unitId": "s25",
+      "concepts": [
+        "sharding"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Sharding pattern",
+          "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+        }
+      ],
+      "explanation": "There are many companies, the id does not change, and it is in almost every question.",
+      "payload": {
+        "prompt": "A chat tool for companies needs a shard key. Almost every question is about one company. Tap the best key.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "the plan: free or paid",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "the company's id",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "the time of the message",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "the user's status text",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    }
+  ]
+}

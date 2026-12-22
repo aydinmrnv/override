@@ -1,0 +1,124 @@
+{
+  "id": "sd_s48_0001",
+  "type": "systemDesign",
+  "unitId": "s48",
+  "concepts": [
+    "sql-injection"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "If the name is on the list, use the list's own copy. If not, use a default order.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Visitors of a tree map choose the column to sort by. Finish the design.",
+    "facts": [
+      "Allowed: town, year, height",
+      "A parameter works for values, not for column names"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor",
+        "detail": "?sort=height"
+      },
+      {
+        "id": "s1",
+        "label": "Before the query",
+        "accepted": [
+          "list"
+        ],
+        "ifWrong": "Whatever stands after ?sort= becomes part of the command.",
+        "ifWrongBy": [
+          {
+            "component": "quote",
+            "note": "There are no quotes around a column name, so an attack does not need any."
+          },
+          {
+            "component": "len",
+            "note": "200 letters are plenty for a harmful command."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Tree server",
+        "detail": "builds ORDER BY"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "trees"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "quote",
+        "kind": "tool",
+        "label": "Remove quotes"
+      },
+      {
+        "id": "list",
+        "kind": "gateway",
+        "label": "List of 3 allowed names"
+      },
+      {
+        "id": "len",
+        "kind": "tool",
+        "label": "At most 200 letters"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Asks for sort=height"
+      },
+      {
+        "node": "s1",
+        "note": "On the list: fine"
+      },
+      {
+        "node": "a",
+        "note": "Uses the name from the list"
+      },
+      {
+        "node": "d",
+        "note": "Sorts by height"
+      }
+    ]
+  }
+}

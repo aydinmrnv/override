@@ -1,0 +1,117 @@
+{
+  "id": "drv_s64_0008",
+  "type": "driveAgent",
+  "unitId": "s64",
+  "concepts": [
+    "local-server"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Docs: About the repository README file",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes"
+    },
+    {
+      "label": "MDN: How do you set up a local testing server?",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Tools_and_setup/set_up_a_local_testing_server"
+    },
+    {
+      "label": "MDN: What went wrong? Troubleshooting JavaScript",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/What_went_wrong"
+    },
+    {
+      "label": "npm Docs: npm install",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-install/"
+    }
+  ],
+  "explanation": "Read the README, install the packages, and let the error message tell you which file and line to open.",
+  "payload": {
+    "task": "Get the plant diary running.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "ls"
+          },
+          {
+            "kind": "output",
+            "text": "README.md\npackage.json\npackage-lock.json\nsrc"
+          }
+        ],
+        "question": "What do you look at first?",
+        "choices": [
+          {
+            "text": "README.md, the text that explains the project.",
+            "reply": "It says: run npm install, then npm run dev."
+          },
+          {
+            "text": "package-lock.json, because it is the longest file.",
+            "reply": "Hundreds of exact package versions, and no word on how to start."
+          },
+          {
+            "text": "Every file in src, from the first line to the last.",
+            "reply": "Two hours later, you still do not know how to start it."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "npm run dev"
+          },
+          {
+            "kind": "output",
+            "text": "Error: Cannot find module 'date-tool'"
+          }
+        ],
+        "question": "You skipped a step. Which one?",
+        "choices": [
+          {
+            "text": "Move the files from src into another folder.",
+            "reply": "Now the program cannot find its own files either."
+          },
+          {
+            "text": "Start it again in a new terminal window.",
+            "reply": "Same error. The package is still not there."
+          },
+          {
+            "text": "Install the packages with npm install.",
+            "reply": "date-tool is now in node_modules."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "npm run dev"
+          },
+          {
+            "kind": "output",
+            "text": "src/plants.js:8\nReferenceError: plnt is not defined"
+          }
+        ],
+        "question": "Where do you look?",
+        "choices": [
+          {
+            "text": "In src/plants.js, around line 8.",
+            "reply": "It says plnt, but the name is plant. Fixed, and it starts."
+          },
+          {
+            "text": "In package.json, line 8.",
+            "reply": "That is the list of packages. The error names another file."
+          },
+          {
+            "text": "In node_modules, in the first folder.",
+            "reply": "That is other people's code. The error names a file in src."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

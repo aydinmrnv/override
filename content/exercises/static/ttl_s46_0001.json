@@ -1,0 +1,33 @@
+{
+  "id": "ttl_s46_0001",
+  "type": "tapTheLine",
+  "unitId": "s46",
+  "concepts": [
+    "server-side-checks"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP Top 10: Broken Access Control",
+      "url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/index.html"
+    },
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Every parent is a member, so every parent may delete. This line needs the teacher check.",
+  "payload": {
+    "prompt": "In this list, open means anyone, member means logged in, and teacher means teachers. Tap the line with the wrong check.",
+    "code": [
+      "app.get(\"/holidays\", open, list);",
+      "app.post(\"/grades\", teacher, add);",
+      "app.get(\"/me\", member, profile);",
+      "app.delete(\"/grades/:id\", member, del);"
+    ],
+    "answerLines": [
+      3
+    ]
+  }
+}

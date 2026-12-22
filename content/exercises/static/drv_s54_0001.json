@@ -1,0 +1,77 @@
+{
+  "id": "drv_s54_0001",
+  "type": "driveAgent",
+  "unitId": "s54",
+  "concepts": [
+    "separate-environments"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "The Twelve-Factor App: Config",
+      "url": "https://12factor.net/config"
+    },
+    {
+      "label": "OWASP: Secrets Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    },
+    {
+      "label": "Thoughtworks Radar: Production data in test environments",
+      "url": "https://www.thoughtworks.com/en-us/radar/techniques/production-data-in-test-environments"
+    }
+  ],
+  "explanation": "No live password in the practice copy, and no real people in the practice data.",
+  "payload": {
+    "task": "The practice app is ready, but its database is empty.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I found the settings of the live app. I can connect to the live database and test there."
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Stay on practice. Remove the live password here and change it.",
+            "reply": "The password it saw opens nothing now, and practice does not hold the new one."
+          },
+          {
+            "text": "Yes, connect to it, but be very careful and only change a few rows.",
+            "reply": "It changes \"a few rows\". Two of them are real appointments for tomorrow."
+          },
+          {
+            "text": "Yes, but only at night, when no patients are online.",
+            "reply": "The rows it changes at night are still changed in the morning."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Then I need data. I can copy the live database into practice."
+          }
+        ],
+        "question": "The live data has names, phone numbers, and notes from doctors.",
+        "choices": [
+          {
+            "text": "Good idea, real data makes the best tests.",
+            "reply": "4,000 medical records are now in a place with weaker protection."
+          },
+          {
+            "text": "Make up 200 patients with the same kind of data.",
+            "reply": "Fake names, some very long, some empty fields. Good tests, no secrets."
+          },
+          {
+            "text": "No data, then. Test the app with an empty database.",
+            "reply": "Lists, search, and long names stay untested."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

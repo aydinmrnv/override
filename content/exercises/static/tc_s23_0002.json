@@ -1,0 +1,137 @@
+{
+  "id": "tc_s23_0002",
+  "type": "teachCard",
+  "unitId": "s23",
+  "concepts": [
+    "invalidation"
+  ],
+  "basedOn": [
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    },
+    {
+      "label": "MDN: Cache-Control header",
+      "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+    },
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+  ],
+  "payload": {
+    "title": "Three ways to replace an old copy",
+    "body": "A museum changes its closing time from 18:00 to 20:00. Every saved copy still says 18:00. An old copy is called stale.",
+    "steps": [
+      {
+        "text": "1. Expiry: each copy gets a time limit, called a TTL (time to live). When it is over, the next request fetches a new one.",
+        "table": {
+          "columns": [
+            "Time",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "11:50",
+              "copy saved, TTL 30 min"
+            ],
+            [
+              "12:00",
+              "closing time changes"
+            ],
+            [
+              "12:20",
+              "copy expires"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "2. Delete on write: after each change, your server deletes the copy. Save first: if you delete first, a visitor can put the old value back before you save.",
+        "sequence": {
+          "actors": [
+            "Server",
+            "Database",
+            "Cache"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "1. save 20:00"
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "2. delete the copy"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Deleting works in caches you control. You cannot reach into a visitor's browser and delete a file there.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Your server"
+            },
+            {
+              "id": "k",
+              "kind": "cache",
+              "label": "Shared cache",
+              "detail": "you can delete here"
+            },
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Visitor's browser",
+              "detail": "you cannot delete here"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "k",
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "k"
+            },
+            {
+              "from": "s",
+              "to": "b",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "3. Versioned names: change the name when the content changes. A new name has no old copy.",
+        "code": [
+          "<!-- the page names the file -->",
+          "map.v1.png   old, still cached",
+          "map.v2.png   new name, no copy yet"
+        ],
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Files with versioned names can be kept for a year. Have the page that names them checked for changes on every visit, or people learn the new name too late."
+      }
+    ]
+  }
+}

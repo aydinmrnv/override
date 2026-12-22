@@ -1,0 +1,177 @@
+{
+  "id": "tc_s51_0002",
+  "type": "teachCard",
+  "unitId": "s51",
+  "concepts": [
+    "design-options"
+  ],
+  "basedOn": [
+    {
+      "label": "GitHub Blog: Spec-driven development with AI",
+      "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/"
+    },
+    {
+      "label": "AWS Well-Architected: Understanding trade-offs",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel-understanding-tradeoffs.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Full text search",
+      "url": "https://www.postgresql.org/docs/current/textsearch-intro.html"
+    },
+    {
+      "label": "PostgreSQL Docs: pg_trgm",
+      "url": "https://www.postgresql.org/docs/current/pgtrgm.html"
+    },
+    {
+      "label": "Meilisearch Docs: Comparison with PostgreSQL",
+      "url": "https://www.meilisearch.com/docs/resources/comparisons/postgresql"
+    }
+  ],
+  "payload": {
+    "title": "Options show you the choice",
+    "body": "If you ask for \"the best design\", you often get one answer, and the choice behind it can stay hidden. Ask for two designs that work in different ways, and compare them.",
+    "steps": [
+      {
+        "text": "A city archive has 20,000 old photos with descriptions. Visitors should be able to search them. Design A searches inside the database you already have.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "v",
+              "kind": "client",
+              "label": "Visitor"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Archive server"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Photos and search"
+            }
+          ],
+          "rows": [
+            [
+              "v"
+            ],
+            [
+              "s"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "v",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "Design B adds a separate search service. It gets its own copy of the descriptions.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "v",
+              "kind": "client",
+              "label": "Visitor"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Archive server"
+            },
+            {
+              "id": "x",
+              "kind": "service",
+              "label": "Search service",
+              "detail": "own copy"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Photos"
+            }
+          ],
+          "rows": [
+            [
+              "v"
+            ],
+            [
+              "s"
+            ],
+            [
+              "x",
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "v",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "x"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            },
+            {
+              "from": "d",
+              "to": "x",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "x"
+          ]
+        }
+      },
+      {
+        "text": "A trade-off means you gain one thing and give up another. Put both designs next to each other, with the same questions.",
+        "table": {
+          "columns": [
+            "Question",
+            "A: database",
+            "B: search service"
+          ],
+          "rows": [
+            [
+              "Things to run",
+              "2",
+              "3"
+            ],
+            [
+              "New photo found",
+              "at once",
+              "after copying"
+            ],
+            [
+              "Typing mistakes",
+              "needs extra setup",
+              "often built in"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Now use your requirements. One person runs this archive, and 20,000 photos is not much. A is a good start here."
+      },
+      {
+        "text": "Also ask: \"What would have to change for the other design to be better?\" The answer tells you when to look at this again."
+      }
+    ]
+  }
+}

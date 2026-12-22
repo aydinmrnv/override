@@ -1,0 +1,73 @@
+{
+  "id": "drv_s61_0002",
+  "type": "driveAgent",
+  "unitId": "s61",
+  "concepts": [
+    "prompt-caching"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Prompt caching",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching"
+    },
+    {
+      "label": "Claude Docs: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    }
+  ],
+  "explanation": "Prompt caching makes the input cheaper. It does not store answers.",
+  "payload": {
+    "task": "Prompt caching is on. You check the log of the museum app.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "09:00 reused 0\n09:01 reused 8000\n09:02 reused 8000\n(night, no visitors)\n09:00 reused 0"
+          }
+        ],
+        "question": "Is the 0 on the next morning a problem?",
+        "choices": [
+          {
+            "text": "No. The kept start expired, and the next call saves it again.",
+            "reply": "One call at the full price, and the following ones are cheap."
+          },
+          {
+            "text": "Yes. Send one question a minute, all night long, to keep it alive.",
+            "reply": "Those calls cost money too, only to save on one call."
+          },
+          {
+            "text": "Yes. Put the guide text at the end of the request.",
+            "reply": "Now it is behind the question, and nothing is reused all day."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Two visitors asked the same question. Prompt caching will give both the same answer, right?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, if both of them ask within a few minutes.",
+            "reply": "The time affects the reuse of the start. The answer is written new."
+          },
+          {
+            "text": "Yes, the saved answer is simply sent again.",
+            "reply": "Only the start of the request is reused. No answer is saved."
+          },
+          {
+            "text": "No. To repeat an answer, save it yourself.",
+            "reply": "You save answers to the 20 most common questions in your database."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

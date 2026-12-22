@@ -1,0 +1,126 @@
+{
+  "id": "sd_s41_0003",
+  "type": "systemDesign",
+  "unitId": "s41",
+  "concepts": [
+    "deploy-strategies"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Blue Green Deployment",
+      "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html"
+    }
+  ],
+  "explanation": "Blue-green goes back quickly because the old set is still there.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A site for online exams must be able to go back in seconds. Finish the design.",
+    "facts": [
+      "The old and the new servers are both running",
+      "All visitors should move at the same moment"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Students"
+      },
+      {
+        "id": "s1",
+        "label": "Decides who gets them",
+        "accepted": [
+          "lb"
+        ],
+        "ifWrong": "The students cannot be moved from one set to the other.",
+        "ifWrongBy": [
+          {
+            "component": "q",
+            "note": "It lets jobs wait in line. A student in an exam needs an answer now."
+          },
+          {
+            "component": "bk",
+            "note": "A backup helps when data is lost. Restoring it does not move visitors in seconds."
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Blue set",
+        "detail": "old version"
+      },
+      {
+        "id": "g",
+        "kind": "server",
+        "label": "Green set",
+        "detail": "new version"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "b",
+        "g"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "s1",
+        "to": "g"
+      }
+    ],
+    "components": [
+      {
+        "id": "bk",
+        "kind": "storage",
+        "label": "Backup"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Open their exam"
+      },
+      {
+        "node": "s1",
+        "note": "Switched to green"
+      },
+      {
+        "node": "g",
+        "note": "Answers, but with errors"
+      },
+      {
+        "node": "s1",
+        "note": "Switched back"
+      },
+      {
+        "node": "b",
+        "note": "The old version was still running"
+      }
+    ]
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "id": "rq_s61_0001",
+  "type": "runQuery",
+  "unitId": "s61",
+  "concepts": [
+    "token-cost"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "label": "Claude Docs: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "label": "Claude Docs: Pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "label": "OpenAI Docs: Pricing",
+      "url": "https://developers.openai.com/api/docs/pricing"
+    }
+  ],
+  "explanation": "An article costs 8 x 1 + 2 x 5 = 18 cents, a headline 6, and a reply 4. Each kind of token needs its own price.",
+  "payload": {
+    "prompt": "What does one call of each feature cost, in cents? Input costs 1 cent and output 5 cents per 1,000 tokens. Complete the query.",
+    "tables": [
+      {
+        "name": "usage",
+        "columns": [
+          "feature",
+          "input_k",
+          "output_k"
+        ],
+        "rows": [
+          [
+            "headline",
+            "1",
+            "1"
+          ],
+          [
+            "article",
+            "8",
+            "2"
+          ],
+          [
+            "reply",
+            "2",
+            "0.4"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "-- input_k: thousand tokens in",
+      "SELECT feature,",
+      "  input_k * {{0}}",
+      "  + output_k * {{1}} AS cents",
+      "FROM usage;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "5",
+          "1"
+        ]
+      },
+      {
+        "options": [
+          "5",
+          "1"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "feature",
+          "cents"
+        ],
+        "rows": [
+          [
+            "headline",
+            "10"
+          ],
+          [
+            "article",
+            "50"
+          ],
+          [
+            "reply",
+            "12"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "feature",
+          "cents"
+        ],
+        "rows": [
+          [
+            "headline",
+            "6"
+          ],
+          [
+            "article",
+            "42"
+          ],
+          [
+            "reply",
+            "10.4"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "feature",
+          "cents"
+        ],
+        "rows": [
+          [
+            "headline",
+            "6"
+          ],
+          [
+            "article",
+            "18"
+          ],
+          [
+            "reply",
+            "4"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "feature",
+          "cents"
+        ],
+        "rows": [
+          [
+            "headline",
+            "2"
+          ],
+          [
+            "article",
+            "10"
+          ],
+          [
+            "reply",
+            "2.4"
+          ]
+        ]
+      }
+    ]
+  }
+}

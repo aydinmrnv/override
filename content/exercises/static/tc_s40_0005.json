@@ -1,0 +1,159 @@
+{
+  "id": "tc_s40_0005",
+  "type": "teachCard",
+  "unitId": "s40",
+  "concepts": [
+    "orchestration"
+  ],
+  "basedOn": [
+    {
+      "label": "Kubernetes Docs: Overview",
+      "url": "https://kubernetes.io/docs/concepts/overview/"
+    },
+    {
+      "label": "Kubernetes Docs: Kubernetes Self-Healing",
+      "url": "https://kubernetes.io/docs/concepts/architecture/self-healing/"
+    },
+    {
+      "label": "Docker Docs: Networking in Compose",
+      "url": "https://docs.docker.com/compose/how-tos/networking/"
+    },
+    {
+      "label": "Docker Docs: Use Compose in production",
+      "url": "https://docs.docker.com/compose/how-tos/production/"
+    },
+    {
+      "label": "Docker Community Forums: localhost inside a container",
+      "url": "https://forums.docker.com/t/accessing-localhost-inside-the-container-itself/43203"
+    },
+    {
+      "label": "Vincent Schmalbach: Docker Compose vs Kubernetes",
+      "url": "https://www.vincentschmalbach.com/docker-compose-vs-kubernetes/"
+    }
+  ],
+  "payload": {
+    "title": "From two containers to two hundred",
+    "body": "A small app often has two containers: the app and its database. A big one may have hundreds, on many servers. These need different tools.",
+    "steps": [
+      {
+        "text": "For one server, a compose file is often enough. It lists all your containers, so one command starts them together. This one is shortened: the volume and the password are left out.",
+        "code": [
+          "services:",
+          "  app:",
+          "    image: tools:12",
+          "  db:",
+          "    image: postgres:17"
+        ]
+      },
+      {
+        "text": "In such a setup, containers find each other by name. Inside a container, \"localhost\" means that container itself, not its neighbor.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "item",
+              "label": "Container: app",
+              "detail": "calls the name \"db\""
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Container: db",
+              "detail": "answers"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "a"
+          ]
+        }
+      },
+      {
+        "text": "For many servers there are orchestrators. You say what you want, such as \"3 copies\". The orchestrator compares this with what is running, and repairs the difference.",
+        "flow": {
+          "items": [
+            "You want 3",
+            "It counts 2",
+            "It starts 1",
+            "It counts again"
+          ],
+          "active": 1,
+          "loop": true
+        }
+      },
+      {
+        "text": "Kubernetes is a well-known one. The servers it manages are a cluster. If one server fails, it starts the lost containers on others that have room.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "o",
+              "kind": "tool",
+              "label": "Orchestrator",
+              "detail": "wants 3 copies"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Server A",
+              "detail": "copy 1"
+            },
+            {
+              "id": "b",
+              "kind": "server",
+              "label": "Server B",
+              "detail": "failed"
+            },
+            {
+              "id": "c",
+              "kind": "server",
+              "label": "Server C",
+              "detail": "copy 2, new copy 3"
+            }
+          ],
+          "rows": [
+            [
+              "o"
+            ],
+            [
+              "a",
+              "b",
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "o",
+              "to": "a"
+            },
+            {
+              "from": "o",
+              "to": "b",
+              "dashed": true
+            },
+            {
+              "from": "o",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "This help has a price: more parts to learn, update, and watch. For one or two small apps, a platform or one server with a compose file is usually enough."
+      }
+    ]
+  }
+}

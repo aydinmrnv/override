@@ -1,0 +1,89 @@
+{
+  "id": "sd_s24_0002",
+  "type": "systemDesign",
+  "unitId": "s24",
+  "concepts": [
+    "publish-subscribe"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Publisher-Subscriber pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+    },
+    {
+      "label": "Apache Kafka: Introduction",
+      "url": "https://kafka.apache.org/40/getting-started/introduction/"
+    }
+  ],
+  "explanation": "Email is slow, but the rider only waits because the ride service waits for it. One published event would end the wait.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Riders wait 9 seconds after they return a bike. Tap the box that makes them wait by calling the others one by one.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Rider's app"
+      },
+      {
+        "id": "r",
+        "kind": "server",
+        "label": "Ride service",
+        "detail": "calls 3 services in a row"
+      },
+      {
+        "id": "b",
+        "kind": "service",
+        "label": "Billing",
+        "detail": "1 s"
+      },
+      {
+        "id": "e",
+        "kind": "service",
+        "label": "Email",
+        "detail": "7 s"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "City map",
+        "detail": "1 s"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "r"
+      ],
+      [
+        "b",
+        "e",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "r"
+      },
+      {
+        "from": "r",
+        "to": "b"
+      },
+      {
+        "from": "r",
+        "to": "e"
+      },
+      {
+        "from": "r",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "r"
+    ]
+  }
+}

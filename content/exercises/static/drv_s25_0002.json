@@ -1,0 +1,73 @@
+{
+  "id": "drv_s25_0002",
+  "type": "driveAgent",
+  "unitId": "s25",
+  "concepts": [
+    "sharding"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Sharding pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+    }
+  ],
+  "explanation": "Sharding helps when writes or data are too much for one machine. For many reads, there are simpler tools.",
+  "payload": {
+    "task": "The agent looks at the database of a cooking school.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "data: 40 GB, machine: size 2 of 10\nwrites: low\nreads: 95% of the work"
+          },
+          {
+            "kind": "says",
+            "text": "The database is busy. I will split it into 8 shards."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, then it can grow for many years.",
+            "reply": "Weeks of work. The search page now has to ask 8 databases."
+          },
+          {
+            "text": "Split it into 2 shards, as a small first step.",
+            "reply": "Even with 2, searches and reports get harder, and reading was the problem."
+          },
+          {
+            "text": "No. For many reads, use a cache or replicas.",
+            "reply": "The reads move away from the main database. All data stays in one place."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Understood. When would sharding be right?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "When writes or data outgrow one machine.",
+            "reply": "Right. Replicas and caches do not help much with either."
+          },
+          {
+            "text": "When there are more than 100 tables in the database.",
+            "reply": "The number of tables says nothing about size or load."
+          },
+          {
+            "text": "When reading gets slow for the first time.",
+            "reply": "First look for a slow query or a missing cache. That is a much smaller step."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

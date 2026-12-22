@@ -1,0 +1,172 @@
+{
+  "id": "sd_s26_0007",
+  "type": "systemDesign",
+  "unitId": "s26",
+  "concepts": [
+    "api-gateway"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: API gateways",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+    },
+    {
+      "label": "IBM: API gateway vs. load balancer",
+      "url": "https://www.ibm.com/think/topics/api-gateway-vs-load-balancer"
+    }
+  ],
+  "explanation": "First \"which service?\", then \"which copy?\". Two questions, two jobs.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The podcast app has two services. Episodes runs as two equal copies. Put the two parts in the right places.",
+    "facts": [
+      "The phone should know one address",
+      "Both copies of Episodes should get work"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phone"
+      },
+      {
+        "id": "s1",
+        "label": "Picks the service",
+        "accepted": [
+          "gw"
+        ],
+        "ifWrong": "The phone has to know the address of each service.",
+        "ifWrongBy": [
+          {
+            "component": "lb",
+            "note": "Its job here is to choose between equal copies. Accounts and Episodes are not equal."
+          },
+          {
+            "component": "q",
+            "note": "The phone waits for an answer now, not for a place in line."
+          },
+          {
+            "component": "cdn",
+            "note": "It keeps copies of files. It does not choose between your services here."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "service",
+        "label": "Accounts"
+      },
+      {
+        "id": "s2",
+        "label": "Picks the copy",
+        "accepted": [
+          "lb"
+        ],
+        "ifWrong": "Copy 2 never gets any work.",
+        "ifWrongBy": [
+          {
+            "component": "gw",
+            "note": "You already chose the service. Now you need a free copy of it."
+          },
+          {
+            "component": "q",
+            "note": "The listener waits for the answer now."
+          },
+          {
+            "component": "cdn",
+            "note": "It can help with audio files. It does not share work between the two copies."
+          }
+        ]
+      },
+      {
+        "id": "x",
+        "kind": "server",
+        "label": "Episodes, copy 1"
+      },
+      {
+        "id": "y",
+        "kind": "server",
+        "label": "Episodes, copy 2"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "s2"
+      ],
+      [
+        "x",
+        "y"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "x"
+      },
+      {
+        "from": "s2",
+        "to": "y"
+      }
+    ],
+    "components": [
+      {
+        "id": "gw",
+        "kind": "gateway",
+        "label": "API gateway"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Asks for /episodes/12"
+      },
+      {
+        "node": "s1",
+        "note": "The path belongs to Episodes"
+      },
+      {
+        "node": "s2",
+        "note": "Copy 2 has less to do"
+      },
+      {
+        "node": "y",
+        "note": "Sends the episode"
+      }
+    ]
+  }
+}

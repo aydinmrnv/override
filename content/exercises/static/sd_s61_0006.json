@@ -1,0 +1,115 @@
+{
+  "id": "sd_s61_0006",
+  "type": "systemDesign",
+  "unitId": "s61",
+  "concepts": [
+    "ai-latency"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Latency optimization",
+      "url": "https://developers.openai.com/api/docs/guides/latency-optimization"
+    }
+  ],
+  "explanation": "The model needs just as long. The person waits for the first words only.",
+  "payload": {
+    "mode": "build",
+    "prompt": "People see an empty page for 13 seconds, although the model starts to write after 0.8 seconds. Finish the design.",
+    "facts": [
+      "The text is for people to read",
+      "No check has to pass before it is shown"
+    ],
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "writes piece by piece"
+      },
+      {
+        "id": "s1",
+        "label": "Your server",
+        "accepted": [
+          "str"
+        ],
+        "ifWrong": "The pieces do not reach the page.",
+        "ifWrongBy": [
+          {
+            "component": "full",
+            "note": "This is what happens now: an empty page until the last word."
+          },
+          {
+            "component": "job",
+            "note": "The person wants to read the summary now."
+          }
+        ]
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Page"
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "p"
+      }
+    ],
+    "components": [
+      {
+        "id": "job",
+        "kind": "queue",
+        "label": "Do it overnight"
+      },
+      {
+        "id": "full",
+        "kind": "server",
+        "label": "Wait for the full text"
+      },
+      {
+        "id": "str",
+        "kind": "server",
+        "label": "Pass on each piece"
+      }
+    ],
+    "path": [
+      {
+        "node": "m",
+        "note": "\"The team\""
+      },
+      {
+        "node": "s1",
+        "note": "Passes it on at once"
+      },
+      {
+        "node": "p",
+        "note": "The first words after about a second"
+      },
+      {
+        "node": "s1",
+        "note": "Passes on \"decided to\""
+      },
+      {
+        "node": "p",
+        "note": "The text grows while you read"
+      }
+    ]
+  }
+}

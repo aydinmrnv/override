@@ -1,0 +1,109 @@
+{
+  "id": "tc_s46_0001",
+  "type": "teachCard",
+  "unitId": "s46",
+  "concepts": [
+    "server-side-checks"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP Top 10: Broken Access Control",
+      "url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/index.html"
+    },
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "payload": {
+    "title": "The page is in the visitor's hands",
+    "body": "Your page runs on the visitor's own device. They can read its code, change it, or send requests without it.",
+    "steps": [
+      {
+        "text": "A school app hides the Delete button from parents. But a request does not need a button. Any program can send it.",
+        "sequence": {
+          "actors": [
+            "A parent",
+            "School server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "DELETE /grades/51, no button used"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "200, deleted",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "So the server must decide. It looks up who is asking and what this person may do. Then it does the work, or answers 403: not allowed.",
+        "sequence": {
+          "actors": [
+            "A parent",
+            "School server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "DELETE /grades/51"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "403, only teachers may do this",
+              "dashed": true
+            }
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Hiding a button is still nice for the parent. It is just not a lock. Check each action on its own.",
+        "table": {
+          "columns": [
+            "Action",
+            "Button hidden",
+            "Server checks"
+          ],
+          "rows": [
+            [
+              "Add a grade",
+              "yes",
+              "teacher only"
+            ],
+            [
+              "Delete a grade",
+              "yes",
+              "nobody checks"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "A safe habit is \"refuse by default\": a new address on the server answers no, until a rule says who may use it.",
+        "flow": {
+          "items": [
+            "Request",
+            "Is there a rule?",
+            "Does it allow this person?",
+            "Do it"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "The same goes for limits, prices, and \"paid\" marks. If the page alone keeps them, the visitor can change them."
+      }
+    ]
+  }
+}

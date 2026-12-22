@@ -1,0 +1,81 @@
+{
+  "id": "drv_s46_0001",
+  "type": "driveAgent",
+  "unitId": "s46",
+  "concepts": [
+    "server-side-checks"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP Top 10: Broken Access Control",
+      "url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/index.html"
+    },
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Test the server, not the screen. Send the request that should be refused, and see that it is.",
+  "payload": {
+    "task": "The agent adds a Delete button for grades.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "GradeList.js  +3 -0"
+          },
+          {
+            "kind": "says",
+            "text": "Parents no longer see the Delete button. It is protected now."
+          }
+        ],
+        "question": "How do you check that?",
+        "choices": [
+          {
+            "text": "Read the change again and make sure the button is really hidden.",
+            "reply": "It is hidden. That was never the question."
+          },
+          {
+            "text": "Log in as a parent and look for the button on every page.",
+            "reply": "No button anywhere. The server was never asked."
+          },
+          {
+            "text": "Send the delete request as a parent.",
+            "reply": "The server answers 200. The grade is gone."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "DELETE /grades/51 as a parent"
+          },
+          {
+            "kind": "output",
+            "text": "200 OK, deleted"
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Check the role on the server. This test must give 403.",
+            "reply": "Parent: 403. Teacher: 200. Both tests stay in the project."
+          },
+          {
+            "text": "Give the delete address a long name that nobody can guess.",
+            "reply": "The address is in the page code, where a parent can read it."
+          },
+          {
+            "text": "Show parents a warning before they delete something.",
+            "reply": "The warning is in the page. The request does not use the page."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

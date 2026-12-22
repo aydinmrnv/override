@@ -1,0 +1,123 @@
+{
+  "id": "sd_s58_0006",
+  "type": "systemDesign",
+  "unitId": "s58",
+  "concepts": [
+    "flow-or-agent"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "explanation": "Let the model do what needs reading. Let code do what can be calculated.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A company gets 500 invoices a day. Finish the flow.",
+    "facts": [
+      "The steps are the same for every invoice",
+      "The sum has to be exactly right"
+    ],
+    "nodes": [
+      {
+        "id": "i",
+        "kind": "file",
+        "label": "Invoice"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "reads the lines"
+      },
+      {
+        "id": "s1",
+        "label": "Checks the sum",
+        "accepted": [
+          "code"
+        ],
+        "ifWrong": "A misread price goes into the books.",
+        "ifWrongBy": [
+          {
+            "component": "ag",
+            "note": "Slower and more expensive, and it may choose other steps each time."
+          },
+          {
+            "component": "cdn",
+            "note": "It delivers copies of files. It does not add up numbers."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Invoices"
+      }
+    ],
+    "rows": [
+      [
+        "i"
+      ],
+      [
+        "m"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "i",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "code",
+        "kind": "tool",
+        "label": "A few lines of code"
+      },
+      {
+        "id": "ag",
+        "kind": "agent",
+        "label": "Agent with 12 tools"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "i",
+        "note": "3 lines: 40, 25, 35"
+      },
+      {
+        "node": "m",
+        "note": "Returns lines and a total of 100"
+      },
+      {
+        "node": "s1",
+        "note": "40 + 25 + 35 = 100: fine"
+      },
+      {
+        "node": "d",
+        "note": "Saves the invoice"
+      }
+    ]
+  }
+}

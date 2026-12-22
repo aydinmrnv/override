@@ -1,0 +1,123 @@
+{
+  "id": "sd_s46_0002",
+  "type": "systemDesign",
+  "unitId": "s46",
+  "concepts": [
+    "server-side-checks"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP Top 10: Broken Access Control",
+      "url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/index.html"
+    },
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "A number the visitor can change is not a limit. Keep the count where only your server can write it.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Free accounts may make 3 reports a month. Some people make 300. Finish the design so the limit holds.",
+    "facts": [
+      "The page counts now, and visitors can reset it"
+    ],
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "client",
+        "label": "Free member"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Report server"
+      },
+      {
+        "id": "s1",
+        "label": "Remembers the number",
+        "accepted": [
+          "count"
+        ],
+        "ifWrong": "Nobody counts, so there is no limit.",
+        "ifWrongBy": [
+          {
+            "component": "page",
+            "note": "The visitor reloads or edits the page. The count is 0 again."
+          },
+          {
+            "component": "cook",
+            "note": "The visitor changes the 3 to a 0 in the browser."
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "kind": "worker",
+        "label": "Report maker"
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "a"
+      ],
+      [
+        "s1",
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "a",
+        "to": "r"
+      }
+    ],
+    "components": [
+      {
+        "id": "cook",
+        "kind": "file",
+        "label": "Plain number in a cookie"
+      },
+      {
+        "id": "count",
+        "kind": "database",
+        "label": "Counter on our side"
+      },
+      {
+        "id": "page",
+        "kind": "file",
+        "label": "Counter in the page"
+      }
+    ],
+    "path": [
+      {
+        "node": "m",
+        "note": "Asks for report number 4"
+      },
+      {
+        "node": "a",
+        "note": "Who is it, and how many so far?"
+      },
+      {
+        "node": "s1",
+        "note": "This member has 3 this month"
+      },
+      {
+        "node": "a",
+        "note": "Answers: limit reached"
+      }
+    ]
+  }
+}

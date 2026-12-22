@@ -1,0 +1,75 @@
+{
+  "id": "ctx_s32_0001",
+  "type": "packContext",
+  "unitId": "s32",
+  "concepts": [
+    "access-patterns"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "DynamoDB Docs: NoSQL design",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-general-nosql-design.html"
+    },
+    {
+      "label": "Apache Cassandra Docs: Introduction to data modeling",
+      "url": "https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/intro.html"
+    }
+  ],
+  "explanation": "The questions and the amount of data decide the shape.",
+  "payload": {
+    "prompt": "An agent will design a wide-row database for 20,000 weather sensors. Pack what it needs.",
+    "unit": "lines",
+    "budget": 8,
+    "items": [
+      {
+        "id": "i2",
+        "title": "Question 2: all sensors above 30 degrees today",
+        "detail": "A question the app asks",
+        "cost": 1,
+        "keep": "must",
+        "why": "It needs data grouped another way. Better to know now."
+      },
+      {
+        "id": "i6",
+        "title": "The history of our weather stations",
+        "detail": "Background",
+        "cost": 5,
+        "keep": "cut",
+        "why": "It does not say how data is read or written."
+      },
+      {
+        "id": "i3",
+        "title": "20,000 sensors, one reading every 10 seconds",
+        "detail": "How much is written",
+        "cost": 1,
+        "keep": "must",
+        "why": "That is 2,000 writes a second."
+      },
+      {
+        "id": "i1",
+        "title": "Question 1: one sensor, last 24 hours, newest first",
+        "detail": "A question the app asks",
+        "cost": 1,
+        "keep": "must",
+        "why": "This decides the group key and the sorting."
+      },
+      {
+        "id": "i5",
+        "title": "\"It should answer any question we think of\"",
+        "detail": "A wish",
+        "cost": 1,
+        "keep": "cut",
+        "why": "This type is fast only for the questions it was shaped for."
+      },
+      {
+        "id": "i4",
+        "title": "Readings may be deleted after 1 year",
+        "detail": "How long to keep it",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Good for planning the size."
+      }
+    ]
+  }
+}

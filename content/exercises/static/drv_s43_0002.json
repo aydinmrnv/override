@@ -1,0 +1,81 @@
+{
+  "id": "drv_s43_0002",
+  "type": "driveAgent",
+  "unitId": "s43",
+  "concepts": [
+    "incident-roles"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Managing Incidents",
+      "url": "https://sre.google/sre-book/managing-incidents/"
+    },
+    {
+      "label": "Google SRE Workbook: Incident Response",
+      "url": "https://sre.google/workbook/incident-response/"
+    },
+    {
+      "label": "Atlassian Incident Management Handbook: Incident Response",
+      "url": "https://www.atlassian.com/incident-management/handbook/incident-response"
+    },
+    {
+      "label": "PagerDuty: Different roles in incident response",
+      "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/different-roles"
+    }
+  ],
+  "explanation": "Clear jobs first. Then the repair goes faster, because nobody undoes the work of another.",
+  "payload": {
+    "task": "09:10. Reports do not open. Four people are in the chat.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Tom: I restart the server\nMia: I restore the backup\nBen: who changed the setting??"
+          }
+        ],
+        "question": "What helps most now?",
+        "choices": [
+          {
+            "text": "Wait until one of them has repaired it.",
+            "reply": "The restart interrupts the backup. Now there are two problems."
+          },
+          {
+            "text": "Say: \"I lead. Stop all changes. Tom, what do you see?\"",
+            "reply": "It is quiet for a moment. Then Tom tells you what he sees."
+          },
+          {
+            "text": "Ask two more people to join and try some other things.",
+            "reply": "Now six people change the system at the same time."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Tom: the server is full.\nMia: parents are calling the school."
+          }
+        ],
+        "question": "You lead. Who does what?",
+        "choices": [
+          {
+            "text": "Tom repairs. Mia writes to the parents. You decide.",
+            "reply": "Each job has one name. The phone rings less after Mia's message."
+          },
+          {
+            "text": "Everybody looks at the server, because that is the real problem.",
+            "reply": "The school phone rings all morning. Nobody tells the parents anything."
+          },
+          {
+            "text": "You repair the server yourself, and the others watch.",
+            "reply": "You are deep in the server. Three questions wait for a decision."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

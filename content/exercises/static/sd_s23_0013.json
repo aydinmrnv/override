@@ -1,0 +1,85 @@
+{
+  "id": "sd_s23_0013",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "cache-stampede"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Alibaba Cloud Docs: Large keys and hotkeys",
+      "url": "https://www.alibabacloud.com/help/en/redis/user-guide/identify-and-handle-large-keys-and-hotkeys/"
+    },
+    {
+      "label": "Redis Docs: Client-side caching",
+      "url": "https://redis.io/docs/latest/develop/reference/client-side-caching/"
+    }
+  ],
+  "explanation": "The live text is a hot key on one node. A copy in each server for 1 second takes almost all reads away from it.",
+  "payload": {
+    "mode": "find",
+    "prompt": "21:10. Extra time. Team pages are fine, but the live text is slow. Tap the box that needs relief.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "20 servers",
+        "detail": "35% busy"
+      },
+      {
+        "id": "a",
+        "kind": "cache",
+        "label": "Node A: teams",
+        "detail": "8% busy"
+      },
+      {
+        "id": "b",
+        "kind": "cache",
+        "label": "Node B: live text",
+        "detail": "100% busy"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "12% busy"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "a"
+      },
+      {
+        "from": "s",
+        "to": "b"
+      },
+      {
+        "from": "a",
+        "to": "d",
+        "dashed": true
+      },
+      {
+        "from": "b",
+        "to": "d",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

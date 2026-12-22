@@ -1,0 +1,149 @@
+{
+  "id": "tc_s48_0004",
+  "type": "teachCard",
+  "unitId": "s48",
+  "concepts": [
+    "ssrf"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Server-Side Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "payload": {
+    "title": "Your server can reach more than visitors",
+    "body": "Some features make your server open an address that a visitor typed: a link preview, a photo from a web address, a calendar import.",
+    "steps": [
+      {
+        "text": "Your server stands inside your network. It can often reach machines that visitors cannot, such as an admin page or a database.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "v",
+              "kind": "client",
+              "label": "Visitor"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Your server"
+            },
+            {
+              "id": "w",
+              "kind": "service",
+              "label": "Public web"
+            },
+            {
+              "id": "i",
+              "kind": "server",
+              "label": "Admin page",
+              "detail": "internal only"
+            }
+          ],
+          "rows": [
+            [
+              "v"
+            ],
+            [
+              "a"
+            ],
+            [
+              "w",
+              "i"
+            ]
+          ],
+          "links": [
+            {
+              "from": "v",
+              "to": "a"
+            },
+            {
+              "from": "a",
+              "to": "w"
+            },
+            {
+              "from": "a",
+              "to": "i"
+            }
+          ],
+          "active": [
+            "i"
+          ]
+        }
+      },
+      {
+        "text": "So a visitor types an internal address, and your server fetches it for them. This is server-side request forgery, or SSRF.",
+        "sequence": {
+          "actors": [
+            "Visitor",
+            "Your server",
+            "Admin page"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Preview http://10.0.0.5/"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "GET /"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "List of customers",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Here is your preview",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Some addresses lead inside. In many clouds, a special address gives a server information about itself, and sometimes access keys. These are examples, there are more.",
+        "table": {
+          "columns": [
+            "Address",
+            "Leads to"
+          ],
+          "rows": [
+            [
+              "localhost, 127.0.0.1",
+              "the server itself"
+            ],
+            [
+              "10.x, 192.168.x",
+              "your private network"
+            ],
+            [
+              "169.254.169.254",
+              "cloud information"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "If you know which sites you need, allow only those. If any public site is allowed: look up the name, refuse internal addresses, and connect to exactly the address you checked.",
+        "flow": {
+          "items": [
+            "Name",
+            "Look up its number",
+            "Internal? Refuse",
+            "Connect to that number"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Do not follow redirects without the same check: a public page can send your server on to an internal one. And let the network block what this server does not need."
+      }
+    ]
+  }
+}

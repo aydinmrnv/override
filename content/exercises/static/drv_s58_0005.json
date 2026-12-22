@@ -1,0 +1,81 @@
+{
+  "id": "drv_s58_0005",
+  "type": "driveAgent",
+  "unitId": "s58",
+  "concepts": [
+    "durable-agents"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Temporal: Idempotency and durable execution",
+      "url": "https://temporal.io/blog/idempotency-and-durable-execution"
+    },
+    {
+      "label": "Stripe Docs: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    }
+  ],
+  "explanation": "Not saved does not mean not done. Use the same key again, or look before you repeat.",
+  "payload": {
+    "task": "The agent crashed in the middle of a run and has started again.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "order_van: sent, no result saved"
+          },
+          {
+            "kind": "says",
+            "text": "The van company accepts keys and returns the first order if a key repeats."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Mark the step as done and go on with the rest.",
+            "reply": "If the first order never arrived, no van comes on May 3."
+          },
+          {
+            "text": "Send the order again with a new key.",
+            "reply": "A new key means a new order. Two vans come on May 3."
+          },
+          {
+            "text": "Send the order again with the same key.",
+            "reply": "The company knows the key and answers: van 88. There is one van."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "mail_landlord: sent?, no result saved"
+          },
+          {
+            "kind": "says",
+            "text": "The mail service has no keys."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Look in the sent mail first. Send only if it is not there.",
+            "reply": "It is there. The agent saves the step and goes on."
+          },
+          {
+            "text": "Send it again, just to be sure that it arrives.",
+            "reply": "The landlord may get two letters that end the contract."
+          },
+          {
+            "text": "Start the whole run again from the beginning, to be on the safe side.",
+            "reply": "Now the finished steps run again too."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

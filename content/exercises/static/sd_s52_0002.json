@@ -1,0 +1,81 @@
+{
+  "id": "sd_s52_0002",
+  "type": "systemDesign",
+  "unitId": "s52",
+  "concepts": [
+    "reproduce"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    },
+    {
+      "label": "web.dev: How to file a good browser bug",
+      "url": "https://web.dev/articles/how-to-file-a-good-bug"
+    }
+  ],
+  "explanation": "Ben's upload goes through the proxy, and yours does not. Send your test through the same proxy and it should fail too.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Ben cannot upload a 12 MB video. You can, from your laptop. Tap the box your laptop's test must also go through to reproduce the bug.",
+    "facts": [
+      "Same account, same video",
+      "A proxy passes on all traffic of an office"
+    ],
+    "nodes": [
+      {
+        "id": "y",
+        "kind": "client",
+        "label": "Your laptop"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ben's laptop"
+      },
+      {
+        "id": "g",
+        "kind": "gateway",
+        "label": "Office proxy",
+        "detail": "limit: 5 MB"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Upload server",
+        "detail": "limit: 50 MB"
+      }
+    ],
+    "rows": [
+      [
+        "y",
+        "b"
+      ],
+      [
+        "g"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "y",
+        "to": "s"
+      },
+      {
+        "from": "b",
+        "to": "g"
+      },
+      {
+        "from": "g",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "g"
+    ]
+  }
+}

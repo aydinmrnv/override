@@ -1,0 +1,190 @@
+{
+  "id": "tc_s21_0003",
+  "type": "teachCard",
+  "unitId": "s21",
+  "concepts": [
+    "bottleneck"
+  ],
+  "basedOn": [
+    {
+      "label": "Brendan Gregg: The USE Method",
+      "url": "https://www.brendangregg.com/usemethod.html"
+    },
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    },
+    {
+      "label": "Azure Architecture: Design to scale out",
+      "url": "https://learn.microsoft.com/en-us/Azure/architecture/guide/design-principles/scale-out"
+    },
+    {
+      "label": "PostgreSQL Docs: Connections and Authentication",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+    }
+  ],
+  "payload": {
+    "title": "Find the bottleneck first",
+    "body": "The bottleneck is the part that reaches its limit first and holds back the rest. Making a different part bigger does not help.",
+    "steps": [
+      {
+        "text": "A bus app is slow at 8:00. The app server has room, the database has none. More app servers would just send it more work.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "r",
+              "kind": "client",
+              "label": "Riders"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "App server",
+              "detail": "CPU 30%"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database",
+              "detail": "CPU 98%"
+            }
+          ],
+          "rows": [
+            [
+              "r"
+            ],
+            [
+              "a"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "r",
+              "to": "a"
+            },
+            {
+              "from": "a",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "Look at these four numbers first. Disk and network can fill up too.",
+        "table": {
+          "columns": [
+            "Number",
+            "What it tells you"
+          ],
+          "rows": [
+            [
+              "CPU",
+              "How busy the machine is"
+            ],
+            [
+              "Memory",
+              "How much working space is used"
+            ],
+            [
+              "Connections",
+              "How many open lines are taken"
+            ],
+            [
+              "Queue length",
+              "How many jobs are waiting"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A queue is a line of waiting jobs. A short line is fine. A line that keeps growing means that work arrives faster than it is done.",
+        "chart": {
+          "kind": "line",
+          "title": "Jobs waiting",
+          "labels": [
+            "8:00",
+            "9:00",
+            "10:00",
+            "11:00"
+          ],
+          "xLabel": "Time",
+          "series": [
+            {
+              "name": "Healthy",
+              "values": [
+                20,
+                30,
+                15,
+                25
+              ]
+            },
+            {
+              "name": "Too slow",
+              "values": [
+                20,
+                150,
+                400,
+                900
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "A database accepts a limited number of open connections. When all are taken, new requests wait or fail, even if the CPU is almost idle.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "App server"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database",
+              "detail": "CPU 15%, 100 of 100 lines"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "Change one thing, then measure again. Often a different part is now the first to fill up. Many systems get slow before they reach 100%.",
+        "flow": {
+          "items": [
+            "Read the numbers",
+            "Pick the full part",
+            "Change one thing",
+            "Measure again"
+          ],
+          "active": 1,
+          "loop": true
+        }
+      }
+    ]
+  }
+}

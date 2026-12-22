@@ -1,0 +1,146 @@
+{
+  "id": "tc_s40_0004",
+  "type": "teachCard",
+  "unitId": "s40",
+  "concepts": [
+    "volumes"
+  ],
+  "basedOn": [
+    {
+      "label": "Docker Docs: Volumes",
+      "url": "https://docs.docker.com/engine/storage/volumes/"
+    },
+    {
+      "label": "Docker Docs: What is a container?",
+      "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+    },
+    {
+      "label": "Docker Docs: Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    },
+    {
+      "label": "PostgreSQL Docs: File system level backup",
+      "url": "https://www.postgresql.org/docs/17/backup-file.html"
+    }
+  ],
+  "payload": {
+    "title": "Containers go, data stays",
+    "body": "Containers are made to be replaced. For each new version, the old container is removed and a new one is started. So nothing important should live inside it.",
+    "steps": [
+      {
+        "text": "A container has a small area for its own changes. If you remove the container, that area is gone too.",
+        "flow": {
+          "items": [
+            "Container writes a file",
+            "Container removed",
+            "File gone"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "A volume is storage that lives outside the container. You connect it to a folder inside. A new container can use the same volume.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "o",
+              "kind": "item",
+              "label": "Old container",
+              "detail": "removed"
+            },
+            {
+              "id": "n",
+              "kind": "item",
+              "label": "New container"
+            },
+            {
+              "id": "v",
+              "kind": "storage",
+              "label": "Volume",
+              "detail": "all entries kept"
+            }
+          ],
+          "rows": [
+            [
+              "o",
+              "n"
+            ],
+            [
+              "v"
+            ]
+          ],
+          "links": [
+            {
+              "from": "o",
+              "to": "v",
+              "dashed": true
+            },
+            {
+              "from": "n",
+              "to": "v"
+            }
+          ],
+          "active": [
+            "v"
+          ]
+        }
+      },
+      {
+        "text": "A database in a container needs a volume, connected to the folder where that database really keeps its files.",
+        "table": {
+          "columns": [
+            "Container",
+            "Keeps data?",
+            "Volume?"
+          ],
+          "rows": [
+            [
+              "Web app",
+              "no",
+              "no"
+            ],
+            [
+              "Database",
+              "yes",
+              "yes"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "A volume is not a backup. If someone deletes a row, it is gone from the volume too. So let the database make a copy in another place regularly.",
+        "sequence": {
+          "actors": [
+            "Database",
+            "Volume",
+            "Backup storage"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 2,
+              "text": "nightly copy"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "delete all entries"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "restore",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "If the web app keeps nothing in its own container, you can stop it, replace it, or start three of them at any time."
+      }
+    ]
+  }
+}

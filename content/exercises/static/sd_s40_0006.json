@@ -1,0 +1,70 @@
+{
+  "id": "sd_s40_0006",
+  "type": "systemDesign",
+  "unitId": "s40",
+  "concepts": [
+    "volumes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Docker Docs: Volumes",
+      "url": "https://docs.docker.com/engine/storage/volumes/"
+    },
+    {
+      "label": "Docker Docs: What is a container?",
+      "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+    },
+    {
+      "label": "Docker Docs: Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    }
+  ],
+  "explanation": "The database wrote into its own container, and the update replaced that container. The only volume held the logs.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Hikers write in a guestbook. After an update, all entries are gone. Tap the box where the entries were kept.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "App container",
+        "detail": "no data inside"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database container",
+        "detail": "no volume"
+      },
+      {
+        "id": "v",
+        "kind": "storage",
+        "label": "Volume",
+        "detail": "connected to the app logs"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "d",
+        "v"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "a",
+        "to": "v"
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

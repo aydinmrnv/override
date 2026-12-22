@@ -1,0 +1,185 @@
+{
+  "id": "tc_s40_0001",
+  "type": "teachCard",
+  "unitId": "s40",
+  "concepts": [
+    "container-basics"
+  ],
+  "basedOn": [
+    {
+      "label": "Docker Docs: What is a container?",
+      "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+    }
+  ],
+  "payload": {
+    "title": "Pack the app with what it needs",
+    "body": "An app needs more than its own code. It needs a runtime (the program that runs the code) and libraries (code written by others). If these differ between two computers, the app can fail on one of them.",
+    "steps": [
+      {
+        "text": "A bird app works on Leo's laptop and fails on the server. The code is the same. The things around it are not.",
+        "table": {
+          "columns": [
+            "Part",
+            "Laptop",
+            "Server"
+          ],
+          "rows": [
+            [
+              "Bird app",
+              "same",
+              "same"
+            ],
+            [
+              "Runtime",
+              "version 22",
+              "version 18"
+            ],
+            [
+              "Photo library",
+              "installed",
+              "missing"
+            ]
+          ]
+        },
+        "highlight": [
+          1,
+          2
+        ]
+      },
+      {
+        "text": "A container is a running app packed with its own runtime, libraries, and files. It is kept apart from other apps on the computer.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "One server"
+            },
+            {
+              "id": "a",
+              "kind": "item",
+              "label": "Bird app",
+              "detail": "runtime 22, photo library"
+            },
+            {
+              "id": "b",
+              "kind": "item",
+              "label": "Old forum",
+              "detail": "runtime 18"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "a"
+            },
+            {
+              "from": "s",
+              "to": "b"
+            }
+          ],
+          "active": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "Every operating system has a kernel: its core, which talks to the hardware. A virtual machine (VM) starts a whole system with its own kernel. Containers share the kernel of the computer they run on.",
+        "table": {
+          "columns": [
+            "What",
+            "VM",
+            "Container"
+          ],
+          "rows": [
+            [
+              "App and libraries",
+              "own",
+              "own"
+            ],
+            [
+              "Kernel",
+              "own",
+              "shared"
+            ],
+            [
+              "Starts",
+              "a whole system",
+              "one program"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "So a container usually starts faster and needs less memory. A VM keeps apart more strictly. Many cloud servers use both: containers inside a VM.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "h",
+              "kind": "server",
+              "label": "Real computer"
+            },
+            {
+              "id": "v",
+              "kind": "server",
+              "label": "VM",
+              "detail": "own kernel"
+            },
+            {
+              "id": "a",
+              "kind": "item",
+              "label": "Container A"
+            },
+            {
+              "id": "b",
+              "kind": "item",
+              "label": "Container B"
+            }
+          ],
+          "rows": [
+            [
+              "h"
+            ],
+            [
+              "v"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "h",
+              "to": "v"
+            },
+            {
+              "from": "v",
+              "to": "a"
+            },
+            {
+              "from": "v",
+              "to": "b"
+            }
+          ]
+        }
+      },
+      {
+        "text": "A container does not make everything equal. Settings, data, and the type of processor can still differ."
+      }
+    ]
+  }
+}

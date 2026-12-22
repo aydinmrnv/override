@@ -1,0 +1,127 @@
+{
+  "id": "tc_s52_0002",
+  "type": "teachCard",
+  "unitId": "s52",
+  "concepts": [
+    "reproduce"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    },
+    {
+      "label": "web.dev: How to file a good browser bug",
+      "url": "https://web.dev/articles/how-to-file-a-good-bug"
+    },
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "label": "Playwright Docs: Retries",
+      "url": "https://playwright.dev/docs/test-retries"
+    }
+  ],
+  "payload": {
+    "title": "Reproduce the bug first",
+    "body": "To reproduce a bug means to make it happen on purpose. Then the agent can see it, and later you can see that it is gone.",
+    "steps": [
+      {
+        "text": "Try the reported steps. If nothing goes wrong, copy more of the user's situation: their file, their settings, their device.",
+        "table": {
+          "columns": [
+            "What",
+            "You",
+            "Ana"
+          ],
+          "rows": [
+            [
+              "File",
+              "5 rows",
+              "800 rows"
+            ],
+            [
+              "Browser",
+              "same",
+              "same"
+            ],
+            [
+              "Result",
+              "works",
+              "crashes"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Then shrink it. Remove rows and try again, as long as it still crashes. One bad row is much easier to study than 800.",
+        "chart": {
+          "kind": "bar",
+          "title": "Rows in the file that still crashes",
+          "labels": [
+            "Start",
+            "Try 2",
+            "Try 3",
+            "Try 4"
+          ],
+          "series": [
+            {
+              "values": [
+                800,
+                100,
+                10,
+                1
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Some bugs appear only sometimes. Then count. Here the test fails in 6 of 20 runs.",
+        "chart": {
+          "kind": "parts",
+          "title": "20 runs of the same test",
+          "labels": [
+            "Failed",
+            "Passed"
+          ],
+          "series": [
+            {
+              "values": [
+                6,
+                14
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "That means one passing run proves little: it also passed 14 of 20 times with the bug still there. After a fix, repeat it many times.",
+        "flow": {
+          "items": [
+            "Fix",
+            "Run it 20 times or more",
+            "Count the failures"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Best of all is one command that shows the bug. The agent can run it after every change.",
+        "code": [
+          "node repro.js",
+          "CRASH at row 1"
+        ],
+        "highlight": [
+          1
+        ]
+      }
+    ]
+  }
+}

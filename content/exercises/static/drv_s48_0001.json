@@ -1,0 +1,69 @@
+{
+  "id": "drv_s48_0001",
+  "type": "driveAgent",
+  "unitId": "s48",
+  "concepts": [
+    "sql-injection"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "A harmless name that causes a syntax error is a warning sign. The fix is to keep command and text apart.",
+  "payload": {
+    "task": "A library app lets staff search for readers by name.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "search \"Smith\"    -> 12 readers\nsearch \"O'Brien\"  -> 500 error\n  syntax error at or near \"Brien\""
+          }
+        ],
+        "question": "What does this error tell you?",
+        "choices": [
+          {
+            "text": "Names with a quote are rare. Ask staff to leave it out.",
+            "reply": "Staff can live with that. An attacker can too: the hole is still open."
+          },
+          {
+            "text": "Text from the search box ends up inside the command.",
+            "reply": "You look at the query, and the name is pasted into it."
+          },
+          {
+            "text": "The database is damaged and needs a restart.",
+            "reply": "After the restart, O'Brien causes the same error."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can remove all quotes from the search text before I paste it in."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. Without quotes, nobody can break out of the text.",
+            "reply": "Pat O'Brien is never found. And number fields have no quotes to break out of."
+          },
+          {
+            "text": "Do not paste. Pass the text as a parameter.",
+            "reply": "O'Brien is found, and no text can change the command."
+          },
+          {
+            "text": "Good, but put two quotes instead of one, so names still work.",
+            "reply": "It works here. The next query forgets it, or needs a different rule."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

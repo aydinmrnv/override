@@ -1,0 +1,71 @@
+{
+  "id": "ctx_s41_0001",
+  "type": "packContext",
+  "unitId": "s41",
+  "concepts": [
+    "feature-flags"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Feature Toggles",
+      "url": "https://martinfowler.com/articles/feature-toggles.html"
+    }
+  ],
+  "explanation": "Default, groups, and tests on both sides. The date for removing it saves you trouble later.",
+  "payload": {
+    "prompt": "Ask an agent to put the new invoice page behind a flag. Pack what it cannot guess.",
+    "unit": "lines",
+    "budget": 8,
+    "items": [
+      {
+        "id": "i1",
+        "title": "Off unless we turn it on",
+        "detail": "What happens by default",
+        "cost": 1,
+        "keep": "must",
+        "why": "If the setting is missing, users get the page that works."
+      },
+      {
+        "id": "i4",
+        "title": "Add a task: remove the flag by June 1",
+        "detail": "Cleaning up",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Without a date, it tends to stay."
+      },
+      {
+        "id": "i3",
+        "title": "Test with the flag on, and with it off",
+        "detail": "What to check",
+        "cost": 1,
+        "keep": "must",
+        "why": "Both ways are live, so both must work."
+      },
+      {
+        "id": "i6",
+        "title": "All 40 old invoices as examples",
+        "detail": "Data",
+        "cost": 7,
+        "keep": "cut",
+        "why": "The flag does not depend on what is in the invoices."
+      },
+      {
+        "id": "i2",
+        "title": "First our 6 colleagues, then 10% of customers",
+        "detail": "Who sees it, and when",
+        "cost": 1,
+        "keep": "must",
+        "why": "The flag must be able to tell groups apart."
+      },
+      {
+        "id": "i5",
+        "title": "Release carefully",
+        "detail": "A wish",
+        "cost": 1,
+        "keep": "cut",
+        "why": "It does not say who sees the page or when."
+      }
+    ]
+  }
+}

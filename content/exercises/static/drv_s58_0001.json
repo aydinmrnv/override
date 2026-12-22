@@ -1,0 +1,49 @@
+{
+  "id": "drv_s58_0001",
+  "type": "driveAgent",
+  "unitId": "s58",
+  "concepts": [
+    "agent-loop"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: How tool use works",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+    },
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "explanation": "What was done is in the tool results. Text from the model is not proof.",
+  "payload": {
+    "task": "The agent tells a reader: \"I reserved Dune for you.\"",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "1 find_copies(\"Dune\") -> East, 1 copy\n2 answer: \"I reserved Dune for you.\""
+          }
+        ],
+        "question": "The log shows every tool call. What do you do?",
+        "choices": [
+          {
+            "text": "Show \"reserved\" only after the reserve tool returns OK.",
+            "reply": "No reserve call, no message. The reader is not told something untrue."
+          },
+          {
+            "text": "Ask the model: \"Are you really sure that you have reserved it?\"",
+            "reply": "It may well say yes. There is still no reservation."
+          },
+          {
+            "text": "Nothing. The agent says that the book is reserved.",
+            "reply": "The reader comes to East, and the book is gone."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

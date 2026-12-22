@@ -1,0 +1,152 @@
+{
+  "id": "tc_s43_0004",
+  "type": "teachCard",
+  "unitId": "s43",
+  "concepts": [
+    "graceful-degradation"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Addressing Cascading Failures",
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+    }
+  ],
+  "payload": {
+    "title": "Less is better than nothing",
+    "body": "When a system cannot do everything, choose what it should still do. Otherwise it may do everything badly, or stop completely.",
+    "steps": [
+      {
+        "text": "A sports site shows live scores. It is the final, and the server is full, so switch off what people need least. Offering less on purpose is called graceful degradation.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "v",
+              "kind": "client",
+              "label": "Fans"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Sports site",
+              "detail": "full"
+            },
+            {
+              "id": "a",
+              "kind": "item",
+              "label": "Live score",
+              "detail": "stays on"
+            },
+            {
+              "id": "c",
+              "kind": "item",
+              "label": "Comments",
+              "detail": "off for now"
+            },
+            {
+              "id": "p",
+              "kind": "item",
+              "label": "Fan photos",
+              "detail": "off for now"
+            }
+          ],
+          "rows": [
+            [
+              "v"
+            ],
+            [
+              "s"
+            ],
+            [
+              "a",
+              "c",
+              "p"
+            ]
+          ],
+          "links": [
+            {
+              "from": "v",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "a"
+            }
+          ],
+          "active": [
+            "a"
+          ]
+        }
+      },
+      {
+        "text": "Sometimes that is not enough. The server can answer 1,000 requests a second, and 1,500 arrive.",
+        "chart": {
+          "kind": "bar",
+          "title": "Requests per second",
+          "labels": [
+            "Arrive",
+            "Server can answer",
+            "Too many"
+          ],
+          "series": [
+            {
+              "values": [
+                1500,
+                1000,
+                500
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "1,500 arrive - 1,000 it can answer = 500 too many"
+        }
+      },
+      {
+        "text": "If it accepts all 1,500, everything gets slower, and it may crash. So it refuses some at once, which is called load shedding. The code 503 means \"not available now\".",
+        "sequence": {
+          "actors": [
+            "Fan",
+            "Sports site"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET /score"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "503, try again in 20 seconds",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET /score (20 s later)"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "200, 2:1",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Refuse the least important requests first. Decide on this order on a quiet day.",
+        "flow": {
+          "items": [
+            "First: fan photos",
+            "Then: comments",
+            "Last: live score"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "Tell people what is missing, for example \"Comments are off during the final\". And try the switches before you need them: a switch nobody has used may not work."
+      }
+    ]
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "id": "tc_s25_0002",
+  "type": "teachCard",
+  "unitId": "s25",
+  "concepts": [
+    "sharding"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Sharding pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+    }
+  ],
+  "payload": {
+    "title": "What is sharding?",
+    "body": "A running app stores 4 billion runs. The database can hardly hold them, and it cannot save new runs fast enough. Replicas do not solve this, because each replica holds all the data and takes every write.",
+    "steps": [
+      {
+        "text": "Sharding means: split the rows over several databases. Each one is called a shard and holds a part of the data.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "App server"
+            },
+            {
+              "id": "a",
+              "kind": "database",
+              "label": "Shard 1",
+              "detail": "a third of the runners"
+            },
+            {
+              "id": "b",
+              "kind": "database",
+              "label": "Shard 2",
+              "detail": "a third of the runners"
+            },
+            {
+              "id": "c",
+              "kind": "database",
+              "label": "Shard 3",
+              "detail": "a third of the runners"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "a",
+              "b",
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "a"
+            },
+            {
+              "from": "s",
+              "to": "b"
+            },
+            {
+              "from": "s",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "a",
+            "b",
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "The shard key is the value that decides where a row goes. Here it is the runner. A hash turns the key into a number that looks random, so runners spread evenly.",
+        "code": [
+          "shard = hash(runner) % 3 + 1",
+          "",
+          "runner 17  -> shard 2",
+          "runner 18  -> shard 1"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "A question that contains the key goes to one shard. A question without it has to ask all shards and put the answers together.",
+        "chart": {
+          "kind": "bar",
+          "title": "Shards that must answer",
+          "labels": [
+            "Runs of runner 17",
+            "All runs in Rome"
+          ],
+          "series": [
+            {
+              "values": [
+                1,
+                3
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "3 shards. The city does not tell you which shard to ask."
+        }
+      },
+      {
+        "text": "A good key has many different values, spreads the work, does not change, and is part of your most common questions.",
+        "table": {
+          "columns": [
+            "Key",
+            "Problem"
+          ],
+          "rows": [
+            [
+              "country",
+              "few values, some huge"
+            ],
+            [
+              "favorite shoes",
+              "can change"
+            ],
+            [
+              "runner",
+              "none for this app"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Sharding makes many things harder: searches over all data, changes across shards, a new key later. Try a bigger machine, a cache, replicas, and better queries first."
+      }
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "id": "tc_s23_0004",
+  "type": "teachCard",
+  "unitId": "s23",
+  "concepts": [
+    "cache-stampede"
+  ],
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Caching challenges and strategies",
+      "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+    },
+    {
+      "label": "AWS: Caching best practices",
+      "url": "https://aws.amazon.com/caching/best-practices/"
+    },
+    {
+      "label": "Go Docs: singleflight",
+      "url": "https://pkg.go.dev/golang.org/x/sync/singleflight"
+    },
+    {
+      "label": "Redis Docs: Distributed locks",
+      "url": "https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/"
+    }
+  ],
+  "payload": {
+    "title": "What is a stampede?",
+    "body": "A copy expires. In the same moment, hundreds of requests find nothing and all ask the database for the same thing. That is called a cache stampede.",
+    "steps": [
+      {
+        "text": "A weather site gets 200 requests a second for one page. Building it takes 3 seconds. Until the new copy is ready, every request starts its own query.",
+        "chart": {
+          "kind": "bar",
+          "title": "Queries started before the copy is ready",
+          "labels": [
+            "No protection",
+            "Single flight"
+          ],
+          "series": [
+            {
+              "values": [
+                600,
+                1
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "200 requests a second for 3 seconds. Single flight lets one through."
+        }
+      },
+      {
+        "text": "Single flight means: the first request does the work. The others wait and use its result.",
+        "sequence": {
+          "actors": [
+            "Request 1",
+            "Server",
+            "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "weather, please"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "one query"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "the result",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "used for all 600 who wait",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "In code: the first call stores its unfinished work, called a promise. Later calls get the same promise. When the work ends, it is cleared.",
+        "code": [
+          "let work = null;",
+          "function get() {",
+          "  if (!work) work = load()",
+          "    .finally(() => { work = null; });",
+          "  return work;",
+          "}"
+        ],
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Many copies saved in the same minute also expire in the same minute. Add a random amount to each TTL to spread them out.",
+        "code": [
+          "ttl = 60 min + random(0 to 10 min)"
+        ]
+      },
+      {
+        "text": "With several servers, use a lock in the shared cache: only its holder may rebuild. Give the lock a time limit, in case the holder crashes. Meanwhile, you can serve the old copy."
+      }
+    ]
+  }
+}

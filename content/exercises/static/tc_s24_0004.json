@@ -1,0 +1,180 @@
+{
+  "id": "tc_s24_0004",
+  "type": "teachCard",
+  "unitId": "s24",
+  "concepts": [
+    "dead-letters"
+  ],
+  "basedOn": [
+    {
+      "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+    },
+    {
+      "label": "Azure Docs: Service Bus dead-letter queues",
+      "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues"
+    },
+    {
+      "label": "Azure Architecture: Publisher-Subscriber pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+    },
+    {
+      "label": "Azure Architecture: Retry pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+    }
+  ],
+  "payload": {
+    "title": "What is a poison message?",
+    "body": "A hospital lab sends test results through a queue. One message has a broken date, so the worker fails on it again and again. That is a poison message.",
+    "steps": [
+      {
+        "text": "If each message must be finished before the next, one bad message blocks all the others.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "Queue",
+              "detail": "600 results waiting"
+            },
+            {
+              "id": "w",
+              "kind": "worker",
+              "label": "Worker",
+              "detail": "result 31: try 4,000"
+            },
+            {
+              "id": "p",
+              "kind": "service",
+              "label": "Patient files"
+            }
+          ],
+          "rows": [
+            [
+              "q"
+            ],
+            [
+              "w"
+            ],
+            [
+              "p"
+            ]
+          ],
+          "links": [
+            {
+              "from": "q",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "p",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "w"
+          ]
+        }
+      },
+      {
+        "text": "So count the tries. After a few, for example 5, move the message to a separate queue for failed messages: the dead letter queue. The others go on.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "Queue"
+            },
+            {
+              "id": "w",
+              "kind": "worker",
+              "label": "Worker"
+            },
+            {
+              "id": "p",
+              "kind": "service",
+              "label": "Patient files"
+            },
+            {
+              "id": "d",
+              "kind": "queue",
+              "label": "Dead letter queue",
+              "detail": "result 31, after 5 tries"
+            }
+          ],
+          "rows": [
+            [
+              "q"
+            ],
+            [
+              "w"
+            ],
+            [
+              "p",
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "q",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "p"
+            },
+            {
+              "from": "w",
+              "to": "d",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "Some errors pass, such as a service that is down for a minute. Trying again helps. A broken date fails every time.",
+        "table": {
+          "columns": [
+            "Error",
+            "Try again?"
+          ],
+          "rows": [
+            [
+              "Service is down",
+              "yes"
+            ],
+            [
+              "Request timed out",
+              "yes"
+            ],
+            [
+              "Date is 31 February",
+              "no"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "A message in that queue is not solved. It waits for a person, so send an alert when one arrives.",
+        "flow": {
+          "items": [
+            "Alert",
+            "Read the error",
+            "Fix the cause",
+            "Put the message back"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "If order matters, be careful. When you set one message aside, later messages about the same patient are handled before it."
+      }
+    ]
+  }
+}

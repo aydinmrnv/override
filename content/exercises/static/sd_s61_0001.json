@@ -1,0 +1,101 @@
+{
+  "id": "sd_s61_0001",
+  "type": "systemDesign",
+  "unitId": "s61",
+  "concepts": [
+    "token-cost"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "label": "Claude Docs: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "label": "Claude Docs: Pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "label": "OpenAI Docs: Pricing",
+      "url": "https://developers.openai.com/api/docs/pricing"
+    }
+  ],
+  "explanation": "The old listings cost 24 cents. The output costs 2 cents, although each output token is more expensive.",
+  "payload": {
+    "mode": "find",
+    "prompt": "This is one typical call. Tap the part that costs the most.",
+    "facts": [
+      "Input: 1 cent per 1,000 tokens",
+      "Output: 5 cents per 1,000 tokens"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "file",
+        "label": "Rules",
+        "detail": "500 tokens in"
+      },
+      {
+        "id": "b",
+        "kind": "file",
+        "label": "80 old listings",
+        "detail": "24,000 tokens in"
+      },
+      {
+        "id": "c",
+        "kind": "file",
+        "label": "New home",
+        "detail": "500 tokens in"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "o",
+        "kind": "file",
+        "label": "Text for the site",
+        "detail": "400 tokens out"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      [
+        "m"
+      ],
+      [
+        "o"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "m"
+      },
+      {
+        "from": "b",
+        "to": "m"
+      },
+      {
+        "from": "c",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "o"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

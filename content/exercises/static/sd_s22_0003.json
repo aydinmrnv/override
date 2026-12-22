@@ -1,0 +1,139 @@
+{
+  "id": "sd_s22_0003",
+  "type": "systemDesign",
+  "unitId": "s22",
+  "concepts": [
+    "server-count"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Best Practices for Production Services",
+      "url": "https://sre.google/sre-book/service-best-practices/"
+    },
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    }
+  ],
+  "explanation": "300 / 150 = 2 servers for the load, and one more so that you can lose one.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Quiz night brings 300 requests a second. One of these servers may stop during the show. Finish the design.",
+    "facts": [
+      "You plan with 150 a second per server",
+      "The quiz must not get slow if one stops"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Players",
+        "detail": "300 a second"
+      },
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server 1"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server 2"
+      },
+      {
+        "id": "s1",
+        "label": "In case one stops",
+        "accepted": [
+          "spare"
+        ],
+        "ifWrong": "Server 1 stops. Server 2 gets all 300, twice what you planned.",
+        "ifWrongBy": [
+          {
+            "component": "copy",
+            "note": "A backup saves the data. It cannot answer players."
+          },
+          {
+            "component": "q",
+            "note": "Players need the next question now. Waiting in line does not help."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "l"
+      ],
+      [
+        "a",
+        "b",
+        "s1"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "l",
+        "to": "b"
+      },
+      {
+        "from": "l",
+        "to": "s1"
+      }
+    ],
+    "components": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "copy",
+        "kind": "storage",
+        "label": "Backup of the data"
+      },
+      {
+        "id": "spare",
+        "kind": "server",
+        "label": "Same server again"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Send 300 answers a second"
+      },
+      {
+        "node": "l",
+        "note": "Server 1 has stopped: skips it"
+      },
+      {
+        "node": "b",
+        "note": "Takes 150"
+      },
+      {
+        "node": "l",
+        "note": "Shares the rest"
+      },
+      {
+        "node": "s1",
+        "note": "Takes the other 150"
+      }
+    ]
+  }
+}

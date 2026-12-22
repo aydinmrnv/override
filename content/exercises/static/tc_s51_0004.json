@@ -1,0 +1,155 @@
+{
+  "id": "tc_s51_0004",
+  "type": "teachCard",
+  "unitId": "s51",
+  "concepts": [
+    "failure-review"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Well-Architected: Failure mode analysis",
+      "url": "https://learn.microsoft.com/azure/well-architected/reliability/failure-mode-analysis"
+    },
+    {
+      "label": "AWS Well-Architected: Understanding trade-offs",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel-understanding-tradeoffs.html"
+    }
+  ],
+  "payload": {
+    "title": "Look for what breaks",
+    "body": "Before you build, look for ways the design can fail. An agent can draft the list, and you decide what is worth fixing.",
+    "steps": [
+      {
+        "text": "Parents order school lunches until 9:00. At 9:15 the kitchen prints the list. Go through the boxes one by one.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "Parents",
+              "detail": "order until 9:00"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Lunch server"
+            },
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "Payment company"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Orders"
+            },
+            {
+              "id": "k",
+              "kind": "client",
+              "label": "Kitchen",
+              "detail": "prints at 9:15"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "s"
+            ],
+            [
+              "m",
+              "d"
+            ],
+            [
+              "k"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "m"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            },
+            {
+              "from": "d",
+              "to": "k"
+            }
+          ]
+        }
+      },
+      {
+        "text": "For each box, ask the same three questions: what if it stops, what if it is slow, what if it sends wrong data?",
+        "table": {
+          "columns": [
+            "What fails",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "Payment stops",
+              "nobody can order"
+            ],
+            [
+              "Orders stop at 9:10",
+              "no list, 400 hungry children"
+            ],
+            [
+              "Server slow at 8:55",
+              "parents miss the deadline"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "You cannot fix everything. Start with failures that are both likely and harmful. Rare ones with little damage can wait.",
+        "flow": {
+          "items": [
+            "List failures",
+            "How likely?",
+            "How bad?",
+            "Fix the top ones"
+          ],
+          "active": 3
+        }
+      },
+      {
+        "text": "Every protection costs something, so ask for the price too. Here a copy of the list, sent to the kitchen at 9:01, may be enough.",
+        "chart": {
+          "kind": "bar",
+          "title": "Extra cost per month",
+          "unit": "$",
+          "labels": [
+            "Send list copy",
+            "Second database",
+            "Second region"
+          ],
+          "series": [
+            {
+              "values": [
+                1,
+                45,
+                260
+              ]
+            }
+          ],
+          "basis": "example"
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "A useful request: \"Attack this design. For each part: how could it fail, who notices, and what would a fix cost?\""
+      }
+    ]
+  }
+}

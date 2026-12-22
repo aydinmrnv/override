@@ -1,0 +1,73 @@
+{
+  "id": "drv_s39_0002",
+  "type": "driveAgent",
+  "unitId": "s39",
+  "concepts": [
+    "hosting-choice"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Cloud: PaaS vs. IaaS vs. SaaS",
+      "url": "https://cloud.google.com/learn/paas-vs-iaas-vs-saas"
+    },
+    {
+      "label": "Google Cloud Docs: What is Cloud Run",
+      "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+    }
+  ],
+  "explanation": "Compare the job with the limits: who has time for the work, and how long must it run?",
+  "payload": {
+    "task": "Two teachers want to put a quiz app online. They have no time to look after a server.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I suggest a virtual server. You get full control. You also install updates and restart it after a crash."
+          }
+        ],
+        "question": "What do you answer?",
+        "choices": [
+          {
+            "text": "Use a managed platform. We need little control.",
+            "reply": "The host does updates and restarts. You bring the code."
+          },
+          {
+            "text": "Good. The app is small, so we will simply skip the updates.",
+            "reply": "Known holes stay open. Automatic scans find small servers too."
+          },
+          {
+            "text": "Take two virtual servers, so that one of them is a spare.",
+            "reply": "Now there are two servers to update, and still no time."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The live quiz could run as a function. On this host, a function is stopped after 60 seconds."
+          }
+        ],
+        "question": "A quiz keeps a connection open for 40 minutes.",
+        "choices": [
+          {
+            "text": "Yes. Functions cost less when there are few quizzes.",
+            "reply": "The price is low. The quiz is cut off after 1 minute."
+          },
+          {
+            "text": "No. The quiz needs a program that keeps running.",
+            "reply": "It runs on the platform for the full 40 minutes."
+          },
+          {
+            "text": "Yes, and start 40 functions at the start of each quiz.",
+            "reply": "All 40 start together. All 40 stop after 60 seconds."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

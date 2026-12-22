@@ -1,0 +1,77 @@
+{
+  "id": "drv_s22_0006",
+  "type": "driveAgent",
+  "unitId": "s22",
+  "concepts": [
+    "server-count"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/"
+    }
+  ],
+  "explanation": "Check the unit of time, and look past the average. Both mistakes are easy to miss in a tidy report.",
+  "payload": {
+    "task": "Two last questions before the launch.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "30,000 x 500 KB = 15 GB a day"
+          },
+          {
+            "kind": "says",
+            "text": "So I set up 15 GB of storage."
+          }
+        ],
+        "choices": [
+          {
+            "text": "That is per day. Multiply by 365 days and 2 copies.",
+            "reply": "10,950 GB, about 11 TB for the first year."
+          },
+          {
+            "text": "Multiply by 30,000 users again.",
+            "reply": "The users are already in the number. Now it is 30,000 times too big."
+          },
+          {
+            "text": "Good, and we add a little to be safe.",
+            "reply": "It is full on the second day."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "load test, 50 a second\naverage: 210 ms\np50: 120 ms   p95: 380 ms\np99: 5,400 ms"
+          },
+          {
+            "kind": "says",
+            "text": "The average is fine. Ready to launch?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "First find out why 1 in 100 takes over 5 seconds.",
+            "reply": "The test diaries hold a year of photos, all loaded at full size. Small previews fix it."
+          },
+          {
+            "text": "Yes. 210 ms is fast.",
+            "reply": "As the diaries fill up, 1 in 100 requests takes over 5 seconds."
+          },
+          {
+            "text": "Add 10 servers, then launch.",
+            "reply": "The slow requests are just as slow on 13 servers. They read huge old photos."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

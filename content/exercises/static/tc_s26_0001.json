@@ -1,0 +1,137 @@
+{
+  "id": "tc_s26_0001",
+  "type": "teachCard",
+  "unitId": "s26",
+  "concepts": [
+    "monolith"
+  ],
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Monolith First",
+      "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+    },
+    {
+      "label": "Martin Fowler: Microservice Trade-Offs",
+      "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+    }
+  ],
+  "payload": {
+    "title": "What is a monolith?",
+    "body": "A monolith is an app that runs as one program and is released as one piece. The other way is many small programs, called services, that talk over the network. For a new app, one program is usually the easier start.",
+    "steps": [
+      {
+        "text": "A vet clinic has one app. Inside, it is divided into modules. A module is a part of the code with one job.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "item",
+              "label": "Bookings",
+              "detail": "module"
+            },
+            {
+              "id": "p",
+              "kind": "item",
+              "label": "Patients",
+              "detail": "module"
+            },
+            {
+              "id": "i",
+              "kind": "item",
+              "label": "Invoices",
+              "detail": "module"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "One database"
+            }
+          ],
+          "rows": [
+            [
+              "b",
+              "p",
+              "i"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "d"
+            },
+            {
+              "from": "p",
+              "to": "d"
+            },
+            {
+              "from": "i",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "b",
+            "p",
+            "i"
+          ]
+        }
+      },
+      {
+        "text": "Each module has a door: a few functions that the others may call. They do not touch what is behind it. Then you can change the inside without breaking the others.",
+        "code": [
+          "// good: uses the door",
+          "patients.getAddress(7);",
+          "",
+          "// bad: goes around it",
+          "db.query(\"SELECT * FROM patients\");"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "One program has real strengths: one thing to release, one place to look for errors, and one database that can save several changes together, or none of them.",
+        "flow": {
+          "items": [
+            "Change",
+            "Test",
+            "Release one program"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Good reasons to split come from a real problem, not from the size of the code.",
+        "table": {
+          "columns": [
+            "Problem",
+            "Split?"
+          ],
+          "rows": [
+            [
+              "10 teams wait for each other",
+              "maybe"
+            ],
+            [
+              "One part needs special machines",
+              "maybe"
+            ],
+            [
+              "The code is untidy",
+              "tidy it first"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Clean modules also help later. If you must split one day, you have a good idea of where to cut."
+      }
+    ]
+  }
+}

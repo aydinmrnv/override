@@ -1,0 +1,131 @@
+{
+  "id": "tc_s46_0005",
+  "type": "teachCard",
+  "unitId": "s46",
+  "concepts": [
+    "dependency-safety"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: NPM Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html"
+    },
+    {
+      "label": "npm Docs: npm install-scripts",
+      "url": "https://docs.npmjs.com/cli/v12/commands/npm-install-scripts"
+    },
+    {
+      "label": "npm Docs: Auditing package dependencies",
+      "url": "https://docs.npmjs.com/auditing-package-dependencies-for-security-vulnerabilities/"
+    },
+    {
+      "label": "npm Docs: npm ci",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci/"
+    },
+    {
+      "label": "GitHub Blog: The case for a cooldown",
+      "url": "https://github.blog/security/supply-chain-security/the-case-for-a-cooldown-why-dependabot-now-waits-before-issuing-version-updates/"
+    }
+  ],
+  "payload": {
+    "title": "Most of your app is not yours",
+    "body": "A package is code from someone else that your app uses. Packages use other packages, so you get more than you chose.",
+    "steps": [
+      {
+        "text": "You choose a few packages. They bring many more. Each one can run code in your app, or on the computer that builds it.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Your app"
+            },
+            {
+              "id": "p",
+              "kind": "file",
+              "label": "12 packages",
+              "detail": "you chose them"
+            },
+            {
+              "id": "q",
+              "kind": "folder",
+              "label": "240 packages",
+              "detail": "they came along"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "p"
+            ],
+            [
+              "q"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "p"
+            },
+            {
+              "from": "p",
+              "to": "q"
+            }
+          ],
+          "active": [
+            "q"
+          ]
+        }
+      },
+      {
+        "text": "A lockfile lists the exact version of every package. Save it with your code. The build server, the computer that packs your app for launch, then installs the same versions as you.",
+        "code": [
+          "calendar-view  5.0.1",
+          "date-kit       4.2.0",
+          "tiny-colors    1.3.7"
+        ]
+      },
+      {
+        "text": "An install script is code that a package runs while it is being installed. It can read files and keys on that computer. Some tools block these scripts until you approve them.",
+        "flow": {
+          "items": [
+            "Install",
+            "Script runs",
+            "It can read your keys"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "An audit compares your versions with a public list of known holes. \"0 found\" means nothing known today. New holes are added later, so run it regularly.",
+        "table": {
+          "columns": [
+            "Package",
+            "Yours",
+            "Known hole",
+            "Fixed in"
+          ],
+          "rows": [
+            [
+              "pdf-maker",
+              "2.3.0",
+              "reads any file",
+              "2.3.4"
+            ],
+            [
+              "date-kit",
+              "4.2.0",
+              "none",
+              ""
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Install security fixes soon, in a small step, and run your tests. A brand new version without a security fix can wait a few days: bad releases are often noticed by then."
+      }
+    ]
+  }
+}

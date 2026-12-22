@@ -1,0 +1,114 @@
+{
+  "id": "sd_s47_0005",
+  "type": "systemDesign",
+  "unitId": "s47",
+  "concepts": [
+    "second-factor"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "FIDO Alliance: Passkeys",
+      "url": "https://fidoalliance.org/passkeys/"
+    },
+    {
+      "label": "MDN: Passkeys",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Passkeys"
+    }
+  ],
+  "explanation": "The public key can check a proof, but it cannot make one. That is why a leak of it is much less harmful than a leak of passwords.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A choir adds passkeys. Finish the design: what does the choir server keep for each singer?",
+    "facts": [
+      "If the server's data leaks, nobody should be able to log in with it"
+    ],
+    "nodes": [
+      {
+        "id": "d",
+        "kind": "client",
+        "label": "Singer's phone",
+        "detail": "private key"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Choir server"
+      },
+      {
+        "id": "s1",
+        "label": "Kept for each singer",
+        "accepted": [
+          "pub"
+        ],
+        "ifWrong": "The server cannot check the signed answer.",
+        "ifWrongBy": [
+          {
+            "component": "priv",
+            "note": "After a leak, a thief can sign as any singer."
+          },
+          {
+            "component": "face",
+            "note": "The face is checked on the phone. The server never needs it."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "d"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ]
+    ],
+    "links": [
+      {
+        "from": "d",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      }
+    ],
+    "components": [
+      {
+        "id": "priv",
+        "kind": "storage",
+        "label": "Copy of the private key"
+      },
+      {
+        "id": "pub",
+        "kind": "database",
+        "label": "Public key"
+      },
+      {
+        "id": "face",
+        "kind": "file",
+        "label": "Photo of the face"
+      }
+    ],
+    "path": [
+      {
+        "node": "s",
+        "note": "Asks: sign this number"
+      },
+      {
+        "node": "d",
+        "note": "Checks the face, signs"
+      },
+      {
+        "node": "s",
+        "note": "Needs something to check it with"
+      },
+      {
+        "node": "s1",
+        "note": "The public key fits: it is her"
+      }
+    ]
+  }
+}

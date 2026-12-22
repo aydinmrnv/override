@@ -1,0 +1,77 @@
+{
+  "id": "drv_s47_0005",
+  "type": "driveAgent",
+  "unitId": "s47",
+  "concepts": [
+    "roles-permissions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Test role changes hard: who may give a role, to whom, and what happens to the last owner.",
+  "payload": {
+    "task": "A planning app lets people change roles.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "as an editor,\nset my own role to \"owner\""
+          },
+          {
+            "kind": "output",
+            "text": "200 OK"
+          },
+          {
+            "kind": "says",
+            "text": "The check is: is this person in the team?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Let only owners change roles. This test must be refused.",
+            "reply": "The editor gets a refusal. An owner can still do it."
+          },
+          {
+            "text": "Send all owners an email each time a role changes.",
+            "reply": "They read about it in the evening. The new owner has deleted the team."
+          },
+          {
+            "text": "Remove \"owner\" from the menu that editors see.",
+            "reply": "The editor sends the request without the menu. Still 200."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Fixed. Next: Ben is the last owner, and he clicks \"Leave team\"."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Let him go. He is allowed to leave.",
+            "reply": "Now nobody can invite people or change roles."
+          },
+          {
+            "text": "Let him go, and make everyone in the team an owner.",
+            "reply": "A viewer who joined yesterday can now delete the team."
+          },
+          {
+            "text": "Refuse, and ask him to name a new owner first.",
+            "reply": "He chooses Cleo, and then he leaves."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

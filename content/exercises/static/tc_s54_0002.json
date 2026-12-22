@@ -1,0 +1,157 @@
+{
+  "id": "tc_s54_0002",
+  "type": "teachCard",
+  "unitId": "s54",
+  "concepts": [
+    "sandbox"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Sandboxing",
+      "url": "https://code.claude.com/docs/en/sandboxing"
+    },
+    {
+      "label": "OpenAI Docs: Sandboxing",
+      "url": "https://learn.chatgpt.com/docs/sandboxing"
+    },
+    {
+      "label": "Claude Code Docs: Choose a sandbox environment",
+      "url": "https://code.claude.com/docs/en/sandbox-environments"
+    }
+  ],
+  "payload": {
+    "title": "A box around the agent",
+    "body": "A sandbox is a box around a program. The computer refuses what the box does not allow, even if the agent tries it by mistake. It stops many accidents, but no box is perfect.",
+    "steps": [
+      {
+        "text": "The box has two walls. One is for files: it can change the project, but not the rest of your computer. The other is for the network: which websites it can reach.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "agent",
+              "label": "Agent in a box"
+            },
+            {
+              "id": "p",
+              "kind": "folder",
+              "label": "Project",
+              "detail": "can change"
+            },
+            {
+              "id": "h",
+              "kind": "folder",
+              "label": "Home folder",
+              "detail": "cannot change"
+            },
+            {
+              "id": "r",
+              "kind": "service",
+              "label": "Package site",
+              "detail": "allowed"
+            },
+            {
+              "id": "o",
+              "kind": "service",
+              "label": "Unknown site",
+              "detail": "blocked"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "p",
+              "r"
+            ],
+            [
+              "h",
+              "o"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "p"
+            },
+            {
+              "from": "a",
+              "to": "r"
+            },
+            {
+              "from": "a",
+              "to": "h",
+              "dashed": true
+            },
+            {
+              "from": "a",
+              "to": "o",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "a"
+          ]
+        }
+      },
+      {
+        "text": "You need both. With an open network, it could send out any file it can read. With open files, it could change things far from the project.",
+        "table": {
+          "columns": [
+            "Wall",
+            "If missing"
+          ],
+          "rows": [
+            [
+              "Files",
+              "Changes outside the project"
+            ],
+            [
+              "Network",
+              "Private files can leave"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Permission and sandbox are two checks. Permission decides if a command runs. The sandbox limits what it can touch while it runs.",
+        "sequence": {
+          "actors": [
+            "Agent",
+            "Permission",
+            "Sandbox"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "May I run this script?"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Yes, run it"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "Refused: outside the project",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "A box protects only what is outside it. Whatever you put in, the agent can use: a folder, a password, a key.",
+        "note": {
+          "label": "Before you start",
+          "text": "What is in the box? What if all of it were lost, or leaked?"
+        }
+      },
+      {
+        "text": "Boxes differ, so read what yours covers. Some limit only the commands an agent runs, not its other tools. Some let a command leave the box if you, or a setting, say yes: read those requests with care."
+      }
+    ]
+  }
+}

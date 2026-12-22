@@ -1,0 +1,135 @@
+{
+  "id": "rq_s46_0001",
+  "type": "runQuery",
+  "unitId": "s46",
+  "concepts": [
+    "row-level-security"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Row Security Policies",
+      "url": "https://www.postgresql.org/docs/18/ddl-rowsecurity.html"
+    }
+  ],
+  "explanation": "The policy works like a filter that the database adds to each query. The page cannot leave it out.",
+  "payload": {
+    "prompt": "Ben is logged in. Complete the filter so it returns what the policy \"owner is the logged-in user\" should let through.",
+    "tables": [
+      {
+        "name": "entries",
+        "columns": [
+          "id",
+          "owner",
+          "text"
+        ],
+        "rows": [
+          [
+            "1",
+            "ana",
+            "Slept badly"
+          ],
+          [
+            "2",
+            "ben",
+            "New job!"
+          ],
+          [
+            "3",
+            "ana",
+            "Rain again"
+          ],
+          [
+            "4",
+            "ben",
+            "First day"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, text",
+      "FROM entries",
+      "WHERE {{0}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "owner <> 'ben'",
+          "id > 0",
+          "owner = 'ben'"
+        ]
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "id",
+          "text"
+        ],
+        "rows": [
+          [
+            "1",
+            "Slept badly"
+          ],
+          [
+            "3",
+            "Rain again"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "id",
+          "text"
+        ],
+        "rows": [
+          [
+            "1",
+            "Slept badly"
+          ],
+          [
+            "2",
+            "New job!"
+          ],
+          [
+            "3",
+            "Rain again"
+          ],
+          [
+            "4",
+            "First day"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "id",
+          "text"
+        ],
+        "rows": [
+          [
+            "2",
+            "New job!"
+          ],
+          [
+            "4",
+            "First day"
+          ]
+        ]
+      }
+    ]
+  }
+}

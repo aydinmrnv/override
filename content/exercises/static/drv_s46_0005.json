@@ -1,0 +1,93 @@
+{
+  "id": "drv_s46_0005",
+  "type": "driveAgent",
+  "unitId": "s46",
+  "concepts": [
+    "dependency-safety"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "npm Docs: npm install-scripts",
+      "url": "https://docs.npmjs.com/cli/v12/commands/npm-install-scripts"
+    },
+    {
+      "label": "OWASP: NPM Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html"
+    },
+    {
+      "label": "npm Docs: Auditing package dependencies",
+      "url": "https://docs.npmjs.com/auditing-package-dependencies-for-security-vulnerabilities/"
+    },
+    {
+      "label": "CISA: Widespread supply chain compromise impacting npm",
+      "url": "https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem"
+    }
+  ],
+  "explanation": "Read a script before you allow it, and fix known holes in small steps you can check.",
+  "payload": {
+    "task": "The agent prepares a photo contest app for launch.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "install packages"
+          },
+          {
+            "kind": "output",
+            "text": "blocked install script:\nphoto-shrink 3.1.0"
+          },
+          {
+            "kind": "says",
+            "text": "I will allow all install scripts, so this cannot stop us again."
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Show me what this one does first.",
+            "reply": "It downloads a picture tool from the maker's site. You allow only this version."
+          },
+          {
+            "text": "Yes, allow all. The packages are already in the project anyway.",
+            "reply": "Next week an update of some package runs its script unseen."
+          },
+          {
+            "text": "Copy the script into our own code, so that nothing is blocked.",
+            "reply": "The unread code now runs as your own."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "audit"
+          },
+          {
+            "kind": "output",
+            "text": "1 high: pdf-maker 2.3.0\ncan read any file on the server\nfixed in 2.3.4"
+          }
+        ],
+        "question": "The app uses pdf-maker for the certificates.",
+        "choices": [
+          {
+            "text": "Update all 252 packages to their newest versions today.",
+            "reply": "Three other things break, and you cannot tell which update did it."
+          },
+          {
+            "text": "Update to 2.3.4 and run the tests.",
+            "reply": "The hole is closed, and the certificates still look right."
+          },
+          {
+            "text": "Leave it. The certificates work, and the launch is near.",
+            "reply": "The hole is on a public list. Attackers read it too."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

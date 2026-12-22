@@ -1,0 +1,75 @@
+{
+  "id": "ctx_s57_0003",
+  "type": "packContext",
+  "unitId": "s57",
+  "concepts": [
+    "grounding"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "label": "OpenAI Help: Do the API models know about current events?",
+      "url": "https://help.openai.com/en/articles/6639781"
+    },
+    {
+      "label": "OpenAI Docs: Prompt engineering",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering"
+    }
+  ],
+  "explanation": "The date, the current facts, and a rule for missing facts.",
+  "payload": {
+    "prompt": "A swimmer asks: \"Is the pool open tomorrow?\" Pack the request.",
+    "unit": "tokens",
+    "budget": 800,
+    "items": [
+      {
+        "id": "i6",
+        "title": "The history of the pool since 1931",
+        "cost": 2500,
+        "keep": "cut",
+        "why": "It says nothing about tomorrow."
+      },
+      {
+        "id": "i3",
+        "title": "\"If the facts do not say, tell the user\"",
+        "detail": "A rule",
+        "cost": 60,
+        "keep": "must",
+        "why": "It gives the model a way out that is not a guess."
+      },
+      {
+        "id": "i2",
+        "title": "This week's hours and closed days",
+        "detail": "From your database",
+        "cost": 200,
+        "keep": "must",
+        "why": "The answer is in here."
+      },
+      {
+        "id": "i1",
+        "title": "Today's date and weekday",
+        "cost": 20,
+        "keep": "must",
+        "why": "Without it, \"tomorrow\" could be any day."
+      },
+      {
+        "id": "i5",
+        "title": "Last year's opening hours",
+        "cost": 200,
+        "keep": "cut",
+        "why": "The model may mix up the old and the new hours."
+      },
+      {
+        "id": "i4",
+        "title": "The phone number of the pool",
+        "cost": 20,
+        "keep": "ok",
+        "why": "Useful when the answer is missing."
+      }
+    ]
+  }
+}

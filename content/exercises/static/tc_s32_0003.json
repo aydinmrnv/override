@@ -1,0 +1,164 @@
+{
+  "id": "tc_s32_0003",
+  "type": "teachCard",
+  "unitId": "s32",
+  "concepts": [
+    "access-patterns"
+  ],
+  "basedOn": [
+    {
+      "label": "MongoDB Docs: Data modeling best practices",
+      "url": "https://www.mongodb.com/docs/manual/data-modeling/best-practices/"
+    },
+    {
+      "label": "DynamoDB Docs: NoSQL design",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-general-nosql-design.html"
+    },
+    {
+      "label": "Apache Cassandra Docs: Introduction to data modeling",
+      "url": "https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/intro.html"
+    },
+    {
+      "label": "Apache Cassandra Docs: RDBMS design",
+      "url": "https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/data-modeling_rdbms.html"
+    }
+  ],
+  "payload": {
+    "title": "Write down the questions first",
+    "body": "With tables, you store the facts and ask later. With the next two types, you first list the questions, and then shape the data to answer them.",
+    "steps": [
+      {
+        "text": "A document holds one whole thing, with its lists inside. Two documents may have different fields. One read brings everything.",
+        "code": [
+          "{ \"title\": \"Lentil soup\",",
+          "  \"steps\": [\"Chop\", \"Boil\"],",
+          "  \"tags\": [\"vegan\"],",
+          "  \"cook\": { \"id\": 9, \"name\": \"Eva\" } }"
+        ]
+      },
+      {
+        "text": "The price: shared facts get copied. If Eva changes her name, every recipe with her name in it needs an update.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "user",
+              "label": "Eva",
+              "detail": "new name"
+            },
+            {
+              "id": "a",
+              "kind": "file",
+              "label": "Lentil soup",
+              "detail": "old name"
+            },
+            {
+              "id": "b",
+              "kind": "file",
+              "label": "Apple pie",
+              "detail": "old name"
+            },
+            {
+              "id": "d",
+              "kind": "file",
+              "label": "Flat bread",
+              "detail": "old name"
+            }
+          ],
+          "rows": [
+            [
+              "c"
+            ],
+            [
+              "a",
+              "b",
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "c",
+              "to": "a"
+            },
+            {
+              "from": "c",
+              "to": "b"
+            },
+            {
+              "from": "c",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "a",
+            "b",
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "A wide-row database keeps rows in groups. You choose the group key (here the sensor) and the sorting (here by time). Groups are spread over many machines, so it can take a lot of writes.",
+        "table": {
+          "name": "readings",
+          "columns": [
+            "sensor",
+            "time",
+            "temp"
+          ],
+          "rows": [
+            [
+              "12",
+              "10:00",
+              "21.4"
+            ],
+            [
+              "12",
+              "10:10",
+              "21.6"
+            ],
+            [
+              "13",
+              "10:00",
+              "30.2"
+            ]
+          ]
+        },
+        "highlight": [
+          0,
+          1
+        ]
+      },
+      {
+        "text": "\"Sensor 12, last hour\" reads one group: fast. \"Which sensors are above 30?\" has to visit every group: slow.",
+        "chart": {
+          "kind": "bar",
+          "title": "Groups to read, with 20,000 sensors",
+          "labels": [
+            "Sensor 12, last hour",
+            "All sensors above 30"
+          ],
+          "series": [
+            {
+              "values": [
+                1,
+                20000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "One group for each sensor, no extra table"
+        }
+      },
+      {
+        "text": "For a second question, you often store the data a second time, grouped in another way.",
+        "flow": {
+          "items": [
+            "New reading",
+            "By sensor + by day if above 30"
+          ],
+          "active": 1
+        }
+      }
+    ]
+  }
+}

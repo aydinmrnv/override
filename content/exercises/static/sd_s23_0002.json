@@ -1,0 +1,169 @@
+{
+  "id": "sd_s23_0002",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "cache-layers"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    },
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "Amazon Builders' Library: Caching challenges and strategies",
+      "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+    }
+  ],
+  "explanation": "Files for the whole world go near the visitors. Data for all servers goes in one shared place.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A train site is slow for riders far away, and its database is busy. Choose a place for each copy.",
+    "facts": [
+      "Station maps: the same file for riders in 30 countries",
+      "Departures: 6 servers need the same list"
+    ],
+    "nodes": [
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Riders"
+      },
+      {
+        "id": "s1",
+        "label": "Copies of the maps",
+        "accepted": [
+          "cdn"
+        ],
+        "ifWrong": "Each map still comes from far away.",
+        "ifWrongBy": [
+          {
+            "component": "shared",
+            "note": "It sits next to your servers. The map would still cross the world."
+          },
+          {
+            "component": "q",
+            "note": "A queue holds jobs for later. The rider wants the map now."
+          },
+          {
+            "component": "file",
+            "note": "Riders in 30 countries still wait for server 1."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "6 servers"
+      },
+      {
+        "id": "s2",
+        "label": "Copy of the departures",
+        "accepted": [
+          "shared"
+        ],
+        "ifWrong": "All 6 servers keep asking the database.",
+        "ifWrongBy": [
+          {
+            "component": "cdn",
+            "note": "It sits in front of your servers. The question is what the servers ask before the database."
+          },
+          {
+            "component": "q",
+            "note": "A queue passes jobs on. Servers can't look up the departures in it."
+          },
+          {
+            "component": "file",
+            "note": "The other 5 servers can't read a file on server 1."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database"
+      }
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "r",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "file",
+        "kind": "file",
+        "label": "File on server 1"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "shared",
+        "kind": "cache",
+        "label": "Shared cache"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "r",
+        "note": "Opens the station page"
+      },
+      {
+        "node": "s1",
+        "note": "Sends the map from nearby"
+      },
+      {
+        "node": "s",
+        "note": "Builds the list of departures"
+      },
+      {
+        "node": "s2",
+        "note": "Has the list, ready for any server"
+      }
+    ]
+  }
+}

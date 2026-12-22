@@ -1,0 +1,96 @@
+{
+  "id": "sd_s54_0002",
+  "type": "systemDesign",
+  "unitId": "s54",
+  "concepts": [
+    "sandbox"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Sandboxing",
+      "url": "https://code.claude.com/docs/en/sandboxing"
+    }
+  ],
+  "explanation": "Permission let the script run. The sandbox still stopped the one thing it should not do.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "You allowed the agent to run a script. The script tries to save a file in your home folder. Tap the path up to where it is stopped.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "p",
+        "kind": "gateway",
+        "label": "Permission check"
+      },
+      {
+        "id": "b",
+        "kind": "gateway",
+        "label": "Sandbox"
+      },
+      {
+        "id": "f",
+        "kind": "folder",
+        "label": "Project folder"
+      },
+      {
+        "id": "h",
+        "kind": "folder",
+        "label": "Home folder",
+        "detail": "outside the box"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "p"
+      ],
+      [
+        "b"
+      ],
+      [
+        "f",
+        "h"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "f"
+      },
+      {
+        "from": "b",
+        "to": "h",
+        "dashed": true
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Asks to run the script"
+      },
+      {
+        "node": "p",
+        "note": "You said yes, so it runs"
+      },
+      {
+        "node": "b",
+        "note": "Home folder is outside: refused"
+      }
+    ]
+  }
+}

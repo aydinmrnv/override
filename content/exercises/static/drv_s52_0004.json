@@ -1,0 +1,93 @@
+{
+  "id": "drv_s52_0004",
+  "type": "driveAgent",
+  "unitId": "s52",
+  "concepts": [
+    "hypotheses"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    }
+  ],
+  "explanation": "Several guesses, cheapest useful test first, then show that the cause turns the bug on and off.",
+  "payload": {
+    "task": "Saturday, 10:00. The scanner at gate 3 rejects tickets that are valid today.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "This is the ticket code library. I will replace it with a better one."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Ask if it is sure about the library.",
+            "reply": "\"Quite sure.\" There is still no evidence."
+          },
+          {
+            "text": "Stop. List three causes and a quick test for each.",
+            "reply": "Wrong clock: look at it. Ticket missing: one search. Library: scan the same ticket at gate 1."
+          },
+          {
+            "text": "Good idea, replace it. A newer library is better anyway.",
+            "reply": "Two hours later there is a new library. Gate 3 still rejects tickets."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Gate 1 accepts the same ticket.\nGate 3 rejects it: \"valid from today\"."
+          },
+          {
+            "kind": "says",
+            "text": "Both gates use the same library."
+          }
+        ],
+        "question": "Which guess do you test next?",
+        "choices": [
+          {
+            "text": "The library. It was the first idea, so finish that first.",
+            "reply": "Gate 1 uses it too, and works. That test already counts against it."
+          },
+          {
+            "text": "All of them at once, to save time.",
+            "reply": "Something helps. You do not know which change, so you have to keep them all."
+          },
+          {
+            "text": "The clock at gate 3. It takes ten seconds.",
+            "reply": "It shows yesterday's date. For this scanner, \"today\" has not started yet."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I set the clock. Gate 3 accepts the ticket now."
+          }
+        ],
+        "question": "How do you make sure that the clock was the cause?",
+        "choices": [
+          {
+            "text": "Set it back to yesterday and scan the same ticket.",
+            "reply": "Rejected again. Set it right: accepted. That is the cause."
+          },
+          {
+            "text": "Ask the agent to write a clear summary of the problem.",
+            "reply": "A nice text. It would read the same if the clock were not the cause."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

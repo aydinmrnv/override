@@ -1,0 +1,110 @@
+{
+  "id": "sd_s63_0010",
+  "type": "systemDesign",
+  "unitId": "s63",
+  "concepts": [
+    "functions"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: Functions, reusable blocks of code",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Functions"
+    },
+    {
+      "label": "MDN: Function return values",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Return_values"
+    }
+  ],
+  "explanation": "A call needs the name and brackets with the input. The input is the number of people, not the answer you expect.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the program. It should show the price for a family of 4.",
+    "facts": [
+      "ticketPrice(count) returns count * 6"
+    ],
+    "nodes": [
+      {
+        "id": "f",
+        "kind": "client",
+        "label": "Family of 4"
+      },
+      {
+        "id": "s1",
+        "label": "Gets the price",
+        "accepted": [
+          "ok"
+        ],
+        "ifWrong": "Nobody asks for the price, so there is nothing to show.",
+        "ifWrongBy": [
+          {
+            "component": "big",
+            "note": "24 * 6 is 144. That is the price for 24 people."
+          },
+          {
+            "component": "none",
+            "note": "This is only the name. Without brackets, the steps do not run."
+          }
+        ]
+      },
+      {
+        "id": "o",
+        "kind": "item",
+        "label": "Screen",
+        "detail": "should show 24"
+      }
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "o"
+      ]
+    ],
+    "links": [
+      {
+        "from": "f",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "o"
+      }
+    ],
+    "components": [
+      {
+        "id": "big",
+        "kind": "tool",
+        "label": "ticketPrice(24)"
+      },
+      {
+        "id": "ok",
+        "kind": "tool",
+        "label": "ticketPrice(4)"
+      },
+      {
+        "id": "none",
+        "kind": "tool",
+        "label": "ticketPrice"
+      }
+    ],
+    "path": [
+      {
+        "node": "f",
+        "note": "4 people want tickets"
+      },
+      {
+        "node": "s1",
+        "note": "Calls the function: 4 * 6"
+      },
+      {
+        "node": "o",
+        "note": "Shows 24"
+      }
+    ]
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "id": "sd_s25_0006",
+  "type": "systemDesign",
+  "unitId": "s25",
+  "concepts": [
+    "distributed-ids"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "RFC 9562: Universally Unique IDentifiers",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+    }
+  ],
+  "explanation": "The phone does not need to ask anybody. With 122 random bits, a repeat is extremely unlikely.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Nurses visit patients in villages without internet. Each visit needs an id at once. Choose where it comes from.",
+    "facts": [
+      "The phone can be offline for a whole day",
+      "40 phones send their visits in the evening"
+    ],
+    "nodes": [
+      {
+        "id": "n",
+        "kind": "user",
+        "label": "Nurse"
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phone",
+        "detail": "offline"
+      },
+      {
+        "id": "s1",
+        "label": "Gives the visit its id",
+        "accepted": [
+          "rnd"
+        ],
+        "ifWrong": "A visit without an id cannot be sent safely in the evening.",
+        "ifWrongBy": [
+          {
+            "component": "srv",
+            "note": "The phone is offline, so it cannot ask the server for a number."
+          },
+          {
+            "component": "own",
+            "note": "Each phone starts with visit 1. In the evening, 40 visits have the id 1."
+          },
+          {
+            "component": "day",
+            "note": "All visits of one day get the same id."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "All visits",
+        "detail": "filled in the evening"
+      }
+    ],
+    "rows": [
+      [
+        "n"
+      ],
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "n",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "d",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "own",
+        "kind": "key",
+        "label": "Counter on each phone"
+      },
+      {
+        "id": "srv",
+        "kind": "server",
+        "label": "Counter on the server"
+      },
+      {
+        "id": "day",
+        "kind": "key",
+        "label": "Today's date"
+      },
+      {
+        "id": "rnd",
+        "kind": "key",
+        "label": "Random id, made here"
+      }
+    ],
+    "path": [
+      {
+        "node": "n",
+        "note": "Finishes a visit"
+      },
+      {
+        "node": "p",
+        "note": "Saves it without internet"
+      },
+      {
+        "node": "s1",
+        "note": "Makes a random id on the phone"
+      },
+      {
+        "node": "d",
+        "note": "In the evening: a repeat is very unlikely"
+      }
+    ]
+  }
+}

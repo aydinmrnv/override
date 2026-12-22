@@ -1,0 +1,112 @@
+{
+  "id": "sd_s21_0003",
+  "type": "systemDesign",
+  "unitId": "s21",
+  "concepts": [
+    "single-server"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Backup and Restore",
+      "url": "https://www.postgresql.org/docs/16/backup.html"
+    },
+    {
+      "label": "CISA: Back Up Business Data",
+      "url": "https://www.cisa.gov/back-business-data"
+    }
+  ],
+  "explanation": "A backup helps when it does not break together with the original. Test sometimes that you can restore it.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Tonight the disk of the server could break. Finish the design so that the loans survive.",
+    "facts": [
+      "The disk holds the app and the database",
+      "Losing one day of loans is acceptable"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Neighbors"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "The one server",
+        "detail": "app and database"
+      },
+      {
+        "id": "s1",
+        "label": "Where the copy goes",
+        "accepted": [
+          "away"
+        ],
+        "ifWrong": "There is no copy. When the disk breaks, every loan is gone.",
+        "ifWrongBy": [
+          {
+            "component": "same",
+            "note": "The copy sits on the disk that breaks. Both are lost."
+          },
+          {
+            "component": "mem",
+            "note": "Memory is emptied when the machine stops. The copy is gone too."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "mem",
+        "kind": "cache",
+        "label": "Memory of this server"
+      },
+      {
+        "id": "same",
+        "kind": "folder",
+        "label": "Folder on this server"
+      },
+      {
+        "id": "away",
+        "kind": "storage",
+        "label": "Storage elsewhere"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Borrow and return tools all day"
+      },
+      {
+        "node": "s",
+        "note": "Makes a copy at 02:00"
+      },
+      {
+        "node": "s1",
+        "note": "Keeps it on a different machine"
+      }
+    ]
+  }
+}

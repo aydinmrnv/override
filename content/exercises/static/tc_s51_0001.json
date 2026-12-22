@@ -1,0 +1,140 @@
+{
+  "id": "tc_s51_0001",
+  "type": "teachCard",
+  "unitId": "s51",
+  "concepts": [
+    "requirements"
+  ],
+  "basedOn": [
+    {
+      "label": "GitHub Blog: Spec-driven development with AI",
+      "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/"
+    },
+    {
+      "label": "Azure Well-Architected: Identify and rate flows",
+      "url": "https://learn.microsoft.com/azure/well-architected/reliability/identify-flows"
+    },
+    {
+      "label": "Google SRE Book: Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives"
+    }
+  ],
+  "payload": {
+    "title": "First the facts, then the design",
+    "body": "An agent can draw a design in seconds. If it does not know your users and numbers, it has to assume them, and the design fits the assumptions.",
+    "steps": [
+      {
+        "text": "A town wants a live bus map. Start with who uses it, and what each of them does.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "40 buses",
+              "detail": "send their position"
+            },
+            {
+              "id": "r",
+              "kind": "client",
+              "label": "Riders",
+              "detail": "look at the map"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Bus server"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Positions"
+            }
+          ],
+          "rows": [
+            [
+              "b",
+              "r"
+            ],
+            [
+              "s"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "s"
+            },
+            {
+              "from": "r",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "b",
+            "r"
+          ]
+        }
+      },
+      {
+        "text": "Then the numbers. 40 buses send their position every 10 seconds. At rush hour, 3,000 riders refresh every 15 seconds, so most requests only read.",
+        "chart": {
+          "kind": "bar",
+          "title": "Requests per second at rush hour",
+          "labels": [
+            "Positions sent",
+            "Map refreshes"
+          ],
+          "series": [
+            {
+              "values": [
+                4,
+                200
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "40 buses / 10 seconds, and 3,000 riders / 15 seconds"
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Then what can go wrong, and what people should see when it does.",
+        "table": {
+          "columns": [
+            "If this happens",
+            "People should see"
+          ],
+          "rows": [
+            [
+              "A bus has no signal",
+              "\"2 minutes ago\" on that bus"
+            ],
+            [
+              "Snow, 3 times more riders",
+              "A slower map, but it opens"
+            ],
+            [
+              "The map pictures do not load",
+              "A plain list of stops"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "These facts are requirements: what the system must do, and how well. \"Use a queue\" is not a requirement. It is one possible solution."
+      },
+      {
+        "text": "Ask the agent to list what is missing and to mark its own assumptions. Correct those before you ask for a design."
+      }
+    ]
+  }
+}

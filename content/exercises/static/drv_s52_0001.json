@@ -1,0 +1,73 @@
+{
+  "id": "drv_s52_0001",
+  "type": "driveAgent",
+  "unitId": "s52",
+  "concepts": [
+    "bug-report"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Mozilla: Bug Writing Guidelines",
+      "url": "https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html"
+    },
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    }
+  ],
+  "explanation": "Expected, actual, and steps turn \"broken\" into something the agent can check.",
+  "payload": {
+    "task": "A cycling app shows routes on a map. A user writes: \"The map is broken.\"",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can look at the map code. What is wrong with it?"
+          }
+        ],
+        "question": "You have only the user's sentence. What do you do?",
+        "choices": [
+          {
+            "text": "Tell the agent: \"The map is broken, please fix it.\"",
+            "reply": "It finds something to improve in the zoom. The user still has the same problem."
+          },
+          {
+            "text": "Ask the user what they did, what they expected, and what they saw.",
+            "reply": "\"I opened a saved route. I expected a line on the map. I saw an empty map.\""
+          },
+          {
+            "text": "Ask the agent to guess the ten most likely map problems and fix them all.",
+            "reply": "Ten changes to review, and no way to tell if one of them was the problem."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Saved routes draw fine here. I tried three of them."
+          }
+        ],
+        "question": "The user adds: \"It is only my route from Friday.\" What do you send?",
+        "choices": [
+          {
+            "text": "Friday's route, what they expected, and what they saw.",
+            "reply": "It opens that route. The file has 0 points in it. Now there is something to follow."
+          },
+          {
+            "text": "The same message again, in capital letters.",
+            "reply": "It tries three other routes. They also draw fine."
+          },
+          {
+            "text": "A request to replace the map library, since it looks unreliable.",
+            "reply": "Days of work. Friday's route still has 0 points in it."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

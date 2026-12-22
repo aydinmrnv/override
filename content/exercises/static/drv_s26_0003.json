@@ -1,0 +1,85 @@
+{
+  "id": "drv_s26_0003",
+  "type": "driveAgent",
+  "unitId": "s26",
+  "concepts": [
+    "service-boundaries"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microservices.io: Database per service",
+      "url": "https://microservices.io/patterns/data/database-per-service"
+    },
+    {
+      "label": "Microservices.io: Shared database",
+      "url": "https://microservices.io/patterns/data/shared-database.html"
+    },
+    {
+      "label": "James Lewis and Martin Fowler: Microservices",
+      "url": "https://www.martinfowler.com/articles/microservices.html"
+    }
+  ],
+  "explanation": "A good cut keeps data with its owner, and most changes inside one service.",
+  "payload": {
+    "task": "An agent splits \"Tickets\" out of the cinema app.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "new service: tickets"
+          },
+          {
+            "kind": "says",
+            "text": "Both services use the old database. That was quick."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Give both services a full copy of the old database.",
+            "reply": "Both copies change on their own. After a day, they do not agree."
+          },
+          {
+            "text": "Good. Sharing one database saves money and time for us.",
+            "reply": "Two programs to run, and one change to a table can still break both."
+          },
+          {
+            "text": "Move the ticket tables to the ticket service.",
+            "reply": "Now each team can change its own tables without asking."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "last 20 features\n19 changed tickets AND seats together"
+          },
+          {
+            "kind": "says",
+            "text": "Seats is also a service of its own. What do you think?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Fine. Smaller services are better services.",
+            "reply": "Almost each feature needs two teams and two releases."
+          },
+          {
+            "text": "Split both of them into even smaller services.",
+            "reply": "Now a feature changes four services instead of two."
+          },
+          {
+            "text": "Join seats and tickets into one service.",
+            "reply": "A feature now needs one change and one release."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

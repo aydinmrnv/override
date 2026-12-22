@@ -1,0 +1,73 @@
+{
+  "id": "drv_s41_0007",
+  "type": "driveAgent",
+  "unitId": "s41",
+  "concepts": [
+    "rollback"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Cloud: Reliable releases and rollbacks",
+      "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+    },
+    {
+      "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+      "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+    }
+  ],
+  "explanation": "Going back is usually first choice, if the old version can live with the new data. A repair goes through the same checks.",
+  "payload": {
+    "task": "A new version saves bookings in a new format. One page of it is broken.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "saved in the new format: 4,000 bookings\nold version: cannot read the new format\nbroken: the page \"Print my booking\""
+          }
+        ],
+        "question": "Going back takes one minute. What do you do?",
+        "choices": [
+          {
+            "text": "Hide the broken page, then release a small repair.",
+            "reply": "Bookings keep working. Printing is back in an hour."
+          },
+          {
+            "text": "Go back right away, that is what a rollback is for.",
+            "reply": "Now 4,000 guests cannot open their booking at all."
+          },
+          {
+            "text": "Delete the 4,000 bookings, and then go back.",
+            "reply": "4,000 guests arrive, and the hotels have never heard of them."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The repair is one line. To save time, I will skip the tests."
+          }
+        ],
+        "choices": [
+          {
+            "text": "OK. One line is too small to go wrong.",
+            "reply": "The line has a typo. Now the booking page is broken too."
+          },
+          {
+            "text": "Add three other small changes, since we release anyway.",
+            "reply": "Something breaks, and there are four suspects."
+          },
+          {
+            "text": "Run the normal checks, and start with a few users.",
+            "reply": "Seven minutes of checks, and it works."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

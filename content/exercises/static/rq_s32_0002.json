@@ -1,0 +1,192 @@
+{
+  "id": "rq_s32_0002",
+  "type": "runQuery",
+  "unitId": "s32",
+  "concepts": [
+    "graph-data"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    }
+  ],
+  "explanation": "Step 2 starts where step 1 ended. Three steps would need one more JOIN.",
+  "payload": {
+    "prompt": "Whom do the people that Ana follows follow? That is two steps, so the table is joined with itself.",
+    "tables": [
+      {
+        "name": "follows",
+        "columns": [
+          "person",
+          "follows"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "Ben"
+          ],
+          [
+            "Ana",
+            "Dan"
+          ],
+          [
+            "Ben",
+            "Cleo"
+          ],
+          [
+            "Dan",
+            "Eli"
+          ],
+          [
+            "Eli",
+            "Ana"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT step2.follows",
+      "FROM follows AS step1",
+      "JOIN follows AS step2",
+      "  ON {{0}}",
+      "WHERE {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "step2.person = step1.follows",
+          "step2.follows = step1.follows",
+          "step2.person = step1.person"
+        ]
+      },
+      {
+        "options": [
+          "step1.person = 'Ana'",
+          "step2.person = 'Ana'"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "follows"
+        ],
+        "rows": [
+          [
+            "Cleo"
+          ],
+          [
+            "Eli"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "follows"
+        ],
+        "rows": [
+          [
+            "Ben"
+          ],
+          [
+            "Dan"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "follows"
+        ],
+        "rows": [
+          [
+            "Ben"
+          ],
+          [
+            "Dan"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "follows"
+        ],
+        "rows": [
+          [
+            "Ben"
+          ],
+          [
+            "Dan"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "follows"
+        ],
+        "rows": [
+          [
+            "Ben"
+          ],
+          [
+            "Dan"
+          ],
+          [
+            "Ben"
+          ],
+          [
+            "Dan"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "follows"
+        ],
+        "rows": [
+          [
+            "Ben"
+          ],
+          [
+            "Dan"
+          ],
+          [
+            "Ben"
+          ],
+          [
+            "Dan"
+          ]
+        ]
+      }
+    ]
+  }
+}

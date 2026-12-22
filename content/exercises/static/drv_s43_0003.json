@@ -1,0 +1,73 @@
+{
+  "id": "drv_s43_0003",
+  "type": "driveAgent",
+  "unitId": "s43",
+  "concepts": [
+    "change-timeline"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    },
+    {
+      "label": "Atlassian Incident Management Handbook: Incident Response",
+      "url": "https://www.atlassian.com/incident-management/handbook/incident-response"
+    }
+  ],
+  "explanation": "Suspect, change one thing, look at the numbers. This is how a guess becomes knowledge.",
+  "payload": {
+    "task": "You know the timeline. Bookings still fail.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The setting changed at 14:05, and failures began at 14:07. This proves that it was the setting."
+          }
+        ],
+        "choices": [
+          {
+            "text": "It is our best suspect. Put 30 s back and watch.",
+            "reply": "Good plan. If the failures stop, you have good evidence."
+          },
+          {
+            "text": "Right. Write that down, and we are finished.",
+            "reply": "Bookings still fail. A sentence in a report repairs nothing."
+          },
+          {
+            "text": "No. A setting cannot break an app, only new code can do that.",
+            "reply": "It can. The card check takes 5 seconds, and the app now stops after 3."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "While I am at it, I can also restart the servers and undo the new icons."
+          }
+        ],
+        "question": "You have not put the setting back yet. What do you say?",
+        "choices": [
+          {
+            "text": "Only the icons first, because they are the easiest to undo.",
+            "reply": "Failures: still 23 a minute. The icons had nothing to do with it."
+          },
+          {
+            "text": "Yes, do all three. One of them will help.",
+            "reply": "It works again. You do not know why, and the icons are gone for nothing."
+          },
+          {
+            "text": "Only the setting first. Then look at the numbers.",
+            "reply": "At 14:24, failures drop from 23 to 0. One change, one clear answer."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

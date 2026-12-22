@@ -1,0 +1,170 @@
+{
+  "id": "rq_s25_0002",
+  "type": "runQuery",
+  "unitId": "s25",
+  "concepts": [
+    "sharding"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Sharding pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+    },
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    }
+  ],
+  "explanation": "Italy has 5 of the 6 runs. With this key, one shard would get almost all the work.",
+  "payload": {
+    "prompt": "Would \"country\" be a good shard key? Complete the query that counts the runs for each country.",
+    "tables": [
+      {
+        "name": "runs",
+        "columns": [
+          "id",
+          "runner",
+          "country"
+        ],
+        "rows": [
+          [
+            "1",
+            "17",
+            "IT"
+          ],
+          [
+            "2",
+            "18",
+            "IT"
+          ],
+          [
+            "3",
+            "19",
+            "IT"
+          ],
+          [
+            "4",
+            "20",
+            "PT"
+          ],
+          [
+            "5",
+            "21",
+            "IT"
+          ],
+          [
+            "6",
+            "17",
+            "IT"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT country, COUNT(*) AS runs",
+      "FROM runs",
+      "GROUP BY {{0}}",
+      "ORDER BY runs DESC;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "country, id",
+          "country",
+          "country, runner"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "country",
+          "runs"
+        ],
+        "rows": [
+          [
+            "IT",
+            "1"
+          ],
+          [
+            "IT",
+            "1"
+          ],
+          [
+            "IT",
+            "1"
+          ],
+          [
+            "IT",
+            "1"
+          ],
+          [
+            "IT",
+            "1"
+          ],
+          [
+            "PT",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "country",
+          "runs"
+        ],
+        "rows": [
+          [
+            "IT",
+            "5"
+          ],
+          [
+            "PT",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "country",
+          "runs"
+        ],
+        "rows": [
+          [
+            "IT",
+            "2"
+          ],
+          [
+            "IT",
+            "1"
+          ],
+          [
+            "IT",
+            "1"
+          ],
+          [
+            "IT",
+            "1"
+          ],
+          [
+            "PT",
+            "1"
+          ]
+        ]
+      }
+    ]
+  }
+}

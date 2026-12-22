@@ -1,0 +1,108 @@
+{
+  "id": "sd_s21_0007",
+  "type": "systemDesign",
+  "unitId": "s21",
+  "concepts": [
+    "match-part-to-symptom"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    }
+  ],
+  "explanation": "The servers are not busy. The distance is the problem, so bring the files closer.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Listeners far away wait 6 seconds for the audio to start. Finish the design.",
+    "facts": [
+      "The audio is the same for every listener",
+      "App server and database are 20% busy"
+    ],
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "client",
+        "label": "Listeners far away"
+      },
+      {
+        "id": "s1",
+        "label": "Close to the listeners",
+        "accepted": [
+          "cdn"
+        ],
+        "ifWrong": "Every file still travels around the world.",
+        "ifWrongBy": [
+          {
+            "component": "rep",
+            "note": "It copies database rows. The audio is not in the database."
+          },
+          {
+            "component": "lb",
+            "note": "It shares requests between servers. The files are still far away."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "storage",
+        "label": "Audio files",
+        "detail": "in one country"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Read replica"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "l",
+        "note": "Presses play"
+      },
+      {
+        "node": "s1",
+        "note": "Has a copy nearby"
+      },
+      {
+        "node": "l",
+        "note": "Hears the lesson at once"
+      }
+    ]
+  }
+}

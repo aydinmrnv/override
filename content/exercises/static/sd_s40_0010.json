@@ -1,0 +1,164 @@
+{
+  "id": "sd_s40_0010",
+  "type": "systemDesign",
+  "unitId": "s40",
+  "concepts": [
+    "volumes"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Docker Docs: Volumes",
+      "url": "https://docs.docker.com/engine/storage/volumes/"
+    }
+  ],
+  "explanation": "Two different dangers, two different protections.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Now finish the setup, so that an update or a broken server does not delete the list of games.",
+    "facts": [
+      "Both containers are replaced at each update",
+      "The club has one server"
+    ],
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "client",
+        "label": "Members"
+      },
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "App container"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database container"
+      },
+      {
+        "id": "s1",
+        "label": "On the same server",
+        "accepted": [
+          "vol"
+        ],
+        "ifWrong": "The next update deletes all the games.",
+        "ifWrongBy": [
+          {
+            "component": "bak",
+            "note": "A nightly copy helps after a loss. The database still needs a place for its files today."
+          },
+          {
+            "component": "reg",
+            "note": "It stores images, not the data of the club."
+          },
+          {
+            "component": "orc",
+            "note": "It starts containers. By itself it does not save this data."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "In another place",
+        "accepted": [
+          "bak"
+        ],
+        "ifWrong": "If the server breaks, everything is lost.",
+        "ifWrongBy": [
+          {
+            "component": "vol",
+            "note": "It is on the same server and breaks with it."
+          },
+          {
+            "component": "reg",
+            "note": "It stores images, not the data of the club."
+          },
+          {
+            "component": "orc",
+            "note": "With one server, there is no other place to go."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "orc",
+        "kind": "tool",
+        "label": "Orchestrator"
+      },
+      {
+        "id": "reg",
+        "kind": "storage",
+        "label": "Registry"
+      },
+      {
+        "id": "vol",
+        "kind": "storage",
+        "label": "Volume"
+      },
+      {
+        "id": "bak",
+        "kind": "storage",
+        "label": "Nightly backup"
+      }
+    ],
+    "path": [
+      {
+        "node": "m",
+        "note": "Borrows a game"
+      },
+      {
+        "node": "a",
+        "note": "Checks who is asking"
+      },
+      {
+        "node": "d",
+        "note": "Saves the loan"
+      },
+      {
+        "node": "s1",
+        "note": "Survives an update"
+      },
+      {
+        "node": "s2",
+        "note": "Survives a broken server"
+      }
+    ]
+  }
+}

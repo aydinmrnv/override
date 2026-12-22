@@ -1,0 +1,148 @@
+{
+  "id": "sd_s52_0003",
+  "type": "systemDesign",
+  "unitId": "s52",
+  "concepts": [
+    "bisect"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Git Docs: git bisect",
+      "url": "https://www.git-scm.com/docs/git-bisect"
+    }
+  ],
+  "explanation": "5 works and 6 fails, so commit 6 brought the bug. Three tests, not seven.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Commit 1 works, commit 9 fails. Tap the commits you test, in order. Take the middle one each time.",
+    "facts": [
+      "Commits 1 to 5 work",
+      "Commits 6 to 9 fail"
+    ],
+    "nodes": [
+      {
+        "id": "c1",
+        "kind": "commit",
+        "label": "1",
+        "detail": "known: works"
+      },
+      {
+        "id": "c2",
+        "kind": "commit",
+        "label": "2"
+      },
+      {
+        "id": "c3",
+        "kind": "commit",
+        "label": "3"
+      },
+      {
+        "id": "c4",
+        "kind": "commit",
+        "label": "4"
+      },
+      {
+        "id": "c5",
+        "kind": "commit",
+        "label": "5"
+      },
+      {
+        "id": "c6",
+        "kind": "commit",
+        "label": "6"
+      },
+      {
+        "id": "c7",
+        "kind": "commit",
+        "label": "7"
+      },
+      {
+        "id": "c8",
+        "kind": "commit",
+        "label": "8"
+      },
+      {
+        "id": "c9",
+        "kind": "commit",
+        "label": "9",
+        "detail": "known: fails"
+      }
+    ],
+    "rows": [
+      [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      [
+        "c4",
+        "c5",
+        "c6"
+      ],
+      [
+        "c7",
+        "c8",
+        "c9"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c1",
+        "to": "c2"
+      },
+      {
+        "from": "c2",
+        "to": "c3"
+      },
+      {
+        "from": "c3",
+        "to": "c4"
+      },
+      {
+        "from": "c4",
+        "to": "c5"
+      },
+      {
+        "from": "c5",
+        "to": "c6"
+      },
+      {
+        "from": "c6",
+        "to": "c7"
+      },
+      {
+        "from": "c7",
+        "to": "c8"
+      },
+      {
+        "from": "c8",
+        "to": "c9"
+      },
+      {
+        "from": "c5",
+        "to": "c3",
+        "dashed": true
+      },
+      {
+        "from": "c5",
+        "to": "c7",
+        "dashed": true
+      }
+    ],
+    "path": [
+      {
+        "node": "c5",
+        "note": "Middle of 1 and 9: works"
+      },
+      {
+        "node": "c7",
+        "note": "Middle of 5 and 9: fails"
+      },
+      {
+        "node": "c6",
+        "note": "Middle of 5 and 7: fails"
+      }
+    ]
+  }
+}

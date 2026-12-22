@@ -1,0 +1,81 @@
+{
+  "id": "drv_s61_0005",
+  "type": "driveAgent",
+  "unitId": "s61",
+  "concepts": [
+    "batch-and-limits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "label": "OpenAI Docs: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    },
+    {
+      "label": "OpenAI Docs: Batch API",
+      "url": "https://developers.openai.com/api/docs/guides/batch"
+    }
+  ],
+  "explanation": "A batch trades time for money. Use it where nobody is waiting.",
+  "payload": {
+    "task": "The batch with 50,000 articles is back.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "ok: 49,700\nfailed: 300"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Send the 300 failed ones again, by their id.",
+            "reply": "A small second batch: 290 ok. You look at the last 10 yourself."
+          },
+          {
+            "text": "Ignore the 300. It is less than 1 percent of all.",
+            "reply": "These articles stay hidden when readers search by keyword."
+          },
+          {
+            "text": "Send all 50,000 again.",
+            "reply": "You pay again for 49,700 results that you already have."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Batch was half the price. Shall I move the reader chat to it too?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Readers are waiting, so it stays live.",
+            "reply": "The chat answers in seconds. The nightly jobs use the batch."
+          },
+          {
+            "text": "Yes, but ask the provider for the results every second.",
+            "reply": "You check more often. The batch still takes as long as it takes."
+          },
+          {
+            "text": "Yes, half the price is half the price.",
+            "reply": "A reader asks something at 9:00 and may wait hours for the answer."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

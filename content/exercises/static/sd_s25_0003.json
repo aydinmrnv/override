@@ -1,0 +1,126 @@
+{
+  "id": "sd_s25_0003",
+  "type": "systemDesign",
+  "unitId": "s25",
+  "concepts": [
+    "sharding"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Sharding pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+    }
+  ],
+  "explanation": "Most pages are about one runner. With the runner as key, those pages ask one shard.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Choose the shard key for the running app.",
+    "facts": [
+      "9 of 10 pages show the runs of one runner",
+      "60% of the runners live in one country"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Runner's phone"
+      },
+      {
+        "id": "s1",
+        "label": "Decides the shard",
+        "accepted": [
+          "run"
+        ],
+        "ifWrong": "Without a key, nobody knows where a run is stored.",
+        "ifWrongBy": [
+          {
+            "component": "cou",
+            "note": "60% of the runners land on one shard. It is full while the others wait."
+          },
+          {
+            "component": "len",
+            "note": "The runs of one runner are spread out. \"My runs\" has to ask every shard."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "database",
+        "label": "Shard 1"
+      },
+      {
+        "id": "b",
+        "kind": "database",
+        "label": "Shard 2"
+      },
+      {
+        "id": "c",
+        "kind": "database",
+        "label": "Shard 3"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "s1",
+        "to": "c"
+      }
+    ],
+    "components": [
+      {
+        "id": "run",
+        "kind": "key",
+        "label": "Key: runner"
+      },
+      {
+        "id": "len",
+        "kind": "key",
+        "label": "Key: length of the run"
+      },
+      {
+        "id": "cou",
+        "kind": "key",
+        "label": "Key: country"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Asks for the runs of runner 17"
+      },
+      {
+        "node": "s1",
+        "note": "Runner 17 belongs to shard 2"
+      },
+      {
+        "node": "b",
+        "note": "Has all of these runs"
+      }
+    ]
+  }
+}

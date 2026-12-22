@@ -1,0 +1,69 @@
+{
+  "id": "drv_s63_0003",
+  "type": "driveAgent",
+  "unitId": "s63",
+  "concepts": [
+    "conditions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Making decisions in your code, conditionals",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Conditionals"
+    }
+  ],
+  "explanation": "\"$50 or more\" includes 50 itself, so the sign has to be >=. Testing the exact limit shows this mistake.",
+  "payload": {
+    "task": "A shop gives free delivery for orders of $50 or more. The agent wrote the rule.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "if (total > 50) {\n  delivery = 0;\n}"
+          }
+        ],
+        "question": "Which order do you test first?",
+        "choices": [
+          {
+            "text": "An order of $10.",
+            "reply": "It pays for delivery, as it should. No mistake found."
+          },
+          {
+            "text": "An order of exactly $50.",
+            "reply": "It pays for delivery! 50 is not more than 50."
+          },
+          {
+            "text": "An order of $200.",
+            "reply": "Delivery is free, as it should be. No mistake found."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "total: 50, delivery: $6"
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Use total < 50 as the condition.",
+            "reply": "Now the small orders are free and the big ones pay."
+          },
+          {
+            "text": "Use total === 50 as the condition.",
+            "reply": "Now only an order of exactly $50 is free. $80 orders pay."
+          },
+          {
+            "text": "Use total >= 50 as the condition.",
+            "reply": "$50 is free now, and so is everything above it."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}
