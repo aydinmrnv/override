@@ -119,8 +119,18 @@ final class AccessibilityAuditTests: XCTestCase {
                 app.buttons["Queue"].firstMatch.tap()
                 keepScreenshot(app, name: "build-filled")
                 app.buttons["Run it"].tap()
-                _ = app.staticTexts["Check first: A queue is for work that can wait. The shopper is waiting now."].waitForExistence(timeout: 10)
+                XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5))
+                keepScreenshot(app, name: "build-running")
+                XCTAssertTrue(app.buttons["Skip"].waitForNonExistence(timeout: 15))
                 keepScreenshot(app, name: "build-failed-run")
+            }
+            if name == "trace", !largestText {
+                for box in ["Browser", "Database", "API"] {
+                    app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", box)).firstMatch.tap()
+                }
+                app.buttons["Check"].tap()
+                XCTAssertTrue(app.buttons["Skip"].waitForNonExistence(timeout: 15))
+                keepScreenshot(app, name: "trace-wrong")
             }
             if name == "pack" {
                 app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "login.test.ts")).firstMatch.tap()

@@ -19,6 +19,11 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
     let onCheck: () -> Void
     /// The bottom button. "Check" unless the exercise does something livelier, like "Run it".
     var checkTitle: LocalizedStringKey = "Check"
+    /// Id of a view inside the content to bring on screen when it changes, scrolling no more
+    /// than needed. The result banner brings it back, instead of the end of the content.
+    var scrollTarget: AnyHashable?
+    /// A live line above the bottom button, such as what the request is doing right now.
+    var caption: AnyView?
     @ViewBuilder let content: Content
     @ViewBuilder let answer: Answer
 
@@ -29,6 +34,25 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
     @State private var revealedAnswer = false
 
     var body: some View {
+        ScrollViewReader { reader in
+            scroll(reader)
+                .onChange(of: scrollTarget) { bringTargetIntoView(reader) }
+        }
+        .background(LearnColor.background)
+    }
+
+    /// Waits a moment, so new content is laid out first.
+    private func bringTargetIntoView(_ reader: ScrollViewProxy) {
+        guard let target = scrollTarget else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(Motion.quick))
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: Motion.quick)) {
+                reader.scrollTo(target)
+            }
+        }
+    }
+
+    private func scroll(_ reader: ScrollViewProxy) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 prompt
@@ -49,18 +73,24 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentInsets.bottom } action: { old, new in
             guard isAnswered, new > old, !revealedAnswer || !position.isPositionedByUser else { return }
             revealedAnswer = true
-            withAnimation(reduceMotion ? nil : .spring(duration: Motion.quick)) { position.scrollTo(edge: .bottom) }
+            if scrollTarget != nil {
+                bringTargetIntoView(reader)
+            } else {
+                withAnimation(reduceMotion ? nil : .spring(duration: Motion.quick)) { position.scrollTo(edge: .bottom) }
+            }
         }
-        .background(LearnColor.background)
         // VoiceOver focus moves to the prompt on each new step (docs/19-screens.md, S13).
         .onAppear { promptFocused = true }
         .safeAreaInset(edge: .bottom) {
             if !isAnswered {
-                PrimaryButton(checkTitle, action: onCheck)
-                    .disabled(!canCheck)
-                    .padding(.horizontal, Spacing.screen)
-                    .padding(.vertical, Spacing.xs)
-                    .background(LearnColor.background)
+                VStack(spacing: Spacing.xs) {
+                    if let caption { caption }
+                    PrimaryButton(checkTitle, action: onCheck)
+                        .disabled(!canCheck)
+                }
+                .padding(.horizontal, Spacing.screen)
+                .padding(.vertical, Spacing.xs)
+                .background(LearnColor.background)
             }
         }
     }
