@@ -83,7 +83,7 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
         }
         // VoiceOver focus moves to the prompt on each new step (docs/19-screens.md, S13).
         .onAppear { promptFocused = true }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaBar(edge: .bottom) {
             if !isAnswered {
                 VStack(spacing: Spacing.xs) {
                     if let caption { caption }
@@ -92,7 +92,6 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
                 }
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.xs)
-                .background(LearnColor.background)
             }
         }
     }

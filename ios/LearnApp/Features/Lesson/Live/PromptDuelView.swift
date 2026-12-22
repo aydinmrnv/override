@@ -66,7 +66,7 @@ struct PromptDuelView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(LearnColor.background)
-        .safeAreaInset(edge: .bottom) { bottomBar }
+        .safeAreaBar(edge: .bottom) { bottomBar }
         .haptic(.success, trigger: response != nil && passedCount == results.count)
         .haptic(.selection, trigger: gotWhatWanted)
     }
@@ -177,7 +177,6 @@ struct PromptDuelView: View {
             }
             .padding(.horizontal, Spacing.screen)
             .padding(.vertical, Spacing.xs)
-            .background(LearnColor.background)
         }
     }
 

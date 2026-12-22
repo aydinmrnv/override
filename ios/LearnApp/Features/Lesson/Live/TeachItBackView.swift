@@ -124,12 +124,11 @@ struct RubricAnswerScaffold: View {
         .scrollDismissesKeyboard(.interactively)
         .background(LearnColor.background)
         .onAppear { questionFocused = true }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaBar(edge: .bottom) {
             if response != nil {
                 PrimaryButton("Continue", action: onContinue)
                     .padding(.horizontal, Spacing.screen)
                     .padding(.vertical, Spacing.xs)
-                    .background(LearnColor.background)
             } else {
                 LiveSendButton(title: sendTitle, cost: cost, isSending: isSending, isEnabled: canSend, action: onSend)
             }

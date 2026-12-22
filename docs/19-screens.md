@@ -301,7 +301,7 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 - **Entry:** `LessonStartCard`, `StreakStatusCard`, `OutOfHeartsSheet` ("Practice without hearts"), `CheckpointIntroView`, `BossIntroView`, `learn://lesson/{id}`.
 - **Layout:**
   1. `ProgressHeader`: close button (leading, "xmark"), progress bar (teach cards and exercises both count as steps), hearts (free, mode `.lesson` only; hidden for paid, replay, checkpoint).
-  2. Mode tag under the header when not a normal lesson: "Replay: half XP", "Practice: no hearts", "Checkpoint {n} of {total}".
+  2. Mode tag under the header when not a normal lesson: "Replay: half XP", "Practice: no hearts", "Question {k} of {total}, no hearts" (checkpoint).
   3. Current step view (teach card or exercise view) inside `ExerciseScaffold`.
   4. Bottom: `PrimaryButton` (Check, then Continue in the `ResultBanner`).
 - **Flow rules:**
@@ -543,7 +543,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
   4. Facts row: "About {m} min", "No hearts needed", "Retry any time".
   5. `PrimaryButton` "Start checkpoint"; `SecondaryButton` "Not now".
 - **States:** early access unit (free): never reached (paywall first). Pack not downloaded: Start downloads first (progress in the button).
-- **Run:** `LessonRunnerView` mode `.checkpoint`: progress "Question {k} of {total}", no hearts, `ResultBanner` as normal.
+- **Run:** `LessonRunnerView` mode `.checkpoint`: tag "Question {k} of {total}, no hearts", `ResultBanner` as normal.
 - **Analytics:** none here (result event on S31).
 
 ### S31. Checkpoint result
