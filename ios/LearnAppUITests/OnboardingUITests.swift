@@ -1,0 +1,79 @@
+import XCTest
+
+/// Walks onboarding from the welcome screen, checks what must stay in place, and keeps
+/// screenshots in the test results (CI uploads them).
+@MainActor
+final class OnboardingUITests: XCTestCase {
+    override func setUp() async throws {
+        continueAfterFailure = true
+    }
+
+    private func launch(_ arguments: [String], largestText: Bool) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = arguments
+        if largestText {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        }
+        app.launch()
+        return app
+    }
+
+    private func keepScreenshot(_ app: XCUIApplication, name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    /// Plays the first puzzle and the first two questions, and keeps screenshots, scrolled ones
+    /// included, so the progress bar and the result can be looked at.
+    private func runOnboarding(largestText: Bool) {
+        let suffix = largestText ? "largest" : "default"
+        let app = launch(["-UITestResetOnboarding"], largestText: largestText)
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
+        keepScreenshot(app, name: "onboarding-welcome-\(suffix)")
+        app.buttons["Start"].tap()
+
+        let bar = app.progressIndicators.firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "onboarding-puzzle-\(suffix)")
+        let barY = bar.frame.midY
+        XCTAssertTrue(scrollAndTap(app, app.buttons["The sign up page is protected too."]))
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "onboarding-puzzle-correct-\(suffix)")
+        app.swipeUp()
+        keepScreenshot(app, name: "onboarding-puzzle-correct-scrolled-\(suffix)")
+        app.buttons["Continue"].tap()
+
+        for (index, answer) in ["Every day", "My own app or side project"].enumerated() {
+            let option = app.buttons[answer]
+            XCTAssertTrue(option.waitForExistence(timeout: 5))
+            XCTAssertEqual(app.progressIndicators.firstMatch.frame.midY, barY, accuracy: 1, "The progress bar moved")
+            XCTAssertTrue(scrollAndTap(app, option))
+            keepScreenshot(app, name: "onboarding-question-\(index + 1)-\(suffix)")
+            app.buttons["Continue"].tap()
+        }
+        app.terminate()
+    }
+
+    private func scrollAndTap(_ app: XCUIApplication, _ element: XCUIElement) -> Bool {
+        for _ in 0..<8 {
+            if element.waitForExistence(timeout: 1), element.isHittable {
+                element.tap()
+                return true
+            }
+            app.swipeUp(velocity: .slow)
+        }
+        return false
+    }
+
+    func testOnboardingDefaultTextSize() {
+        runOnboarding(largestText: false)
+    }
+
+    func testOnboardingLargestTextSize() {
+        runOnboarding(largestText: true)
+    }
+}
