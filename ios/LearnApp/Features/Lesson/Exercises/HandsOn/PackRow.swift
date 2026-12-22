@@ -17,12 +17,13 @@ struct PackRow: View {
     var body: some View {
         if isGraded {
             card
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: spoken))
                 .accessibilityValue(outcomeLabel)
         } else {
             Button(action: action) { card }
                 .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text(verbatim: spoken))
                 .accessibilityValue(isIncluded ? Text("In") : Text("Out"))
                 .accessibilityAddTraits(isIncluded ? .isSelected : [])
         }
@@ -62,7 +63,6 @@ struct PackRow: View {
         Image(systemName: icon)
             .font(LearnFont.headline)
             .foregroundStyle(tint)
-            .accessibilityHidden(true)
     }
 
     private var details: some View {
@@ -71,12 +71,10 @@ struct PackRow: View {
                 .font(unit == .lines ? LearnFont.codeLineNumber : LearnFont.body)
                 .strikethrough(unit == .lines && !isIncluded)
                 .foregroundStyle(isIncluded || unit == .tokens ? LearnColor.textPrimary : LearnColor.textSecondary)
-                .accessibilityLabel(Text(verbatim: item.title))
             if isGraded {
                 outcomeLabel
                     .font(LearnFont.footnote.weight(.semibold))
                     .foregroundStyle(LearnColor.textPrimary)
-                    .accessibilityHidden(true)
                 Text(verbatim: item.why)
                     .font(LearnFont.footnote)
                     .foregroundStyle(LearnColor.textSecondary)
@@ -98,6 +96,11 @@ struct PackRow: View {
             .foregroundStyle(LearnColor.textSecondary)
             .lineLimit(1)
             .fixedSize()
+    }
+
+    /// The name comes first at every text size, wherever the cost sits on screen.
+    private var spoken: String {
+        [item.title, isGraded ? item.why : item.detail, item.cost.formatted()].compactMap(\.self).joined(separator: ", ")
     }
 
     private var shownTitle: String {
