@@ -10,7 +10,7 @@ struct FallbackNote: View {
 
     var body: some View {
         Label {
-            message
+            Text(verbatim: Self.message(for: reason))
         } icon: {
             Image(systemName: "info.circle")
                 .accessibilityHidden(true)
@@ -21,16 +21,17 @@ struct FallbackNote: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var message: Text {
+    /// Also announced when a failed call swaps in the saved version.
+    static func message(for reason: LiveFallbackReason) -> String {
         switch reason {
         case .offline:
-            Text("You're offline, so this is a saved version.")
+            String(localized: "You're offline, so this is a saved version.")
         case .resting:
-            Text("The AI is resting until tomorrow, so this is a saved version. No \(Brand.currencyName) used.")
+            String(localized: "The AI is resting until tomorrow, so this is a saved version. No \(Brand.currencyName) used.")
         case .tripped:
-            Text("The AI tripped, so here's a saved version. Your \(Brand.currencyNameSingular) is back.")
+            String(localized: "The AI tripped, so here's a saved version. Your \(Brand.currencyNameSingular) is back.")
         case .noSparks, .unavailable:
-            Text("Saved version. No \(Brand.currencyName) used.")
+            String(localized: "Saved version. No \(Brand.currencyName) used.")
         }
     }
 }
@@ -67,6 +68,8 @@ struct CappedTextEditor: View {
     var isDisabled = false
 
     @FocusState private var isFocused: Bool
+    /// Grows with the text size, so the whole placeholder fits.
+    @ScaledMetric(relativeTo: .body) private var minHeight = Size.textEditorMinHeight
 
     var body: some View {
         VStack(alignment: .trailing, spacing: Spacing.xxs) {
@@ -75,7 +78,7 @@ struct CappedTextEditor: View {
                 .foregroundStyle(LearnColor.textPrimary)
                 .scrollContentBackground(.hidden)
                 .focused($isFocused)
-                .frame(minHeight: Size.textEditorMinHeight)
+                .frame(minHeight: minHeight)
                 .padding(Spacing.xs)
                 .background(LearnColor.surface, in: shape)
                 .overlay(shape.strokeBorder(isFocused ? LearnColor.accent : LearnColor.border, lineWidth: Size.borderWidth))
@@ -84,6 +87,7 @@ struct CappedTextEditor: View {
                         Text(placeholder)
                             .font(LearnFont.body)
                             .foregroundStyle(LearnColor.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, Spacing.sm)
                             .padding(.vertical, Spacing.sm)
                             .allowsHitTesting(false)
@@ -121,14 +125,7 @@ struct LiveSendButton: View {
     var body: some View {
         VStack(spacing: Spacing.xs) {
             if isSending {
-                HStack(spacing: Spacing.xs) {
-                    ProgressView()
-                    Text(progressText)
-                        .font(LearnFont.callout)
-                        .foregroundStyle(LearnColor.textSecondary)
-                }
-                .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
-                .accessibilityElement(children: .combine)
+                LiveProgress(text: progressText)
             } else {
                 SparkCost(cost: cost)
                 PrimaryButton(title, action: action)
@@ -138,6 +135,38 @@ struct LiveSendButton: View {
         .padding(.horizontal, Spacing.screen)
         .padding(.vertical, Spacing.xs)
         .background(LearnColor.background)
+    }
+}
+
+/// Inline progress for a live call. After a while it says the call is still going
+/// (docs/19-screens.md, "Live AI shows progress").
+private struct LiveProgress: View {
+    let text: LocalizedStringKey
+
+    /// Seconds before the extra line. The call itself gives up after 20.
+    private static let slowAfter = 8.0
+
+    @State private var isSlow = false
+
+    var body: some View {
+        VStack(spacing: Spacing.xxs) {
+            HStack(spacing: Spacing.xs) {
+                ProgressView()
+                Text(text)
+            }
+            if isSlow { Text("Still working. Hang on.") }
+        }
+        .font(LearnFont.callout)
+        .foregroundStyle(LearnColor.textSecondary)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
+        .accessibilityElement(children: .combine)
+        .task {
+            try? await Task.sleep(for: .seconds(Self.slowAfter))
+            if Task.isCancelled { return }
+            isSlow = true
+            AccessibilityNotification.Announcement(String(localized: "Still working. Hang on.")).post()
+        }
     }
 }
 
@@ -160,17 +189,14 @@ struct LiveSkeletonCard: View {
     }
 }
 
-/// "+15 XP".
+/// "+15 XP". Plain text like XP everywhere else, so it doesn't look like a button.
 struct XPChip: View {
     let xp: Int
 
     var body: some View {
         Text("+\(xp) XP")
             .font(LearnFont.footnote.weight(.bold))
-            .foregroundStyle(LearnColor.textOnAccent)
-            .padding(.horizontal, Spacing.xs)
-            .padding(.vertical, Spacing.xxs)
-            .background(LearnColor.accent, in: Capsule())
+            .foregroundStyle(LearnColor.textPrimary)
     }
 }
 
