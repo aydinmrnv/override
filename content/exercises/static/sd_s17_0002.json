@@ -1,0 +1,127 @@
+{
+  "id": "sd_s17_0002",
+  "type": "systemDesign",
+  "unitId": "s17",
+  "concepts": [
+    "fresh-review"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Code Docs: Create custom subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents"
+    }
+  ],
+  "explanation": "A reviewer that did not write it sees what is there, not what was meant.",
+  "payload": {
+    "mode": "build",
+    "prompt": "An agent wrote 300 lines. Add someone who checks the work and did not write it.",
+    "facts": [
+      "The writer thinks its own code is fine",
+      "You want bugs, not style tips"
+    ],
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "agent",
+        "label": "Writer agent"
+      },
+      {
+        "id": "c",
+        "kind": "file",
+        "label": "The change"
+      },
+      {
+        "id": "s1",
+        "label": "Reads it cold",
+        "accepted": [
+          "rev"
+        ],
+        "ifWrong": "Nobody looked at it but the author.",
+        "ifWrongBy": [
+          {
+            "component": "same",
+            "note": "It remembers why it did everything, and agrees with itself."
+          },
+          {
+            "component": "cache",
+            "note": "A cache remembers answers. It has no opinion about code."
+          }
+        ]
+      },
+      {
+        "id": "y",
+        "kind": "client",
+        "label": "You",
+        "detail": "decide"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "c"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "y"
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "same",
+        "kind": "client",
+        "label": "The same chat"
+      },
+      {
+        "id": "rev",
+        "kind": "agent",
+        "label": "Fresh reviewer"
+      }
+    ],
+    "path": [
+      {
+        "node": "w",
+        "note": "Finishes the change"
+      },
+      {
+        "node": "c",
+        "note": "300 new lines"
+      },
+      {
+        "node": "s1",
+        "note": "\"Line 88 fails when the list is empty\""
+      },
+      {
+        "node": "y",
+        "note": "Real bug. Fix it."
+      }
+    ]
+  }
+}

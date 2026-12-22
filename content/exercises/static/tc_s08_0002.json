@@ -3,62 +3,98 @@
   "type": "teachCard",
   "unitId": "s08",
   "concepts": [
-    "idempotency"
+    "db-relations"
   ],
   "basedOn": [
     {
-      "label": "MDN Glossary: Idempotent",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+      "label": "PostgreSQL Docs: Foreign Keys",
+      "url": "https://www.postgresql.org/docs/current/tutorial-fk.html"
     },
     {
-      "label": "Stripe Docs: Idempotent requests",
-      "url": "https://docs.stripe.com/api/idempotent_requests"
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
     }
   ],
   "payload": {
-    "title": "Safe to do twice",
-    "body": "Networks drop. Your app sends a payment, gets no answer, and tries again. Did the first one go through?",
+    "title": "One to many, many to many",
+    "body": "Tables point to each other by id. There are two shapes you will meet every day.",
     "steps": [
       {
-        "text": "It may have. The server charged the card, but its answer got lost. A second try charges again.",
-        "code": [
-          "POST /charge   (no reply)",
-          "POST /charge   200 OK"
-        ],
-        "highlight": [
-          0,
-          1
-        ]
-      },
-      {
-        "text": "Some actions are safe to repeat: \"set the light to on\" ends the same way every time. \"Flip the light\" does not. The safe kind is called idempotent."
-      },
-      {
-        "text": "To make a payment safe, send a unique key with it. If the server has seen the key, it returns the first result and charges nothing.",
-        "code": [
-          "POST /charge",
-          "Idempotency-Key: order-5512"
-        ]
-      },
-      {
-        "text": "The same works for messages that arrive twice: write down each id you handled, and skip an id you already have.",
+        "text": "One to many: one customer has many orders. The pointer goes on the \"many\" side.",
         "table": {
-          "name": "handled",
+          "name": "orders",
           "columns": [
-            "message_id"
+            "id",
+            "customer_id",
+            "total"
           ],
           "rows": [
             [
-              "91"
+              "1",
+              "1",
+              "40"
             ],
             [
-              "92"
+              "2",
+              "2",
+              "15"
+            ],
+            [
+              "3",
+              "1",
+              "25"
             ]
           ]
-        },
-        "highlight": [
-          0
+        }
+      },
+      {
+        "text": "That pointer is a foreign key. The database refuses an order for a customer who does not exist.",
+        "code": [
+          "customer_id bigint",
+          "  references customers(id)"
         ]
+      },
+      {
+        "text": "Many to many: an order holds many products, and a product is in many orders. One pointer is not enough.",
+        "flow": {
+          "items": [
+            "Orders",
+            "?",
+            "Products"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "So you add a table in between. Each row is one link: this product, in that order.",
+        "table": {
+          "name": "order_items",
+          "columns": [
+            "order_id",
+            "product_id",
+            "quantity"
+          ],
+          "rows": [
+            [
+              "1",
+              "7",
+              "2"
+            ],
+            [
+              "1",
+              "9",
+              "1"
+            ],
+            [
+              "2",
+              "7",
+              "1"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "The table in between can hold facts about the link too, such as the quantity."
       }
     ]
   }

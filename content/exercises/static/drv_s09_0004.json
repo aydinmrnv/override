@@ -3,66 +3,50 @@
   "type": "driveAgent",
   "unitId": "s09",
   "concepts": [
-    "debugging"
+    "explain"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "PostgreSQL Docs: Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
     },
     {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
     }
   ],
-  "explanation": "Collect real cases, find what they share, prove the cause with numbers.",
+  "explanation": "The index has to match what the query really asks. Change one of the two so they agree.",
   "payload": {
-    "task": "Totals are sometimes wrong. \"Sometimes\" is all you have.",
+    "task": "The agent added an index. The plan did not change.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "It could be rounding, a race, or bad data. I can fix all three."
-          }
-        ],
-        "choices": [
-          {
-            "text": "Fix nothing yet. Find two real orders with wrong totals. What do they share?",
-            "reply": "Both have a gift card. That is not \"sometimes\" anymore."
+            "kind": "output",
+            "text": "Seq Scan on users\nfilter: lower(email) = 'ana@mail.com'"
           },
-          {
-            "text": "Restart it.",
-            "reply": "It works again, until the next gift card."
-          },
-          {
-            "text": "Yes, fix all three. One of them has to be it, and the others are good to fix anyway.",
-            "reply": "Three changes. The bug is still there, now with company."
-          }
-        ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
-      },
-      {
-        "agent": [
           {
             "kind": "says",
-            "text": "Gift cards are subtracted before tax. They should come off after."
+            "text": "There is an index on email, but it is not used."
           }
         ],
+        "question": "Why not?",
         "choices": [
           {
-            "text": "That makes a lot of sense. Change the order and close the ticket.",
-            "reply": "It does make sense. So did rounding."
+            "text": "The database must be broken. Restart it and try again later.",
+            "reply": "Same plan after the restart."
           },
           {
-            "text": "Show me with one order: the wrong total and the right one.",
-            "reply": "$100, 10% tax, $10 card: $99.00 now, should be $100.00. The numbers match the report."
+            "text": "Indexes need a day before they start to work.",
+            "reply": "They work as soon as they are built."
+          },
+          {
+            "text": "The query looks for lower(email). The index holds email.",
+            "reply": "An index on lower(email) matches the query. Now it is used."
           }
         ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
+        "answerIndex": 2
       }
     ]
   }

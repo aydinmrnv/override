@@ -3,33 +3,29 @@
   "type": "orderSteps",
   "unitId": "s09",
   "concepts": [
-    "debugging"
+    "db-concurrency"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
     }
   ],
-  "explanation": "If you can't make it happen, you can't know you fixed it.",
+  "explanation": "Ben reads after Ana is finished, so he sees the truth.",
   "payload": {
-    "prompt": "You get a bug report. Put the steps in order.",
+    "prompt": "Ana locks the row and Ben has to wait. Put the events in order.",
     "items": [
-      "Keep a test for it",
-      "Shrink it to the smallest case",
-      "Make it happen yourself",
-      "Find the cause",
-      "Fix the cause"
+      "Ben: finally reads the stock, 0",
+      "Ana: SELECT ... FOR UPDATE, stock is 1",
+      "Ana: sets the stock to 0",
+      "Ben: SELECT ... FOR UPDATE, waits",
+      "Ana: COMMIT"
     ],
     "correctOrder": [
-      2,
       1,
       3,
+      2,
       4,
       0
     ]

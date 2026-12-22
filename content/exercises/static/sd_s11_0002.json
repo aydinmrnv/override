@@ -3,76 +3,112 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "skills"
+    "hash-maps"
   ],
-  "difficulty": 2,
+  "difficulty": 3,
   "basedOn": [
     {
-      "label": "Claude Code Docs: How Claude remembers your project",
-      "url": "https://code.claude.com/docs/en/memory"
+      "label": "MDN: Keyed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections"
     },
     {
-      "label": "Claude Code Docs: Extend Claude with skills",
-      "url": "https://code.claude.com/docs/en/skills"
+      "label": "MIT 6.006: Hashing",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec4/"
     }
   ],
-  "explanation": "It is a short fact every session needs. Steps go in skills, and must-happen actions go in hooks.",
+  "explanation": "\"Is it in there?\" is exactly the question a set answers quickly.",
   "payload": {
-    "mode": "find",
-    "prompt": "\"Prices are always whole cents.\" Tap the place for this short fact.",
+    "mode": "build",
+    "prompt": "Finish the design: show \"already used\" the moment someone types a username.",
+    "facts": [
+      "2 million usernames",
+      "The answer must come at once"
+    ],
     "nodes": [
       {
+        "id": "p",
+        "kind": "client",
+        "label": "Sign-up form"
+      },
+      {
         "id": "s",
-        "kind": "agent",
-        "label": "Session"
+        "kind": "server",
+        "label": "Server"
       },
       {
-        "id": "c",
-        "kind": "file",
-        "label": "CLAUDE.md",
-        "detail": "facts, always loaded"
-      },
-      {
-        "id": "k",
-        "kind": "file",
-        "label": "Skill",
-        "detail": "steps, on demand"
-      },
-      {
-        "id": "h",
-        "kind": "tool",
-        "label": "Hook",
-        "detail": "runs code"
+        "id": "s1",
+        "label": "Holds the names",
+        "accepted": [
+          "set"
+        ],
+        "ifWrong": "There is nothing to check the name against.",
+        "ifWrongBy": [
+          {
+            "component": "list",
+            "note": "It reads up to 2 million names for each letter you type."
+          },
+          {
+            "component": "stack",
+            "note": "A stack only shows the last name that was added."
+          }
+        ]
       }
     ],
     "rows": [
       [
+        "p"
+      ],
+      [
         "s"
       ],
       [
-        "c",
-        "k",
-        "h"
+        "s1"
       ]
     ],
     "links": [
       {
-        "from": "s",
-        "to": "c"
+        "from": "p",
+        "to": "s"
       },
       {
         "from": "s",
-        "to": "k",
-        "dashed": true
-      },
-      {
-        "from": "s",
-        "to": "h",
-        "dashed": true
+        "to": "s1"
       }
     ],
-    "answerNodeIds": [
-      "c"
+    "components": [
+      {
+        "id": "stack",
+        "kind": "queue",
+        "label": "Stack"
+      },
+      {
+        "id": "set",
+        "kind": "cache",
+        "label": "Set of names"
+      },
+      {
+        "id": "list",
+        "kind": "file",
+        "label": "Unsorted list"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Someone types \"ana\""
+      },
+      {
+        "node": "s",
+        "note": "Asks: is it in the set?"
+      },
+      {
+        "node": "s1",
+        "note": "One step: yes"
+      },
+      {
+        "node": "s",
+        "note": "Shows \"already used\""
+      }
     ]
   }
 }

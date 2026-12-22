@@ -3,46 +3,42 @@
   "type": "driveAgent",
   "unitId": "s10",
   "concepts": [
-    "reading-diffs"
+    "request-lifecycle"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
     }
   ],
-  "explanation": "The surprise file is the first one to open.",
+  "explanation": "Everything after a check can rely on it. Everything before it cannot.",
   "payload": {
-    "task": "You asked for a new color on the buttons.",
+    "task": "The agent wrote the code for creating an order.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "edits",
-            "text": "button.css  +2 -2"
-          },
-          {
-            "kind": "edits",
-            "text": "auth.js  +14 -9"
-          },
-          {
-            "kind": "says",
-            "text": "Buttons are green now."
+            "kind": "output",
+            "text": "1 save the order\n2 check the login\n3 check the input"
           }
         ],
         "choices": [
           {
-            "text": "Why did auth.js change?",
-            "reply": "\"I noticed something and improved it.\" You take that part out."
+            "text": "Check first, save last.",
+            "reply": "Bad requests now stop at step 1."
           },
           {
-            "text": "Nice green. Merge it.",
-            "reply": "Login now accepts expired sessions. The green is nice, though."
+            "text": "Skip the checks, the app already does them.",
+            "reply": "Anyone can call your server without your app."
+          },
+          {
+            "text": "All three steps are there. Good.",
+            "reply": "Strangers can fill your database with junk before they are refused."
           }
         ],
         "answerIndex": 0,

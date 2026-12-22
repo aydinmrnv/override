@@ -1,0 +1,71 @@
+{
+  "id": "sth_s18_0101",
+  "type": "spotHallucination",
+  "unitId": "s18",
+  "concepts": [
+    "reading-diffs"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Secure Code Review",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The old key was in the code, so it is in the history too. Replace it with a new one.",
+  "payload": {
+    "task": "Review this change.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "+ const key = process.env.PAY_KEY",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "- const key = \"sk_live_82...\"",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "1 file changed",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The key now comes from the environment.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The old key was in the code.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The old key is now safe to keep using.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Problem solved. Move along.",
+      "caughtLine": "It is still in the history. Change the key."
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "drv_s14_0009",
+  "type": "driveAgent",
+  "unitId": "s14",
+  "concepts": [
+    "ci"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Docs: GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow"
+    },
+    {
+      "label": "GitHub Docs: About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    }
+  ],
+  "explanation": "A red test is information. Switching it off only hides the message.",
+  "payload": {
+    "task": "The checks are red.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "1 of 400 tests failed\n  coupon.test.js: expected 90, got 100"
+          },
+          {
+            "kind": "says",
+            "text": "That test is annoying. I can switch it off, then it is green."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Change the test so that it expects 100 from now on.",
+            "reply": "Green, and the coupon is still broken."
+          },
+          {
+            "text": "No. Find out why the coupon does not work anymore.",
+            "reply": "Your change skipped the coupon. The test was right."
+          },
+          {
+            "text": "OK, 399 out of 400 is still a very good result.",
+            "reply": "Customers with coupons pay the full price."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

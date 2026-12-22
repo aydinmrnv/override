@@ -1,0 +1,49 @@
+{
+  "id": "drv_s13_0010",
+  "type": "driveAgent",
+  "unitId": "s13",
+  "concepts": [
+    "race-conditions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  ],
+  "explanation": "Computers do not fail at random. \"Sometimes\" often means that the order changed.",
+  "payload": {
+    "task": "A test fails about once in 50 runs.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I ran it again and it passed. Just a random failure, I will ignore it."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Run every failing test three times and take the best.",
+            "reply": "The test is green. The bug is still there."
+          },
+          {
+            "text": "OK, 49 out of 50 is a very good result for a test.",
+            "reply": "In real life you have a million runs a day. That is 20,000 failures."
+          },
+          {
+            "text": "Find out what can happen in a different order.",
+            "reply": "The test sometimes reads the file before it is written. Fixed."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

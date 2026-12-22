@@ -1,0 +1,67 @@
+{
+  "id": "tc_s13_0001",
+  "type": "teachCard",
+  "unitId": "s13",
+  "concepts": [
+    "memory-model"
+  ],
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "MDN: JavaScript data types and data structures",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+    },
+    {
+      "label": "MDN: Memory management",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+    }
+  ],
+  "payload": {
+    "title": "Copies and links",
+    "body": "While a program runs, its data lives in memory. Many confusing bugs come from one question: is this a copy, or another name for the same thing?",
+    "steps": [
+      {
+        "text": "Numbers and short texts are copied. Changing b does not touch a.",
+        "code": [
+          "let a = 5;",
+          "let b = a;",
+          "b = 9;      // a is still 5"
+        ]
+      },
+      {
+        "text": "Lists and objects are not copied. Both names point to the same list.",
+        "code": [
+          "const a = [\"milk\"];",
+          "const b = a;",
+          "b.push(\"eggs\");",
+          "// a now has eggs too"
+        ],
+        "highlight": [
+          1,
+          3
+        ]
+      },
+      {
+        "text": "If you want a real copy, ask for one.",
+        "code": [
+          "const b = [...a];"
+        ]
+      },
+      {
+        "text": "Memory that nobody points to anymore is cleaned up for you. This is called garbage collection.",
+        "flow": {
+          "items": [
+            "Created",
+            "Used",
+            "Nobody points to it",
+            "Cleaned up"
+          ],
+          "active": 3
+        }
+      },
+      {
+        "text": "If your program keeps pointing to things it does not need, they stay. Memory grows until the program crashes: a memory leak."
+      }
+    ]
+  }
+}

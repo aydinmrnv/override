@@ -88,6 +88,47 @@ struct PackContextGradingTests {
         #expect(grade(item, includedIds: ["a"]).isCorrect)
         #expect(!grade(item, includedIds: ["a", "b"]).isCorrect)
     }
+
+    @Test func outcomeSaysWhichWayARowWasWrong() {
+        #expect(PackOutcome(.must, isIncluded: true) == .included)
+        #expect(PackOutcome(.must, isIncluded: false) == .missing)
+        #expect(PackOutcome(.cut, isIncluded: true) == .unwanted)
+        #expect(PackOutcome(.cut, isIncluded: false) == .leftOut)
+        #expect(PackOutcome(.ok, isIncluded: true).isRight)
+        #expect(PackOutcome(.ok, isIncluded: false).isRight)
+        #expect(!PackOutcome.missing.isRight)
+        #expect(!PackOutcome.unwanted.isRight)
+    }
+
+    @Test func fileNamesBreakAfterDotsAndSlashes() {
+        #expect("src/login.test.ts".breakingAtPathSeparators == "src/\u{200B}login.\u{200B}test.\u{200B}ts")
+        #expect("Version 3.5.".breakingAtPathSeparators == "Version 3.5.")
+    }
+}
+
+@MainActor
+struct DiagramRoutesTests {
+    private func lane(_ from: String, _ to: String, in item: SystemDesign) -> Int? {
+        DiagramRoutes(item.payload).lane(of: .init(from: from, to: to))
+    }
+
+    @Test func onlyArrowsThatSkipABoxRunDownTheSide() {
+        let item = HandsOnPreviewData.find
+        #expect(DiagramRoutes(item.payload).laneCount == 2)
+        #expect(lane("lb", "a", in: item) == nil)
+        #expect(lane("b", "db", in: item) == nil)
+        #expect(lane("lb", "b", in: item) != nil)
+        #expect(lane("a", "db", in: item) != nil)
+    }
+
+    @Test func overlappingArrowsGetTheirOwnLane() {
+        let item = HandsOnPreviewData.find
+        #expect(lane("lb", "b", in: item) != lane("a", "db", in: item))
+    }
+
+    @Test func aPlainChainNeedsNoLane() {
+        #expect(DiagramRoutes(HandsOnPreviewData.trace.payload).laneCount == 0)
+    }
 }
 
 @MainActor

@@ -3,60 +3,90 @@
   "type": "teachCard",
   "unitId": "s11",
   "concepts": [
-    "parallel-sessions"
+    "trees"
   ],
   "basedOn": [
     {
-      "label": "Claude Code Docs: Run parallel sessions with worktrees",
-      "url": "https://code.claude.com/docs/en/worktrees"
+      "label": "MIT 6.006: Binary Trees",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec6/"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
   "payload": {
-    "title": "One folder per agent",
-    "body": "Two agents that work in the same folder can overwrite each other's changes.",
+    "title": "Things inside things",
+    "body": "Folders contain folders, and comments have replies. A web page has boxes inside boxes. Data like this is a tree.",
     "steps": [
       {
-        "text": "A branch is a separate line of work in git. A worktree is a second folder of the same project, on its own branch.",
+        "text": "A tree starts with one item at the top, the root. Each item can have children below it.",
+        "flow": {
+          "items": [
+            "Documents",
+            "Work",
+            "report.pdf"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "In a table, each row can point to its parent.",
         "table": {
+          "name": "folders",
           "columns": [
-            "Agent",
-            "Folder",
-            "Branch"
+            "id",
+            "name",
+            "parent"
           ],
           "rows": [
             [
-              "A",
-              "shop-search",
-              "search"
+              "1",
+              "Documents",
+              "NULL"
             ],
             [
-              "B",
-              "shop-login",
-              "login-fix"
+              "2",
+              "Work",
+              "1"
+            ],
+            [
+              "3",
+              "Photos",
+              "1"
+            ],
+            [
+              "4",
+              "Trips",
+              "3"
             ]
           ]
         }
       },
       {
-        "text": "Each agent works in its own folder. At the end the branches are merged, which means joined together, and tested.",
+        "text": "A search tree is a sorted tree. Smaller values go left, bigger values go right.",
         "flow": {
           "items": [
-            "Agents in their own folders",
-            "Merge and test",
-            "Main project"
+            "50",
+            "smaller: 30",
+            "bigger: 40"
           ],
-          "active": 1
+          "active": 0
         }
       },
       {
-        "text": "Choose jobs that touch different files. Two agents on the same file will create conflicts."
+        "text": "To find 40: it is less than 50, go left. More than 30, go right. Each step skips a whole side.",
+        "flow": {
+          "items": [
+            "50",
+            "30",
+            "40"
+          ],
+          "active": 2
+        }
       },
       {
-        "text": "Do not start more agents than you can review."
+        "text": "With a million sorted values, a balanced tree needs only about 20 steps. Database indexes work on the same idea."
       }
     ]
   }

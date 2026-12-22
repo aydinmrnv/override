@@ -3,35 +3,47 @@
   "type": "driveAgent",
   "unitId": "s12",
   "concepts": [
-    "design-ai-feature"
+    "sorting"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Anthropic: Building effective agents",
-      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      "label": "MDN: Array sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+    },
+    {
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
-  "explanation": "When the paths are known, write them down in code. Agents are for paths you can't predict.",
+  "explanation": "As text, \"9\" beats \"1\", whatever comes after it. Compare numbers as numbers.",
   "payload": {
-    "task": "How much of it should be an agent?",
+    "task": "The scoreboard looks wrong.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "I can build 5 agents that discuss each question."
-          }
-        ],
-        "question": "Users only ask three kinds of questions. What do you tell the agent?",
-        "choices": [
-          {
-            "text": "Sort the question into one of the three kinds, then one call each.",
-            "reply": "2 seconds, a tenth of a cent, easy to test."
+            "kind": "output",
+            "text": "1. Ana   950\n2. Ben   87\n3. Cleo  1200"
           },
           {
-            "text": "Five agents sound powerful.",
-            "reply": "Each answer takes 40 seconds and costs a dollar."
+            "kind": "says",
+            "text": "Sorted by score, highest first."
+          }
+        ],
+        "question": "What do you think happened?",
+        "choices": [
+          {
+            "text": "The scores were compared as text, not as numbers.",
+            "reply": "950, 87, 1200: sorted by the first digit. With numbers, Cleo wins."
+          },
+          {
+            "text": "Cleo joined later, so she has to be at the bottom.",
+            "reply": "The board should only care about points."
+          },
+          {
+            "text": "The sort stopped too early because the list is long.",
+            "reply": "There are 3 players."
           }
         ],
         "answerIndex": 0

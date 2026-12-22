@@ -1,0 +1,45 @@
+{
+  "id": "drv_s14_0013",
+  "type": "driveAgent",
+  "unitId": "s14",
+  "concepts": [
+    "releases"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Parallel Change",
+      "url": "https://martinfowler.com/bliki/ParallelChange.html"
+    }
+  ],
+  "explanation": "Before each step ask: can I still go back? Deleting data comes last.",
+  "payload": {
+    "task": "This release also changes the database.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "1. delete the old column \"price\"\n2. release the new code"
+          }
+        ],
+        "question": "Something could go wrong with the new code. What do you change?",
+        "choices": [
+          {
+            "text": "Do both at exactly the same time, so nobody notices.",
+            "reply": "If the code fails, there is still no way back."
+          },
+          {
+            "text": "Nothing. The new code does not need the old column.",
+            "reply": "The new code fails. You roll back, and the old code needs \"price\"."
+          },
+          {
+            "text": "Release the code first. Delete the column weeks later.",
+            "reply": "If you have to roll back, the old code still finds its data."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

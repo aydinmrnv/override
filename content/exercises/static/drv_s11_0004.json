@@ -3,42 +3,46 @@
   "type": "driveAgent",
   "unitId": "s11",
   "concepts": [
-    "subagents"
+    "hash-maps"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
+      "label": "MDN: Keyed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections"
     },
     {
-      "label": "Claude Code Docs: Manage costs",
-      "url": "https://code.claude.com/docs/en/costs"
+      "label": "MIT 6.006: Hashing",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec4/"
     }
   ],
-  "explanation": "Check a helper like you check any agent: ask for the evidence.",
+  "explanation": "A map from word to count turns many passes into one.",
   "payload": {
-    "task": "Five helpers report back.",
+    "task": "Count how often each word appears in a text.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "Helper 3 says \"all good\" for 6 pages, after 4 seconds."
+            "kind": "output",
+            "text": "for each word:\n  go through the whole text\n  and count that word"
           }
         ],
+        "question": "The text has 100,000 words. What is better?",
         "choices": [
           {
-            "text": "Ask for the list of links it checked.",
-            "reply": "There is none. You run it again with \"list every link\"."
+            "text": "Split the text into 10 parts and do the same in each one.",
+            "reply": "Less work per part, and a word can be in all 10 parts."
           },
           {
-            "text": "Great. Helpers are fast, that is why we use them.",
-            "reply": "It read the page titles and never opened a link."
+            "text": "Go through once and keep a count for each word in a map.",
+            "reply": "One pass, and the counts are ready."
+          },
+          {
+            "text": "Only count the first 1,000 words, that is a good guess.",
+            "reply": "Fast, and not what you were asked for."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "answerIndex": 1
       }
     ]
   }

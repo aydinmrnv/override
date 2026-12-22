@@ -26,7 +26,7 @@ pnpm content publish  --unit u03 --version 3
 pnpm content rerun    --model <retiredModelId>    # re-record every item verified on that model
 ```
 
-`record` and `rerun` are new commands; their issue is "recorded-runs pipeline runner". Unit ids follow `18-lesson-plan.md` (`s01` to `s12`).
+`record` and `rerun` are new commands; their issue is "recorded-runs pipeline runner". Unit ids follow `18-lesson-plan.md` (`s01` to `s20`).
 
 ## Inputs: authored content (`content/`)
 

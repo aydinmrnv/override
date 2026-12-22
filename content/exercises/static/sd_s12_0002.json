@@ -3,136 +3,60 @@
   "type": "systemDesign",
   "unitId": "s12",
   "concepts": [
-    "design-shortener"
+    "sorting"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
     }
   ],
-  "explanation": "The visitor is gone in milliseconds. The counting happens behind them.",
+  "explanation": "The database has an index that is sorted already, and it sends only 10 rows. Elsewhere, 5 million orders would have to travel first.",
   "payload": {
-    "mode": "build",
-    "prompt": "You want to count every click without slowing down the visitor. Add the missing part.",
-    "facts": [
-      "A count may be a minute late",
-      "Redirects must stay fast"
-    ],
+    "mode": "find",
+    "prompt": "A page needs the 10 newest of 5 million orders. Tap the best place to sort them.",
     "nodes": [
       {
-        "id": "u",
+        "id": "p",
         "kind": "client",
-        "label": "Visitor"
+        "label": "Phone"
       },
       {
         "id": "s",
         "kind": "server",
-        "label": "Redirect server"
+        "label": "Server"
       },
       {
-        "id": "s1",
-        "label": "Clicks to count",
-        "accepted": [
-          "queue"
-        ],
-        "ifWrong": "Each click waits until the count is saved.",
-        "ifWrongBy": [
-          {
-            "component": "cdn",
-            "note": "It would answer without telling you. No count at all."
-          },
-          {
-            "component": "lb",
-            "note": "It spreads clicks. It does not write them down for later."
-          }
-        ]
-      },
-      {
-        "id": "w",
-        "kind": "worker",
-        "label": "Counter"
-      },
-      {
-        "id": "db",
+        "id": "d",
         "kind": "database",
-        "label": "Click totals"
+        "label": "Database",
+        "detail": "index on created_at"
       }
     ],
     "rows": [
       [
-        "u"
+        "p"
       ],
       [
         "s"
       ],
       [
-        "s1"
-      ],
-      [
-        "w"
-      ],
-      [
-        "db"
+        "d"
       ]
     ],
     "links": [
       {
-        "from": "u",
+        "from": "p",
         "to": "s"
       },
       {
         "from": "s",
-        "to": "s1"
-      },
-      {
-        "from": "s1",
-        "to": "w"
-      },
-      {
-        "from": "w",
-        "to": "db"
+        "to": "d"
       }
     ],
-    "components": [
-      {
-        "id": "cdn",
-        "kind": "cdn",
-        "label": "CDN"
-      },
-      {
-        "id": "queue",
-        "kind": "queue",
-        "label": "Queue"
-      },
-      {
-        "id": "lb",
-        "kind": "loadBalancer",
-        "label": "Load balancer"
-      }
-    ],
-    "path": [
-      {
-        "node": "u",
-        "note": "Clicks"
-      },
-      {
-        "node": "s",
-        "note": "Redirects at once"
-      },
-      {
-        "node": "s1",
-        "note": "\"One click on x7f\""
-      },
-      {
-        "node": "w",
-        "note": "Adds up 500 clicks"
-      },
-      {
-        "node": "db",
-        "note": "Saves once, not 500 times"
-      }
+    "answerNodeIds": [
+      "d"
     ]
   }
 }

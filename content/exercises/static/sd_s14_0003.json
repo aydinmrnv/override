@@ -1,0 +1,126 @@
+{
+  "id": "sd_s14_0003",
+  "type": "systemDesign",
+  "unitId": "s14",
+  "concepts": [
+    "ci"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "GitHub Docs: GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow"
+    },
+    {
+      "label": "GitHub Docs: About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    }
+  ],
+  "explanation": "A rule that a machine checks does not depend on anyone remembering it.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Broken code keeps landing on main. Finish the design.",
+    "facts": [
+      "Six people and two agents push code",
+      "Nobody remembers to run the tests"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "People and agents"
+      },
+      {
+        "id": "p",
+        "kind": "file",
+        "label": "Pull request"
+      },
+      {
+        "id": "s1",
+        "label": "Must be green",
+        "accepted": [
+          "ci"
+        ],
+        "ifWrong": "Broken code lands on main again.",
+        "ifWrongBy": [
+          {
+            "component": "n",
+            "note": "\"Please run the tests!\" Everybody agrees. Nobody does."
+          },
+          {
+            "component": "b",
+            "note": "You can go back to yesterday. The broken code still gets in."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "file",
+        "label": "main"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "n",
+        "kind": "service",
+        "label": "Message to the team"
+      },
+      {
+        "id": "b",
+        "kind": "storage",
+        "label": "Backup of main"
+      },
+      {
+        "id": "ci",
+        "kind": "worker",
+        "label": "Automatic checks"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Push a change"
+      },
+      {
+        "node": "p",
+        "note": "Opens for review"
+      },
+      {
+        "node": "s1",
+        "note": "Runs 400 tests: 1 is red"
+      },
+      {
+        "node": "p",
+        "note": "Stays closed until it is fixed"
+      }
+    ]
+  }
+}

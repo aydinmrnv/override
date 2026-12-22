@@ -1,0 +1,29 @@
+{
+  "id": "ttl_s13_0004",
+  "type": "tapTheLine",
+  "unitId": "s13",
+  "concepts": [
+    "race-conditions"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  ],
+  "explanation": "It writes the whole list, so it also removes what the other phone just added. Send only the new favorite.",
+  "payload": {
+    "prompt": "Third report: \"My favorites are gone!\" Two phones save at the same time. Tap the dangerous line.",
+    "code": [
+      "const list = await loadFavorites();",
+      "list.push(photo.id);",
+      "await saveWholeList(list);",
+      "show(\"Saved\");"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

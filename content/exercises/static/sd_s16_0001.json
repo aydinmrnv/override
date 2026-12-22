@@ -1,0 +1,142 @@
+{
+  "id": "sd_s16_0001",
+  "type": "systemDesign",
+  "unitId": "s16",
+  "concepts": [
+    "queues"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+    }
+  ],
+  "explanation": "Do now what the user waits for. Put the rest in a queue.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Sign-up is slow because it also makes a welcome video. Add the part that lets the video wait.",
+    "facts": [
+      "The user only needs to know they are in",
+      "The video can arrive in a minute"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "New user"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Sign-up"
+      },
+      {
+        "id": "s1",
+        "label": "Holds the job",
+        "accepted": [
+          "q"
+        ],
+        "ifWrong": "Sign-up still waits for the video.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "A new user has a new video. There is nothing to reuse."
+          },
+          {
+            "component": "lb",
+            "note": "It hands over requests that wait for an answer. You want nobody to wait."
+          }
+        ]
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Video worker"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "w"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "w"
+      }
+    ],
+    "components": [
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Signs up"
+      },
+      {
+        "node": "s",
+        "note": "Saves the account"
+      },
+      {
+        "node": "s1",
+        "note": "\"Make a video for Ana\""
+      },
+      {
+        "node": "s",
+        "note": "Replies in 0.2 s"
+      },
+      {
+        "node": "u",
+        "note": "Is in"
+      },
+      {
+        "node": "s",
+        "note": "Meanwhile, elsewhere"
+      },
+      {
+        "node": "s1",
+        "note": "Passes the job on"
+      },
+      {
+        "node": "w",
+        "note": "Makes the video"
+      }
+    ]
+  }
+}

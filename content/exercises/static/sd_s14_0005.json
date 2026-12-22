@@ -1,0 +1,92 @@
+{
+  "id": "sd_s14_0005",
+  "type": "systemDesign",
+  "unitId": "s14",
+  "concepts": [
+    "releases"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    },
+    {
+      "label": "Google SRE Book: Release Engineering",
+      "url": "https://sre.google/sre-book/release-engineering/"
+    }
+  ],
+  "explanation": "At each step you compare the numbers. If they get worse, only a few people were affected.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A canary release. Tap the path of the new version, from the smallest group to the biggest.",
+    "nodes": [
+      {
+        "id": "n",
+        "kind": "file",
+        "label": "New version"
+      },
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "1% of users"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "10% of users"
+      },
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Everyone"
+      }
+    ],
+    "rows": [
+      [
+        "n"
+      ],
+      [
+        "a"
+      ],
+      [
+        "b"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "n",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "c"
+      }
+    ],
+    "path": [
+      {
+        "node": "n",
+        "note": "Checks are green"
+      },
+      {
+        "node": "a",
+        "note": "Errors stay normal"
+      },
+      {
+        "node": "b",
+        "note": "Still normal"
+      },
+      {
+        "node": "c",
+        "note": "Done"
+      }
+    ]
+  }
+}

@@ -3,50 +3,46 @@
   "type": "driveAgent",
   "unitId": "s12",
   "concepts": [
-    "safe-changes"
+    "recursion"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     },
     {
-      "label": "Azure Architecture: Health Endpoint Monitoring pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
-    },
-    {
-      "label": "PostgreSQL Docs: Constraints",
-      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      "label": "MIT 6.006: Binary Trees",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec6/"
     }
   ],
-  "explanation": "Stop the harm first. Look for the cause after.",
+  "explanation": "Recursion needs something that gets smaller. A link back to the top never does.",
   "payload": {
-    "task": "The new version is live for everyone. Errors go up.",
+    "task": "The agent wrote a function that deletes a folder.",
     "steps": [
       {
         "agent": [
           {
             "kind": "output",
-            "text": "errors: 0.1% -> 6%"
-          },
-          {
-            "kind": "says",
-            "text": "I have an idea what it is. Give me 20 minutes to fix it."
+            "text": "function remove(folder)\n  for each item in folder\n    if it is a folder: remove(item)\n    else delete it"
           }
         ],
+        "question": "You run it on a folder that has a link back to its own parent. What happens?",
         "choices": [
           {
-            "text": "OK, 20 minutes.",
-            "reply": "It takes 90."
+            "text": "Nothing. Functions are not able to run in circles.",
+            "reply": "They are. This one just did."
           },
           {
-            "text": "Go back to the old version now. Then find the bug in peace.",
-            "reply": "Errors are down in 2 minutes. The fix goes out tomorrow."
+            "text": "It goes in circles, or deletes things outside. Skip links.",
+            "reply": "Links are now left alone. Only real folders are opened."
+          },
+          {
+            "text": "It deletes the link and goes on with the next file.",
+            "reply": "It follows the link, because the link looks like a folder."
           }
         ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
+        "answerIndex": 1
       }
     ]
   }

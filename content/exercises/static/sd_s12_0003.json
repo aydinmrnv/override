@@ -3,115 +3,94 @@
   "type": "systemDesign",
   "unitId": "s12",
   "concepts": [
-    "design-chat"
+    "recursion"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "MDN: Overview of HTTP",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     },
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "PostgreSQL Docs: Constraints",
-      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      "label": "MIT 6.006: Binary Trees",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec6/"
     }
   ],
-  "explanation": "Save first, then deliver. If the push fails, the message is still there when Ben opens the app.",
+  "explanation": "Each call waits for the ones below it. The answers then travel back up.",
   "payload": {
     "mode": "trace",
-    "prompt": "Ana sends \"hi\" to Ben, whose app is closed. Tap the boxes in order, until his phone shows it.",
-    "facts": [
-      "Nothing is delivered before it is saved"
-    ],
+    "prompt": "size(Home) asks each folder inside for its size. Tap the calls on the way down to the photo folder.",
     "nodes": [
       {
-        "id": "a",
-        "kind": "client",
-        "label": "Ana"
+        "id": "h",
+        "kind": "item",
+        "label": "Home"
       },
       {
-        "id": "s",
-        "kind": "server",
-        "label": "Chat server"
+        "id": "w",
+        "kind": "item",
+        "label": "Work"
       },
       {
-        "id": "db",
-        "kind": "database",
-        "label": "Messages"
+        "id": "m",
+        "kind": "item",
+        "label": "Media"
+      },
+      {
+        "id": "v",
+        "kind": "item",
+        "label": "Video"
       },
       {
         "id": "p",
-        "kind": "service",
-        "label": "Push service"
-      },
-      {
-        "id": "b",
-        "kind": "client",
-        "label": "Ben",
-        "detail": "app closed"
+        "kind": "item",
+        "label": "Photos",
+        "detail": "no folders inside"
       }
     ],
     "rows": [
       [
-        "a"
+        "h"
       ],
       [
-        "s"
+        "w",
+        "m"
       ],
       [
-        "db",
+        "v",
         "p"
-      ],
-      [
-        "b"
       ]
     ],
     "links": [
       {
-        "from": "a",
-        "to": "s"
+        "from": "h",
+        "to": "w"
       },
       {
-        "from": "s",
-        "to": "db"
+        "from": "h",
+        "to": "m"
       },
       {
-        "from": "s",
+        "from": "m",
+        "to": "v"
+      },
+      {
+        "from": "m",
         "to": "p"
-      },
-      {
-        "from": "p",
-        "to": "b"
       }
     ],
     "path": [
       {
-        "node": "a",
-        "note": "Sends \"hi\""
+        "node": "h",
+        "note": "Asks its folders"
       },
       {
-        "node": "s",
-        "note": "Checks they share a chat"
-      },
-      {
-        "node": "db",
-        "note": "Saves it first"
-      },
-      {
-        "node": "s",
-        "note": "Ben is offline"
+        "node": "m",
+        "note": "Asks its folders"
       },
       {
         "node": "p",
-        "note": "Gets a note for Ben"
-      },
-      {
-        "node": "b",
-        "note": "Buzz"
+        "note": "Nothing inside: answers 2 GB"
       }
     ]
   }

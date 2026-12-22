@@ -1,0 +1,72 @@
+{
+  "id": "sd_s14_0006",
+  "type": "systemDesign",
+  "unitId": "s14",
+  "concepts": [
+    "releases"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    }
+  ],
+  "explanation": "Errors are 50 times higher than in the old version. The other two are fine, and that does not make up for it.",
+  "payload": {
+    "mode": "find",
+    "prompt": "It is out to 1% of users. Tap the number that tells you to stop.",
+    "nodes": [
+      {
+        "id": "r",
+        "kind": "server",
+        "label": "New version"
+      },
+      {
+        "id": "a",
+        "kind": "file",
+        "label": "Errors",
+        "detail": "old 0.1%, new 5%"
+      },
+      {
+        "id": "b",
+        "kind": "file",
+        "label": "Speed",
+        "detail": "old 80 ms, new 78 ms"
+      },
+      {
+        "id": "c",
+        "kind": "file",
+        "label": "Visitors",
+        "detail": "same as yesterday"
+      }
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "r",
+        "to": "a"
+      },
+      {
+        "from": "r",
+        "to": "b"
+      },
+      {
+        "from": "r",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "a"
+    ]
+  }
+}

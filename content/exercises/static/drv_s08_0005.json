@@ -3,46 +3,46 @@
   "type": "driveAgent",
   "unitId": "s08",
   "concepts": [
-    "rate-limits"
+    "db-constraints"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Throttling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
-    },
-    {
-      "label": "MDN: HTTP response status codes",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
     }
   ],
-  "explanation": "If a call costs you money, someone else can spend it. Set a cap.",
+  "explanation": "A check in the form is good for people. The rule in the database protects the data.",
   "payload": {
-    "task": "Your app calls a paid AI service. Each call costs money.",
+    "task": "The agent adds a rule about ratings.",
     "steps": [
       {
         "agent": [
           {
+            "kind": "edits",
+            "text": "review-form.js  +3 -0"
+          },
+          {
             "kind": "says",
-            "text": "I added an \"Explain this\" button. It is public, no login."
+            "text": "The form now only accepts 1 to 5 stars."
           }
         ],
+        "question": "Your phone app sends reviews too. What do you add?",
         "choices": [
           {
-            "text": "Limit it per user and per day, and stop everything at a total budget.",
-            "reply": "The worst night costs what you decided."
+            "text": "A CHECK in the database: stars between 1 and 5.",
+            "reply": "The website, the phone app, and any script now follow the same rule."
           },
           {
-            "text": "Hide the button.",
-            "reply": "The address behind it still works."
+            "text": "Nothing, nobody would send a 9 on purpose.",
+            "reply": "Someone sends 9,000 stars on the first day."
           },
           {
-            "text": "Great. The more people use it, the better. We can look at the cost at the end of the month.",
-            "reply": "Someone finds it overnight. The bill is $4,000."
+            "text": "The same three lines, copied into the phone app.",
+            "reply": "Until the next app, or anyone who calls your API directly."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "answerIndex": 0
       }
     ]
   }

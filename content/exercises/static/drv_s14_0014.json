@@ -1,0 +1,81 @@
+{
+  "id": "drv_s14_0014",
+  "type": "driveAgent",
+  "unitId": "s14",
+  "concepts": [
+    "releases"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Docs: GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow"
+    },
+    {
+      "label": "GitHub Docs: Merge conflicts",
+      "url": "https://docs.github.com/en/pull-requests/reference/merge-conflicts"
+    }
+  ],
+  "explanation": "Red does not go in, and a conflict is a question about what both sides wanted.",
+  "payload": {
+    "task": "You look at the open work.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "pull request 1: 5 files, green\npull request 2: 71 files, 1 red test"
+          },
+          {
+            "kind": "says",
+            "text": "Number 2 only has one red test. Merge both?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, one test out of hundreds will not matter today.",
+            "reply": "It was the test for the login."
+          },
+          {
+            "text": "Merge number 1. Number 2 waits until it is green.",
+            "reply": "Number 1 is in. Number 2 had a real bug."
+          },
+          {
+            "text": "Neither. Put everything into one big release next month.",
+            "reply": "200 files, and nobody knows what is in there."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "conflict in price.js\nmain:   price = round(total)\nbranch: price = total * 0.9"
+          },
+          {
+            "kind": "says",
+            "text": "Which one should I keep?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Keep the one from the branch, because it is newer.",
+            "reply": "Prices such as 17.991 show up in the shop."
+          },
+          {
+            "text": "Keep the one from main, because main is always right.",
+            "reply": "The 10% discount is gone."
+          },
+          {
+            "text": "Both: take 10% off, then round. And run the tests.",
+            "reply": "17.99. All green."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

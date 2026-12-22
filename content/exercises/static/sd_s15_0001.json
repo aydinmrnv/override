@@ -1,0 +1,134 @@
+{
+  "id": "sd_s15_0001",
+  "type": "systemDesign",
+  "unitId": "s15",
+  "concepts": [
+    "load-balancing"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    },
+    {
+      "label": "Azure Architecture: Health Endpoint Monitoring pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+    }
+  ],
+  "explanation": "A load balancer spreads the requests, so three servers share the work.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Your server is at 100%. You added two more. Add the part that shares the visitors between them.",
+    "facts": [
+      "3 times more visitors than one server can handle",
+      "If a server dies, the site must stay up"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Visitors"
+      },
+      {
+        "id": "s1",
+        "label": "Spreads the visitors",
+        "accepted": [
+          "lb"
+        ],
+        "ifWrong": "All visitors still land on one server.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "A cache saves repeat work. It does not send people to servers B and C."
+          },
+          {
+            "component": "queue",
+            "note": "Visitors are waiting for a page now, not a place in line."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B"
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Server C"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "s1",
+        "to": "c"
+      }
+    ],
+    "components": [
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "900 requests a second"
+      },
+      {
+        "node": "s1",
+        "note": "Sends each to a free server"
+      },
+      {
+        "node": "b",
+        "note": "Handles its third"
+      }
+    ]
+  }
+}

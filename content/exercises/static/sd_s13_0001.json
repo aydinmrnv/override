@@ -1,0 +1,72 @@
+{
+  "id": "sd_s13_0001",
+  "type": "systemDesign",
+  "unitId": "s13",
+  "concepts": [
+    "memory-model"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Memory management",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+    }
+  ],
+  "explanation": "The cache points to every page it has ever seen. Give it a maximum size, so old pages can be cleaned up.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Memory grows all day, and the server crashes at night. Tap the box that never lets go.",
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitors"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "c",
+        "kind": "cache",
+        "label": "Cache",
+        "detail": "keeps every page, no limit"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s"
+      ],
+      [
+        "c",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "c"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

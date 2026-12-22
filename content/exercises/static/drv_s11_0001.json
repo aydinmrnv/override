@@ -3,38 +3,50 @@
   "type": "driveAgent",
   "unitId": "s11",
   "concepts": [
-    "tools-mcp"
+    "lists"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Anthropic: Effective context engineering for AI agents",
-      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
+    },
+    {
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "Overlapping tools make for bad choices. Start with a small set.",
+  "explanation": "Adding at the front moves everything else. Adding at the end moves nothing.",
   "payload": {
-    "task": "You connect everything you can find.",
+    "task": "Your chat app shows the newest message at the top.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "I now have 140 tools from 12 servers."
-          }
-        ],
-        "choices": [
-          {
-            "text": "Good. The more tools it has, the more it can do for you by itself.",
-            "reply": "It picks the wrong search tool, again and again."
+            "kind": "output",
+            "text": "messages.unshift(newMessage);"
           },
           {
-            "text": "Keep the few this project uses. Turn off the rest.",
-            "reply": "6 tools. It picks the right one."
+            "kind": "says",
+            "text": "unshift adds the message at the front of the list."
           }
         ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
+        "question": "The list has 200,000 messages and typing feels slow. What do you ask for?",
+        "choices": [
+          {
+            "text": "Keep it, adding one message is only one line of code.",
+            "reply": "One line, and 200,000 messages move over each time."
+          },
+          {
+            "text": "Delete the old messages so the list stays short enough.",
+            "reply": "People scroll up and their history is gone."
+          },
+          {
+            "text": "Add at the end, and show the list in reverse.",
+            "reply": "Nothing has to move. Typing is smooth again."
+          }
+        ],
+        "answerIndex": 2
       }
     ]
   }

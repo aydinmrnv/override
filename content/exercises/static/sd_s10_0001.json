@@ -3,87 +3,94 @@
   "type": "systemDesign",
   "unitId": "s10",
   "concepts": [
-    "reading-diffs"
+    "request-lifecycle"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
     }
   ],
-  "explanation": "A city needs no change in who may do what. One line about roles deserves the first look.",
+  "explanation": "In through the checks, down to the database, and back with an answer.",
   "payload": {
-    "mode": "find",
-    "prompt": "The agent changed four files for \"show the user's city on the profile\". Tap the one to open first.",
+    "mode": "trace",
+    "prompt": "Ana places an order. Tap the path of her request.",
     "nodes": [
       {
-        "id": "g",
-        "kind": "agent",
-        "label": "The change"
-      },
-      {
-        "id": "p",
-        "kind": "file",
-        "label": "profile.html",
-        "detail": "+2 lines"
-      },
-      {
-        "id": "c",
-        "kind": "file",
-        "label": "profile.css",
-        "detail": "+4 lines"
+        "id": "a",
+        "kind": "client",
+        "label": "Ana's phone"
       },
       {
         "id": "r",
-        "kind": "file",
-        "label": "roles.js",
-        "detail": "+1 line"
+        "kind": "gateway",
+        "label": "Route and checks"
       },
       {
-        "id": "t",
-        "kind": "file",
-        "label": "profile.test.js",
-        "detail": "+9 lines"
+        "id": "h",
+        "kind": "server",
+        "label": "Order code"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database"
       }
     ],
     "rows": [
       [
-        "g"
+        "a"
       ],
       [
-        "p",
-        "c"
+        "r"
       ],
       [
-        "r",
-        "t"
+        "h"
+      ],
+      [
+        "d"
       ]
     ],
     "links": [
       {
-        "from": "g",
-        "to": "p"
-      },
-      {
-        "from": "g",
-        "to": "c"
-      },
-      {
-        "from": "g",
+        "from": "a",
         "to": "r"
       },
       {
-        "from": "g",
-        "to": "t"
+        "from": "r",
+        "to": "h"
+      },
+      {
+        "from": "h",
+        "to": "d"
       }
     ],
-    "answerNodeIds": [
-      "r"
+    "path": [
+      {
+        "node": "a",
+        "note": "Sends POST /orders"
+      },
+      {
+        "node": "r",
+        "note": "Finds the route, checks her login"
+      },
+      {
+        "node": "h",
+        "note": "Builds the order"
+      },
+      {
+        "node": "d",
+        "note": "Saves it"
+      },
+      {
+        "node": "h",
+        "note": "Answers 201 with order 88"
+      }
     ]
   }
 }

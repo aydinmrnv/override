@@ -1,0 +1,94 @@
+{
+  "id": "tc_s13_0004",
+  "type": "teachCard",
+  "unitId": "s13",
+  "concepts": [
+    "threads"
+  ],
+  "basedOn": [
+    {
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    }
+  ],
+  "payload": {
+    "title": "Processes and threads",
+    "body": "A computer has several cores. Each core can do one thing at a time. To use them all, split up the work.",
+    "steps": [
+      {
+        "text": "A process is a running program with its own memory. If one crashes, the others go on.",
+        "table": {
+          "columns": [
+            "process",
+            "memory"
+          ],
+          "rows": [
+            [
+              "Browser",
+              "its own"
+            ],
+            [
+              "Music app",
+              "its own"
+            ],
+            [
+              "Your server",
+              "its own"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A thread is a worker inside a process. All threads in one process share the same memory.",
+        "flow": {
+          "items": [
+            "Process",
+            "Thread 1, Thread 2",
+            "Shared memory"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Sharing is fast and risky: two threads can change the same thing at the same time. You will see how that goes wrong in the next lesson.",
+        "flow": {
+          "items": [
+            "Thread 1 and thread 2",
+            "Same counter"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Splitting helps if the parts do not need each other. 8 cores can resize 8 photos at once.",
+        "table": {
+          "columns": [
+            "cores",
+            "80 photos"
+          ],
+          "rows": [
+            [
+              "1",
+              "80 s"
+            ],
+            [
+              "4",
+              "20 s"
+            ],
+            [
+              "8",
+              "10 s"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "If the work is mostly waiting for a network, you do not need more cores. Async code is enough."
+      }
+    ]
+  }
+}

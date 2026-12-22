@@ -3,72 +3,76 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "skills"
+    "stacks-queues"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Automate actions with hooks",
-      "url": "https://code.claude.com/docs/en/hooks-guide"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
+    },
+    {
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     }
   ],
-  "explanation": "\"Always\" and \"after every\" are signs of a hook. Code does not forget.",
+  "explanation": "A stack gives things back in reverse order.",
   "payload": {
-    "mode": "find",
-    "prompt": "\"Run the formatter after every edit.\" Tap the place that makes this happen every time.",
+    "mode": "trace",
+    "prompt": "Undo: the last action goes first. Tap the actions in the order they are undone.",
     "nodes": [
       {
-        "id": "s",
-        "kind": "agent",
-        "label": "Session"
+        "id": "a",
+        "kind": "item",
+        "label": "Make it bold",
+        "detail": "done last"
+      },
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "Add a picture"
       },
       {
         "id": "c",
-        "kind": "file",
-        "label": "CLAUDE.md",
-        "detail": "facts"
-      },
-      {
-        "id": "k",
-        "kind": "file",
-        "label": "Skill",
-        "detail": "steps, on demand"
-      },
-      {
-        "id": "h",
-        "kind": "tool",
-        "label": "Hook",
-        "detail": "runs code"
+        "kind": "item",
+        "label": "Type the title",
+        "detail": "done first"
       }
     ],
     "rows": [
       [
-        "s"
+        "a"
       ],
       [
-        "c",
-        "k",
-        "h"
+        "b"
+      ],
+      [
+        "c"
       ]
     ],
     "links": [
       {
-        "from": "s",
+        "from": "a",
+        "to": "b"
+      },
+      {
+        "from": "b",
         "to": "c"
-      },
-      {
-        "from": "s",
-        "to": "k",
-        "dashed": true
-      },
-      {
-        "from": "s",
-        "to": "h",
-        "dashed": true
       }
     ],
-    "answerNodeIds": [
-      "h"
+    "path": [
+      {
+        "node": "a",
+        "note": "Bold is gone"
+      },
+      {
+        "node": "b",
+        "note": "The picture is gone"
+      },
+      {
+        "node": "c",
+        "note": "The title is gone"
+      }
     ]
   }
 }

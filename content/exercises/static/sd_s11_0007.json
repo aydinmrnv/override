@@ -3,172 +3,91 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "unattended-runs"
+    "graphs"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MIT 6.006: Breadth-First Search",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec9/"
     },
     {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
-    },
-    {
-      "label": "Claude Code Docs: Run parallel sessions with worktrees",
-      "url": "https://code.claude.com/docs/en/worktrees"
-    },
-    {
-      "label": "Anthropic: Effective harnesses for long-running agents",
-      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "One shared source of truth, helpers in parallel, people at the end.",
+  "explanation": "Every path between the groups goes through Cleo. In a computer network, this would be a single point of failure.",
   "payload": {
-    "mode": "build",
-    "prompt": "Add two parts: one that keeps the words the same in every language, and one that checks the result.",
-    "facts": [
-      "The screens are independent",
-      "The same word must be translated the same way everywhere"
-    ],
+    "mode": "find",
+    "prompt": "Tap the person who connects the two groups. Without them, Ana cannot reach Eva.",
     "nodes": [
       {
-        "id": "l",
-        "kind": "agent",
-        "label": "Lead agent"
+        "id": "a",
+        "kind": "item",
+        "label": "Ana"
       },
       {
-        "id": "s1",
-        "label": "All helpers read it",
-        "accepted": [
-          "g"
-        ],
-        "ifWrong": "\"Save\" gets three different translations.",
-        "ifWrongBy": [
-          {
-            "component": "chat",
-            "note": "40,000 tokens of chat, and the word list is somewhere in there."
-          },
-          {
-            "component": "rv",
-            "note": "You need them later. There is nothing to check yet."
-          },
-          {
-            "component": "cache",
-            "note": "It keeps old answers. It does not agree on words."
-          }
-        ]
+        "id": "b",
+        "kind": "item",
+        "label": "Ben"
       },
       {
-        "id": "h1",
-        "kind": "agent",
-        "label": "Helper: French"
+        "id": "c",
+        "kind": "item",
+        "label": "Cleo"
       },
       {
-        "id": "h2",
-        "kind": "agent",
-        "label": "Helper: Japanese"
+        "id": "d",
+        "kind": "item",
+        "label": "Dan"
       },
       {
-        "id": "s2",
-        "label": "Before it ships",
-        "accepted": [
-          "rv"
-        ],
-        "ifWrong": "The button says \"Rescue\" instead of \"Save\". In Japanese. For a month.",
-        "ifWrongBy": [
-          {
-            "component": "chat",
-            "note": "The lead does not speak Japanese any better than its helpers."
-          },
-          {
-            "component": "g",
-            "note": "The list keeps words the same. It does not tell you a sentence sounds rude."
-          },
-          {
-            "component": "cache",
-            "note": "It would keep the mistake, too."
-          }
-        ]
+        "id": "e",
+        "kind": "item",
+        "label": "Eva"
       }
     ],
     "rows": [
       [
-        "l"
+        "a",
+        "b"
       ],
       [
-        "s1"
+        "c"
       ],
       [
-        "h1",
-        "h2"
-      ],
-      [
-        "s2"
+        "d",
+        "e"
       ]
     ],
     "links": [
       {
-        "from": "l",
-        "to": "s1"
+        "from": "a",
+        "to": "b"
       },
       {
-        "from": "s1",
-        "to": "h1"
+        "from": "a",
+        "to": "c"
       },
       {
-        "from": "s1",
-        "to": "h2"
+        "from": "b",
+        "to": "c"
       },
       {
-        "from": "h1",
-        "to": "s2"
+        "from": "c",
+        "to": "d"
       },
       {
-        "from": "h2",
-        "to": "s2"
+        "from": "c",
+        "to": "e"
+      },
+      {
+        "from": "d",
+        "to": "e"
       }
     ],
-    "components": [
-      {
-        "id": "rv",
-        "kind": "client",
-        "label": "Native speakers check"
-      },
-      {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Cache"
-      },
-      {
-        "id": "g",
-        "kind": "file",
-        "label": "Shared word list"
-      },
-      {
-        "id": "chat",
-        "kind": "client",
-        "label": "The lead's full chat"
-      }
-    ],
-    "path": [
-      {
-        "node": "l",
-        "note": "Plans 6 languages"
-      },
-      {
-        "node": "s1",
-        "note": "\"Save\" is always \"Enregistrer\""
-      },
-      {
-        "node": "h1",
-        "note": "Translates 120 screens"
-      },
-      {
-        "node": "s2",
-        "note": "2 lines sound odd: fixed"
-      }
+    "answerNodeIds": [
+      "c"
     ]
   }
 }

@@ -1,0 +1,45 @@
+{
+  "id": "drv_s14_0002",
+  "type": "driveAgent",
+  "unitId": "s14",
+  "concepts": [
+    "commits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Secrets Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Git never forgets. What was committed once can be found again.",
+  "payload": {
+    "task": "You look at what the agent wants to commit.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "modified:  pay.js\nnew file:  .env\nnew file:  pay.test.js"
+          }
+        ],
+        "question": ".env holds your passwords. What do you say?",
+        "choices": [
+          {
+            "text": "Commit it now, and delete the file again in the next commit.",
+            "reply": "The old version stays in the history for everyone to see."
+          },
+          {
+            "text": "Leave .env out, and add it to .gitignore.",
+            "reply": "It stays on your computer, and Git ignores it from now on."
+          },
+          {
+            "text": "Fine, the project needs that file to run on your computer.",
+            "reply": "It does. Now everyone with the code has your passwords, forever."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

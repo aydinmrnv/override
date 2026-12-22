@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s11",
   "concepts": [
-    "tools-mcp"
+    "hash-maps"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Connect to tools via MCP",
-      "url": "https://code.claude.com/docs/en/mcp"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     }
   ],
-  "explanation": "The tool is read only. An agent that thinks it cancelled an order will tell the customer so.",
+  "explanation": "Nothing here measures memory. A map usually needs more of it, not less.",
   "payload": {
-    "task": "Read this tool description.",
+    "task": "What did we learn from this test?",
     "source": [
       {
         "id": "src1",
-        "text": "search_orders(email, limit)",
+        "text": "Search in list: 38 ms",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "Returns up to 50 orders",
+        "text": "Search in map: 0.02 ms",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Read only",
+        "text": "Items: 100,000",
         "role": "source",
         "break": true
       }
@@ -37,35 +37,36 @@
     "answer": [
       {
         "id": "a1",
-        "text": "It can also cancel orders.",
+        "text": "The map was much faster.",
         "role": "ai",
-        "supportedBy": []
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
       },
       {
         "id": "a2",
-        "text": "It finds orders by email.",
+        "text": "There were 100,000 items.",
         "role": "ai",
         "supportedBy": [
-          "src1"
+          "src3"
         ]
       },
       {
         "id": "a3",
-        "text": "It returns at most 50.",
+        "text": "The map also uses less memory.",
         "role": "ai",
-        "supportedBy": [
-          "src2"
-        ]
+        "supportedBy": []
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a1"
+      "a3"
     ],
-    "hallucinationType": "invented-fact",
+    "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "Order cancelled, done!",
-      "caughtLine": "I can look, not touch."
+      "claim": "Faster and smaller. A win on all sides.",
+      "caughtLine": "I never measured the memory. Sorry."
     }
   }
 }

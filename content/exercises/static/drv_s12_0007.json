@@ -3,46 +3,46 @@
   "type": "driveAgent",
   "unitId": "s12",
   "concepts": [
-    "safe-changes"
+    "sorting"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: Array sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
     },
     {
-      "label": "Azure Architecture: Health Endpoint Monitoring pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
-    },
-    {
-      "label": "PostgreSQL Docs: Constraints",
-      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
-  "explanation": "Make changes in steps where you can always go back one.",
+  "explanation": "To find one winner, you do not need the order of everybody else.",
   "payload": {
-    "task": "Move all users to a new table while the app stays online.",
+    "task": "The agent needs the single highest score.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "I can stop the app, move everything, and start it again."
+            "kind": "output",
+            "text": "scores.sort((a, b) => b - a)[0]"
           }
         ],
+        "question": "It works. Is there a simpler way?",
         "choices": [
           {
-            "text": "OK, but do it at night when only a few people are online, and be as quick as you can about it.",
-            "reply": "Quickly was 3 hours. Then it failed at 80%."
+            "text": "Go through once and remember the highest so far.",
+            "reply": "One pass, nothing is moved around."
           },
           {
-            "text": "Write to both tables first, copy the old rows, compare, then switch the reads.",
-            "reply": "Nobody notices. If something is off, you switch back."
+            "text": "Sort it twice, so that we can be sure about the result.",
+            "reply": "The same answer, for twice the work."
+          },
+          {
+            "text": "No, you have to sort if you want to know the highest one.",
+            "reply": "You sort a million scores to look at one."
           }
         ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
+        "answerIndex": 0
       }
     ]
   }

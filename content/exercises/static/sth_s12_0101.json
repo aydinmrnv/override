@@ -3,39 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s12",
   "concepts": [
-    "design-chat"
+    "big-o"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
-  "explanation": "Chat is not in version 1. What you leave out is part of the design.",
+  "explanation": "From 1 to 100 to 10,000 ms: each step is 100 times slower. That is a loop inside a loop.",
   "payload": {
-    "task": "Sum up these requirements.",
+    "task": "Explain these times.",
     "source": [
       {
         "id": "src1",
-        "text": "Users: 2,000 a day",
+        "text": "100 items: 1 ms",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "Photos up to 10 MB",
+        "text": "1,000 items: 100 ms",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Must work on slow phones",
-        "role": "source",
-        "break": true
-      },
-      {
-        "id": "src4",
-        "text": "Chat: not in version 1",
+        "text": "10,000 items: 10,000 ms",
         "role": "source",
         "break": true
       }
@@ -43,35 +37,37 @@
     "answer": [
       {
         "id": "a1",
-        "text": "About 2,000 people use it daily.",
-        "role": "ai",
-        "supportedBy": [
-          "src1"
-        ]
-      },
-      {
-        "id": "a2",
-        "text": "Version 1 includes chat.",
-        "role": "ai",
-        "supportedBy": []
-      },
-      {
-        "id": "a3",
-        "text": "It must work on slow phones.",
+        "text": "10,000 items took 10 seconds.",
         "role": "ai",
         "supportedBy": [
           "src3"
         ]
+      },
+      {
+        "id": "a2",
+        "text": "It gets slower with more items.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2",
+          "src3"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "10 times the items takes 10 times as long.",
+        "role": "ai",
+        "supportedBy": []
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a2"
+      "a3"
     ],
-    "hallucinationType": "unsupported-by-source",
+    "hallucinationType": "math-error",
     "ai": {
-      "claim": "Chat will be everyone's favorite.",
-      "caughtLine": "In version 2, maybe."
+      "claim": "Grows nicely with the data.",
+      "caughtLine": "It grows a hundredfold each time. Not nice."
     }
   }
 }

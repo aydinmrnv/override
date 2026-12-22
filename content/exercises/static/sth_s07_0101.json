@@ -3,33 +3,39 @@
   "type": "spotHallucination",
   "unitId": "s07",
   "concepts": [
-    "caching"
+    "sql-group"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
     }
   ],
-  "explanation": "9,200 of 10,000 is 92%. At 98% the database would get a quarter of the traffic it gets now.",
+  "explanation": "The column says count, so 230 is a number of orders. Nothing here is about money.",
   "payload": {
-    "task": "Read these cache numbers.",
+    "task": "What does this result say?",
     "source": [
       {
         "id": "src1",
-        "text": "Hits: 9,200",
+        "text": "status count",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "Misses: 800",
+        "text": "open 12",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Expires after: 60 s",
+        "text": "paid 230",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src4",
+        "text": "canceled 9",
         "role": "source",
         "break": true
       }
@@ -37,36 +43,35 @@
     "answer": [
       {
         "id": "a1",
-        "text": "Most requests hit the cache.",
-        "role": "ai",
-        "supportedBy": [
-          "src1",
-          "src2"
-        ]
-      },
-      {
-        "id": "a2",
-        "text": "The hit rate is 98%.",
-        "role": "ai",
-        "supportedBy": []
-      },
-      {
-        "id": "a3",
-        "text": "Entries last 60 seconds.",
+        "text": "230 orders are paid.",
         "role": "ai",
         "supportedBy": [
           "src3"
         ]
+      },
+      {
+        "id": "a2",
+        "text": "9 orders were canceled.",
+        "role": "ai",
+        "supportedBy": [
+          "src4"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The paid orders add up to $230.",
+        "role": "ai",
+        "supportedBy": []
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a2"
+      "a3"
     ],
-    "hallucinationType": "math-error",
+    "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "Ninety-eight percent. Beautiful.",
-      "caughtLine": "Ninety-two. Still nice."
+      "claim": "Easy numbers. $230 in the bank.",
+      "caughtLine": "Right, I counted orders and called them dollars."
     }
   }
 }

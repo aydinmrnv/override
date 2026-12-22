@@ -1,0 +1,49 @@
+{
+  "id": "drv_s13_0009",
+  "type": "driveAgent",
+  "unitId": "s13",
+  "concepts": [
+    "race-conditions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  ],
+  "explanation": "Answers can arrive in a different order than you asked. Check that each one still fits.",
+  "payload": {
+    "task": "The search box sometimes shows the wrong results.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "typed \"ca\"  -> sent, 900 ms\ntyped \"cat\" -> sent, 200 ms\nshown: results for \"ca\""
+          }
+        ],
+        "question": "What do you ask the agent to do?",
+        "choices": [
+          {
+            "text": "Wait 1 second after each letter before anything happens.",
+            "reply": "A slow search box that still fails when the network is slow."
+          },
+          {
+            "text": "Make the server faster, so this happens less often.",
+            "reply": "Less often is harder to find, and it is still wrong."
+          },
+          {
+            "text": "Ignore an answer if the text has changed since then.",
+            "reply": "Only the answer for \"cat\" is shown."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "tc_s13_0003",
+  "type": "teachCard",
+  "unitId": "s13",
+  "concepts": [
+    "async"
+  ],
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "label": "MDN: Promise.all",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+    }
+  ],
+  "payload": {
+    "title": "Async code",
+    "body": "A program often waits: for a file, the network, a database. A good one does something else in the meantime.",
+    "steps": [
+      {
+        "text": "Think of a cook. The soup needs 20 minutes. The cook does not stare at the pot, but cuts the salad.",
+        "flow": {
+          "items": [
+            "Start soup",
+            "Cut salad",
+            "Soup is ready",
+            "Serve"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "In code, await means: come back here when it is ready. Others can run while you wait.",
+        "code": [
+          "const user = await loadUser(7);",
+          "show(user.name);"
+        ]
+      },
+      {
+        "text": "Forget the await and you do not get the user. You get a promise: \"user will come later\".",
+        "code": [
+          "const user = loadUser(7);",
+          "show(user.name);   // undefined"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Three things that do not need each other can start together. You wait for the slowest one, not for the sum.",
+        "code": [
+          "await Promise.all([a(), b(), c()]);"
+        ]
+      },
+      {
+        "text": "The danger is long math. While it runs, the program cannot do anything else, and the app freezes."
+      }
+    ]
+  }
+}

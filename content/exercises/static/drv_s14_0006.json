@@ -1,0 +1,53 @@
+{
+  "id": "drv_s14_0006",
+  "type": "driveAgent",
+  "unitId": "s14",
+  "concepts": [
+    "merge-conflicts"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Docs: Merge conflicts",
+      "url": "https://docs.github.com/en/pull-requests/reference/merge-conflicts"
+    },
+    {
+      "label": "Pro Git: Basic Branching and Merging",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+    }
+  ],
+  "explanation": "A conflict asks what both sides wanted. Here, both lines are needed.",
+  "payload": {
+    "task": "Two branches meet.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "<<<<<<< main\nif (!user) return deny();\n=======\nlog(\"open invoice\", id);\n>>>>>>> add-log"
+          },
+          {
+            "kind": "says",
+            "text": "I kept the version from add-log."
+          }
+        ],
+        "question": "What is wrong with that?",
+        "choices": [
+          {
+            "text": "It should have kept main and dropped the new line.",
+            "reply": "Safe, but the log was the reason for the branch."
+          },
+          {
+            "text": "Nothing. The newer version is always the right one.",
+            "reply": "Newer, and now strangers can open invoices."
+          },
+          {
+            "text": "It threw away the login check. We need both lines.",
+            "reply": "Check first, then write the log."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

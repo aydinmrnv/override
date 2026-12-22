@@ -3,70 +3,76 @@
   "type": "teachCard",
   "unitId": "s11",
   "concepts": [
-    "skills"
+    "hash-maps"
   ],
+  "language": "javascript",
   "basedOn": [
     {
-      "label": "Claude Code Docs: Extend Claude with skills",
-      "url": "https://code.claude.com/docs/en/skills"
+      "label": "MDN: Keyed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MIT 6.006: Hashing",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec4/"
     }
   ],
   "payload": {
-    "title": "Save a procedure as a skill",
-    "body": "If you paste the same steps into the chat again and again, save them once as a skill. A skill is a folder with a file called SKILL.md.",
+    "title": "Find it in one step",
+    "body": "Imagine a cloakroom. You do not search all the coats, you hand over ticket 42 and get your coat. A hash map works the same way.",
     "steps": [
       {
-        "text": "It starts with when to use it. The agent always sees this short part.",
-        "code": [
-          "Use when: publishing a new version",
-          "1. Run all tests. Stop if one fails.",
-          "2. Back up, tag, publish.",
-          "3. Check that the site shows it."
-        ],
-        "highlight": [
-          0
-        ]
-      },
-      {
-        "text": "The steps are loaded only when the agent needs them.",
-        "code": [
-          "Use when: publishing a new version",
-          "1. Run all tests. Stop if one fails.",
-          "2. Back up, tag, publish.",
-          "3. Check that the site shows it."
-        ],
-        "highlight": [
-          1,
-          2,
-          3
-        ]
-      },
-      {
-        "text": "Remember the three places: a short fact, a list of steps, and something that must always happen.",
+        "text": "A hash map stores pairs: a key and a value. In other languages it is called a dictionary or a hash table.",
         "table": {
+          "name": "ages",
           "columns": [
-            "What",
-            "Where"
+            "key",
+            "value"
           ],
           "rows": [
             [
-              "short fact",
-              "CLAUDE.md"
+              "ana",
+              "31"
             ],
             [
-              "steps",
-              "skill"
+              "ben",
+              "25"
             ],
             [
-              "must always run",
-              "hook"
+              "cleo",
+              "40"
             ]
           ]
         }
+      },
+      {
+        "text": "It turns the key into a box number with a small calculation, called a hash. Then it goes straight to that box.",
+        "flow": {
+          "items": [
+            "\"ben\"",
+            "hash",
+            "box 5",
+            "25"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "So it finds a value in about one step, however many there are.",
+        "code": [
+          "const ages = new Map();",
+          "ages.set(\"ben\", 25);",
+          "ages.get(\"ben\");  // 25"
+        ]
+      },
+      {
+        "text": "A set is a hash map with only keys. It answers \"have I seen this before?\" and never holds the same thing twice.",
+        "code": [
+          "const seen = new Set([\"a\", \"b\", \"a\"]);",
+          "seen.size;  // 2"
+        ]
+      },
+      {
+        "text": "The price: a hash map uses more memory, and it does not keep things sorted."
       }
     ]
   }

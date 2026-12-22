@@ -3,45 +3,135 @@
   "type": "teachCard",
   "unitId": "s07",
   "concepts": [
-    "replicas"
+    "sql-join"
   ],
   "basedOn": [
     {
-      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
-      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
     }
   ],
   "payload": {
-    "title": "Copies of the database",
-    "body": "Most apps read far more often than they write. So you can add copies of the database that only answer reads. Such a copy is called a replica.",
+    "title": "Put two tables together",
+    "body": "Orders know the customer only by id. To show the name next to the order, you need both tables.",
     "steps": [
       {
-        "text": "Writes go to the main database.",
-        "flow": {
-          "items": [
-            "Save a new name",
-            "Main database",
-            "Replica"
+        "text": "The customers:",
+        "table": {
+          "name": "customers",
+          "columns": [
+            "id",
+            "name",
+            "city"
           ],
-          "active": 1
+          "rows": [
+            [
+              "1",
+              "Ana",
+              "Oslo"
+            ],
+            [
+              "2",
+              "Ben",
+              "Rome"
+            ],
+            [
+              "3",
+              "Cleo",
+              "Oslo"
+            ],
+            [
+              "4",
+              "Dan",
+              "NULL"
+            ]
+          ]
         }
       },
       {
-        "text": "The change is then copied to the replica, usually a moment later.",
-        "flow": {
-          "items": [
-            "Save a new name",
-            "Main database",
-            "Replica"
+        "text": "The orders. The column customer_id points to a row in customers.",
+        "table": {
+          "name": "orders",
+          "columns": [
+            "id",
+            "customer_id",
+            "total"
           ],
-          "active": 2
+          "rows": [
+            [
+              "1",
+              "1",
+              "40"
+            ],
+            [
+              "2",
+              "2",
+              "15"
+            ],
+            [
+              "3",
+              "1",
+              "25"
+            ],
+            [
+              "4",
+              "3",
+              "60"
+            ]
+          ]
         }
       },
       {
-        "text": "If you save your name and read it from the replica too soon, you see the old name. So read from the main database right after a save."
+        "text": "JOIN lines them up. ON says which columns must be equal.",
+        "code": [
+          "SELECT customers.name, orders.total",
+          "FROM orders",
+          "JOIN customers",
+          "ON customers.id = orders.customer_id;"
+        ],
+        "highlight": [
+          2,
+          3
+        ]
       },
       {
-        "text": "A replica is not a backup. If you delete a table by mistake, the replica deletes it too. A backup keeps an older version."
+        "text": "Every order now has a name next to it. Ana has two orders, so she shows up twice.",
+        "table": {
+          "name": "result",
+          "columns": [
+            "name",
+            "total"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "40"
+            ],
+            [
+              "Ben",
+              "15"
+            ],
+            [
+              "Ana",
+              "25"
+            ],
+            [
+              "Cleo",
+              "60"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Dan has no orders, so a plain JOIN leaves him out. LEFT JOIN keeps every row of the first table and fills the gaps with NULL, which means \"no value\".",
+        "code": [
+          "FROM customers",
+          "LEFT JOIN orders",
+          "ON orders.customer_id = customers.id"
+        ],
+        "highlight": [
+          1
+        ]
       }
     ]
   }

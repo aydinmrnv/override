@@ -1,0 +1,87 @@
+{
+  "id": "tc_s14_0005",
+  "type": "teachCard",
+  "unitId": "s14",
+  "concepts": [
+    "releases"
+  ],
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    },
+    {
+      "label": "Google SRE Book: Release Engineering",
+      "url": "https://sre.google/sre-book/release-engineering/"
+    }
+  ],
+  "payload": {
+    "title": "Release in small steps",
+    "body": "Merging is not the end: now the change goes out to real people. Good teams plan for the day it goes wrong.",
+    "steps": [
+      {
+        "text": "Do not give it to everyone at once. Start with a few users and watch. This is called a canary release.",
+        "flow": {
+          "items": [
+            "1%",
+            "10%",
+            "50%",
+            "Everyone"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "Compare the numbers of the new version with the old one.",
+        "table": {
+          "columns": [
+            "version",
+            "errors",
+            "users"
+          ],
+          "rows": [
+            [
+              "old",
+              "0.1%",
+              "99%"
+            ],
+            [
+              "new",
+              "4.0%",
+              "1%"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "If it is worse, go back to the old version first. This is a rollback. Look for the cause after that.",
+        "flow": {
+          "items": [
+            "Errors go up",
+            "Roll back",
+            "Find the cause"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "A feature flag is a switch: the code is there, but turned off. You can turn it on and off without a new release.",
+        "code": [
+          "if (flags.newCheckout) {",
+          "  showNewCheckout();",
+          "}"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Small, frequent releases are safer than one big one. If something breaks, there is little to search through."
+      }
+    ]
+  }
+}

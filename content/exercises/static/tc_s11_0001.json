@@ -3,49 +3,92 @@
   "type": "teachCard",
   "unitId": "s11",
   "concepts": [
-    "tools-mcp"
+    "lists"
   ],
+  "language": "javascript",
   "basedOn": [
     {
-      "label": "Claude Code Docs: Connect to tools via MCP",
-      "url": "https://code.claude.com/docs/en/mcp"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Anthropic: Building effective agents",
-      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
   "payload": {
-    "title": "Give your agent tools",
-    "body": "An AI model on its own only writes text. Tools let it do things: read a file, run a command, or look up a ticket.",
+    "title": "A row of numbered boxes",
+    "body": "A data structure is a way to arrange data in memory. The right one makes your code short and fast. The most common one is the list, also called an array.",
     "steps": [
       {
-        "text": "MCP is a common way to connect an agent to other services, such as an issue tracker.",
-        "flow": {
-          "items": [
-            "Agent",
-            "MCP server",
-            "Issue tracker"
+        "text": "A list is a row of boxes. Each box has a number, the index, and counting starts at 0.",
+        "table": {
+          "name": "songs",
+          "columns": [
+            "index",
+            "song"
           ],
-          "active": 1
+          "rows": [
+            [
+              "0",
+              "Hello"
+            ],
+            [
+              "1",
+              "Yellow"
+            ],
+            [
+              "2",
+              "Clocks"
+            ]
+          ]
         }
       },
       {
-        "text": "The agent picks a tool by its name and description. Make clear what each tool does.",
+        "text": "If you know the index, the computer jumps straight to the box. That takes the same time for 3 songs or 3 million.",
         "code": [
-          "search_orders",
-          "  Find orders by email or date."
+          "songs[2]  // \"Clocks\""
         ]
       },
       {
-        "text": "Do not connect everything. With many similar tools, the agent picks the wrong one more often."
+        "text": "If you only know the name, it has to look into the boxes one by one.",
+        "code": [
+          "songs.indexOf(\"Clocks\")"
+        ]
       },
       {
-        "text": "A connected server sends text to your agent and can act for it. Connect only servers you trust."
+        "text": "Adding at the end is quick. Adding at the front is slow, because every other item has to move one box over.",
+        "table": {
+          "name": "songs",
+          "columns": [
+            "index",
+            "song"
+          ],
+          "rows": [
+            [
+              "0",
+              "NEW"
+            ],
+            [
+              "1",
+              "Hello"
+            ],
+            [
+              "2",
+              "Yellow"
+            ],
+            [
+              "3",
+              "Clocks"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "So ask what you do most often: jump to an index, search, or add. That tells you if a list is the right choice."
       }
     ]
   }

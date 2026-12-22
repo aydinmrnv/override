@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s12",
   "concepts": [
-    "design-upload"
+    "memoization"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
-  "explanation": "2 GB a day for 30 days is 60 GB. One extra zero can change the whole design.",
+  "explanation": "The note says never for prices. An old price is an expensive mistake.",
   "payload": {
-    "task": "Check this estimate.",
+    "task": "What does this note say about the cache?",
     "source": [
       {
         "id": "src1",
-        "text": "1,000 photos a day",
+        "text": "Weather: keep for 10 minutes",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "2 MB each",
+        "text": "Tax rates: keep for 1 day",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Kept for 30 days",
+        "text": "Prices: never keep",
         "role": "source",
         "break": true
       }
@@ -37,36 +37,35 @@
     "answer": [
       {
         "id": "a1",
-        "text": "That is 2 GB a day.",
-        "role": "ai",
-        "supportedBy": [
-          "src1",
-          "src2"
-        ]
-      },
-      {
-        "id": "a2",
-        "text": "A month needs about 600 GB.",
+        "text": "Prices are kept for a day.",
         "role": "ai",
         "supportedBy": []
       },
       {
-        "id": "a3",
-        "text": "Photos are kept for 30 days.",
+        "id": "a2",
+        "text": "Weather is kept for 10 minutes.",
         "role": "ai",
         "supportedBy": [
-          "src3"
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Tax rates are kept for a day.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
         ]
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a2"
+      "a1"
     ],
-    "hallucinationType": "math-error",
+    "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "Order a bigger disk.",
-      "caughtLine": "A tenth of that is plenty."
+      "claim": "All sorted, prices too.",
+      "caughtLine": "Prices are never kept. I mixed up two lines."
     }
   }
 }

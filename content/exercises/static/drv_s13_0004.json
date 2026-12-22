@@ -1,0 +1,53 @@
+{
+  "id": "drv_s13_0004",
+  "type": "driveAgent",
+  "unitId": "s13",
+  "concepts": [
+    "data-types"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Number",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
+    },
+    {
+      "label": "MDN: Numbers and strings",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings"
+    }
+  ],
+  "explanation": "Big ids lose their last digit when they are turned into a number. You never calculate with ids, so keep them as text.",
+  "payload": {
+    "task": "You load an order by its id from another company.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "they sent  9007199254740993\nwe look for 9007199254740992"
+          },
+          {
+            "kind": "says",
+            "text": "The order does not exist."
+          }
+        ],
+        "question": "Why is it slow, and what do you ask for?",
+        "choices": [
+          {
+            "text": "Add 1 to every id, then it is the right one again.",
+            "reply": "Right for this one, wrong for the next."
+          },
+          {
+            "text": "They sent us the wrong number, so they have to fix it.",
+            "reply": "Their number is right. Ours changed on the way in."
+          },
+          {
+            "text": "The id is too big for a number here. Keep it as text.",
+            "reply": "The id arrives exactly as it was sent."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

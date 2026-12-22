@@ -2,11 +2,13 @@ import Brand
 import DesignSystem
 import SwiftUI
 
-/// The popover from a boss level node (docs/19-screens.md, S32): the task, the step count,
+/// The sheet from a boss level node (docs/19-screens.md, S32): the task, the step count,
 /// and Start. Free learners try the first step, then see the paywall (S33).
 struct BossStartCard: View {
     let node: PathModel.Node
     let onStart: () -> Void
+    /// Set when the card is in a sheet: adds "Not now".
+    var onNotNow: (() -> Void)?
 
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
 
@@ -27,6 +29,7 @@ struct BossStartCard: View {
                     Text("\(node.questionCount) steps in one real task")
                         .font(LearnFont.footnote)
                         .foregroundStyle(LearnColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let minutes = node.estimatedMinutes {
                     Text("About \(minutes) min")
@@ -35,6 +38,7 @@ struct BossStartCard: View {
                 }
             }
             button
+            if let onNotNow { SecondaryButton("Not now", action: onNotNow) }
             if !isPaid {
                 Text("The full boss level is part of \(Brand.appName) \(Brand.paidPlanName).")
                     .font(LearnFont.footnote)
@@ -42,8 +46,6 @@ struct BossStartCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(Spacing.card)
-        .frame(minWidth: Size.popoverMinWidth)
     }
 
     @ViewBuilder
@@ -59,27 +61,36 @@ struct BossStartCard: View {
 }
 
 #Preview("Free") {
-    BossStartCard(
-        node: PathModel.Node(id: "u06-boss", kind: .boss, title: "Fact-check the news summary", state: .available,
-                             lessonsInUnit: 6, estimatedMinutes: 6, questionCount: 4),
-        onStart: {}
-    )
+    ScrollingSheetContent {
+        BossStartCard(
+            node: PathModel.Node(id: "u06-boss", kind: .boss, title: "Fact-check the news summary", state: .available,
+                                 lessonsInUnit: 6, estimatedMinutes: 6, questionCount: 4),
+            onStart: {},
+            onNotNow: {}
+        )
+    }
 }
 
 #Preview("Beaten, dark") {
-    BossStartCard(
-        node: PathModel.Node(id: "u06-boss", kind: .boss, title: "Fact-check the news summary", state: .complete,
-                             lessonsInUnit: 6, estimatedMinutes: 6, questionCount: 4),
-        onStart: {}
-    )
+    ScrollingSheetContent {
+        BossStartCard(
+            node: PathModel.Node(id: "u06-boss", kind: .boss, title: "Fact-check the news summary", state: .complete,
+                                 lessonsInUnit: 6, estimatedMinutes: 6, questionCount: 4),
+            onStart: {},
+            onNotNow: {}
+        )
+    }
     .preferredColorScheme(.dark)
 }
 
 #Preview("Largest Dynamic Type") {
-    BossStartCard(
-        node: PathModel.Node(id: "u06-boss", kind: .boss, title: "Fact-check the news summary", state: .available,
-                             lessonsInUnit: 6, estimatedMinutes: 6, questionCount: 4),
-        onStart: {}
-    )
+    ScrollingSheetContent {
+        BossStartCard(
+            node: PathModel.Node(id: "u06-boss", kind: .boss, title: "Fact-check the news summary", state: .available,
+                                 lessonsInUnit: 6, estimatedMinutes: 6, questionCount: 4),
+            onStart: {},
+            onNotNow: {}
+        )
+    }
     .dynamicTypeSize(.accessibility5)
 }

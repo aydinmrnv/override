@@ -3,45 +3,45 @@
   "type": "driveAgent",
   "unitId": "s11",
   "concepts": [
-    "skills"
+    "hash-maps"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Extend Claude with skills",
-      "url": "https://code.claude.com/docs/en/skills"
+      "label": "MDN: Keyed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MIT 6.006: Hashing",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec4/"
     }
   ],
-  "explanation": "If you paste it twice, make it a skill. It loads only when it is used.",
+  "explanation": "Build the map once, then every lookup takes about one step.",
   "payload": {
-    "task": "Every release you paste the same 12 steps into the chat.",
+    "task": "Each message needs the name of its sender. Searching the list of 50,000 users is slow.",
     "steps": [
       {
         "agent": [
           {
             "kind": "says",
-            "text": "Ready. What are the release steps?"
+            "text": "I could sort the users, buy a faster server, or build a map from id to user."
           }
         ],
         "choices": [
           {
-            "text": "Save the steps as a skill called \"release\".",
-            "reply": "From now on: /release. All 12, every time."
+            "text": "Sort the users by id, so the search ends a bit earlier.",
+            "reply": "Better than before. It still searches for every single message."
           },
           {
-            "text": "Paste them again.",
-            "reply": "Today you forget step 7. Step 7 was the backup."
+            "text": "Build the map once, then look up each sender by id.",
+            "reply": "500 messages, 500 quick lookups."
           },
           {
-            "text": "Put all 12 in CLAUDE.md.",
-            "reply": "They load in every session, even when you fix a typo."
+            "text": "Get the faster server, that helps every part of the app.",
+            "reply": "Twice the price, and the same millions of steps."
           }
         ],
-        "answerIndex": 0,
+        "answerIndex": 1,
         "question": "What do you do next?"
       }
     ]

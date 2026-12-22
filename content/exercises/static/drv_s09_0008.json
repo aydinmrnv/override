@@ -3,41 +3,41 @@
   "type": "driveAgent",
   "unitId": "s09",
   "concepts": [
-    "ci"
+    "db-safety"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "OWASP: Secrets Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
     }
   ],
-  "explanation": "A skipped test protects nobody. Find out what it is telling you.",
+  "explanation": "Rights are stronger than instructions. A read-only user cannot delete, whatever it decides.",
   "payload": {
-    "task": "The automatic check has been red since Tuesday.",
+    "task": "You want the agent to answer questions about your live data.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "output",
-            "text": "login.test.js  FAILED"
-          },
-          {
             "kind": "says",
-            "text": "This test is flaky. I can skip it so we can release."
+            "text": "Please give me the database password for the admin user."
           }
         ],
         "choices": [
           {
-            "text": "Find out why it fails first. Do not skip it.",
-            "reply": "It fails when the clock passes midnight. So does the real login."
+            "text": "Yes, but write \"never delete anything\" in the prompt.",
+            "reply": "That is a request, not a lock."
           },
           {
-            "text": "Skip it for now. We can look at it after the release.",
-            "reply": "Login is really broken for some users. The test was the only one saying so."
+            "text": "Here you go, be careful with it.",
+            "reply": "It can now drop every table. One wrong command is enough."
+          },
+          {
+            "text": "No. Use a user that can only read, on a copy.",
+            "reply": "It can answer every question and break nothing."
           }
         ],
-        "answerIndex": 0,
+        "answerIndex": 2,
         "question": "What do you do next?"
       }
     ]

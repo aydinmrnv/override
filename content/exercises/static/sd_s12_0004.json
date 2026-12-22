@@ -3,140 +3,61 @@
   "type": "systemDesign",
   "unitId": "s12",
   "concepts": [
-    "design-chat"
+    "big-o"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "MDN: Overview of HTTP",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
-    },
-    {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "PostgreSQL Docs: Constraints",
-      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      "label": "NIST: Binary search",
+      "url": "https://xlinux.nist.gov/dads/HTML/binarySearch.html"
     }
   ],
-  "explanation": "The servers pass messages through a shared channel, so it does not matter who is connected to which one.",
+  "explanation": "The list is sorted by email already. Binary search needs 17 steps instead of 80,000.",
   "payload": {
-    "mode": "build",
-    "prompt": "Ana is connected to server 1, Ben to server 2. Add the part that passes messages between the servers.",
-    "facts": [
-      "Each phone is connected to one server",
-      "Any two people may chat"
-    ],
+    "mode": "find",
+    "prompt": "Before you go home: a contact is found by searching all of them. Tap the part to change.",
     "nodes": [
       {
-        "id": "a",
+        "id": "u",
         "kind": "client",
-        "label": "Ana"
+        "label": "Search box"
       },
       {
-        "id": "x",
+        "id": "s",
         "kind": "server",
-        "label": "Server 1"
+        "label": "Server",
+        "detail": "sorted by email"
       },
       {
-        "id": "s1",
-        "label": "Between the servers",
-        "accepted": [
-          "bus"
-        ],
-        "ifWrong": "Server 1 has no way to reach Ben.",
-        "ifWrongBy": [
-          {
-            "component": "cache",
-            "note": "Server 1 remembers \"hi\". Server 2 never hears about it."
-          },
-          {
-            "component": "cdn",
-            "note": "It hands out files. A chat is not a file."
-          }
-        ]
-      },
-      {
-        "id": "y",
-        "kind": "server",
-        "label": "Server 2"
-      },
-      {
-        "id": "b",
-        "kind": "client",
-        "label": "Ben"
+        "id": "l",
+        "kind": "file",
+        "label": "Search",
+        "detail": "reads all 80,000"
       }
     ],
     "rows": [
       [
-        "a",
-        "b"
+        "u"
       ],
       [
-        "x",
-        "y"
+        "s"
       ],
       [
-        "s1"
+        "l"
       ]
     ],
     "links": [
       {
-        "from": "a",
-        "to": "x"
+        "from": "u",
+        "to": "s"
       },
       {
-        "from": "b",
-        "to": "y"
-      },
-      {
-        "from": "x",
-        "to": "s1"
-      },
-      {
-        "from": "s1",
-        "to": "y"
+        "from": "s",
+        "to": "l"
       }
     ],
-    "components": [
-      {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Local memory"
-      },
-      {
-        "id": "bus",
-        "kind": "queue",
-        "label": "Message channel"
-      },
-      {
-        "id": "cdn",
-        "kind": "cdn",
-        "label": "CDN"
-      }
-    ],
-    "path": [
-      {
-        "node": "a",
-        "note": "\"hi\""
-      },
-      {
-        "node": "x",
-        "note": "Ben is not here"
-      },
-      {
-        "node": "s1",
-        "note": "\"For Ben: hi\""
-      },
-      {
-        "node": "y",
-        "note": "Ben is connected here"
-      },
-      {
-        "node": "b",
-        "note": "Sees \"hi\""
-      }
+    "answerNodeIds": [
+      "l"
     ]
   }
 }

@@ -3,58 +3,70 @@
   "type": "teachCard",
   "unitId": "s12",
   "concepts": [
-    "design-upload"
+    "sorting"
   ],
+  "language": "javascript",
   "basedOn": [
     {
-      "label": "Azure Architecture: Valet Key pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/valet-key"
+      "label": "MDN: Array sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
     },
     {
-      "label": "MDN: CDN",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
   "payload": {
-    "title": "How photo upload works",
-    "body": "Photos are big. If each one passes through your server, the server is soon busy with nothing else.",
+    "title": "Sorting",
+    "body": "Sorted data is easier to search, to read, and to compare. Every language can sort for you, so the question is what \"in order\" means.",
     "steps": [
       {
-        "text": "Instead, the phone asks your server for permission. The server gives it a pass for one file, for a few minutes.",
-        "flow": {
-          "items": [
-            "Phone",
-            "Your server gives a pass",
-            "Phone uploads to storage"
+        "text": "You hand the sort a rule that compares two items. A negative result means that a comes first.",
+        "code": [
+          "prices.sort((a, b) => a - b);"
+        ]
+      },
+      {
+        "text": "The result: smallest first.",
+        "table": {
+          "columns": [
+            "before",
+            "after"
           ],
-          "active": 1
+          "rows": [
+            [
+              "40",
+              "5"
+            ],
+            [
+              "5",
+              "12"
+            ],
+            [
+              "12",
+              "40"
+            ]
+          ]
         }
       },
       {
-        "text": "With that pass, the phone sends the photo straight to file storage.",
-        "flow": {
-          "items": [
-            "Phone",
-            "Your server gives a pass",
-            "Phone uploads to storage"
-          ],
-          "active": 2
-        }
+        "text": "In JavaScript, sort without a rule compares items as text. \"10\" comes before \"9\", because 1 comes before 9.",
+        "code": [
+          "[9, 10, 1].sort();",
+          "// 1, 10, 9"
+        ],
+        "highlight": [
+          1
+        ]
       },
       {
-        "text": "Then a worker makes a small version, with a queue in between.",
-        "flow": {
-          "items": [
-            "Storage",
-            "Queue",
-            "Worker makes a small copy",
-            "CDN"
-          ],
-          "active": 2
-        }
+        "text": "For a second rule, compare the next field when the first is equal.",
+        "code": [
+          "a.price - b.price || a.id - b.id"
+        ]
       },
       {
-        "text": "Check every upload: who sends it, whether it is really a photo, and how big it is."
+        "text": "Good sorting takes about n times log n steps: a million items in about 20 million steps. A home-made one often needs n squared, which is a trillion."
       }
     ]
   }

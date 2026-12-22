@@ -1,0 +1,66 @@
+{
+  "id": "sd_s13_0003",
+  "type": "systemDesign",
+  "unitId": "s13",
+  "concepts": [
+    "threads"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    }
+  ],
+  "explanation": "It is waiting, not working. More cores would not help, but loading many pages at once would.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Loading 500 web pages takes 4 minutes. Tap what the program spends its time on.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "server",
+        "label": "Your program",
+        "detail": "2% busy"
+      },
+      {
+        "id": "n",
+        "kind": "service",
+        "label": "Other websites",
+        "detail": "98% waiting"
+      },
+      {
+        "id": "d",
+        "kind": "storage",
+        "label": "Disk",
+        "detail": "almost idle"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "n",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "n"
+      },
+      {
+        "from": "p",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "n"
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "sth_s14_0101",
+  "type": "spotHallucination",
+  "unitId": "s14",
+  "concepts": [
+    "commits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Pro Git",
+      "url": "https://git-scm.com/book/en/v2"
+    }
+  ],
+  "explanation": "There is no test file in the list. Ask for one before you merge.",
+  "payload": {
+    "task": "What is in this commit?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "menu.js    +12 -3",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "menu.css   +4 -0",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "message: \"Add search box to menu\"",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "It changes two files.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "It adds a test for the search box.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "It adds a search box.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "invented-fact",
+    "ai": {
+      "claim": "Search box, tested and done.",
+      "caughtLine": "No test in there. I only wished for it."
+    }
+  }
+}

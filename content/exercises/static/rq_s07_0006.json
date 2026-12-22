@@ -1,0 +1,209 @@
+{
+  "id": "rq_s07_0006",
+  "type": "runQuery",
+  "unitId": "s07",
+  "concepts": [
+    "sql-group"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    }
+  ],
+  "explanation": "Keep the paid rows, then add up their totals. 40 and 25 make 65.",
+  "payload": {
+    "prompt": "How much money came in from paid orders?",
+    "tables": [
+      {
+        "name": "orders",
+        "columns": [
+          "id",
+          "status",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "paid",
+            "40"
+          ],
+          [
+            "2",
+            "open",
+            "15"
+          ],
+          [
+            "3",
+            "paid",
+            "25"
+          ],
+          [
+            "4",
+            "canceled",
+            "60"
+          ],
+          [
+            "5",
+            "open",
+            "30"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT {{0}}",
+      "FROM orders",
+      "WHERE {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "COUNT(*)",
+          "SUM(total)",
+          "MAX(total)"
+        ]
+      },
+      {
+        "options": [
+          "status = 'open'",
+          "total > 0",
+          "status = 'paid'"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      2
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "5"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          2
+        ],
+        "columns": [
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "SUM(total)"
+        ],
+        "rows": [
+          [
+            "45"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "SUM(total)"
+        ],
+        "rows": [
+          [
+            "170"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          2
+        ],
+        "columns": [
+          "SUM(total)"
+        ],
+        "rows": [
+          [
+            "65"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "MAX(total)"
+        ],
+        "rows": [
+          [
+            "30"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "MAX(total)"
+        ],
+        "rows": [
+          [
+            "60"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          2
+        ],
+        "columns": [
+          "MAX(total)"
+        ],
+        "rows": [
+          [
+            "40"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "tc_s15_0001",
+  "type": "teachCard",
+  "unitId": "s15",
+  "concepts": [
+    "load-balancing"
+  ],
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    },
+    {
+      "label": "Azure Architecture: Health Endpoint Monitoring pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+    }
+  ],
+  "payload": {
+    "title": "From one server to many",
+    "body": "One server can only handle so many visitors. You can buy a bigger one, or add more of the same size.",
+    "steps": [
+      {
+        "text": "With several servers, something has to share the visitors between them. That is a load balancer.",
+        "flow": {
+          "items": [
+            "Visitors",
+            "Load balancer",
+            "Server A, B, or C"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "It also checks which servers are healthy. If server B crashes, it sends everyone to A and C.",
+        "flow": {
+          "items": [
+            "Visitors",
+            "Load balancer",
+            "Server A or C"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Now look for a part that exists only once. If it stops, everything stops. That is called a single point of failure.",
+        "flow": {
+          "items": [
+            "Visitors",
+            "2 load balancers",
+            "3 servers",
+            "1 database"
+          ],
+          "active": 3
+        }
+      },
+      {
+        "text": "Files must not live on just one server either, or the other servers cannot find them. Put them in shared storage."
+      }
+    ]
+  }
+}

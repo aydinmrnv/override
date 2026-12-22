@@ -1,0 +1,78 @@
+{
+  "id": "sd_s14_0004",
+  "type": "systemDesign",
+  "unitId": "s14",
+  "concepts": [
+    "ci"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Docs: GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow"
+    },
+    {
+      "label": "GitHub Docs: About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    }
+  ],
+  "explanation": "Green only covers what is tested. Add a test that logs in, so this cannot come back.",
+  "payload": {
+    "mode": "find",
+    "prompt": "All checks are green, but users cannot log in after the update. Tap the box to improve.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "file",
+        "label": "Pull request"
+      },
+      {
+        "id": "c",
+        "kind": "worker",
+        "label": "Checks",
+        "detail": "no test for login"
+      },
+      {
+        "id": "m",
+        "kind": "file",
+        "label": "main"
+      },
+      {
+        "id": "l",
+        "kind": "server",
+        "label": "Live app"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "c"
+      ],
+      [
+        "m"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "l"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

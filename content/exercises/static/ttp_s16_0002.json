@@ -1,0 +1,53 @@
+{
+  "id": "ttp_s16_0002",
+  "type": "tapThePart",
+  "unitId": "s16",
+  "concepts": [
+    "idempotency"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN Glossary: Idempotent",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+    },
+    {
+      "label": "Stripe Docs: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    }
+  ],
+  "explanation": "Setting an address or deleting a note twice ends the same way. Adding $10 or posting twice does not.",
+  "payload": {
+    "prompt": "Tap the requests that are safe to repeat.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "Set the address to \"5 Main St\"",
+        "role": "user"
+      },
+      {
+        "id": "s2",
+        "text": "Add $10 to the balance",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "Delete note 5",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "Post a new comment",
+        "role": "user",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s1",
+      "s3"
+    ],
+    "allowsMultiple": true
+  }
+}

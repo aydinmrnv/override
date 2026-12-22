@@ -1,0 +1,75 @@
+{
+  "id": "sth_s13_0101",
+  "type": "spotHallucination",
+  "unitId": "s13",
+  "concepts": [
+    "memory-model"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: JavaScript data types and data structures",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+    }
+  ],
+  "explanation": "The log shows that memory grows, not why. The cause still has to be found.",
+  "payload": {
+    "task": "Read this server log.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "08:00 memory 400 MB",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "12:00 memory 900 MB",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "16:00 memory 1,400 MB",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The photo upload causes it.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a2",
+        "text": "Memory went up all day.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2",
+          "src3"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "It grew by 500 MB every 4 hours.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2",
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a1"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Case closed: it is the photos.",
+      "caughtLine": "That was a guess. The log names nobody."
+    }
+  }
+}

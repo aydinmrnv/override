@@ -3,74 +3,90 @@
   "type": "systemDesign",
   "unitId": "s10",
   "concepts": [
-    "prompt-injection"
+    "auth-basics"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: LLM Prompt Injection Prevention",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
-    },
-    {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "OWASP: Session Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
     }
   ],
-  "explanation": "Strangers write that text, and the bot reads it. Treat every email as untrusted.",
+  "explanation": "The password is used once. After that, the session id says who you are.",
   "payload": {
-    "mode": "find",
-    "prompt": "Your support bot reads emails from customers. Tap where a stranger could slip in fake instructions.",
+    "mode": "trace",
+    "prompt": "Ana logs in, then opens her orders. Tap the path of the second request.",
     "nodes": [
       {
-        "id": "m",
+        "id": "b",
         "kind": "client",
-        "label": "Email",
-        "detail": "anyone can write one"
+        "label": "Ana's browser",
+        "detail": "has a cookie"
       },
       {
-        "id": "a",
-        "kind": "agent",
-        "label": "Support bot"
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
       },
       {
-        "id": "o",
-        "kind": "tool",
-        "label": "Order lookup"
+        "id": "k",
+        "kind": "cache",
+        "label": "Sessions",
+        "detail": "id: Ana"
       },
       {
-        "id": "r",
-        "kind": "tool",
-        "label": "Refund tool"
+        "id": "d",
+        "kind": "database",
+        "label": "Orders"
       }
     ],
     "rows": [
       [
-        "m"
+        "b"
       ],
       [
-        "a"
+        "s"
       ],
       [
-        "o",
-        "r"
+        "k",
+        "d"
       ]
     ],
     "links": [
       {
-        "from": "m",
-        "to": "a"
+        "from": "b",
+        "to": "s"
       },
       {
-        "from": "a",
-        "to": "o"
+        "from": "s",
+        "to": "k"
       },
       {
-        "from": "a",
-        "to": "r"
+        "from": "s",
+        "to": "d"
       }
     ],
-    "answerNodeIds": [
-      "m"
+    "path": [
+      {
+        "node": "b",
+        "note": "Sends the cookie"
+      },
+      {
+        "node": "s",
+        "note": "Reads the session id"
+      },
+      {
+        "node": "k",
+        "note": "This id belongs to Ana"
+      },
+      {
+        "node": "s",
+        "note": "Now it knows who is asking"
+      },
+      {
+        "node": "d",
+        "note": "Returns only Ana's orders"
+      }
     ]
   }
 }

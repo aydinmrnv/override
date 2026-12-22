@@ -1,0 +1,77 @@
+{
+  "id": "sd_s15_0004",
+  "type": "systemDesign",
+  "unitId": "s15",
+  "concepts": [
+    "stateless"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    },
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    }
+  ],
+  "explanation": "The cart lives in one server's memory. The next click may land on the other server.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Since you added a second server, users sometimes lose their cart. Tap the box that keeps the cart only for itself.",
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Shopper"
+      },
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A",
+        "detail": "cart in memory"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B",
+        "detail": "never saw the cart"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "l"
+      ],
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "l",
+        "to": "b"
+      }
+    ],
+    "answerNodeIds": [
+      "a"
+    ]
+  }
+}

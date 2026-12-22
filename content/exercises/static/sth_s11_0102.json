@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s11",
   "concepts": [
-    "subagents"
+    "trees"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Connect to tools via MCP",
-      "url": "https://code.claude.com/docs/en/mcp"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     }
   ],
-  "explanation": "Helper C ran out of time, so a third of the site is unchecked.",
+  "explanation": "120 plus 45 is 165. Add the numbers yourself when it matters.",
   "payload": {
-    "task": "What did the helpers report?",
+    "task": "Describe this folder.",
     "source": [
       {
         "id": "src1",
-        "text": "Helper A: 3 slow pages found",
+        "text": "Trips/",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "Helper B: 0 slow pages found",
+        "text": "  Rome/ 120 photos",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Helper C: stopped, ran out of time",
+        "text": "  Oslo/ 45 photos",
         "role": "source",
         "break": true
       }
@@ -37,35 +37,38 @@
     "answer": [
       {
         "id": "a1",
-        "text": "Helper A found 3 slow pages.",
+        "text": "Trips has two folders.",
         "role": "ai",
         "supportedBy": [
-          "src1"
+          "src1",
+          "src2",
+          "src3"
         ]
       },
       {
         "id": "a2",
-        "text": "All helpers finished.",
+        "text": "Rome has the most photos.",
         "role": "ai",
-        "supportedBy": []
+        "supportedBy": [
+          "src2",
+          "src3"
+        ]
       },
       {
         "id": "a3",
-        "text": "Helper B found none.",
+        "text": "There are 175 photos in total.",
         "role": "ai",
-        "supportedBy": [
-          "src2"
-        ]
+        "supportedBy": []
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a2"
+      "a3"
     ],
-    "hallucinationType": "unsupported-by-source",
+    "hallucinationType": "math-error",
     "ai": {
-      "claim": "Full sweep, whole site.",
-      "caughtLine": "Two thirds of a sweep."
+      "claim": "175 beautiful memories.",
+      "caughtLine": "165. I counted ten that do not exist."
     }
   }
 }

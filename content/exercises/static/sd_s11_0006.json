@@ -3,137 +3,109 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "unattended-runs"
+    "graphs"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MIT 6.006: Breadth-First Search",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec9/"
     },
     {
-      "label": "Anthropic: Effective harnesses for long-running agents",
-      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "Let it do the work at night, and keep the last step for a person.",
+  "explanation": "Through the station there is one stop in between. The other way has three.",
   "payload": {
-    "mode": "build",
-    "prompt": "An agent fixes small bugs at night. Add the last step before a fix goes live.",
-    "facts": [
-      "It works while you sleep",
-      "You start at 9:00"
-    ],
+    "mode": "trace",
+    "prompt": "Which way from Home to Work has the fewest stops? Tap it.",
     "nodes": [
       {
-        "id": "q",
-        "kind": "file",
-        "label": "Bug list"
+        "id": "h",
+        "kind": "item",
+        "label": "Home"
       },
       {
         "id": "a",
-        "kind": "agent",
-        "label": "Agent"
+        "kind": "item",
+        "label": "Park"
       },
       {
-        "id": "t",
-        "kind": "tool",
-        "label": "Tests"
+        "id": "b",
+        "kind": "item",
+        "label": "Station"
       },
       {
-        "id": "s1",
-        "label": "Before release",
-        "accepted": [
-          "you"
-        ],
-        "ifWrong": "Nobody looked before it went live.",
-        "ifWrongBy": [
-          {
-            "component": "auto",
-            "note": "The tests were green. Nobody had a test for this one."
-          },
-          {
-            "component": "a2",
-            "note": "It wrote the change. Of course it approves."
-          }
-        ]
+        "id": "c",
+        "kind": "item",
+        "label": "Market"
       },
       {
-        "id": "l",
-        "kind": "server",
-        "label": "Live app"
+        "id": "d",
+        "kind": "item",
+        "label": "School"
+      },
+      {
+        "id": "w",
+        "kind": "item",
+        "label": "Work"
       }
     ],
     "rows": [
       [
-        "q"
+        "h"
       ],
       [
         "a",
-        "t"
+        "b"
       ],
       [
-        "s1"
+        "c",
+        "d"
       ],
       [
-        "l"
+        "w"
       ]
     ],
     "links": [
       {
-        "from": "q",
+        "from": "h",
         "to": "a"
       },
       {
+        "from": "h",
+        "to": "b"
+      },
+      {
         "from": "a",
-        "to": "t"
+        "to": "c"
       },
       {
-        "from": "t",
-        "to": "s1"
+        "from": "c",
+        "to": "d"
       },
       {
-        "from": "s1",
-        "to": "l"
-      }
-    ],
-    "components": [
-      {
-        "id": "auto",
-        "kind": "gateway",
-        "label": "Auto-release"
+        "from": "d",
+        "to": "w"
       },
       {
-        "id": "a2",
-        "kind": "agent",
-        "label": "The same agent"
-      },
-      {
-        "id": "you",
-        "kind": "client",
-        "label": "You, at 9:00"
+        "from": "b",
+        "to": "w"
       }
     ],
     "path": [
       {
-        "node": "q",
-        "note": "Three small bugs"
+        "node": "h",
+        "note": "Start here"
       },
       {
-        "node": "a",
-        "note": "Fixes them"
+        "node": "b",
+        "note": "One stop"
       },
       {
-        "node": "t",
-        "note": "All green"
-      },
-      {
-        "node": "s1",
-        "note": "Two are fine, one goes back"
-      },
-      {
-        "node": "l",
-        "note": "Two fixes go live"
+        "node": "w",
+        "note": "You are there"
       }
     ]
   }

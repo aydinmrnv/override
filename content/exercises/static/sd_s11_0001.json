@@ -3,120 +3,71 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "tools-mcp"
+    "lists"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Connect to tools via MCP",
-      "url": "https://code.claude.com/docs/en/mcp"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Anthropic: Building effective agents",
-      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "MCP is a common way to plug tools and data into an agent.",
+  "explanation": "Hello is 0, Yellow is 1, Clocks is 2.",
   "payload": {
-    "mode": "build",
-    "prompt": "You keep copying tickets into the chat by hand. Add the part that lets the agent read them itself.",
-    "facts": [
-      "Tickets live in your issue tracker",
-      "It should read them by itself"
-    ],
+    "mode": "find",
+    "prompt": "You want the song at index 2. Tap it.",
     "nodes": [
       {
+        "id": "l",
+        "kind": "item",
+        "label": "songs"
+      },
+      {
         "id": "a",
-        "kind": "agent",
-        "label": "Agent"
+        "kind": "item",
+        "label": "Hello"
       },
       {
-        "id": "s1",
-        "label": "Connects the two",
-        "accepted": [
-          "mcp"
-        ],
-        "ifWrong": "It still can't see the tickets.",
-        "ifWrongBy": [
-          {
-            "component": "paste",
-            "note": "It works. You are now the slowest part of the system."
-          },
-          {
-            "component": "cache",
-            "note": "There is nothing to remember. It never saw a ticket."
-          }
-        ]
+        "id": "b",
+        "kind": "item",
+        "label": "Yellow"
       },
       {
-        "id": "t",
-        "kind": "service",
-        "label": "Issue tracker"
+        "id": "c",
+        "kind": "item",
+        "label": "Clocks"
       }
     ],
     "rows": [
       [
-        "a"
+        "l"
       ],
       [
-        "s1"
-      ],
-      [
-        "t"
+        "a",
+        "b",
+        "c"
       ]
     ],
     "links": [
       {
-        "from": "a",
-        "to": "s1"
+        "from": "l",
+        "to": "a"
       },
       {
-        "from": "s1",
-        "to": "t"
+        "from": "l",
+        "to": "b"
+      },
+      {
+        "from": "l",
+        "to": "c"
       }
     ],
-    "components": [
-      {
-        "id": "paste",
-        "kind": "client",
-        "label": "You, copying text"
-      },
-      {
-        "id": "mcp",
-        "kind": "tool",
-        "label": "MCP server"
-      },
-      {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Cache"
-      }
-    ],
-    "path": [
-      {
-        "node": "a",
-        "note": "\"What is ticket 412?\""
-      },
-      {
-        "node": "s1",
-        "note": "Offers a tool: read ticket"
-      },
-      {
-        "node": "t",
-        "note": "Returns ticket 412"
-      },
-      {
-        "node": "s1",
-        "note": "Passes it back"
-      },
-      {
-        "node": "a",
-        "note": "Starts on the fix"
-      }
+    "answerNodeIds": [
+      "c"
     ]
   }
 }

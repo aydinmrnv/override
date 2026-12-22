@@ -3,98 +3,104 @@
   "type": "systemDesign",
   "unitId": "s08",
   "concepts": [
-    "rate-limits"
+    "db-constraints"
   ],
   "difficulty": 3,
   "basedOn": [
     {
-      "label": "Azure Architecture: Throttling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+      "label": "Microsoft Learn: Database normalization description",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
     },
     {
-      "label": "MDN: HTTP response status codes",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Foreign Keys",
+      "url": "https://www.postgresql.org/docs/current/tutorial-fk.html"
     }
   ],
-  "explanation": "A limit per caller keeps one from using up what belongs to all.",
+  "explanation": "A unique rule on doctor and time lets the database refuse the second booking.",
   "payload": {
     "mode": "build",
-    "prompt": "One script sends 5,000 requests a second, and everyone else gets errors. Add the part that limits it.",
+    "prompt": "Two patients pick Dr. Lee at 9:00 in the same second. Finish the design.",
     "facts": [
-      "A normal user sends 1 or 2 a second",
-      "The script's owner is a paying customer"
+      "The app checks if 9:00 is free",
+      "Both checks say yes"
     ],
     "nodes": [
       {
-        "id": "a",
+        "id": "p",
         "kind": "client",
-        "label": "Users"
+        "label": "Two patients"
       },
       {
-        "id": "b",
-        "kind": "client",
-        "label": "The script"
+        "id": "a",
+        "kind": "server",
+        "label": "Booking app"
       },
       {
         "id": "s1",
-        "label": "At the front door",
+        "label": "One visit per slot",
         "accepted": [
-          "lim"
+          "uniq"
         ],
-        "ifWrong": "The script takes every slot. Users see errors.",
+        "ifWrong": "Two patients in one room at 9:00.",
         "ifWrongBy": [
           {
             "component": "queue",
-            "note": "The line fills with the script's requests. Users wait behind 5,000 of them."
+            "note": "They wait in line. Then both get saved."
           },
           {
-            "component": "rep",
-            "note": "More room, and the script fills that too."
+            "component": "mail",
+            "note": "Two friendly emails for the same time."
           }
         ]
       },
       {
-        "id": "s",
-        "kind": "server",
-        "label": "API"
+        "id": "v",
+        "kind": "database",
+        "label": "visits"
       }
     ],
     "rows": [
       [
-        "a",
-        "b"
+        "p"
+      ],
+      [
+        "a"
       ],
       [
         "s1"
       ],
       [
-        "s"
+        "v"
       ]
     ],
     "links": [
+      {
+        "from": "p",
+        "to": "a"
+      },
       {
         "from": "a",
         "to": "s1"
       },
       {
-        "from": "b",
-        "to": "s1"
-      },
-      {
         "from": "s1",
-        "to": "s"
+        "to": "v"
       }
     ],
     "components": [
       {
-        "id": "lim",
+        "id": "uniq",
         "kind": "gateway",
-        "label": "Rate limiter"
+        "label": "Unique rule"
       },
       {
-        "id": "rep",
-        "kind": "replica",
-        "label": "Read replica"
+        "id": "mail",
+        "kind": "service",
+        "label": "Email service"
       },
       {
         "id": "queue",
@@ -104,24 +110,20 @@
     ],
     "path": [
       {
-        "node": "b",
-        "note": "Request 11 in one second"
-      },
-      {
-        "node": "s1",
-        "note": "Over the limit: 429, try later"
+        "node": "p",
+        "note": "Both pick 9:00"
       },
       {
         "node": "a",
-        "note": "Request 1 in one second"
+        "note": "Tries to save both"
       },
       {
         "node": "s1",
-        "note": "Fine, go ahead"
+        "note": "doctor_id and starts_at exist already"
       },
       {
-        "node": "s",
-        "note": "Answers the user"
+        "node": "a",
+        "note": "Offers 9:30 instead"
       }
     ]
   }

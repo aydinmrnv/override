@@ -3,50 +3,42 @@
   "type": "driveAgent",
   "unitId": "s10",
   "concepts": [
-    "permissions"
+    "background-jobs"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Configure permissions",
-      "url": "https://code.claude.com/docs/en/permissions"
-    },
-    {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
     }
   ],
-  "explanation": "Allow the boring things, so the important questions get your attention.",
+  "explanation": "Jobs that come in faster than they go out never catch up. Watch the length of the queue.",
   "payload": {
-    "task": "It asks again and again for permission.",
+    "task": "The queue is growing.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "runs",
-            "text": "npm run lint"
-          },
-          {
-            "kind": "says",
-            "text": "May I? (request 34 today)"
+            "kind": "output",
+            "text": "09:00  waiting: 20\n10:00  waiting: 900\n11:00  waiting: 4,100\nworkers: 1"
           }
         ],
+        "question": "What do you do?",
         "choices": [
           {
-            "text": "Allow everything from now on. It has asked 34 times and it was always fine.",
-            "reply": "Request 35 deletes a branch. It did not have to ask."
+            "text": "Start more workers, and get a warning when it grows.",
+            "reply": "4 workers. By noon the queue is empty."
           },
           {
-            "text": "Always allow lint and tests. Keep asking for the rest.",
-            "reply": "34 questions become 3. You read those 3."
+            "text": "Delete the oldest jobs to catch up.",
+            "reply": "4,000 people never get their receipt."
           },
           {
-            "text": "Click yes without reading.",
-            "reply": "You are a very slow \"allow everything\"."
+            "text": "Nothing. The jobs are safe in the queue, so they can wait there.",
+            "reply": "They are. Today's emails arrive on Thursday."
           }
         ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
+        "answerIndex": 0
       }
     ]
   }

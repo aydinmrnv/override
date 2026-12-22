@@ -3,75 +3,102 @@
   "type": "teachCard",
   "unitId": "s12",
   "concepts": [
-    "design-shortener"
+    "big-o"
   ],
+  "language": "javascript",
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     },
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
   "payload": {
-    "title": "How to start a design",
-    "body": "A system design starts with questions, not with boxes. Let us design a link shortener: a short link that sends you to a long one.",
+    "title": "How much slower with more data?",
+    "body": "An algorithm is a list of steps that solves a problem. To compare two of them, do not measure seconds. Ask how the number of steps grows when the data grows.",
     "steps": [
       {
-        "text": "First, the numbers. Each new link gets about 100 clicks, so this system mostly reads.",
+        "text": "One step, however much data there is. Example: look up a key in a hash map. This is written O(1).",
         "table": {
-          "name": "what we know",
+          "name": "O(1)",
           "columns": [
-            "Question",
-            "Answer"
+            "items",
+            "steps"
           ],
           "rows": [
             [
-              "Clicks per link",
+              "10",
+              "1"
+            ],
+            [
+              "1000",
+              "1"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "One step for each item, such as searching a list. Twice the data takes twice the time. This is O(n), where n is the number of items.",
+        "table": {
+          "name": "O(n)",
+          "columns": [
+            "items",
+            "steps"
+          ],
+          "rows": [
+            [
+              "10",
+              "10"
+            ],
+            [
+              "1000",
+              "1000"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Each item with each other item, a loop inside a loop. Twice the data, four times the time. This is O(n^2), \"n squared\".",
+        "table": {
+          "name": "O(n^2)",
+          "columns": [
+            "items",
+            "steps"
+          ],
+          "rows": [
+            [
+              "10",
               "100"
             ],
             [
-              "Time to redirect",
-              "under 100 ms"
-            ],
-            [
-              "Click counts",
-              "may be late"
+              "1000",
+              "1000000"
             ]
           ]
         },
         "highlight": [
-          0
+          1
         ]
       },
       {
-        "text": "Then, what must always be true. Here: a link must never lead to the wrong page."
+        "text": "It looks like this in code.",
+        "code": [
+          "for (const a of people) {",
+          "  for (const b of people) {",
+          "    compare(a, b);",
+          "  }",
+          "}"
+        ],
+        "highlight": [
+          0,
+          1
+        ]
       },
       {
-        "text": "Now pick parts that fit. Many reads of the same links means a cache.",
-        "flow": {
-          "items": [
-            "Visitor",
-            "Redirect server",
-            "Cache with popular links",
-            "All links"
-          ],
-          "active": 2
-        }
-      },
-      {
-        "text": "Counting clicks may be late, so it goes in a queue and does not slow down the visitor.",
-        "flow": {
-          "items": [
-            "Redirect server",
-            "Queue",
-            "Counter",
-            "Totals"
-          ],
-          "active": 1
-        }
+        "text": "With 10 items you will not notice any of this. With 100,000 items, a loop in a loop means 10 billion steps."
       }
     ]
   }

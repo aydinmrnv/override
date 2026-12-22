@@ -1,0 +1,49 @@
+{
+  "id": "drv_s13_0008",
+  "type": "driveAgent",
+  "unitId": "s13",
+  "concepts": [
+    "threads"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    }
+  ],
+  "explanation": "Work can be split only if the parts do not wait for each other.",
+  "payload": {
+    "task": "The agent wants to make your calculation faster.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Each step needs the result of the step before. I will start 8 threads."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, 8 threads means that it will be 8 times faster.",
+            "reply": "7 threads wait for the first one. The time is the same."
+          },
+          {
+            "text": "Start 100 threads, some of them will surely be faster.",
+            "reply": "99 threads are waiting now."
+          },
+          {
+            "text": "That cannot be split. Make each step cheaper.",
+            "reply": "One slow step was done twice. Without it, half the time."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

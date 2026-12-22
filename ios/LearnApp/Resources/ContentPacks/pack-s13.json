@@ -1,0 +1,2445 @@
+{
+  "formatVersion": 1,
+  "unitId": "s13",
+  "version": 2,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s13",
+      "title": "How programs run",
+      "concepts": [
+        "memory-model",
+        "data-types",
+        "async",
+        "threads",
+        "race-conditions"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        },
+        {
+          "label": "MDN: Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        },
+        {
+          "label": "MDN: Number",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
+        },
+        {
+          "label": "MDN: Numbers and strings",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings"
+        },
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "MDN: Promise.all",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        }
+      ],
+      "lessonIds": [
+        "s13-l01",
+        "s13-l02",
+        "s13-l03",
+        "s13-l04",
+        "s13-l05"
+      ],
+      "checkpointLessonId": "s13-cp",
+      "bossLessonId": "s13-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s13-boss",
+      "unitId": "s13",
+      "title": "The photo app",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "MDN: Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        },
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "MDN: Promise.all",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s13_0006"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0012"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s13_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s13_0006"
+        }
+      ]
+    },
+    {
+      "id": "s13-cp",
+      "unitId": "s13",
+      "title": "Unit 13 checkpoint",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        },
+        {
+          "label": "MDN: Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        },
+        {
+          "label": "MDN: Number",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
+        },
+        {
+          "label": "MDN: Numbers and strings",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s13_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s13_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s13_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0006"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s13_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s13_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s13_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0007"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0011"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s13_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0009"
+        }
+      ]
+    },
+    {
+      "id": "s13-l01",
+      "unitId": "s13",
+      "title": "What is in memory",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        },
+        {
+          "label": "MDN: Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s13_0001"
+        },
+        {
+          "kind": "static",
+          "id": "po_s13_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s13_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s13_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0002"
+        }
+      ]
+    },
+    {
+      "id": "s13-l02",
+      "unitId": "s13",
+      "title": "Numbers and text",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "MDN: Number",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
+        },
+        {
+          "label": "MDN: Numbers and strings",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s13_0002"
+        },
+        {
+          "kind": "static",
+          "id": "po_s13_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s13_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s13_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0004"
+        }
+      ]
+    },
+    {
+      "id": "s13-l03",
+      "unitId": "s13",
+      "title": "Waiting without standing still",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "MDN: Promise.all",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s13_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s13_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s13_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s13_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0006"
+        }
+      ]
+    },
+    {
+      "id": "s13-l04",
+      "unitId": "s13",
+      "title": "Many things at once",
+      "step": "learnIdea",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s13_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0007"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s13_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s13_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0008"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s13_0004"
+        }
+      ]
+    },
+    {
+      "id": "s13-l05",
+      "unitId": "s13",
+      "title": "Race conditions",
+      "step": "checkAI",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s13_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s13_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0009"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s13_0005"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0010"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s13_0011"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "drv_s13_0001",
+      "type": "driveAgent",
+      "unitId": "s13",
+      "concepts": [
+        "memory-model"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        },
+        {
+          "label": "MDN: Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        }
+      ],
+      "explanation": "One shared object: change it for one, and it changes for all.",
+      "payload": {
+        "task": "Each new user starts with the same default settings. Ana turns on dark mode.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "user.settings = defaultSettings;"
+              },
+              {
+                "kind": "says",
+                "text": "Strange. Now everyone has dark mode."
+              }
+            ],
+            "question": "What happened?",
+            "choices": [
+              {
+                "text": "All users point to one settings object. Give each a copy.",
+                "reply": "Ana has dark mode. Everybody else keeps the light."
+              },
+              {
+                "text": "Dark mode was saved to the wrong user in the database.",
+                "reply": "Nothing was saved yet. It happens in memory."
+              },
+              {
+                "text": "The other users must have turned it on at the same time.",
+                "reply": "All 9,000 of them, in one second?"
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s13_0002",
+      "type": "driveAgent",
+      "unitId": "s13",
+      "concepts": [
+        "memory-model"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        }
+      ],
+      "explanation": "Memory that only goes up is a leak. More memory only buys time.",
+      "payload": {
+        "task": "The server crashes every night at 3.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "09:00 memory 300 MB\n15:00 memory 1,900 MB\n21:00 memory 3,400 MB\n03:00 crash: out of memory"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Restart it every night at 2, so it never gets that far.",
+                "reply": "It works, until a busy day fills it up by noon."
+              },
+              {
+                "text": "Buy twice the memory, that gives us a lot of room.",
+                "reply": "Now it crashes the night after."
+              },
+              {
+                "text": "Find out what keeps growing, and why it is never cleaned.",
+                "reply": "A list of all requests since the start. Nobody needed it."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s13_0003",
+      "type": "driveAgent",
+      "unitId": "s13",
+      "concepts": [
+        "data-types"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: Number",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
+        },
+        {
+          "label": "MDN: Numbers and strings",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings"
+        }
+      ],
+      "explanation": "Rounding hides the error. Whole cents never have one.",
+      "payload": {
+        "task": "The total in your shop is sometimes off by a cent.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "19.99 * 3 = 59.97\n0.1 + 0.7 = 0.7999999999999999"
+              },
+              {
+                "kind": "says",
+                "text": "I can round the total at the end."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Store prices in cents, as whole numbers.",
+                "reply": "1999 times 3 is 5997. Exactly."
+              },
+              {
+                "text": "Yes, round at the end. Nobody sees what is in between.",
+                "reply": "With 1,000 items, the small errors add up to a real cent."
+              },
+              {
+                "text": "Use more digits after the comma to be more exact.",
+                "reply": "0.7999999999999999 has 16 digits. It is still not 0.8."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s13_0004",
+      "type": "driveAgent",
+      "unitId": "s13",
+      "concepts": [
+        "data-types"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: Number",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
+        },
+        {
+          "label": "MDN: Numbers and strings",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings"
+        }
+      ],
+      "explanation": "Big ids lose their last digit when they are turned into a number. You never calculate with ids, so keep them as text.",
+      "payload": {
+        "task": "You load an order by its id from another company.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "they sent  9007199254740993\nwe look for 9007199254740992"
+              },
+              {
+                "kind": "says",
+                "text": "The order does not exist."
+              }
+            ],
+            "question": "Why is it slow, and what do you ask for?",
+            "choices": [
+              {
+                "text": "Add 1 to every id, then it is the right one again.",
+                "reply": "Right for this one, wrong for the next."
+              },
+              {
+                "text": "They sent us the wrong number, so they have to fix it.",
+                "reply": "Their number is right. Ours changed on the way in."
+              },
+              {
+                "text": "The id is too big for a number here. Keep it as text.",
+                "reply": "The id arrives exactly as it was sent."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s13_0005",
+      "type": "driveAgent",
+      "unitId": "s13",
+      "concepts": [
+        "async"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: Promise.all",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+        }
+      ],
+      "explanation": "One after the other adds up the waiting. Together, you wait only for the slowest.",
+      "payload": {
+        "task": "The start page takes 3 seconds.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "const news = await loadNews();    // 1 s\nconst shop = await loadShop();    // 1 s\nconst mail = await loadMail();    // 1 s"
+              }
+            ],
+            "question": "None of them needs the others. What do you ask for?",
+            "choices": [
+              {
+                "text": "Start all three at once, then wait for them together.",
+                "reply": "1 second: as long as the slowest one."
+              },
+              {
+                "text": "Remove the word await, so that nobody has to wait anymore.",
+                "reply": "The page is fast and empty."
+              },
+              {
+                "text": "Load the mail first, because that is what people want.",
+                "reply": "A different order, still 3 seconds."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s13_0006",
+      "type": "driveAgent",
+      "unitId": "s13",
+      "concepts": [
+        "async"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        }
+      ],
+      "explanation": "Await is for waiting. Hard work needs somewhere else to run.",
+      "payload": {
+        "task": "The app freezes for 5 seconds when you export a big file.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "exportFile()\n  5 seconds of math\n  no waiting for anything"
+              },
+              {
+                "kind": "says",
+                "text": "I will write await in front of it."
+              }
+            ],
+            "question": "Does that help?",
+            "choices": [
+              {
+                "text": "No. Move the math to another thread.",
+                "reply": "The export runs on the side. The app stays smooth."
+              },
+              {
+                "text": "No. Tell people not to touch the app for 5 seconds.",
+                "reply": "They touch it. Then they think that it has crashed."
+              },
+              {
+                "text": "Yes, await always keeps the app free for other things.",
+                "reply": "Await helps with waiting. Here, it works the whole time."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s13_0007",
+      "type": "driveAgent",
+      "unitId": "s13",
+      "concepts": [
+        "threads"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        }
+      ],
+      "explanation": "The photos do not need each other, so each core can take its share.",
+      "payload": {
+        "task": "You have 10,000 photos to make smaller. The computer has 8 cores.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "core 1: 100% busy\ncore 2 to 8: idle\ntime left: 80 minutes"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Use await for every photo, so that nothing blocks.",
+                "reply": "Resizing is work, not waiting. Still one core."
+              },
+              {
+                "text": "Buy a computer with 16 cores instead of these 8.",
+                "reply": "1 busy core, 15 idle ones."
+              },
+              {
+                "text": "Split the photos over 8 workers.",
+                "reply": "All 8 cores are busy. About 10 minutes."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s13_0008",
+      "type": "driveAgent",
+      "unitId": "s13",
+      "concepts": [
+        "threads"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        }
+      ],
+      "explanation": "Work can be split only if the parts do not wait for each other.",
+      "payload": {
+        "task": "The agent wants to make your calculation faster.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Each step needs the result of the step before. I will start 8 threads."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Good, 8 threads means that it will be 8 times faster.",
+                "reply": "7 threads wait for the first one. The time is the same."
+              },
+              {
+                "text": "Start 100 threads, some of them will surely be faster.",
+                "reply": "99 threads are waiting now."
+              },
+              {
+                "text": "That cannot be split. Make each step cheaper.",
+                "reply": "One slow step was done twice. Without it, half the time."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s13_0009",
+      "type": "driveAgent",
+      "unitId": "s13",
+      "concepts": [
+        "race-conditions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "explanation": "Answers can arrive in a different order than you asked. Check that each one still fits.",
+      "payload": {
+        "task": "The search box sometimes shows the wrong results.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "typed \"ca\"  -> sent, 900 ms\ntyped \"cat\" -> sent, 200 ms\nshown: results for \"ca\""
+              }
+            ],
+            "question": "What do you ask the agent to do?",
+            "choices": [
+              {
+                "text": "Wait 1 second after each letter before anything happens.",
+                "reply": "A slow search box that still fails when the network is slow."
+              },
+              {
+                "text": "Make the server faster, so this happens less often.",
+                "reply": "Less often is harder to find, and it is still wrong."
+              },
+              {
+                "text": "Ignore an answer if the text has changed since then.",
+                "reply": "Only the answer for \"cat\" is shown."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s13_0010",
+      "type": "driveAgent",
+      "unitId": "s13",
+      "concepts": [
+        "race-conditions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "explanation": "Computers do not fail at random. \"Sometimes\" often means that the order changed.",
+      "payload": {
+        "task": "A test fails about once in 50 runs.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I ran it again and it passed. Just a random failure, I will ignore it."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Run every failing test three times and take the best.",
+                "reply": "The test is green. The bug is still there."
+              },
+              {
+                "text": "OK, 49 out of 50 is a very good result for a test.",
+                "reply": "In real life you have a million runs a day. That is 20,000 failures."
+              },
+              {
+                "text": "Find out what can happen in a different order.",
+                "reply": "The test sometimes reads the file before it is written. Fixed."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s13_0011",
+      "type": "driveAgent",
+      "unitId": "s13",
+      "concepts": [
+        "race-conditions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        }
+      ],
+      "explanation": "The screen can lower the chance. Only the server sees both requests and can stop the second.",
+      "payload": {
+        "task": "People tap \"Pay\" twice, and some pay twice.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I will make the button gray after the first tap."
+              }
+            ],
+            "question": "Is that enough?",
+            "choices": [
+              {
+                "text": "Yes, because a gray button cannot be tapped a second time.",
+                "reply": "With a slow phone or two open tabs, it still happens."
+              },
+              {
+                "text": "No. Remove the button and let people pay by email.",
+                "reply": "Nobody pays twice. Nobody pays."
+              },
+              {
+                "text": "It helps. The server must also refuse the second payment.",
+                "reply": "Each order has one key. The second payment is ignored."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s13_0012",
+      "type": "driveAgent",
+      "unitId": "s13",
+      "concepts": [
+        "race-conditions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        },
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "MDN: Promise.all",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+        }
+      ],
+      "explanation": "Let go of what you do not need, and do not queue up things that can wait together.",
+      "payload": {
+        "task": "First report: \"It gets slower and slower, then it closes.\"",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "photos shown:    20\nphotos in memory: 30,000"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Ask your friend to use a phone with more memory in it.",
+                "reply": "They have the newest one."
+              },
+              {
+                "text": "Make every photo half as big, then it fits in the memory.",
+                "reply": "It fits. With 60,000 photos, it crashes again."
+              },
+              {
+                "text": "Keep only the photos on screen in memory.",
+                "reply": "200 MB, however far they scroll."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "await load(photo1)\nawait load(photo2)\nawait load(photo3) ..."
+              },
+              {
+                "kind": "says",
+                "text": "Second report: the 20 photos on screen appear one by one."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Show the text \"please wait\" until all of them are there.",
+                "reply": "Now they wait and read."
+              },
+              {
+                "text": "Load the 20 photos on screen at the same time.",
+                "reply": "They all appear at once."
+              },
+              {
+                "text": "Load all the 30,000 photos first, then it is quick later.",
+                "reply": "See the first report."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_s13_0001",
+      "type": "multipleChoice",
+      "unitId": "s13",
+      "concepts": [
+        "threads"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        }
+      ],
+      "explanation": "Separate processes do not share memory, so one cannot take the others down.",
+      "payload": {
+        "prompt": "One tab in your browser crashes, and the others keep working. Why?",
+        "options": [
+          "The other tabs were lucky this time",
+          "The browser quickly loads the other tabs again",
+          "Tabs run in separate processes with their own memory"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "ord_s13_0001",
+      "type": "orderSteps",
+      "unitId": "s13",
+      "concepts": [
+        "async"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "MDN: Promise.all",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+        }
+      ],
+      "explanation": "While you wait for an answer, the program is free for other things.",
+      "payload": {
+        "prompt": "What happens first? Put the steps in order.",
+        "items": [
+          "Let the user keep scrolling",
+          "The answer arrives",
+          "Run the code after await",
+          "Send the request"
+        ],
+        "correctOrder": [
+          3,
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "ord_s13_0002",
+      "type": "orderSteps",
+      "unitId": "s13",
+      "concepts": [
+        "race-conditions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "explanation": "Ben saved an old copy. The app should notice that the page changed since he opened it.",
+      "payload": {
+        "prompt": "Two people save the same page, and Ana's text is lost. Put the steps in order.",
+        "items": [
+          "Ben opens the page too",
+          "Ben saves and writes over it",
+          "Ana saves her text",
+          "Ana opens the page"
+        ],
+        "correctOrder": [
+          3,
+          0,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "po_s13_0001",
+      "type": "predictOutput",
+      "unitId": "s13",
+      "concepts": [
+        "memory-model"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        },
+        {
+          "label": "MDN: Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        }
+      ],
+      "explanation": "a and b are two names for one list. Adding through b changes what a shows.",
+      "payload": {
+        "code": [
+          "const a = [1, 2];",
+          "const b = a;",
+          "b.push(3);",
+          "console.log(a.length);"
+        ],
+        "options": [
+          "3",
+          "Error",
+          "2",
+          "1"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "po_s13_0002",
+      "type": "predictOutput",
+      "unitId": "s13",
+      "concepts": [
+        "data-types"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "MDN: Number",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
+        },
+        {
+          "label": "MDN: Numbers and strings",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings"
+        }
+      ],
+      "explanation": "What a user types is text. Text plus 1 glues them together.",
+      "payload": {
+        "code": [
+          "const input = \"5\";",
+          "console.log(input + 1);"
+        ],
+        "options": [
+          "5",
+          "51",
+          "6",
+          "Error"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "sd_s13_0001",
+      "type": "systemDesign",
+      "unitId": "s13",
+      "concepts": [
+        "memory-model"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        }
+      ],
+      "explanation": "The cache points to every page it has ever seen. Give it a maximum size, so old pages can be cleaned up.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Memory grows all day, and the server crashes at night. Tap the box that never lets go.",
+        "nodes": [
+          {
+            "id": "v",
+            "kind": "client",
+            "label": "Visitors"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server"
+          },
+          {
+            "id": "c",
+            "kind": "cache",
+            "label": "Cache",
+            "detail": "keeps every page, no limit"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database"
+          }
+        ],
+        "rows": [
+          [
+            "v"
+          ],
+          [
+            "s"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "v",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "c"
+          },
+          {
+            "from": "s",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "c"
+        ]
+      }
+    },
+    {
+      "id": "sd_s13_0002",
+      "type": "systemDesign",
+      "unitId": "s13",
+      "concepts": [
+        "async"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "MDN: Promise.all",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+        }
+      ],
+      "explanation": "The app only waits in this one function. Buttons and scrolling still work.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "The app loads your profile. Tap the path of the request.",
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "client",
+            "label": "App",
+            "detail": "keeps running"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database"
+          }
+        ],
+        "rows": [
+          [
+            "a"
+          ],
+          [
+            "s"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "d"
+          }
+        ],
+        "path": [
+          {
+            "node": "a",
+            "note": "Asks and goes on"
+          },
+          {
+            "node": "s",
+            "note": "Asks the database"
+          },
+          {
+            "node": "d",
+            "note": "Finds the profile"
+          },
+          {
+            "node": "s",
+            "note": "Sends it back"
+          },
+          {
+            "node": "a",
+            "note": "Continues after await"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s13_0003",
+      "type": "systemDesign",
+      "unitId": "s13",
+      "concepts": [
+        "threads"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        }
+      ],
+      "explanation": "It is waiting, not working. More cores would not help, but loading many pages at once would.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Loading 500 web pages takes 4 minutes. Tap what the program spends its time on.",
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "server",
+            "label": "Your program",
+            "detail": "2% busy"
+          },
+          {
+            "id": "n",
+            "kind": "service",
+            "label": "Other websites",
+            "detail": "98% waiting"
+          },
+          {
+            "id": "d",
+            "kind": "storage",
+            "label": "Disk",
+            "detail": "almost idle"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "n",
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "n"
+          },
+          {
+            "from": "p",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "n"
+        ]
+      }
+    },
+    {
+      "id": "sd_s13_0004",
+      "type": "systemDesign",
+      "unitId": "s13",
+      "concepts": [
+        "threads"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        }
+      ],
+      "explanation": "Heavy work gets its own process, so it cannot slow down the pages.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Your server also makes videos smaller, and every page is slow while it does. Finish the design.",
+        "facts": [
+          "Making one video uses 100% of a core",
+          "Pages must stay fast"
+        ],
+        "nodes": [
+          {
+            "id": "v",
+            "kind": "client",
+            "label": "Visitors"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Web server"
+          },
+          {
+            "id": "s1",
+            "label": "Runs on its own",
+            "accepted": [
+              "w"
+            ],
+            "ifWrong": "The web server makes the videos, and every visitor waits.",
+            "ifWrongBy": [
+              {
+                "component": "a",
+                "note": "Await helps with waiting. This is hard work."
+              },
+              {
+                "component": "c",
+                "note": "The cache has nothing to give back: every video is new."
+              }
+            ]
+          },
+          {
+            "id": "x",
+            "kind": "storage",
+            "label": "Videos"
+          }
+        ],
+        "rows": [
+          [
+            "v"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "x"
+          ]
+        ],
+        "links": [
+          {
+            "from": "v",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1",
+            "dashed": true
+          },
+          {
+            "from": "s1",
+            "to": "x"
+          }
+        ],
+        "components": [
+          {
+            "id": "w",
+            "kind": "worker",
+            "label": "Separate worker"
+          },
+          {
+            "id": "a",
+            "kind": "file",
+            "label": "More await"
+          },
+          {
+            "id": "c",
+            "kind": "cache",
+            "label": "Cache"
+          }
+        ],
+        "path": [
+          {
+            "node": "v",
+            "note": "Uploads a video"
+          },
+          {
+            "node": "s",
+            "note": "Hands it over, stays free"
+          },
+          {
+            "node": "s1",
+            "note": "Works in its own process"
+          },
+          {
+            "node": "x",
+            "note": "Smaller video saved"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s13_0005",
+      "type": "systemDesign",
+      "unitId": "s13",
+      "concepts": [
+        "race-conditions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "explanation": "Only the total is changed by both. The log does not need a lock.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Two workers add to the same total, and it is sometimes too low. Tap the box that needs a lock.",
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "worker",
+            "label": "Worker A"
+          },
+          {
+            "id": "b",
+            "kind": "worker",
+            "label": "Worker B"
+          },
+          {
+            "id": "t",
+            "kind": "file",
+            "label": "Total",
+            "detail": "both read and write"
+          },
+          {
+            "id": "l",
+            "kind": "file",
+            "label": "Log",
+            "detail": "each has its own"
+          }
+        ],
+        "rows": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "t",
+            "l"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "t"
+          },
+          {
+            "from": "b",
+            "to": "t"
+          },
+          {
+            "from": "a",
+            "to": "l"
+          }
+        ],
+        "answerNodeIds": [
+          "t"
+        ]
+      }
+    },
+    {
+      "id": "sd_s13_0006",
+      "type": "systemDesign",
+      "unitId": "s13",
+      "concepts": [
+        "race-conditions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        }
+      ],
+      "explanation": "4 seconds of math on the main thread block every tap. Waiting for the network does not.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The app freezes while it looks for faces in photos. Tap the part that must move to its own thread.",
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Screen"
+          },
+          {
+            "id": "n",
+            "kind": "service",
+            "label": "Load photos",
+            "detail": "waits for network"
+          },
+          {
+            "id": "f",
+            "kind": "worker",
+            "label": "Find faces",
+            "detail": "4 s of math"
+          },
+          {
+            "id": "s",
+            "kind": "storage",
+            "label": "Save result",
+            "detail": "5 ms"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "n",
+            "f"
+          ],
+          [
+            "s"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "n"
+          },
+          {
+            "from": "u",
+            "to": "f"
+          },
+          {
+            "from": "f",
+            "to": "s"
+          }
+        ],
+        "answerNodeIds": [
+          "f"
+        ]
+      }
+    },
+    {
+      "id": "sth_s13_0101",
+      "type": "spotHallucination",
+      "unitId": "s13",
+      "concepts": [
+        "memory-model"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        }
+      ],
+      "explanation": "The log shows that memory grows, not why. The cause still has to be found.",
+      "payload": {
+        "task": "Read this server log.",
+        "source": [
+          {
+            "id": "src1",
+            "text": "08:00 memory 400 MB",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "12:00 memory 900 MB",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "16:00 memory 1,400 MB",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "The photo upload causes it.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a2",
+            "text": "Memory went up all day.",
+            "role": "ai",
+            "supportedBy": [
+              "src1",
+              "src2",
+              "src3"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "It grew by 500 MB every 4 hours.",
+            "role": "ai",
+            "supportedBy": [
+              "src1",
+              "src2",
+              "src3"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a1"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "Case closed: it is the photos.",
+          "caughtLine": "That was a guess. The log names nobody."
+        }
+      }
+    },
+    {
+      "id": "sth_s13_0102",
+      "type": "spotHallucination",
+      "unitId": "s13",
+      "concepts": [
+        "race-conditions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        }
+      ],
+      "explanation": "It passed again, but nothing was changed. A bug that shows up sometimes is still there.",
+      "payload": {
+        "task": "What did the test runs show?",
+        "source": [
+          {
+            "id": "src1",
+            "text": "Run 1 to 30: passed",
+            "role": "source"
+          },
+          {
+            "id": "src2",
+            "text": "Run 31: failed, total 99, expected 100",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "src3",
+            "text": "Run 32 to 60: passed",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answer": [
+          {
+            "id": "a1",
+            "text": "The bug fixed itself after run 31.",
+            "role": "ai",
+            "supportedBy": []
+          },
+          {
+            "id": "a2",
+            "text": "One run out of 60 failed.",
+            "role": "ai",
+            "supportedBy": [
+              "src1",
+              "src2",
+              "src3"
+            ]
+          },
+          {
+            "id": "a3",
+            "text": "The total was one too low.",
+            "role": "ai",
+            "supportedBy": [
+              "src2"
+            ]
+          }
+        ],
+        "hasHallucination": true,
+        "hallucinationSpanIds": [
+          "a1"
+        ],
+        "hallucinationType": "unsupported-by-source",
+        "ai": {
+          "claim": "It healed on its own!",
+          "caughtLine": "Bugs do not heal. It is just hiding."
+        }
+      }
+    },
+    {
+      "id": "tc_s13_0001",
+      "type": "teachCard",
+      "unitId": "s13",
+      "concepts": [
+        "memory-model"
+      ],
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        },
+        {
+          "label": "MDN: Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        }
+      ],
+      "payload": {
+        "title": "Copies and links",
+        "body": "While a program runs, its data lives in memory. Many confusing bugs come from one question: is this a copy, or another name for the same thing?",
+        "steps": [
+          {
+            "text": "Numbers and short texts are copied. Changing b does not touch a.",
+            "code": [
+              "let a = 5;",
+              "let b = a;",
+              "b = 9;      // a is still 5"
+            ]
+          },
+          {
+            "text": "Lists and objects are not copied. Both names point to the same list.",
+            "code": [
+              "const a = [\"milk\"];",
+              "const b = a;",
+              "b.push(\"eggs\");",
+              "// a now has eggs too"
+            ],
+            "highlight": [
+              1,
+              3
+            ]
+          },
+          {
+            "text": "If you want a real copy, ask for one.",
+            "code": [
+              "const b = [...a];"
+            ]
+          },
+          {
+            "text": "Memory that nobody points to anymore is cleaned up for you. This is called garbage collection.",
+            "flow": {
+              "items": [
+                "Created",
+                "Used",
+                "Nobody points to it",
+                "Cleaned up"
+              ],
+              "active": 3
+            }
+          },
+          {
+            "text": "If your program keeps pointing to things it does not need, they stay. Memory grows until the program crashes: a memory leak."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s13_0002",
+      "type": "teachCard",
+      "unitId": "s13",
+      "concepts": [
+        "data-types"
+      ],
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "MDN: Number",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
+        },
+        {
+          "label": "MDN: Numbers and strings",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings"
+        }
+      ],
+      "payload": {
+        "title": "How a computer writes things down",
+        "body": "Inside a computer everything is zeros and ones. That leads to a few surprises with numbers and text.",
+        "steps": [
+          {
+            "text": "Most decimals cannot be stored exactly, just like 1/3 cannot be written as a short decimal.",
+            "code": [
+              "0.1 + 0.2",
+              "// 0.30000000000000004"
+            ],
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "So count money in whole cents. Whole numbers are exact.",
+            "code": [
+              "10 + 20   // 30 cents"
+            ]
+          },
+          {
+            "text": "But only up to a limit. In JavaScript, whole numbers above about 9 quadrillion lose their last digits.",
+            "code": [
+              "9007199254740993",
+              "// 9007199254740992"
+            ],
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "Text is stored as numbers too. \"7\" is a text, 7 is a number, and mixing them gives odd results.",
+            "code": [
+              "\"7\" + 1   // \"71\"",
+              "Number(\"7\") + 1   // 8"
+            ]
+          },
+          {
+            "text": "Letters such as é and emoji can take more space than a plain letter. So the length of a text is not always what you see."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s13_0003",
+      "type": "teachCard",
+      "unitId": "s13",
+      "concepts": [
+        "async"
+      ],
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "MDN: Promise.all",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+        }
+      ],
+      "payload": {
+        "title": "Async code",
+        "body": "A program often waits: for a file, the network, a database. A good one does something else in the meantime.",
+        "steps": [
+          {
+            "text": "Think of a cook. The soup needs 20 minutes. The cook does not stare at the pot, but cuts the salad.",
+            "flow": {
+              "items": [
+                "Start soup",
+                "Cut salad",
+                "Soup is ready",
+                "Serve"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "In code, await means: come back here when it is ready. Others can run while you wait.",
+            "code": [
+              "const user = await loadUser(7);",
+              "show(user.name);"
+            ]
+          },
+          {
+            "text": "Forget the await and you do not get the user. You get a promise: \"user will come later\".",
+            "code": [
+              "const user = loadUser(7);",
+              "show(user.name);   // undefined"
+            ],
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "Three things that do not need each other can start together. You wait for the slowest one, not for the sum.",
+            "code": [
+              "await Promise.all([a(), b(), c()]);"
+            ]
+          },
+          {
+            "text": "The danger is long math. While it runs, the program cannot do anything else, and the app freezes."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s13_0004",
+      "type": "teachCard",
+      "unitId": "s13",
+      "concepts": [
+        "threads"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "The Twelve-Factor App: Processes",
+          "url": "https://12factor.net/processes"
+        }
+      ],
+      "payload": {
+        "title": "Processes and threads",
+        "body": "A computer has several cores. Each core can do one thing at a time. To use them all, split up the work.",
+        "steps": [
+          {
+            "text": "A process is a running program with its own memory. If one crashes, the others go on.",
+            "table": {
+              "columns": [
+                "process",
+                "memory"
+              ],
+              "rows": [
+                [
+                  "Browser",
+                  "its own"
+                ],
+                [
+                  "Music app",
+                  "its own"
+                ],
+                [
+                  "Your server",
+                  "its own"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "A thread is a worker inside a process. All threads in one process share the same memory.",
+            "flow": {
+              "items": [
+                "Process",
+                "Thread 1, Thread 2",
+                "Shared memory"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "Sharing is fast and risky: two threads can change the same thing at the same time. You will see how that goes wrong in the next lesson.",
+            "flow": {
+              "items": [
+                "Thread 1 and thread 2",
+                "Same counter"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Splitting helps if the parts do not need each other. 8 cores can resize 8 photos at once.",
+            "table": {
+              "columns": [
+                "cores",
+                "80 photos"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "80 s"
+                ],
+                [
+                  "4",
+                  "20 s"
+                ],
+                [
+                  "8",
+                  "10 s"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "If the work is mostly waiting for a network, you do not need more cores. Async code is enough."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s13_0005",
+      "type": "teachCard",
+      "unitId": "s13",
+      "concepts": [
+        "race-conditions"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "payload": {
+        "title": "Who is faster?",
+        "body": "A race condition is a bug that depends on who is faster. It works 999 times, then it fails once.",
+        "steps": [
+          {
+            "text": "Two threads add 1 to the same counter. Adding is really three steps: read, add, write.",
+            "flow": {
+              "items": [
+                "Read 5",
+                "Add 1",
+                "Write 6"
+              ],
+              "active": 0
+            }
+          },
+          {
+            "text": "If both read before one of them writes, one update is lost. Two adds, and the counter only went up by 1.",
+            "table": {
+              "columns": [
+                "step",
+                "Thread 1",
+                "Thread 2"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "reads 5",
+                  ""
+                ],
+                [
+                  "2",
+                  "",
+                  "reads 5"
+                ],
+                [
+                  "3",
+                  "writes 6",
+                  ""
+                ],
+                [
+                  "4",
+                  "",
+                  "writes 6"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "A lock fixes it. Only one may hold the lock, and the other one waits.",
+            "flow": {
+              "items": [
+                "Lock",
+                "Read, add, write",
+                "Unlock"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "It happens in apps too. You type \"ca\", then \"cat\". The answer for \"ca\" arrives last and replaces the right one.",
+            "table": {
+              "columns": [
+                "search",
+                "answer arrives"
+              ],
+              "rows": [
+                [
+                  "ca",
+                  "after 900 ms"
+                ],
+                [
+                  "cat",
+                  "after 200 ms"
+                ]
+              ]
+            },
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "The sign of a race: \"it only happens sometimes\". Then ask what could happen in a different order."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s13_0006",
+      "type": "teachCard",
+      "unitId": "s13",
+      "concepts": [
+        "race-conditions"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN: Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        },
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "MDN: Promise.all",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+        }
+      ],
+      "payload": {
+        "title": "It works on my phone",
+        "body": "Your photo app is great with 10 photos. A friend has 30,000, and reports three strange things."
+      }
+    },
+    {
+      "id": "ttl_s13_0001",
+      "type": "tapTheLine",
+      "unitId": "s13",
+      "concepts": [
+        "memory-model"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript data types and data structures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
+        },
+        {
+          "label": "MDN: Memory management",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+        }
+      ],
+      "explanation": "sort changes the list itself, so the caller's list is now in a new order. Sort a copy: [...prices].",
+      "payload": {
+        "prompt": "This function should not change the list it gets. Tap the line that does.",
+        "code": [
+          "function cheapest(prices) {",
+          "  prices.sort((a, b) => a - b);",
+          "  return prices[0];",
+          "}"
+        ],
+        "answerLines": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "ttl_s13_0002",
+      "type": "tapTheLine",
+      "unitId": "s13",
+      "concepts": [
+        "data-types"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "MDN: Number",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
+        },
+        {
+          "label": "MDN: Numbers and strings",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings"
+        }
+      ],
+      "explanation": "Both are text, so + glues them together. Write Number(a) + Number(b).",
+      "payload": {
+        "prompt": "A visitor types 2 and 3 and sees 23. Tap the line with the mistake.",
+        "code": [
+          "const a = form.first;",
+          "const b = form.second;",
+          "const sum = a + b;",
+          "show(sum);"
+        ],
+        "answerLines": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "ttl_s13_0003",
+      "type": "tapTheLine",
+      "unitId": "s13",
+      "concepts": [
+        "async"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "MDN: JavaScript execution model",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "label": "MDN: Promise.all",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+        }
+      ],
+      "explanation": "loadUser needs time. Without await, the next line runs before the user is there.",
+      "payload": {
+        "prompt": "The page shows \"Hello undefined\". Tap the line to fix.",
+        "code": [
+          "async function greet() {",
+          "  const user = loadUser(7);",
+          "  show(\"Hello \" + user.name);",
+          "}"
+        ],
+        "answerLines": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "ttl_s13_0004",
+      "type": "tapTheLine",
+      "unitId": "s13",
+      "concepts": [
+        "race-conditions"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "explanation": "It writes the whole list, so it also removes what the other phone just added. Send only the new favorite.",
+      "payload": {
+        "prompt": "Third report: \"My favorites are gone!\" Two phones save at the same time. Tap the dangerous line.",
+        "code": [
+          "const list = await loadFavorites();",
+          "list.push(photo.id);",
+          "await saveWholeList(list);",
+          "show(\"Saved\");"
+        ],
+        "answerLines": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "ttp_s13_0001",
+      "type": "tapThePart",
+      "unitId": "s13",
+      "concepts": [
+        "data-types"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: Number",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
+        },
+        {
+          "label": "MDN: Numbers and strings",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings"
+        }
+      ],
+      "explanation": "You never do math with a phone number. As a number, the zeros at the front disappear.",
+      "payload": {
+        "prompt": "Tap the value you should store as text, not as a number.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Number of items in stock",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "A phone number: 0047 22 33",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Age of a customer",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Price in cents",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    }
+  ]
+}

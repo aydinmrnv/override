@@ -3,75 +3,70 @@
   "type": "systemDesign",
   "unitId": "s10",
   "concepts": [
-    "dependencies"
+    "config-logs"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
-    },
-    {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "The Twelve-Factor App: Config",
+      "url": "https://12factor.net/config"
     }
   ],
-  "explanation": "The new owner shipped a bad version, and your build picked it up. Pin versions and read what updates.",
+  "explanation": "The code is fine. The test server was told to use the live email service.",
   "payload": {
     "mode": "find",
-    "prompt": "Your app was hacked, but your own code has no problem. Use the notes and tap where the attack came in.",
+    "prompt": "The test server sent emails to real customers. Tap the box with the wrong setting.",
     "nodes": [
       {
-        "id": "y",
+        "id": "t",
+        "kind": "server",
+        "label": "Test server"
+      },
+      {
+        "id": "c",
         "kind": "file",
-        "label": "Your code",
-        "detail": "reviewed"
+        "label": "Settings for test",
+        "detail": "MAIL=live"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Email service"
       },
       {
         "id": "p",
-        "kind": "service",
-        "label": "214 packages",
-        "detail": "1 changed owner"
-      },
-      {
-        "id": "b",
-        "kind": "tool",
-        "label": "Build"
-      },
-      {
-        "id": "l",
-        "kind": "server",
-        "label": "Live app"
+        "kind": "client",
+        "label": "Real customers"
       }
     ],
     "rows": [
       [
-        "y",
+        "t",
+        "c"
+      ],
+      [
+        "m"
+      ],
+      [
         "p"
-      ],
-      [
-        "b"
-      ],
-      [
-        "l"
       ]
     ],
     "links": [
       {
-        "from": "y",
-        "to": "b"
+        "from": "t",
+        "to": "c"
       },
       {
-        "from": "p",
-        "to": "b"
+        "from": "c",
+        "to": "m"
       },
       {
-        "from": "b",
-        "to": "l"
+        "from": "m",
+        "to": "p"
       }
     ],
     "answerNodeIds": [
-      "p"
+      "c"
     ]
   }
 }

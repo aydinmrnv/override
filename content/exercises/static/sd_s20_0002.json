@@ -1,0 +1,138 @@
+{
+  "id": "sd_s20_0002",
+  "type": "systemDesign",
+  "unitId": "s20",
+  "concepts": [
+    "design-shortener"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    }
+  ],
+  "explanation": "The visitor is gone in milliseconds. The counting happens behind them.",
+  "payload": {
+    "mode": "build",
+    "prompt": "You want to count every click without slowing down the visitor. Add the missing part.",
+    "facts": [
+      "A count may be a minute late",
+      "Redirects must stay fast"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Redirect server"
+      },
+      {
+        "id": "s1",
+        "label": "Clicks to count",
+        "accepted": [
+          "queue"
+        ],
+        "ifWrong": "Each click waits until the count is saved.",
+        "ifWrongBy": [
+          {
+            "component": "cdn",
+            "note": "It would answer without telling you. No count at all."
+          },
+          {
+            "component": "lb",
+            "note": "It spreads clicks. It does not write them down for later."
+          }
+        ]
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Counter"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Click totals"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "w"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "db"
+      }
+    ],
+    "components": [
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Clicks"
+      },
+      {
+        "node": "s",
+        "note": "Redirects at once"
+      },
+      {
+        "node": "s1",
+        "note": "\"One click on x7f\""
+      },
+      {
+        "node": "w",
+        "note": "Adds up 500 clicks"
+      },
+      {
+        "node": "db",
+        "note": "Saves once, not 500 times"
+      }
+    ]
+  }
+}

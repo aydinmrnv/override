@@ -3,74 +3,42 @@
   "type": "driveAgent",
   "unitId": "s08",
   "concepts": [
-    "retries"
+    "db-relations"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
-      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
-    },
-    {
-      "label": "Azure Architecture: Retry pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+      "label": "Microsoft Learn: Database normalization description",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
     }
   ],
-  "explanation": "Few tries, growing waits, a bit of random. That is a polite retry.",
+  "explanation": "A list inside one column is a table that wants to get out.",
   "payload": {
-    "task": "A service you call fails about once in a hundred times, for a second.",
+    "task": "A blog post can have many tags.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "How should I handle the failures?"
-          }
-        ],
-        "choices": [
-          {
-            "text": "Try again right away, and keep going until it works.",
-            "reply": "When it is really down, you are the crowd at its door."
-          },
-          {
-            "text": "Show the user an error.",
-            "reply": "One in a hundred people sees an error for nothing."
-          },
-          {
-            "text": "Try again a few times, waiting longer each time.",
-            "reply": "The second try works. Nobody notices."
-          }
-        ],
-        "answerIndex": 2,
-        "question": "What do you do next?"
-      },
-      {
-        "agent": [
-          {
-            "kind": "edits",
-            "text": "client.js"
-          },
-          {
             "kind": "output",
-            "text": "waits: 1s, 2s, 4s"
-          },
-          {
-            "kind": "says",
-            "text": "5,000 clients all failed at 12:00:00. They all retry at 12:00:01."
+            "text": "posts\n  id    title     tags\n  1     Hello     \"news,sql,tips\""
           }
         ],
+        "question": "The next feature is \"show all posts about sql\". What do you ask?",
         "choices": [
           {
-            "text": "Add a little randomness to each wait.",
-            "reply": "5,000 retries spread out over a second. The service recovers."
+            "text": "Keep it as it is. We can search the text for \"sql\".",
+            "reply": "It also finds \"nosql\" and \"mysql\", and it reads every post."
           },
           {
-            "text": "Fine. The waits grow, so it will sort itself out soon.",
-            "reply": "12:00:01, down again. 12:00:03, down again."
+            "text": "Make a tags table and a post_tags table in between.",
+            "reply": "One quick lookup finds every post with that tag."
+          },
+          {
+            "text": "Add columns tag1, tag2, and tag3 to posts.",
+            "reply": "Then someone needs a fourth tag."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "answerIndex": 1
       }
     ]
   }

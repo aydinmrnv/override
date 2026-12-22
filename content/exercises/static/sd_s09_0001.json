@@ -3,73 +3,86 @@
   "type": "systemDesign",
   "unitId": "s09",
   "concepts": [
-    "evidence"
+    "explain"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Anthropic: Effective harnesses for long-running agents",
-      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+      "label": "PostgreSQL Docs: Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
     }
   ],
-  "explanation": "A 200 only means it was accepted. The message counts when it lands in the inbox.",
+  "explanation": "8.6 of the 9.1 seconds are spent reading orders. Making the sort faster would change nothing.",
   "payload": {
     "mode": "find",
-    "prompt": "You want to be sure that messages from the contact form arrive. Tap the box to check.",
+    "prompt": "A report takes 9 seconds. Tap the step of the plan to work on.",
     "nodes": [
       {
-        "id": "f",
+        "id": "r",
         "kind": "client",
-        "label": "Contact form"
+        "label": "Report",
+        "detail": "9.1 s"
       },
       {
-        "id": "a",
+        "id": "s",
         "kind": "server",
-        "label": "API",
-        "detail": "says 200"
+        "label": "Sort",
+        "detail": "0.1 s"
       },
       {
-        "id": "q",
-        "kind": "queue",
-        "label": "Queue"
+        "id": "j",
+        "kind": "server",
+        "label": "Join",
+        "detail": "0.3 s"
       },
       {
-        "id": "m",
-        "kind": "service",
-        "label": "Inbox",
-        "detail": "where you read it"
+        "id": "o",
+        "kind": "database",
+        "label": "Seq Scan orders",
+        "detail": "8.6 s"
+      },
+      {
+        "id": "c",
+        "kind": "database",
+        "label": "Index Scan customers",
+        "detail": "0.1 s"
       }
     ],
     "rows": [
       [
-        "f"
+        "r"
       ],
       [
-        "a"
+        "s"
       ],
       [
-        "q"
+        "j"
       ],
       [
-        "m"
+        "o",
+        "c"
       ]
     ],
     "links": [
       {
-        "from": "f",
-        "to": "a"
+        "from": "r",
+        "to": "s"
       },
       {
-        "from": "a",
-        "to": "q"
+        "from": "s",
+        "to": "j"
       },
       {
-        "from": "q",
-        "to": "m"
+        "from": "j",
+        "to": "o"
+      },
+      {
+        "from": "j",
+        "to": "c"
       }
     ],
     "answerNodeIds": [
-      "m"
+      "o"
     ]
   }
 }

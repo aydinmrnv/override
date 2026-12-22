@@ -1,0 +1,73 @@
+{
+  "id": "drv_s07_0007",
+  "type": "driveAgent",
+  "unitId": "s07",
+  "concepts": [
+    "sql-review"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Comparison Functions and Operators",
+      "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+    }
+  ],
+  "explanation": "Zero and unknown are different things. Say what a number leaves out.",
+  "payload": {
+    "task": "The agent adds one more line to the report.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "average order: 34"
+          },
+          {
+            "kind": "says",
+            "text": "I skipped orders where total is NULL."
+          }
+        ],
+        "question": "What do you want to know first?",
+        "choices": [
+          {
+            "text": "How many orders have no total, and why.",
+            "reply": "12 of them. An import failed on Friday."
+          },
+          {
+            "text": "If it can round the number to look nicer.",
+            "reply": "A pretty number that leaves out Friday."
+          },
+          {
+            "text": "Nothing, AVG always skips empty values anyway.",
+            "reply": "True. And 12 missing orders just went unnoticed."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can fill the empty totals with 0 so they count."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good idea, then no order is left out of the average.",
+            "reply": "The average drops, and those orders were not free."
+          },
+          {
+            "text": "No. Leave them out, and say so under the number.",
+            "reply": "\"12 orders from Friday are missing.\" Honest and clear."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

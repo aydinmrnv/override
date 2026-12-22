@@ -108,6 +108,12 @@ final class AccessibilityAuditTests: XCTestCase {
             XCTAssertTrue(app.scrollViews.firstMatch.waitForExistence(timeout: 10))
             audit(app, screen: "Exercise \(name), \(size)")
             keepScreenshot(app, name: "\(name)-\(largestText ? "largest" : "default")")
+            if largestText, ["build", "trace", "find"].contains(name) {
+                app.swipeUp()
+                keepScreenshot(app, name: "\(name)-largest-diagram")
+                app.swipeUp()
+                keepScreenshot(app, name: "\(name)-largest-diagram-end")
+            }
             if name == "build", !largestText {
                 app.buttons["Load balancer"].firstMatch.tap()
                 app.buttons["Queue"].firstMatch.tap()
@@ -115,6 +121,13 @@ final class AccessibilityAuditTests: XCTestCase {
                 app.buttons["Run it"].tap()
                 _ = app.staticTexts["Check first: A queue is for work that can wait. The shopper is waiting now."].waitForExistence(timeout: 10)
                 keepScreenshot(app, name: "build-failed-run")
+            }
+            if name == "pack" {
+                app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "login.test.ts")).firstMatch.tap()
+                app.buttons["Check"].tap()
+                let missed = app.descendants(matching: .any).matching(NSPredicate(format: "value == %@", "Left out, was needed"))
+                XCTAssertTrue(missed.firstMatch.waitForExistence(timeout: 5))
+                keepScreenshot(app, name: "pack-wrong-\(largestText ? "largest" : "default")")
             }
             if name == "drive", !largestText {
                 app.buttons["Great, merge it."].tap()
@@ -153,6 +166,23 @@ final class AccessibilityAuditTests: XCTestCase {
         }
     }
 
+    /// Picks a move in Drive the Agent. The transcript scrolls as it grows, so this waits until
+    /// the card is above the Send button and has stopped moving before it taps.
+    private func choose(_ move: String, in app: XCUIApplication) {
+        let card = app.buttons[move]
+        let send = app.buttons["Send"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "\(move) never appeared")
+        var last = CGRect.null
+        for _ in 0..<20 where card.frame != last || card.frame.maxY > send.frame.minY {
+            if card.frame == last { app.swipeUp(velocity: .slow) }
+            last = card.frame
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        card.tap()
+        let picked = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: send)
+        XCTAssertEqual(XCTWaiter.wait(for: [picked], timeout: 5), .completed, "\(move) was not picked")
+    }
+
     /// Plays Drive the Agent to the end: the last outcome sits above the banner.
     func testDriveOutcomeStaysAboveTheBanner() {
         let app = launch(["-UITestExercise", "drive"], largestText: false)
@@ -161,8 +191,7 @@ final class AccessibilityAuditTests: XCTestCase {
             "Fix the code, not the tests. Keep going until they pass.",
         ]
         for move in moves {
-            XCTAssertTrue(app.buttons[move].waitForExistence(timeout: 10))
-            app.buttons[move].tap()
+            choose(move, in: app)
             app.buttons["Send"].tap()
         }
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
@@ -183,11 +212,66 @@ final class AccessibilityAuditTests: XCTestCase {
         runResultBanner(largestText: true)
     }
 
+    /// Opens the lesson, checkpoint and locked boss cards on the path, audits them, and keeps a
+    /// screenshot of each.
+    private func runPathCards(largestText: Bool) {
+        let size = largestText ? "largest text" : "default text"
+        let suffix = largestText ? "largest" : "default"
+        let app = launch(["-UITestSkipOnboarding"], largestText: largestText)
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
+
+        XCTAssertTrue(tapPathNode(app, label: "current"))
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        audit(app, screen: "Lesson card, \(size)")
+        keepScreenshot(app, name: "path-lesson-card-\(suffix)")
+        app.terminate()
+
+        app.launch()
+        XCTAssertTrue(tapPathNode(app, label: "Checkpoint, locked"))
+        let start = app.buttons["Start checkpoint"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "path-checkpoint-card-\(suffix)")
+        audit(app, screen: "Checkpoint card, \(size)")
+        for _ in 0..<5 where !start.isHittable { app.scrollViews.containing(.button, identifier: "Start checkpoint").firstMatch.swipeUp() }
+        keepScreenshot(app, name: "path-checkpoint-card-bottom-\(suffix)")
+        start.tap()
+        XCTAssertTrue(app.buttons["Quit lesson"].waitForExistence(timeout: 5))
+        app.terminate()
+
+        app.launch()
+        XCTAssertTrue(tapPathNode(app, label: "Boss level, locked"))
+        XCTAssertTrue(app.staticTexts["Pass this unit's checkpoint to unlock."].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "path-boss-note-\(suffix)")
+        audit(app, screen: "Boss note, \(size)")
+        app.terminate()
+    }
+
+    /// Scrolls down the path until a node whose label contains `label` can be tapped, and taps it.
+    private func tapPathNode(_ app: XCUIApplication, label: String) -> Bool {
+        let node = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
+        for _ in 0..<15 {
+            if node.waitForExistence(timeout: 1), node.isHittable {
+                node.tap()
+                return true
+            }
+            app.swipeUp(velocity: .slow)
+        }
+        return false
+    }
+
     private func keepScreenshot(_ app: XCUIApplication, name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    func testPathCardsDefaultTextSize() {
+        runPathCards(largestText: false)
+    }
+
+    func testPathCardsLargestTextSize() {
+        runPathCards(largestText: true)
     }
 
     func testHandsOnExercisesDefaultTextSize() {

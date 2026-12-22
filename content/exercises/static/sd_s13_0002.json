@@ -1,0 +1,85 @@
+{
+  "id": "sd_s13_0002",
+  "type": "systemDesign",
+  "unitId": "s13",
+  "concepts": [
+    "async"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "label": "MDN: Promise.all",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+    }
+  ],
+  "explanation": "The app only waits in this one function. Buttons and scrolling still work.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "The app loads your profile. Tap the path of the request.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "App",
+        "detail": "keeps running"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Asks and goes on"
+      },
+      {
+        "node": "s",
+        "note": "Asks the database"
+      },
+      {
+        "node": "d",
+        "note": "Finds the profile"
+      },
+      {
+        "node": "s",
+        "note": "Sends it back"
+      },
+      {
+        "node": "a",
+        "note": "Continues after await"
+      }
+    ]
+  }
+}

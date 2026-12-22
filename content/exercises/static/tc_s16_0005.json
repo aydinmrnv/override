@@ -1,0 +1,48 @@
+{
+  "id": "tc_s16_0005",
+  "type": "teachCard",
+  "unitId": "s16",
+  "concepts": [
+    "rate-limits"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    },
+    {
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+    }
+  ],
+  "payload": {
+    "title": "Limit each caller",
+    "body": "Your API is shared by everyone. One script that sends thousands of requests can slow it down for all the others.",
+    "steps": [
+      {
+        "text": "A rate limiter counts the requests of each caller. Above the limit, it says no.",
+        "flow": {
+          "items": [
+            "Caller",
+            "Rate limiter",
+            "API"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "It answers with status 429 and says when to come back.",
+        "code": [
+          "429 Too Many Requests",
+          "Retry-After: 30"
+        ]
+      },
+      {
+        "text": "With several servers, keep the count in a shared store. Otherwise each server counts on its own."
+      },
+      {
+        "text": "If each call costs you money, such as a paid AI service, also set a limit per day and a total budget."
+      }
+    ]
+  }
+}

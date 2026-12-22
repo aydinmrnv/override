@@ -1,0 +1,45 @@
+{
+  "id": "drv_s14_0003",
+  "type": "driveAgent",
+  "unitId": "s14",
+  "concepts": [
+    "commits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Docs: Reverting a pull request",
+      "url": "https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/reverting-a-pull-request"
+    }
+  ],
+  "explanation": "Do not rewrite what others already have. A revert undoes the change with a new commit.",
+  "payload": {
+    "task": "The last commit broke the page. Other people already have it.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can remove the commit from the history, or add a new commit that undoes it."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Remove it. A clean history is better than one with mistakes.",
+            "reply": "Everyone who already has it gets confusing errors."
+          },
+          {
+            "text": "Add a new commit that undoes it: git revert.",
+            "reply": "The page works, and the history stays true for everybody."
+          },
+          {
+            "text": "Leave it, and ask people not to open the page for now.",
+            "reply": "They open it."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

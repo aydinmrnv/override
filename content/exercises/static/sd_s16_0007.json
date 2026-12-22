@@ -1,0 +1,128 @@
+{
+  "id": "sd_s16_0007",
+  "type": "systemDesign",
+  "unitId": "s16",
+  "concepts": [
+    "rate-limits"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    },
+    {
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+    }
+  ],
+  "explanation": "A limit per caller keeps one from using up what belongs to all.",
+  "payload": {
+    "mode": "build",
+    "prompt": "One script sends 5,000 requests a second, and everyone else gets errors. Add the part that limits it.",
+    "facts": [
+      "A normal user sends 1 or 2 a second",
+      "The script's owner is a paying customer"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Users"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "The script"
+      },
+      {
+        "id": "s1",
+        "label": "At the front door",
+        "accepted": [
+          "lim"
+        ],
+        "ifWrong": "The script takes every slot. Users see errors.",
+        "ifWrongBy": [
+          {
+            "component": "queue",
+            "note": "The line fills with the script's requests. Users wait behind 5,000 of them."
+          },
+          {
+            "component": "rep",
+            "note": "More room, and the script fills that too."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "API"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s"
+      }
+    ],
+    "components": [
+      {
+        "id": "lim",
+        "kind": "gateway",
+        "label": "Rate limiter"
+      },
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Read replica"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Request 11 in one second"
+      },
+      {
+        "node": "s1",
+        "note": "Over the limit: 429, try later"
+      },
+      {
+        "node": "a",
+        "note": "Request 1 in one second"
+      },
+      {
+        "node": "s1",
+        "note": "Fine, go ahead"
+      },
+      {
+        "node": "s",
+        "note": "Answers the user"
+      }
+    ]
+  }
+}

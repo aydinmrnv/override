@@ -3,122 +3,65 @@
   "type": "systemDesign",
   "unitId": "s08",
   "concepts": [
-    "timeouts"
+    "db-migrations"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Circuit Breaker pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+      "label": "PostgreSQL Docs: Modifying Tables",
+      "url": "https://www.postgresql.org/docs/current/ddl-alter.html"
+    },
+    {
+      "label": "Martin Fowler: Parallel Change",
+      "url": "https://martinfowler.com/bliki/ParallelChange.html"
     }
   ],
-  "explanation": "It fails fast, uses the last good rate, and gives the service room to recover.",
+  "explanation": "Someone changed the live database by hand. Write it as a migration, so every copy gets it.",
   "payload": {
-    "mode": "build",
-    "prompt": "The exchange rates service is down and every call hangs. Add the part that stops calling it for a while.",
-    "facts": [
-      "Old rates are fine for an hour",
-      "Shoppers must not wait"
-    ],
+    "mode": "find",
+    "prompt": "A new developer's copy of the database is missing the column \"phone\". Tap where the fix belongs.",
     "nodes": [
       {
-        "id": "u",
+        "id": "c",
         "kind": "client",
-        "label": "Shopper"
+        "label": "Developer's laptop"
       },
       {
-        "id": "s",
-        "kind": "server",
-        "label": "Shop"
+        "id": "f",
+        "kind": "file",
+        "label": "migrations folder",
+        "detail": "no file for phone"
       },
       {
-        "id": "s1",
-        "label": "Between you and them",
-        "accepted": [
-          "brk"
-        ],
-        "ifWrong": "Every page hangs on a service that is down.",
-        "ifWrongBy": [
-          {
-            "component": "queue",
-            "note": "The rate is needed to show the price now."
-          },
-          {
-            "component": "lb",
-            "note": "There is no healthy one to send the call to."
-          }
-        ]
-      },
-      {
-        "id": "r",
-        "kind": "service",
-        "label": "Rates service",
-        "detail": "down"
+        "id": "d",
+        "kind": "database",
+        "label": "Live database",
+        "detail": "changed by hand"
       }
     ],
     "rows": [
       [
-        "u"
+        "c"
       ],
       [
-        "s"
+        "f"
       ],
       [
-        "s1"
-      ],
-      [
-        "r"
+        "d"
       ]
     ],
     "links": [
       {
-        "from": "u",
-        "to": "s"
+        "from": "c",
+        "to": "f"
       },
       {
-        "from": "s",
-        "to": "s1"
-      },
-      {
-        "from": "s1",
-        "to": "r",
-        "dashed": true
+        "from": "f",
+        "to": "d"
       }
     ],
-    "components": [
-      {
-        "id": "lb",
-        "kind": "loadBalancer",
-        "label": "Load balancer"
-      },
-      {
-        "id": "brk",
-        "kind": "gateway",
-        "label": "Circuit breaker"
-      },
-      {
-        "id": "queue",
-        "kind": "queue",
-        "label": "Queue"
-      }
-    ],
-    "path": [
-      {
-        "node": "u",
-        "note": "Opens a product"
-      },
-      {
-        "node": "s",
-        "note": "Needs today's rate"
-      },
-      {
-        "node": "s1",
-        "note": "Circuit is open: use the saved rate"
-      },
-      {
-        "node": "s",
-        "note": "Shows the price at once"
-      }
+    "answerNodeIds": [
+      "f"
     ]
   }
 }

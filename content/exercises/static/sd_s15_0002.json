@@ -1,0 +1,89 @@
+{
+  "id": "sd_s15_0002",
+  "type": "systemDesign",
+  "unitId": "s15",
+  "concepts": [
+    "load-balancing"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+    }
+  ],
+  "explanation": "There are two servers and two balancers, but only one database. It is the single point of failure.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Tap the part that would take the whole site down if it failed.",
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Visitors"
+      },
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer",
+        "detail": "a pair"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database",
+        "detail": "only one"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "l"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "l",
+        "to": "b"
+      },
+      {
+        "from": "a",
+        "to": "db"
+      },
+      {
+        "from": "b",
+        "to": "db"
+      }
+    ],
+    "answerNodeIds": [
+      "db"
+    ]
+  }
+}

@@ -3,56 +3,69 @@
   "type": "teachCard",
   "unitId": "s12",
   "concepts": [
-    "design-chat"
+    "binary-search"
   ],
   "basedOn": [
     {
-      "label": "MDN: Overview of HTTP",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+      "label": "NIST: Binary search",
+      "url": "https://xlinux.nist.gov/dads/HTML/binarySearch.html"
     },
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "MDN Glossary: Idempotent",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
   "payload": {
-    "title": "How a chat app works",
-    "body": "Chat has two hard parts: a message must never get lost, and it should appear at once.",
+    "title": "Binary search",
+    "body": "How do you find a name in a paper phone book? You open it in the middle and see which half to keep. Computers do the same.",
     "steps": [
       {
-        "text": "Save first, then deliver. If delivery fails, the message is still there.",
-        "flow": {
-          "items": [
-            "Ana",
-            "Chat server",
-            "Save the message",
-            "Deliver to Ben"
+        "text": "You are looking for 71 in a sorted list. Look at the middle: 40. Too small, so the left half is out.",
+        "code": [
+          "3  12  25  40  58  71  90"
+        ]
+      },
+      {
+        "text": "Middle of what is left (58, 71, 90): 71. Found in 2 steps.",
+        "code": [
+          "58  71  90"
+        ]
+      },
+      {
+        "text": "Every step cuts the rest in half. So even huge lists need few steps. This is O(log n).",
+        "table": {
+          "columns": [
+            "items",
+            "steps at most"
           ],
-          "active": 2
+          "rows": [
+            [
+              "1000",
+              "10"
+            ],
+            [
+              "1000000",
+              "20"
+            ],
+            [
+              "1000000000",
+              "30"
+            ]
+          ]
         }
       },
       {
-        "text": "To show messages at once, each phone keeps one connection open. The server can then send a message without being asked."
-      },
-      {
-        "text": "With several servers, Ana and Ben may be connected to different ones. A shared channel passes messages between them.",
+        "text": "It only works if the list is sorted. Otherwise, \"too small\" does not tell you which half to drop.",
         "flow": {
           "items": [
-            "Ana",
-            "Server 1",
-            "Shared channel",
-            "Server 2",
-            "Ben"
+            "Sort once",
+            "Search many times"
           ],
-          "active": 2
+          "active": 0
         }
       },
       {
-        "text": "With a bad signal, a phone may send the same message twice. Give each message its own id, and save each id only once."
+        "text": "The same trick finds bugs: if it worked in version 1 and fails in version 100, test version 50 first."
       }
     ]
   }

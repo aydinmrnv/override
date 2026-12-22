@@ -1,0 +1,53 @@
+{
+  "id": "drv_s14_0010",
+  "type": "driveAgent",
+  "unitId": "s14",
+  "concepts": [
+    "ci"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Docs: GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow"
+    },
+    {
+      "label": "GitHub Docs: About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    }
+  ],
+  "explanation": "CI starts from nothing. It finds what you forgot to write down.",
+  "payload": {
+    "task": "It works on your computer, but not in CI.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "CI: Error: cannot find module \"dates\""
+          },
+          {
+            "kind": "says",
+            "text": "Strange. Here it runs without any problem."
+          }
+        ],
+        "question": "What do you look at first?",
+        "choices": [
+          {
+            "text": "The CI computer must be broken. Run it again and again.",
+            "reply": "Same error, five times."
+          },
+          {
+            "text": "The tests are too strict for CI. Skip them over there.",
+            "reply": "Then CI checks nothing."
+          },
+          {
+            "text": "Is \"dates\" in the list of packages that the project needs?",
+            "reply": "It was only installed on your computer. Added, and green."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

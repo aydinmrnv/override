@@ -8,8 +8,8 @@ A running log. Update it whenever something is decided or a new question comes u
 
 Decided by Aydin after trying the first phone build. This **replaces the curriculum, audience, and "coding is one track" parts** of the 2026-12-17 pivot below.
 
-- **What:** the app teaches software engineering with AI. Almost every lesson is about building software: driving a coding agent, prompting for code, context and memory files, web architecture, system design, checking AI code, and running agents at scale. General "what AI is and how it works" units are retired.
-- **Sources:** Anthropic's published guides for coding with Claude come first, then primary docs for web and system design. Lessons teach the ideas and stay usable with any coding agent.
+- **What:** the app teaches software engineering with AI. Almost every lesson is about building software: driving a coding agent, prompting for code, context and memory files, web architecture, SQL and databases, backend basics, data structures and algorithms, how programs run, Git and releases, system design, checking AI code, and running agents at scale. General "what AI is and how it works" units are retired.
+- **Sources:** Anthropic's published guides for coding with Claude come first, then primary docs for the web, databases, security, and system design (MDN, PostgreSQL, OWASP, and others). Lessons teach the ideas and stay usable with any coding agent.
 - **Interaction:** lessons are played, not read. At least half of each lesson is hands-on (System Design, Pack the Context, Drive the Agent). At most two multiple choice questions per lesson. Sort It is retired.
 - **Kept:** the Duolingo format, hearts, streaks, XP, fixed answer keys, the stack, pricing, and the lesson, checkpoint, and boss structure.
 - **Store listing and copy:** App Store name `Override: Build with AI`, subtitle `System design and AI coding`, tagline "Build real software with AI". Easy to change in `Brand` and App Store Connect.
@@ -177,4 +177,4 @@ This round **replaces the "no live AI at launch" part of the Lean MVP** above. E
 - **Visual design** (was open question 4, 2026-12-17): palette, app icon, and AI badge set in issue #52. See `11-design.md` and open question 38.
 - **Pool exercises and Sparks** (2026-12-03): kept as designed. Pre-generated Spot the Bug and Code Review items cost free users 1 Spark each; paid users draw from the monthly grant. About 2 full lessons a day on the free allowance.
 - **Paid value at launch** (was open question 1): resolved by planning round 2. Live AI, Sparks, boss levels, streak freezes, Daily Bug archive, and early access are all paid value at launch.
-- **Exercise ids and units** (was open question 6): units are `s01` to `s12` (since 2026-12-21, before that `u01` to `u12`), lessons `s01-l01`, checkpoints `s01-cp`, boss levels `s01-boss`. Exercise ids keep the type prefix and use the unit id: `po_u01_0001`. See `18-lesson-plan.md`.
+- **Exercise ids and units** (was open question 6): units are `s01` to `s20` (since 2026-12-21, before that `u01` to `u12`), lessons `s01-l01`, checkpoints `s01-cp`, boss levels `s01-boss`. Exercise ids keep the type prefix and use the unit id: `po_u01_0001`. See `18-lesson-plan.md`.

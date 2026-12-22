@@ -3,112 +3,115 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "subagents"
+    "trees"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
+      "label": "MIT 6.006: Binary Trees",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec6/"
     },
     {
-      "label": "Claude Code Docs: Manage costs",
-      "url": "https://code.claude.com/docs/en/costs"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "Independent pieces can run side by side.",
+  "explanation": "3 steps for 7 values. Every step throws away half of the rest.",
   "payload": {
-    "mode": "build",
-    "prompt": "One agent needs an hour to check 30 pages for broken links. Add the part that makes it faster.",
-    "facts": [
-      "Each page can be checked on its own",
-      "You want one list at the end"
-    ],
+    "mode": "trace",
+    "prompt": "Find 60 in this search tree. Smaller goes left, bigger goes right. Tap the path from the top.",
     "nodes": [
       {
-        "id": "m",
-        "kind": "agent",
-        "label": "Lead agent"
+        "id": "a",
+        "kind": "item",
+        "label": "50"
       },
       {
-        "id": "s1",
-        "label": "Do the checking",
-        "accepted": [
-          "hp"
-        ],
-        "ifWrong": "Page after page after page. See you in an hour.",
-        "ifWrongBy": [
-          {
-            "component": "big",
-            "note": "Still one page at a time, and now with 30 pages of text in its head."
-          },
-          {
-            "component": "queue",
-            "note": "A line of jobs does nothing until somebody works on it."
-          }
-        ]
+        "id": "b",
+        "kind": "item",
+        "label": "30"
       },
       {
-        "id": "r",
-        "kind": "file",
-        "label": "One list"
+        "id": "c",
+        "kind": "item",
+        "label": "70"
+      },
+      {
+        "id": "d",
+        "kind": "item",
+        "label": "20"
+      },
+      {
+        "id": "e",
+        "kind": "item",
+        "label": "40"
+      },
+      {
+        "id": "f",
+        "kind": "item",
+        "label": "60"
+      },
+      {
+        "id": "g",
+        "kind": "item",
+        "label": "80"
       }
     ],
     "rows": [
       [
-        "m"
+        "a"
       ],
       [
-        "s1"
+        "b",
+        "c"
       ],
       [
-        "r"
+        "d",
+        "e"
+      ],
+      [
+        "f",
+        "g"
       ]
     ],
     "links": [
       {
-        "from": "m",
-        "to": "s1"
+        "from": "a",
+        "to": "b"
       },
       {
-        "from": "s1",
-        "to": "r"
+        "from": "a",
+        "to": "c"
       },
       {
-        "from": "m",
-        "to": "r",
-        "dashed": true
-      }
-    ],
-    "components": [
-      {
-        "id": "hp",
-        "kind": "agent",
-        "label": "5 helpers in parallel"
+        "from": "b",
+        "to": "d"
       },
       {
-        "id": "queue",
-        "kind": "queue",
-        "label": "Database queue"
+        "from": "b",
+        "to": "e"
       },
       {
-        "id": "big",
-        "kind": "agent",
-        "label": "One longer chat"
+        "from": "c",
+        "to": "f"
+      },
+      {
+        "from": "c",
+        "to": "g"
       }
     ],
     "path": [
       {
-        "node": "m",
-        "note": "Splits 30 pages into 5 groups"
+        "node": "a",
+        "note": "60 is more than 50: go right"
       },
       {
-        "node": "s1",
-        "note": "6 pages each, at the same time"
+        "node": "c",
+        "note": "60 is less than 70: go left"
       },
       {
-        "node": "r",
-        "note": "4 broken links found"
+        "node": "f",
+        "note": "Found it"
       }
     ]
   }

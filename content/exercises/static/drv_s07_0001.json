@@ -3,41 +3,45 @@
   "type": "driveAgent",
   "unitId": "s07",
   "concepts": [
-    "load-balancing"
+    "sql-select"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "The Twelve-Factor App: Processes",
-      "url": "https://12factor.net/processes"
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
     }
   ],
-  "explanation": "With several servers, nothing important may live on just one of them.",
+  "explanation": "The star means every column, also the ones added next year. Name the columns you use.",
   "payload": {
-    "task": "You want to go from one server to three.",
+    "task": "You ask the agent for a list of customer names for a page.",
     "steps": [
       {
         "agent": [
           {
+            "kind": "output",
+            "text": "SELECT * FROM customers"
+          },
+          {
             "kind": "says",
-            "text": "Uploaded photos are saved in a folder on the server. OK?"
+            "text": "The star gets every column, so you can use whatever you need."
           }
         ],
         "choices": [
           {
-            "text": "No. Put them in shared storage that all servers can reach.",
-            "reply": "Any server can show any photo."
+            "text": "Keep the star and hide the rest in the page.",
+            "reply": "Hidden on the page is still sent to the browser."
           },
           {
-            "text": "Sure, it works today.",
-            "reply": "A photo lands on server A. Two out of three visits do not find it."
+            "text": "Ask only for the columns the page shows.",
+            "reply": "SELECT name FROM customers. Smaller, safer, clearer."
           },
           {
-            "text": "Copy the folder to all three every night.",
-            "reply": "Until tonight, two servers show a broken image."
+            "text": "Good, one query for everything we may need.",
+            "reply": "The page now also receives emails and password hashes."
           }
         ],
-        "answerIndex": 0,
+        "answerIndex": 1,
         "question": "What do you do next?"
       }
     ]

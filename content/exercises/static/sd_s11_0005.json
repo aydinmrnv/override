@@ -3,155 +3,95 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "parallel-sessions"
+    "trees"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Run parallel sessions with worktrees",
-      "url": "https://code.claude.com/docs/en/worktrees"
+      "label": "MIT 6.006: Binary Trees",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec6/"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "They work apart, and their changes are joined and tested before they reach the main project.",
+  "explanation": "beach.jpg is in Trips, and Trips is in Photos. Everything below a deleted item goes with it.",
   "payload": {
-    "mode": "build",
-    "prompt": "Three agents built three features in separate folders. Add the part where their work is joined and tested.",
-    "facts": [
-      "They must not touch each other's files",
-      "Everything must be tested together at the end"
-    ],
+    "mode": "find",
+    "prompt": "Someone deletes the folder Photos, with everything in it. Which file is gone too? Tap it.",
     "nodes": [
       {
-        "id": "y",
-        "kind": "client",
-        "label": "You"
+        "id": "r",
+        "kind": "item",
+        "label": "Documents"
       },
       {
-        "id": "a",
-        "kind": "agent",
-        "label": "Agent A",
-        "detail": "own worktree"
+        "id": "w",
+        "kind": "item",
+        "label": "Work"
       },
       {
-        "id": "b",
-        "kind": "agent",
-        "label": "Agent B",
-        "detail": "own worktree"
+        "id": "p",
+        "kind": "item",
+        "label": "Photos"
       },
       {
-        "id": "c",
-        "kind": "agent",
-        "label": "Agent C",
-        "detail": "own worktree"
+        "id": "t",
+        "kind": "item",
+        "label": "Trips"
       },
       {
-        "id": "s1",
-        "label": "Where the work meets",
-        "accepted": [
-          "mrg"
-        ],
-        "ifWrong": "Each part works alone. Together they do not start.",
-        "ifWrongBy": [
-          {
-            "component": "same",
-            "note": "Three agents, one folder. Files change under their hands."
-          },
-          {
-            "component": "cache",
-            "note": "A cache can't tell you that A and C broke each other."
-          }
-        ]
-      },
-      {
-        "id": "l",
+        "id": "x",
         "kind": "file",
-        "label": "Main project"
+        "label": "report.pdf"
+      },
+      {
+        "id": "y",
+        "kind": "file",
+        "label": "beach.jpg"
       }
     ],
     "rows": [
       [
+        "r"
+      ],
+      [
+        "w",
+        "p"
+      ],
+      [
+        "x",
+        "t"
+      ],
+      [
         "y"
-      ],
-      [
-        "a",
-        "b",
-        "c"
-      ],
-      [
-        "s1"
-      ],
-      [
-        "l"
       ]
     ],
     "links": [
       {
-        "from": "y",
-        "to": "a"
+        "from": "r",
+        "to": "w"
       },
       {
-        "from": "y",
-        "to": "b"
+        "from": "r",
+        "to": "p"
       },
       {
-        "from": "y",
-        "to": "c"
+        "from": "w",
+        "to": "x"
       },
       {
-        "from": "a",
-        "to": "s1"
+        "from": "p",
+        "to": "t"
       },
       {
-        "from": "b",
-        "to": "s1"
-      },
-      {
-        "from": "c",
-        "to": "s1"
-      },
-      {
-        "from": "s1",
-        "to": "l"
+        "from": "t",
+        "to": "y"
       }
     ],
-    "components": [
-      {
-        "id": "same",
-        "kind": "file",
-        "label": "One shared folder"
-      },
-      {
-        "id": "mrg",
-        "kind": "gateway",
-        "label": "Review and tests"
-      },
-      {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Cache"
-      }
-    ],
-    "path": [
-      {
-        "node": "y",
-        "note": "Starts three jobs"
-      },
-      {
-        "node": "b",
-        "note": "Finishes first"
-      },
-      {
-        "node": "s1",
-        "note": "A small clash with A: fixed"
-      },
-      {
-        "node": "l",
-        "note": "All three are in, tests green"
-      }
+    "answerNodeIds": [
+      "y"
     ]
   }
 }

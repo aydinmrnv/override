@@ -1,0 +1,65 @@
+{
+  "id": "tc_s14_0004",
+  "type": "teachCard",
+  "unitId": "s14",
+  "concepts": [
+    "ci"
+  ],
+  "basedOn": [
+    {
+      "label": "GitHub Docs: GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow"
+    },
+    {
+      "label": "GitHub Docs: About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    }
+  ],
+  "payload": {
+    "title": "Automatic checks",
+    "body": "People forget to run the tests. So a computer does it, for every pull request. This is called continuous integration, or CI.",
+    "steps": [
+      {
+        "text": "Each time you push, a clean computer gets your code and runs the checks.",
+        "flow": {
+          "items": [
+            "Push",
+            "Build",
+            "Tests",
+            "Green or red"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "Red means something failed. Read the first error, it usually explains the rest.",
+        "code": [
+          "x cart.test.js",
+          "  expected 40, got 0"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "You can make a rule: nobody may merge into main while the checks are red.",
+        "flow": {
+          "items": [
+            "Red",
+            "Merge is blocked"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "\"It works on my computer\" often means: my computer has something the clean one does not.",
+        "code": [
+          "Error: cannot find \"sharp\""
+        ]
+      },
+      {
+        "text": "CI only knows what you test. Green means the checks passed, not that everything is right."
+      }
+    ]
+  }
+}

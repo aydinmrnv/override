@@ -1,0 +1,45 @@
+{
+  "id": "drv_s13_0002",
+  "type": "driveAgent",
+  "unitId": "s13",
+  "concepts": [
+    "memory-model"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Memory management",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
+    }
+  ],
+  "explanation": "Memory that only goes up is a leak. More memory only buys time.",
+  "payload": {
+    "task": "The server crashes every night at 3.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "09:00 memory 300 MB\n15:00 memory 1,900 MB\n21:00 memory 3,400 MB\n03:00 crash: out of memory"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Restart it every night at 2, so it never gets that far.",
+            "reply": "It works, until a busy day fills it up by noon."
+          },
+          {
+            "text": "Buy twice the memory, that gives us a lot of room.",
+            "reply": "Now it crashes the night after."
+          },
+          {
+            "text": "Find out what keeps growing, and why it is never cleaned.",
+            "reply": "A list of all requests since the start. Nobody needed it."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

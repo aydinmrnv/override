@@ -1,0 +1,58 @@
+{
+  "id": "tc_s16_0004",
+  "type": "teachCard",
+  "unitId": "s16",
+  "concepts": [
+    "timeouts"
+  ],
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+    },
+    {
+      "label": "Azure Architecture: Circuit Breaker pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+    }
+  ],
+  "payload": {
+    "title": "Set a limit on waiting",
+    "body": "Your page asks another service for something, and it does not answer. Without a limit, your page waits too, and so does your user.",
+    "steps": [
+      {
+        "text": "A timeout is that limit. After 1 second, stop waiting.",
+        "code": [
+          "wait at most 1 second"
+        ]
+      },
+      {
+        "text": "Then use a fallback: something good enough, such as the page without its tips.",
+        "flow": {
+          "items": [
+            "Ask for tips",
+            "No answer after 1 s",
+            "Show the page without tips"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "If a service keeps failing, a circuit breaker stops calling it for a while and uses the fallback at once.",
+        "flow": {
+          "items": [
+            "Shop",
+            "Circuit breaker",
+            "Broken service"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "After a pause, it lets one call through to see if the service works again."
+      },
+      {
+        "text": "Pick a timeout close to the normal time. If answers normally take 0.1 seconds, 30 seconds is far too long."
+      }
+    ]
+  }
+}

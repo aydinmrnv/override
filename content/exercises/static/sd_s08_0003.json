@@ -3,116 +3,59 @@
   "type": "systemDesign",
   "unitId": "s08",
   "concepts": [
-    "idempotency"
+    "db-normalize"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
-      "url": "https://docs.stripe.com/webhooks"
+      "label": "Microsoft Learn: Database normalization description",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
     }
   ],
-  "explanation": "Write down each id you handled. If it is there, do nothing.",
+  "explanation": "The phone number describes the supplier, not the product. Move it to suppliers.",
   "payload": {
-    "mode": "build",
-    "prompt": "The payment service may send \"paid\" twice. Add the part that makes sure the order ships once.",
-    "facts": [
-      "Each message has an id",
-      "The same message can arrive again"
-    ],
+    "mode": "find",
+    "prompt": "A supplier changes their phone number and you must edit 300 rows. Tap the table to fix.",
     "nodes": [
-      {
-        "id": "b",
-        "kind": "service",
-        "label": "Payment service"
-      },
       {
         "id": "s",
         "kind": "server",
-        "label": "Your webhook"
+        "label": "Shop app"
       },
       {
-        "id": "s1",
-        "label": "Check before acting",
-        "accepted": [
-          "seen"
-        ],
-        "ifWrong": "The second message ships a second hat.",
-        "ifWrongBy": [
-          {
-            "component": "cache",
-            "note": "A CDN serves copies of files. It has no idea which orders shipped."
-          },
-          {
-            "component": "lb",
-            "note": "Now two servers each ship one hat."
-          }
-        ]
+        "id": "p",
+        "kind": "database",
+        "label": "products",
+        "detail": "name, supplier_phone"
       },
       {
-        "id": "w",
-        "kind": "worker",
-        "label": "Shipping"
+        "id": "u",
+        "kind": "database",
+        "label": "suppliers",
+        "detail": "id, name"
       }
     ],
     "rows": [
       [
-        "b"
-      ],
-      [
         "s"
       ],
       [
-        "s1"
-      ],
-      [
-        "w"
+        "p",
+        "u"
       ]
     ],
     "links": [
       {
-        "from": "b",
-        "to": "s"
+        "from": "s",
+        "to": "p"
       },
       {
         "from": "s",
-        "to": "s1"
-      },
-      {
-        "from": "s1",
-        "to": "w"
+        "to": "u"
       }
     ],
-    "components": [
-      {
-        "id": "seen",
-        "kind": "database",
-        "label": "Table of seen ids"
-      },
-      {
-        "id": "lb",
-        "kind": "loadBalancer",
-        "label": "Load balancer"
-      },
-      {
-        "id": "cache",
-        "kind": "cdn",
-        "label": "CDN"
-      }
-    ],
-    "path": [
-      {
-        "node": "b",
-        "note": "\"Order 7 paid\", id 91"
-      },
-      {
-        "node": "s",
-        "note": "Receives it, again"
-      },
-      {
-        "node": "s1",
-        "note": "91 is already in the table: stop"
-      }
+    "answerNodeIds": [
+      "p"
     ]
   }
 }

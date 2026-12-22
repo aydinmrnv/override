@@ -1,0 +1,45 @@
+{
+  "id": "drv_s13_0005",
+  "type": "driveAgent",
+  "unitId": "s13",
+  "concepts": [
+    "async"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Promise.all",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+    }
+  ],
+  "explanation": "One after the other adds up the waiting. Together, you wait only for the slowest.",
+  "payload": {
+    "task": "The start page takes 3 seconds.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "const news = await loadNews();    // 1 s\nconst shop = await loadShop();    // 1 s\nconst mail = await loadMail();    // 1 s"
+          }
+        ],
+        "question": "None of them needs the others. What do you ask for?",
+        "choices": [
+          {
+            "text": "Start all three at once, then wait for them together.",
+            "reply": "1 second: as long as the slowest one."
+          },
+          {
+            "text": "Remove the word await, so that nobody has to wait anymore.",
+            "reply": "The page is fast and empty."
+          },
+          {
+            "text": "Load the mail first, because that is what people want.",
+            "reply": "A different order, still 3 seconds."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

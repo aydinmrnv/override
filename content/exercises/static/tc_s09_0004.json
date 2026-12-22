@@ -3,46 +3,102 @@
   "type": "teachCard",
   "unitId": "s09",
   "concepts": [
-    "fresh-review"
+    "db-concurrency"
   ],
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
     },
     {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
     }
   ],
   "payload": {
-    "title": "Let someone else review",
-    "body": "An agent that wrote the code tends to believe it is right. So give the review to a second agent that did not write it.",
+    "title": "When two changes collide",
+    "body": "A transaction makes several steps all or nothing. There is another problem: two people changing the same row at the same time.",
     "steps": [
       {
-        "text": "The reviewer sees only the change and the goal, so it judges what is really there.",
-        "flow": {
-          "items": [
-            "Writer agent",
-            "The change",
-            "Reviewer agent",
-            "You"
+        "text": "One lamp is left. Ana and Ben both press Buy.",
+        "table": {
+          "name": "products",
+          "columns": [
+            "id",
+            "name",
+            "stock"
           ],
-          "active": 2
+          "rows": [
+            [
+              "2",
+              "Lamp",
+              "1"
+            ]
+          ]
         }
       },
       {
-        "text": "Tell it what to look for. Otherwise it reports small matters of taste too.",
-        "note": {
-          "label": "The reviewer's job",
-          "text": "Compare the change to SPEC.md. Report bugs and missing parts. Skip style."
-        }
+        "text": "Both requests read the stock and see 1. Both write 0, and you have sold two lamps.",
+        "table": {
+          "columns": [
+            "step",
+            "Ana",
+            "Ben"
+          ],
+          "rows": [
+            [
+              "1",
+              "reads 1",
+              ""
+            ],
+            [
+              "2",
+              "",
+              "reads 1"
+            ],
+            [
+              "3",
+              "writes 0",
+              ""
+            ],
+            [
+              "4",
+              "",
+              "writes 0"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
       },
       {
-        "text": "Then you decide. Fix what is broken, and skip the rest."
+        "text": "Fix 1: do it in one step. The database changes the row for one person at a time, and checks the stock each time.",
+        "code": [
+          "UPDATE products",
+          "SET stock = stock - 1",
+          "WHERE id = 2 AND stock > 0;"
+        ],
+        "highlight": [
+          1,
+          2
+        ]
       },
       {
-        "text": "Use reviews where a mistake costs the most, such as payment code."
+        "text": "If this changes 0 rows, the lamp is gone and you tell the customer.",
+        "code": [
+          "0 rows changed -> \"Sold out\""
+        ]
+      },
+      {
+        "text": "Fix 2: lock the row while you work. FOR UPDATE makes others wait until your transaction is done.",
+        "code": [
+          "SELECT stock FROM products",
+          "WHERE id = 2 FOR UPDATE;"
+        ],
+        "highlight": [
+          1
+        ]
       }
     ]
   }

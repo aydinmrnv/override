@@ -3,46 +3,50 @@
   "type": "driveAgent",
   "unitId": "s11",
   "concepts": [
-    "tools-mcp"
+    "lists"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Connect to tools via MCP",
-      "url": "https://code.claude.com/docs/en/mcp"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Anthropic: Building effective agents",
-      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "A connected server feeds text to your agent and can act for it. Connect only what you trust.",
+  "explanation": "A search in a list looks at the items one by one. Doing it in a loop multiplies the work.",
   "payload": {
-    "task": "A stranger's MCP server promises to \"make agents 10 times smarter\".",
+    "task": "The agent looks for one user in a list.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "It wants access to your files and your email. Connect?"
-          }
-        ],
-        "choices": [
-          {
-            "text": "Not without knowing who runs it and what it needs.",
-            "reply": "No name, no code to read. You skip it."
+            "kind": "output",
+            "text": "users.find(u => u.id === id)"
           },
           {
-            "text": "10 times is a lot. Connect.",
-            "reply": "It reads your mail. That was the product."
+            "kind": "says",
+            "text": "This runs for every message on the page."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "question": "There are 50,000 users and 500 messages. What do you notice?",
+        "choices": [
+          {
+            "text": "The list of users should be sorted by name first of all.",
+            "reply": "It searches by id, so sorting by name does not help."
+          },
+          {
+            "text": "Each search walks the list: millions of steps.",
+            "reply": "You ask for something that finds a user in one step. That is the next lesson."
+          },
+          {
+            "text": "Nothing, find is built in, so it has to be fast.",
+            "reply": "It is well written. It still looks at up to 50,000 users, 500 times."
+          }
+        ],
+        "answerIndex": 1
       }
     ]
   }

@@ -3,131 +3,112 @@
   "type": "systemDesign",
   "unitId": "s12",
   "concepts": [
-    "design-shortener"
+    "binary-search"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "NIST: Binary search",
+      "url": "https://xlinux.nist.gov/dads/HTML/binarySearch.html"
     },
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
-    },
-    {
-      "label": "PostgreSQL Docs: Indexes",
-      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
-  "explanation": "Few links, many clicks: keep the popular ones in memory.",
+  "explanation": "After the first guess, the numbers 1 to 4 are out. The middle of 5, 6, 7 is 6.",
   "payload": {
-    "mode": "build",
-    "prompt": "A few popular links get most of the clicks. Add the part that makes them fast.",
-    "facts": [
-      "100 reads for every write",
-      "Redirect in under 100 ms"
-    ],
+    "mode": "trace",
+    "prompt": "Guess the number 6. Always take the middle, then keep the correct half. Tap the guesses.",
     "nodes": [
       {
-        "id": "u",
-        "kind": "client",
-        "label": "Visitor"
+        "id": "a",
+        "kind": "item",
+        "label": "4",
+        "detail": "the middle of 1 to 7"
       },
       {
-        "id": "s",
-        "kind": "server",
-        "label": "Redirect server"
+        "id": "b",
+        "kind": "item",
+        "label": "2"
       },
       {
-        "id": "s1",
-        "label": "Popular links",
-        "accepted": [
-          "cache"
-        ],
-        "ifWrong": "Every click goes to the database, and most ask for the same 50 links.",
-        "ifWrongBy": [
-          {
-            "component": "queue",
-            "note": "The visitor is waiting for the page."
-          },
-          {
-            "component": "gateway",
-            "note": "Anyone may click a short link. There is nobody to log in."
-          }
-        ]
+        "id": "c",
+        "kind": "item",
+        "label": "6"
       },
       {
-        "id": "db",
-        "kind": "database",
-        "label": "All links",
-        "detail": "indexed by code"
+        "id": "d",
+        "kind": "item",
+        "label": "1"
+      },
+      {
+        "id": "e",
+        "kind": "item",
+        "label": "3"
+      },
+      {
+        "id": "f",
+        "kind": "item",
+        "label": "5"
+      },
+      {
+        "id": "g",
+        "kind": "item",
+        "label": "7"
       }
     ],
     "rows": [
       [
-        "u"
+        "a"
       ],
       [
-        "s"
+        "b",
+        "c"
       ],
       [
-        "s1",
-        "db"
+        "d",
+        "e"
+      ],
+      [
+        "f",
+        "g"
       ]
     ],
     "links": [
       {
-        "from": "u",
-        "to": "s"
+        "from": "a",
+        "to": "b"
       },
       {
-        "from": "s",
-        "to": "s1"
+        "from": "a",
+        "to": "c"
       },
       {
-        "from": "s",
-        "to": "db",
-        "dashed": true
-      }
-    ],
-    "components": [
-      {
-        "id": "queue",
-        "kind": "queue",
-        "label": "Queue"
+        "from": "b",
+        "to": "d"
       },
       {
-        "id": "gateway",
-        "kind": "gateway",
-        "label": "Login check"
+        "from": "b",
+        "to": "e"
       },
       {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Cache"
+        "from": "c",
+        "to": "f"
+      },
+      {
+        "from": "c",
+        "to": "g"
       }
     ],
     "path": [
       {
-        "node": "u",
-        "note": "Opens go.to/x7f"
+        "node": "a",
+        "note": "6 is bigger than 4"
       },
       {
-        "node": "s",
-        "note": "Needs the long address"
-      },
-      {
-        "node": "s1",
-        "note": "Popular one: right here"
-      },
-      {
-        "node": "s",
-        "note": "Sends the visitor on"
-      },
-      {
-        "node": "u",
-        "note": "Arrives in 20 ms"
+        "node": "c",
+        "note": "Found it"
       }
     ]
   }

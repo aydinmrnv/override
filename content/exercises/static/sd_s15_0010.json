@@ -1,0 +1,166 @@
+{
+  "id": "sd_s15_0010",
+  "type": "systemDesign",
+  "unitId": "s15",
+  "concepts": [
+    "tradeoffs"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+  ],
+  "explanation": "The CDN answers most readers because the page is the same for all. The cache protects the database from the rest.",
+  "payload": {
+    "mode": "build",
+    "prompt": "50,000 people a minute open the same news story. Add the two parts that keep the load off the server and the database.",
+    "facts": [
+      "The page is the same for everyone",
+      "It changes a few times a day"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Readers"
+      },
+      {
+        "id": "s1",
+        "label": "First stop",
+        "accepted": [
+          "cdn"
+        ],
+        "ifWrong": "All 50,000 readers reach your server.",
+        "ifWrongBy": [
+          {
+            "component": "queue",
+            "note": "Readers want the story now, not in ten minutes."
+          },
+          {
+            "component": "rep",
+            "note": "That helps the database. Readers never talk to it directly."
+          },
+          {
+            "component": "cache",
+            "note": "Useful, but it sits behind the server. The crowd still reaches your server."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "s2",
+        "label": "Saves the database",
+        "accepted": [
+          "cache"
+        ],
+        "ifWrong": "Every page the server builds asks the database again.",
+        "ifWrongBy": [
+          {
+            "component": "cdn",
+            "note": "The CDN belongs near the readers, not behind the server."
+          },
+          {
+            "component": "rep",
+            "note": "It would help a bit. A story that never changes should not need a query at all."
+          },
+          {
+            "component": "queue",
+            "note": "The server needs the story now."
+          }
+        ]
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Stories"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s",
+        "dashed": true
+      },
+      {
+        "from": "s",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "db",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Read replica"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Opens the story"
+      },
+      {
+        "node": "s1",
+        "note": "Usually has a copy"
+      },
+      {
+        "node": "s",
+        "note": "Builds it when the copy is old"
+      },
+      {
+        "node": "s2",
+        "note": "Story still in memory"
+      }
+    ]
+  }
+}

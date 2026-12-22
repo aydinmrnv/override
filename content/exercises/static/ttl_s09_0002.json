@@ -1,0 +1,30 @@
+{
+  "id": "ttl_s09_0002",
+  "type": "tapTheLine",
+  "unitId": "s09",
+  "concepts": [
+    "n-plus-one"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+    }
+  ],
+  "explanation": "It runs once for each post. One query with GROUP BY can count the likes of all posts.",
+  "payload": {
+    "prompt": "Tap the line that sends a query again and again.",
+    "code": [
+      "const posts = await db.posts();",
+      "for (const p of posts) {",
+      "  p.likes = await db.countLikes(p.id);",
+      "}",
+      "show(posts);"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

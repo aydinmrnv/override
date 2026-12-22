@@ -3,46 +3,46 @@
   "type": "driveAgent",
   "unitId": "s12",
   "concepts": [
-    "design-chat"
+    "big-o"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "MDN: Overview of HTTP",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     },
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "PostgreSQL Docs: Constraints",
-      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "Asking again and again wastes work. An open connection lets the server speak first.",
+  "explanation": "Look at how the time grows, not only at the first number. Test with as much data as you will really have.",
   "payload": {
-    "task": "Messages should appear at once.",
+    "task": "Two versions of a search.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "Each phone can ask \"anything new?\" every second."
+            "kind": "output",
+            "text": "A: 2 ms with 100 items\n   2,000 ms with 100,000 items\nB: 9 ms with 100 items\n   11 ms with 100,000 items"
           }
         ],
+        "question": "Your shop has 80,000 products. Which one do you take?",
         "choices": [
           {
-            "text": "OK, simple.",
-            "reply": "10,000 phones, 10,000 questions a second. Nearly all answers are \"no\"."
+            "text": "Neither. Ask the agent to write a third one from scratch.",
+            "reply": "B is already there and does the job."
           },
           {
-            "text": "Keep one open connection, and let the server send when there is news.",
-            "reply": "Quiet when nothing happens, instant when something does."
+            "text": "A, because it was more than 4 times faster in the first test.",
+            "reply": "Fast with 100 items. Your customers wait 2 seconds."
+          },
+          {
+            "text": "B, because it barely slows down with more items.",
+            "reply": "About 11 ms, and still quick next year."
           }
         ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
+        "answerIndex": 2
       }
     ]
   }

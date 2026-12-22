@@ -1,0 +1,144 @@
+{
+  "id": "sd_s15_0005",
+  "type": "systemDesign",
+  "unitId": "s15",
+  "concepts": [
+    "stateless"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    },
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    }
+  ],
+  "explanation": "Keep state in a shared place, and any server can take any request.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Add the part that lets every server see the same cart.",
+    "facts": [
+      "Any server may get any click",
+      "A restart must not empty the carts"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Shopper"
+      },
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B"
+      },
+      {
+        "id": "s1",
+        "label": "Shared by all servers",
+        "accepted": [
+          "kv"
+        ],
+        "ifWrong": "Server B has no way to see the cart.",
+        "ifWrongBy": [
+          {
+            "component": "note",
+            "note": "Server B can't read a file on server A."
+          },
+          {
+            "component": "cdn",
+            "note": "A CDN shares the same file with everyone. A cart belongs to one person."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "l"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "s1"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "l",
+        "to": "b"
+      },
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "b",
+        "to": "s1"
+      }
+    ],
+    "components": [
+      {
+        "id": "note",
+        "kind": "file",
+        "label": "File on server A"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "kv",
+        "kind": "cache",
+        "label": "Shared cart store"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Adds a hat"
+      },
+      {
+        "node": "l",
+        "note": "Picks A"
+      },
+      {
+        "node": "a",
+        "note": "Saves the cart outside itself"
+      },
+      {
+        "node": "s1",
+        "note": "Cart: 1 hat"
+      },
+      {
+        "node": "b",
+        "note": "Next click: finds the hat here"
+      }
+    ]
+  }
+}

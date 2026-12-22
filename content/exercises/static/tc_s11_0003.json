@@ -3,45 +3,84 @@
   "type": "teachCard",
   "unitId": "s11",
   "concepts": [
-    "subagents"
+    "stacks-queues"
   ],
   "basedOn": [
     {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     },
     {
-      "label": "Claude Code Docs: Manage costs",
-      "url": "https://code.claude.com/docs/en/costs"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     }
   ],
   "payload": {
-    "title": "Split work between helpers",
-    "body": "Some jobs can be cut into parts that do not depend on each other. Then several helper agents can work at the same time.",
+    "title": "Who goes first?",
+    "body": "Sometimes the order is everything. Two simple structures decide who is next.",
     "steps": [
       {
-        "text": "A lead agent hands out the parts and collects the results.",
+        "text": "A stack is a pile of plates. You add on top and take from the top: last in, first out.",
         "flow": {
           "items": [
-            "Lead agent",
-            "Helpers, side by side",
-            "One list"
+            "Plate 1",
+            "Plate 2",
+            "Plate 3 (top)"
           ],
-          "active": 1
+          "active": 2
         }
       },
       {
-        "text": "Checking 30 pages splits well: each page stands alone. Following one bug through 3 files does not, because each step depends on the last."
+        "text": "Undo works like this. The last thing you did is the first thing to be undone.",
+        "table": {
+          "name": "undo stack",
+          "columns": [
+            "step",
+            "action"
+          ],
+          "rows": [
+            [
+              "3",
+              "make bold"
+            ],
+            [
+              "2",
+              "add picture"
+            ],
+            [
+              "1",
+              "type title"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
       },
       {
-        "text": "A helper knows only what you tell it. Give it the job, the limits, and what to send back.",
-        "note": {
-          "label": "Task for one helper",
-          "text": "Check every link on pages 1 to 6. Do not change any page. Report: page, link, error code."
+        "text": "A queue is the line at a bakery. You join at the end, and the front is served first: first in, first out.",
+        "flow": {
+          "items": [
+            "Front: Ana",
+            "Ben",
+            "Cleo: end"
+          ],
+          "active": 0
         }
       },
       {
-        "text": "Check their results as well. \"Could not open the page\" is not the same as \"no problems found\"."
+        "text": "Print jobs, orders, and background jobs wait in queues, so nobody is skipped.",
+        "flow": {
+          "items": [
+            "Job 1",
+            "Job 2",
+            "Job 3"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "Your program uses a stack too. When a function calls another one, it waits on the \"call stack\" until that one is finished."
       }
     ]
   }

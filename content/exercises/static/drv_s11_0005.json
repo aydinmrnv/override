@@ -3,53 +3,49 @@
   "type": "driveAgent",
   "unitId": "s11",
   "concepts": [
-    "parallel-sessions"
+    "stacks-queues"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Run parallel sessions with worktrees",
-      "url": "https://code.claude.com/docs/en/worktrees"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     }
   ],
-  "explanation": "Two agents in one folder overwrite each other. A git worktree gives each its own.",
+  "explanation": "The code used a stack where people expect a queue.",
   "payload": {
-    "task": "One agent builds search. You start a second one for the login bug, in the same folder.",
+    "task": "Customers complain that some support questions wait for days.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "edits",
-            "text": "header.js  (agent A)"
-          },
-          {
-            "kind": "edits",
-            "text": "header.js  (agent B)"
+            "kind": "output",
+            "text": "const next = tickets.pop();"
           },
           {
             "kind": "says",
-            "text": "Strange, my change is gone."
+            "text": "pop takes the ticket that was added last."
           }
         ],
         "choices": [
           {
-            "text": "Give each agent its own copy of the project on its own branch.",
-            "reply": "Two folders, no surprises. You merge when both are done."
+            "text": "Pick a random ticket each time, so it is fair to everyone.",
+            "reply": "Some people are lucky. Others still wait for days."
           },
           {
-            "text": "Close one.",
-            "reply": "Safe, and half as fast."
+            "text": "Good, new questions are answered while they are fresh.",
+            "reply": "And the oldest one stays at the bottom of the pile forever."
           },
           {
-            "text": "Tell both of them that someone else is working here and that they should be careful.",
-            "reply": "They can't see each other. It happens again."
+            "text": "Take the oldest ticket first. This should be a queue.",
+            "reply": "First come, first served. Nobody waits for days."
           }
         ],
-        "answerIndex": 0,
+        "answerIndex": 2,
         "question": "What do you do next?"
       }
     ]

@@ -1,0 +1,72 @@
+{
+  "id": "sth_s15_0102",
+  "type": "spotHallucination",
+  "unitId": "s15",
+  "concepts": [
+    "load-balancing"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    }
+  ],
+  "explanation": "app-3 is failing. Users don't notice, which is exactly why you should.",
+  "payload": {
+    "task": "What is the load balancer doing?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "app-1: healthy, 50%",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "app-2: healthy, 50%",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "app-3: failing, 0%",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Two servers share the traffic.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "All three are healthy.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "app-3 gets no requests.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Full team on the field.",
+      "caughtLine": "One of them is on the bench."
+    }
+  }
+}

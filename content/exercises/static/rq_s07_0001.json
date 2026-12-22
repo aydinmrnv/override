@@ -1,0 +1,265 @@
+{
+  "id": "rq_s07_0001",
+  "type": "runQuery",
+  "unitId": "s07",
+  "concepts": [
+    "sql-select"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+    }
+  ],
+  "explanation": "SELECT picks the columns. WHERE picks the rows.",
+  "payload": {
+    "prompt": "Show the name and price of every product that costs less than 20.",
+    "tables": [
+      {
+        "name": "products",
+        "columns": [
+          "id",
+          "name",
+          "price",
+          "stock"
+        ],
+        "rows": [
+          [
+            "1",
+            "Red mug",
+            "12",
+            "4"
+          ],
+          [
+            "2",
+            "Blue mug",
+            "12",
+            "0"
+          ],
+          [
+            "3",
+            "Desk lamp",
+            "40",
+            "7"
+          ],
+          [
+            "4",
+            "Notebook",
+            "5",
+            "30"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT {{0}}",
+      "FROM products",
+      "WHERE {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "name, stock",
+          "price",
+          "name, price"
+        ]
+      },
+      {
+        "options": [
+          "price > 20",
+          "stock < 20",
+          "price < 20"
+        ]
+      }
+    ],
+    "answer": [
+      2,
+      2
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Desk lamp",
+            "7"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Red mug",
+            "4"
+          ],
+          [
+            "Blue mug",
+            "0"
+          ],
+          [
+            "Desk lamp",
+            "7"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          2
+        ],
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Red mug",
+            "4"
+          ],
+          [
+            "Blue mug",
+            "0"
+          ],
+          [
+            "Notebook",
+            "30"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "price"
+        ],
+        "rows": [
+          [
+            "40"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "price"
+        ],
+        "rows": [
+          [
+            "12"
+          ],
+          [
+            "12"
+          ],
+          [
+            "40"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          2
+        ],
+        "columns": [
+          "price"
+        ],
+        "rows": [
+          [
+            "12"
+          ],
+          [
+            "12"
+          ],
+          [
+            "5"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "name",
+          "price"
+        ],
+        "rows": [
+          [
+            "Desk lamp",
+            "40"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "name",
+          "price"
+        ],
+        "rows": [
+          [
+            "Red mug",
+            "12"
+          ],
+          [
+            "Blue mug",
+            "12"
+          ],
+          [
+            "Desk lamp",
+            "40"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          2
+        ],
+        "columns": [
+          "name",
+          "price"
+        ],
+        "rows": [
+          [
+            "Red mug",
+            "12"
+          ],
+          [
+            "Blue mug",
+            "12"
+          ],
+          [
+            "Notebook",
+            "5"
+          ]
+        ]
+      }
+    ]
+  }
+}

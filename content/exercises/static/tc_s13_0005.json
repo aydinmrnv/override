@@ -1,0 +1,106 @@
+{
+  "id": "tc_s13_0005",
+  "type": "teachCard",
+  "unitId": "s13",
+  "concepts": [
+    "race-conditions"
+  ],
+  "basedOn": [
+    {
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  ],
+  "payload": {
+    "title": "Who is faster?",
+    "body": "A race condition is a bug that depends on who is faster. It works 999 times, then it fails once.",
+    "steps": [
+      {
+        "text": "Two threads add 1 to the same counter. Adding is really three steps: read, add, write.",
+        "flow": {
+          "items": [
+            "Read 5",
+            "Add 1",
+            "Write 6"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "If both read before one of them writes, one update is lost. Two adds, and the counter only went up by 1.",
+        "table": {
+          "columns": [
+            "step",
+            "Thread 1",
+            "Thread 2"
+          ],
+          "rows": [
+            [
+              "1",
+              "reads 5",
+              ""
+            ],
+            [
+              "2",
+              "",
+              "reads 5"
+            ],
+            [
+              "3",
+              "writes 6",
+              ""
+            ],
+            [
+              "4",
+              "",
+              "writes 6"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "A lock fixes it. Only one may hold the lock, and the other one waits.",
+        "flow": {
+          "items": [
+            "Lock",
+            "Read, add, write",
+            "Unlock"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "It happens in apps too. You type \"ca\", then \"cat\". The answer for \"ca\" arrives last and replaces the right one.",
+        "table": {
+          "columns": [
+            "search",
+            "answer arrives"
+          ],
+          "rows": [
+            [
+              "ca",
+              "after 900 ms"
+            ],
+            [
+              "cat",
+              "after 200 ms"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "The sign of a race: \"it only happens sometimes\". Then ask what could happen in a different order."
+      }
+    ]
+  }
+}
