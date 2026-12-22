@@ -99,6 +99,28 @@ nonisolated private final class StubCenter: NotificationCenterClient, @unchecked
     func add(_ reminder: PlannedReminder) async { added.append(reminder) }
 }
 
+/// A scripted system prompt.
+nonisolated private final class StubPermission: NotificationPermission, @unchecked Sendable {
+    private let center: StubCenter
+    private var undetermined: Bool
+    private let allows: Bool
+    private(set) var requests = 0
+
+    init(center: StubCenter, undetermined: Bool, allows: Bool = true) {
+        self.center = center
+        self.undetermined = undetermined
+        self.allows = allows
+    }
+
+    func isUndetermined() async -> Bool { undetermined }
+    func request() async -> Bool {
+        requests += 1
+        undetermined = false
+        center.authorized = allows
+        return allows
+    }
+}
+
 @MainActor
 struct NotificationsServiceTests {
     private func defaults() -> UserDefaults {
@@ -123,6 +145,35 @@ struct NotificationsServiceTests {
         await service.reschedule(state: ReminderState(streak: 2, goalMetToday: false, dailyCatchPlayedToday: false))
         #expect(center.added.isEmpty)
         #expect(!service.isAuthorized)
+    }
+
+    @Test(arguments: [true, false])
+    func aLearnerWhoSkippedThePromptCanGetItFromProfile(allows: Bool) async {
+        let center = StubCenter()
+        center.authorized = false
+        let permission = StubPermission(center: center, undetermined: true, allows: allows)
+        let service = Notifications(
+            center: center, permission: permission, defaults: defaults(), now: { at("2026-12-18T08:00:00Z") }
+        )
+        await service.reschedule(state: ReminderState(streak: 2, goalMetToday: false, dailyCatchPlayedToday: false))
+        #expect(service.isUndetermined)
+
+        await service.requestPermissionIfNeeded()
+        #expect(permission.requests == 1)
+        #expect(!service.isUndetermined)
+        #expect(service.isAuthorized == allows)
+        #expect(center.added.isEmpty == !allows)
+    }
+
+    @Test func aDeniedLearnerIsNotAskedAgain() async {
+        let center = StubCenter()
+        center.authorized = false
+        let permission = StubPermission(center: center, undetermined: false)
+        let service = Notifications(center: center, permission: permission, defaults: defaults())
+        await service.reschedule(state: ReminderState(streak: 2, goalMetToday: false, dailyCatchPlayedToday: false))
+        #expect(!service.isUndetermined)
+        await service.requestPermissionIfNeeded()
+        #expect(permission.requests == 0)
     }
 
     @Test func settingsSurviveRelaunch() {

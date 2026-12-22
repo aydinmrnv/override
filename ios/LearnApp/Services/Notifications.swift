@@ -59,7 +59,12 @@ final class Notifications {
     }
     /// Whether the system allows notifications, as of the last reschedule.
     private(set) var isAuthorized = false
+    /// True while the system prompt was never shown ("Not now" in onboarding). iOS Settings has
+    /// no notification switch for the app until then, so Profile asks instead of linking there.
+    private(set) var isUndetermined = false
 
+    @ObservationIgnored private let permission: any NotificationPermission
+    @ObservationIgnored private var lastState: ReminderState?
     @ObservationIgnored private let center: any NotificationCenterClient
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: () -> Date
@@ -67,10 +72,12 @@ final class Notifications {
 
     init(
         center: any NotificationCenterClient = SystemNotificationCenter(),
+        permission: any NotificationPermission = SystemNotificationPermission(),
         defaults: UserDefaults = .standard,
         now: @escaping () -> Date = Date.init
     ) {
         self.center = center
+        self.permission = permission
         self.defaults = defaults
         self.now = now
         settings = defaults.data(forKey: Self.settingsKey)
@@ -79,9 +86,11 @@ final class Notifications {
 
     /// Replaces our pending reminders with a fresh plan. Without permission it only clears.
     func reschedule(state: ReminderState) async {
+        lastState = state
         let ours = await center.pendingIds().filter { $0.hasPrefix(Self.idPrefix) }
         center.remove(ids: ours)
         isAuthorized = await center.isAuthorized()
+        isUndetermined = isAuthorized ? false : await permission.isUndetermined()
         guard isAuthorized else { return }
         var state = state
         if state.trialEndsAt != nil, state.annualPrice == nil {
@@ -91,6 +100,15 @@ final class Notifications {
             now: now(), timeZone: .current, settings: settings, state: state, dailyName: Brand.dailyPuzzleName
         )
         for reminder in plan { await center.add(reminder) }
+    }
+
+    /// Shows the system prompt if it was never shown, then schedules reminders if allowed. Does
+    /// nothing once the learner answered: iOS shows the prompt only once.
+    func requestPermissionIfNeeded() async {
+        guard await permission.isUndetermined() else { return }
+        isAuthorized = await permission.request()
+        isUndetermined = false
+        if let lastState { await reschedule(state: lastState) }
     }
 
     private func loadAnnualPrice() async -> String? {

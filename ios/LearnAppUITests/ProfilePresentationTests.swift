@@ -64,6 +64,18 @@ final class ProfilePresentationTests: XCTestCase {
         XCTAssertTrue(app.buttons["See plans"].waitForExistence(timeout: 5), "Close didn't return to Profile")
     }
 
+    /// Issue #316: a learner who was never asked gets the system prompt from Profile.
+    func testRemindersCanAskForNotifications() {
+        let app = openProfile()
+        let turnOn = app.buttons["Turn on notifications"].firstMatch
+        for _ in 0..<10 where !turnOn.isHittable { app.swipeUp(velocity: .slow) }
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "profile-notifications-off"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        XCTAssertTrue(turnOn.exists)
+    }
+
     func testSignInPromptStaysOpen() {
         let app = openProfile(account: "-UITestGuest")
         tapRow("Sign in with Apple", in: app)
