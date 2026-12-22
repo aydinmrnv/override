@@ -19,6 +19,9 @@ private func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
 /// them from the generated live-content.json), unreviewed drafts and generation specs.
 private let pipelineOnlyFolders: Set<String> = ["live", "drafts", "generation"]
 
+/// Lesson tags and plan templates. Not lesson content: it has no id, and the app reads a bundled copy.
+private let plansFile = "plans.json"
+
 private func allJSONFiles(in folder: URL) -> [URL] {
     let enumerator = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)
     return (enumerator?.compactMap { $0 as? URL } ?? [])
@@ -26,7 +29,7 @@ private func allJSONFiles(in folder: URL) -> [URL] {
         .filter { file in
             let relative = file.path.replacingOccurrences(of: folder.path + "/", with: "")
             let top = relative.split(separator: "/").first.map(String.init) ?? ""
-            return !pipelineOnlyFolders.contains(top)
+            return !pipelineOnlyFolders.contains(top) && relative != plansFile
         }
         .sorted { $0.path < $1.path }
 }
@@ -64,6 +67,24 @@ struct ContentFolderTests {
             let id = file.deletingPathExtension().lastPathComponent
             let known = library.units[id] != nil || library.lessons[id] != nil || library.exercises[id] != nil || library.teachCards[id] != nil
             #expect(known, "\(file.lastPathComponent) should contain id \"\(id)\"")
+        }
+    }
+
+    /// `pnpm bundle-packs` copies content/plans.json into the app, and tags every lesson once.
+    @Test func appBundlesTheSamePlans() throws {
+        struct Plans: Decodable {
+            struct Tags: Decodable { let levels: [String: Int] }
+            let units: [String: Tags]
+        }
+        let source = try Data(contentsOf: repoContent.appending(path: plansFile))
+        let url = try #require(Bundle.main.url(forResource: "plans", withExtension: "json"))
+        let bundled = try Data(contentsOf: url)
+        #expect(bundled == source, "Run `pnpm bundle-packs` in pipeline/")
+        let library = ContentLibrary.load(from: repoContent)
+        let plans = try JSONDecoder().decode(Plans.self, from: source)
+        #expect(Set(plans.units.keys) == Set(library.units.keys))
+        for (id, unit) in library.units {
+            #expect(Set(plans.units[id]?.levels.keys.map { $0 } ?? []) == Set(unit.lessonIds), "\(id) tags")
         }
     }
 

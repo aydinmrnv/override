@@ -327,6 +327,37 @@ final class AccessibilityAuditTests: XCTestCase {
         app.terminate()
     }
 
+    /// Every kind of picture a teach card can draw, one per step.
+    private func runTeachPictures(largestText: Bool) {
+        let size = largestText ? "largest" : "default"
+        let app = launch(["-UITestScreen", "teach-pictures"], largestText: largestText)
+        for picture in ["diagram", "sequence", "bars", "parts", "lines", "loop"] {
+            let next = app.buttons["Next"]
+            XCTAssertTrue(next.waitForExistence(timeout: 10))
+            next.tap()
+            // After the step fades in.
+            Thread.sleep(forTimeInterval: 1)
+            audit(app, screen: "Teach picture \(picture), \(size)")
+            keepScreenshot(app, name: "teach-picture-\(picture)-\(size)")
+            if largestText {
+                app.swipeUp()
+                keepScreenshot(app, name: "teach-picture-\(picture)-largest-scrolled")
+                app.swipeUp()
+                keepScreenshot(app, name: "teach-picture-\(picture)-largest-end")
+            }
+        }
+        XCTAssertTrue(app.buttons["Got it"].exists)
+        app.terminate()
+    }
+
+    func testTeachPicturesDefaultTextSize() {
+        runTeachPictures(largestText: false)
+    }
+
+    func testTeachPicturesLargestTextSize() {
+        runTeachPictures(largestText: true)
+    }
+
     /// Code has a largest size, but it must still grow well past the default.
     func testCodeGrowsWithTheTextSize() {
         var heights: [CGFloat] = []

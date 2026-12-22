@@ -68,6 +68,13 @@ Changing a color value means the check must still pass. Adding a token that carr
 - **Highlight states:** bug line (error tint + icon), fixed line (success tint), current execution line in Code X-ray (full-row accent tint).
 - AI-written code carries the AI output header (`AIOutputHeader(.code)`: badge plus "AI wrote this").
 
+## Charts and diagrams
+
+- One accent: the marked bar, line, box, or message is `accent`, everything else is `textTertiary` or `border`. No rainbow palettes. Two lines also differ by dash, with a legend.
+- Values are written next to the bars, so color and length are never the only label.
+- One scale per chart, starting at zero. Bars are thin with a rounded end.
+- Where the numbers come from is always shown under the chart.
+
 ## Key components (design system)
 
 - `PrimaryButton` (Check / Continue), `SecondaryButton`. Disabled: `surfaceElevated` fill, `border` hairline, `textTertiary` label (never faded with opacity). `Button(role: .destructive)` with the primary style: `error` fill, for actions that can't be undone.

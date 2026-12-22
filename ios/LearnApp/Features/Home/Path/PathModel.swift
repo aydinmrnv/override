@@ -96,7 +96,7 @@ nonisolated struct PathModel: Hashable {
     }
 
     /// - Parameters:
-    ///   - units: Every unit, in any order. Sorted by id (`s01`, `s02`, ...).
+    ///   - units: Every unit, in any order. Sorted by `Unit.order`.
     ///   - lessons: Lessons that exist in content, by id.
     ///   - isPlayable: Whether this build can play a lesson (it has playable steps).
     ///   - completedLessonIds: Lessons the learner finished at least once.
@@ -115,7 +115,7 @@ nonisolated struct PathModel: Hashable {
     ) {
         var currentId: String?
         var sections: [UnitSection] = []
-        for (index, unit) in units.sorted(by: { $0.id < $1.id }).enumerated() {
+        for (index, unit) in units.sorted(by: Models.Unit.comesBefore).enumerated() {
             let isEarly = today.map { unit.isEarlyAccess(today: $0) } ?? false
             if isEarly, !isPaid {
                 sections.append(Self.lockedEarlySection(unit, number: index + 1, lessons: lessons,

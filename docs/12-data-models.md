@@ -19,6 +19,7 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
 ```json
 {
   "id": "t1-u2",
+  "order": 20,
   "trackId": "t1",
   "title": "Values and variables",
   "concepts": ["variables", "reassignment", "types"],
@@ -28,6 +29,8 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
 }
 ```
 (Verify every `basedOn` URL resolves before publishing; the pipeline checks links.)
+
+Required `order` (whole number, issue #364): the unit's place in the path, lowest first. Steps of 10 leave room for new units. Ids are names and never change when the path does, because progress is stored by lesson id. The pipeline rejects a missing or repeated `order`.
 
 Optional `freeFrom` (`"YYYY-MM-DD"`, issue #86): early access. Before that local day only paid learners can play the unit; free learners see it locked with "Free on {date}", and tapping opens the paywall (trigger `early_access`). Set it 1 to 2 weeks after the unit ships. Leave it out for units open to everyone.
 
@@ -222,10 +225,16 @@ Event kinds: `says`, `runs`, `edits`, `output`. Every choice has a `reply`, show
     { "text": "...", "code": ["..."], "highlight": [0] },
     { "text": "...", "table": { "name": "orders", "columns": ["id", "total"], "rows": [["1", "40"]] }, "highlight": [0] },
     { "text": "...", "flow": { "items": ["Browser", "Server", "Database"], "active": 1 } },
-    { "text": "...", "note": { "label": "Prompt", "text": "..." } }
+    { "text": "...", "note": { "label": "Prompt", "text": "..." } },
+    { "text": "...", "diagram": { "nodes": [{ "id": "web", "kind": "server", "label": "Server" }, { "id": "db", "kind": "database", "label": "Database", "detail": "98% CPU" }], "rows": [["web"], ["db"]], "links": [{ "from": "web", "to": "db" }], "active": ["db"] } },
+    { "text": "...", "sequence": { "actors": ["Browser", "Server"], "messages": [{ "from": 0, "to": 1, "text": "GET /notes/5" }, { "from": 1, "to": 0, "text": "200 OK", "dashed": true }], "active": 1 } },
+    { "text": "...", "chart": { "kind": "bar", "title": "Rows read", "labels": ["No index", "Index"], "series": [{ "values": [2000000, 1] }], "basis": "example" }, "highlight": [1] }
   ] }
 ```
-`steps` is optional (1 to 5). Each step has `text` and at most one of `code` (max 8 lines), `table` (max 5 columns, 8 rows), `flow` (2 to 6 items), or `note`. `highlight` marks zero-based code lines or table rows.
+`steps` is optional (1 to 5). Each step has `text` and at most one of `code` (max 8 lines), `table` (max 5 columns, 8 rows), `flow` (2 to 6 items, `loop: true` when the last leads back to the first), `note`, `diagram`, `sequence`, or `chart`. `highlight` marks zero-based code lines, table rows, or a chart's bars, parts, or lines.
+- `diagram`: 2 to 9 `nodes` (same `kind` list as `systemDesign`), placed once each in `rows` (max 3 per row, 6 rows). `active` lists marked node ids.
+- `sequence`: 2 or 3 `actors`, 1 to 6 `messages` between actor indices. `active` is a message index.
+- `chart`: `kind` is `bar`, `line`, or `parts`. 2 to 6 `labels` (`line`: up to 8) and one `series` of values from 0 up (`line`: up to two, each with a `name`). `unit` is shown with every value. `line` needs `xLabel`. `basis` is `source` (needs `source: { label, url }`), `calculated` (needs `note`), or `example`.
 
 **bossLevel** (lesson with `step: "boss"`)
 ```json

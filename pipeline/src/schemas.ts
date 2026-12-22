@@ -318,7 +318,7 @@ export type ExerciseEnvelope = z.infer<typeof ExerciseEnvelopeSchema>;
 
 /** What a box in a system diagram is. The app picks the icon from this. */
 export const NodeKindSchema = z.enum([
-  "client", "dns", "cdn", "loadBalancer", "gateway", "server", "worker", "cache", "database", "replica", "queue", "storage", "service", "agent", "tool", "file", "item",
+  "client", "dns", "cdn", "loadBalancer", "gateway", "server", "worker", "cache", "database", "replica", "queue", "storage", "service", "agent", "tool", "file", "folder", "user", "commit", "key", "item",
 ]);
 const ids = z.array(text);
 
@@ -557,24 +557,92 @@ export const TEACH_CARD_MAX_CODE_LINES = 6;
 
 const nonBlank = z.string().refine((s) => s.trim().length > 0, { message: "must not be blank" });
 
+/** Boxes joined by arrows. Matches `TeachDiagram` in the app. */
+export const TeachDiagramSchema = z
+  .object({
+    nodes: z.array(z.object({ id: text, kind: NodeKindSchema, label: text.max(24), detail: text.max(40).optional() }).strict()).min(2).max(9),
+    rows: z.array(ids.min(1).max(3)).min(1).max(6),
+    links: z.array(z.object({ from: text, to: text, dashed: z.boolean().optional() }).strict()).min(1),
+    active: ids.min(1).optional(),
+  })
+  .strict()
+  .superRefine((d, ctx) => {
+    const issue = (message: string, path: string) => ctx.addIssue({ code: "custom", message, path: [path] });
+    const nodeIds = new Set(d.nodes.map((n) => n.id));
+    if (nodeIds.size !== d.nodes.length) issue("node ids must be unique", "nodes");
+    const placed = d.rows.flat();
+    if (!unique(placed) || placed.length !== nodeIds.size || placed.some((id) => !nodeIds.has(id))) issue("rows must place every node exactly once", "rows");
+    if (d.links.some((l) => l.from === l.to || !nodeIds.has(l.from) || !nodeIds.has(l.to))) issue("links must join two different nodes", "links");
+    if ((d.active ?? []).some((id) => !nodeIds.has(id))) issue("active must name nodes in the diagram", "active");
+  });
+
+/** Who says what to whom, top to bottom. Matches `TeachSequence` in the app. */
+export const TeachSequenceSchema = z
+  .object({
+    actors: z.array(text.max(16)).min(2).max(3),
+    messages: z.array(z.object({ from: z.int().nonnegative(), to: z.int().nonnegative(), text: text.max(40), dashed: z.boolean().optional() }).strict()).min(1).max(6),
+    active: z.int().nonnegative().optional(),
+  })
+  .strict()
+  .refine((s) => s.messages.every((m) => m.from !== m.to && m.from < s.actors.length && m.to < s.actors.length), {
+    message: "a message goes from one actor to another",
+    path: ["messages"],
+  })
+  .refine((s) => s.active === undefined || s.active < s.messages.length, { message: "active must point at a message", path: ["active"] });
+
+/** Numbers as a picture, with where they come from. Matches `TeachChart` in the app. */
+export const TeachChartSchema = z
+  .object({
+    kind: z.enum(["bar", "line", "parts"]),
+    title: text.max(60),
+    unit: text.max(12).optional(),
+    labels: z.array(text.max(28)).min(2).max(8),
+    /** What the labels of a line chart count, such as "Items". */
+    xLabel: text.max(24).optional(),
+    series: z.array(z.object({ name: text.max(24).optional(), values: z.array(z.number().nonnegative()) }).strict()).min(1).max(2),
+    /** `source`: published numbers. `calculated`: worked out from a rule. `example`: made up to show the idea. */
+    basis: z.enum(["source", "calculated", "example"]),
+    source: BasedOnSchema.optional(),
+    /** How a calculated chart was worked out. */
+    note: text.max(120).optional(),
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    const issue = (message: string, path: string) => ctx.addIssue({ code: "custom", message, path: [path] });
+    if (!unique(c.labels)) issue("labels must be distinct", "labels");
+    if (c.series.some((s) => s.values.length !== c.labels.length)) issue("every series needs one value per label", "series");
+    if (!c.series.some((s) => s.values.some((v) => v > 0))) issue("a chart needs a value above 0", "series");
+    if (c.kind !== "line") {
+      if (c.series.length > 1) issue("only a line chart has two series", "series");
+      if (c.labels.length > 6) issue("bars and parts have at most 6 labels", "labels");
+    }
+    if ((c.kind === "line") !== (c.xLabel !== undefined)) issue("a line chart needs xLabel, other charts have none", "xLabel");
+    if (c.series.length === 2 && (c.series.some((s) => !s.name) || c.series[0]!.name === c.series[1]!.name)) issue("two series need distinct names", "series");
+    if ((c.basis === "source") !== (c.source !== undefined)) issue("source goes with basis \"source\", and is needed there", "source");
+    if ((c.basis === "calculated") !== (c.note !== undefined)) issue("note goes with basis \"calculated\", and is needed there", "note");
+  });
+
 /** One tap of a teach card's worked example. Matches `TeachStep` in the app. */
 export const TeachStepSchema = z
   .object({
     text: nonBlank,
     code: z.array(z.string()).min(1).max(8).optional(),
     table: DataTableSchema.optional(),
-    flow: z.object({ items: z.array(nonBlank).min(2).max(6), active: z.int().nonnegative().optional() }).strict().optional(),
+    flow: z.object({ items: z.array(nonBlank).min(2).max(6), active: z.int().nonnegative().optional(), loop: z.boolean().optional() }).strict().optional(),
     note: z.object({ label: nonBlank, text: nonBlank }).strict().optional(),
+    diagram: TeachDiagramSchema.optional(),
+    sequence: TeachSequenceSchema.optional(),
+    chart: TeachChartSchema.optional(),
     highlight: z.array(z.int().nonnegative()).optional(),
   })
   .strict()
-  .refine((s) => [s.code, s.table, s.flow, s.note].filter((v) => v !== undefined).length <= 1, { message: "a step shows one picture at most" })
+  .refine((s) => [s.code, s.table, s.flow, s.note, s.diagram, s.sequence, s.chart].filter((v) => v !== undefined).length <= 1, { message: "a step shows one picture at most" })
   .refine((s) => s.flow?.active === undefined || s.flow.active < s.flow.items.length, {
     message: "active must point at a flow item",
     path: ["flow"],
   })
-  .refine((s) => (s.highlight ?? []).every((i) => i < (s.code?.length ?? s.table?.rows.length ?? 0)), {
-    message: "highlight must point at a code line or table row",
+  .refine((s) => (s.highlight ?? []).every((i) => i < (s.code?.length ?? s.table?.rows.length ?? (s.chart?.kind === "line" ? s.chart.series.length : s.chart?.labels.length) ?? 0)), {
+    message: "highlight must point at a code line, a table row, or a bar, part, or line of a chart",
     path: ["highlight"],
   });
 

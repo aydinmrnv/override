@@ -37,6 +37,8 @@ final class ProgressStore {
     /// Local time (minutes after midnight) of the first lesson on each of the last 7 active
     /// days, newest first: the learned reminder time comes from these.
     private(set) var recentPracticeMinutes: [Int] = []
+    /// Days with at least one finished lesson, for the streak calendar on Profile.
+    private(set) var practiceDays: Set<LocalDay> = []
     private(set) var totalXP = 0
     /// Lessons finished at least once, passed checkpoints, and lessons marked by a test out.
     private(set) var completedLessonIds: Set<String> = []
@@ -281,6 +283,7 @@ final class ProgressStore {
             sortBy: [SortDescriptor(\.completedAt)]
         ))) ?? []
         lessonsToday = completions.filter { $0.day == todayKey }.count
+        practiceDays = Set(Set(completions.map(\.day)).compactMap { LocalDay($0) })
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone()
         var firstByDay: [String: Date] = [:]
