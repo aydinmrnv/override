@@ -128,7 +128,7 @@ struct TeachSceneView: View {
         .accessibilityLabel(Text(verbatim: spoken(message)))
     }
 
-    private func messages(on route: TeachScene.Route) -> [TeachScene.Message] {
+    private func moving(on route: TeachScene.Route) -> [TeachScene.Message] {
         (scene.messages ?? []).filter { scene.route(of: $0) == route }
     }
 
