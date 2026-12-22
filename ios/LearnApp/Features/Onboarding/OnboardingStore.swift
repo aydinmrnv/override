@@ -26,6 +26,9 @@ final class OnboardingStore {
         didSet { save() }
     }
 
+    /// Shows "Your account was deleted." on Welcome. Not stored, so it never comes back later.
+    var accountWasDeleted = false
+
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: () -> Date
 
@@ -42,6 +45,7 @@ final class OnboardingStore {
     /// Ends onboarding: the app switches to the tabs (S7).
     func complete() {
         hasOnboarded = true
+        accountWasDeleted = false
         completedAt = now()
         save()
     }

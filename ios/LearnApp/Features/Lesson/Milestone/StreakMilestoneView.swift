@@ -10,58 +10,103 @@ struct StreakMilestoneView: View {
     let growth: Streak.Growth
     let onContinue: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var celebrate = false
+    /// The flame and the number, the largest things on screen. They grow with Dynamic Type.
+    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 96
 
     private var days: Int { growth.milestone ?? growth.to }
     private var sparksAmount: Int { StreakBonus.amount(forDays: days) }
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Spacing.md) {
-                ZStack {
-                    CelebrationBurst(isActive: celebrate)
-                    VStack(spacing: Spacing.xxs) {
-                        Image(systemName: "flame.fill")
-                            .font(.system(.largeTitle))
-                            .imageScale(.large)
-                            .foregroundStyle(LearnColor.celebration)
-                            .accessibilityHidden(true)
-                        Text(days, format: .number)
-                            .font(LearnFont.largeTitle)
-                            .foregroundStyle(LearnColor.textPrimary)
-                            .monospacedDigit()
-                    }
-                }
-                .frame(minHeight: 160)
+            VStack(spacing: Spacing.lg) {
+                hero
                 title
                     .font(LearnFont.title)
                     .foregroundStyle(LearnColor.textPrimary)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
-                VStack(spacing: Spacing.xs) {
-                    if sparksAmount > 0 {
-                        Text("+\(sparksAmount) \(Brand.currencyName(for: sparksAmount))")
-                            .font(LearnFont.headline)
-                            .foregroundStyle(LearnColor.textPrimary)
-                    }
-                    if growth.earnedFreeze {
-                        Label("+1 streak freeze", systemImage: "snowflake")
-                            .font(LearnFont.headline)
-                            .foregroundStyle(LearnColor.textPrimary)
-                    }
-                }
-                VStack(spacing: Spacing.xs) {
-                    share
-                    SecondaryButton("Continue", action: onContinue)
-                }
+                rewards
             }
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, Spacing.screen)
             .padding(.vertical, Spacing.lg)
         }
+        // Centered when it fits, scrolled from the top when it does not.
+        .defaultScrollAnchor(.center, for: .alignment)
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: Spacing.xs) {
+                share
+                SecondaryButton("Continue", action: onContinue)
+            }
+            .padding(.horizontal, Spacing.screen)
+            .padding(.vertical, Spacing.xs)
+            .background(LearnColor.background)
+        }
         .background(LearnColor.background)
+        .haptic(.success, trigger: celebrate)
         .onAppear {
+            guard !celebrate else { return }
             celebrate = true
             AccessibilityNotification.Announcement(announcement).post()
+        }
+    }
+
+    private var hero: some View {
+        VStack(spacing: 0) {
+            Image(systemName: "flame.fill")
+                .font(.system(size: heroSize))
+                .foregroundStyle(LearnColor.celebration)
+                .symbolEffect(.bounce, value: celebrate && !reduceMotion)
+                .background { CelebrationBurst(isActive: celebrate) }
+            Text(days, format: .number)
+                .font(.system(size: heroSize, weight: .bold))
+                .foregroundStyle(LearnColor.textPrimary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            Text("day streak")
+                .font(LearnFont.headline)
+                .foregroundStyle(LearnColor.textSecondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(days) day streak"))
+    }
+
+    /// The Sparks and the freeze as tiles, side by side, or stacked at accessibility sizes.
+    @ViewBuilder private var rewards: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.xs))
+        layout {
+            if sparksAmount > 0 {
+                let currency = Brand.currencyName(for: sparksAmount)
+                StatTile(
+                    systemImage: "bolt.fill",
+                    tint: LearnColor.accent,
+                    label: Text(verbatim: currency),
+                    accessibilityLabel: Text("+\(sparksAmount) \(currency)")
+                ) {
+                    Text(verbatim: "+\(sparksAmount)")
+                } detail: {
+                    EmptyView()
+                }
+            }
+            if growth.earnedFreeze {
+                StatTile(
+                    systemImage: "snowflake",
+                    tint: LearnColor.accent,
+                    label: Text("Streak freeze"),
+                    accessibilityLabel: Text("+1 streak freeze")
+                ) {
+                    Text(verbatim: "+1")
+                } detail: {
+                    EmptyView()
+                }
+            }
         }
     }
 
@@ -75,8 +120,9 @@ struct StreakMilestoneView: View {
     }
 
     private var announcement: String {
-        let reward = sparksAmount > 0 ? " Plus \(sparksAmount) \(Brand.currencyName(for: sparksAmount))." : ""
-        return "\(days) day streak.\(reward)"
+        let streak = String(localized: "\(days) day streak.")
+        guard sparksAmount > 0 else { return streak }
+        return streak + " " + String(localized: "Plus \(sparksAmount) \(Brand.currencyName(for: sparksAmount)).")
     }
 
     @ViewBuilder private var share: some View {

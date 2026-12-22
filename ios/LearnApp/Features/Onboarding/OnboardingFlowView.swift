@@ -31,6 +31,7 @@ struct OnboardingFlowView: View {
             WelcomeView(onStart: { advance(from: .welcome) }, onSignedIn: { advance(from: .welcome) })
                 .navigationDestination(for: OnboardingStep.self) { step in
                     destination(for: step)
+                        .environment(\.onboardingProgressStart, flow.progress(before: step))
                         .navigationBarBackButtonHidden(OnboardingFlow.hidesBackButton(on: step))
                 }
         }

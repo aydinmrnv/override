@@ -84,6 +84,8 @@ final class PurchaseService {
             else { return }
             apply(info)
         case .storeKit:
+            // Previews and UI tests never call `start` and keep the plan they were given.
+            guard listener != nil else { return }
             entitlement = Entitlement.resolve(await Self.storeKitPurchases(), now: .now)
         }
     }

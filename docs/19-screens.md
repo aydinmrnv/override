@@ -548,8 +548,8 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 
 ### S31. Checkpoint result
 - **View:** `CheckpointResultView` (inside the lesson cover).
-- **Layout (pass):** title "Checkpoint passed", score "{right} of {total} ({pct}%)", XP earned, test out only: "Units {a} to {b} marked complete.", `PrimaryButton` "Continue" (next unit's first lesson becomes current).
-- **Layout (fail):** title "Not this time", "{right} of {total} ({pct}%). You need 80%.", list of the concepts missed (max 3, from item concepts), `PrimaryButton` "Try again", `SecondaryButton` "Back to the path". Normal (not test out) fail also suggests "Replay lesson {n}" for the weakest concept.
+- **Layout (pass):** one `CelebrationBurst` behind the flag (under 2 seconds, a tap skips it), title "Checkpoint passed", score ("{pct}%", "{right} of {total}") and XP (ticks up) as stat tiles, test out only: a card "Units {a} to {b} marked complete.", `PrimaryButton` "Continue" (next unit's first lesson becomes current).
+- **Layout (fail):** title "Not this time", "{right} of {total} ({pct}%). You need 80%.", "What to go over": the lessons the missed questions came from (max 3, most misses first), each a `SecondaryButton` "Replay lesson {n}: {title}", or only its name when the learner has not finished it (test out). `PrimaryButton` "Try again", `SecondaryButton` "Back to the path".
 - **Analytics:** `checkpoint_result` (unit_id, score, passed, is_test_out).
 - **A11y:** result announced with the percentage.
 
@@ -788,11 +788,11 @@ Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03)
 ### S46. Streak milestone
 - **View:** `StreakMilestoneView` (inside the lesson cover, after `LessonCompleteView`). Milestones: 7, 30, 100 days.
 - **Layout:**
-  1. `CelebrationBurst` (fade under Reduce Motion), big flame with "{streak}".
+  1. `CelebrationBurst` (fade under Reduce Motion), big flame with "{streak}" and "day streak", the largest things on screen. The flame bounces once (not under Reduce Motion), with the success haptic.
   2. Title: 7 "A full week.", 30 "30 days. That's a habit.", 100 "100 days. Seriously impressive."
-  3. Rewards: "+{20|50|150} {Sparks}"; free at 7 and 30: "+1 streak freeze".
-  4. `PrimaryButton` "Share" (share sheet with `StreakShareCard`).
-  5. `SecondaryButton` "Continue".
+  3. Rewards: "+{20|50|150} {Sparks}"; free at 7 and 30: "+1 streak freeze". Shown as stat tiles, like lesson complete.
+  4. `PrimaryButton` "Share" (share sheet with `StreakShareCard`), pinned to the bottom.
+  5. `SecondaryButton` "Continue", under it.
 - **Analytics:** `streak_milestone` (length), `share_tap` (kind `milestone`).
 - **A11y:** announcement "{streak} day streak. Plus 50 {Sparks}."
 

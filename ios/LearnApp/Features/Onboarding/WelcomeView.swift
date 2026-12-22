@@ -9,6 +9,7 @@ struct WelcomeView: View {
     let onStart: () -> Void
     var onSignedIn: () -> Void = {}
 
+    @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @Environment(AuthService.self) private var auth: AuthService?
     @Environment(\.authorizationController) private var authorizationController
     @State private var isSigningIn = false
@@ -18,6 +19,16 @@ struct WelcomeView: View {
         VStack(spacing: Spacing.md) {
             ScrollView {
                 VStack(spacing: Spacing.md) {
+                    if onboarding?.accountWasDeleted == true {
+                        Text("Your account was deleted.", comment: "Shown once on Welcome after account deletion.")
+                            .font(LearnFont.callout)
+                            .foregroundStyle(LearnColor.textPrimary)
+                            .onAppear {
+                                AccessibilityNotification.Announcement(
+                                    String(localized: "Your account was deleted.")
+                                ).post()
+                            }
+                    }
                     Image(systemName: "hammer.fill")
                         .font(.system(.largeTitle))
                         .imageScale(.large)
@@ -40,7 +51,10 @@ struct WelcomeView: View {
                 .padding(.top, Spacing.xl)
             }
             .scrollBounceBehavior(.basedOnSize)
-            PrimaryButton("Start", action: onStart)
+            PrimaryButton("Start") {
+                onboarding?.accountWasDeleted = false
+                onStart()
+            }
             if auth?.isAvailable == true {
                 if signInFailed {
                     Text("That didn't work. Try again.", comment: "Sign in error.")

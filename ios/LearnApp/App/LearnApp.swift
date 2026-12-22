@@ -31,9 +31,7 @@ struct LearnApp: App {
 
     init() {
         _onboardingStore = State(initialValue: Self.makeOnboardingStore())
-        let purchases = PurchaseService()
-        purchases.start(config: AppConfig.load())
-        _purchases = State(initialValue: purchases)
+        _purchases = State(initialValue: Self.makePurchases())
         // Tapping a reminder opens its `learn://` link.
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
     }
@@ -177,6 +175,25 @@ struct LearnApp: App {
         }
         #endif
         return .live()
+    }
+
+    /// `-UITestSubscriber` and `-UITestLifetime` pretend that plan is active, because CI has no
+    /// store account. Debug builds only.
+    private static func makePurchases() -> PurchaseService {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-UITestSubscriber") {
+            return PurchaseService(entitlement: Entitlement(
+                plan: .subscription, expiresAt: .now.addingTimeInterval(12 * 24 * 60 * 60)
+            ))
+        }
+        if arguments.contains("-UITestLifetime") {
+            return PurchaseService(entitlement: Entitlement(plan: .lifetime))
+        }
+        #endif
+        let purchases = PurchaseService()
+        purchases.start(config: AppConfig.load())
+        return purchases
     }
 
     /// `-UITestUnsynced` starts with one lesson that never uploads. Debug builds only.

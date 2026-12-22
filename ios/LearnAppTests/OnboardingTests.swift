@@ -187,6 +187,13 @@ struct OnboardingFlowTests {
         #expect(pushes == 8)
     }
 
+    @Test func progressBarFillsFromTheStepBefore() {
+        let flow = OnboardingFlow()
+        #expect(flow.progress(before: .welcome) == 0)
+        #expect(flow.progress(before: .frequency) == flow.progress(at: .firstPuzzle))
+        #expect(flow.progress(before: .frequency) < flow.progress(at: .frequency))
+    }
+
     @Test func skipsNotificationsWhenAlreadyDecided() {
         let flow = OnboardingFlow()
         flow.includesNotifications = false
@@ -281,6 +288,15 @@ struct OnboardingStoreTests {
         let reloaded = OnboardingStore(defaults: defaults)
         #expect(!reloaded.hasOnboarded)
         #expect(reloaded.answers == OnboardingAnswers())
+    }
+
+    @Test func theDeletionMessageShowsOnce() {
+        let defaults = freshDefaults()
+        let store = OnboardingStore(defaults: defaults)
+        store.accountWasDeleted = true
+        #expect(!OnboardingStore(defaults: defaults).accountWasDeleted, "not shown again after a relaunch")
+        store.complete()
+        #expect(!store.accountWasDeleted)
     }
 
     @Test func dailyGoalMinutes() {

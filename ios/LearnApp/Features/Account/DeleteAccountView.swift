@@ -1,6 +1,8 @@
 import AuthenticationServices
 import Brand
 import DesignSystem
+import Models
+import StoreKit
 import SwiftUI
 
 /// S45. Delete account (signed in) or Reset progress (guest) (docs/19-screens.md).
@@ -12,13 +14,20 @@ struct DeleteAccountView: View {
     @Environment(ProgressStore.self) private var progress: ProgressStore?
     @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
     @Environment(DailyCatchStore.self) private var dailyCatch: DailyCatchStore?
+    @Environment(PurchaseService.self) private var purchases: PurchaseService?
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
+    @Environment(\.openURL) private var openURL
     @Environment(\.authorizationController) private var authorizationController
     @Environment(\.analytics) private var analytics
     @State private var confirms = false
     @State private var isDeleting = false
     @State private var failed = false
+    @State private var managesSubscription = false
 
     private var isSignedIn: Bool { auth?.isSignedIn == true }
+    /// Deleting an account needs the server; a guest reset is about this device.
+    private var needsConnection: Bool { isSignedIn && network?.isOnline == false }
+    private let supportURL = AppConfig.load()?.supportURL
 
     var body: some View {
         ScrollView {
@@ -26,6 +35,7 @@ struct DeleteAccountView: View {
                 bodyText
                     .font(LearnFont.body)
                     .foregroundStyle(LearnColor.textSecondary)
+                if isSignedIn { purchaseNote }
                 Button(role: .destructive) { confirms = true } label: {
                     if isSignedIn {
                         Text("Delete my account", comment: "Destructive button on S45, signed in.")
@@ -34,11 +44,17 @@ struct DeleteAccountView: View {
                     }
                 }
                 .buttonStyle(.learnPrimary)
+                .disabled(needsConnection)
                 .accessibilityHint(
                     isSignedIn
                         ? Text("Deletes your account permanently", comment: "VoiceOver hint for Delete my account.")
                         : Text("Deletes your progress on this device", comment: "VoiceOver hint for Reset progress.")
                 )
+                if needsConnection {
+                    Text("Connect to delete your account.", comment: "S45 caption under the disabled button while offline.")
+                        .font(LearnFont.footnote)
+                        .foregroundStyle(LearnColor.textSecondary)
+                }
             }
             .padding(Spacing.screen)
         }
@@ -47,6 +63,7 @@ struct DeleteAccountView: View {
             : Text("Reset progress", comment: "S45 title, guest."))
         .navigationBarTitleDisplayMode(.inline)
         .disabled(isDeleting)
+        .manageSubscriptionsSheet(isPresented: $managesSubscription)
         .overlay {
             if isDeleting {
                 ZStack {
@@ -66,7 +83,11 @@ struct DeleteAccountView: View {
             Button(role: .destructive) {
                 Task { await delete() }
             } label: {
-                Text("Delete", comment: "Confirms account deletion or reset.")
+                if isSignedIn {
+                    Text("Delete", comment: "Confirms account deletion.")
+                } else {
+                    Text("Reset", comment: "Confirms the guest reset on S45.")
+                }
             }
             Button(role: .cancel) {} label: { Text("Cancel", comment: "Generic cancel button.") }
         } message: {
@@ -76,7 +97,36 @@ struct DeleteAccountView: View {
             Text("We couldn't delete your account. Try again, or contact support.", comment: "S45 error."),
             isPresented: $failed
         ) {
+            if let supportURL {
+                Button { openURL(supportURL) } label: {
+                    Text("Contact support", comment: "S45 error alert button. Opens the support page.")
+                }
+            }
             Button(role: .cancel) {} label: { Text("OK", comment: "Dismisses an alert.") }
+        }
+    }
+
+    /// Deleting the account doesn't touch purchases, which belong to the Apple ID.
+    @ViewBuilder
+    private var purchaseNote: some View {
+        switch purchases?.entitlement.plan ?? .free {
+        case .free:
+            EmptyView()
+        case .subscription:
+            Text(
+                "Deleting your account doesn't cancel your subscription. Cancel it first in Manage subscription.",
+                comment: "S45 note for signed-in subscribers, above the Manage subscription button."
+            )
+            .font(LearnFont.body)
+            .foregroundStyle(LearnColor.textPrimary)
+            SecondaryButton("Manage subscription") { managesSubscription = true }
+        case .lifetime:
+            Text(
+                "Your lifetime purchase stays with your Apple ID. Use Restore purchases on a new account to get it back.",
+                comment: "S45 note for signed-in lifetime owners."
+            )
+            .font(LearnFont.body)
+            .foregroundStyle(LearnColor.textPrimary)
         }
     }
 
@@ -120,6 +170,7 @@ struct DeleteAccountView: View {
             await analytics.flush()
             analytics.resetInstallId()
             LocalData.wipe(onboarding: onboarding, hearts: hearts, progress: progress, sync: progressSync, dailyCatch: dailyCatch)
+            onboarding?.accountWasDeleted = true
         } catch {
             failed = true
         }
