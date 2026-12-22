@@ -15,6 +15,7 @@ struct SparkStoreView: View {
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
     @Environment(SparksStore.self) private var sparks: SparksStore?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var model: SparkStoreModel?
     @State private var showsPaywall = false
 
@@ -52,6 +53,8 @@ struct SparkStoreView: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+        // The balance may be old, or not known at all after a first launch offline.
+        .task { await sparks?.refresh() }
         .task {
             if model == nil {
                 let seller = seller ?? StoreSparkPackSeller(usesRevenueCat: purchases?.backend == .revenueCat)
@@ -68,9 +71,8 @@ struct SparkStoreView: View {
     }
 
     private var balance: some View {
-        let amount = sparks?.balance ?? 0
-        return Label {
-            Text("\(amount.formatted()) \(Brand.currencyName(for: amount))")
+        Label {
+            balanceText
                 .font(LearnFont.largeTitle)
                 .foregroundStyle(LearnColor.textPrimary)
         } icon: {
@@ -81,6 +83,16 @@ struct SparkStoreView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+    }
+
+    /// An unknown balance never reads as 0, which would look used up.
+    private var balanceText: Text {
+        if let amount = sparks?.balance {
+            Text("\(amount.formatted()) \(Brand.currencyName(for: amount))")
+        } else {
+            Text("- \(Brand.currencyName)")
+                .accessibilityLabel(Text("Balance unavailable"))
+        }
     }
 
     private var allowanceLine: some View {
@@ -108,9 +120,13 @@ struct SparkStoreView: View {
     }
 
     private func costRow(_ name: Text) -> some View {
-        HStack {
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+        let layout = isStacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout())
+        return layout {
             name
-            Spacer()
+            if !isStacked { Spacer() }
             Text("1 \(Brand.currencyNameSingular)")
         }
         .font(LearnFont.body)
@@ -185,8 +201,8 @@ struct SparkStoreView: View {
     }
 }
 
-/// Packs for previews.
-nonisolated private struct PreviewSeller: SparkPackSeller {
+/// Packs for previews and UI tests.
+nonisolated struct SparkStorePreviewSeller: SparkPackSeller {
     var fails = false
 
     func loadPacks() async throws -> [SparkPack] {
@@ -202,18 +218,18 @@ nonisolated private struct PreviewSeller: SparkPackSeller {
 }
 
 #Preview("Light, free") {
-    SparkStoreView(seller: PreviewSeller())
+    SparkStoreView(seller: SparkStorePreviewSeller())
         .environment(PurchaseService())
         .environment(SparksStore(defaults: UserDefaults(suiteName: "preview.sparkstore") ?? .standard))
 }
 
 #Preview("Dark, failed") {
-    SparkStoreView(seller: PreviewSeller(fails: true))
+    SparkStoreView(seller: SparkStorePreviewSeller(fails: true))
         .preferredColorScheme(.dark)
 }
 
 #Preview("Largest Dynamic Type") {
-    SparkStoreView(seller: PreviewSeller())
+    SparkStoreView(seller: SparkStorePreviewSeller())
         .environment(PurchaseService())
         .dynamicTypeSize(.accessibility5)
 }
