@@ -187,6 +187,13 @@ struct OnboardingFlowTests {
         #expect(pushes == 8)
     }
 
+    @Test func progressBarFillsFromTheStepBefore() {
+        let flow = OnboardingFlow()
+        #expect(flow.progress(before: .welcome) == 0)
+        #expect(flow.progress(before: .frequency) == flow.progress(at: .firstPuzzle))
+        #expect(flow.progress(before: .frequency) < flow.progress(at: .frequency))
+    }
+
     @Test func skipsNotificationsWhenAlreadyDecided() {
         let flow = OnboardingFlow()
         flow.includesNotifications = false
