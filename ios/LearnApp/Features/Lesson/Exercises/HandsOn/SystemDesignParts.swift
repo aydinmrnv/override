@@ -56,9 +56,7 @@ struct TraceBar: View {
                 .monospacedDigit()
             Spacer()
             Button("Undo", action: onUndo)
-                .font(LearnFont.callout.weight(.semibold))
-                .foregroundStyle(count == 0 ? LearnColor.textTertiary : LearnColor.accent)
-                .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget)
+                .buttonStyle(.learnText(alignment: .trailing))
                 .disabled(count == 0)
         }
     }

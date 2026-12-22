@@ -21,12 +21,27 @@
     "steps": [
       {
         "text": "Wait longer after each try. This gives the other service time to recover.",
-        "code": [
-          "try 1 fails: wait 1 s",
-          "try 2 fails: wait 2 s",
-          "try 3 fails: wait 4 s",
-          "try 4 fails: give up"
-        ]
+        "chart": {
+          "kind": "bar",
+          "title": "Wait before the next try",
+          "unit": "s",
+          "labels": [
+            "After try 1",
+            "After try 2",
+            "After try 3"
+          ],
+          "series": [
+            {
+              "values": [
+                1,
+                2,
+                4
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "each wait is twice the one before"
+        }
       },
       {
         "text": "Add a little randomness to each wait. Otherwise thousands of apps all come back in the same second."
@@ -64,8 +79,28 @@
       },
       {
         "text": "Retry in one place only. If three layers each try 3 times, one click becomes 27 calls.",
-        "code": [
-          "3 x 3 x 3 = 27"
+        "chart": {
+          "kind": "bar",
+          "title": "Calls from one click",
+          "labels": [
+            "1 layer retries",
+            "2 layers retry",
+            "3 layers retry"
+          ],
+          "series": [
+            {
+              "values": [
+                3,
+                9,
+                27
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "3 tries in each layer, multiplied"
+        },
+        "highlight": [
+          2
         ]
       }
     ]

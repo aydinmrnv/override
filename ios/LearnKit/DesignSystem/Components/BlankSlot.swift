@@ -39,6 +39,7 @@ public struct BlankSlot: View {
         let target = slot
             .frame(minHeight: Size.minTouchTarget)
             .contentShape(Rectangle())
+            .shake(whenWrong: status == .incorrect)
         if let onTap {
             Button(action: onTap) { target }
                 .buttonStyle(.plain)

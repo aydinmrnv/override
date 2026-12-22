@@ -24,6 +24,7 @@ struct SystemDesignExerciseView: ExerciseView {
     @State private var graded: AnswerResult?
     @State private var result: AnswerResult?
 
+    @AccessibilityFocusState private var focusedComponent: String?
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     init(item: SystemDesign, onAnswer: @escaping (AnswerResult) -> Void) {
@@ -137,6 +138,7 @@ struct SystemDesignExerciseView: ExerciseView {
                             tappedComponent(component.id)
                         }
                         .draggable(component.id)
+                        .accessibilityFocused($focusedComponent, equals: component.id)
                     }
                 }
             }
@@ -169,7 +171,9 @@ struct SystemDesignExerciseView: ExerciseView {
         case .build:
             guard payload.node(id: id)?.isSlot == true else { return }
             // Tapping a filled slot takes its component back.
-            placements[id] = nil
+            if let removed = placements.removeValue(forKey: id).flatMap(payload.component(id:)) {
+                Placement.announce(Placement.removedMessage(removed.label))
+            }
             selectedSlot = id
         case .trace:
             if trace.last != id, trace.count < payload.path?.count ?? 0 { trace.append(id) }
@@ -190,16 +194,22 @@ struct SystemDesignExerciseView: ExerciseView {
     }
 
     private func tappedComponent(_ id: String) {
-        guard let slot = nextSlot else { return }
-        _ = place(id, in: slot)
+        guard let slot = nextSlot, place(id, in: slot) else { return }
+        let bank = (payload.components ?? []).map(\.id)
+        guard let index = bank.firstIndex(of: id) else { return }
+        focusedComponent = Placement.nextUnplaced(after: index, count: bank.count) { placements.values.contains(bank[$0]) }
+            .map { bank[$0] }
     }
 
     private func place(_ componentId: String, in slotId: String) -> Bool {
-        guard graded == nil, payload.component(id: componentId) != nil else { return false }
+        guard graded == nil, let component = payload.component(id: componentId) else { return false }
         // Each part exists once, so dragging a placed one moves it.
-        for (slot, component) in placements where component == componentId { placements[slot] = nil }
+        for (slot, placed) in placements where placed == componentId { placements[slot] = nil }
         placements[slotId] = componentId
         selectedSlot = nil
+        if let place = payload.node(id: slotId)?.label {
+            Placement.announce(Placement.placedMessage(component.label, in: place))
+        }
         return true
     }
 

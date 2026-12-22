@@ -14,6 +14,9 @@ struct WelcomeView: View {
     @Environment(\.authorizationController) private var authorizationController
     @State private var isSigningIn = false
     @State private var signInFailed = false
+    /// "I already have an account" was tapped while offline.
+    @State private var showsConnectNote = false
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Height left for the brand block above the pinned buttons.
     @State private var freeHeight: CGFloat = 0
@@ -45,6 +48,7 @@ struct WelcomeView: View {
                     onboarding?.accountWasDeleted = false
                     onStart()
                 }
+                .disabled(isSigningIn)
                 // At accessibility sizes this scrolls with the text, so only Start is pinned.
                 if !dynamicTypeSize.isAccessibilitySize { accountButton }
             }
@@ -84,17 +88,28 @@ struct WelcomeView: View {
     @ViewBuilder
     private var accountButton: some View {
         if auth?.isAvailable == true {
-            if signInFailed {
+            if showsConnectNote, network?.isOnline == false {
+                ConnectToSignInNote()
+            } else if signInFailed {
                 Text("That didn't work. Try again.", comment: "Sign in error.")
                     .font(LearnFont.callout)
                     .foregroundStyle(LearnColor.error)
             }
             Button {
+                // Set here, not in the task, so a second tap can't start another sign in.
+                isSigningIn = true
                 Task { await signIn() }
             } label: {
-                Text("I already have an account", comment: "Welcome: signs in with Apple.")
-                    .font(LearnFont.button)
-                    .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
+                Group {
+                    if isSigningIn {
+                        ProgressView()
+                            .accessibilityLabel(Text("Signing in", comment: "Progress while Sign in with Apple finishes."))
+                    } else {
+                        Text("I already have an account", comment: "Welcome: signs in with Apple.")
+                            .font(LearnFont.button)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
             }
             .foregroundStyle(LearnColor.accent)
             .disabled(isSigningIn)
@@ -121,9 +136,10 @@ private struct AppMark: View {
 extension WelcomeView {
     /// Returning learner: switch to the Apple ID's account (never link the fresh guest).
     private func signIn() async {
-        guard let auth else { return }
-        isSigningIn = true
         defer { isSigningIn = false }
+        guard let auth else { return }
+        showsConnectNote = network?.isOnline == false
+        guard !showsConnectNote else { return }
         do {
             let (credential, nonce) = try await SignInModel.requestCredential(using: authorizationController)
             try await auth.switchToAppleAccount(credential, nonce: nonce)

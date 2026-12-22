@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s20",
-  "version": 3,
+  "version": 4,
   "tracks": [],
   "units": [
     {
@@ -2851,26 +2851,139 @@
           },
           {
             "text": "Now pick parts that fit. Many reads of the same links means a cache.",
-            "flow": {
-              "items": [
-                "Visitor",
-                "Redirect server",
-                "Cache with popular links",
-                "All links"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "v",
+                  "kind": "client",
+                  "label": "Visitor"
+                },
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Redirect server"
+                },
+                {
+                  "id": "c",
+                  "kind": "cache",
+                  "label": "Cache",
+                  "detail": "popular links"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Database",
+                  "detail": "all links"
+                }
               ],
-              "active": 2
+              "rows": [
+                [
+                  "v"
+                ],
+                [
+                  "s"
+                ],
+                [
+                  "c",
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "v",
+                  "to": "s"
+                },
+                {
+                  "from": "s",
+                  "to": "c"
+                },
+                {
+                  "from": "s",
+                  "to": "d"
+                }
+              ],
+              "active": [
+                "c"
+              ]
             }
           },
           {
             "text": "Counting clicks may be late, so it goes in a queue and does not slow down the visitor.",
-            "flow": {
-              "items": [
-                "Redirect server",
-                "Queue",
-                "Counter",
-                "Totals"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "v",
+                  "kind": "client",
+                  "label": "Visitor"
+                },
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Redirect server"
+                },
+                {
+                  "id": "c",
+                  "kind": "cache",
+                  "label": "Cache"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Database"
+                },
+                {
+                  "id": "q",
+                  "kind": "queue",
+                  "label": "Queue",
+                  "detail": "count this click"
+                },
+                {
+                  "id": "w",
+                  "kind": "worker",
+                  "label": "Counter"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "v"
+                ],
+                [
+                  "s"
+                ],
+                [
+                  "c",
+                  "d",
+                  "q"
+                ],
+                [
+                  "w"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "v",
+                  "to": "s"
+                },
+                {
+                  "from": "s",
+                  "to": "c"
+                },
+                {
+                  "from": "s",
+                  "to": "d"
+                },
+                {
+                  "from": "s",
+                  "to": "q"
+                },
+                {
+                  "from": "q",
+                  "to": "w"
+                }
+              ],
+              "active": [
+                "q"
+              ]
             }
           }
         ]
@@ -2918,23 +3031,132 @@
             }
           },
           {
-            "text": "To show messages at once, each phone keeps one connection open. The server can then send a message without being asked."
-          },
-          {
-            "text": "With several servers, Ana and Ben may be connected to different ones. A shared channel passes messages between them.",
-            "flow": {
-              "items": [
-                "Ana",
-                "Server 1",
-                "Shared channel",
-                "Server 2",
-                "Ben"
+            "text": "To show messages at once, each phone keeps one connection open. The server can then send a message without being asked.",
+            "sequence": {
+              "actors": [
+                "Ben's phone",
+                "Chat server"
               ],
-              "active": 2
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "connect and stay open"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "new message from Ana"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "new message from Cleo"
+                }
+              ],
+              "active": 1
             }
           },
           {
-            "text": "With a bad signal, a phone may send the same message twice. Give each message its own id, and save each id only once."
+            "text": "With several servers, Ana and Ben may be connected to different ones. A shared channel passes messages between them.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "client",
+                  "label": "Ana"
+                },
+                {
+                  "id": "b",
+                  "kind": "client",
+                  "label": "Ben"
+                },
+                {
+                  "id": "s1",
+                  "kind": "server",
+                  "label": "Server 1"
+                },
+                {
+                  "id": "s2",
+                  "kind": "server",
+                  "label": "Server 2"
+                },
+                {
+                  "id": "c",
+                  "kind": "queue",
+                  "label": "Shared channel"
+                }
+              ],
+              "rows": [
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "s1",
+                  "s2"
+                ],
+                [
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "s1"
+                },
+                {
+                  "from": "s1",
+                  "to": "c"
+                },
+                {
+                  "from": "c",
+                  "to": "s2"
+                },
+                {
+                  "from": "s2",
+                  "to": "b"
+                }
+              ],
+              "active": [
+                "c"
+              ]
+            }
+          },
+          {
+            "text": "With a bad signal, a phone may send the same message twice. Give each message its own id, and save each id only once.",
+            "sequence": {
+              "actors": [
+                "Phone",
+                "Chat server"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "message 88: Hi"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "saved (this gets lost)",
+                  "dashed": true,
+                  "lost": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "message 88: Hi"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "88 is already saved",
+                  "dashed": true
+                }
+              ],
+              "active": 3
+            }
           }
         ]
       }
@@ -2962,22 +3184,58 @@
         "steps": [
           {
             "text": "Instead, the phone asks your server for permission. The server gives it a pass for one file, for a few minutes.",
-            "flow": {
-              "items": [
+            "sequence": {
+              "actors": [
                 "Phone",
-                "Your server gives a pass",
-                "Phone uploads to storage"
+                "Your server",
+                "Storage"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "may I upload a photo?"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "a pass for 5 minutes",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "the photo, with the pass"
+                }
               ],
               "active": 1
             }
           },
           {
             "text": "With that pass, the phone sends the photo straight to file storage.",
-            "flow": {
-              "items": [
+            "sequence": {
+              "actors": [
                 "Phone",
-                "Your server gives a pass",
-                "Phone uploads to storage"
+                "Your server",
+                "Storage"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "may I upload a photo?"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "a pass for 5 minutes",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "the photo, with the pass"
+                }
               ],
               "active": 2
             }
@@ -3023,14 +3281,37 @@
         "steps": [
           {
             "text": "Your server gets the facts, and the model turns them into a clear answer.",
-            "flow": {
-              "items": [
+            "sequence": {
+              "actors": [
                 "Shopper",
                 "Your server",
-                "Look up the order",
                 "AI model"
               ],
-              "active": 2
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "where is my order?"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "the question and the facts"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "a clear answer",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "it arrives on Friday",
+                  "dashed": true
+                }
+              ],
+              "active": 1
             }
           },
           {
@@ -3116,21 +3397,23 @@
           },
           {
             "text": "For risky code, send a few users to the new version first and watch the errors.",
-            "table": {
-              "columns": [
-                "Version",
-                "Users"
+            "chart": {
+              "kind": "parts",
+              "title": "Users on each version",
+              "unit": "%",
+              "labels": [
+                "Old version",
+                "New version"
               ],
-              "rows": [
-                [
-                  "old",
-                  "95%"
-                ],
-                [
-                  "new",
-                  "5%"
-                ]
-              ]
+              "series": [
+                {
+                  "values": [
+                    95,
+                    5
+                  ]
+                }
+              ],
+              "basis": "example"
             },
             "highlight": [
               1

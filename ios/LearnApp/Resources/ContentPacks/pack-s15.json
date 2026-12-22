@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s15",
-  "version": 4,
+  "version": 5,
   "tracks": [],
   "units": [
     {
@@ -2597,40 +2597,279 @@
         "steps": [
           {
             "text": "With several servers, something has to share the visitors between them. That is a load balancer.",
-            "flow": {
-              "items": [
-                "Visitors",
-                "Load balancer",
-                "Server A, B, or C"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "v",
+                  "kind": "client",
+                  "label": "Visitors"
+                },
+                {
+                  "id": "lb",
+                  "kind": "loadBalancer",
+                  "label": "Load balancer"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "Server A"
+                },
+                {
+                  "id": "b",
+                  "kind": "server",
+                  "label": "Server B"
+                },
+                {
+                  "id": "c",
+                  "kind": "server",
+                  "label": "Server C"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "v"
+                ],
+                [
+                  "lb"
+                ],
+                [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "v",
+                  "to": "lb"
+                },
+                {
+                  "from": "lb",
+                  "to": "a"
+                },
+                {
+                  "from": "lb",
+                  "to": "b"
+                },
+                {
+                  "from": "lb",
+                  "to": "c"
+                }
+              ],
+              "active": [
+                "lb"
+              ]
             }
           },
           {
             "text": "It also checks which servers are healthy. If server B crashes, it sends everyone to A and C.",
-            "flow": {
-              "items": [
-                "Visitors",
-                "Load balancer",
-                "Server A or C"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "v",
+                  "kind": "client",
+                  "label": "Visitors"
+                },
+                {
+                  "id": "lb",
+                  "kind": "loadBalancer",
+                  "label": "Load balancer"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "Server A"
+                },
+                {
+                  "id": "b",
+                  "kind": "server",
+                  "label": "Server B",
+                  "detail": "crashed"
+                },
+                {
+                  "id": "c",
+                  "kind": "server",
+                  "label": "Server C"
+                }
               ],
-              "active": 2
+              "rows": [
+                [
+                  "v"
+                ],
+                [
+                  "lb"
+                ],
+                [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "v",
+                  "to": "lb"
+                },
+                {
+                  "from": "lb",
+                  "to": "a"
+                },
+                {
+                  "from": "lb",
+                  "to": "c"
+                }
+              ],
+              "active": [
+                "a",
+                "c"
+              ]
             }
           },
           {
             "text": "Now look for a part that exists only once. If it stops, everything stops. That is called a single point of failure.",
-            "flow": {
-              "items": [
-                "Visitors",
-                "2 load balancers",
-                "3 servers",
-                "1 database"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "v",
+                  "kind": "client",
+                  "label": "Visitors"
+                },
+                {
+                  "id": "l1",
+                  "kind": "loadBalancer",
+                  "label": "Load balancer 1"
+                },
+                {
+                  "id": "l2",
+                  "kind": "loadBalancer",
+                  "label": "Load balancer 2"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "Server A"
+                },
+                {
+                  "id": "b",
+                  "kind": "server",
+                  "label": "Server B"
+                },
+                {
+                  "id": "db",
+                  "kind": "database",
+                  "label": "Database",
+                  "detail": "only one"
+                }
               ],
-              "active": 3
+              "rows": [
+                [
+                  "v"
+                ],
+                [
+                  "l1",
+                  "l2"
+                ],
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "db"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "v",
+                  "to": "l1"
+                },
+                {
+                  "from": "v",
+                  "to": "l2"
+                },
+                {
+                  "from": "l1",
+                  "to": "a"
+                },
+                {
+                  "from": "l1",
+                  "to": "b"
+                },
+                {
+                  "from": "l2",
+                  "to": "a"
+                },
+                {
+                  "from": "l2",
+                  "to": "b"
+                },
+                {
+                  "from": "a",
+                  "to": "db"
+                },
+                {
+                  "from": "b",
+                  "to": "db"
+                }
+              ],
+              "active": [
+                "db"
+              ]
             }
           },
           {
-            "text": "Files must not live on just one server either, or the other servers cannot find them. Put them in shared storage."
+            "text": "Files must not live on just one server either, or the other servers cannot find them. Put them in shared storage.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "Server A"
+                },
+                {
+                  "id": "b",
+                  "kind": "server",
+                  "label": "Server B"
+                },
+                {
+                  "id": "c",
+                  "kind": "server",
+                  "label": "Server C"
+                },
+                {
+                  "id": "s",
+                  "kind": "storage",
+                  "label": "Shared storage",
+                  "detail": "all files"
+                }
+              ],
+              "rows": [
+                [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                [
+                  "s"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "s"
+                },
+                {
+                  "from": "b",
+                  "to": "s"
+                },
+                {
+                  "from": "c",
+                  "to": "s"
+                }
+              ],
+              "active": [
+                "s"
+              ]
+            }
           }
         ]
       }
@@ -2658,23 +2897,109 @@
         "steps": [
           {
             "text": "Click 1 goes to server A, which remembers the cart. Click 2 goes to server B, which knows nothing.",
-            "flow": {
-              "items": [
-                "Click 1: server A saves the cart",
-                "Click 2: server B has no cart"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "u",
+                  "kind": "client",
+                  "label": "You"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "Server A",
+                  "detail": "click 1: has the cart"
+                },
+                {
+                  "id": "b",
+                  "kind": "server",
+                  "label": "Server B",
+                  "detail": "click 2: no cart"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "u"
+                ],
+                [
+                  "a",
+                  "b"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "u",
+                  "to": "a"
+                },
+                {
+                  "from": "u",
+                  "to": "b"
+                }
+              ],
+              "active": [
+                "b"
+              ]
             }
           },
           {
             "text": "The fix is a shared store that all servers can read. Now any server can take any click.",
-            "flow": {
-              "items": [
-                "Any click",
-                "Any server",
-                "Shared store with the cart"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "u",
+                  "kind": "client",
+                  "label": "You"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "Server A"
+                },
+                {
+                  "id": "b",
+                  "kind": "server",
+                  "label": "Server B"
+                },
+                {
+                  "id": "s",
+                  "kind": "cache",
+                  "label": "Shared store",
+                  "detail": "your cart"
+                }
               ],
-              "active": 2
+              "rows": [
+                [
+                  "u"
+                ],
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "s"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "u",
+                  "to": "a"
+                },
+                {
+                  "from": "u",
+                  "to": "b"
+                },
+                {
+                  "from": "a",
+                  "to": "s"
+                },
+                {
+                  "from": "b",
+                  "to": "s"
+                }
+              ],
+              "active": [
+                "s"
+              ]
             }
           },
           {
@@ -2709,35 +3034,122 @@
         "steps": [
           {
             "text": "First, the server looks in the cache.",
-            "flow": {
-              "items": [
+            "sequence": {
+              "actors": [
                 "Server",
                 "Cache",
                 "Database"
               ],
-              "active": 1
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "price of mug 7?"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "not here",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "price of mug 7?"
+                },
+                {
+                  "from": 2,
+                  "to": 0,
+                  "text": "$12",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "keep: mug 7 is $12"
+                }
+              ],
+              "active": 0
             }
           },
           {
             "text": "If the answer is not there, that is a miss. The server asks the database.",
-            "flow": {
-              "items": [
+            "sequence": {
+              "actors": [
                 "Server",
                 "Cache",
                 "Database"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "price of mug 7?"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "not here",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "price of mug 7?"
+                },
+                {
+                  "from": 2,
+                  "to": 0,
+                  "text": "$12",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "keep: mug 7 is $12"
+                }
               ],
               "active": 2
             }
           },
           {
             "text": "Then the server saves a copy in the cache. The next request finds it there, and that is a hit.",
-            "flow": {
-              "items": [
-                "Database answers",
+            "sequence": {
+              "actors": [
                 "Server",
-                "Copy saved in the cache"
+                "Cache",
+                "Database"
               ],
-              "active": 2
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "price of mug 7?"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "not here",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "price of mug 7?"
+                },
+                {
+                  "from": 2,
+                  "to": 0,
+                  "text": "$12",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "keep: mug 7 is $12"
+                }
+              ],
+              "active": 4
             }
           },
           {
@@ -2776,28 +3188,138 @@
         "steps": [
           {
             "text": "Writes go to the main database.",
-            "flow": {
-              "items": [
-                "Save a new name",
-                "Main database",
-                "Replica"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "app",
+                  "kind": "server",
+                  "label": "App"
+                },
+                {
+                  "id": "m",
+                  "kind": "database",
+                  "label": "Main database",
+                  "detail": "all writes"
+                },
+                {
+                  "id": "r",
+                  "kind": "replica",
+                  "label": "Replica",
+                  "detail": "reads only"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "app"
+                ],
+                [
+                  "m",
+                  "r"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "app",
+                  "to": "m"
+                },
+                {
+                  "from": "app",
+                  "to": "r"
+                },
+                {
+                  "from": "m",
+                  "to": "r"
+                }
+              ],
+              "active": [
+                "m"
+              ]
             }
           },
           {
             "text": "The change is then copied to the replica, usually a moment later.",
-            "flow": {
-              "items": [
-                "Save a new name",
-                "Main database",
-                "Replica"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "app",
+                  "kind": "server",
+                  "label": "App"
+                },
+                {
+                  "id": "m",
+                  "kind": "database",
+                  "label": "Main database",
+                  "detail": "all writes"
+                },
+                {
+                  "id": "r",
+                  "kind": "replica",
+                  "label": "Replica",
+                  "detail": "reads only"
+                }
               ],
-              "active": 2
+              "rows": [
+                [
+                  "app"
+                ],
+                [
+                  "m",
+                  "r"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "app",
+                  "to": "m"
+                },
+                {
+                  "from": "app",
+                  "to": "r"
+                },
+                {
+                  "from": "m",
+                  "to": "r"
+                }
+              ],
+              "active": [
+                "r"
+              ]
             }
           },
           {
-            "text": "If you save your name and read it from the replica too soon, you see the old name. So read from the main database right after a save."
+            "text": "If you save your name and read it from the replica too soon, you see the old name. So read from the main database right after a save.",
+            "sequence": {
+              "actors": [
+                "App",
+                "Main",
+                "Replica"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "new name: Mia"
+                },
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "which name?"
+                },
+                {
+                  "from": 2,
+                  "to": 0,
+                  "text": "Maria, the old one",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "copy: Mia",
+                  "dashed": true
+                }
+              ],
+              "active": 2
+            }
           },
           {
             "text": "A replica is not a backup. If you delete a table by mistake, the replica deletes it too. A backup keeps an older version."

@@ -86,9 +86,7 @@ struct CodeReviewExerciseView: ExerciseView {
                 .fixedSize(horizontal: false, vertical: true)
             if isDescriptionCut {
                 Button("Show more") { showsFullDescription = true }
-                    .font(LearnFont.callout)
-                    .foregroundStyle(LearnColor.accent)
-                    .frame(minHeight: Size.minTouchTarget)
+                    .buttonStyle(.learnText(alignment: .leading))
             }
             if let fileName = payload.fileName {
                 Text("File: \(fileName)", comment: "Code Review: the name of the file the AI changed.")

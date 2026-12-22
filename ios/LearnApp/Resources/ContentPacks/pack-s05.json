@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s05",
-  "version": 9,
+  "version": 10,
   "tracks": [],
   "units": [
     {
@@ -2535,53 +2535,265 @@
         "steps": [
           {
             "text": "Computers find each other by number, not by name. DNS turns the name shop.com into the server's address.",
-            "flow": {
-              "items": [
-                "Browser",
-                "DNS",
-                "Web server",
-                "Database"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "b",
+                  "kind": "client",
+                  "label": "Browser"
+                },
+                {
+                  "id": "dns",
+                  "kind": "dns",
+                  "label": "DNS",
+                  "detail": "name to address"
+                },
+                {
+                  "id": "web",
+                  "kind": "server",
+                  "label": "Web server"
+                },
+                {
+                  "id": "db",
+                  "kind": "database",
+                  "label": "Database"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "b"
+                ],
+                [
+                  "dns",
+                  "web"
+                ],
+                [
+                  "db"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "b",
+                  "to": "dns"
+                },
+                {
+                  "from": "b",
+                  "to": "web"
+                },
+                {
+                  "from": "web",
+                  "to": "db"
+                }
+              ],
+              "active": [
+                "dns"
+              ]
             }
           },
           {
             "text": "Now the browser can send its request to the web server.",
-            "flow": {
-              "items": [
-                "Browser",
-                "DNS",
-                "Web server",
-                "Database"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "b",
+                  "kind": "client",
+                  "label": "Browser"
+                },
+                {
+                  "id": "dns",
+                  "kind": "dns",
+                  "label": "DNS",
+                  "detail": "name to address"
+                },
+                {
+                  "id": "web",
+                  "kind": "server",
+                  "label": "Web server"
+                },
+                {
+                  "id": "db",
+                  "kind": "database",
+                  "label": "Database"
+                }
               ],
-              "active": 2
+              "rows": [
+                [
+                  "b"
+                ],
+                [
+                  "dns",
+                  "web"
+                ],
+                [
+                  "db"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "b",
+                  "to": "dns"
+                },
+                {
+                  "from": "b",
+                  "to": "web"
+                },
+                {
+                  "from": "web",
+                  "to": "db"
+                }
+              ],
+              "active": [
+                "web"
+              ]
             }
           },
           {
             "text": "The server needs the products, so it asks the database, where the data is stored.",
-            "flow": {
-              "items": [
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "b",
+                  "kind": "client",
+                  "label": "Browser"
+                },
+                {
+                  "id": "dns",
+                  "kind": "dns",
+                  "label": "DNS",
+                  "detail": "name to address"
+                },
+                {
+                  "id": "web",
+                  "kind": "server",
+                  "label": "Web server"
+                },
+                {
+                  "id": "db",
+                  "kind": "database",
+                  "label": "Database"
+                }
+              ],
+              "rows": [
+                [
+                  "b"
+                ],
+                [
+                  "dns",
+                  "web"
+                ],
+                [
+                  "db"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "b",
+                  "to": "dns"
+                },
+                {
+                  "from": "b",
+                  "to": "web"
+                },
+                {
+                  "from": "web",
+                  "to": "db"
+                }
+              ],
+              "active": [
+                "db"
+              ]
+            }
+          },
+          {
+            "text": "The answer travels back to the browser: that is the response. The server never starts by itself, it only answers.",
+            "sequence": {
+              "actors": [
                 "Browser",
-                "DNS",
                 "Web server",
                 "Database"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "GET shop.com"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "which products?"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "the products",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "200 OK, the page",
+                  "dashed": true
+                }
               ],
               "active": 3
             }
           },
           {
-            "text": "The answer travels back to the browser: that is the response. The server never starts by itself, it only answers.",
-            "flow": {
-              "items": [
-                "Database",
-                "Web server",
-                "Browser"
+            "text": "When a site is down, check these stops in order. The first one that fails is where the problem is.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "b",
+                  "kind": "client",
+                  "label": "Browser"
+                },
+                {
+                  "id": "dns",
+                  "kind": "dns",
+                  "label": "DNS",
+                  "detail": "check first"
+                },
+                {
+                  "id": "web",
+                  "kind": "server",
+                  "label": "Web server",
+                  "detail": "check second"
+                },
+                {
+                  "id": "db",
+                  "kind": "database",
+                  "label": "Database",
+                  "detail": "check third"
+                }
               ],
-              "active": 2
+              "rows": [
+                [
+                  "b"
+                ],
+                [
+                  "dns",
+                  "web"
+                ],
+                [
+                  "db"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "b",
+                  "to": "dns"
+                },
+                {
+                  "from": "b",
+                  "to": "web"
+                },
+                {
+                  "from": "web",
+                  "to": "db"
+                }
+              ]
             }
-          },
-          {
-            "text": "When a site is down, check these stops in order. The first one that fails is where the problem is."
           }
         ]
       }
@@ -2788,19 +3000,60 @@
           },
           {
             "text": "The server gives your browser a cookie with that id. A cookie is a small text the browser keeps.",
-            "code": [
-              "Set-Cookie: id=a3fWa; HttpOnly"
-            ]
+            "sequence": {
+              "actors": [
+                "Browser",
+                "Server"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "log in as Ana"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "Set-Cookie: id=a3fWa",
+                  "dashed": true
+                }
+              ],
+              "active": 1
+            }
           },
           {
             "text": "The browser sends the cookie back with every request. The server looks up the id and knows it is you.",
-            "flow": {
-              "items": [
-                "Browser sends the cookie",
+            "sequence": {
+              "actors": [
+                "Browser",
                 "Server",
-                "Looks up the session"
+                "Sessions"
               ],
-              "active": 2
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Cookie: id=a3fWa"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "who is a3fWa?"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "Ana",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "Hello, Ana",
+                  "dashed": true
+                }
+              ],
+              "active": 1
             }
           },
           {
@@ -2841,23 +3094,76 @@
         "steps": [
           {
             "text": "Without a CDN, every photo comes all the way from Paris.",
-            "flow": {
-              "items": [
-                "Visitor in Sydney",
-                "Server in Paris"
+            "chart": {
+              "kind": "bar",
+              "title": "Fastest possible trip there and back",
+              "unit": "ms",
+              "labels": [
+                "Paris, 17,000 km away",
+                "A copy 100 km away"
               ],
-              "active": 1
-            }
+              "series": [
+                {
+                  "values": [
+                    170,
+                    1
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "distance there and back, at 200,000 km per second in fiber"
+            },
+            "highlight": [
+              0
+            ]
           },
           {
             "text": "With a CDN, the copy comes from nearby. Paris is asked only when there is no copy yet.",
-            "flow": {
-              "items": [
-                "Visitor in Sydney",
-                "CDN in Sydney",
-                "Server in Paris"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "v",
+                  "kind": "user",
+                  "label": "Visitor in Sydney"
+                },
+                {
+                  "id": "c",
+                  "kind": "cdn",
+                  "label": "CDN in Sydney",
+                  "detail": "has a copy"
+                },
+                {
+                  "id": "p",
+                  "kind": "server",
+                  "label": "Server in Paris",
+                  "detail": "only if there is no copy"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "v"
+                ],
+                [
+                  "c"
+                ],
+                [
+                  "p"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "v",
+                  "to": "c"
+                },
+                {
+                  "from": "c",
+                  "to": "p",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "c"
+              ]
             }
           },
           {
@@ -2917,12 +3223,34 @@
           },
           {
             "text": "Before a risky call, such as a delete, the browser first asks the other site for permission. That question is called a preflight.",
-            "flow": {
-              "items": [
-                "Page wants to delete",
-                "Browser asks api.com",
-                "Allowed",
-                "Browser sends the delete"
+            "sequence": {
+              "actors": [
+                "Page",
+                "Browser",
+                "api.com"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "delete note 5"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "may app.com delete?"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "yes, allowed",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "delete note 5"
+                }
               ],
               "active": 1
             }

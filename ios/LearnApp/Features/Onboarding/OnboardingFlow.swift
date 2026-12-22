@@ -92,6 +92,8 @@ final class OnboardingFlow {
     @discardableResult
     func advance(from step: OnboardingStep) -> Bool {
         guard let next = next(after: step) else { return true }
+        // A late second call (sign in finishing after Start) never pushes the same step twice.
+        guard !path.contains(next) else { return false }
         path.append(next)
         return false
     }

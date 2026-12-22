@@ -27,31 +27,116 @@
       },
       {
         "text": "Then use a fallback: something good enough, such as the page without its tips.",
-        "flow": {
-          "items": [
-            "Ask for tips",
-            "No answer after 1 s",
-            "Show the page without tips"
+        "sequence": {
+          "actors": [
+            "Visitor",
+            "Page",
+            "Tips service"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "open the page"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "any tips?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "the page, without tips",
+              "dashed": true
+            }
           ],
           "active": 2
         }
       },
       {
         "text": "If a service keeps failing, a circuit breaker stops calling it for a while and uses the fallback at once.",
-        "flow": {
-          "items": [
-            "Shop",
-            "Circuit breaker",
-            "Broken service"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Shop"
+            },
+            {
+              "id": "b",
+              "kind": "gateway",
+              "label": "Circuit breaker",
+              "detail": "stops the calls"
+            },
+            {
+              "id": "f",
+              "kind": "item",
+              "label": "Fallback",
+              "detail": "used at once"
+            },
+            {
+              "id": "x",
+              "kind": "service",
+              "label": "Broken service",
+              "detail": "gets no calls"
+            }
           ],
-          "active": 1
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "b"
+            ],
+            [
+              "f",
+              "x"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "b"
+            },
+            {
+              "from": "b",
+              "to": "f"
+            }
+          ],
+          "active": [
+            "b"
+          ]
         }
       },
       {
         "text": "After a pause, it lets one call through to see if the service works again."
       },
       {
-        "text": "Pick a timeout a bit above the slowest normal answers. If most take 0.1 seconds, 30 seconds is far too long."
+        "text": "Pick a timeout a bit above the slowest normal answers. If most take 0.1 seconds, 30 seconds is far too long.",
+        "chart": {
+          "kind": "bar",
+          "title": "How long a visitor could wait",
+          "unit": "s",
+          "labels": [
+            "A normal answer",
+            "Timeout of 1 second",
+            "Timeout of 30 seconds"
+          ],
+          "series": [
+            {
+              "values": [
+                0.1,
+                1,
+                30
+              ]
+            }
+          ],
+          "basis": "example"
+        },
+        "highlight": [
+          2
+        ]
       }
     ]
   }

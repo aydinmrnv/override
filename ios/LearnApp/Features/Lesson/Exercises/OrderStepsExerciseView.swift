@@ -14,6 +14,8 @@ struct OrderStepsExerciseView: ExerciseView {
     /// Item indices in the learner's order.
     @State private var order: [Int] = []
     @State private var result: AnswerResult?
+    /// The pool step VoiceOver is on, as an index into the items.
+    @AccessibilityFocusState private var focusedStep: Int?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -78,6 +80,7 @@ struct OrderStepsExerciseView: ExerciseView {
                         ) {
                             add(index)
                         }
+                        .accessibilityFocused($focusedStep, equals: index)
                     }
                 }
             }
@@ -110,16 +113,27 @@ struct OrderStepsExerciseView: ExerciseView {
     private func add(_ index: Int) {
         guard result == nil, !order.contains(index) else { return }
         order.append(index)
+        announceStep(at: order.count - 1)
+        focusedStep = Placement.nextUnplaced(after: index, count: payload.items.count) { order.contains($0) }
     }
 
     private func remove(at position: Int) {
         guard result == nil, order.indices.contains(position) else { return }
-        order.remove(at: position)
+        let index = order.remove(at: position)
+        Placement.announce(Placement.removedMessage(payload.items[index]))
+        // The step is back in the pool only after this update, so focus follows it there.
+        Task { focusedStep = index }
     }
 
     private func move(from: Int, to: Int) {
         guard result == nil, order.indices.contains(from), order.indices.contains(to) else { return }
         order.swapAt(from, to)
+        announceStep(at: to)
+    }
+
+    private func announceStep(at position: Int) {
+        let place = String(localized: "step \(position + 1)", comment: "VoiceOver: where a step went in Order the Steps, as in 'Open the link placed in step 2'.")
+        Placement.announce(Placement.placedMessage(payload.items[order[position]], in: place))
     }
 
     private func check() {
