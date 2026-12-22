@@ -37,9 +37,7 @@ struct DataTableView: View {
                     .foregroundStyle(LearnColor.textSecondary)
             }
         }
-        .padding(Spacing.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+        .learnCard()
     }
 
     private var rows: some View {

@@ -27,9 +27,7 @@ struct DailyBugTodayCard: View {
                 unplayed
             }
         }
-        .padding(Spacing.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
+        .learnCard()
         .accessibilityElement(children: .contain)
     }
 

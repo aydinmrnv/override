@@ -79,6 +79,9 @@ Changing a color value means the check must still pass. Adding a token that carr
 
 - `PrimaryButton` (Check / Continue), `SecondaryButton`. Disabled: `surfaceElevated` fill, `border` hairline, `textTertiary` label (never faded with opacity). `Button(role: .destructive)` with the primary style: `error` fill, for actions that can't be undone.
 - `.learnText` button style: text-only actions with a real 44pt tap area
+- `.learnCard()`: every standard content card (surface, 1pt `border`, `Radius.medium`, 16pt padding). `.cardSurface()` is only its fill and border
+- `CloseButton`: the system X, neutral, in the toolbar of sheets and covers. The lesson header's X has the same color
+- `SourceLink`: "Based on {source}", footnote, `accent`, with an arrow. Under a chart it says "Source: {source}"
 - `TextBlock` (prompt, AI answer, and source styles; read-only, tappable spans, and highlight modes for Tap the Part and Spot the Hallucination; shares selection rules with `CodeBlock`)
 - `CodeBlock` (modes described in `10-ios-app.md`)
 - `OptionCard` (multiple choice, diagnosis, verdicts). Shakes once when it turns wrong; other views use `.shake(whenWrong:)`

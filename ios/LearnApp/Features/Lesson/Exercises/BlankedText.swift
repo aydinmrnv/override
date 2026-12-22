@@ -29,13 +29,7 @@ struct BlankedText: View {
                 }
             }
         }
-        .padding(Spacing.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                .strokeBorder(LearnColor.border, lineWidth: Size.borderWidth)
-        )
+        .learnCard()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: spokenText))
         .accessibilityActions {

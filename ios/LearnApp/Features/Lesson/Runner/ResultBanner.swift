@@ -89,14 +89,7 @@ struct ResultBanner: View {
                 .buttonStyle(.learnText(alignment: .leading))
             }
             if let source {
-                Link(destination: source.url) {
-                    Text("Based on \(source.label)", comment: "Link to the source a teach card or exercise is grounded in.")
-                        .font(LearnFont.footnote)
-                        .foregroundStyle(LearnColor.accent)
-                        .multilineTextAlignment(.leading)
-                        .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
+                SourceLink(source)
             }
         }
     }

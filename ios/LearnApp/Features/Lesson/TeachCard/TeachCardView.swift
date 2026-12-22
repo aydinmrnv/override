@@ -44,14 +44,7 @@ struct TeachCardView: View {
                     TeachVisualView(visual: visual, language: codeLanguage)
                 }
                 if isLastStep, let source = card.basedOn.first {
-                    Link(destination: source.url) {
-                        Text("Based on \(source.label)", comment: "Link to the source a teach card or exercise is grounded in.")
-                            .font(LearnFont.footnote)
-                            .foregroundStyle(LearnColor.accent)
-                            .multilineTextAlignment(.leading)
-                            .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget, alignment: .leading)
-                            .contentShape(Rectangle())
-                    }
+                    SourceLink(source)
                 }
             }
             .padding(.horizontal, Spacing.screen)
