@@ -31,7 +31,7 @@
         "choices": [
           {
             "text": "Load the products and their prices together.",
-            "reply": "2 queries. The page needs 30 ms."
+            "reply": "2 queries instead of 301. One of them is slow."
           },
           {
             "text": "Show fewer products on the page.",
@@ -48,13 +48,13 @@
         "agent": [
           {
             "kind": "output",
-            "text": "2 queries\nSeq Scan on prices, 640 ms\nfilter: product_id"
+            "text": "2 queries\nSeq Scan on prices, 640 ms\nfilter: sale_id"
           }
         ],
         "choices": [
           {
-            "text": "Add an index on product_id and show the plan again.",
-            "reply": "Index Scan, 1 ms."
+            "text": "Add an index on sale_id and show the plan again.",
+            "reply": "Index Scan, 1 ms. The page needs 30 ms."
           },
           {
             "text": "Go back to the 301 small queries, since those were faster.",
