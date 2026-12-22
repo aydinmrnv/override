@@ -640,7 +640,7 @@ Folder `Features/Profile/`.
 - **View:** `ProfileView` (existing tab root).
 - **Layout:**
   1. Header: display name, or "Guest" with `SecondaryButton` "Save your progress" (opens `SignInPromptView`). Toolbar gear button "Settings" (push `SettingsView`).
-  2. Stats grid (2x2 `StatTile`s): current streak, longest streak, total XP, lessons completed.
+  2. Stats grid (2x2 `StatTile`s): current streak, longest streak, total XP, lessons completed. One column at accessibility text sizes.
   3. Streak calendar: current month grid, done days filled, frozen days with a snowflake glyph, today outlined. Swipe or arrows for previous months (6 months back).
   4. {Sparks} card: balance; free: "Free {Sparks} refill to 10 every day."; paid: "{monthly} {Sparks} every month. Next grant {date}." Button "Get more" (opens `SparkStoreView`).
   5. Streak freezes: "{n} streak freezes ready."

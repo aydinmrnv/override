@@ -2,12 +2,13 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// Profile tab: streak, XP, stats, Sparks, settings, subscription. Plan, settings, and account for now.
+/// Profile tab (docs/19-screens.md, S38 and S39): stats, Sparks, and the plan, then settings.
 struct ProfileView: View {
     @AppStorage(Haptics.enabledKey) private var hapticsEnabled = Haptics.enabledByDefault
     @AppStorage(Analytics.enabledKey) private var shareAnalytics = Analytics.enabledByDefault
     @State private var plan = PlanSection.Presented()
     @State private var account = AccountSection.Presented()
+    @State private var showsSparkStore = false
 
     var body: some View {
         NavigationStack {
@@ -15,7 +16,10 @@ struct ProfileView: View {
                 OfflineBanner(message: Text("You're offline. Signing in, restoring, and buying need a connection."))
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
+                ProgressOverviewSection { account.signIn = true }
+                SparksSection { showsSparkStore = true }
                 PlanSection(presented: $plan)
+                LearningSection()
                 Section {
                     Toggle(isOn: $hapticsEnabled) {
                         VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -58,6 +62,7 @@ struct ProfileView: View {
             .scrollContentBackground(.hidden)
             .background(LearnColor.background)
             .navigationTitle("Profile")
+            .sheet(isPresented: $showsSparkStore) { SparkStoreView() }
             .planPresentations($plan)
             .accountPresentations($account)
         }
