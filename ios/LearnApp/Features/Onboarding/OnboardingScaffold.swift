@@ -4,17 +4,23 @@ import SwiftUI
 /// Shared layout of an onboarding step: a thin progress bar (no step numbers), scrolling
 /// content, and a footer pinned to the bottom so the main button stays reachable at every
 /// text size.
-struct OnboardingScaffold<Content: View, Footer: View>: View {
+///
+/// `secondary` is the text button under the main one. At accessibility text sizes it scrolls with
+/// the content instead, so the pinned footer never takes half the screen.
+struct OnboardingScaffold<Content: View, Footer: View, Secondary: View>: View {
     let progress: Double
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
+    @ViewBuilder let secondary: Secondary
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.onboardingProgressStart) private var progressStart
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 content
+                if dynamicTypeSize.isAccessibilitySize { secondary }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Spacing.screen)
@@ -36,11 +42,20 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
         // Keeps the row, and so the bar, in one place on steps without a back button.
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: Spacing.xs) { footer }
+            VStack(spacing: Spacing.xs) {
+                footer
+                if !dynamicTypeSize.isAccessibilitySize { secondary }
+            }
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.sm)
                 .background(LearnColor.background)
         }
+    }
+}
+
+extension OnboardingScaffold where Secondary == EmptyView {
+    init(progress: Double, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+        self.init(progress: progress, content: content, footer: footer, secondary: { EmptyView() })
     }
 }
 

@@ -14,68 +14,99 @@ struct WelcomeView: View {
     @Environment(\.authorizationController) private var authorizationController
     @State private var isSigningIn = false
     @State private var signInFailed = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Height left for the brand block above the pinned buttons.
+    @State private var freeHeight: CGFloat = 0
 
     var body: some View {
-        VStack(spacing: Spacing.md) {
-            ScrollView {
-                VStack(spacing: Spacing.md) {
-                    if onboarding?.accountWasDeleted == true {
-                        Text("Your account was deleted.", comment: "Shown once on Welcome after account deletion.")
-                            .font(LearnFont.callout)
-                            .foregroundStyle(LearnColor.textPrimary)
-                            .onAppear {
-                                AccessibilityNotification.Announcement(
-                                    String(localized: "Your account was deleted.")
-                                ).post()
-                            }
-                    }
-                    Image(systemName: "hammer.fill")
-                        .font(.system(.largeTitle))
-                        .imageScale(.large)
-                        .foregroundStyle(LearnColor.accent)
-                        .frame(minHeight: WelcomeMetrics.iconSize)
-                        .accessibilityHidden(true)
-                    Text(verbatim: Brand.appName)
-                        .font(LearnFont.largeTitle)
-                        .foregroundStyle(LearnColor.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("AI writes the code. You engineer it.", comment: "Onboarding welcome headline.")
-                        .font(LearnFont.title)
-                        .foregroundStyle(LearnColor.textPrimary)
-                    Text(verbatim: Brand.tagline)
-                        .font(LearnFont.callout)
-                        .foregroundStyle(LearnColor.textSecondary)
-                }
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.top, Spacing.xl)
+        ScrollView {
+            VStack(spacing: Spacing.md) {
+                brand
+                if dynamicTypeSize.isAccessibilitySize { accountButton }
             }
-            .scrollBounceBehavior(.basedOnSize)
-            PrimaryButton("Start") {
-                onboarding?.accountWasDeleted = false
-                onStart()
-            }
-            if auth?.isAvailable == true {
-                if signInFailed {
-                    Text("That didn't work. Try again.", comment: "Sign in error.")
-                        .font(LearnFont.callout)
-                        .foregroundStyle(LearnColor.error)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, Spacing.sm)
+            // At least as tall as the free space, so the block sits in the middle of it.
+            .frame(maxWidth: .infinity, minHeight: freeHeight)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { freeHeight = $0 }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: Spacing.xs) {
+                PrimaryButton("Start") {
+                    onboarding?.accountWasDeleted = false
+                    onStart()
                 }
-                Button {
-                    Task { await signIn() }
-                } label: {
-                    Text("I already have an account", comment: "Welcome: signs in with Apple.")
-                        .font(LearnFont.button)
-                        .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
-                }
-                .foregroundStyle(LearnColor.accent)
-                .disabled(isSigningIn)
+                // At accessibility sizes this scrolls with the text, so only Start is pinned.
+                if !dynamicTypeSize.isAccessibilitySize { accountButton }
             }
+            .padding(.vertical, Spacing.sm)
+            .background(LearnColor.background)
         }
         .padding(.horizontal, Spacing.screen)
-        .padding(.bottom, Spacing.sm)
         .background(LearnColor.background)
         .toolbarVisibility(.hidden, for: .navigationBar)
+    }
+
+    @ViewBuilder
+    private var brand: some View {
+        if onboarding?.accountWasDeleted == true {
+            Text("Your account was deleted.", comment: "Shown once on Welcome after account deletion.")
+                .font(LearnFont.callout)
+                .foregroundStyle(LearnColor.textPrimary)
+                .onAppear {
+                    AccessibilityNotification.Announcement(
+                        String(localized: "Your account was deleted.")
+                    ).post()
+                }
+        }
+        if !dynamicTypeSize.isAccessibilitySize { AppMark() }
+        Text(verbatim: Brand.appName)
+            .font(LearnFont.largeTitle)
+            .foregroundStyle(LearnColor.textPrimary)
+            .accessibilityAddTraits(.isHeader)
+        Text("AI writes the code. You engineer it.", comment: "Onboarding welcome headline.")
+            .font(LearnFont.title)
+            .foregroundStyle(LearnColor.textPrimary)
+        Text(verbatim: Brand.tagline)
+            .font(LearnFont.callout)
+            .foregroundStyle(LearnColor.textSecondary)
+    }
+
+    @ViewBuilder
+    private var accountButton: some View {
+        if auth?.isAvailable == true {
+            if signInFailed {
+                Text("That didn't work. Try again.", comment: "Sign in error.")
+                    .font(LearnFont.callout)
+                    .foregroundStyle(LearnColor.error)
+            }
+            Button {
+                Task { await signIn() }
+            } label: {
+                Text("I already have an account", comment: "Welcome: signs in with Apple.")
+                    .font(LearnFont.button)
+                    .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
+            }
+            .foregroundStyle(LearnColor.accent)
+            .disabled(isSigningIn)
+        }
+    }
+}
+
+/// The app icon's art, with the corners and the dark backing the Home Screen gives it.
+private struct AppMark: View {
+    private let shape = RoundedRectangle(cornerRadius: Radius.large, style: .continuous)
+
+    var body: some View {
+        Image(.appMark)
+            .resizable()
+            .scaledToFit()
+            .frame(width: WelcomeMetrics.markSize, height: WelcomeMetrics.markSize)
+            .background(LearnColor.surfaceElevated)
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(LearnColor.border, lineWidth: Size.borderWidth) }
+            .accessibilityHidden(true)
     }
 }
 
@@ -97,7 +128,9 @@ extension WelcomeView {
 }
 
 enum WelcomeMetrics {
-    /// The app mark's height (S1: 64pt).
+    /// The app mark on Welcome.
+    static let markSize: CGFloat = 88
+    /// Height of the symbol at the top of the later onboarding steps.
     static let iconSize: CGFloat = 64
 }
 
