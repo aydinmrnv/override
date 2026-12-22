@@ -225,10 +225,47 @@ struct DailyCatchStoreTests {
         #expect(after.today!.number == before.today!.number + 1)
     }
 
+    @Test func leavingKeepsTheClockAndWrongTaps() throws {
+        let defaults = freshDefaults()
+        let store = makeStore(defaults: defaults)
+        let slot = try #require(store.today)
+        #expect(store.attempt(for: slot) == nil)
+        store.beginAttempt(slot, at: noon)
+        store.saveWrongTaps(["a1"], for: slot)
+
+        // Reopened 20 seconds later, after a force quit.
+        let relaunched = makeStore(defaults: defaults)
+        let attempt = relaunched.beginAttempt(slot, at: noon.addingTimeInterval(20))
+        #expect(attempt.startedAt == noon)
+        let round = DailyCatchRound(kind: .hallucination, answers: ["a3"], wrongTaps: attempt.wrongTaps)
+        #expect(round.wrongTaps == ["a1"])
+        #expect(round.triesLeft == 2)
+        #expect(round.displayedMs(elapsedMs: 20_000) == 25_000)
+        #expect(round.outcome == .playing)
+    }
+
+    @Test func aRunEndsWithItsResultAndTheNextDayStartsFresh() throws {
+        let store = makeStore()
+        let slot = try #require(store.today)
+        store.beginAttempt(slot, at: noon)
+        let tomorrow = try #require(pool.slot(for: slot.day.adding(days: 1)))
+        #expect(store.attempt(for: tomorrow) == nil)
+        store.record(slot, solved: true, timeMs: 9_000)
+        #expect(store.attempt == nil)
+    }
+
+    @Test func theClockStopsAtTheBackendLimit() {
+        var round = DailyCatchRound(kind: .hallucination, answers: ["a3"])
+        #expect(round.tap("a3", elapsedMs: 9 * 3_600_000) == .solved(timeMs: DailyCatchRound.maxTimeMs))
+    }
+
     @Test func resetClearsResults() throws {
         let store = makeStore()
+        store.beginAttempt(try #require(store.today))
         store.record(try #require(store.today), solved: true, timeMs: 1_000)
+        store.beginAttempt(try #require(store.today))
         store.reset()
         #expect(store.todayResult == nil)
+        #expect(store.attempt == nil)
     }
 }

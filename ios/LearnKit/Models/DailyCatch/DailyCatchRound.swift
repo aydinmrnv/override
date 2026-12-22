@@ -9,6 +9,8 @@ import Foundation
 public struct DailyCatchRound: Hashable, Sendable {
     public static let wrongTapPenaltyMs = 5_000
     public static let maxWrongTaps = 3
+    /// The clock stops at one hour, the longest time the backend takes (`MAX_TIME_MS`).
+    public static let maxTimeMs = 3_600_000
 
     public enum Outcome: Hashable, Sendable {
         case playing
@@ -31,9 +33,11 @@ public struct DailyCatchRound: Hashable, Sendable {
     public private(set) var wrongTaps: [String] = []
     public private(set) var outcome: Outcome = .playing
 
-    public init(kind: DailyCatchKind, answers: Set<String>) {
+    /// - Parameter wrongTaps: Wrong taps from before the learner left, when a run resumes.
+    public init(kind: DailyCatchKind, answers: Set<String>, wrongTaps: [String] = []) {
         self.kind = kind
         self.answers = answers
+        for id in wrongTaps where !answers.contains(id) { _ = tap(id, elapsedMs: 0) }
     }
 
     /// Wrong taps that end the run: one for prompts, three for claims.
@@ -45,8 +49,8 @@ public struct DailyCatchRound: Hashable, Sendable {
     /// Time added by wrong taps so far.
     public var penaltyMs: Int { wrongTaps.count * Self.wrongTapPenaltyMs }
 
-    /// The time shown on the clock: elapsed plus penalties.
-    public func displayedMs(elapsedMs: Int) -> Int { max(0, elapsedMs) + penaltyMs }
+    /// The time shown on the clock: elapsed plus penalties, at most `maxTimeMs`.
+    public func displayedMs(elapsedMs: Int) -> Int { min(max(0, elapsedMs) + penaltyMs, Self.maxTimeMs) }
 
     /// Taps a claim (span id) or a prompt (its index as a string).
     public mutating func tap(_ id: String, elapsedMs: Int) -> TapResult {
@@ -62,6 +66,23 @@ public struct DailyCatchRound: Hashable, Sendable {
             return .missed
         }
         return .wrong
+    }
+}
+
+/// A timed run that has started and not ended. Kept on the device, so leaving the puzzle (or
+/// quitting the app) resets neither the clock nor the penalties.
+public struct DailyCatchAttempt: Codable, Hashable, Sendable {
+    public let day: LocalDay
+    public let itemId: String
+    /// When the puzzle was first seen.
+    public let startedAt: Date
+    public var wrongTaps: [String]
+
+    public init(day: LocalDay, itemId: String, startedAt: Date, wrongTaps: [String] = []) {
+        self.day = day
+        self.itemId = itemId
+        self.startedAt = startedAt
+        self.wrongTaps = wrongTaps
     }
 }
 

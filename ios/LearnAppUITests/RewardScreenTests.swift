@@ -51,6 +51,16 @@ final class RewardScreenTests: XCTestCase {
             app.buttons["The city added 12 bike lanes."].tap()
             keepScreenshot(app, "daily-play-wrong-\(look.name)")
             XCTAssertTrue(app.staticTexts["2 tries left"].waitForExistence(timeout: 5))
+
+            // Leaving asks first, with both ways out on screen, and keeps the penalty.
+            app.buttons["Close"].tap()
+            let alert = app.alerts.firstMatch
+            XCTAssertTrue(alert.waitForExistence(timeout: 5))
+            XCTAssertTrue(alert.buttons["Leave"].isHittable)
+            XCTAssertTrue(alert.buttons["Keep playing"].isHittable)
+            keepScreenshot(app, "daily-leave-\(look.name)")
+            alert.buttons["Keep playing"].tap()
+
             app.buttons["Accidents fell by half."].tap()
             XCTAssertTrue(timer.waitForNonExistence(timeout: 5))
             keepScreenshot(app, "daily-result-\(look.name)")

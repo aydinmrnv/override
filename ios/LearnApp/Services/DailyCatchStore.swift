@@ -32,6 +32,7 @@ nonisolated struct SessionDailyCatchAPI: DailyCatchAPI {
 @Observable
 final class DailyCatchStore {
     static let resultsKey = "dailyCatch.results"
+    static let attemptKey = "dailyCatch.attempt"
     /// Days of results kept on the device (the archive shows at most this many).
     static let resultsKept = 400
 
@@ -44,6 +45,8 @@ final class DailyCatchStore {
 
     /// Results by day ("2026-12-18").
     private(set) var results: [String: DailyCatchResult] = [:]
+    /// The run in progress, if the learner started one and it has no result yet.
+    private(set) var attempt: DailyCatchAttempt?
     /// The backend's answer for today, once fetched.
     private(set) var serverToday: DailyCatchSlot?
     /// True after the last backend call failed (or there is no backend in this build).
@@ -82,6 +85,7 @@ final class DailyCatchStore {
            let saved = try? JSONDecoder().decode([String: DailyCatchResult].self, from: data) {
             results = saved
         }
+        attempt = defaults.data(forKey: Self.attemptKey).flatMap { try? JSONDecoder().decode(DailyCatchAttempt.self, from: $0) }
         publishToWidget()
     }
 
@@ -124,6 +128,29 @@ final class DailyCatchStore {
         playRequested = true
     }
 
+    /// The run in progress for `slot`, or `nil` when it was not started or is over.
+    func attempt(for slot: DailyCatchSlot) -> DailyCatchAttempt? {
+        guard let attempt, attempt.day == slot.day, attempt.itemId == slot.itemId, result(for: slot.day) == nil else { return nil }
+        return attempt
+    }
+
+    /// Starts the clock for `slot` the first time its puzzle shows. Opening it again returns
+    /// the same run, with its first start time and wrong taps.
+    @discardableResult
+    func beginAttempt(_ slot: DailyCatchSlot, at date: Date = Date()) -> DailyCatchAttempt {
+        if let running = attempt(for: slot) { return running }
+        let started = DailyCatchAttempt(day: slot.day, itemId: slot.itemId, startedAt: date)
+        saveAttempt(started)
+        return started
+    }
+
+    /// Keeps the wrong taps of the run in progress.
+    func saveWrongTaps(_ wrongTaps: [String], for slot: DailyCatchSlot) {
+        guard var running = attempt(for: slot) else { return }
+        running.wrongTaps = wrongTaps
+        saveAttempt(running)
+    }
+
     /// Saves a timed run for `slot` once (the first result for a day stands) and posts it.
     /// Returns the stored result.
     @discardableResult
@@ -131,6 +158,7 @@ final class DailyCatchStore {
         if let existing = results[slot.day.description] { return existing }
         let result = DailyCatchResult(day: slot.day, number: slot.number, kind: slot.kind, solved: solved, timeMs: timeMs)
         save(result)
+        saveAttempt(nil)
         schedulePost()
         return result
     }
@@ -166,6 +194,7 @@ final class DailyCatchStore {
         results = [:]
         serverToday = nil
         defaults.removeObject(forKey: Self.resultsKey)
+        saveAttempt(nil)
         publishToWidget()
     }
 
@@ -244,6 +273,15 @@ final class DailyCatchStore {
                 isOffline = true
                 return
             }
+        }
+    }
+
+    private func saveAttempt(_ value: DailyCatchAttempt?) {
+        attempt = value
+        if let value, let data = try? JSONEncoder().encode(value) {
+            defaults.set(data, forKey: Self.attemptKey)
+        } else {
+            defaults.removeObject(forKey: Self.attemptKey)
         }
     }
 
