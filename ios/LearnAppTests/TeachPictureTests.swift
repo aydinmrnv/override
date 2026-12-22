@@ -68,6 +68,14 @@ struct TeachBarTests {
         #expect(bars.map(\.length) == [0.25, 1, 0])
     }
 
+    @Test func sharesAreDrawnAgainstTheWhole() {
+        #expect(TeachBar.bars(for: chart(.bar, [50, 25], unit: "%")).map(\.length) == [0.5, 0.25])
+        #expect(TeachBar.bars(for: chart(.bar, [40, 10], unit: "of 50")).map(\.length) == [0.8, 0.2])
+        // Growth can pass 100%.
+        #expect(TeachBar.bars(for: chart(.bar, [100, 200], unit: "%")).map(\.length) == [0.5, 1])
+        #expect(TeachBar.whole(of: chart(.bar, [1, 2], unit: "ms")) == nil)
+    }
+
     @Test func partsFollowEachOtherAndFillTheWidth() {
         let bars = TeachBar.bars(for: chart(.parts, [1, 1, 2]))
         #expect(bars.map(\.start) == [0, 0.25, 0.5])
@@ -87,5 +95,23 @@ struct TeachBarTests {
     @Test func actorsStandInTheMiddleOfEqualColumns() {
         let rect = CGRect(x: 0, y: 0, width: 300, height: 10)
         #expect((0..<3).map { SequenceColumns.center($0, of: 3, in: rect) } == [50, 150, 250])
+    }
+
+    @Test func aLostMessageStopsBetweenTwoActors() {
+        #expect((1...3).map { SequenceColumns.lostShare(span: $0) } == [0.5, 0.75, 0.5])
+    }
+}
+
+struct DataTableLayoutTests {
+    @Test func columnsKeepTheirFullWidthWhenTheyFit() {
+        #expect(DataTableLayout.widths(full: [50, 100], words: [30, 40], available: 200) == [50, 100])
+    }
+
+    @Test func longColumnsGiveUpTheMost() {
+        #expect(DataTableLayout.widths(full: [50, 250], words: [50, 50], available: 200) == [50, 150])
+    }
+
+    @Test func noColumnGetsLessThanItsLongestWord() {
+        #expect(DataTableLayout.widths(full: [150, 250], words: [120, 100], available: 200) == [120, 100])
     }
 }

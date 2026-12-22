@@ -104,7 +104,7 @@ struct PackRow: View {
     }
 
     private var shownTitle: String {
-        dynamicTypeSize.isAccessibilitySize ? item.title.breakingAtPathSeparators : item.title
+        dynamicTypeSize.isAccessibilitySize ? SoftBreaks.adding(to: item.title) : item.title
     }
 
     private var shape: RoundedRectangle {
@@ -133,18 +133,5 @@ struct PackRow: View {
         case .missing: isContext ? Text("Left out, was needed") : Text("Cut, was needed")
         case .unwanted: isContext ? Text("Packed, should be out") : Text("Kept, should be cut")
         }
-    }
-}
-
-nonisolated extension String {
-    /// Lets a long file name wrap after a dot or slash ("login.", "test.ts") instead of in the
-    /// middle of a word, by adding zero-width spaces there. For display only.
-    var breakingAtPathSeparators: String {
-        var out = ""
-        for (character, next) in zip(self, dropFirst().map(Optional.some) + [nil]) {
-            out.append(character)
-            if "./".contains(character), next?.isLetter == true { out.append("\u{200B}") }
-        }
-        return out
     }
 }

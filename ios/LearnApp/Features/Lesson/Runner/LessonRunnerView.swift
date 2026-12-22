@@ -37,6 +37,7 @@ struct LessonRunnerView: View {
     @State private var showsMilestone = false
     /// Height of the step area, to cap the result banner.
     @State private var stepHeight: CGFloat = .infinity
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let library: ContentLibrary?
     private let heartsStore: HeartsStore?
@@ -258,7 +259,7 @@ struct LessonRunnerView: View {
             variant: session.answers.count - 1,
             source: session.currentSource,
             onReviewIdea: reviewIdea,
-            maxHeight: stepHeight * ResultBanner.maxShareOfStep
+            maxHeight: stepHeight * ResultBanner.maxShareOfStep(at: dynamicTypeSize)
         ) { advance(session) }
     }
 

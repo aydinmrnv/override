@@ -63,7 +63,7 @@ struct TeachSequenceView: View {
         let isActive = index == sequence.active
         return VStack(spacing: Spacing.xxs) {
             SequenceSpanLayout(from: message.from, to: message.to, count: sequence.actors.count) {
-                Text(verbatim: message.text)
+                Text(verbatim: SoftBreaks.adding(to: message.text))
                     .font(LearnFont.footnote.weight(isActive ? .semibold : .regular))
                     .foregroundStyle(textColor(isActive))
                     .multilineTextAlignment(.center)
@@ -101,7 +101,7 @@ struct TeachSequenceView: View {
                     route(sequence.messages[index])
                         .font(LearnFont.footnote.weight(.semibold))
                         .foregroundStyle(isActive ? LearnColor.accent : LearnColor.textSecondary)
-                    Text(verbatim: sequence.messages[index].text)
+                    Text(verbatim: SoftBreaks.adding(to: sequence.messages[index].text))
                         .font(LearnFont.body.weight(isActive ? .semibold : .regular))
                         .foregroundStyle(LearnColor.textPrimary)
                 }
@@ -130,6 +130,11 @@ struct TeachSequenceView: View {
 nonisolated enum SequenceColumns {
     static func center(_ index: Int, of count: Int, in rect: CGRect) -> CGFloat {
         rect.minX + rect.width * (CGFloat(index) + 0.5) / CGFloat(count)
+    }
+
+    /// How far a lost message gets: to the middle between two actors, about halfway.
+    static func lostShare(span: Int) -> CGFloat {
+        (CGFloat(span / 2) + 0.5) / CGFloat(max(span, 1))
     }
 }
 
@@ -176,7 +181,7 @@ private nonisolated struct SequenceLifelines: Shape {
 }
 
 /// An arrow from one actor to another. Only the line is dashed: dashes break up the arrowhead.
-/// A lost message stops halfway at a cross.
+/// A lost message stops at a cross between two actors, never on the line of one it passes.
 private nonisolated struct SequenceArrow: Shape {
     let from: Int
     let to: Int
@@ -189,7 +194,7 @@ private nonisolated struct SequenceArrow: Shape {
         let start = CGPoint(x: SequenceColumns.center(from, of: count, in: rect) + direction * Spacing.xxs, y: rect.midY)
         let end = CGPoint(x: SequenceColumns.center(to, of: count, in: rect) - direction * Spacing.xxs, y: rect.midY)
         var path = Path()
-        let length = abs(end.x - start.x) * (lost ? 0.5 : 1)
+        let length = abs(end.x - start.x) * (lost ? SequenceColumns.lostShare(span: abs(to - from)) : 1)
         let dash = dashed ? Spacing.xxs : length
         for offset in stride(from: 0, to: length, by: dash + Spacing.xs) {
             path.move(to: CGPoint(x: start.x + direction * offset, y: start.y))

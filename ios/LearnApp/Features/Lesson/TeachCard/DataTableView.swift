@@ -2,12 +2,14 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// A small table of data, shown like a database table: name, column names, rows. Wide tables
-/// scroll sideways. At accessibility text sizes each row becomes a list of "column: value"
+/// A small table of data, shown like a database table: name, column names, rows. Long cells wrap,
+/// so every column is in view. It scrolls sideways only when the words alone don't fit. At accessibility text sizes each row becomes a list of "column: value"
 /// lines, so nothing is cut off. VoiceOver reads each cell with its column.
 struct DataTableView: View {
     let table: DataTable
     var highlighted: Set<Int> = []
+    /// Data is set in code type. A comparison in words isn't.
+    var isCode = true
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -23,13 +25,13 @@ struct DataTableView: View {
                 .font(LearnFont.footnote.weight(.semibold))
                 .foregroundStyle(LearnColor.textSecondary)
             }
-            // Only the grid scrolls. A scroll view without axes gave the stacked rows no height,
-            // so they were invisible.
             if isStacked {
-                rows
+                list
             } else {
-                ScrollView(.horizontal) { rows }
-                    .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+                ViewThatFits(in: .horizontal) {
+                    grid
+                    ScrollView(.horizontal) { grid }
+                }
             }
             if table.rows.isEmpty {
                 Text("No rows")
@@ -40,43 +42,81 @@ struct DataTableView: View {
         .learnCard()
     }
 
-    private var rows: some View {
-        layout {
-            if !isStacked {
-                GridRow {
-                    ForEach(table.columns.indices, id: \.self) { column in
-                        cell(table.columns[column])
-                            .foregroundStyle(LearnColor.textSecondary)
+    private var isStacked: Bool { dynamicTypeSize.isAccessibilitySize }
+
+    // MARK: Grid
+
+    private var grid: some View {
+        DataTableLayout(columns: table.columns.count) {
+            ForEach(table.columns.indices, id: \.self) { longestWord($0) }
+            ForEach(table.columns.indices, id: \.self) { column in
+                gridCell(table.columns[column])
+                    .foregroundStyle(LearnColor.textSecondary)
+                    .accessibilityLabel(Text(verbatim: table.columns[column]))
+                    .overlay(alignment: .bottom) {
+                        if !table.rows.isEmpty { Divider() }
                     }
-                }
             }
             ForEach(table.rows.indices, id: \.self) { row in
-                // Stacked rows have no column names above them, so the first needs a line only under a name.
-                if isStacked ? row > 0 || table.name != nil : row == 0 {
-                    Divider()
-                        .gridCellUnsizedAxes(.horizontal)
-                }
-                GridRow {
-                    ForEach(table.columns.indices, id: \.self) { column in
-                        valueCell(row: row, column: column)
-                    }
+                ForEach(table.columns.indices, id: \.self) { column in
+                    valueCell(gridCell(table.rows[row][column]), row: row, column: column)
                 }
             }
         }
     }
 
-    private var isStacked: Bool { dynamicTypeSize.isAccessibilitySize }
-
-    private var layout: AnyLayout {
-        isStacked
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
-            : AnyLayout(GridLayout(alignment: .leading, horizontalSpacing: 0, verticalSpacing: Spacing.xxs))
+    private func gridCell(_ text: String) -> some View {
+        cell(text)
+            // Fills its column and row, so a highlighted row is one unbroken band.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private func valueCell(row: Int, column: Int) -> some View {
+    /// Every word of a column on its own line, never drawn: as wide as the column has to be.
+    private func longestWord(_ column: Int) -> some View {
+        let texts = [table.columns[column]] + table.rows.map { $0[column] }
+        let words = Set(texts.flatMap { SoftBreaks.adding(to: $0).split(whereSeparator: SoftBreaks.isBreak).map(String.init) })
+        return VStack(spacing: 0) {
+            ForEach(words.sorted(), id: \.self) { word in
+                cell(word)
+                    .fontWeight(highlighted.isEmpty ? nil : .bold)
+            }
+        }
+        .fixedSize()
+        .hidden()
+        .accessibilityHidden(true)
+    }
+
+    // MARK: List
+
+    private var list: some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            ForEach(table.rows.indices, id: \.self) { row in
+                // Rows have no column names above them, so the first needs a line only under a name.
+                if row > 0 || table.name != nil { Divider() }
+                // An empty cell has nothing to say without its column above it.
+                ForEach(table.columns.indices.filter { !table.rows[row][$0].isEmpty }, id: \.self) { column in
+                    valueCell(
+                        cell(named(row: row, column: column)).frame(maxWidth: .infinity, alignment: .leading),
+                        row: row, column: column
+                    )
+                }
+            }
+        }
+    }
+
+    // MARK: Cells
+
+    /// "city: Oslo", or "Fits? yes". A column without a name is only its value.
+    private func named(row: Int, column: Int) -> String {
+        let name = table.columns[column]
         let value = table.rows[row][column]
-        let named = "\(table.columns[column]): \(value)"
-        return cell(isStacked ? named : value)
+        if name.isEmpty { return value }
+        return name.hasSuffix("?") ? "\(name) \(value)" : "\(name): \(value)"
+    }
+
+    private func valueCell(_ cell: some View, row: Int, column: Int) -> some View {
+        let named = named(row: row, column: column)
+        return cell
             .foregroundStyle(LearnColor.textPrimary)
             .fontWeight(highlighted.contains(row) ? .bold : nil)
             .background(rowFill(row), in: cellShape(column))
@@ -84,14 +124,11 @@ struct DataTableView: View {
     }
 
     private func cell(_ text: String) -> some View {
-        Text(verbatim: text)
-            .font(LearnFont.code)
-            .lineLimit(isStacked ? nil : 1)
-            .fixedSize(horizontal: !isStacked, vertical: true)
+        Text(verbatim: SoftBreaks.adding(to: text))
+            .font(isCode ? LearnFont.code : LearnFont.callout)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, Spacing.xxs)
             .padding(.horizontal, Spacing.xs)
-            // Fills its column, so a highlighted row is one unbroken band.
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// The same soft fill `CodeBlock` gives a highlighted line.
@@ -114,6 +151,17 @@ struct DataTableView: View {
     DataTableView(
         table: DataTable(name: "orders", columns: ["id", "city", "total"], rows: [["1", "Oslo", "40"], ["2", "Rome", "15"]]),
         highlighted: [0]
+    )
+    .padding()
+}
+
+#Preview("Long cells") {
+    DataTableView(
+        table: DataTable(
+            columns: ["Limit", "Example", "Answer"],
+            rows: [["How often", "5 codes an hour", "429, too many requests"], ["How big", "photo up to 5 MB", "413, too large"]]
+        ),
+        highlighted: [1], isCode: false
     )
     .padding()
 }

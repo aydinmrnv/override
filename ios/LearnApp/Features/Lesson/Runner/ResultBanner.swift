@@ -8,8 +8,11 @@ import SwiftUI
 /// what `Grading` decided. Long text scrolls inside the banner; Continue is always in view, in
 /// the same place as the exercise's Check button.
 struct ResultBanner: View {
-    /// The most of the step area the banner may take.
-    static let maxShareOfStep: CGFloat = 0.7
+    /// The most of the step area the banner may take. At accessibility text sizes the exercise
+    /// needs more room to show more than a line or two.
+    static func maxShareOfStep(at size: DynamicTypeSize) -> CGFloat {
+        size.isAccessibilitySize ? 0.55 : 0.7
+    }
 
     let result: AnswerResult
     /// Picks one of the rotating titles. The runner passes the answer count.
