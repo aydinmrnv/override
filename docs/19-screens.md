@@ -522,11 +522,11 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 ### S29. Lesson complete
 - **View:** `LessonCompleteView` (inside the lesson cover). Variants: `.lesson`, `.replay`, `.boss`, `.unitComplete` (added when the lesson completes a unit).
 - **Layout (in order, one celebration moment under 2 seconds, tap to skip):**
-  1. Title: "Lesson complete" (boss: "Boss level beaten"; unit: "Unit {n} complete").
+  1. Title: "Lesson complete" (boss: "Boss level beaten"; unit: "Unit {n} complete"). `CelebrationBurst` plays behind the seal, the seal and the streak flame bounce once, and the stats come in one after another (none of it moves under Reduce Motion).
   2. Stats: XP earned across the full width (ticks up, includes bonuses with labels "+10 lesson", "+10 perfect" on one line), then accuracy ("92%"), time ("4:12"), and hearts left (when tracked) as tiles of equal height in one row. At accessibility text sizes each is a compact row.
   3. Streak row (only if this lesson met today's goal for the first time): flame animates from {old} to {new}, "Streak: {streak} days".
   4. Daily goal strip, the same as Home (S8): "Today: 1 of 2 lessons", or a check mark and "Goal done. Streak safe." The ring fills from the old count to the new one (no motion under Reduce Motion).
-  5. Unit complete only: "+10 {Sparks}" chip.
+  5. Unit complete only: "+10 {Sparks}" chip. *(not built: the server does not grant `unit_complete` Sparks yet, see `decisions/open/2026-12-22-unit-complete.md`)*
   6. AI reaction line with `AIBadge`: perfect "I couldn't sneak a single thing past you."; good "You caught most of my mistakes. I'll try harder."; rough "Tough one. Replays are half XP and free of hearts."
   7. `PrimaryButton` "Continue".
 - **Replay variant:** tag "Replay: half XP"; no perfect bonus; streak and goal still count.
@@ -640,7 +640,7 @@ Folder `Features/Profile/`.
 - **View:** `ProfileView` (existing tab root).
 - **Layout:**
   1. Header: display name, or "Guest" with `SecondaryButton` "Save your progress" (opens `SignInPromptView`). Toolbar gear button "Settings" (push `SettingsView`).
-  2. Stats grid (2x2 `StatTile`s): current streak, longest streak, total XP, lessons completed.
+  2. Stats grid (2x2 `StatTile`s): current streak, longest streak, total XP, lessons completed. One column at accessibility text sizes.
   3. Streak calendar: current month grid, done days filled, frozen days with a snowflake glyph, today outlined. Swipe or arrows for previous months (6 months back).
   4. {Sparks} card: balance; free: "Free {Sparks} refill to 10 every day."; paid: "{monthly} {Sparks} every month. Next grant {date}." Button "Get more" (opens `SparkStoreView`).
   5. Streak freezes: "{n} streak freezes ready."

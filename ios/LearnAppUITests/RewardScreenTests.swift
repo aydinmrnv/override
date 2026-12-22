@@ -118,9 +118,10 @@ final class RewardScreenTests: XCTestCase {
 
     func testLessonComplete() {
         for look in Self.looks {
-            for screen in ["lesson-complete", "lesson-complete-replay"] {
+            for screen in ["lesson-complete", "lesson-complete-replay", "unit-complete"] {
                 let app = open(screen, look)
                 XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 10))
+                keepScreenshot(app, "\(screen)-burst-\(look.name)")
                 // After the celebration.
                 Thread.sleep(forTimeInterval: 2)
                 XCTAssertTrue(app.buttons["Continue"].isHittable)

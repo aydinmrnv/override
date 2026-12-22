@@ -76,16 +76,34 @@ final class ProfilePresentationTests: XCTestCase {
         XCTAssertTrue(turnOn.exists)
     }
 
+    /// Issue #317: progress comes first on Profile, and Sparks open the store.
+    func testProfileOpensOnProgress() {
+        let app = openProfile(account: "-UITestGuest")
+        let tabBarTop = app.tabBars.firstMatch.frame.minY
+        for stat in ["Current streak", "Longest streak", "Total XP", "Lessons completed"] {
+            let tile = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", stat)).firstMatch
+            XCTAssertTrue(tile.waitForExistence(timeout: 5), "No \(stat) tile")
+            XCTAssertLessThan(tile.frame.maxY, tabBarTop, "\(stat) needs scrolling")
+        }
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "profile-progress"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        XCTAssertTrue(app.buttons["Save your progress"].exists)
+        tapRow("Get more Sparks", in: app)
+        assertStays(app.buttons["Close"].firstMatch, "The store", in: app, screenshot: "profile-spark-store")
+    }
+
     func testSignInPromptStaysOpen() {
         let app = openProfile(account: "-UITestGuest")
         tapRow("Sign in with Apple", in: app)
-        assertStays(app.staticTexts["Save your progress"], "The sign in prompt", in: app, screenshot: "profile-sign-in")
+        assertStays(app.buttons["Not now"], "The sign in prompt", in: app, screenshot: "profile-sign-in")
     }
 
     func testSignInPromptStaysOpenInDarkWithLargestText() {
         let app = openProfile(account: "-UITestGuest", dark: true, largestText: true)
         tapRow("Sign in with Apple", in: app)
-        assertStays(app.staticTexts["Save your progress"], "The sign in prompt", in: app, screenshot: "profile-sign-in-dark-largest")
+        assertStays(app.buttons["Not now"], "The sign in prompt", in: app, screenshot: "profile-sign-in-dark-largest")
     }
 
     func testSignOutDialogStaysOpen() {

@@ -19,7 +19,8 @@ struct SparkStoreView: View {
     @State private var model: SparkStoreModel?
     @State private var showsPaywall = false
 
-    private static let monthlySparks = 1_500
+    /// The paid monthly grant (docs/08-monetization.md).
+    static let monthlySparks = 1_500
 
     private var isPaid: Bool { purchases?.isPaid ?? false }
 
