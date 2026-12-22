@@ -9,6 +9,7 @@ struct HomeView: View {
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
     @Environment(ProgressStore.self) private var progressStore: ProgressStore?
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var launch: LessonLaunch?
     @State private var showsOutOfHearts = false
     /// Opened once `OutOfHeartsSheet` is gone, so a cover never opens over a sheet.
@@ -24,6 +25,10 @@ struct HomeView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Spacing.md) {
+                        if dynamicTypeSize.isAccessibilitySize {
+                            // Too tall to pin at these sizes (PathStatsBar pins a symbol).
+                            OfflineBanner(message: Text(PathStatsBar.offlineMessage))
+                        }
                         if let progressStore {
                             DailyGoalStrip(progress: progressStore.goalProgress)
                         }

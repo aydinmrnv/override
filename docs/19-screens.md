@@ -66,7 +66,7 @@ Global: SignInPromptView (sheet, medium), share sheet (system ShareLink), Offlin
 ## 1.2 Global UI rules
 
 ### Top bar stats (Learn tab only)
-- `HomeView` shows three `StatPill`s in the toolbar area, leading to trailing: streak, {Sparks}, hearts. They stay pinned under the navigation bar while the path scrolls. Their text stops growing at the first accessibility size (touch and hold shows the large content viewer), and they wrap to a column if they still don't fit.
+- `HomeView` shows three `StatPill`s in the toolbar area, leading to trailing: streak, {Sparks}, hearts. They stay pinned under the navigation bar while the path scrolls. They grow with the text size and wrap to more rows when they don't fit. The offline banner is pinned below them; at accessibility sizes it is too tall for that, so it sits at the top of the path and an offline symbol is pinned next to the pills.
 - Hearts pill: free shows `0...5`; paid shows the infinity symbol and the label "Unlimited hearts".
 - Tap targets: streak pill opens `StreakDetailSheet`, {Sparks} pill opens `SparkStoreView`, hearts pill opens `HeartsSheet`.
 - The lesson runner does not show the top bar; it shows `ProgressHeader` (progress, close, hearts).
