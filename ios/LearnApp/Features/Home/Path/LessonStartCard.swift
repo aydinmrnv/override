@@ -76,7 +76,7 @@ struct PathNodeNote: View {
 }
 
 #Preview("Largest Dynamic Type") {
-    FittedSheetContent {
+    ScrollingSheetContent {
         LessonStartCard(
             node: PathModel.Node(id: "u01-l01", kind: .lesson(number: 1), title: "Your first session", state: .complete,
                                  lessonsInUnit: 5, estimatedMinutes: 5),

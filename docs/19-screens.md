@@ -534,7 +534,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 - **A11y:** one announcement summarizing: "Lesson complete. 120 XP. 92 percent. Streak 8 days." Stat tiles are one combined element each.
 
 ### S30. Checkpoint intro
-- **View:** `CheckpointStartCard` (sheet, as tall as its content). Entry: checkpoint node (locked or not).
+- **View:** `CheckpointStartCard` (sheet, large). Entry: checkpoint node (locked or not).
 - **Layout:**
   1. Flag glyph, title "Unit {n} checkpoint".
   2. Body (normal): "{count} questions from the whole unit. Get 80% right to pass."
@@ -553,7 +553,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 - **A11y:** result announced with the percentage.
 
 ### S32. Boss intro
-- **View:** `BossStartCard` (sheet, as tall as its content). Entry: boss node.
+- **View:** `BossStartCard` (sheet, large). Entry: boss node.
 - **Layout:**
   1. Title: the task ("Write a cover letter without inventing experience"), subtitle "Unit {n} boss level".
   2. Steps list (3 to 5): each a row with the step type and goal ("Build the first prompt", "Fix the draft with a follow-up", "Catch what it made up", "Get the final version").

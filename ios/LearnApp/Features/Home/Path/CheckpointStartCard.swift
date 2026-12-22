@@ -52,7 +52,7 @@ struct CheckpointStartCard: View {
 }
 
 #Preview("Test out") {
-    FittedSheetContent {
+    ScrollingSheetContent {
         CheckpointStartCard(
             node: PathModel.Node(id: "u06-cp", kind: .checkpoint, title: "Unit 6 checkpoint", state: .locked,
                                  lessonsInUnit: 6, estimatedMinutes: 8, questionCount: 13),
@@ -63,7 +63,7 @@ struct CheckpointStartCard: View {
 }
 
 #Preview("Current, dark") {
-    FittedSheetContent {
+    ScrollingSheetContent {
         CheckpointStartCard(
             node: PathModel.Node(id: "u06-cp", kind: .checkpoint, title: "Unit 6 checkpoint", state: .current,
                                  lessonsInUnit: 6, estimatedMinutes: 8, questionCount: 13),
@@ -75,7 +75,7 @@ struct CheckpointStartCard: View {
 }
 
 #Preview("Largest Dynamic Type") {
-    FittedSheetContent {
+    ScrollingSheetContent {
         CheckpointStartCard(
             node: PathModel.Node(id: "u06-cp", kind: .checkpoint, title: "Unit 6 checkpoint", state: .complete,
                                  lessonsInUnit: 6, estimatedMinutes: 8, questionCount: 13),

@@ -35,7 +35,7 @@ struct PathView: View {
             }
         }
         .sheet(item: $sheetNode, onDismiss: openPendingNode) { node in
-            FittedSheetContent {
+            ScrollingSheetContent {
                 PathNodeCard(
                     node: node,
                     onStart: {

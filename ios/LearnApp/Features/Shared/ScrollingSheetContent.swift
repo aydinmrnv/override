@@ -1,13 +1,13 @@
 import DesignSystem
 import SwiftUI
 
-/// Content of a short sheet that is as tall as what is in it. When that is taller than the
-/// screen (largest text, small phones) the sheet fills the screen and scrolls, so nothing is
-/// ever cut off.
-struct FittedSheetContent<Content: View>: View {
+/// Content of a sheet that scrolls when it is taller than the screen (largest text, small
+/// phones), so nothing is ever cut off.
+struct ScrollingSheetContent<Content: View>: View {
+    /// iOS draws a sheet that is not full height at 96% of its size, text included, so use a
+    /// shorter detent only where docs/19-screens.md asks for one.
+    var detents: Set<PresentationDetent> = [.large]
     @ViewBuilder let content: Content
-
-    @State private var contentHeight: CGFloat = 0
 
     var body: some View {
         ScrollView {
@@ -16,10 +16,9 @@ struct FittedSheetContent<Content: View>: View {
                 .padding(.horizontal, Spacing.screen)
                 .padding(.top, Spacing.lg)
                 .padding(.bottom, Spacing.sm)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .presentationDetents(contentHeight > 0 ? [.height(contentHeight)] : [.medium])
+        .presentationDetents(detents)
         .presentationDragIndicator(.visible)
         .presentationBackground(LearnColor.background)
     }

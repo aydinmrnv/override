@@ -61,7 +61,7 @@ struct BossStartCard: View {
 }
 
 #Preview("Free") {
-    FittedSheetContent {
+    ScrollingSheetContent {
         BossStartCard(
             node: PathModel.Node(id: "u06-boss", kind: .boss, title: "Fact-check the news summary", state: .available,
                                  lessonsInUnit: 6, estimatedMinutes: 6, questionCount: 4),
@@ -72,7 +72,7 @@ struct BossStartCard: View {
 }
 
 #Preview("Beaten, dark") {
-    FittedSheetContent {
+    ScrollingSheetContent {
         BossStartCard(
             node: PathModel.Node(id: "u06-boss", kind: .boss, title: "Fact-check the news summary", state: .complete,
                                  lessonsInUnit: 6, estimatedMinutes: 6, questionCount: 4),
@@ -84,7 +84,7 @@ struct BossStartCard: View {
 }
 
 #Preview("Largest Dynamic Type") {
-    FittedSheetContent {
+    ScrollingSheetContent {
         BossStartCard(
             node: PathModel.Node(id: "u06-boss", kind: .boss, title: "Fact-check the news summary", state: .available,
                                  lessonsInUnit: 6, estimatedMinutes: 6, questionCount: 4),

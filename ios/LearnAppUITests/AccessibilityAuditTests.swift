@@ -156,6 +156,7 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(tapPathNode(app, label: "Boss level, locked"))
         XCTAssertTrue(app.staticTexts["Pass this unit's checkpoint to unlock."].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "path-boss-note-\(suffix)")
+        audit(app, screen: "Boss note, \(size)")
         app.terminate()
     }
 
