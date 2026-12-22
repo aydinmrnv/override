@@ -1,0 +1,33 @@
+{
+  "id": "ttl_s58_0001",
+  "type": "tapTheLine",
+  "unitId": "s58",
+  "concepts": [
+    "agent-loop"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Claude Docs: How tool use works",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+    },
+    {
+      "label": "OpenAI Docs: Function calling",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling"
+    }
+  ],
+  "explanation": "The result is in \"out\", but only the call is added to the chat. Add both, or the model cannot use the result.",
+  "payload": {
+    "prompt": "The agent looks up the same book again and again. It never sees what the tool found. Tap the line to change.",
+    "code": [
+      "const r = await model.ask(chat);",
+      "if (!r.toolCall) return r.text;",
+      "const out = await run(r.toolCall);",
+      "chat.push({ call: r.toolCall });"
+    ],
+    "answerLines": [
+      3
+    ]
+  }
+}

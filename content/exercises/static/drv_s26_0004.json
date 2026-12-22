@@ -1,0 +1,81 @@
+{
+  "id": "drv_s26_0004",
+  "type": "driveAgent",
+  "unitId": "s26",
+  "concepts": [
+    "api-gateway"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: API gateways",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+    },
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The gateway knows who is asking. The service that owns the data knows what this person may do.",
+  "payload": {
+    "task": "The gateway of the podcast app grows.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "gateway: +340 lines\nprices, discounts, free trials"
+          },
+          {
+            "kind": "says",
+            "text": "All requests pass here, so I put the price rules here too."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Move the price rules to the service that owns prices.",
+            "reply": "A mistake in a discount now stays in one service."
+          },
+          {
+            "text": "Good, then we have all the rules in a single place.",
+            "reply": "Each new discount means a release of the gateway. A mistake stops the whole app."
+          },
+          {
+            "text": "Put the same rules in the gateway and in each service.",
+            "reply": "Soon the copies differ, and two screens show two prices."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The gateway checks the login. I removed all other checks from the services."
+          },
+          {
+            "kind": "output",
+            "text": "Ben: DELETE /episodes/12  200 OK\nepisode 12 belongs to Ana"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Ask for the password twice in the gateway.",
+            "reply": "Ben knows his own password. He can still delete her episode."
+          },
+          {
+            "text": "Episodes must check who owns the episode.",
+            "reply": "The gateway knows that it is Ben. The service knows that it is not his episode."
+          },
+          {
+            "text": "Block Ben in the gateway, then the problem is solved.",
+            "reply": "The next user can delete the episodes of Ana in the same way."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "id": "drv_s52_0006",
+  "type": "driveAgent",
+  "unitId": "s52",
+  "concepts": [
+    "regression-test"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Blog: Three rules of bug fixing",
+      "url": "https://github.blog/open-source/three-rules-bug-fixing-better-oss-security/"
+    },
+    {
+      "label": "Martin Fowler: Self Testing Code",
+      "url": "https://www.martinfowler.com/bliki/SelfTestingCode.html"
+    },
+    {
+      "label": "DEV Community: Fixing production data in Rails",
+      "url": "https://dev.to/pavelmyslik/fixing-production-data-in-rails-lessons-from-a-6000-row-backfill-54ca"
+    }
+  ],
+  "explanation": "Make sure the test can fail, look for siblings, and repair what the bug left behind.",
+  "payload": {
+    "task": "The agent fixed the payment dates.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "date.js  +3 -1"
+          },
+          {
+            "kind": "edits",
+            "text": "date.test.js  +5 -0"
+          },
+          {
+            "kind": "output",
+            "text": "1 passed"
+          },
+          {
+            "kind": "says",
+            "text": "Fixed, and there is a test for it."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, a new test that passes is all we need.",
+            "reply": "Maybe. A test that also passes with the bug would look the same."
+          },
+          {
+            "text": "Add ten more tests just like this one.",
+            "reply": "Eleven tests, and you still do not know if one of them can see the bug."
+          },
+          {
+            "text": "Run it on the old code. Does it fail there?",
+            "reply": "It fails with \"3 March\". So this test really sees the bug."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "old code: 1 failed\nnew code: 1 passed"
+          }
+        ],
+        "question": "The cause was adding a month the wrong way. What next?",
+        "choices": [
+          {
+            "text": "Done. Nobody has complained about any other date.",
+            "reply": "On 31 March the invoices go out with the wrong date."
+          },
+          {
+            "text": "Search the project for other code that adds months.",
+            "reply": "Invoices do it in the same wrong way. Same fix, one more test."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Both places are fixed. All tests pass."
+          }
+        ],
+        "question": "Is anything still wrong?",
+        "choices": [
+          {
+            "text": "Check the saved dates. The old code already wrote some.",
+            "reply": "14 rows are wrong. The agent lists them, you check, then it corrects them."
+          },
+          {
+            "text": "No, the code is right, so the dates are right as well.",
+            "reply": "New dates are. 14 members still have 3 March saved."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

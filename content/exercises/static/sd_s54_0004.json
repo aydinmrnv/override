@@ -1,0 +1,113 @@
+{
+  "id": "sd_s54_0004",
+  "type": "systemDesign",
+  "unitId": "s54",
+  "concepts": [
+    "reversible"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Data Integrity",
+      "url": "https://sre.google/sre-book/data-integrity/"
+    },
+    {
+      "label": "GitLab: Delayed replication for recovery",
+      "url": "https://about.gitlab.com/blog/delayed-replication-for-disaster-recovery-with-postgresql/"
+    }
+  ],
+  "explanation": "A replica helps when a machine breaks. An older copy, kept apart, helps when the data itself was changed by mistake.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Someone may delete bookings by mistake and notice an hour later. Finish the setup so you can get them back.",
+    "facts": [
+      "The mistake is copied wherever changes go at once"
+    ],
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Booking app"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Bookings"
+      },
+      {
+        "id": "s1",
+        "label": "What you restore from",
+        "accepted": [
+          "bak"
+        ],
+        "ifWrong": "The bookings are gone, and there is no older copy.",
+        "ifWrongBy": [
+          {
+            "component": "rep",
+            "note": "The delete reached the replica in a moment. The 90 rows are gone there too."
+          },
+          {
+            "component": "cache",
+            "note": "It holds a few recent answers, not a full copy of the bookings."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "d"
+      ],
+      [
+        "s1"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "s1"
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "bak",
+        "kind": "storage",
+        "label": "Hourly backups"
+      },
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Live replica"
+      }
+    ],
+    "path": [
+      {
+        "node": "s",
+        "note": "14:20: deletes 90 bookings"
+      },
+      {
+        "node": "d",
+        "note": "90 rows are gone"
+      },
+      {
+        "node": "s1",
+        "note": "The 14:00 copy still has them"
+      },
+      {
+        "node": "d",
+        "note": "90 rows are back"
+      }
+    ]
+  }
+}

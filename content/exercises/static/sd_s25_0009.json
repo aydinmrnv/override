@@ -1,0 +1,152 @@
+{
+  "id": "sd_s25_0009",
+  "type": "systemDesign",
+  "unitId": "s25",
+  "concepts": [
+    "failover"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Failover",
+      "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+    },
+    {
+      "label": "etcd Docs: FAQ (why a majority)",
+      "url": "https://etcd.io/docs/next/faq"
+    }
+  ],
+  "explanation": "Two sides of a broken cable cannot both have 2 of 3 votes. So there is at most one new leader, and the other side must stop.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Two machines cannot tell a dead partner from a broken cable. Add the part that decides safely.",
+    "facts": [
+      "A leader needs 2 of 3 votes",
+      "The third voter does not have to store bookings"
+    ],
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Booking server"
+      },
+      {
+        "id": "x",
+        "kind": "database",
+        "label": "Database 1",
+        "detail": "leader, 1 vote"
+      },
+      {
+        "id": "y",
+        "kind": "database",
+        "label": "Database 2",
+        "detail": "copy, 1 vote"
+      },
+      {
+        "id": "s1",
+        "label": "In a third place",
+        "accepted": [
+          "wit"
+        ],
+        "ifWrong": "After a cable break, each side has 1 vote. Nobody can decide safely.",
+        "ifWrongBy": [
+          {
+            "component": "lb",
+            "note": "It sends requests on. It has no vote about who the leader is."
+          },
+          {
+            "component": "bak",
+            "note": "A backup keeps old data. It cannot vote."
+          },
+          {
+            "component": "cache",
+            "note": "A cache keeps answers. It cannot vote."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "x",
+        "y"
+      ],
+      [
+        "s1"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "x"
+      },
+      {
+        "from": "s",
+        "to": "y",
+        "dashed": true
+      },
+      {
+        "from": "x",
+        "to": "y"
+      },
+      {
+        "from": "x",
+        "to": "s1"
+      },
+      {
+        "from": "y",
+        "to": "s1"
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "wit",
+        "kind": "service",
+        "label": "Third voter"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "bak",
+        "kind": "storage",
+        "label": "Nightly backup"
+      }
+    ],
+    "path": [
+      {
+        "node": "x",
+        "note": "Its cable breaks"
+      },
+      {
+        "node": "s1",
+        "note": "Hears nothing from database 1"
+      },
+      {
+        "node": "y",
+        "note": "Asks for a vote"
+      },
+      {
+        "node": "s1",
+        "note": "Votes for database 2"
+      },
+      {
+        "node": "y",
+        "note": "Has 2 of 3 votes: new leader"
+      },
+      {
+        "node": "s",
+        "note": "Books here from now on"
+      }
+    ]
+  }
+}

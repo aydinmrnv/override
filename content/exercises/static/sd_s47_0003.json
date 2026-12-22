@@ -1,0 +1,123 @@
+{
+  "id": "sd_s47_0003",
+  "type": "systemDesign",
+  "unitId": "s47",
+  "concepts": [
+    "sign-in-provider"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google for Developers: OpenID Connect",
+      "url": "https://developers.google.com/identity/openid-connect/openid-connect"
+    }
+  ],
+  "explanation": "No match, no login. A good library does this check, and you make sure that it is switched on.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The browser returns with a code. Finish the design, so the club only accepts a login that this browser started.",
+    "facts": [
+      "The server saved the value x81 before the trip"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Browser",
+        "detail": "code K9, state x81"
+      },
+      {
+        "id": "s1",
+        "label": "Before the swap",
+        "accepted": [
+          "state"
+        ],
+        "ifWrong": "A link from a stranger can log Mia in to the stranger's account.",
+        "ifWrongBy": [
+          {
+            "component": "time",
+            "note": "You know when it happened. You do not know who started it."
+          },
+          {
+            "component": "mail",
+            "note": "The email goes out, whoever started this login."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Club server",
+        "detail": "has the secret"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Provider"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "p"
+      }
+    ],
+    "components": [
+      {
+        "id": "mail",
+        "kind": "service",
+        "label": "Send a welcome email"
+      },
+      {
+        "id": "time",
+        "kind": "tool",
+        "label": "Write down the time"
+      },
+      {
+        "id": "state",
+        "kind": "gateway",
+        "label": "Compare the state"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Returns with K9 and x81"
+      },
+      {
+        "node": "s1",
+        "note": "Saved x81, got x81: same"
+      },
+      {
+        "node": "s",
+        "note": "Sends K9 and the secret"
+      },
+      {
+        "node": "p",
+        "note": "Answers: person 10982"
+      }
+    ]
+  }
+}

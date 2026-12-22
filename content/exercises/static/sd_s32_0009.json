@@ -1,0 +1,147 @@
+{
+  "id": "sd_s32_0009",
+  "type": "systemDesign",
+  "unitId": "s32",
+  "concepts": [
+    "relational-default"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    },
+    {
+      "label": "Microsoft Learn: Relational vs. NoSQL data",
+      "url": "https://learn.microsoft.com/dotnet/architecture/cloud-native/relational-vs-nosql-data"
+    },
+    {
+      "label": "Apache Cassandra Docs: Introduction to data modeling",
+      "url": "https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/intro.html"
+    }
+  ],
+  "explanation": "Changes that belong together go to the relational database. The flood of values with one simple question fits wide rows.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Choose a home for the payments and for the heart rates.",
+    "facts": [
+      "A payment and the membership change together",
+      "500,000 runners at once, each sends 1 value a second",
+      "Heart rates are read for one workout, in time order",
+      "Batched load test: one relational server saved 90,000 values a second"
+    ],
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "client",
+        "label": "Watches and phones"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Running app"
+      },
+      {
+        "id": "s1",
+        "label": "Members and payments",
+        "accepted": [
+          "rel"
+        ],
+        "ifWrong": "A payment is saved, and the membership is not.",
+        "ifWrongBy": [
+          {
+            "component": "wide",
+            "note": "Built for many writes to separate groups, not for payments that change several rows together."
+          },
+          {
+            "component": "gr",
+            "note": "It is made for following links. Here you need payment records with strict rules."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Heart rates",
+        "accepted": [
+          "wide"
+        ],
+        "ifWrong": "The heart rates do not keep up with the runners.",
+        "ifWrongBy": [
+          {
+            "component": "rel",
+            "note": "Your test says 90,000 a second on one server. You need 500,000."
+          },
+          {
+            "component": "gr",
+            "note": "There are no links to follow, just a long list of values in time order."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "a"
+      ],
+      [
+        "s1",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "a",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "gr",
+        "kind": "database",
+        "label": "Graph database"
+      },
+      {
+        "id": "wide",
+        "kind": "database",
+        "label": "Wide-row database"
+      },
+      {
+        "id": "rel",
+        "kind": "database",
+        "label": "Relational database"
+      }
+    ],
+    "path": [
+      {
+        "node": "w",
+        "note": "Eva pays for a year"
+      },
+      {
+        "node": "a",
+        "note": "Payment and membership together"
+      },
+      {
+        "node": "s1",
+        "note": "Both saved in one transaction"
+      },
+      {
+        "node": "a",
+        "note": "Then 500,000 values a second arrive"
+      },
+      {
+        "node": "s2",
+        "note": "Grouped by workout, sorted by time"
+      }
+    ]
+  }
+}

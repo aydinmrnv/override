@@ -1,0 +1,71 @@
+{
+  "id": "ctx_s54_0002",
+  "type": "packContext",
+  "unitId": "s54",
+  "concepts": [
+    "approval-rules"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "What, where, how much, and how to undo it. Then a yes or no takes a few seconds.",
+  "payload": {
+    "prompt": "An agent asks for your OK to clean up a live database. Pick the lines this request needs.",
+    "unit": "lines",
+    "budget": 8,
+    "items": [
+      {
+        "id": "i1",
+        "title": "Command: delete sessions older than 90 days",
+        "detail": "What exactly",
+        "cost": 2,
+        "keep": "must",
+        "why": "You approve this command, not a general idea."
+      },
+      {
+        "id": "i3",
+        "title": "Undo: backup from 13:00, restore tested",
+        "detail": "The way back",
+        "cost": 2,
+        "keep": "must",
+        "why": "You know what happens if it goes wrong."
+      },
+      {
+        "id": "i4",
+        "title": "Why: the login page has become slow",
+        "detail": "The reason",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Good to know. It does not tell you what will be deleted."
+      },
+      {
+        "id": "i5",
+        "title": "I have checked everything carefully",
+        "detail": "A promise",
+        "cost": 1,
+        "keep": "cut",
+        "why": "You cannot check a promise."
+      },
+      {
+        "id": "i6",
+        "title": "The full chat of the last three hours",
+        "detail": "History",
+        "cost": 20,
+        "keep": "cut",
+        "why": "The three facts you need get lost in it."
+      },
+      {
+        "id": "i2",
+        "title": "Where: live database. Rows: 48,200",
+        "detail": "Place and size",
+        "cost": 2,
+        "keep": "must",
+        "why": "Live or practice, 48 or 48,200: this decides your answer."
+      }
+    ]
+  }
+}

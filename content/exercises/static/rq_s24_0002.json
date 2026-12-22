@@ -1,0 +1,177 @@
+{
+  "id": "rq_s24_0002",
+  "type": "runQuery",
+  "unitId": "s24",
+  "concepts": [
+    "outbox"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Comparison Functions and Operators",
+      "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+    }
+  ],
+  "explanation": "IS NULL finds the rows that are not marked as sent. ORDER BY id sends the oldest event first.",
+  "payload": {
+    "prompt": "The relay looks for events that were not sent yet, oldest first. An empty sent_at is NULL. Complete the query.",
+    "tables": [
+      {
+        "name": "outbox",
+        "columns": [
+          "id",
+          "event",
+          "sent_at"
+        ],
+        "rows": [
+          [
+            "1",
+            "Booked 80",
+            "09:00"
+          ],
+          [
+            "2",
+            "Booked 81",
+            "NULL"
+          ],
+          [
+            "3",
+            "Cancelled 80",
+            "NULL"
+          ],
+          [
+            "4",
+            "Booked 82",
+            "NULL"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, event",
+      "FROM outbox",
+      "WHERE {{0}}",
+      "ORDER BY {{1}}",
+      "LIMIT 2;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "sent_at = NULL",
+          "sent_at IS NULL",
+          "sent_at IS NOT NULL"
+        ]
+      },
+      {
+        "options": [
+          "id",
+          "id DESC"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "id",
+          "event"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "id",
+          "event"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "id",
+          "event"
+        ],
+        "rows": [
+          [
+            "2",
+            "Booked 81"
+          ],
+          [
+            "3",
+            "Cancelled 80"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "id",
+          "event"
+        ],
+        "rows": [
+          [
+            "4",
+            "Booked 82"
+          ],
+          [
+            "3",
+            "Cancelled 80"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "id",
+          "event"
+        ],
+        "rows": [
+          [
+            "1",
+            "Booked 80"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "id",
+          "event"
+        ],
+        "rows": [
+          [
+            "1",
+            "Booked 80"
+          ]
+        ]
+      }
+    ]
+  }
+}

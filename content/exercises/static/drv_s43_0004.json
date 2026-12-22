@@ -1,0 +1,93 @@
+{
+  "id": "drv_s43_0004",
+  "type": "driveAgent",
+  "unitId": "s43",
+  "concepts": [
+    "graceful-degradation"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Addressing Cascading Failures",
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+    }
+  ],
+  "explanation": "Switch off with a message, let phones wait before they ask again, and come back step by step.",
+  "payload": {
+    "task": "The final is on. The site is close to its limit.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can turn off comments and photos. Should I tell the fans?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, and show the full CPU chart to every fan.",
+            "reply": "They wanted the score. They got a chart."
+          },
+          {
+            "text": "No. If we say nothing, nobody will notice.",
+            "reply": "2,000 fans report a bug: \"Comments are gone!\""
+          },
+          {
+            "text": "Yes: \"No comments or photos during the final.\"",
+            "reply": "A few are sad. Nobody searches for a mistake."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "refused with 503: 500 a second\nmost of them ask again at once"
+          }
+        ],
+        "question": "The app on the phone asks again without any wait. What do you change?",
+        "choices": [
+          {
+            "text": "Let the app ask twice as often, so that someone gets in.",
+            "reply": "Now 2,000 requests a second arrive."
+          },
+          {
+            "text": "Answer 200 with an empty page instead of 503.",
+            "reply": "The fans see an empty page and think there is no match."
+          },
+          {
+            "text": "Wait about 20 seconds, a bit different for each phone.",
+            "reply": "The requests spread out. The server can breathe."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The final is over. CPU is at 30%. I will turn everything on again."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Everything at once, because the match is over anyway.",
+            "reply": "40,000 fans open the comments in the same second. Full again."
+          },
+          {
+            "text": "First the photos, look at the CPU, then the comments.",
+            "reply": "34%, then 71%. All is back, without a surprise."
+          },
+          {
+            "text": "Leave it all off, it is safer that way.",
+            "reply": "The site is quick, and the fans ask for days where the comments are."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

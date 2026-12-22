@@ -1,0 +1,3766 @@
+{
+  "formatVersion": 1,
+  "unitId": "s26",
+  "version": 1,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s26",
+      "order": 230,
+      "title": "One app or many services",
+      "concepts": [
+        "monolith",
+        "cost-of-split",
+        "service-boundaries",
+        "api-gateway",
+        "strangler-fig"
+      ],
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        },
+        {
+          "label": "PostgreSQL Docs: Sorting Rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        },
+        {
+          "label": "Microservices.io: Shared database",
+          "url": "https://microservices.io/patterns/data/shared-database.html"
+        },
+        {
+          "label": "Azure Architecture: API gateways",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+        },
+        {
+          "label": "OWASP: Authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        }
+      ],
+      "lessonIds": [
+        "s26-l01",
+        "s26-l02",
+        "s26-l03",
+        "s26-l04",
+        "s26-l05"
+      ],
+      "checkpointLessonId": "s26-cp",
+      "bossLessonId": "s26-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s26-boss",
+      "unitId": "s26",
+      "title": "A shop splits out payments",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        },
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "Azure Architecture: API gateways",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s26_0007"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0011"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s26_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0012"
+        }
+      ]
+    },
+    {
+      "id": "s26-cp",
+      "unitId": "s26",
+      "title": "Checkpoint: One app or many services",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s26_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s26_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s26_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s26_0001"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s26_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s26_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s26_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0008"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s26_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0006"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s26_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s26_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0009"
+        }
+      ]
+    },
+    {
+      "id": "s26-l01",
+      "unitId": "s26",
+      "title": "One app is a fine start",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s26_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s26_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s26_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s26_0001"
+        }
+      ]
+    },
+    {
+      "id": "s26-l02",
+      "unitId": "s26",
+      "title": "What a split costs",
+      "step": "learnIdea",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s26_0002"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s26_0003"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s26_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s26_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s26_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s26_0001"
+        }
+      ]
+    },
+    {
+      "id": "s26-l03",
+      "unitId": "s26",
+      "title": "Cut along the right line",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        },
+        {
+          "label": "Microservices.io: Shared database",
+          "url": "https://microservices.io/patterns/data/shared-database.html"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s26_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s26_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s26_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s26_0003"
+        }
+      ]
+    },
+    {
+      "id": "s26-l04",
+      "unitId": "s26",
+      "title": "One front door",
+      "step": "learnIdea",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: API gateways",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s26_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0007"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s26_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s26_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0008"
+        }
+      ]
+    },
+    {
+      "id": "s26-l05",
+      "unitId": "s26",
+      "title": "Move out one piece at a time",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s26_0006"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s26_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0009"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s26_0010"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s26_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s26_0004"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "drv_s26_0001",
+      "type": "driveAgent",
+      "unitId": "s26",
+      "concepts": [
+        "monolith"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        }
+      ],
+      "explanation": "Start with one program and clean modules. Split when you can name the problem that a split solves.",
+      "payload": {
+        "task": "Two people start an app for vet clinics.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I suggest 7 services with 7 databases, so we are ready to grow."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Good. Splitting it later would be much harder than now.",
+                "reply": "You guess where to cut, and spend the first month on connecting 7 programs."
+              },
+              {
+                "text": "One program, with a clear module for each job.",
+                "reply": "The first version is ready in weeks. The modules show where a cut could be."
+              },
+              {
+                "text": "One program, with all of the code in a single file.",
+                "reply": "Quick for a week. Then each change can break something far away."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Done. A year later: 40 clinics, 2 developers, all pages fast. Shall I split it now?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes, but only into 2 parts, chosen by chance.",
+                "reply": "A cut in the wrong place makes most changes harder."
+              },
+              {
+                "text": "Yes. After one year, an app should be split up.",
+                "reply": "Two people now release and watch many programs, and no user gets anything from it."
+              },
+              {
+                "text": "No. Tell me which problem a split would solve.",
+                "reply": "There is none today. You spend the time on features for the clinics."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s26_0002",
+      "type": "driveAgent",
+      "unitId": "s26",
+      "concepts": [
+        "cost-of-split"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "Martin Fowler: Parallel Change",
+          "url": "https://www.martinfowler.com/bliki/ParallelChange.html"
+        }
+      ],
+      "explanation": "Old and new versions meet, and parts fail alone. Plan for both before you split.",
+      "payload": {
+        "task": "The hotel service of a travel site wants a new answer format.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "hotels: \"price\" is now \"priceEuro\""
+              },
+              {
+                "kind": "says",
+                "text": "Tests pass. The travel page uses \"price\" and gets its release on Thursday. Release hotels today?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Release both of them in the same second.",
+                "reply": "That is hard to do. For a moment, old and new still meet."
+              },
+              {
+                "text": "Send both names first. Remove \"price\" later.",
+                "reply": "The old page and the new page both work."
+              },
+              {
+                "text": "Yes. The tests of the hotel service all pass.",
+                "reply": "Until Thursday, the travel page shows hotels without a price."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "weather service: no answer for 10 minutes"
+              },
+              {
+                "kind": "says",
+                "text": "The whole travel page shows an error now."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Keep on waiting until the weather service is back.",
+                "reply": "The page loads for 10 minutes. The travelers have left long ago."
+              },
+              {
+                "text": "Good. An honest error is better than a page with gaps.",
+                "reply": "People cannot book flights because the weather is missing."
+              },
+              {
+                "text": "Wait 1 second, then show the page without weather.",
+                "reply": "Flights and hotels work. A small box says \"no weather right now\"."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s26_0003",
+      "type": "driveAgent",
+      "unitId": "s26",
+      "concepts": [
+        "service-boundaries"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        },
+        {
+          "label": "Microservices.io: Shared database",
+          "url": "https://microservices.io/patterns/data/shared-database.html"
+        },
+        {
+          "label": "James Lewis and Martin Fowler: Microservices",
+          "url": "https://www.martinfowler.com/articles/microservices.html"
+        }
+      ],
+      "explanation": "A good cut keeps data with its owner, and most changes inside one service.",
+      "payload": {
+        "task": "An agent splits \"Tickets\" out of the cinema app.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "new service: tickets"
+              },
+              {
+                "kind": "says",
+                "text": "Both services use the old database. That was quick."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Give both services a full copy of the old database.",
+                "reply": "Both copies change on their own. After a day, they do not agree."
+              },
+              {
+                "text": "Good. Sharing one database saves money and time for us.",
+                "reply": "Two programs to run, and one change to a table can still break both."
+              },
+              {
+                "text": "Move the ticket tables to the ticket service.",
+                "reply": "Now each team can change its own tables without asking."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "last 20 features\n19 changed tickets AND seats together"
+              },
+              {
+                "kind": "says",
+                "text": "Seats is also a service of its own. What do you think?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Fine. Smaller services are better services.",
+                "reply": "Almost each feature needs two teams and two releases."
+              },
+              {
+                "text": "Split both of them into even smaller services.",
+                "reply": "Now a feature changes four services instead of two."
+              },
+              {
+                "text": "Join seats and tickets into one service.",
+                "reply": "A feature now needs one change and one release."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s26_0004",
+      "type": "driveAgent",
+      "unitId": "s26",
+      "concepts": [
+        "api-gateway"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: API gateways",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+        },
+        {
+          "label": "OWASP: Authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "explanation": "The gateway knows who is asking. The service that owns the data knows what this person may do.",
+      "payload": {
+        "task": "The gateway of the podcast app grows.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "gateway: +340 lines\nprices, discounts, free trials"
+              },
+              {
+                "kind": "says",
+                "text": "All requests pass here, so I put the price rules here too."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Move the price rules to the service that owns prices.",
+                "reply": "A mistake in a discount now stays in one service."
+              },
+              {
+                "text": "Good, then we have all the rules in a single place.",
+                "reply": "Each new discount means a release of the gateway. A mistake stops the whole app."
+              },
+              {
+                "text": "Put the same rules in the gateway and in each service.",
+                "reply": "Soon the copies differ, and two screens show two prices."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The gateway checks the login. I removed all other checks from the services."
+              },
+              {
+                "kind": "output",
+                "text": "Ben: DELETE /episodes/12  200 OK\nepisode 12 belongs to Ana"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Ask for the password twice in the gateway.",
+                "reply": "Ben knows his own password. He can still delete her episode."
+              },
+              {
+                "text": "Episodes must check who owns the episode.",
+                "reply": "The gateway knows that it is Ben. The service knows that it is not his episode."
+              },
+              {
+                "text": "Block Ben in the gateway, then the problem is solved.",
+                "reply": "The next user can delete the episodes of Ana in the same way."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s26_0005",
+      "type": "driveAgent",
+      "unitId": "s26",
+      "concepts": [
+        "strangler-fig"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        },
+        {
+          "label": "Martin Fowler: Canary Release",
+          "url": "https://www.martinfowler.com/bliki/CanaryRelease.html"
+        }
+      ],
+      "explanation": "A small share, a quick way back, and a real end. That is what makes the slow way safe.",
+      "payload": {
+        "task": "5% of the fee requests go to the new service.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "old: 0.1% errors\nnew: 6% errors"
+              },
+              {
+                "kind": "says",
+                "text": "Most of them are fees in old currency. I can fix that by tomorrow."
+              }
+            ],
+            "question": "What do you do now?",
+            "choices": [
+              {
+                "text": "Send all fee requests back to the old program.",
+                "reply": "The errors stop within a minute. You repair the new part without pressure."
+              },
+              {
+                "text": "Send 100% to the new one, to find all of the bugs.",
+                "reply": "You find them, together with every reader who wants to pay."
+              },
+              {
+                "text": "Leave it at 5%. Few people are affected, and the fix comes soon.",
+                "reply": "Until tomorrow, some readers cannot pay, although the old part works."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Fixed. For 3 weeks, 100% go to the new service, with 0.1% errors. The old fee code is still there."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Check that nothing calls it, then delete it.",
+                "reply": "One nightly job still called it. You move the job first, then delete the code."
+              },
+              {
+                "text": "Start with the next three pieces at the same time.",
+                "reply": "Now four pieces are half finished, and a bug can come from each of them."
+              },
+              {
+                "text": "Keep it for good. Old code does no harm.",
+                "reply": "In autumn, somebody changes a fee in the old code and wonders why nothing happens."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s26_0006",
+      "type": "driveAgent",
+      "unitId": "s26",
+      "concepts": [
+        "strangler-fig"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "Martin Fowler: Canary Release",
+          "url": "https://www.martinfowler.com/bliki/CanaryRelease.html"
+        },
+        {
+          "label": "Stripe: Designing robust and predictable APIs with idempotency",
+          "url": "https://stripe.com/blog/idempotency"
+        }
+      ],
+      "explanation": "Move a small share first. And after a split, \"no answer\" is not the same as \"failed\", so ask.",
+      "payload": {
+        "task": "The payment service takes its first requests.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Everything is ready. Shall I send all payments to it tonight?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "No. Wait until the service has no bugs at all.",
+                "reply": "Without real payments, some bugs never show. You wait for months."
+              },
+              {
+                "text": "Yes. One clear change is easier than many small ones.",
+                "reply": "A bug with gift cards stops all payments for two hours."
+              },
+              {
+                "text": "5% first. Compare the errors with the old way.",
+                "reply": "A bug with gift cards appears. Few people see it, and you switch back."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "gateway > payments: no answer after 3 s"
+              },
+              {
+                "kind": "says",
+                "text": "The shop does not know if the card was charged."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Tell the shopper that it failed, so they pay again.",
+                "reply": "The first payment did work. The shopper pays twice."
+              },
+              {
+                "text": "Mark the order as paid and send the parcel.",
+                "reply": "Sometimes the payment did fail, and the parcel is gone."
+              },
+              {
+                "text": "Ask payments for the state of this order.",
+                "reply": "Payments says \"paid\". The order goes on, and nobody pays twice."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_s26_0001",
+      "type": "multipleChoice",
+      "unitId": "s26",
+      "concepts": [
+        "monolith"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        }
+      ],
+      "explanation": "Then each part can run on machines that fit it. The number of lines and the habits of others are not problems of your app.",
+      "payload": {
+        "prompt": "Which problem is a good reason to think about a split?",
+        "options": [
+          "A famous company has hundreds of services",
+          "The app has 60,000 lines of code, and that sounds like a lot",
+          "Video work needs costly machines, the rest does not"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "mc_s26_0002",
+      "type": "multipleChoice",
+      "unitId": "s26",
+      "concepts": [
+        "cost-of-split"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        }
+      ],
+      "explanation": "0.9 x 0.9 x 0.9 = 0.729. Each service that a page must have makes a failure more likely.",
+      "payload": {
+        "prompt": "A page needs three services, and all must answer. Each one answers 90 of 100 times, and they fail independently. How often does the page work?",
+        "options": [
+          "About 97 of 100 times",
+          "90 of 100 times",
+          "About 73 of 100 times"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "mc_s26_0003",
+      "type": "multipleChoice",
+      "unitId": "s26",
+      "concepts": [
+        "service-boundaries"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        }
+      ],
+      "explanation": "The data lives in two places, so a program has to bring it together. That is part of the price of a split.",
+      "payload": {
+        "prompt": "Members and Snacks have separate databases. A page shows \"snacks bought by gold members\". How can it be built?",
+        "options": [
+          "Ask both services and combine the answers",
+          "Join both tables in one ordinary SQL query",
+          "Let Snacks write into the tables of Members"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s26_0004",
+      "type": "multipleChoice",
+      "unitId": "s26",
+      "concepts": [
+        "strangler-fig"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        }
+      ],
+      "explanation": "If the whole thing is small and quick to replace, a router and two versions side by side cost more than they save.",
+      "payload": {
+        "prompt": "For which system is this step by step way too much effort?",
+        "options": [
+          "A shop that has to stay open during the change",
+          "A bank system with 300 functions",
+          "A small tool that can be rebuilt in a week"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "ord_s26_0001",
+      "type": "orderSteps",
+      "unitId": "s26",
+      "concepts": [
+        "strangler-fig"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        },
+        {
+          "label": "Martin Fowler: Canary Release",
+          "url": "https://www.martinfowler.com/bliki/CanaryRelease.html"
+        }
+      ],
+      "explanation": "You can go back at each step before the last one. That is why the old code is deleted at the end.",
+      "payload": {
+        "prompt": "Move the book search out of the old library program. Put the steps in order.",
+        "items": [
+          "Send all searches to it",
+          "Put a router in front of the old program",
+          "Send 5% of the searches to it and compare",
+          "Delete the old search code",
+          "Build the new search service behind the router"
+        ],
+        "correctOrder": [
+          1,
+          4,
+          2,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "id": "rq_s26_0001",
+      "type": "runQuery",
+      "unitId": "s26",
+      "concepts": [
+        "cost-of-split"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "PostgreSQL Docs: Sorting Rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        }
+      ],
+      "explanation": "In this request, the hotel service was slow. The 3,500 ms of flights belong to a different request.",
+      "payload": {
+        "prompt": "Request \"a81\" was slow. Complete the query that shows its steps, the slowest first.",
+        "tables": [
+          {
+            "name": "steps",
+            "columns": [
+              "trace",
+              "service",
+              "ms"
+            ],
+            "rows": [
+              [
+                "a81",
+                "flights",
+                "120"
+              ],
+              [
+                "a81",
+                "hotels",
+                "2900"
+              ],
+              [
+                "a81",
+                "reviews",
+                "80"
+              ],
+              [
+                "b22",
+                "flights",
+                "3500"
+              ],
+              [
+                "b22",
+                "hotels",
+                "90"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT service, ms",
+          "FROM steps",
+          "WHERE {{0}}",
+          "ORDER BY ms {{1}};"
+        ],
+        "slots": [
+          {
+            "options": [
+              "trace = 'a81'",
+              "trace = 'b22'",
+              "service = 'a81'"
+            ]
+          },
+          {
+            "options": [
+              "ASC",
+              "DESC"
+            ]
+          }
+        ],
+        "answer": [
+          0,
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "service",
+              "ms"
+            ],
+            "rows": [
+              [
+                "reviews",
+                "80"
+              ],
+              [
+                "flights",
+                "120"
+              ],
+              [
+                "hotels",
+                "2900"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "service",
+              "ms"
+            ],
+            "rows": [
+              [
+                "hotels",
+                "2900"
+              ],
+              [
+                "flights",
+                "120"
+              ],
+              [
+                "reviews",
+                "80"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "service",
+              "ms"
+            ],
+            "rows": [
+              [
+                "hotels",
+                "90"
+              ],
+              [
+                "flights",
+                "3500"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "service",
+              "ms"
+            ],
+            "rows": [
+              [
+                "flights",
+                "3500"
+              ],
+              [
+                "hotels",
+                "90"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              0
+            ],
+            "columns": [
+              "service",
+              "ms"
+            ],
+            "rows": []
+          },
+          {
+            "picks": [
+              2,
+              1
+            ],
+            "columns": [
+              "service",
+              "ms"
+            ],
+            "rows": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s26_0001",
+      "type": "systemDesign",
+      "unitId": "s26",
+      "concepts": [
+        "monolith"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        }
+      ],
+      "explanation": "Only the patients module needs to know its tables. It can change them and keep the same door.",
+      "payload": {
+        "mode": "build",
+        "prompt": "An invoice needs the owner's address. Choose how the invoice module gets it.",
+        "facts": [
+          "The patients module will soon change its tables",
+          "Invoices should still work after that"
+        ],
+        "nodes": [
+          {
+            "id": "i",
+            "kind": "item",
+            "label": "Invoices",
+            "detail": "module"
+          },
+          {
+            "id": "s1",
+            "label": "The way to the address",
+            "accepted": [
+              "door"
+            ],
+            "ifWrong": "The invoice has no address.",
+            "ifWrongBy": [
+              {
+                "component": "sql",
+                "note": "It works today. When the table changes, invoices break too."
+              },
+              {
+                "component": "copy",
+                "note": "When an owner moves, the invoice goes to the old address."
+              }
+            ]
+          },
+          {
+            "id": "t",
+            "kind": "database",
+            "label": "Table: owners",
+            "detail": "belongs to Patients"
+          }
+        ],
+        "rows": [
+          [
+            "i"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "t"
+          ]
+        ],
+        "links": [
+          {
+            "from": "i",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "t"
+          }
+        ],
+        "components": [
+          {
+            "id": "door",
+            "kind": "item",
+            "label": "Ask the patients module"
+          },
+          {
+            "id": "sql",
+            "kind": "file",
+            "label": "Read table: owners"
+          },
+          {
+            "id": "copy",
+            "kind": "file",
+            "label": "Paste addresses in code"
+          }
+        ],
+        "path": [
+          {
+            "node": "i",
+            "note": "Needs the address for pet 7"
+          },
+          {
+            "node": "s1",
+            "note": "Offers getAddress(7)"
+          },
+          {
+            "node": "t",
+            "note": "Is read by its own module"
+          },
+          {
+            "node": "s1",
+            "note": "Returns the address"
+          },
+          {
+            "node": "i",
+            "note": "Prints the invoice"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s26_0002",
+      "type": "systemDesign",
+      "unitId": "s26",
+      "concepts": [
+        "monolith"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        }
+      ],
+      "explanation": "Invoices went around the door and read the table directly. Bookings used the door and noticed nothing.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A developer changes how pet names are stored. Bookings work, but invoices break. Tap the module that must be repaired.",
+        "nodes": [
+          {
+            "id": "b",
+            "kind": "item",
+            "label": "Bookings",
+            "detail": "calls patients.get()"
+          },
+          {
+            "id": "i",
+            "kind": "item",
+            "label": "Invoices",
+            "detail": "reads the table: pets"
+          },
+          {
+            "id": "p",
+            "kind": "item",
+            "label": "Patients",
+            "detail": "owns the table: pets"
+          },
+          {
+            "id": "t",
+            "kind": "database",
+            "label": "Table: pets",
+            "detail": "changed today"
+          }
+        ],
+        "rows": [
+          [
+            "b",
+            "i"
+          ],
+          [
+            "p"
+          ],
+          [
+            "t"
+          ]
+        ],
+        "links": [
+          {
+            "from": "b",
+            "to": "p"
+          },
+          {
+            "from": "i",
+            "to": "t"
+          },
+          {
+            "from": "p",
+            "to": "t"
+          }
+        ],
+        "answerNodeIds": [
+          "i"
+        ]
+      }
+    },
+    {
+      "id": "sd_s26_0003",
+      "type": "systemDesign",
+      "unitId": "s26",
+      "concepts": [
+        "cost-of-split"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        }
+      ],
+      "explanation": "The id connects the steps, and the collection shows them in one place.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Users say \"the page was slow at 8:14\". Each service writes its logs on its own machine. Add the missing parts.",
+        "facts": [
+          "You want to see all steps of one single request"
+        ],
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Traveler"
+          },
+          {
+            "id": "s1",
+            "label": "At the first server",
+            "accepted": [
+              "id"
+            ],
+            "ifWrong": "Nobody can tell which log lines belong to this request.",
+            "ifWrongBy": [
+              {
+                "component": "col",
+                "note": "You need that too, at the end. First, the request needs an id."
+              },
+              {
+                "component": "big",
+                "note": "More power does not show which step was slow."
+              },
+              {
+                "component": "cache",
+                "note": "It may save some calls. It does not show which step was slow."
+              }
+            ]
+          },
+          {
+            "id": "f",
+            "kind": "service",
+            "label": "Flights"
+          },
+          {
+            "id": "h",
+            "kind": "service",
+            "label": "Hotels"
+          },
+          {
+            "id": "s2",
+            "label": "Shows one request",
+            "accepted": [
+              "col"
+            ],
+            "ifWrong": "The steps stay on separate machines, and you search each one by hand.",
+            "ifWrongBy": [
+              {
+                "component": "id",
+                "note": "The id exists. Now you need one place where the steps come together."
+              },
+              {
+                "component": "big",
+                "note": "More power does not bring the steps together."
+              },
+              {
+                "component": "cache",
+                "note": "It keeps answers for later requests, not the steps of this one."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "f",
+            "h"
+          ],
+          [
+            "s2"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "f"
+          },
+          {
+            "from": "s1",
+            "to": "h"
+          },
+          {
+            "from": "f",
+            "to": "s2",
+            "dashed": true
+          },
+          {
+            "from": "h",
+            "to": "s2",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "id",
+            "kind": "key",
+            "label": "Give it a trace id"
+          },
+          {
+            "id": "big",
+            "kind": "server",
+            "label": "A bigger server"
+          },
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "col",
+            "kind": "storage",
+            "label": "Collected steps"
+          }
+        ],
+        "path": [
+          {
+            "node": "u",
+            "note": "Opens the page at 8:14"
+          },
+          {
+            "node": "s1",
+            "note": "This request gets the id a81"
+          },
+          {
+            "node": "h",
+            "note": "Works, and writes \"a81: 2900 ms\""
+          },
+          {
+            "node": "s2",
+            "note": "Shows all steps of a81 together"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s26_0004",
+      "type": "systemDesign",
+      "unitId": "s26",
+      "concepts": [
+        "service-boundaries"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Microservices.io: Shared database",
+          "url": "https://microservices.io/patterns/data/shared-database.html"
+        }
+      ],
+      "explanation": "A shared table ties two services together. Reports should ask the snack service, or get its messages.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The snack team changed a table yesterday. Since then, the monthly report is wrong. Tap the box that both services depend on.",
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "service",
+            "label": "Snacks",
+            "detail": "changed a column"
+          },
+          {
+            "id": "r",
+            "kind": "service",
+            "label": "Reports",
+            "detail": "reads the table itself"
+          },
+          {
+            "id": "t",
+            "kind": "database",
+            "label": "Table: snack_sales"
+          }
+        ],
+        "rows": [
+          [
+            "s",
+            "r"
+          ],
+          [
+            "t"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "t"
+          },
+          {
+            "from": "r",
+            "to": "t"
+          }
+        ],
+        "answerNodeIds": [
+          "t"
+        ]
+      }
+    },
+    {
+      "id": "sd_s26_0005",
+      "type": "systemDesign",
+      "unitId": "s26",
+      "concepts": [
+        "service-boundaries"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        }
+      ],
+      "explanation": "Tickets keeps its own small copy. It depends on the message, not on the tables or on Films being up.",
+      "payload": {
+        "mode": "build",
+        "prompt": "The ticket service has to show the start time of a film. Choose how it gets it.",
+        "facts": [
+          "Films changes its tables often",
+          "Tickets must work while Films is being restarted",
+          "A time that is 1 minute old is fine"
+        ],
+        "nodes": [
+          {
+            "id": "f",
+            "kind": "service",
+            "label": "Films",
+            "detail": "owns the times"
+          },
+          {
+            "id": "s1",
+            "label": "Brings the times over",
+            "accepted": [
+              "ev"
+            ],
+            "ifWrong": "Tickets does not know when the film starts.",
+            "ifWrongBy": [
+              {
+                "component": "sql",
+                "note": "The next change of a Films table breaks Tickets."
+              },
+              {
+                "component": "ask",
+                "note": "Good in many cases. But here Tickets must work while Films restarts."
+              }
+            ]
+          },
+          {
+            "id": "t",
+            "kind": "service",
+            "label": "Tickets"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Tickets data"
+          }
+        ],
+        "rows": [
+          [
+            "f"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "t"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "f",
+            "to": "s1",
+            "dashed": true
+          },
+          {
+            "from": "s1",
+            "to": "t",
+            "dashed": true
+          },
+          {
+            "from": "t",
+            "to": "d"
+          }
+        ],
+        "components": [
+          {
+            "id": "sql",
+            "kind": "database",
+            "label": "Read the Films tables"
+          },
+          {
+            "id": "ask",
+            "kind": "service",
+            "label": "Ask Films every time"
+          },
+          {
+            "id": "ev",
+            "kind": "queue",
+            "label": "Messages with changes"
+          }
+        ],
+        "path": [
+          {
+            "node": "f",
+            "note": "Moves show 5 to 20:30"
+          },
+          {
+            "node": "s1",
+            "note": "\"Show 5 starts at 20:30\""
+          },
+          {
+            "node": "t",
+            "note": "Reads the message"
+          },
+          {
+            "node": "d",
+            "note": "Keeps a small copy"
+          },
+          {
+            "node": "t",
+            "note": "Shows 20:30, even while Films restarts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s26_0006",
+      "type": "systemDesign",
+      "unitId": "s26",
+      "concepts": [
+        "api-gateway"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: API gateways",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+        },
+        {
+          "label": "microservices.io: API gateway",
+          "url": "https://microservices.io/patterns/apigateway"
+        }
+      ],
+      "explanation": "The phone knows one address. The gateway picks the service from the path.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "Ana is logged in and searches for \"jazz\". Tap the path of her request.",
+        "facts": [
+          "The answer goes back the same way"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Ana's phone"
+          },
+          {
+            "id": "g",
+            "kind": "gateway",
+            "label": "API gateway"
+          },
+          {
+            "id": "s",
+            "kind": "service",
+            "label": "Search",
+            "detail": "/search"
+          },
+          {
+            "id": "e",
+            "kind": "service",
+            "label": "Episodes",
+            "detail": "/episodes"
+          },
+          {
+            "id": "x",
+            "kind": "database",
+            "label": "Search index"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "g"
+          ],
+          [
+            "s",
+            "e"
+          ],
+          [
+            "x"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "g"
+          },
+          {
+            "from": "g",
+            "to": "s"
+          },
+          {
+            "from": "g",
+            "to": "e"
+          },
+          {
+            "from": "s",
+            "to": "x"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Sends GET /search?q=jazz"
+          },
+          {
+            "node": "g",
+            "note": "Login is fine, path is /search"
+          },
+          {
+            "node": "s",
+            "note": "Gets the request"
+          },
+          {
+            "node": "x",
+            "note": "Finds 31 podcasts"
+          },
+          {
+            "node": "s",
+            "note": "Builds the answer"
+          },
+          {
+            "node": "g",
+            "note": "Passes it on"
+          },
+          {
+            "node": "p",
+            "note": "Shows 31 podcasts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s26_0007",
+      "type": "systemDesign",
+      "unitId": "s26",
+      "concepts": [
+        "api-gateway"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: API gateways",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+        },
+        {
+          "label": "IBM: API gateway vs. load balancer",
+          "url": "https://www.ibm.com/think/topics/api-gateway-vs-load-balancer"
+        }
+      ],
+      "explanation": "First \"which service?\", then \"which copy?\". Two questions, two jobs.",
+      "payload": {
+        "mode": "build",
+        "prompt": "The podcast app has two services. Episodes runs as two equal copies. Put the two parts in the right places.",
+        "facts": [
+          "The phone should know one address",
+          "Both copies of Episodes should get work"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Phone"
+          },
+          {
+            "id": "s1",
+            "label": "Picks the service",
+            "accepted": [
+              "gw"
+            ],
+            "ifWrong": "The phone has to know the address of each service.",
+            "ifWrongBy": [
+              {
+                "component": "lb",
+                "note": "Its job here is to choose between equal copies. Accounts and Episodes are not equal."
+              },
+              {
+                "component": "q",
+                "note": "The phone waits for an answer now, not for a place in line."
+              },
+              {
+                "component": "cdn",
+                "note": "It keeps copies of files. It does not choose between your services here."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "service",
+            "label": "Accounts"
+          },
+          {
+            "id": "s2",
+            "label": "Picks the copy",
+            "accepted": [
+              "lb"
+            ],
+            "ifWrong": "Copy 2 never gets any work.",
+            "ifWrongBy": [
+              {
+                "component": "gw",
+                "note": "You already chose the service. Now you need a free copy of it."
+              },
+              {
+                "component": "q",
+                "note": "The listener waits for the answer now."
+              },
+              {
+                "component": "cdn",
+                "note": "It can help with audio files. It does not share work between the two copies."
+              }
+            ]
+          },
+          {
+            "id": "x",
+            "kind": "server",
+            "label": "Episodes, copy 1"
+          },
+          {
+            "id": "y",
+            "kind": "server",
+            "label": "Episodes, copy 2"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "a",
+            "s2"
+          ],
+          [
+            "x",
+            "y"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "a"
+          },
+          {
+            "from": "s1",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "x"
+          },
+          {
+            "from": "s2",
+            "to": "y"
+          }
+        ],
+        "components": [
+          {
+            "id": "gw",
+            "kind": "gateway",
+            "label": "API gateway"
+          },
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue"
+          },
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Asks for /episodes/12"
+          },
+          {
+            "node": "s1",
+            "note": "The path belongs to Episodes"
+          },
+          {
+            "node": "s2",
+            "note": "Copy 2 has less to do"
+          },
+          {
+            "node": "y",
+            "note": "Sends the episode"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s26_0008",
+      "type": "systemDesign",
+      "unitId": "s26",
+      "concepts": [
+        "api-gateway"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: API gateways",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+        },
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        }
+      ],
+      "explanation": "Everything passes through the gateway. With a single copy, its failure stops the whole app.",
+      "payload": {
+        "mode": "find",
+        "prompt": "All services are healthy, but no request gets through. Tap the box that needs a second copy.",
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Phones"
+          },
+          {
+            "id": "g",
+            "kind": "gateway",
+            "label": "API gateway",
+            "detail": "1 copy, not answering"
+          },
+          {
+            "id": "s",
+            "kind": "service",
+            "label": "Search",
+            "detail": "2 copies, healthy"
+          },
+          {
+            "id": "e",
+            "kind": "service",
+            "label": "Episodes",
+            "detail": "2 copies, healthy"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "g"
+          ],
+          [
+            "s",
+            "e"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "g"
+          },
+          {
+            "from": "g",
+            "to": "s"
+          },
+          {
+            "from": "g",
+            "to": "e"
+          }
+        ],
+        "answerNodeIds": [
+          "g"
+        ]
+      }
+    },
+    {
+      "id": "sd_s26_0009",
+      "type": "systemDesign",
+      "unitId": "s26",
+      "concepts": [
+        "strangler-fig"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        }
+      ],
+      "explanation": "The reader notices nothing of the move. The router knows which pieces have moved.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "The search has moved. Loans have not. A reader extends a loan. Tap the path of the request.",
+        "facts": [
+          "The answer goes back the same way"
+        ],
+        "nodes": [
+          {
+            "id": "r",
+            "kind": "client",
+            "label": "Reader"
+          },
+          {
+            "id": "g",
+            "kind": "gateway",
+            "label": "Router"
+          },
+          {
+            "id": "n",
+            "kind": "service",
+            "label": "New search",
+            "detail": "/search"
+          },
+          {
+            "id": "o",
+            "kind": "server",
+            "label": "Old program",
+            "detail": "everything else"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Loans"
+          }
+        ],
+        "rows": [
+          [
+            "r"
+          ],
+          [
+            "g"
+          ],
+          [
+            "n",
+            "o"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "r",
+            "to": "g"
+          },
+          {
+            "from": "g",
+            "to": "n"
+          },
+          {
+            "from": "g",
+            "to": "o"
+          },
+          {
+            "from": "o",
+            "to": "d"
+          }
+        ],
+        "path": [
+          {
+            "node": "r",
+            "note": "Sends POST /loans/88/extend"
+          },
+          {
+            "node": "g",
+            "note": "/loans still goes to the old program"
+          },
+          {
+            "node": "o",
+            "note": "Extends the loan"
+          },
+          {
+            "node": "d",
+            "note": "Saves the new date"
+          },
+          {
+            "node": "o",
+            "note": "Builds the answer"
+          },
+          {
+            "node": "g",
+            "note": "Passes it on"
+          },
+          {
+            "node": "r",
+            "note": "Sees \"until 14 May\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s26_0010",
+      "type": "systemDesign",
+      "unitId": "s26",
+      "concepts": [
+        "strangler-fig"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        }
+      ],
+      "explanation": "The rule can be changed back in a moment. Both parts share one place for fees during the move, and later it belongs to the new service.",
+      "payload": {
+        "mode": "build",
+        "prompt": "The next piece is \"fees\". Finish the setup, so that you can go back within a minute.",
+        "facts": [
+          "Phones and web pages should not need a change",
+          "Fees must be the same in the old and the new part"
+        ],
+        "nodes": [
+          {
+            "id": "r",
+            "kind": "client",
+            "label": "Phones and web"
+          },
+          {
+            "id": "s1",
+            "label": "Old or new?",
+            "accepted": [
+              "rt"
+            ],
+            "ifWrong": "Nothing decides which part answers.",
+            "ifWrongBy": [
+              {
+                "component": "app",
+                "note": "People update their apps over weeks. You cannot go back within a minute."
+              },
+              {
+                "component": "own",
+                "note": "This holds the fees. It does not choose between old and new."
+              },
+              {
+                "component": "two",
+                "note": "This holds data. It does not choose between old and new."
+              }
+            ]
+          },
+          {
+            "id": "o",
+            "kind": "server",
+            "label": "Old program"
+          },
+          {
+            "id": "n",
+            "kind": "service",
+            "label": "New fees service"
+          },
+          {
+            "id": "s2",
+            "label": "Where fees are changed",
+            "accepted": [
+              "own"
+            ],
+            "ifWrong": "The two parts have no common data.",
+            "ifWrongBy": [
+              {
+                "component": "two",
+                "note": "Both parts would change fees. Someone pays in the new part, and the old one still shows the fee."
+              },
+              {
+                "component": "rt",
+                "note": "The router sends requests. It does not keep fees."
+              },
+              {
+                "component": "app",
+                "note": "An app on a phone is not the place to keep the fees."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "r"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "o",
+            "n"
+          ],
+          [
+            "s2"
+          ]
+        ],
+        "links": [
+          {
+            "from": "r",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "o"
+          },
+          {
+            "from": "s1",
+            "to": "n"
+          },
+          {
+            "from": "o",
+            "to": "s2"
+          },
+          {
+            "from": "n",
+            "to": "s2"
+          }
+        ],
+        "components": [
+          {
+            "id": "own",
+            "kind": "database",
+            "label": "One place for fees"
+          },
+          {
+            "id": "rt",
+            "kind": "gateway",
+            "label": "Router with a rule"
+          },
+          {
+            "id": "app",
+            "kind": "client",
+            "label": "New app for all users"
+          },
+          {
+            "id": "two",
+            "kind": "database",
+            "label": "Two separate copies"
+          }
+        ],
+        "path": [
+          {
+            "node": "r",
+            "note": "Opens \"My fees\""
+          },
+          {
+            "node": "s1",
+            "note": "5 of 100 go to the new part"
+          },
+          {
+            "node": "n",
+            "note": "Works out the fee"
+          },
+          {
+            "node": "s2",
+            "note": "Has one true value for both"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s26_0011",
+      "type": "systemDesign",
+      "unitId": "s26",
+      "concepts": [
+        "strangler-fig"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        },
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "Azure Architecture: API gateways",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+        }
+      ],
+      "explanation": "The gateway hides the move from the shoppers. Its own tables protect payments from changes in the shop.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Finish the setup for the move.",
+        "facts": [
+          "Shoppers must not notice the move",
+          "The shop team changes its tables every week"
+        ],
+        "nodes": [
+          {
+            "id": "c",
+            "kind": "client",
+            "label": "Shoppers"
+          },
+          {
+            "id": "s1",
+            "label": "Shop app or payments?",
+            "accepted": [
+              "rt"
+            ],
+            "ifWrong": "Shoppers cannot reach the new service.",
+            "ifWrongBy": [
+              {
+                "component": "lb",
+                "note": "Here it would share requests as if both were equal. They do different jobs."
+              },
+              {
+                "component": "own",
+                "note": "Tables keep data. They do not send requests to a service."
+              },
+              {
+                "component": "sh",
+                "note": "Tables keep data. They do not send requests to a service."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Shop app"
+          },
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Payments"
+          },
+          {
+            "id": "x",
+            "kind": "database",
+            "label": "Shop tables"
+          },
+          {
+            "id": "s2",
+            "label": "Used by payments",
+            "accepted": [
+              "own"
+            ],
+            "ifWrong": "Payments has no place to save a payment.",
+            "ifWrongBy": [
+              {
+                "component": "sh",
+                "note": "The next weekly change to these tables can break payments."
+              },
+              {
+                "component": "rt",
+                "note": "It sends requests on. It does not keep payments."
+              },
+              {
+                "component": "lb",
+                "note": "It shares requests. It does not keep payments."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "c"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "a",
+            "p"
+          ],
+          [
+            "x",
+            "s2"
+          ]
+        ],
+        "links": [
+          {
+            "from": "c",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "a"
+          },
+          {
+            "from": "s1",
+            "to": "p"
+          },
+          {
+            "from": "a",
+            "to": "x"
+          },
+          {
+            "from": "p",
+            "to": "s2"
+          }
+        ],
+        "components": [
+          {
+            "id": "sh",
+            "kind": "database",
+            "label": "The shop's tables"
+          },
+          {
+            "id": "own",
+            "kind": "database",
+            "label": "Payments' own tables"
+          },
+          {
+            "id": "rt",
+            "kind": "gateway",
+            "label": "Gateway with rules"
+          },
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          }
+        ],
+        "path": [
+          {
+            "node": "c",
+            "note": "Presses \"Pay\""
+          },
+          {
+            "node": "s1",
+            "note": "/pay goes to Payments"
+          },
+          {
+            "node": "p",
+            "note": "Charges the card"
+          },
+          {
+            "node": "s2",
+            "note": "Saves the payment"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s26_0012",
+      "type": "systemDesign",
+      "unitId": "s26",
+      "concepts": [
+        "strangler-fig"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        }
+      ],
+      "explanation": "The trace shows each step of the one request. The payment service mostly waits for the fraud check.",
+      "payload": {
+        "mode": "find",
+        "prompt": "\"Pay\" takes 6 seconds. These are the steps of one request with the trace id \"k19\". Tap the box where the time is lost.",
+        "nodes": [
+          {
+            "id": "g",
+            "kind": "gateway",
+            "label": "Gateway",
+            "detail": "own work: 10 ms"
+          },
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Payments",
+            "detail": "own work: 40 ms"
+          },
+          {
+            "id": "f",
+            "kind": "service",
+            "label": "Fraud check",
+            "detail": "own work: 5,800 ms"
+          },
+          {
+            "id": "b",
+            "kind": "service",
+            "label": "Bank",
+            "detail": "own work: 150 ms"
+          }
+        ],
+        "rows": [
+          [
+            "g"
+          ],
+          [
+            "p"
+          ],
+          [
+            "f",
+            "b"
+          ]
+        ],
+        "links": [
+          {
+            "from": "g",
+            "to": "p"
+          },
+          {
+            "from": "p",
+            "to": "f"
+          },
+          {
+            "from": "p",
+            "to": "b"
+          }
+        ],
+        "answerNodeIds": [
+          "f"
+        ]
+      }
+    },
+    {
+      "id": "tc_s26_0001",
+      "type": "teachCard",
+      "unitId": "s26",
+      "concepts": [
+        "monolith"
+      ],
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        }
+      ],
+      "payload": {
+        "title": "What is a monolith?",
+        "body": "A monolith is an app that runs as one program and is released as one piece. The other way is many small programs, called services, that talk over the network. For a new app, one program is usually the easier start.",
+        "steps": [
+          {
+            "text": "A vet clinic has one app. Inside, it is divided into modules. A module is a part of the code with one job.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "b",
+                  "kind": "item",
+                  "label": "Bookings",
+                  "detail": "module"
+                },
+                {
+                  "id": "p",
+                  "kind": "item",
+                  "label": "Patients",
+                  "detail": "module"
+                },
+                {
+                  "id": "i",
+                  "kind": "item",
+                  "label": "Invoices",
+                  "detail": "module"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "One database"
+                }
+              ],
+              "rows": [
+                [
+                  "b",
+                  "p",
+                  "i"
+                ],
+                [
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "b",
+                  "to": "d"
+                },
+                {
+                  "from": "p",
+                  "to": "d"
+                },
+                {
+                  "from": "i",
+                  "to": "d"
+                }
+              ],
+              "active": [
+                "b",
+                "p",
+                "i"
+              ]
+            }
+          },
+          {
+            "text": "Each module has a door: a few functions that the others may call. They do not touch what is behind it. Then you can change the inside without breaking the others.",
+            "code": [
+              "// good: uses the door",
+              "patients.getAddress(7);",
+              "",
+              "// bad: goes around it",
+              "db.query(\"SELECT * FROM patients\");"
+            ],
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "One program has real strengths: one thing to release, one place to look for errors, and one database that can save several changes together, or none of them.",
+            "flow": {
+              "items": [
+                "Change",
+                "Test",
+                "Release one program"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "Good reasons to split come from a real problem, not from the size of the code.",
+            "table": {
+              "columns": [
+                "Problem",
+                "Split?"
+              ],
+              "rows": [
+                [
+                  "10 teams wait for each other",
+                  "maybe"
+                ],
+                [
+                  "One part needs special machines",
+                  "maybe"
+                ],
+                [
+                  "The code is untidy",
+                  "tidy it first"
+                ]
+              ]
+            },
+            "highlight": [
+              2
+            ]
+          },
+          {
+            "text": "Clean modules also help later. If you must split one day, you have a good idea of where to cut."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s26_0002",
+      "type": "teachCard",
+      "unitId": "s26",
+      "concepts": [
+        "cost-of-split"
+      ],
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        },
+        {
+          "label": "Martin Fowler: Parallel Change",
+          "url": "https://www.martinfowler.com/bliki/ParallelChange.html"
+        }
+      ],
+      "payload": {
+        "title": "What changes after a split?",
+        "body": "A travel page shows flights, hotels, weather, and reviews. In one program, these are four function calls. After a split, they are four services on four machines.",
+        "steps": [
+          {
+            "text": "A call inside a program takes almost no time. A call over the network is much slower, and it can fail or get no answer.",
+            "sequence": {
+              "actors": [
+                "Travel page",
+                "Hotel service"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "free rooms in Lisbon?"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "no answer after 2 seconds",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "Small risks add up. If each service answers 99 of 100 times, and a page needs all of them, the page fails more often than each single service.",
+            "chart": {
+              "kind": "bar",
+              "title": "Pages that work",
+              "unit": "%",
+              "labels": [
+                "1 service",
+                "4 services",
+                "10 services"
+              ],
+              "series": [
+                {
+                  "values": [
+                    99,
+                    96.1,
+                    90.4
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "0.99 x 0.99 and so on, if the services fail independently of each other."
+            }
+          },
+          {
+            "text": "Often one part is down while the rest works: a partial failure. A change in two services can then be saved in just one of them. For each call, decide what to do without an answer.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "t",
+                  "kind": "server",
+                  "label": "Travel page"
+                },
+                {
+                  "id": "f",
+                  "kind": "service",
+                  "label": "Flights",
+                  "detail": "needed"
+                },
+                {
+                  "id": "w",
+                  "kind": "service",
+                  "label": "Weather",
+                  "detail": "down: leave it out"
+                },
+                {
+                  "id": "r",
+                  "kind": "service",
+                  "label": "Reviews",
+                  "detail": "fine"
+                }
+              ],
+              "rows": [
+                [
+                  "t"
+                ],
+                [
+                  "f",
+                  "w",
+                  "r"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "t",
+                  "to": "f"
+                },
+                {
+                  "from": "t",
+                  "to": "r"
+                }
+              ],
+              "active": [
+                "w"
+              ]
+            }
+          },
+          {
+            "text": "Services are released at different times, so an old and a new version meet. A new version has to keep working for callers that still use the old form.",
+            "code": [
+              "// for some time, send both",
+              "{",
+              "  price: 90,",
+              "  priceEuro: 90",
+              "}"
+            ],
+            "highlight": [
+              2,
+              3
+            ]
+          },
+          {
+            "text": "One click now leaves its log lines on many machines. A trace id helps: each request gets an id, every service passes it on, and you can collect all steps of that one click."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s26_0003",
+      "type": "teachCard",
+      "unitId": "s26",
+      "concepts": [
+        "cost-of-split"
+      ],
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        }
+      ],
+      "payload": {
+        "title": "Find one request in the logs",
+        "body": "A log line of a service can hold the trace id and the time it took. WHERE picks one request, and ORDER BY with DESC puts the slowest step first.",
+        "code": [
+          "SELECT service, ms",
+          "FROM steps",
+          "WHERE trace = 'c40'",
+          "ORDER BY ms DESC;"
+        ]
+      }
+    },
+    {
+      "id": "tc_s26_0004",
+      "type": "teachCard",
+      "unitId": "s26",
+      "concepts": [
+        "service-boundaries"
+      ],
+      "basedOn": [
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        },
+        {
+          "label": "Microservices.io: Shared database",
+          "url": "https://microservices.io/patterns/data/shared-database.html"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "James Lewis and Martin Fowler: Microservices",
+          "url": "https://www.martinfowler.com/articles/microservices.html"
+        }
+      ],
+      "payload": {
+        "title": "Who owns the data?",
+        "body": "A cinema company splits its app into services. The most important question is not \"how small?\" but \"which data belongs to whom?\"",
+        "steps": [
+          {
+            "text": "If two services use the same table, they are still tied together. The film team renames a column, and the ticket service breaks.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "f",
+                  "kind": "service",
+                  "label": "Films",
+                  "detail": "renames a column"
+                },
+                {
+                  "id": "t",
+                  "kind": "service",
+                  "label": "Tickets",
+                  "detail": "broken since then"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Shared table: shows"
+                }
+              ],
+              "rows": [
+                [
+                  "f",
+                  "t"
+                ],
+                [
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "f",
+                  "to": "d"
+                },
+                {
+                  "from": "t",
+                  "to": "d"
+                }
+              ],
+              "active": [
+                "d"
+              ]
+            }
+          },
+          {
+            "text": "So each service owns its data. Others do not read its tables. They ask through its API, the set of requests that a service answers.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "t",
+                  "kind": "service",
+                  "label": "Tickets"
+                },
+                {
+                  "id": "f",
+                  "kind": "service",
+                  "label": "Films",
+                  "detail": "answers GET /shows/5"
+                },
+                {
+                  "id": "x",
+                  "kind": "database",
+                  "label": "Tickets data"
+                },
+                {
+                  "id": "y",
+                  "kind": "database",
+                  "label": "Films data"
+                }
+              ],
+              "rows": [
+                [
+                  "t",
+                  "f"
+                ],
+                [
+                  "x",
+                  "y"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "t",
+                  "to": "f"
+                },
+                {
+                  "from": "t",
+                  "to": "x"
+                },
+                {
+                  "from": "f",
+                  "to": "y"
+                }
+              ],
+              "active": [
+                "f"
+              ]
+            }
+          },
+          {
+            "text": "Cut by job, not by technical layer. With the first cut, a new discount usually changes one service. With the second, almost every feature changes all three.",
+            "table": {
+              "columns": [
+                "Cut",
+                "Services"
+              ],
+              "rows": [
+                [
+                  "By job",
+                  "Films, Tickets, Snacks"
+                ],
+                [
+                  "By layer",
+                  "Screens, Rules, Data"
+                ]
+              ]
+            },
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "The price: one query can no longer join the data of both. A service can ask the other one, or keep a small copy that is updated by messages. That copy can be a little old.",
+            "sequence": {
+              "actors": [
+                "Films",
+                "Tickets",
+                "Tickets data"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "show 5 moved to 20:30"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "update my small copy"
+                }
+              ]
+            }
+          },
+          {
+            "text": "A warning sign: two services that almost always have to change together. They are probably one service, and you can join them again."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s26_0005",
+      "type": "teachCard",
+      "unitId": "s26",
+      "concepts": [
+        "api-gateway"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: API gateways",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+        },
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        },
+        {
+          "label": "OWASP: Authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "label": "microservices.io: API gateway",
+          "url": "https://microservices.io/patterns/apigateway"
+        },
+        {
+          "label": "IBM: API gateway vs. load balancer",
+          "url": "https://www.ibm.com/think/topics/api-gateway-vs-load-balancer"
+        }
+      ],
+      "payload": {
+        "title": "What is an API gateway?",
+        "body": "A podcast app now has three services. Should the phone know three addresses? Usually, a gateway stands in front: one address for all requests.",
+        "steps": [
+          {
+            "text": "The gateway reads the path of the request, such as /search, and passes it on to the right service.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "p",
+                  "kind": "client",
+                  "label": "Phone"
+                },
+                {
+                  "id": "g",
+                  "kind": "gateway",
+                  "label": "API gateway"
+                },
+                {
+                  "id": "s",
+                  "kind": "service",
+                  "label": "Search",
+                  "detail": "/search"
+                },
+                {
+                  "id": "e",
+                  "kind": "service",
+                  "label": "Episodes",
+                  "detail": "/episodes"
+                },
+                {
+                  "id": "a",
+                  "kind": "service",
+                  "label": "Accounts",
+                  "detail": "/account"
+                }
+              ],
+              "rows": [
+                [
+                  "p"
+                ],
+                [
+                  "g"
+                ],
+                [
+                  "s",
+                  "e",
+                  "a"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "p",
+                  "to": "g"
+                },
+                {
+                  "from": "g",
+                  "to": "s"
+                },
+                {
+                  "from": "g",
+                  "to": "e"
+                },
+                {
+                  "from": "g",
+                  "to": "a"
+                }
+              ],
+              "active": [
+                "g"
+              ]
+            }
+          },
+          {
+            "text": "A load balancer has a different main job: it shares requests between equal copies of one service. Many systems use both, and some products can do both jobs.",
+            "table": {
+              "columns": [
+                "Part",
+                "Its question"
+              ],
+              "rows": [
+                [
+                  "Gateway",
+                  "Which service is this for?"
+                ],
+                [
+                  "Load balancer",
+                  "Which copy is free?"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Work that is the same for all requests fits in the gateway: checking the login, limiting how many requests a client may send, and writing a log line.",
+            "flow": {
+              "items": [
+                "Request",
+                "Logged in?",
+                "Too many?",
+                "Right service"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Rules of one service stay in that service. \"May Ana delete episode 12?\" depends on episode data, so the episode service checks it.",
+            "sequence": {
+              "actors": [
+                "Phone",
+                "Gateway",
+                "Episodes"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "DELETE /episodes/12"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "Ana wants to delete 12"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "no, it is not hers",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "403 not allowed",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "All requests pass through this door. So run at least two copies of the gateway, and keep it simple: if it stops, the whole app stops."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s26_0006",
+      "type": "teachCard",
+      "unitId": "s26",
+      "concepts": [
+        "strangler-fig"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        },
+        {
+          "label": "Martin Fowler: Canary Release",
+          "url": "https://www.martinfowler.com/bliki/CanaryRelease.html"
+        }
+      ],
+      "payload": {
+        "title": "Replace it step by step",
+        "body": "A city library has an old program. A complete new one would take two years, and then everything changes on one day. Safer is to replace one piece after the other: the strangler fig pattern.",
+        "steps": [
+          {
+            "text": "First, put a router in front of the old program. It decides where each request goes. In the beginning, that is the old program.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "r",
+                  "kind": "client",
+                  "label": "Readers"
+                },
+                {
+                  "id": "g",
+                  "kind": "gateway",
+                  "label": "Router"
+                },
+                {
+                  "id": "o",
+                  "kind": "server",
+                  "label": "Old program",
+                  "detail": "does everything"
+                }
+              ],
+              "rows": [
+                [
+                  "r"
+                ],
+                [
+                  "g"
+                ],
+                [
+                  "o"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "r",
+                  "to": "g"
+                },
+                {
+                  "from": "g",
+                  "to": "o"
+                }
+              ],
+              "active": [
+                "g"
+              ]
+            }
+          },
+          {
+            "text": "Next, build one piece as a new service, such as the book search. Then change one rule in the router. The rest stays where it is.",
+            "table": {
+              "columns": [
+                "Path",
+                "Goes to"
+              ],
+              "rows": [
+                [
+                  "/search",
+                  "new service"
+                ],
+                [
+                  "/loans",
+                  "old program"
+                ],
+                [
+                  "/fees",
+                  "old program"
+                ]
+              ]
+            },
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "Start with a small share, for example 5 of 100 searches, and compare errors and speed. If something is wrong, change the rule back.",
+            "chart": {
+              "kind": "parts",
+              "title": "Example: searches in the first week",
+              "unit": "%",
+              "labels": [
+                "Old program",
+                "New service"
+              ],
+              "series": [
+                {
+                  "values": [
+                    95,
+                    5
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "Decide who owns the data of a piece. While both run, one takes the changes and the other gets a copy, or both use one shared place until the move is done.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "n",
+                  "kind": "service",
+                  "label": "New search",
+                  "detail": "reads its own index"
+                },
+                {
+                  "id": "o",
+                  "kind": "server",
+                  "label": "Old program",
+                  "detail": "books are changed here"
+                },
+                {
+                  "id": "c",
+                  "kind": "worker",
+                  "label": "Copies each change"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Search index"
+                }
+              ],
+              "rows": [
+                [
+                  "o"
+                ],
+                [
+                  "c"
+                ],
+                [
+                  "d"
+                ],
+                [
+                  "n"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "o",
+                  "to": "c"
+                },
+                {
+                  "from": "c",
+                  "to": "d"
+                },
+                {
+                  "from": "n",
+                  "to": "d"
+                }
+              ],
+              "active": [
+                "c"
+              ]
+            }
+          },
+          {
+            "text": "When the new piece has all the traffic and works well, delete the old piece. If you skip this, you look after two versions of it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s26_0007",
+      "type": "teachCard",
+      "unitId": "s26",
+      "concepts": [
+        "strangler-fig"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Strangler Fig pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        },
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "Azure Architecture: API gateways",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+        }
+      ],
+      "payload": {
+        "title": "Payments move out",
+        "body": "A shop for garden tools runs as one app. Payments need strict rules and their own team, so they become a service. The shop has to stay open during the move."
+      }
+    },
+    {
+      "id": "ttl_s26_0001",
+      "type": "tapTheLine",
+      "unitId": "s26",
+      "concepts": [
+        "monolith"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        }
+      ],
+      "explanation": "The owners belong to the patients module. If that table changes, invoices break, and nobody expects it.",
+      "payload": {
+        "prompt": "Four lines from the invoice module of a vet clinic. Tap the line that goes around the door of another module.",
+        "code": [
+          "const pet = patients.get(7);",
+          "const visit = bookings.last(7);",
+          "const o = db.query(\"SELECT * FROM owners\");",
+          "const bill = invoices.create(visit);"
+        ],
+        "answerLines": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "ttp_s26_0001",
+      "type": "tapThePart",
+      "unitId": "s26",
+      "concepts": [
+        "cost-of-split"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "Microservices.io: Database per service",
+          "url": "https://microservices.io/patterns/data/database-per-service"
+        }
+      ],
+      "explanation": "Releasing a part alone gets easier: that is a gain of the split. The other three are its price.",
+      "payload": {
+        "prompt": "Two modules become two services. Tap everything that gets harder.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Finding out where a slow click lost its time",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Saving a change in both parts, or in none",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Releasing one part without the other",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Knowing if a call has worked",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s1",
+          "s2",
+          "s4"
+        ],
+        "allowsMultiple": true
+      }
+    },
+    {
+      "id": "ttp_s26_0002",
+      "type": "tapThePart",
+      "unitId": "s26",
+      "concepts": [
+        "service-boundaries"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Microservice Trade-Offs",
+          "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+        },
+        {
+          "label": "James Lewis and Martin Fowler: Microservices",
+          "url": "https://www.martinfowler.com/articles/microservices.html"
+        }
+      ],
+      "explanation": "Memberships and court bookings each do one job with their own data. The other two are layers that each feature would need.",
+      "payload": {
+        "prompt": "A sports club splits its app. Tap the services that are cut by job.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Memberships",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Database access",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Court bookings",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Input forms",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s1",
+          "s3"
+        ],
+        "allowsMultiple": true
+      }
+    },
+    {
+      "id": "ttp_s26_0003",
+      "type": "tapThePart",
+      "unitId": "s26",
+      "concepts": [
+        "api-gateway"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: API gateways",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+        },
+        {
+          "label": "OWASP: Authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "explanation": "The first is the same for all services, and so is the limit. Prices and editing rights are rules of one service.",
+      "payload": {
+        "prompt": "Tap the work that fits in the gateway of a podcast app.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Refuse requests without a valid login",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Work out the price of a family plan",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Allow each client 100 requests a minute",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Decide who may edit an episode",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s1",
+          "s3"
+        ],
+        "allowsMultiple": true
+      }
+    }
+  ]
+}

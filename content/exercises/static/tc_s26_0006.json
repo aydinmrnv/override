@@ -1,0 +1,181 @@
+{
+  "id": "tc_s26_0006",
+  "type": "teachCard",
+  "unitId": "s26",
+  "concepts": [
+    "strangler-fig"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Strangler Fig pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+    },
+    {
+      "label": "Martin Fowler: Canary Release",
+      "url": "https://www.martinfowler.com/bliki/CanaryRelease.html"
+    }
+  ],
+  "payload": {
+    "title": "Replace it step by step",
+    "body": "A city library has an old program. A complete new one would take two years, and then everything changes on one day. Safer is to replace one piece after the other: the strangler fig pattern.",
+    "steps": [
+      {
+        "text": "First, put a router in front of the old program. It decides where each request goes. In the beginning, that is the old program.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "r",
+              "kind": "client",
+              "label": "Readers"
+            },
+            {
+              "id": "g",
+              "kind": "gateway",
+              "label": "Router"
+            },
+            {
+              "id": "o",
+              "kind": "server",
+              "label": "Old program",
+              "detail": "does everything"
+            }
+          ],
+          "rows": [
+            [
+              "r"
+            ],
+            [
+              "g"
+            ],
+            [
+              "o"
+            ]
+          ],
+          "links": [
+            {
+              "from": "r",
+              "to": "g"
+            },
+            {
+              "from": "g",
+              "to": "o"
+            }
+          ],
+          "active": [
+            "g"
+          ]
+        }
+      },
+      {
+        "text": "Next, build one piece as a new service, such as the book search. Then change one rule in the router. The rest stays where it is.",
+        "table": {
+          "columns": [
+            "Path",
+            "Goes to"
+          ],
+          "rows": [
+            [
+              "/search",
+              "new service"
+            ],
+            [
+              "/loans",
+              "old program"
+            ],
+            [
+              "/fees",
+              "old program"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Start with a small share, for example 5 of 100 searches, and compare errors and speed. If something is wrong, change the rule back.",
+        "chart": {
+          "kind": "parts",
+          "title": "Example: searches in the first week",
+          "unit": "%",
+          "labels": [
+            "Old program",
+            "New service"
+          ],
+          "series": [
+            {
+              "values": [
+                95,
+                5
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Decide who owns the data of a piece. While both run, one takes the changes and the other gets a copy, or both use one shared place until the move is done.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n",
+              "kind": "service",
+              "label": "New search",
+              "detail": "reads its own index"
+            },
+            {
+              "id": "o",
+              "kind": "server",
+              "label": "Old program",
+              "detail": "books are changed here"
+            },
+            {
+              "id": "c",
+              "kind": "worker",
+              "label": "Copies each change"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Search index"
+            }
+          ],
+          "rows": [
+            [
+              "o"
+            ],
+            [
+              "c"
+            ],
+            [
+              "d"
+            ],
+            [
+              "n"
+            ]
+          ],
+          "links": [
+            {
+              "from": "o",
+              "to": "c"
+            },
+            {
+              "from": "c",
+              "to": "d"
+            },
+            {
+              "from": "n",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "When the new piece has all the traffic and works well, delete the old piece. If you skip this, you look after two versions of it."
+      }
+    ]
+  }
+}

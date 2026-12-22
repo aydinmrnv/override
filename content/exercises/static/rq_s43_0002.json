@@ -1,0 +1,152 @@
+{
+  "id": "rq_s43_0002",
+  "type": "runQuery",
+  "unitId": "s43",
+  "concepts": [
+    "mitigate-first"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    }
+  ],
+  "explanation": "One minute before the trouble, someone set the limit for logins to 100 at a time. That is the first suspect.",
+  "payload": {
+    "prompt": "What changed shortly before 18:44? Show the changes before that time, latest first.",
+    "tables": [
+      {
+        "name": "changes",
+        "columns": [
+          "time",
+          "what"
+        ],
+        "rows": [
+          [
+            "18:43",
+            "login setting: 100 at a time, was 1000"
+          ],
+          [
+            "18:49",
+            "a second server started"
+          ],
+          [
+            "15:10",
+            "new class photos"
+          ],
+          [
+            "09:00",
+            "new prices"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT time, what",
+      "FROM changes",
+      "WHERE time {{0}}",
+      "ORDER BY time {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "< '18:44'",
+          "> '18:44'"
+        ]
+      },
+      {
+        "options": [
+          "ASC",
+          "DESC"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "time",
+          "what"
+        ],
+        "rows": [
+          [
+            "09:00",
+            "new prices"
+          ],
+          [
+            "15:10",
+            "new class photos"
+          ],
+          [
+            "18:43",
+            "login setting: 100 at a time, was 1000"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "time",
+          "what"
+        ],
+        "rows": [
+          [
+            "18:43",
+            "login setting: 100 at a time, was 1000"
+          ],
+          [
+            "15:10",
+            "new class photos"
+          ],
+          [
+            "09:00",
+            "new prices"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "time",
+          "what"
+        ],
+        "rows": [
+          [
+            "18:49",
+            "a second server started"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "time",
+          "what"
+        ],
+        "rows": [
+          [
+            "18:49",
+            "a second server started"
+          ]
+        ]
+      }
+    ]
+  }
+}

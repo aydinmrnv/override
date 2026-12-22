@@ -1,0 +1,97 @@
+{
+  "id": "drv_s24_0004",
+  "type": "driveAgent",
+  "unitId": "s24",
+  "concepts": [
+    "dead-letters"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+    },
+    {
+      "label": "Azure Docs: Service Bus dead-letter queues",
+      "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues"
+    },
+    {
+      "label": "Azure Architecture: Publisher-Subscriber pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+    }
+  ],
+  "explanation": "Fix the cause, put the messages back with care, and make sure that somebody hears about the next one.",
+  "payload": {
+    "task": "The dead letter queue of a lab has 340 messages.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "340 messages\nerror: unknown unit \"mmol/l\"\noldest: 3 weeks"
+          }
+        ],
+        "question": "What do you do first?",
+        "choices": [
+          {
+            "text": "Teach the worker the unit \"mmol/l\" and test it on one.",
+            "reply": "One message goes through. The cause is fixed."
+          },
+          {
+            "text": "Put all 340 messages back into the queue.",
+            "reply": "They fail again with the same error, and all 340 come back."
+          },
+          {
+            "text": "Delete them. They are 3 weeks old, so nobody needs them now.",
+            "reply": "340 results are lost, and some patients still wait for them."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Fixed and tested. I will put the 340 messages back."
+          }
+        ],
+        "question": "Some patients had a newer result last week.",
+        "choices": [
+          {
+            "text": "Good, go ahead. The fix is tested, so nothing can go wrong now.",
+            "reply": "For 12 patients, an old result replaces the newer one."
+          },
+          {
+            "text": "Compare dates, so an old result cannot replace a newer one.",
+            "reply": "The history is complete, and the newest result stays on top."
+          },
+          {
+            "text": "Put them back in small groups of ten, with a pause.",
+            "reply": "Slower, but an old result can still replace a newer one."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "All 340 are done. Anything else?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No, the queue is empty now.",
+            "reply": "In May there is a new error. It is found after 3 weeks again."
+          },
+          {
+            "text": "Send an alert when the first message arrives there.",
+            "reply": "Next time, the team knows within minutes."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

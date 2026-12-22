@@ -1,0 +1,77 @@
+{
+  "id": "drv_s48_0002",
+  "type": "driveAgent",
+  "unitId": "s48",
+  "concepts": [
+    "xss"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Cross Site Scripting Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "MDN: Element innerHTML",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML"
+    }
+  ],
+  "explanation": "Say what is allowed, and remove the rest. A list of forbidden words misses something sooner or later.",
+  "payload": {
+    "task": "A forum for gardeners wants bold text and lists in posts.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "post.js  +1 -1"
+          },
+          {
+            "kind": "says",
+            "text": "Bold works now. I switched from textContent to innerHTML."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Great. Add a rule to the forum: \"No code in posts.\"",
+            "reply": "Friendly members follow it. An attacker does not."
+          },
+          {
+            "text": "Great, that was quick.",
+            "reply": "A post can now contain code. It runs for everyone who reads it."
+          },
+          {
+            "text": "Clean each post with a well-known sanitizer first.",
+            "reply": "Bold and lists stay. Code in a post is removed."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can write the cleaner myself. It removes the word \"script\" from the text."
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Use a known library, and allow only bold and lists.",
+            "reply": "The library knows many tricks that we would miss."
+          },
+          {
+            "text": "Fine, but also remove the word \"javascript\".",
+            "reply": "The list grows each week, and it is never complete."
+          },
+          {
+            "text": "Fine. Without that word, no code can run.",
+            "reply": "HTML has other ways to start code. One of them is used the next day."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "id": "tc_s21_0006",
+  "type": "teachCard",
+  "unitId": "s21",
+  "concepts": [
+    "vertical-horizontal"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Autoscaling",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+    },
+    {
+      "label": "Azure Well-Architected: Reliable scaling",
+      "url": "https://learn.microsoft.com/azure/well-architected/reliability/scaling"
+    },
+    {
+      "label": "AWS Docs: Change the instance type",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/change-instance-type-of-ebs-backed-instance.html"
+    },
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    }
+  ],
+  "payload": {
+    "title": "Two ways to add power",
+    "body": "When a machine is full, you can move to a bigger one or add more of them. Both are normal, and many systems use both.",
+    "steps": [
+      {
+        "text": "Vertical scaling: a bigger machine. The code can usually stay the same. But a biggest size exists, and it is still one machine that can fail.",
+        "flow": {
+          "items": [
+            "4 CPU cores",
+            "8 CPU cores",
+            "16 CPU cores",
+            "Biggest size on offer"
+          ],
+          "active": 3
+        }
+      },
+      {
+        "text": "The change often needs a short stop. Many databases grow this way first, because one database that takes all changes is hard to split.",
+        "sequence": {
+          "actors": [
+            "You",
+            "Machine"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Stop"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Change to the bigger size"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Start"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Back after a few minutes",
+              "dashed": true
+            }
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Horizontal scaling: more machines, and a load balancer that shares the requests between them. If one stops, the others go on, if they have room for its share.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "h",
+              "kind": "client",
+              "label": "Hikers"
+            },
+            {
+              "id": "l",
+              "kind": "loadBalancer",
+              "label": "Load balancer"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Server A"
+            },
+            {
+              "id": "b",
+              "kind": "server",
+              "label": "Server B"
+            },
+            {
+              "id": "c",
+              "kind": "server",
+              "label": "Server C"
+            }
+          ],
+          "rows": [
+            [
+              "h"
+            ],
+            [
+              "l"
+            ],
+            [
+              "a",
+              "b",
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "h",
+              "to": "l"
+            },
+            {
+              "from": "l",
+              "to": "a"
+            },
+            {
+              "from": "l",
+              "to": "b"
+            },
+            {
+              "from": "l",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "a",
+            "b",
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "More machines can follow the crowd. A trail map app needs 2 servers on quiet days and 6 on the weekend.",
+        "chart": {
+          "kind": "bar",
+          "title": "Server days to pay for in one week",
+          "labels": [
+            "6 servers all week",
+            "Follow the crowd"
+          ],
+          "series": [
+            {
+              "values": [
+                42,
+                22
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "6 x 7 = 42. And 2 x 5 quiet days + 6 x 2 weekend days = 22."
+        }
+      },
+      {
+        "text": "More app servers can send more questions to the database. So check the next part before you add them.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "l",
+              "kind": "loadBalancer",
+              "label": "Load balancer"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "App servers",
+              "detail": "now twice as many"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database",
+              "detail": "up to twice the work"
+            }
+          ],
+          "rows": [
+            [
+              "l"
+            ],
+            [
+              "a"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "l",
+              "to": "a"
+            },
+            {
+              "from": "a",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      }
+    ]
+  }
+}

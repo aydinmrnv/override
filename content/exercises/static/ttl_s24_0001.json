@@ -1,0 +1,33 @@
+{
+  "id": "ttl_s24_0001",
+  "type": "tapTheLine",
+  "unitId": "s24",
+  "concepts": [
+    "outbox"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+    },
+    {
+      "label": "Microservices.io: Transactional outbox",
+      "url": "https://microservices.io/patterns/data/transactional-outbox"
+    }
+  ],
+  "explanation": "The appointment is in the database, but no event was sent. The patient never gets a reminder.",
+  "payload": {
+    "prompt": "The server crashes right after it has saved the appointment. Tap the line that is lost.",
+    "code": [
+      "const a = readForm();",
+      "check(a);",
+      "await db.save(a);",
+      "await broker.send(\"Booked\", a);"
+    ],
+    "answerLines": [
+      3
+    ]
+  }
+}

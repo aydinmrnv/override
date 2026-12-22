@@ -1,0 +1,119 @@
+{
+  "id": "sd_s64_0010",
+  "type": "systemDesign",
+  "unitId": "s64",
+  "concepts": [
+    "local-server"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: How do you set up a local testing server?",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Tools_and_setup/set_up_a_local_testing_server"
+    },
+    {
+      "label": "Vercel Academy: Run your website",
+      "url": "https://vercel.com/academy/build-and-launch-with-ai/run-your-website"
+    }
+  ],
+  "explanation": "The browser needs a server that is running. The other two commands do their job and end.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The packages are installed. Choose the command that lets your browser show the plant diary.",
+    "facts": [
+      "\"dev\" in package.json starts a local server"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Browser",
+        "detail": "localhost:3000"
+      },
+      {
+        "id": "s1",
+        "label": "Answers the browser",
+        "accepted": [
+          "dev"
+        ],
+        "ifWrong": "Nothing answers on port 3000. The browser shows an error page.",
+        "ifWrongBy": [
+          {
+            "component": "inst",
+            "note": "It installs packages and ends. Nobody answers the browser."
+          },
+          {
+            "component": "list",
+            "note": "It shows the file names and ends. Nobody answers the browser."
+          }
+        ]
+      },
+      {
+        "id": "f",
+        "kind": "folder",
+        "label": "plant-diary",
+        "detail": "the files"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "f"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "f"
+      }
+    ],
+    "components": [
+      {
+        "id": "inst",
+        "kind": "tool",
+        "label": "npm install"
+      },
+      {
+        "id": "list",
+        "kind": "tool",
+        "label": "ls"
+      },
+      {
+        "id": "dev",
+        "kind": "server",
+        "label": "npm run dev"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Asks localhost for the page"
+      },
+      {
+        "node": "s1",
+        "note": "The local server is running"
+      },
+      {
+        "node": "f",
+        "note": "The page comes from these files"
+      },
+      {
+        "node": "s1",
+        "note": "Sends the page back"
+      },
+      {
+        "node": "b",
+        "note": "Shows your plants"
+      }
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "id": "sd_s46_0006",
+  "type": "systemDesign",
+  "unitId": "s46",
+  "concepts": [
+    "dependency-safety"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: NPM Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html"
+    },
+    {
+      "label": "npm Docs: npm ci",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci/"
+    }
+  ],
+  "explanation": "Without the lockfile, the build server picked a version by itself. Save the file and install from it.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Your laptop and the live site use different versions of date-kit, and the live site breaks. Tap the part that should have kept them the same.",
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "client",
+        "label": "Your laptop",
+        "detail": "date-kit 4.2.0"
+      },
+      {
+        "id": "f",
+        "kind": "file",
+        "label": "Lockfile",
+        "detail": "never saved with the code"
+      },
+      {
+        "id": "b",
+        "kind": "tool",
+        "label": "Build server",
+        "detail": "picked date-kit 4.3.1"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Live site",
+        "detail": "date-kit 4.3.1"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "f"
+      ],
+      [
+        "b"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "b",
+        "dashed": true
+      },
+      {
+        "from": "b",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "f"
+    ]
+  }
+}

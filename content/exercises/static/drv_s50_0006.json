@@ -1,0 +1,45 @@
+{
+  "id": "drv_s50_0006",
+  "type": "driveAgent",
+  "unitId": "s50",
+  "concepts": [
+    "acceptance-checks"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "\"I assume\" is not a result. Arrange the situation, then run the check.",
+  "payload": {
+    "task": "The build is finished.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Checks 1, 2, and 4 pass. Check 3 needs the deadline to pass, so I assume it works."
+          }
+        ],
+        "question": "What do you answer?",
+        "choices": [
+          {
+            "text": "Then remove check 3 from the list, because we cannot run it today.",
+            "reply": "Now nothing tests the deadline, and nobody knows."
+          },
+          {
+            "text": "Set the deadline to yesterday in a test and run check 3.",
+            "reply": "It fails. The agent fixes the date comparison and shows you the new result."
+          },
+          {
+            "text": "Three out of four is good. The last one is probably fine too.",
+            "reply": "It is not fine. Late signatures are accepted without a warning."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

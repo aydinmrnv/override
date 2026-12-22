@@ -1,0 +1,79 @@
+{
+  "id": "sd_s39_0006",
+  "type": "systemDesign",
+  "unitId": "s39",
+  "concepts": [
+    "environments"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: API keys",
+      "url": "https://docs.stripe.com/keys"
+    },
+    {
+      "label": "The Twelve-Factor App: Config",
+      "url": "https://12factor.net/config"
+    }
+  ],
+  "explanation": "A test key works with test cards, not with real ones. The code is fine, the live setting is wrong.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The live site of a pottery course is open, but every real card is refused. Tap the box to fix.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Buyer",
+        "detail": "sees \"Card refused\""
+      },
+      {
+        "id": "l",
+        "kind": "server",
+        "label": "Live site",
+        "detail": "code tested"
+      },
+      {
+        "id": "c",
+        "kind": "file",
+        "label": "Live settings",
+        "detail": "PAY_KEY = test key"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Payment service",
+        "detail": "working"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "l",
+        "c"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "c"
+      },
+      {
+        "from": "l",
+        "to": "p"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

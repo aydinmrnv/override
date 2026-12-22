@@ -1,0 +1,127 @@
+{
+  "id": "tc_s40_0003",
+  "type": "teachCard",
+  "unitId": "s40",
+  "concepts": [
+    "build-cache"
+  ],
+  "basedOn": [
+    {
+      "label": "Docker Docs: How image layers and the build cache work",
+      "url": "https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/"
+    },
+    {
+      "label": "Docker Docs: Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    },
+    {
+      "label": "Docker Docs: Multi-stage builds",
+      "url": "https://docs.docker.com/build/building/multi-stage/"
+    }
+  ],
+  "payload": {
+    "title": "Do not repeat slow steps",
+    "body": "A build keeps the layers it made before. If a step and its files did not change, the saved layer is used again. This is the build cache.",
+    "steps": [
+      {
+        "text": "When one step has to run again, every step after it runs again too. Here all code is copied first, so each small change repeats the slow install.",
+        "code": [
+          "COPY . .        <- a file changed",
+          "RUN npm ci      <- runs again, 90 s",
+          "RUN npm run build  <- runs again"
+        ],
+        "highlight": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "text": "Better: copy the list of libraries, install, and copy the code after that. The install repeats when the list changes, not when your code does.",
+        "code": [
+          "COPY package*.json ./",
+          "RUN npm ci         <- from cache",
+          "COPY . .           <- a file changed",
+          "RUN npm run build"
+        ],
+        "highlight": [
+          2,
+          3
+        ]
+      },
+      {
+        "text": "That saves time with every small change.",
+        "chart": {
+          "kind": "bar",
+          "title": "Build after changing one line of code",
+          "unit": "s",
+          "labels": [
+            "Code copied first",
+            "Library list first"
+          ],
+          "series": [
+            {
+              "values": [
+                100,
+                10
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Example: install 90 s, copy and build 10 s"
+        }
+      },
+      {
+        "text": "Some tools are needed to build the app, but not to run it. A multi-stage build uses one image to build, and copies the result into a second, smaller one.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "worker",
+              "label": "Stage 1",
+              "detail": "all build tools"
+            },
+            {
+              "id": "f",
+              "kind": "file",
+              "label": "Finished app"
+            },
+            {
+              "id": "s",
+              "kind": "storage",
+              "label": "Stage 2",
+              "detail": "small base"
+            }
+          ],
+          "rows": [
+            [
+              "b"
+            ],
+            [
+              "f"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "f"
+            },
+            {
+              "from": "f",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "A small base image has fewer programs in it: less to download, and less that needs security updates. A file named .dockerignore lists what should stay out, such as passwords and old logs."
+      }
+    ]
+  }
+}

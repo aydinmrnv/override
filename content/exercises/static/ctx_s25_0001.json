@@ -1,0 +1,79 @@
+{
+  "id": "ctx_s25_0001",
+  "type": "packContext",
+  "unitId": "s25",
+  "concepts": [
+    "sharding"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Sharding pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+    }
+  ],
+  "explanation": "Questions, spread, changes, and load. These decide whether a key is good.",
+  "payload": {
+    "prompt": "Ask the agent to suggest a shard key. Pack what it needs.",
+    "unit": "lines",
+    "budget": 8,
+    "items": [
+      {
+        "id": "i4",
+        "title": "12,000 writes a second, 6 TB of data",
+        "detail": "Load",
+        "cost": 1,
+        "keep": "must",
+        "why": "It shows if sharding is needed, and how many shards."
+      },
+      {
+        "id": "i7",
+        "title": "All 6,000 lines of the backup script",
+        "detail": "Code",
+        "cost": 30,
+        "keep": "cut",
+        "why": "Far too much, and not about the key."
+      },
+      {
+        "id": "i2",
+        "title": "Rows for each customer: most 1,000, one 9 million",
+        "detail": "Spread",
+        "cost": 1,
+        "keep": "must",
+        "why": "One very big customer can fill a shard."
+      },
+      {
+        "id": "i1",
+        "title": "The 5 most common questions to the data",
+        "detail": "Queries",
+        "cost": 2,
+        "keep": "must",
+        "why": "The key should be part of these questions."
+      },
+      {
+        "id": "i6",
+        "title": "Please use the most modern database",
+        "detail": "A wish",
+        "cost": 1,
+        "keep": "cut",
+        "why": "It does not help to choose a key."
+      },
+      {
+        "id": "i5",
+        "title": "The columns of the main table",
+        "detail": "Schema",
+        "cost": 2,
+        "keep": "ok",
+        "why": "Useful, and it fits."
+      },
+      {
+        "id": "i3",
+        "title": "A customer id does not change, an email can",
+        "detail": "Changes",
+        "cost": 1,
+        "keep": "must",
+        "why": "If a key changes, its rows have to move."
+      }
+    ]
+  }
+}

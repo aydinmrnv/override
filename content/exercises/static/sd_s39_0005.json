@@ -1,0 +1,75 @@
+{
+  "id": "sd_s39_0005",
+  "type": "systemDesign",
+  "unitId": "s39",
+  "concepts": [
+    "server-setup"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Let's Encrypt: Challenge Types",
+      "url": "https://letsencrypt.org/docs/challenge-types/"
+    }
+  ],
+  "explanation": "The issuer follows the name and lands on the old host. Point the record at the new server, then ask again.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The certificate request fails: \"could not find the check file\". Your new server is 203.0.113.5. Tap the box to fix.",
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "service",
+        "label": "Certificate issuer"
+      },
+      {
+        "id": "d",
+        "kind": "dns",
+        "label": "Domain record",
+        "detail": "points to 198.51.100.8"
+      },
+      {
+        "id": "n",
+        "kind": "server",
+        "label": "New server",
+        "detail": "203.0.113.5, file ready"
+      },
+      {
+        "id": "o",
+        "kind": "server",
+        "label": "Old host",
+        "detail": "198.51.100.8"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "d"
+      ],
+      [
+        "o",
+        "n"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "o"
+      },
+      {
+        "from": "c",
+        "to": "n",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

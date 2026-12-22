@@ -1,0 +1,73 @@
+{
+  "id": "drv_s61_0004",
+  "type": "driveAgent",
+  "unitId": "s61",
+  "concepts": [
+    "ai-latency"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Latency optimization",
+      "url": "https://developers.openai.com/api/docs/guides/latency-optimization"
+    }
+  ],
+  "explanation": "Start together what does not depend on each other, and do not generate text that nobody needs.",
+  "payload": {
+    "task": "For each meeting, the app makes a summary, a task list, and an email about the tasks.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "summary 4 s, then tasks 3 s, then email 5 s\ntotal 12 s"
+          },
+          {
+            "kind": "says",
+            "text": "I can start all three at the same time."
+          }
+        ],
+        "question": "The email is written from the task list. What do you say?",
+        "choices": [
+          {
+            "text": "No, keep them one after the other, because the order is safer.",
+            "reply": "It works, and people keep waiting 12 seconds."
+          },
+          {
+            "text": "Yes, start all three together.",
+            "reply": "The email starts without a task list and invents some tasks."
+          },
+          {
+            "text": "Start two together. The email waits for the tasks.",
+            "reply": "Tasks 3 s, then the email 5 s: 8 seconds in all."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done, 8 seconds. The email has 500 tokens. Most of it repeats the summary."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Split the email into five calls, one per paragraph.",
+            "reply": "Five parts that do not fit together, and still 500 tokens."
+          },
+          {
+            "text": "Limit the output to 150 tokens and change nothing else.",
+            "reply": "The email ends in the middle of the second task."
+          },
+          {
+            "text": "Ask for a short email with only the tasks.",
+            "reply": "150 tokens. It is done sooner, and people read it."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

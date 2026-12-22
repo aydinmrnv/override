@@ -1,0 +1,77 @@
+{
+  "id": "drv_s41_0003",
+  "type": "driveAgent",
+  "unitId": "s41",
+  "concepts": [
+    "deploy-strategies"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    }
+  ],
+  "explanation": "Give a canary enough traffic, and compare new with old. The total hides a problem that few people see.",
+  "payload": {
+    "task": "A canary is running for the new booking page.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "canary, first minute\nrequests: 12\nerrors: 0"
+          },
+          {
+            "kind": "says",
+            "text": "No errors at all. Shall I give it to everyone?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes. Zero errors is the best result we can get.",
+            "reply": "12 requests, and nobody had tried to pay yet. Paying is broken."
+          },
+          {
+            "text": "No. Stop the canary, it takes too long.",
+            "reply": "You learned nothing, and the next try starts from zero."
+          },
+          {
+            "text": "Not yet. Wait for a few thousand requests, with payments.",
+            "reply": "At 3,000 requests, 150 have failed. Good that you waited."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "all visitors: 0.35% errors\nold version:  0.1%\ncanary (5%):  5.1%"
+          },
+          {
+            "kind": "says",
+            "text": "0.35% in total is still under our limit of 1%."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Go on. The total is under the limit, and that is what counts.",
+            "reply": "At 100% of visitors, the total is 5.1%."
+          },
+          {
+            "text": "Go to 50%, so that the numbers get clearer.",
+            "reply": "They get very clear. So do the complaints."
+          },
+          {
+            "text": "Stop the canary. The new version fails 51 times as often.",
+            "reply": "Everyone is on the old version again. Only 5% ever saw the new one."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

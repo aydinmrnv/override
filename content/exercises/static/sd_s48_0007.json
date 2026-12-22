@@ -1,0 +1,123 @@
+{
+  "id": "sd_s48_0007",
+  "type": "systemDesign",
+  "unitId": "s48",
+  "concepts": [
+    "ssrf"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: Server-Side Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "With a short list of allowed services, you do not have to think of all the bad addresses. Still check where a redirect leads.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A school app imports calendars. It only needs two calendar services. Finish the design.",
+    "facts": [
+      "Teachers paste a web address",
+      "The server can also reach the pupil database"
+    ],
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Teacher",
+        "detail": "pastes an address"
+      },
+      {
+        "id": "s1",
+        "label": "Before the fetch",
+        "accepted": [
+          "allow"
+        ],
+        "ifWrong": "The server opens any address, also the pupil database.",
+        "ifWrongBy": [
+          {
+            "component": "deny",
+            "note": "One name is blocked. 127.0.0.1 and 10.0.0.5 still work."
+          },
+          {
+            "component": "http",
+            "note": "http://10.0.0.5/ starts with http, too."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "School server"
+      },
+      {
+        "id": "c",
+        "kind": "service",
+        "label": "Two calendar services"
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "c"
+      }
+    ],
+    "components": [
+      {
+        "id": "deny",
+        "kind": "gateway",
+        "label": "Block \"localhost\""
+      },
+      {
+        "id": "allow",
+        "kind": "gateway",
+        "label": "Only these two services"
+      },
+      {
+        "id": "http",
+        "kind": "tool",
+        "label": "Must start with http"
+      }
+    ],
+    "path": [
+      {
+        "node": "t",
+        "note": "Pastes a calendar address"
+      },
+      {
+        "node": "s1",
+        "note": "One of the two: fine"
+      },
+      {
+        "node": "a",
+        "note": "Fetches it"
+      },
+      {
+        "node": "c",
+        "note": "Sends the calendar"
+      }
+    ]
+  }
+}

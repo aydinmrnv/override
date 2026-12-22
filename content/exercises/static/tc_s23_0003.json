@@ -1,0 +1,146 @@
+{
+  "id": "tc_s23_0003",
+  "type": "teachCard",
+  "unitId": "s23",
+  "concepts": [
+    "write-strategies"
+  ],
+  "basedOn": [
+    {
+      "label": "Redis: Cache consistency strategies",
+      "url": "https://redis.io/blog/cache-consistency-strategies/"
+    },
+    {
+      "label": "AWS Docs: Caching strategies",
+      "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/mem-ug/Strategies.html"
+    },
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+  ],
+  "payload": {
+    "title": "Three ways to write",
+    "body": "A hotel saves room prices in a database and keeps copies in a cache. There are three common ways to keep the two together. Each has a different risk.",
+    "steps": [
+      {
+        "text": "Cache-aside: the server saves to the database and deletes the copy. A later reader finds nothing, reads the database, and saves a new copy. Risk: that first reader waits.",
+        "sequence": {
+          "actors": [
+            "Server",
+            "Cache",
+            "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 2,
+              "text": "save price 90"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "delete the copy"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "later: read, nothing there"
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "read price 90"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "save the new copy"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Write-through: every write goes to both, before you say \"saved\". Risk: writes are slower, and the cache fills with things nobody reads.",
+        "sequence": {
+          "actors": [
+            "Server",
+            "Cache",
+            "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 2,
+              "text": "save price 90"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "save price 90 here too"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Write-behind: save in the cache, say \"saved\", and write to the database later. Risk: if the cache crashes first, the newest writes are lost.",
+        "sequence": {
+          "actors": [
+            "Server",
+            "Cache",
+            "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "save price 90"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "saved",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "10 seconds later: 90",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "So choose by what you can accept.",
+        "table": {
+          "columns": [
+            "Way",
+            "Good for",
+            "Risk"
+          ],
+          "rows": [
+            [
+              "Cache-aside",
+              "most reads",
+              "slow first read"
+            ],
+            [
+              "Write-through",
+              "read soon after",
+              "slower writes"
+            ],
+            [
+              "Write-behind",
+              "very many writes",
+              "lost writes"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "With the first two ways, one of the two steps can fail. Then the cache and the database disagree. A TTL limits how long that lasts."
+      }
+    ]
+  }
+}

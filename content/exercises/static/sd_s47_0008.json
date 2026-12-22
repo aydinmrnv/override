@@ -1,0 +1,165 @@
+{
+  "id": "sd_s47_0008",
+  "type": "systemDesign",
+  "unitId": "s47",
+  "concepts": [
+    "session-or-token"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google for Developers: OpenID Connect",
+      "url": "https://developers.google.com/identity/openid-connect/openid-connect"
+    },
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "First make sure who it is, then ask what this person may do in this team.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Pia belongs to the costume team. Finish the path, from her sign-in to a change in the lighting plan.",
+    "facts": [
+      "She comes back from the provider with a code",
+      "The lighting plan belongs to another team"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Pia's browser"
+      },
+      {
+        "id": "s1",
+        "label": "Did we start this?",
+        "accepted": [
+          "state"
+        ],
+        "ifWrong": "A login that somebody else started is accepted.",
+        "ifWrongBy": [
+          {
+            "component": "role",
+            "note": "You do not know yet who she is, so you cannot look up a role."
+          },
+          {
+            "component": "log",
+            "note": "It is written down, and the wrong login is still accepted."
+          },
+          {
+            "component": "logged",
+            "note": "She is just signing in. She has no session to check yet."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Group server",
+        "detail": "starts her session"
+      },
+      {
+        "id": "s2",
+        "label": "Before the change",
+        "accepted": [
+          "role"
+        ],
+        "ifWrong": "Any member can change the lighting plan.",
+        "ifWrongBy": [
+          {
+            "component": "state",
+            "note": "That belongs to the sign-in, which is already over."
+          },
+          {
+            "component": "log",
+            "note": "You can read later that she changed it. She still could."
+          },
+          {
+            "component": "logged",
+            "note": "She is, like all 60 people. It does not say what she may do."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Lighting plan"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "role",
+        "kind": "gateway",
+        "label": "Role in this team?"
+      },
+      {
+        "id": "state",
+        "kind": "gateway",
+        "label": "Compare the state"
+      },
+      {
+        "id": "log",
+        "kind": "file",
+        "label": "Write it to the log"
+      },
+      {
+        "id": "logged",
+        "kind": "gateway",
+        "label": "Is she logged in?"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Returns with a code"
+      },
+      {
+        "node": "s1",
+        "note": "The saved value fits"
+      },
+      {
+        "node": "a",
+        "note": "It is Pia, session started"
+      },
+      {
+        "node": "s2",
+        "note": "No role in the lighting team: refused"
+      }
+    ]
+  }
+}

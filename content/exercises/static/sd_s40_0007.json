@@ -1,0 +1,161 @@
+{
+  "id": "sd_s40_0007",
+  "type": "systemDesign",
+  "unitId": "s40",
+  "concepts": [
+    "volumes"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Docker Docs: Volumes",
+      "url": "https://docs.docker.com/engine/storage/volumes/"
+    },
+    {
+      "label": "Docker Docs: What is a container?",
+      "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+    },
+    {
+      "label": "Docker Docs: Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    },
+    {
+      "label": "PostgreSQL Docs: File system level backup",
+      "url": "https://www.postgresql.org/docs/17/backup-file.html"
+    }
+  ],
+  "explanation": "The volume survives a new container. The copy elsewhere, made with the database's own backup tool, survives mistakes and a broken server.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Make the guestbook safe: updates must not delete entries, and a deleted entry can be brought back.",
+    "facts": [
+      "The database runs in a container",
+      "Containers are replaced at every update",
+      "The server itself can break"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "App container"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database container"
+      },
+      {
+        "id": "s1",
+        "label": "Files on this server",
+        "accepted": [
+          "vol"
+        ],
+        "ifWrong": "The entries disappear with the container.",
+        "ifWrongBy": [
+          {
+            "component": "bak",
+            "note": "Useful, but the database needs a place for today's entries too."
+          },
+          {
+            "component": "two",
+            "note": "It answers more visitors. It does not keep the database files."
+          },
+          {
+            "component": "mem",
+            "note": "Memory is empty after a restart."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "If something goes wrong",
+        "accepted": [
+          "bak"
+        ],
+        "ifWrong": "One wrong delete, and the entries are gone.",
+        "ifWrongBy": [
+          {
+            "component": "vol",
+            "note": "A delete reaches the volume too, and it is on the same server."
+          },
+          {
+            "component": "two",
+            "note": "It answers more visitors. It does not have old entries."
+          },
+          {
+            "component": "mem",
+            "note": "Memory is empty after a restart."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "d"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "two",
+        "kind": "item",
+        "label": "Second app container"
+      },
+      {
+        "id": "mem",
+        "kind": "cache",
+        "label": "Memory of the container"
+      },
+      {
+        "id": "bak",
+        "kind": "storage",
+        "label": "Daily copy elsewhere"
+      },
+      {
+        "id": "vol",
+        "kind": "storage",
+        "label": "Volume"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "A hiker writes an entry"
+      },
+      {
+        "node": "d",
+        "note": "Saves it"
+      },
+      {
+        "node": "s1",
+        "note": "The file stays on the server"
+      },
+      {
+        "node": "s2",
+        "note": "Every night a copy leaves the server"
+      }
+    ]
+  }
+}

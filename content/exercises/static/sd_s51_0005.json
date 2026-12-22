@@ -1,0 +1,84 @@
+{
+  "id": "sd_s51_0005",
+  "type": "systemDesign",
+  "unitId": "s51",
+  "concepts": [
+    "failure-review"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Well-Architected: Failure mode analysis",
+      "url": "https://learn.microsoft.com/azure/well-architected/reliability/failure-mode-analysis"
+    },
+    {
+      "label": "AWS Well-Architected: Understanding trade-offs",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel-understanding-tradeoffs.html"
+    }
+  ],
+  "explanation": "During the day the times exist in one place. If that disk dies, no other part can bring them back.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A marathon has 8,000 runners. It is 13:00. Tap the part whose failure would wipe out all finish times saved so far.",
+    "facts": [
+      "The website shows results, it does not store them"
+    ],
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "tool",
+        "label": "Timing mat",
+        "detail": "sends, then forgets"
+      },
+      {
+        "id": "l",
+        "kind": "server",
+        "label": "Finish laptop",
+        "detail": "only copy until night"
+      },
+      {
+        "id": "w",
+        "kind": "server",
+        "label": "Website",
+        "detail": "can be rebuilt"
+      },
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Families",
+        "detail": "watch the results"
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "l"
+      ],
+      [
+        "w"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "r"
+      }
+    ],
+    "answerNodeIds": [
+      "l"
+    ]
+  }
+}

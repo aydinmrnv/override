@@ -1,0 +1,87 @@
+{
+  "id": "ctx_s23_0001",
+  "type": "packContext",
+  "unitId": "s23",
+  "concepts": [
+    "cache-stampede"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Caching challenges and strategies",
+      "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+    },
+    {
+      "label": "AWS: Caching best practices",
+      "url": "https://aws.amazon.com/caching/best-practices/"
+    },
+    {
+      "label": "Go Docs: singleflight",
+      "url": "https://pkg.go.dev/golang.org/x/sync/singleflight"
+    }
+  ],
+  "explanation": "Load, number of servers, allowed age, and a test. With these, the agent can choose and prove a fix.",
+  "payload": {
+    "prompt": "Ask the agent to protect the front page from a stampede. Pack what it needs.",
+    "unit": "lines",
+    "budget": 8,
+    "items": [
+      {
+        "id": "i6",
+        "title": "Make the cache smarter",
+        "detail": "A wish",
+        "cost": 1,
+        "keep": "cut",
+        "why": "It does not say what should change."
+      },
+      {
+        "id": "i3",
+        "title": "The page may be up to 5 minutes old",
+        "detail": "How fresh",
+        "cost": 1,
+        "keep": "must",
+        "why": "So it may show the old copy during a rebuild."
+      },
+      {
+        "id": "i4",
+        "title": "Test: 100 requests at once, count the queries",
+        "detail": "The check",
+        "cost": 2,
+        "keep": "must",
+        "why": "The count proves that the protection works."
+      },
+      {
+        "id": "i1",
+        "title": "500 requests a second, 2 s to build",
+        "detail": "Load",
+        "cost": 1,
+        "keep": "must",
+        "why": "It shows how big the stampede can be."
+      },
+      {
+        "id": "i2",
+        "title": "We run 4 servers and a shared cache",
+        "detail": "Setup",
+        "cost": 1,
+        "keep": "must",
+        "why": "The lock has to work across all 4 servers."
+      },
+      {
+        "id": "i7",
+        "title": "The list of all 90 pages",
+        "detail": "Background",
+        "cost": 7,
+        "keep": "cut",
+        "why": "The task is about one page."
+      },
+      {
+        "id": "i5",
+        "title": "The query for the front page",
+        "detail": "Code",
+        "cost": 2,
+        "keep": "ok",
+        "why": "Useful, and it fits."
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "sd_s58_0005",
+  "type": "systemDesign",
+  "unitId": "s58",
+  "concepts": [
+    "agent-limits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Function calling",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling"
+    }
+  ],
+  "explanation": "Waiting uses no turns and hardly any money, so the other two limits never react. Set a time limit for each tool call and for the whole run.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A run hung for three hours in turn 2, waiting for a website. Tap the limit to fix.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Agent loop"
+      },
+      {
+        "id": "a",
+        "kind": "gateway",
+        "label": "Turn limit",
+        "detail": "20 turns"
+      },
+      {
+        "id": "b",
+        "kind": "gateway",
+        "label": "Money limit",
+        "detail": "1 euro"
+      },
+      {
+        "id": "c",
+        "kind": "gateway",
+        "label": "Time limit",
+        "detail": "none"
+      },
+      {
+        "id": "t",
+        "kind": "tool",
+        "label": "Website reader",
+        "detail": "no answer"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "a"
+      },
+      {
+        "from": "s",
+        "to": "b"
+      },
+      {
+        "from": "s",
+        "to": "c"
+      },
+      {
+        "from": "a",
+        "to": "t"
+      },
+      {
+        "from": "b",
+        "to": "t"
+      },
+      {
+        "from": "c",
+        "to": "t"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

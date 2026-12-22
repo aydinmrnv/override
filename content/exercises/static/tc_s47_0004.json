@@ -1,0 +1,105 @@
+{
+  "id": "tc_s47_0004",
+  "type": "teachCard",
+  "unitId": "s47",
+  "concepts": [
+    "password-reset"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Forgot Password",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html"
+    },
+    {
+      "label": "Encore: Password reset flow",
+      "url": "https://encore.dev/articles/password-reset-flow"
+    }
+  ],
+  "payload": {
+    "title": "The other way in",
+    "body": "A reset link lets people in without the password. So it needs the same care as the login itself.",
+    "steps": [
+      {
+        "text": "The link carries a long random value, the reset token. Whoever has it can set a new password. So it works once, and only for a short time.",
+        "flow": {
+          "items": [
+            "Ask for a link",
+            "Email with token",
+            "New password",
+            "Token is used up"
+          ],
+          "active": 3
+        }
+      },
+      {
+        "text": "Give the same answer whether the email has an account or not. Otherwise strangers can test who uses your app. The answer should also take about the same time.",
+        "sequence": {
+          "actors": [
+            "Anyone",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Reset for ana@mail.example"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "If it has an account, we sent a link",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Reset for nobody@mail.example"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "If it has an account, we sent a link",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "On the server, store who the token is for, when it was made, and if it was used. Store only a hash of it, a scrambled form. Then a leaked table contains no working links.",
+        "table": {
+          "name": "resets",
+          "columns": [
+            "person",
+            "token_hash",
+            "made",
+            "used"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "9be1...",
+              "14:02",
+              "no"
+            ],
+            [
+              "Ben",
+              "77c0...",
+              "09:30",
+              "yes"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Take the web address of the link from your own settings. A request also names an address, in its Host header, and the sender can put anything there.",
+        "code": [
+          "const site = settings.siteUrl;",
+          "const link = site + \"/reset/\" + token;"
+        ]
+      },
+      {
+        "text": "After the new password: end the person's other sessions, and send an email that says the password was changed. Do not change anything before a valid token arrives."
+      }
+    ]
+  }
+}

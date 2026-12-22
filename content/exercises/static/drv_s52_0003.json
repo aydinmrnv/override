@@ -1,0 +1,61 @@
+{
+  "id": "drv_s52_0003",
+  "type": "driveAgent",
+  "unitId": "s52",
+  "concepts": [
+    "reproduce"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Playwright Docs: Retries",
+      "url": "https://playwright.dev/docs/test-retries"
+    },
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    }
+  ],
+  "explanation": "If a bug shows up only sometimes, compare how often it fails before and after the change.",
+  "payload": {
+    "task": "A test fails in 6 of 20 runs. The agent has made a change.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "upload.test.js  +2 -1"
+          },
+          {
+            "kind": "runs",
+            "text": "npm test -- upload"
+          },
+          {
+            "kind": "output",
+            "text": "1 passed"
+          },
+          {
+            "kind": "says",
+            "text": "Fixed, the test passes now."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, commit it.",
+            "reply": "The next day the test fails again, about as often as before."
+          },
+          {
+            "text": "Run it one more time, and commit if it passes again.",
+            "reply": "It passes. With the bug it also passes 14 of 20 times."
+          },
+          {
+            "text": "Run the same test 40 times and count the failures.",
+            "reply": "11 of 40 fail, about as often as before. The bug is still there. Good that you counted."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

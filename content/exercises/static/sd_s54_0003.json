@@ -1,0 +1,75 @@
+{
+  "id": "sd_s54_0003",
+  "type": "systemDesign",
+  "unitId": "s54",
+  "concepts": [
+    "sandbox"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Choose a sandbox environment",
+      "url": "https://code.claude.com/docs/en/sandbox-environments"
+    },
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    }
+  ],
+  "explanation": "The walls do not help here: this key works from inside the box if the cloud service can be reached. The job does not need it.",
+  "payload": {
+    "mode": "find",
+    "prompt": "An agent will fix a weather app in this box. Tap the thing that should not be in the box.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent in a box"
+      },
+      {
+        "id": "p",
+        "kind": "folder",
+        "label": "Weather app code"
+      },
+      {
+        "id": "t",
+        "kind": "key",
+        "label": "Test key",
+        "detail": "test data only"
+      },
+      {
+        "id": "m",
+        "kind": "key",
+        "label": "Cloud owner key",
+        "detail": "can delete servers"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "p",
+        "t",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "p"
+      },
+      {
+        "from": "a",
+        "to": "t"
+      },
+      {
+        "from": "a",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "m"
+    ]
+  }
+}

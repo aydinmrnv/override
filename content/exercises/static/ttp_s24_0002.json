@@ -1,0 +1,53 @@
+{
+  "id": "ttp_s24_0002",
+  "type": "tapThePart",
+  "unitId": "s24",
+  "concepts": [
+    "dead-letters"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Publisher-Subscriber pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+    },
+    {
+      "label": "Uber Engineering: Reliable reprocessing",
+      "url": "https://www.uber.com/blog/reliable-reprocessing/"
+    }
+  ],
+  "explanation": "Wrong content stays wrong, however often you try. A short outage passes, so trying again helps.",
+  "payload": {
+    "prompt": "Tap the errors that will happen again on every try, until somebody fixes something.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "The other service did not answer in time",
+        "role": "user"
+      },
+      {
+        "id": "s2",
+        "text": "The birth date is \"31 February\"",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "The network was down for 2 seconds",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "The patient number is missing",
+        "role": "user",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s2",
+      "s4"
+    ],
+    "allowsMultiple": true
+  }
+}

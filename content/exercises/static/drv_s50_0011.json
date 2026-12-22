@@ -1,0 +1,101 @@
+{
+  "id": "drv_s50_0011",
+  "type": "driveAgent",
+  "unitId": "s50",
+  "concepts": [
+    "interview"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "OpenAI Cookbook: Using PLANS.md for multi-hour problem solving",
+      "url": "https://developers.openai.com/cookbook/articles/codex_exec_plans"
+    },
+    {
+      "label": "GitHub Blog: Spec-driven development with AI",
+      "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/"
+    }
+  ],
+  "explanation": "Ask, cut, and define done. The vague word \"fair\" became something you can test.",
+  "payload": {
+    "task": "Turn \"it should be fair\" into a plan.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can build a chore app right now. Shall I?"
+          }
+        ],
+        "question": "First move?",
+        "choices": [
+          {
+            "text": "Not yet. Ask me what \"fair\" means, and what else is unclear.",
+            "reply": "It asks: same number of chores, or same time? You choose the same time."
+          },
+          {
+            "text": "Not yet. Write a plan with everything such an app could have.",
+            "reply": "The plan has 12 pages. \"Fair\" is still not explained."
+          },
+          {
+            "text": "Yes. Everyone knows what a chore app looks like.",
+            "reply": "It gives everyone the same number of chores. Cleaning the oven counts like taking out a bag."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The spec has: chore list, whose turn, reminders, points, a shop for points, photo proof."
+          }
+        ],
+        "question": "What goes into the first version?",
+        "choices": [
+          {
+            "text": "Points and the shop, because they make cleaning fun.",
+            "reply": "There are points to spend, but no chores to do."
+          },
+          {
+            "text": "All six. They belong together, and it is only four people.",
+            "reply": "After a month there is a shop for points. Nobody knows whose turn it is."
+          },
+          {
+            "text": "Chore list, whose turn, reminders. The rest is listed as \"out\".",
+            "reply": "That is enough to end the argument in the kitchen."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "How will we know that \"whose turn\" works?"
+          }
+        ],
+        "question": "Pick the check.",
+        "choices": [
+          {
+            "text": "All four flatmates feel that the app treats them fairly.",
+            "reply": "That matters, but the agent cannot run it."
+          },
+          {
+            "text": "The function nextPerson() exists and has no errors.",
+            "reply": "It exists, and it always picks Ana."
+          },
+          {
+            "text": "Ben did 10 min, the others 30 each. Ben is next.",
+            "reply": "It is exact. The agent turns it into a test."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

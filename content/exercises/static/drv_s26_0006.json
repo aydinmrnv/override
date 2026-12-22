@@ -1,0 +1,85 @@
+{
+  "id": "drv_s26_0006",
+  "type": "driveAgent",
+  "unitId": "s26",
+  "concepts": [
+    "strangler-fig"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Strangler Fig pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+    },
+    {
+      "label": "Martin Fowler: Microservice Trade-Offs",
+      "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+    },
+    {
+      "label": "Martin Fowler: Canary Release",
+      "url": "https://www.martinfowler.com/bliki/CanaryRelease.html"
+    },
+    {
+      "label": "Stripe: Designing robust and predictable APIs with idempotency",
+      "url": "https://stripe.com/blog/idempotency"
+    }
+  ],
+  "explanation": "Move a small share first. And after a split, \"no answer\" is not the same as \"failed\", so ask.",
+  "payload": {
+    "task": "The payment service takes its first requests.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Everything is ready. Shall I send all payments to it tonight?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Wait until the service has no bugs at all.",
+            "reply": "Without real payments, some bugs never show. You wait for months."
+          },
+          {
+            "text": "Yes. One clear change is easier than many small ones.",
+            "reply": "A bug with gift cards stops all payments for two hours."
+          },
+          {
+            "text": "5% first. Compare the errors with the old way.",
+            "reply": "A bug with gift cards appears. Few people see it, and you switch back."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "gateway > payments: no answer after 3 s"
+          },
+          {
+            "kind": "says",
+            "text": "The shop does not know if the card was charged."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Tell the shopper that it failed, so they pay again.",
+            "reply": "The first payment did work. The shopper pays twice."
+          },
+          {
+            "text": "Mark the order as paid and send the parcel.",
+            "reply": "Sometimes the payment did fail, and the parcel is gone."
+          },
+          {
+            "text": "Ask payments for the state of this order.",
+            "reply": "Payments says \"paid\". The order goes on, and nobody pays twice."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

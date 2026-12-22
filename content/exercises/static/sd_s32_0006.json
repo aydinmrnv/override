@@ -1,0 +1,83 @@
+{
+  "id": "sd_s32_0006",
+  "type": "systemDesign",
+  "unitId": "s32",
+  "concepts": [
+    "graph-data"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    }
+  ],
+  "explanation": "The same phone belongs to all three, the card to only two. Finding such rings is a common use of graph databases.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Three new accounts look unrelated. Tap the one thing that connects all three.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "user",
+        "label": "Account A"
+      },
+      {
+        "id": "b",
+        "kind": "user",
+        "label": "Account B"
+      },
+      {
+        "id": "c",
+        "kind": "user",
+        "label": "Account C"
+      },
+      {
+        "id": "p",
+        "kind": "item",
+        "label": "Phone 555-0142"
+      },
+      {
+        "id": "k",
+        "kind": "item",
+        "label": "Card ending 1881"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      [
+        "p",
+        "k"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "p"
+      },
+      {
+        "from": "b",
+        "to": "p"
+      },
+      {
+        "from": "c",
+        "to": "p"
+      },
+      {
+        "from": "a",
+        "to": "k"
+      },
+      {
+        "from": "b",
+        "to": "k"
+      }
+    ],
+    "answerNodeIds": [
+      "p"
+    ]
+  }
+}

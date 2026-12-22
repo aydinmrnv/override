@@ -1,0 +1,106 @@
+{
+  "id": "tc_s43_0003",
+  "type": "teachCard",
+  "unitId": "s43",
+  "concepts": [
+    "change-timeline"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    },
+    {
+      "label": "Atlassian Incident Management Handbook: Incident Response",
+      "url": "https://www.atlassian.com/incident-management/handbook/incident-response"
+    },
+    {
+      "label": "TechCrunch: Microsoft Teams outage (expired certificate)",
+      "url": "https://techcrunch.com/2020/02/03/microsoft-teams-has-been-down-this-morning/amp/"
+    }
+  ],
+  "payload": {
+    "title": "Ask: what is different?",
+    "body": "A system that worked yesterday often keeps working until something changes. So a list of recent changes is a good place to start.",
+    "steps": [
+      {
+        "text": "A taxi app cannot take bookings. A change is more than new code. Look at these four kinds.",
+        "table": {
+          "columns": [
+            "Change",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Code",
+              "A new version"
+            ],
+            [
+              "Setting",
+              "Longest wait: 30 s to 3 s"
+            ],
+            [
+              "Load",
+              "A concert ends, 9,000 calls"
+            ],
+            [
+              "Outside",
+              "The map service has a problem"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Write a timeline: what happened, and when. Put changes and signs of trouble in one list.",
+        "code": [
+          "13:40 new icons on the map",
+          "14:05 setting: longest wait 3 s",
+          "14:07 first failed booking",
+          "14:15 a second server is started",
+          "14:20 customers call"
+        ]
+      },
+      {
+        "text": "Now compare the times. The second server came at 14:15, after the first failure. So it did not start the problem.",
+        "chart": {
+          "kind": "line",
+          "title": "Failed bookings per minute",
+          "labels": [
+            "14:00",
+            "14:05",
+            "14:10",
+            "14:15",
+            "14:20"
+          ],
+          "xLabel": "Time",
+          "series": [
+            {
+              "values": [
+                0,
+                0,
+                22,
+                24,
+                23
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "\"It came just before\" makes a change a suspect. It does not prove it. Put the old setting back, and see if the failures stop.",
+        "flow": {
+          "items": [
+            "Suspect: 14:05 setting",
+            "Put 30 s back",
+            "Do the failures stop?"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Sometimes nobody touched anything, and a date was reached. A certificate, the file that lets a site use a secure connection, stops being valid on a certain day."
+      }
+    ]
+  }
+}

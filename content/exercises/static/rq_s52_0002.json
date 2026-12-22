@@ -1,0 +1,147 @@
+{
+  "id": "rq_s52_0002",
+  "type": "runQuery",
+  "unitId": "s52",
+  "concepts": [
+    "regression-test"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+    },
+    {
+      "label": "GitHub Blog: Three rules of bug fixing",
+      "url": "https://github.blog/open-source/three-rules-bug-fixing-better-oss-security/"
+    },
+    {
+      "label": "DEV Community: Fixing production data in Rails",
+      "url": "https://dev.to/pavelmyslik/fixing-production-data-in-rails-lessons-from-a-6000-row-backfill-54ca"
+    }
+  ],
+  "explanation": "Ben and Chloe were saved with month 3. The fix helps new members, but these two rows need a correction.",
+  "payload": {
+    "prompt": "All these members joined in January and pay monthly. Find the ones whose saved next payment skips February.",
+    "tables": [
+      {
+        "name": "members",
+        "columns": [
+          "name",
+          "joined_day",
+          "pays_month"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "12",
+            "2"
+          ],
+          [
+            "Ben",
+            "31",
+            "3"
+          ],
+          [
+            "Chloe",
+            "30",
+            "3"
+          ],
+          [
+            "Dev",
+            "28",
+            "2"
+          ],
+          [
+            "Eva",
+            "5",
+            "2"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name",
+      "FROM members",
+      "WHERE {{0}}",
+      "  {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "pays_month",
+          "joined_day"
+        ]
+      },
+      {
+        "options": [
+          "= 3",
+          "= 2"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Ben"
+          ],
+          [
+            "Chloe"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Ana"
+          ],
+          [
+            "Dev"
+          ],
+          [
+            "Eva"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "id": "drv_s54_0003",
+  "type": "driveAgent",
+  "unitId": "s54",
+  "concepts": [
+    "reversible"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Data Integrity",
+      "url": "https://sre.google/sre-book/data-integrity/"
+    },
+    {
+      "label": "Git Docs: git clean",
+      "url": "https://git-scm.com/docs/git-clean"
+    },
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Dry run, compare the number with what you expect, then a small first step.",
+  "payload": {
+    "task": "A site for flats to rent has too many old photos. You expect about 300 that no advert uses.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I have a script that deletes unused photos. Shall I run it?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, run it now. We have too many photos on this site anyway.",
+            "reply": "It deletes 12,408. Most of them were in use."
+          },
+          {
+            "text": "Yes, but tell me when it has finished.",
+            "reply": "It tells you: \"Finished. 12,408 photos deleted.\""
+          },
+          {
+            "text": "First a dry run: how many, and show me 20 examples.",
+            "reply": "It lists 12,408 photos. Nothing has been deleted."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "would delete: 12,408\nexample: flat 88, kitchen.jpg"
+          },
+          {
+            "kind": "says",
+            "text": "Flat 88 is online right now, but its photos are in the new table."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Then delete only the first 300 of the list, because that is about what we expected.",
+            "reply": "300 photos, picked from the wrong list. Many are in use."
+          },
+          {
+            "text": "The script misses the new table. Fix it and do the dry run again.",
+            "reply": "Now it says 311. The 20 examples really are unused."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "would delete: 311"
+          },
+          {
+            "kind": "says",
+            "text": "The backup from last night is there. Delete them all?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Ten first. Then we look at the site.",
+            "reply": "Ten gone, all pages fine. Then the other 301."
+          },
+          {
+            "text": "Yes. The number is right this time, so delete all of them.",
+            "reply": "It might work. If the script has one more mistake, it hits all 311 at once."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

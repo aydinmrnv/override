@@ -1,0 +1,85 @@
+{
+  "id": "drv_s41_0008",
+  "type": "driveAgent",
+  "unitId": "s41",
+  "concepts": [
+    "rollback"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    },
+    {
+      "label": "Google Cloud: Reliable releases and rollbacks",
+      "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+    },
+    {
+      "label": "AWS Well-Architected: Identify key performance indicators",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops_observability_identify_kpis.html"
+    }
+  ],
+  "explanation": "Release when someone can watch, and look at what customers get done. Half the paid orders is a reason to stop.",
+  "payload": {
+    "task": "The new checkout is on the servers, switched off.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Friday 16:50, all checks green"
+          },
+          {
+            "kind": "says",
+            "text": "The boss is waiting. Shall I turn it on for all customers?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Remove the code from the servers until Monday.",
+            "reply": "It is off and does no harm. You make work for yourself on Monday."
+          },
+          {
+            "text": "Yes. Green checks mean that it works for everyone.",
+            "reply": "It breaks at 18:00. Nobody is there until Monday."
+          },
+          {
+            "text": "No. Monday at 10:00, for 5%, while we watch.",
+            "reply": "The code is ready. The switch waits until someone can look."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Monday, visits: old 76,000, new 4,000\n            errors   paid orders\nold checkout  0.1%   62 of 100\nnew checkout  0.1%   31 of 100"
+          },
+          {
+            "kind": "says",
+            "text": "No more errors than before. On to 50%?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Turn the flag off. Then find out why people do not pay.",
+            "reply": "Off in seconds. The Pay button was hidden on small phones."
+          },
+          {
+            "text": "Wait another week, to collect more numbers.",
+            "reply": "A week in which half of the orders in that group are lost."
+          },
+          {
+            "text": "Yes. The errors are the same, so it works.",
+            "reply": "At 50% of customers, about a quarter of all orders is missing."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

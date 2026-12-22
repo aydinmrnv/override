@@ -1,0 +1,155 @@
+{
+  "id": "tc_s32_0004",
+  "type": "teachCard",
+  "unitId": "s32",
+  "concepts": [
+    "graph-data"
+  ],
+  "basedOn": [
+    {
+      "label": "Neo4j Docs: Comparing relational to graph database",
+      "url": "https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/graphdb-vs-rdbms/"
+    },
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    },
+    {
+      "label": "PostgreSQL Docs: WITH Queries",
+      "url": "https://www.postgresql.org/docs/current/queries-with.html"
+    },
+    {
+      "label": "Microsoft Learn: Graph and relational databases",
+      "url": "https://learn.microsoft.com/fabric/graph/graph-relational-databases"
+    }
+  ],
+  "payload": {
+    "title": "People, things, and the links between them",
+    "body": "Sometimes the question is not about an item. It is about how items are connected, over many steps.",
+    "steps": [
+      {
+        "text": "A graph has items, called nodes, and links between them. Ana follows Ben, and Ben follows Cleo.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "user",
+              "label": "Ana"
+            },
+            {
+              "id": "b",
+              "kind": "user",
+              "label": "Ben"
+            },
+            {
+              "id": "c",
+              "kind": "user",
+              "label": "Cleo"
+            },
+            {
+              "id": "d",
+              "kind": "user",
+              "label": "Dan"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "b",
+              "d"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "b"
+            },
+            {
+              "from": "a",
+              "to": "d"
+            },
+            {
+              "from": "b",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "b",
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "One step is easy in tables: a table of pairs, and one query.",
+        "table": {
+          "name": "follows",
+          "columns": [
+            "person",
+            "follows"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "Ben"
+            ],
+            [
+              "Ana",
+              "Dan"
+            ],
+            [
+              "Ben",
+              "Cleo"
+            ]
+          ]
+        },
+        "highlight": [
+          0,
+          1
+        ]
+      },
+      {
+        "text": "With plain JOINs, each further step needs one more. The number of people grows quickly too.",
+        "chart": {
+          "kind": "bar",
+          "title": "People reached, if everyone follows 20",
+          "labels": [
+            "1 step",
+            "2 steps",
+            "3 steps"
+          ],
+          "series": [
+            {
+              "values": [
+                20,
+                400,
+                8000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "20, then 20 x 20, then 20 x 20 x 20, if no one is counted twice"
+        }
+      },
+      {
+        "text": "A graph database stores the links themselves and walks from node to node. It suits questions with many steps, or when you do not know how many.",
+        "flow": {
+          "items": [
+            "Account",
+            "Phone",
+            "Account",
+            "Card",
+            "Account"
+          ]
+        }
+      },
+      {
+        "text": "For few steps, tables are fine. Some relational databases can also repeat a step in one query, called a recursive query. Totals over all items are not what graph databases are best at."
+      }
+    ]
+  }
+}

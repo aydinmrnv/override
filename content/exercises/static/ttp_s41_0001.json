@@ -1,0 +1,52 @@
+{
+  "id": "ttp_s41_0001",
+  "type": "tapThePart",
+  "unitId": "s41",
+  "concepts": [
+    "compatible-changes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Parallel Change",
+      "url": "https://martinfowler.com/bliki/ParallelChange.html"
+    },
+    {
+      "label": "PostgreSQL Docs: ALTER TABLE",
+      "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+    }
+  ],
+  "explanation": "The old code does not notice an extra empty column. The other three break something it reads or writes.",
+  "payload": {
+    "prompt": "Old code is still running. Tap the database change that is safe right now.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "Rename the column \"name\"",
+        "role": "user"
+      },
+      {
+        "id": "s2",
+        "text": "Remove the column \"phone\", which it reads",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "Add a column \"nickname\" that may be empty",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "Make the column \"city\" required, which it leaves empty",
+        "role": "user",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s3"
+    ],
+    "allowsMultiple": false
+  }
+}

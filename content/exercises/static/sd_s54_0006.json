@@ -1,0 +1,78 @@
+{
+  "id": "sd_s54_0006",
+  "type": "systemDesign",
+  "unitId": "s54",
+  "concepts": [
+    "logs-limits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Logging",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "It can add lines there, but not change or remove old ones. A file it can edit may be changed or deleted by mistake.",
+  "payload": {
+    "mode": "find",
+    "prompt": "You want a log you can trust, even if the agent makes a mistake with files. Tap the best place for it.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "p",
+        "kind": "folder",
+        "label": "Project folder",
+        "detail": "agent can edit"
+      },
+      {
+        "id": "n",
+        "kind": "file",
+        "label": "Its notes",
+        "detail": "agent can edit"
+      },
+      {
+        "id": "l",
+        "kind": "storage",
+        "label": "Log service",
+        "detail": "agent can only add"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "p",
+        "n"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "p"
+      },
+      {
+        "from": "a",
+        "to": "n"
+      },
+      {
+        "from": "a",
+        "to": "l"
+      }
+    ],
+    "answerNodeIds": [
+      "l"
+    ]
+  }
+}

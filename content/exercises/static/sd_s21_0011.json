@@ -1,0 +1,71 @@
+{
+  "id": "sd_s21_0011",
+  "type": "systemDesign",
+  "unitId": "s21",
+  "concepts": [
+    "match-part-to-symptom"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+      "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+    },
+    {
+      "label": "PostgreSQL Docs: Managing Kernel Resources",
+      "url": "https://www.postgresql.org/docs/current/kernel-resources.html"
+    }
+  ],
+  "explanation": "The database takes 6 of the 8 GB. On its own machine it can grow, and the app code gets room.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Stage 1, this afternoon. The one server has no free memory. Tap the program that should get its own machine.",
+    "facts": [
+      "All three programs share one machine"
+    ],
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "gateway",
+        "label": "Web server",
+        "detail": "0.3 of 8 GB memory"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App code",
+        "detail": "1.5 of 8 GB memory"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "6 of 8 GB memory"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "id": "rq_s22_0001",
+  "type": "runQuery",
+  "unitId": "s22",
+  "concepts": [
+    "peak-load"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    }
+  ],
+  "explanation": "360,000 requests in the hour from 12:00, divided by 3,600 seconds, is 100 a second.",
+  "payload": {
+    "prompt": "Lunch orders: one row per hour. Get the requests per second in the busiest hour.",
+    "tables": [
+      {
+        "name": "hours",
+        "columns": [
+          "hour",
+          "requests"
+        ],
+        "rows": [
+          [
+            "10",
+            "36000"
+          ],
+          [
+            "11",
+            "108000"
+          ],
+          [
+            "12",
+            "360000"
+          ],
+          [
+            "13",
+            "144000"
+          ],
+          [
+            "14",
+            "72000"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT {{0}}",
+      "  / {{1}} AS per_second",
+      "FROM hours;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "MIN(requests)",
+          "SUM(requests)",
+          "MAX(requests)"
+        ]
+      },
+      {
+        "options": [
+          "3600",
+          "60"
+        ]
+      }
+    ],
+    "answer": [
+      2,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "per_second"
+        ],
+        "rows": [
+          [
+            "10"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "per_second"
+        ],
+        "rows": [
+          [
+            "600"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "per_second"
+        ],
+        "rows": [
+          [
+            "200"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "per_second"
+        ],
+        "rows": [
+          [
+            "12000"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "per_second"
+        ],
+        "rows": [
+          [
+            "100"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "per_second"
+        ],
+        "rows": [
+          [
+            "6000"
+          ]
+        ]
+      }
+    ]
+  }
+}

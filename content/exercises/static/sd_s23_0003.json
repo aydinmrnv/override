@@ -1,0 +1,92 @@
+{
+  "id": "sd_s23_0003",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "cache-layers"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Caching challenges and strategies",
+      "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+    }
+  ],
+  "explanation": "Each server has its own copy. Server B saved its copy before the platform changed.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Riders who reload see platform 4, then 6, then 4 again. Tap the box with the old copy.",
+    "nodes": [
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Rider"
+      },
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A",
+        "detail": "in memory: platform 6"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B",
+        "detail": "in memory: platform 4"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "platform 6"
+      }
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "l"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "r",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "l",
+        "to": "b"
+      },
+      {
+        "from": "a",
+        "to": "d",
+        "dashed": true
+      },
+      {
+        "from": "b",
+        "to": "d",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

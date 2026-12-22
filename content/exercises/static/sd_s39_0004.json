@@ -1,0 +1,164 @@
+{
+  "id": "sd_s39_0004",
+  "type": "systemDesign",
+  "unitId": "s39",
+  "concepts": [
+    "server-setup"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Express: Production best practices",
+      "url": "https://expressjs.com/en/advanced/best-practice-performance/"
+    }
+  ],
+  "explanation": "One part faces the visitors, the other keeps the app alive.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the server of a book club. It must survive a crash at night.",
+    "facts": [
+      "Visitors come in with HTTPS",
+      "The app itself only speaks plain HTTP on port 3000"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "f",
+        "kind": "gateway",
+        "label": "Firewall",
+        "detail": "80 and 443 open"
+      },
+      {
+        "id": "s1",
+        "label": "Handles HTTPS",
+        "accepted": [
+          "proxy"
+        ],
+        "ifWrong": "Nothing here can read the encrypted request.",
+        "ifWrongBy": [
+          {
+            "component": "pm",
+            "note": "It restarts programs. It does not answer visitors."
+          },
+          {
+            "component": "bak",
+            "note": "A backup keeps data. It does not pass on requests."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App",
+        "detail": "port 3000"
+      },
+      {
+        "id": "s2",
+        "label": "Watches the app",
+        "accepted": [
+          "pm"
+        ],
+        "ifWrong": "The app crashes at 03:00 and stays down.",
+        "ifWrongBy": [
+          {
+            "component": "proxy",
+            "note": "It passes on requests. It does not start your app again."
+          },
+          {
+            "component": "bak",
+            "note": "The data is safe, but the app is still down."
+          },
+          {
+            "component": "mail",
+            "note": "It can tell you about the crash. The app is still down."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "f"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s2",
+        "to": "a"
+      }
+    ],
+    "components": [
+      {
+        "id": "mail",
+        "kind": "service",
+        "label": "Email service"
+      },
+      {
+        "id": "proxy",
+        "kind": "gateway",
+        "label": "Reverse proxy"
+      },
+      {
+        "id": "pm",
+        "kind": "worker",
+        "label": "Process manager"
+      },
+      {
+        "id": "bak",
+        "kind": "storage",
+        "label": "Backup"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Opens https://books.example"
+      },
+      {
+        "node": "f",
+        "note": "Port 443 is open"
+      },
+      {
+        "node": "s1",
+        "note": "Decrypts, passes it to port 3000"
+      },
+      {
+        "node": "a",
+        "note": "Answers. At 03:00 it crashes"
+      },
+      {
+        "node": "s2",
+        "note": "Sees that it stopped, starts it"
+      },
+      {
+        "node": "a",
+        "note": "Answers again"
+      }
+    ]
+  }
+}

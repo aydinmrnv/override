@@ -1,0 +1,81 @@
+{
+  "id": "drv_s63_0006",
+  "type": "driveAgent",
+  "unitId": "s63",
+  "concepts": [
+    "functions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Making decisions in your code, conditionals",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Conditionals"
+    },
+    {
+      "label": "MDN: Looping code",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Loops"
+    }
+  ],
+  "explanation": "Test the number right at the limit, and check that a loop moves on to the next item in each round.",
+  "payload": {
+    "task": "The agent added two more things. You check them.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "For 6 people or more, the tip is already in the bill. They pay no extra tip."
+          },
+          {
+            "kind": "edits",
+            "text": "if (people > 6) {\n  total = bill;\n}"
+          }
+        ],
+        "question": "Which group size shows the mistake?",
+        "choices": [
+          {
+            "text": "A group of 10.",
+            "reply": "No extra tip, as it should be. Nothing to see here."
+          },
+          {
+            "text": "A group of 2.",
+            "reply": "They pay the tip, as they should. Nothing to see here."
+          },
+          {
+            "text": "A group of 6.",
+            "reply": "They pay the tip twice! 6 is not more than 6. It should be >= 6."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Now it also shows a line for each person: Ana, Ben, Cleo, and Dan."
+          },
+          {
+            "kind": "output",
+            "text": "Ana pays 15\nAna pays 15\nAna pays 15\nAna pays 15"
+          }
+        ],
+        "question": "What do you tell the agent?",
+        "choices": [
+          {
+            "text": "Each round must use the next name in the list.",
+            "reply": "Ana, Ben, Cleo, Dan. Everyone gets a line."
+          },
+          {
+            "text": "The amount is wrong. Work it out again.",
+            "reply": "15 was right. All four lines still say Ana."
+          },
+          {
+            "text": "The loop runs too often. It should run one time only.",
+            "reply": "Now only Ana gets a line. Three friends are missing."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

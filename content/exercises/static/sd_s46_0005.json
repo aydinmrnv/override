@@ -1,0 +1,130 @@
+{
+  "id": "sd_s46_0005",
+  "type": "systemDesign",
+  "unitId": "s46",
+  "concepts": [
+    "public-limits"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP API Security: Unrestricted Resource Consumption",
+      "url": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+    }
+  ],
+  "explanation": "20 calls cost at most $0.40 per account and day. Add a total for the whole app, because a script can open many accounts.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A recipe site offers its members a free AI helper. Each call costs $0.02. Finish the design so one account cannot spend $500 in a night.",
+    "facts": [
+      "Members ask about 5 times a day"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Member or script"
+      },
+      {
+        "id": "s1",
+        "label": "Before the AI",
+        "accepted": [
+          "limit"
+        ],
+        "ifWrong": "The script makes 25,000 calls. That is $500.",
+        "ifWrongBy": [
+          {
+            "component": "mail",
+            "note": "You read the email in the morning. The calls are already paid."
+          },
+          {
+            "component": "fast",
+            "note": "The script now gets its answers sooner."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Helper server"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "AI service",
+        "detail": "$0.02 a call"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "mail",
+        "kind": "service",
+        "label": "Cost alert by email"
+      },
+      {
+        "id": "limit",
+        "kind": "gateway",
+        "label": "20 a day per account"
+      },
+      {
+        "id": "fast",
+        "kind": "cdn",
+        "label": "Faster network"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Sends request 21 today"
+      },
+      {
+        "node": "s1",
+        "note": "Over 20: answers 429"
+      },
+      {
+        "node": "v",
+        "note": "Sends request 1 tomorrow"
+      },
+      {
+        "node": "s1",
+        "note": "Fine, go on"
+      },
+      {
+        "node": "a",
+        "note": "Prepares the question"
+      },
+      {
+        "node": "m",
+        "note": "Answers"
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "sd_s47_0002",
+  "type": "systemDesign",
+  "unitId": "s47",
+  "concepts": [
+    "sign-in-provider"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google for Developers: OpenID Connect",
+      "url": "https://developers.google.com/identity/openid-connect/openid-connect"
+    }
+  ],
+  "explanation": "The browser carries only a short-lived code. The swap happens directly between the server and the provider.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Mia signs in to a running club with her provider account. Tap the way, from her click to her session.",
+    "facts": [
+      "The server never visits the provider's login page",
+      "The browser carries the code back"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Mia's browser"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Club server"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Provider"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s",
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "b",
+        "to": "p"
+      },
+      {
+        "from": "s",
+        "to": "p"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Clicks \"Sign in with ...\""
+      },
+      {
+        "node": "s",
+        "note": "Saves a random state, sends her on"
+      },
+      {
+        "node": "b",
+        "note": "Opens the provider's page"
+      },
+      {
+        "node": "p",
+        "note": "Checks her password, gives a code"
+      },
+      {
+        "node": "b",
+        "note": "Brings the code back"
+      },
+      {
+        "node": "s",
+        "note": "Compares the state"
+      },
+      {
+        "node": "p",
+        "note": "Swaps code and secret for her id"
+      },
+      {
+        "node": "s",
+        "note": "Starts her session"
+      }
+    ]
+  }
+}

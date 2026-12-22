@@ -1,0 +1,123 @@
+{
+  "id": "tc_s52_0005",
+  "type": "teachCard",
+  "unitId": "s52",
+  "concepts": [
+    "regression-test"
+  ],
+  "basedOn": [
+    {
+      "label": "GitHub Blog: Three rules of bug fixing",
+      "url": "https://github.blog/open-source/three-rules-bug-fixing-better-oss-security/"
+    },
+    {
+      "label": "Martin Fowler: Self Testing Code",
+      "url": "https://www.martinfowler.com/bliki/SelfTestingCode.html"
+    },
+    {
+      "label": "MDN: Date.prototype.setMonth()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setMonth"
+    },
+    {
+      "label": "DEV Community: Fixing production data in Rails",
+      "url": "https://dev.to/pavelmyslik/fixing-production-data-in-rails-lessons-from-a-6000-row-backfill-54ca"
+    }
+  ],
+  "payload": {
+    "title": "After you find the cause",
+    "body": "You know why it happens. Now fix that cause, add a test that keeps it fixed, and look for the same mistake in other places.",
+    "steps": [
+      {
+        "text": "A member joined on 31 January. The next payment should be on 28 February, but the app says 3 March. The code asks for \"31 February\", and JavaScript counts on.",
+        "code": [
+          "const d = new Date(2027, 0, 31);",
+          "// 1 is February",
+          "d.setMonth(1);",
+          "// d is now 3 March"
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "This patch helps one member. The cause is still there for everyone else who joins on the 31st.",
+        "code": [
+          "if (member.id === 812) day = 28;"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "First write a test with this exact case and see it fail. Then fix the code and see it pass. If the bug comes back, this test fails: a regression test.",
+        "flow": {
+          "items": [
+            "Test fails",
+            "Fix the cause",
+            "Test passes",
+            "Test stays in the project"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "A mistake made once was often made again nearby. Search the whole project for the same pattern.",
+        "code": [
+          "renew.js:14    d.setMonth(m + 1)",
+          "invoice.js:52  d.setMonth(m + 1)",
+          "trial.js:9     d.setDate(day + 14)"
+        ],
+        "highlight": [
+          0,
+          1
+        ]
+      },
+      {
+        "text": "Fixed code does not repair data that was already saved. Find the wrong rows with a query (WHERE says which rows to show) and correct them separately.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "o",
+              "kind": "server",
+              "label": "Old code"
+            },
+            {
+              "id": "n",
+              "kind": "server",
+              "label": "Fixed code"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Payment dates",
+              "detail": "3 March still in there"
+            }
+          ],
+          "rows": [
+            [
+              "o",
+              "n"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "o",
+              "to": "d",
+              "dashed": true
+            },
+            {
+              "from": "n",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      }
+    ]
+  }
+}

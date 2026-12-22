@@ -1,0 +1,173 @@
+{
+  "id": "sd_s24_0007",
+  "type": "systemDesign",
+  "unitId": "s24",
+  "concepts": [
+    "dead-letters"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+    },
+    {
+      "label": "Azure Docs: Service Bus dead-letter queues",
+      "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues"
+    },
+    {
+      "label": "Azure Architecture: Publisher-Subscriber pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+    }
+  ],
+  "explanation": "Set the bad message aside, keep it, and tell somebody. All three steps are needed.",
+  "payload": {
+    "mode": "build",
+    "prompt": "One broken lab result keeps 600 others waiting. Finish the design.",
+    "facts": [
+      "A bad message must not block the others",
+      "No result may disappear without anybody noticing"
+    ],
+    "nodes": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Lab results"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Worker",
+        "detail": "5 tries for each message"
+      },
+      {
+        "id": "s1",
+        "label": "After 5 failed tries",
+        "accepted": [
+          "dead"
+        ],
+        "ifWrong": "The bad message is tried again and again, and the others wait.",
+        "ifWrongBy": [
+          {
+            "component": "bin",
+            "note": "A patient's result is gone, and nobody knows."
+          },
+          {
+            "component": "alert",
+            "note": "A person hears about it. The message itself still has to be kept somewhere."
+          },
+          {
+            "component": "more",
+            "note": "The bad message fails for each of them too. It never gets done."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "When a message arrives",
+        "accepted": [
+          "alert"
+        ],
+        "ifWrong": "The message waits there, and nobody knows.",
+        "ifWrongBy": [
+          {
+            "component": "dead",
+            "note": "You already have a place to keep it. Now somebody has to hear about it."
+          },
+          {
+            "component": "bin",
+            "note": "Then the result is lost."
+          },
+          {
+            "component": "more",
+            "note": "They fail with the same error. The lab team hears nothing."
+          }
+        ]
+      },
+      {
+        "id": "p",
+        "kind": "user",
+        "label": "Lab team"
+      }
+    ],
+    "rows": [
+      [
+        "q"
+      ],
+      [
+        "w"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "q",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "p"
+      }
+    ],
+    "components": [
+      {
+        "id": "bin",
+        "kind": "file",
+        "label": "Delete it"
+      },
+      {
+        "id": "more",
+        "kind": "worker",
+        "label": "10 more workers"
+      },
+      {
+        "id": "dead",
+        "kind": "queue",
+        "label": "Dead letter queue"
+      },
+      {
+        "id": "alert",
+        "kind": "service",
+        "label": "Alert"
+      }
+    ],
+    "path": [
+      {
+        "node": "q",
+        "note": "Hands out result 31"
+      },
+      {
+        "node": "w",
+        "note": "Fails 5 times"
+      },
+      {
+        "node": "s1",
+        "note": "Keeps it, the other 600 go on"
+      },
+      {
+        "node": "s2",
+        "note": "\"1 failed message: bad date\""
+      },
+      {
+        "node": "p",
+        "note": "Reads the error and repairs it"
+      }
+    ]
+  }
+}

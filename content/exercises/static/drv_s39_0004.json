@@ -1,0 +1,77 @@
+{
+  "id": "drv_s39_0004",
+  "type": "driveAgent",
+  "unitId": "s39",
+  "concepts": [
+    "environments"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "The Twelve-Factor App: Config",
+      "url": "https://12factor.net/config"
+    },
+    {
+      "label": "Vite Docs: Env Variables and Modes",
+      "url": "https://vite.dev/guide/env-and-mode"
+    }
+  ],
+  "explanation": "Know when a setting is read: when the app starts, or when the page is built.",
+  "payload": {
+    "task": "A running club's sign-up app goes live today.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "DATABASE_URL is missing"
+          },
+          {
+            "kind": "says",
+            "text": "I wrote the live database address into the code. It is used when the setting is missing."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good idea. Now the app starts everywhere without any errors.",
+            "reply": "The test site has no setting. Your tests now write to the live data."
+          },
+          {
+            "text": "Use an empty new database when the setting is missing.",
+            "reply": "One day the live site starts with 0 members, and shows no error."
+          },
+          {
+            "text": "Take it out. Stop and name the missing setting.",
+            "reply": "The app stops with \"DATABASE_URL is missing\". You add it in the host."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The page in the browser still calls the old server address. I already changed MAP_URL in the host."
+          }
+        ],
+        "question": "MAP_URL was copied into the page at build time.",
+        "choices": [
+          {
+            "text": "Ask all runners to delete the app data on their phones.",
+            "reply": "They load the same page again, with the old address in it."
+          },
+          {
+            "text": "Build and deploy again.",
+            "reply": "The new build has the new address."
+          },
+          {
+            "text": "Wait one hour. The host needs time to use new settings.",
+            "reply": "An hour later, the built page is still the same file."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

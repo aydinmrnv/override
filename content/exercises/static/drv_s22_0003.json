@@ -1,0 +1,77 @@
+{
+  "id": "drv_s22_0003",
+  "type": "driveAgent",
+  "unitId": "s22",
+  "concepts": [
+    "server-count"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Addressing Cascading Failures",
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+    },
+    {
+      "label": "Grafana Labs: Breakpoint testing",
+      "url": "https://grafana.com/blog/breakpoint-testing/"
+    },
+    {
+      "label": "Marc Brooker: Latency Sneaks Up On You",
+      "url": "https://brooker.co.za/blog/2021/08/05/utilization/"
+    }
+  ],
+  "explanation": "Measure your own code, and plan below the point where it gets slow.",
+  "payload": {
+    "task": "The agent sizes the quiz app. The peak is 600 requests a second.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Servers like this usually handle 1,000 a second. One is enough."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Load test a copy of our own server first.",
+            "reply": "Now you get numbers from your own code on your own machine."
+          },
+          {
+            "text": "Take two then, in case the number is a little too high.",
+            "reply": "Two times an unknown number is still an unknown number."
+          },
+          {
+            "text": "Good, then we even have some room left.",
+            "reply": "On quiz night it is full at 200. Your code does more work than theirs."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "150 a second:    90 ms\n200 a second:   160 ms\n250 a second: 1,900 ms"
+          }
+        ],
+        "question": "How much do you plan per server?",
+        "choices": [
+          {
+            "text": "140 a second, so that some room is left.",
+            "reply": "600 / 140 = 4.3, so 5 servers, and 6 with a spare."
+          },
+          {
+            "text": "200 a second, exactly the last good number.",
+            "reply": "Any small extra rush pushes it over the edge."
+          },
+          {
+            "text": "250 a second. It did answer all of them.",
+            "reply": "After 1.9 seconds each. Players miss the question."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

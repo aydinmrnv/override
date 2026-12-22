@@ -1,0 +1,67 @@
+{
+  "id": "sd_s46_0001",
+  "type": "systemDesign",
+  "unitId": "s46",
+  "concepts": [
+    "server-side-checks"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP Top 10: Broken Access Control",
+      "url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/index.html"
+    },
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The server knew it was a logged-in person, and stopped there. It must also check for \"teacher\".",
+  "payload": {
+    "mode": "find",
+    "prompt": "Parents cannot see the link to the grade list. One parent typed the address and got all grades. Tap the part that must refuse.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Parent's browser",
+        "detail": "link is hidden"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Grade server",
+        "detail": "asks only: logged in?"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Grades of all pupils"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "a"
+    ]
+  }
+}

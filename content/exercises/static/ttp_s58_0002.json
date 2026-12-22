@@ -1,0 +1,57 @@
+{
+  "id": "ttp_s58_0002",
+  "type": "tapThePart",
+  "unitId": "s58",
+  "concepts": [
+    "agent-limits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "label": "OpenAI Agents SDK: Running agents",
+      "url": "https://openai.github.io/openai-agents-python/running_agents"
+    },
+    {
+      "label": "OpenAI Docs: Function calling",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling"
+    }
+  ],
+  "explanation": "Same call, same inputs, same result. Your code can count such repeats and stop the run or tell the model.",
+  "payload": {
+    "prompt": "Tap the calls that bring nothing new.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "1 search(\"room for 40\") -> 3 rooms",
+        "role": "source"
+      },
+      {
+        "id": "s2",
+        "text": "2 open(\"Lake House\") -> 900 euros",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "3 open(\"Lake House\") -> 900 euros",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "4 open(\"Lake House\") -> 900 euros",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s3",
+      "s4"
+    ],
+    "allowsMultiple": true
+  }
+}

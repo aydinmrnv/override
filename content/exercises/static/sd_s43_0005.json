@@ -1,0 +1,86 @@
+{
+  "id": "sd_s43_0005",
+  "type": "systemDesign",
+  "unitId": "s43",
+  "concepts": [
+    "graceful-degradation"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Addressing Cascading Failures",
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+    }
+  ],
+  "explanation": "Comments use more than half of the CPU, and fans can follow the match without them. The live score is why they come.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The server is full, and the final starts in 5 minutes. Tap the part to switch off first.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Sports site",
+        "detail": "CPU 98%"
+      },
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "Live score",
+        "detail": "15% of the CPU"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "Comments",
+        "detail": "55% of the CPU"
+      },
+      {
+        "id": "l",
+        "kind": "item",
+        "label": "Log in",
+        "detail": "3% of the CPU"
+      },
+      {
+        "id": "t",
+        "kind": "item",
+        "label": "Match times",
+        "detail": "5% of the CPU"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "a",
+        "c"
+      ],
+      [
+        "l",
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "a"
+      },
+      {
+        "from": "s",
+        "to": "c"
+      },
+      {
+        "from": "s",
+        "to": "l"
+      },
+      {
+        "from": "s",
+        "to": "t"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

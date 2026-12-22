@@ -1,0 +1,120 @@
+{
+  "id": "tc_s64_0003",
+  "type": "teachCard",
+  "unitId": "s64",
+  "concepts": [
+    "error-messages"
+  ],
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "MDN: What went wrong? Troubleshooting JavaScript",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/What_went_wrong"
+    },
+    {
+      "label": "MDN: ReferenceError, \"x\" is not defined",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Not_defined"
+    },
+    {
+      "label": "V8 Docs: Stack trace API",
+      "url": "https://v8.dev/docs/stack-trace-api"
+    }
+  ],
+  "payload": {
+    "title": "An error message is a clue",
+    "body": "When a program cannot go on, it stops and shows an error message, often in red. It looks scary, but it is there to help. It says what went wrong and where.",
+    "steps": [
+      {
+        "text": "This is an error message, made shorter. The program is in the file party.js.",
+        "code": [
+          "party.js:4",
+          "console.log(\"Cakes: \" + cake);",
+          "ReferenceError: cake is not defined",
+          "    at party.js:4:25"
+        ]
+      },
+      {
+        "text": "First find out what happened: look for the line with the word Error. \"cake is not defined\" means that the program uses the name cake, but nothing has that name.",
+        "code": [
+          "ReferenceError: cake is not defined"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Then find out where. After the file name come two numbers: the line, and the place in that line. If there are several \"at\" lines, the top one is usually where it stopped.",
+        "table": {
+          "columns": [
+            "Part",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "party.js",
+              "the file"
+            ],
+            [
+              "4",
+              "line 4"
+            ],
+            [
+              "25",
+              "character 25 in that line"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Now look at line 4, and at the lines around it. Line 2 says cakes, line 4 says cake. One letter is missing.",
+        "code": [
+          "1 const guests = 12;",
+          "2 const cakes = 2;",
+          "3 console.log(\"Guests: \" + guests);",
+          "4 console.log(\"Cakes: \" + cake);"
+        ],
+        "highlight": [
+          1,
+          3
+        ]
+      },
+      {
+        "text": "An agent can fix it faster if it sees the whole message. Copy all of it, and say what you did just before.",
+        "sequence": {
+          "actors": [
+            "You",
+            "AI agent",
+            "party.js"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "The full error, and what I did"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Looks at line 4"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "cake, but line 2 says cakes",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Fixed: one letter was missing",
+              "dashed": true
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

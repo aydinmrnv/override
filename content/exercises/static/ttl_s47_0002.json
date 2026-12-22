@@ -1,0 +1,29 @@
+{
+  "id": "ttl_s47_0002",
+  "type": "tapTheLine",
+  "unitId": "s47",
+  "concepts": [
+    "roles-permissions"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Her highest role is \"owner\", from the garden. The code must ask for her role in the team that the plan belongs to.",
+  "payload": {
+    "prompt": "Ana owns the garden team and is a viewer in the kitchen team. Tap the line that would let her delete kitchen plans.",
+    "code": [
+      "const plan = await getPlan(id);",
+      "const role = await highestRole(me);",
+      "if (role !== \"owner\") return deny();",
+      "await deletePlan(plan.id);"
+    ],
+    "answerLines": [
+      1
+    ]
+  }
+}

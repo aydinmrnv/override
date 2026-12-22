@@ -1,0 +1,88 @@
+{
+  "id": "sd_s46_0003",
+  "type": "systemDesign",
+  "unitId": "s46",
+  "concepts": [
+    "row-level-security"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "Supabase Docs: Row Level Security",
+      "url": "https://supabase.com/docs/guides/database/postgres/row-level-security"
+    }
+  ],
+  "explanation": "\"Is logged in\" is true for every member, on every row. Messages need \"I am the sender or the receiver\".",
+  "payload": {
+    "mode": "find",
+    "prompt": "A health app has a rule on each table. Tap the table where any member can still read other people's rows.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "App with the public key"
+      },
+      {
+        "id": "g",
+        "kind": "gateway",
+        "label": "Database service"
+      },
+      {
+        "id": "m",
+        "kind": "database",
+        "label": "meals",
+        "detail": "rule: owner is me"
+      },
+      {
+        "id": "w",
+        "kind": "database",
+        "label": "weights",
+        "detail": "rule: owner is me"
+      },
+      {
+        "id": "c",
+        "kind": "database",
+        "label": "messages",
+        "detail": "rule: is logged in"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "g"
+      ],
+      [
+        "m",
+        "w",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "g"
+      },
+      {
+        "from": "g",
+        "to": "m"
+      },
+      {
+        "from": "g",
+        "to": "w"
+      },
+      {
+        "from": "g",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

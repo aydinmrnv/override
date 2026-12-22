@@ -1,0 +1,105 @@
+{
+  "id": "sd_s23_0010",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "hot-keys"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Alibaba Cloud Docs: Large keys and hotkeys",
+      "url": "https://www.alibabacloud.com/help/en/redis/user-guide/identify-and-handle-large-keys-and-hotkeys/"
+    },
+    {
+      "label": "Redis Docs: Client-side caching",
+      "url": "https://redis.io/docs/latest/develop/reference/client-side-caching/"
+    },
+    {
+      "label": "MDN: Cache-Control header",
+      "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+    }
+  ],
+  "explanation": "Everybody reads the same key, and that key is stored on node B. The other nodes have little to do.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A singer announces a tour, and the page gets slow. Tap the overloaded box.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "30 servers",
+        "detail": "40% busy"
+      },
+      {
+        "id": "a",
+        "kind": "cache",
+        "label": "Cache node A",
+        "detail": "6% busy"
+      },
+      {
+        "id": "b",
+        "kind": "cache",
+        "label": "Node B: tour page",
+        "detail": "100% busy"
+      },
+      {
+        "id": "c",
+        "kind": "cache",
+        "label": "Cache node C",
+        "detail": "5% busy"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "10% busy"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "a"
+      },
+      {
+        "from": "s",
+        "to": "b"
+      },
+      {
+        "from": "s",
+        "to": "c"
+      },
+      {
+        "from": "a",
+        "to": "d",
+        "dashed": true
+      },
+      {
+        "from": "b",
+        "to": "d",
+        "dashed": true
+      },
+      {
+        "from": "c",
+        "to": "d",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

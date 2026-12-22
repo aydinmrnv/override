@@ -1,0 +1,77 @@
+{
+  "id": "drv_s25_0001",
+  "type": "driveAgent",
+  "unitId": "s25",
+  "concepts": [
+    "consistency"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: DynamoDB read consistency",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+    },
+    {
+      "label": "Azure Docs: Consistency levels in Cosmos DB",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+    },
+    {
+      "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+    }
+  ],
+  "explanation": "Decide for each read how old the answer may be. Most can be a little old, and a few cannot.",
+  "payload": {
+    "task": "A forum gets busy. All reads go to the main database, and it is almost full.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can send all reads to replicas. They are usually less than 1 second behind."
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Every reader should get the newest comment every time.",
+            "reply": "Readers do not need that here, and the main database stays almost full."
+          },
+          {
+            "text": "Yes, all of them. One second is so short that no one can notice.",
+            "reply": "Lena posts, reloads, and her comment is missing. She posts it again."
+          },
+          {
+            "text": "Yes, but people must see their own new comments at once.",
+            "reply": "The replicas take most of the reads, and nobody posts twice."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Moderators block users. The check \"is this user blocked?\" also reads from a replica now."
+          }
+        ],
+        "question": "What do you decide?",
+        "choices": [
+          {
+            "text": "Tell moderators to wait 1 second after each block.",
+            "reply": "Waiting changes nothing: the check still reads an old copy, and some days it is 20 seconds behind."
+          },
+          {
+            "text": "Fine. It is a read like all of the others.",
+            "reply": "A blocked user can still post while the replica is behind."
+          },
+          {
+            "text": "Read that check from the main database.",
+            "reply": "A block works as soon as it is saved. It is a small part of all reads."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "id": "tc_s48_0002",
+  "type": "teachCard",
+  "unitId": "s48",
+  "concepts": [
+    "xss"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Session Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: Cross Site Scripting Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "MDN: Element innerHTML",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML"
+    }
+  ],
+  "payload": {
+    "title": "When a comment becomes code",
+    "body": "A browser builds a page from HTML: text with marks in it. If a comment is put into the page as HTML, the browser cannot tell your marks from the visitor's marks.",
+    "steps": [
+      {
+        "text": "Somebody writes a comment with a mark for bold. On the page it turns bold. Harmless, but a warning sign: the comment became a part of your page.",
+        "code": [
+          "You wrote:     <p>",
+          "Visitor wrote: <b>hello</b>",
+          "You wrote:     </p>"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "HTML can also contain code. In a comment, it runs in the browser of each reader, and can do what that reader can do on your site. This is called cross-site scripting, or XSS.",
+        "sequence": {
+          "actors": [
+            "Writer",
+            "Your server",
+            "Reader's browser"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Comment with code in it"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Page with this comment"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "Request sent by the code"
+            }
+          ]
+        }
+      },
+      {
+        "text": "The fix is escaping: replace the special signs when you put text between tags. The reader sees the signs, and the browser does not act on them. Links and scripts need other rules.",
+        "table": {
+          "columns": [
+            "Sign",
+            "In the page"
+          ],
+          "rows": [
+            [
+              "<",
+              "&lt;"
+            ],
+            [
+              ">",
+              "&gt;"
+            ],
+            [
+              "&",
+              "&amp;"
+            ],
+            [
+              "\"",
+              "&quot;"
+            ],
+            [
+              "'",
+              "&#x27;"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Many page tools escape text by themselves. But they also have a way to insert raw HTML, such as innerHTML in the browser. Search your code for it.",
+        "code": [
+          "// as text",
+          "box.textContent = comment;",
+          "// as HTML",
+          "box.innerHTML = comment;"
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "If people may use bold text or links, let a well-known sanitizer clean the HTML. It keeps the marks you allow. Marking the session cookie HttpOnly hides it from code in the page, but does not stop that code."
+      }
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "id": "sd_s64_0006",
+  "type": "systemDesign",
+  "unitId": "s64",
+  "concepts": [
+    "packages"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "npm Docs: npm install",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-install/"
+    },
+    {
+      "label": "npm Docs: package.json",
+      "url": "https://docs.npmjs.com/cli/v11/configuring-npm/package-json/"
+    }
+  ],
+  "explanation": "\"npm install\" reads the list, gets the packages from the registry, and saves them in node_modules.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A project needs a package from its list. Choose the command that gets it.",
+    "facts": [
+      "The package is on the list, but not installed"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "file",
+        "label": "package.json",
+        "detail": "the list"
+      },
+      {
+        "id": "s1",
+        "label": "Gets the package",
+        "accepted": [
+          "npm"
+        ],
+        "ifWrong": "Nothing gets the package, so the folder stays empty.",
+        "ifWrongBy": [
+          {
+            "component": "run",
+            "note": "The program stops: Cannot find module. The package is still missing."
+          },
+          {
+            "component": "list",
+            "note": "You see the names of the files. Nothing new is installed."
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "kind": "storage",
+        "label": "Registry",
+        "detail": "online"
+      },
+      {
+        "id": "n",
+        "kind": "folder",
+        "label": "node_modules",
+        "detail": "still empty"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1",
+        "r"
+      ],
+      [
+        "n"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "r"
+      },
+      {
+        "from": "s1",
+        "to": "n"
+      }
+    ],
+    "components": [
+      {
+        "id": "npm",
+        "kind": "tool",
+        "label": "npm install"
+      },
+      {
+        "id": "run",
+        "kind": "tool",
+        "label": "Start the program"
+      },
+      {
+        "id": "list",
+        "kind": "tool",
+        "label": "List the files"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Says what is needed"
+      },
+      {
+        "node": "s1",
+        "note": "Reads the list"
+      },
+      {
+        "node": "r",
+        "note": "Has a copy of the package"
+      },
+      {
+        "node": "s1",
+        "note": "Downloads it"
+      },
+      {
+        "node": "n",
+        "note": "Now the package is here"
+      }
+    ]
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "id": "tc_s52_0004",
+  "type": "teachCard",
+  "unitId": "s52",
+  "concepts": [
+    "bisect"
+  ],
+  "basedOn": [
+    {
+      "label": "Git Docs: git bisect",
+      "url": "https://www.git-scm.com/docs/git-bisect"
+    },
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    }
+  ],
+  "payload": {
+    "title": "Halve it until it is small",
+    "body": "If the bug could be in many places, do not check them one by one. Test the middle. Each answer removes about half of the places.",
+    "steps": [
+      {
+        "text": "A commit is one saved change to the code. 64 commits ago it worked, and now it fails. Six tests are enough to find the change.",
+        "chart": {
+          "kind": "line",
+          "title": "Commits that could have caused it",
+          "labels": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "xLabel": "Tests done",
+          "series": [
+            {
+              "values": [
+                64,
+                32,
+                16,
+                8,
+                4,
+                2,
+                1
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "64 commits, half remain after each test"
+        }
+      },
+      {
+        "text": "Git can do this for you. It is called bisecting. You need one good version, one bad version, and a command that passes or fails.",
+        "code": [
+          "git bisect start",
+          "git bisect bad",
+          "git bisect good v1.4",
+          "git bisect run npm test"
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "It works for data too. The import fails with 800 rows? Try rows 1 to 400, then 401 to 800.",
+        "flow": {
+          "items": [
+            "800 rows fail",
+            "1 to 400 pass",
+            "401 to 800 fail",
+            "Halve again"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "And for a long path. Look in the middle: is the data still right there? If yes, the problem comes later.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "Phone",
+              "detail": "sends 3 photos"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Server"
+            },
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "Queue",
+              "detail": "look here: 3 photos?"
+            },
+            {
+              "id": "w",
+              "kind": "worker",
+              "label": "Worker"
+            },
+            {
+              "id": "g",
+              "kind": "storage",
+              "label": "Gallery",
+              "detail": "shows 2"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "s"
+            ],
+            [
+              "q"
+            ],
+            [
+              "w"
+            ],
+            [
+              "g"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "q"
+            },
+            {
+              "from": "q",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "g"
+            }
+          ],
+          "active": [
+            "q"
+          ]
+        }
+      },
+      {
+        "text": "Two limits. The test must be reliable: one wrong answer sends you to the wrong half. And a commit that cannot be tested is neither good nor bad, so skip it."
+      }
+    ]
+  }
+}

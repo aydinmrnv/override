@@ -1,0 +1,89 @@
+{
+  "id": "sd_s43_0001",
+  "type": "systemDesign",
+  "unitId": "s43",
+  "concepts": [
+    "mitigate-first"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    },
+    {
+      "label": "Google SRE Workbook: Incident Response",
+      "url": "https://sre.google/workbook/incident-response/"
+    }
+  ],
+  "explanation": "Without shared notes, people can read and borrow again. Later you find out why the notes crash the app.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The app restarts every 2 minutes, and nobody can read. Tap the part to switch off for now.",
+    "nodes": [
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Readers"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Library app",
+        "detail": "restarts every 2 minutes"
+      },
+      {
+        "id": "n",
+        "kind": "service",
+        "label": "Shared notes",
+        "detail": "each use crashes the app"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "E-books",
+        "detail": "healthy"
+      },
+      {
+        "id": "l",
+        "kind": "service",
+        "label": "Loans",
+        "detail": "healthy"
+      }
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "s"
+      ],
+      [
+        "n",
+        "d",
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "r",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "n"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "s",
+        "to": "l"
+      }
+    ],
+    "answerNodeIds": [
+      "n"
+    ]
+  }
+}

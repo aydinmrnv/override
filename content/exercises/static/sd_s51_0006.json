@@ -1,0 +1,126 @@
+{
+  "id": "sd_s51_0006",
+  "type": "systemDesign",
+  "unitId": "s51",
+  "concepts": [
+    "failure-review"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Well-Architected: Failure mode analysis",
+      "url": "https://learn.microsoft.com/azure/well-architected/reliability/failure-mode-analysis"
+    },
+    {
+      "label": "AWS Well-Architected: Understanding trade-offs",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel-understanding-tradeoffs.html"
+    }
+  ],
+  "explanation": "With a copy every second, a dead laptop costs you about a second of saved times, not hours of them. To keep timing after that, you also need a spare laptop.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Protect the finish times.",
+    "facts": [
+      "The laptop may die at any moment",
+      "Losing a few seconds of times is acceptable, hours are not"
+    ],
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "tool",
+        "label": "Timing mats"
+      },
+      {
+        "id": "l",
+        "kind": "server",
+        "label": "Finish laptop"
+      },
+      {
+        "id": "s1",
+        "label": "Keeps times safe",
+        "accepted": [
+          "live"
+        ],
+        "ifWrong": "The laptop dies at 13:20, and the times are gone.",
+        "ifWrongBy": [
+          {
+            "component": "night",
+            "note": "The laptop dies at 13:20. The first copy was planned for 23:00."
+          },
+          {
+            "component": "cdn",
+            "note": "It shows results faster. It is not a safe place for the originals."
+          }
+        ]
+      },
+      {
+        "id": "w",
+        "kind": "server",
+        "label": "Website"
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "l"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "w"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "w"
+      }
+    ],
+    "components": [
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN for the results"
+      },
+      {
+        "id": "night",
+        "kind": "storage",
+        "label": "Copy every night"
+      },
+      {
+        "id": "live",
+        "kind": "storage",
+        "label": "Online copy, each second"
+      }
+    ],
+    "path": [
+      {
+        "node": "t",
+        "note": "Runner 512 crosses the line"
+      },
+      {
+        "node": "l",
+        "note": "Saves 3:41:07"
+      },
+      {
+        "node": "s1",
+        "note": "Has it a second later"
+      },
+      {
+        "node": "w",
+        "note": "Shows the result"
+      }
+    ]
+  }
+}

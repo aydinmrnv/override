@@ -1,0 +1,183 @@
+{
+  "id": "rq_s21_0001",
+  "type": "runQuery",
+  "unitId": "s21",
+  "concepts": [
+    "bottleneck"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    },
+    {
+      "label": "PostgreSQL Docs: LIMIT and OFFSET",
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+    }
+  ],
+  "explanation": "At 8:00 the database is at 96%. The 99% at 3:00 is from the night, when no rider was waiting.",
+  "payload": {
+    "prompt": "The bus app is slow at 8:00. Find the part with the highest CPU at that hour.",
+    "tables": [
+      {
+        "name": "load_log",
+        "columns": [
+          "part",
+          "hour",
+          "cpu"
+        ],
+        "rows": [
+          [
+            "app",
+            "8",
+            "35"
+          ],
+          [
+            "database",
+            "8",
+            "96"
+          ],
+          [
+            "alerts",
+            "8",
+            "40"
+          ],
+          [
+            "app",
+            "3",
+            "5"
+          ],
+          [
+            "database",
+            "3",
+            "99"
+          ],
+          [
+            "alerts",
+            "3",
+            "10"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT part, cpu",
+      "FROM load_log",
+      "WHERE {{0}}",
+      "ORDER BY cpu {{1}}",
+      "LIMIT 1;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "cpu = 8",
+          "hour = 8",
+          "hour = 3"
+        ]
+      },
+      {
+        "options": [
+          "ASC",
+          "DESC"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "part",
+          "cpu"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "part",
+          "cpu"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "part",
+          "cpu"
+        ],
+        "rows": [
+          [
+            "app",
+            "35"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "part",
+          "cpu"
+        ],
+        "rows": [
+          [
+            "database",
+            "96"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "part",
+          "cpu"
+        ],
+        "rows": [
+          [
+            "app",
+            "5"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "part",
+          "cpu"
+        ],
+        "rows": [
+          [
+            "database",
+            "99"
+          ]
+        ]
+      }
+    ]
+  }
+}

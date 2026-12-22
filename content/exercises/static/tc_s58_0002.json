@@ -1,0 +1,118 @@
+{
+  "id": "tc_s58_0002",
+  "type": "teachCard",
+  "unitId": "s58",
+  "concepts": [
+    "tool-design"
+  ],
+  "basedOn": [
+    {
+      "label": "Anthropic: Writing effective tools for agents",
+      "url": "https://anthropic.com/engineering/writing-tools-for-agents"
+    },
+    {
+      "label": "OpenAI Docs: Function calling",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling"
+    },
+    {
+      "label": "Claude Docs: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "payload": {
+    "title": "The model reads the label",
+    "body": "The model does not see the code of your tool. It sees the name, the description, the inputs, and later the result.",
+    "steps": [
+      {
+        "text": "A tool for a dentist's booking agent. The name says what it does, and the description says when to use it.",
+        "code": [
+          "name: find_free_slots",
+          "use when: the patient wants a time",
+          "date: YYYY-MM-DD",
+          "kind: checkup, cleaning, or pain"
+        ]
+      },
+      {
+        "text": "A list of allowed values and a fixed format leave less room for mistakes. If your code already knows a value, do not ask the model for it.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "Model",
+              "detail": "picks date and kind"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Your code",
+              "detail": "adds the patient id"
+            },
+            {
+              "id": "t",
+              "kind": "tool",
+              "label": "find_free_slots"
+            }
+          ],
+          "rows": [
+            [
+              "m"
+            ],
+            [
+              "s"
+            ],
+            [
+              "t"
+            ]
+          ],
+          "links": [
+            {
+              "from": "m",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "t"
+            }
+          ],
+          "active": [
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "An error should say what was wrong and what to do next. Then the model can fix its call.",
+        "code": [
+          "Bad:  \"Error 422\"",
+          "Good: \"2026-02-30 is not a date.",
+          "       Use a real day, YYYY-MM-DD.\""
+        ],
+        "highlight": [
+          1,
+          2
+        ]
+      },
+      {
+        "text": "Results fill the context window, the limited space for text that the model can use. Return what the next step needs.",
+        "chart": {
+          "kind": "bar",
+          "title": "Size of one result",
+          "unit": "tokens",
+          "labels": [
+            "Whole month",
+            "5 free slots"
+          ],
+          "series": [
+            {
+              "values": [
+                9000,
+                150
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      }
+    ]
+  }
+}

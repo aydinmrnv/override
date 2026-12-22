@@ -1,0 +1,78 @@
+{
+  "id": "sd_s48_0009",
+  "type": "systemDesign",
+  "unitId": "s48",
+  "concepts": [
+    "denial-of-service"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Cloudflare: How to prevent DDoS attacks",
+      "url": "https://www.cloudflare.com/learning/ddos/how-to-prevent-ddos-attacks/"
+    },
+    {
+      "label": "Cloudflare: Protect your origin server",
+      "url": "https://developers.cloudflare.com/fundamentals/basic-tasks/protect-your-origin-server/"
+    }
+  ],
+  "explanation": "The attackers go around the CDN. A firewall should let in only requests from the CDN, and a new server address helps too.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A radio station uses a CDN, but its server is still flooded. Tap the part that lets the flood in.",
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "client",
+        "label": "Listeners"
+      },
+      {
+        "id": "x",
+        "kind": "client",
+        "label": "Attackers",
+        "detail": "know the server address"
+      },
+      {
+        "id": "c",
+        "kind": "cdn",
+        "label": "CDN",
+        "detail": "calm"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "answers anyone"
+      }
+    ],
+    "rows": [
+      [
+        "l",
+        "x"
+      ],
+      [
+        "c"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "s"
+      },
+      {
+        "from": "x",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

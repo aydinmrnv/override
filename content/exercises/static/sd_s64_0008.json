@@ -1,0 +1,95 @@
+{
+  "id": "sd_s64_0008",
+  "type": "systemDesign",
+  "unitId": "s64",
+  "concepts": [
+    "local-server"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: How do you set up a local testing server?",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Tools_and_setup/set_up_a_local_testing_server"
+    },
+    {
+      "label": "Vercel Academy: Run your website",
+      "url": "https://vercel.com/academy/build-and-launch-with-ai/run-your-website"
+    }
+  ],
+  "explanation": "localhost is your own computer, so this request does not go out to the internet.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "You open http://localhost:3000. Tap the path of the request, until the page is on your screen.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Your browser"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Local server"
+      },
+      {
+        "id": "i",
+        "kind": "service",
+        "label": "The internet"
+      },
+      {
+        "id": "f",
+        "kind": "folder",
+        "label": "Project files"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s",
+        "i"
+      ],
+      [
+        "f"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "b",
+        "to": "i",
+        "dashed": true
+      },
+      {
+        "from": "s",
+        "to": "f"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Asks for the page"
+      },
+      {
+        "node": "s",
+        "note": "Gets the request on port 3000"
+      },
+      {
+        "node": "f",
+        "note": "The page is in your files"
+      },
+      {
+        "node": "s",
+        "note": "Sends the page back"
+      },
+      {
+        "node": "b",
+        "note": "Shows it"
+      }
+    ]
+  }
+}

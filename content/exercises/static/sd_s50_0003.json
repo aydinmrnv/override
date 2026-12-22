@@ -1,0 +1,122 @@
+{
+  "id": "sd_s50_0003",
+  "type": "systemDesign",
+  "unitId": "s50",
+  "concepts": [
+    "thin-slices"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OpenAI Cookbook: Using PLANS.md for multi-hour problem solving",
+      "url": "https://developers.openai.com/cookbook/articles/codex_exec_plans"
+    },
+    {
+      "label": "Microsoft Learn: Identifying your vertical story skeleton",
+      "url": "https://learn.microsoft.com/en-nz/archive/blogs/ericgu/identifying-your-vertical-story-skeleton"
+    },
+    {
+      "label": "GitHub Blog: Spec-driven development with AI",
+      "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/"
+    }
+  ],
+  "explanation": "One file is enough to test the whole way. The other 59 paintings can follow.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the first slice: \"scan painting 12 and hear it\".",
+    "facts": [
+      "It should be ready to try on Friday",
+      "One painting is enough"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor's phone"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Guide server"
+      },
+      {
+        "id": "s1",
+        "label": "What the phone plays",
+        "accepted": [
+          "one"
+        ],
+        "ifWrong": "The scan works, and then nothing plays.",
+        "ifWrongBy": [
+          {
+            "component": "all",
+            "note": "Collecting 300 texts takes weeks. Nobody hears anything on Friday."
+          },
+          {
+            "component": "ed",
+            "note": "The staff can edit texts. The visitor still hears nothing."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      }
+    ],
+    "components": [
+      {
+        "id": "ed",
+        "kind": "service",
+        "label": "Editor for the staff"
+      },
+      {
+        "id": "all",
+        "kind": "database",
+        "label": "60 texts, 5 languages"
+      },
+      {
+        "id": "one",
+        "kind": "storage",
+        "label": "One audio file"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Scans the code for painting 12"
+      },
+      {
+        "node": "s",
+        "note": "Looks up number 12"
+      },
+      {
+        "node": "s1",
+        "note": "One file, in English"
+      },
+      {
+        "node": "s",
+        "note": "Sends the sound"
+      },
+      {
+        "node": "v",
+        "note": "Plays it"
+      }
+    ]
+  }
+}

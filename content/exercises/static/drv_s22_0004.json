@@ -1,0 +1,77 @@
+{
+  "id": "drv_s22_0004",
+  "type": "driveAgent",
+  "unitId": "s22",
+  "concepts": [
+    "storage-estimate"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "NIST: Prefixes for binary multiples",
+      "url": "https://www.physics.nist.gov/cgi-bin/cuu/Info/Units/binary.html"
+    },
+    {
+      "label": "Stanford CS145: Distributed File Systems",
+      "url": "https://cs145.web.app/Module5-Distributed/distributed-file-systems.html"
+    }
+  ],
+  "explanation": "The size of one item is often the easiest number to change. 4 MB to 200 KB makes the total 20 times smaller.",
+  "payload": {
+    "task": "Receipts must be kept for 7 years. The agent does the math.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "10,000 a day x 4 MB = 40 GB a day\nx 365 x 7 years x 3 copies\n= 306,600 GB"
+          },
+          {
+            "kind": "says",
+            "text": "We need 307 TB. Shall I order it now?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "First: does a receipt need 4 MB? Test 200 KB.",
+            "reply": "The text is easy to read at 200 KB. The total is now about 15 TB."
+          },
+          {
+            "text": "Keep one copy instead of three. That is 102 TB.",
+            "reply": "Still huge, and now one broken disk loses receipts you must keep."
+          },
+          {
+            "text": "Yes, order it. Storage has to be ready before the data arrives.",
+            "reply": "You pay for 7 years of space on day one, and most of it is empty."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "15 TB over 7 years. Buy all of it today?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, then we never have to think about it again.",
+            "reply": "Your real growth will differ from the estimate. You pay for empty space until then."
+          },
+          {
+            "text": "No. Plan one year, about 2.2 TB, and watch the growth.",
+            "reply": "After three months you compare the real growth with the plan."
+          },
+          {
+            "text": "No. Delete receipts when the space is full.",
+            "reply": "You have to keep them for 7 years."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

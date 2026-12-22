@@ -1,0 +1,107 @@
+{
+  "id": "sd_s57_0001",
+  "type": "systemDesign",
+  "unitId": "s57",
+  "concepts": [
+    "tokens"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "explanation": "Look at the stop reason before you use the text. Otherwise half a summary can end up on the page.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A hotel app asks a model for a review summary. Tap the path until the summary is saved.",
+    "facts": [
+      "A cut-off summary must not be saved"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Hotel app"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "c",
+        "kind": "tool",
+        "label": "Stop reason check"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Summaries"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s"
+      ],
+      [
+        "m"
+      ],
+      [
+        "c"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "d"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Asks for a summary"
+      },
+      {
+        "node": "s",
+        "note": "Adds the reviews and a limit"
+      },
+      {
+        "node": "m",
+        "note": "Writes token by token"
+      },
+      {
+        "node": "c",
+        "note": "Reason: finished"
+      },
+      {
+        "node": "d",
+        "note": "Saves the full summary"
+      }
+    ]
+  }
+}

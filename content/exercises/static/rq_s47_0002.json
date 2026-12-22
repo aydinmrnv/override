@@ -1,0 +1,150 @@
+{
+  "id": "rq_s47_0002",
+  "type": "runQuery",
+  "unitId": "s47",
+  "concepts": [
+    "password-reset"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Forgot Password",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html"
+    },
+    {
+      "label": "Encore: Password reset flow",
+      "url": "https://encore.dev/articles/password-reset-flow"
+    }
+  ],
+  "explanation": "Only Ana's token is unused and fresh. Ben's is fresh but used, and Lea's is 5 hours old.",
+  "payload": {
+    "prompt": "Tokens work once and for 30 minutes. Complete the query that finds the tokens that are still good.",
+    "tables": [
+      {
+        "name": "resets",
+        "columns": [
+          "id",
+          "person",
+          "used",
+          "age_min"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana",
+            "no",
+            "12"
+          ],
+          [
+            "2",
+            "Ben",
+            "yes",
+            "5"
+          ],
+          [
+            "3",
+            "Lea",
+            "no",
+            "300"
+          ],
+          [
+            "4",
+            "Tom",
+            "yes",
+            "90"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, person",
+      "FROM resets",
+      "WHERE used = {{0}}",
+      "  AND age_min {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "'yes'",
+          "'no'"
+        ]
+      },
+      {
+        "options": [
+          "> 30",
+          "<= 30"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "id",
+          "person"
+        ],
+        "rows": [
+          [
+            "4",
+            "Tom"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "id",
+          "person"
+        ],
+        "rows": [
+          [
+            "2",
+            "Ben"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "id",
+          "person"
+        ],
+        "rows": [
+          [
+            "3",
+            "Lea"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "id",
+          "person"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana"
+          ]
+        ]
+      }
+    ]
+  }
+}

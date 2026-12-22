@@ -1,0 +1,128 @@
+{
+  "id": "sd_s57_0004",
+  "type": "systemDesign",
+  "unitId": "s57",
+  "concepts": [
+    "stateless-calls"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Working with the Messages API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    },
+    {
+      "label": "OpenAI Docs: Conversation state",
+      "url": "https://developers.openai.com/api/docs/guides/conversation-state"
+    }
+  ],
+  "explanation": "The memory of a chat app is in its database. The model gets it with every request.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A plant app forgets the plant after each question. Finish the design.",
+    "facts": [
+      "A chat can go on for days",
+      "Servers restart now and then"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phone"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server"
+      },
+      {
+        "id": "s1",
+        "label": "Keeps the chat",
+        "accepted": [
+          "db"
+        ],
+        "ifWrong": "The model gets the new question and nothing else.",
+        "ifWrongBy": [
+          {
+            "component": "mem",
+            "note": "It works until the server restarts. Then every chat is gone."
+          },
+          {
+            "component": "big",
+            "note": "The second model gets the same short request. It does not know the plant either."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "mem",
+        "kind": "cache",
+        "label": "Server memory only"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Messages table"
+      },
+      {
+        "id": "big",
+        "kind": "service",
+        "label": "Second model"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "\"How often do I water it?\""
+      },
+      {
+        "node": "s",
+        "note": "Loads this chat"
+      },
+      {
+        "node": "s1",
+        "note": "\"My fern is in the bathroom\""
+      },
+      {
+        "node": "s",
+        "note": "Sends the chat and the question"
+      },
+      {
+        "node": "m",
+        "note": "Answers for a fern in a bathroom"
+      }
+    ]
+  }
+}

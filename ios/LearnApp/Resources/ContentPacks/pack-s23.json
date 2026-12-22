@@ -1,0 +1,3584 @@
+{
+  "formatVersion": 1,
+  "unitId": "s23",
+  "version": 1,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s23",
+      "order": 46,
+      "title": "Caching in depth",
+      "concepts": [
+        "cache-layers",
+        "invalidation",
+        "write-strategies",
+        "cache-stampede",
+        "hot-keys"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "AWS: Caching best practices",
+          "url": "https://aws.amazon.com/caching/best-practices/"
+        },
+        {
+          "label": "Redis: Cache consistency strategies",
+          "url": "https://redis.io/blog/cache-consistency-strategies/"
+        },
+        {
+          "label": "AWS Docs: Caching strategies",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/mem-ug/Strategies.html"
+        },
+        {
+          "label": "Go Docs: singleflight",
+          "url": "https://pkg.go.dev/golang.org/x/sync/singleflight"
+        },
+        {
+          "label": "Alibaba Cloud Docs: Large keys and hotkeys",
+          "url": "https://www.alibabacloud.com/help/en/redis/user-guide/identify-and-handle-large-keys-and-hotkeys/"
+        },
+        {
+          "label": "Redis Docs: Client-side caching",
+          "url": "https://redis.io/docs/latest/develop/reference/client-side-caching/"
+        }
+      ],
+      "lessonIds": [
+        "s23-l01",
+        "s23-l02",
+        "s23-l03",
+        "s23-l04",
+        "s23-l05"
+      ],
+      "checkpointLessonId": "s23-cp",
+      "bossLessonId": "s23-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s23-boss",
+      "unitId": "s23",
+      "title": "The night of the final",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        },
+        {
+          "label": "Alibaba Cloud Docs: Large keys and hotkeys",
+          "url": "https://www.alibabacloud.com/help/en/redis/user-guide/identify-and-handle-large-keys-and-hotkeys/"
+        },
+        {
+          "label": "AWS: Caching best practices",
+          "url": "https://aws.amazon.com/caching/best-practices/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s23_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0012"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s23_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0013"
+        }
+      ]
+    },
+    {
+      "id": "s23-cp",
+      "unitId": "s23",
+      "title": "Checkpoint: Caching in depth",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s23_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s23_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0006"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s23_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s23_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s23_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0007"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s23_0001"
+        },
+        {
+          "kind": "static",
+          "id": "po_s23_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0009"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s23_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s23_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0010"
+        }
+      ]
+    },
+    {
+      "id": "s23-l01",
+      "unitId": "s23",
+      "title": "Four places for a copy",
+      "step": "learnIdea",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s23_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s23_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s23_0001"
+        }
+      ]
+    },
+    {
+      "id": "s23-l02",
+      "unitId": "s23",
+      "title": "When the copy is old",
+      "step": "directAI",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s23_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0005"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s23_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0006"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s23_0002"
+        }
+      ]
+    },
+    {
+      "id": "s23-l03",
+      "unitId": "s23",
+      "title": "Who writes the copy?",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Redis: Cache consistency strategies",
+          "url": "https://redis.io/blog/cache-consistency-strategies/"
+        },
+        {
+          "label": "AWS Docs: Caching strategies",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/mem-ug/Strategies.html"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s23_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0007"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s23_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0008"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s23_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s23_0003"
+        }
+      ]
+    },
+    {
+      "id": "s23-l04",
+      "unitId": "s23",
+      "title": "Everyone misses at once",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "label": "AWS: Caching best practices",
+          "url": "https://aws.amazon.com/caching/best-practices/"
+        },
+        {
+          "label": "Go Docs: singleflight",
+          "url": "https://pkg.go.dev/golang.org/x/sync/singleflight"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s23_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s23_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0009"
+        },
+        {
+          "kind": "static",
+          "id": "po_s23_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s23_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s23_0001"
+        }
+      ]
+    },
+    {
+      "id": "s23-l05",
+      "unitId": "s23",
+      "title": "One key gets all the traffic",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Alibaba Cloud Docs: Large keys and hotkeys",
+          "url": "https://www.alibabacloud.com/help/en/redis/user-guide/identify-and-handle-large-keys-and-hotkeys/"
+        },
+        {
+          "label": "Redis Docs: Client-side caching",
+          "url": "https://redis.io/docs/latest/develop/reference/client-side-caching/"
+        },
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s23_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0010"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s23_0011"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s23_0005"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s23_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s23_0005"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ctx_s23_0001",
+      "type": "packContext",
+      "unitId": "s23",
+      "concepts": [
+        "cache-stampede"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "label": "AWS: Caching best practices",
+          "url": "https://aws.amazon.com/caching/best-practices/"
+        },
+        {
+          "label": "Go Docs: singleflight",
+          "url": "https://pkg.go.dev/golang.org/x/sync/singleflight"
+        }
+      ],
+      "explanation": "Load, number of servers, allowed age, and a test. With these, the agent can choose and prove a fix.",
+      "payload": {
+        "prompt": "Ask the agent to protect the front page from a stampede. Pack what it needs.",
+        "unit": "lines",
+        "budget": 8,
+        "items": [
+          {
+            "id": "i6",
+            "title": "Make the cache smarter",
+            "detail": "A wish",
+            "cost": 1,
+            "keep": "cut",
+            "why": "It does not say what should change."
+          },
+          {
+            "id": "i3",
+            "title": "The page may be up to 5 minutes old",
+            "detail": "How fresh",
+            "cost": 1,
+            "keep": "must",
+            "why": "So it may show the old copy during a rebuild."
+          },
+          {
+            "id": "i4",
+            "title": "Test: 100 requests at once, count the queries",
+            "detail": "The check",
+            "cost": 2,
+            "keep": "must",
+            "why": "The count proves that the protection works."
+          },
+          {
+            "id": "i1",
+            "title": "500 requests a second, 2 s to build",
+            "detail": "Load",
+            "cost": 1,
+            "keep": "must",
+            "why": "It shows how big the stampede can be."
+          },
+          {
+            "id": "i2",
+            "title": "We run 4 servers and a shared cache",
+            "detail": "Setup",
+            "cost": 1,
+            "keep": "must",
+            "why": "The lock has to work across all 4 servers."
+          },
+          {
+            "id": "i7",
+            "title": "The list of all 90 pages",
+            "detail": "Background",
+            "cost": 7,
+            "keep": "cut",
+            "why": "The task is about one page."
+          },
+          {
+            "id": "i5",
+            "title": "The query for the front page",
+            "detail": "Code",
+            "cost": 2,
+            "keep": "ok",
+            "why": "Useful, and it fits."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s23_0001",
+      "type": "driveAgent",
+      "unitId": "s23",
+      "concepts": [
+        "cache-layers"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        }
+      ],
+      "explanation": "The browser helps with repeat visits. The CDN helps with first visits from far away.",
+      "payload": {
+        "task": "Riders open about 5 pages per visit. Each page downloads the same 2 MB network map again.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "page 1: map.png 2 MB\npage 2: map.png 2 MB\npage 3: map.png 2 MB"
+              },
+              {
+                "kind": "says",
+                "text": "Where should I keep a copy of the map?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "In the rider's browser, for one day.",
+                "reply": "Page 1 loads the map. Pages 2 to 5 use the copy on the phone."
+              },
+              {
+                "text": "In the memory of each server.",
+                "reply": "Quick to find, but the 2 MB still travel to the rider on every page."
+              },
+              {
+                "text": "In the shared cache, next to our servers.",
+                "reply": "The server finds the map faster. The 2 MB still travel to the rider on every page."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "map.png now has a 1 day limit"
+              },
+              {
+                "kind": "says",
+                "text": "Page 1 is still slow for riders in Peru. The server is in Oslo."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Give the server in Oslo twice the memory.",
+                "reply": "The server was not the slow part. The distance was."
+              },
+              {
+                "text": "Raise the browser limit from 1 day to 1 month.",
+                "reply": "That helps the next visit. A rider who comes for the first time has no copy yet."
+              },
+              {
+                "text": "Add a CDN, so page 1 gets the map from nearby.",
+                "reply": "The first download now comes from a place much closer to Peru."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s23_0002",
+      "type": "driveAgent",
+      "unitId": "s23",
+      "concepts": [
+        "invalidation"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "AWS: Caching best practices",
+          "url": "https://aws.amazon.com/caching/best-practices/"
+        }
+      ],
+      "explanation": "Save, then delete. The time limit is the safety net for a failed delete, or for a slow visitor who saves an old value late.",
+      "payload": {
+        "task": "Sometimes the old closing time comes back after a change.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "12:00:01 server deletes the copy\n12:00:02 visitor: no copy, reads 18:00\n12:00:02 visitor saves copy: 18:00\n12:00:03 server saves 20:00"
+              }
+            ],
+            "question": "What do you ask the agent to change?",
+            "choices": [
+              {
+                "text": "Save 20:00 first, then delete the copy.",
+                "reply": "Now a visitor who finds no copy reads 20:00 from the database."
+              },
+              {
+                "text": "Delete the copy twice before saving, to be sure.",
+                "reply": "Both deletes come before the save. The visitor can still put 18:00 back."
+              },
+              {
+                "text": "Turn off the cache while staff are working.",
+                "reply": "The problem stops, and all visitors hit the database the whole day."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Done. But if the cache is offline for a moment, the delete fails and 18:00 stays."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Do not save the new time if the delete fails.",
+                "reply": "Now a small cache problem stops staff from changing the hours."
+              },
+              {
+                "text": "Also give each copy a TTL of 10 minutes.",
+                "reply": "A missed delete now repairs itself after 10 minutes at most."
+              },
+              {
+                "text": "That is rare, so we can leave it.",
+                "reply": "One failed delete, and the page says 18:00 until somebody notices."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s23_0003",
+      "type": "driveAgent",
+      "unitId": "s23",
+      "concepts": [
+        "write-strategies"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Redis: Cache consistency strategies",
+          "url": "https://redis.io/blog/cache-consistency-strategies/"
+        },
+        {
+          "label": "AWS Docs: Caching strategies",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/mem-ug/Strategies.html"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ],
+      "explanation": "Save what must not be lost in the database first. Give copies a time limit, so the cache holds what people read.",
+      "payload": {
+        "task": "An agent designs the cache for a hotel with many locations.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "For bookings I use write-behind. The guest sees \"Confirmed\" in 5 ms."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Good. Guests like a fast answer, so keep it this way.",
+                "reply": "The cache crashes. 12 guests have a confirmation, and the hotel has no booking."
+              },
+              {
+                "text": "Keep it, and add a second cache as a copy.",
+                "reply": "Safer, but the booking is still not in the database when the guest reads \"Confirmed\"."
+              },
+              {
+                "text": "Save the booking in the database, then say \"Confirmed\".",
+                "reply": "It takes 40 ms. Each confirmed booking is really in the database."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Room prices use write-through. The cache now holds 2 million prices. Guests read about 1% of them."
+              }
+            ],
+            "question": "What do you ask for?",
+            "choices": [
+              {
+                "text": "Buy a cache that is twice as large.",
+                "reply": "It fits, and you pay for 99% that nobody reads."
+              },
+              {
+                "text": "Give the copies a TTL, so unread ones disappear.",
+                "reply": "Prices nobody asks for leave the cache. A later reader loads them from the database."
+              },
+              {
+                "text": "Use write-behind for prices instead.",
+                "reply": "It still puts all 2 million prices in the cache, and now it can lose changes too."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s23_0004",
+      "type": "driveAgent",
+      "unitId": "s23",
+      "concepts": [
+        "cache-stampede"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS: Caching best practices",
+          "url": "https://aws.amazon.com/caching/best-practices/"
+        },
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "label": "Redis Docs: Distributed locks",
+          "url": "https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/"
+        }
+      ],
+      "explanation": "Spread the expiry times, and make sure that one crashed server cannot block the others.",
+      "payload": {
+        "task": "The database of a bookshop is overloaded for a minute, every day at 07:00.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "06:00 loaded 10,000 books, TTL 60 min\n07:00 10,000 copies expired\n07:00 database: 100% busy"
+              }
+            ],
+            "question": "What do you ask the agent to change?",
+            "choices": [
+              {
+                "text": "Load all the books at 05:00 instead.",
+                "reply": "The same rush now happens at 06:00."
+              },
+              {
+                "text": "Add 0 to 20 random minutes to each TTL.",
+                "reply": "The copies now expire between 07:00 and 07:20, a few at a time."
+              },
+              {
+                "text": "Set the TTL to 2 hours for all books.",
+                "reply": "The same rush now happens at 08:00."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Done. I also added a lock, so one server rebuilds each page. A server crashed while it held the lock. Nobody could rebuild that page."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Give the lock a time limit of a few seconds.",
+                "reply": "The lock opens by itself. Another server takes over."
+              },
+              {
+                "text": "Remove the lock again, because it can block a page.",
+                "reply": "The page works, and a popular book can cause a stampede again."
+              },
+              {
+                "text": "Restart all servers when this happens.",
+                "reply": "The lock is in the shared cache. A restart of the servers does not open it."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s23_0005",
+      "type": "driveAgent",
+      "unitId": "s23",
+      "concepts": [
+        "hot-keys"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        },
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ],
+      "explanation": "Every cache on the way needs to know whose data it is, or must not keep it.",
+      "payload": {
+        "task": "A cinema site. Ben opens \"My seats\" and sees the seats of Ana.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "runs",
+                "text": "grep \"cache.set\" seats.js"
+              },
+              {
+                "kind": "output",
+                "text": "cache.set(\"my-seats\", seats, 300)"
+              }
+            ],
+            "question": "What is wrong?",
+            "choices": [
+              {
+                "text": "The key does not say whose seats they are.",
+                "reply": "Right. Ana's copy is saved under a name that Ben uses too."
+              },
+              {
+                "text": "300 seconds is too long for this page.",
+                "reply": "With 10 seconds, Ben still sees Ana's seats. It just happens less often."
+              },
+              {
+                "text": "The cache is full and mixes up its data.",
+                "reply": "A full cache removes copies. It does not mix them up."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "cache.set(\"my-seats:\" + user.id, seats, 300)"
+              },
+              {
+                "kind": "says",
+                "text": "Fixed. Each user has their own key now."
+              }
+            ],
+            "question": "The CDN also caches this page. What else is needed?",
+            "choices": [
+              {
+                "text": "Move the CDN closer to the cinema.",
+                "reply": "Ben gets Ana's seats a little faster."
+              },
+              {
+                "text": "Nothing. The key is right now.",
+                "reply": "The CDN does not see that key. It still has a copy of Ana's page."
+              },
+              {
+                "text": "Send \"Cache-Control: private\" and clear the CDN copy.",
+                "reply": "The CDN no longer keeps the page. Only the visitor's own browser may."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s23_0006",
+      "type": "driveAgent",
+      "unitId": "s23",
+      "concepts": [
+        "cache-stampede"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        },
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ],
+      "explanation": "Short limits for what changes, and no shared copies of personal pages.",
+      "payload": {
+        "task": "20:40. Goal! Some fans still see 0:0 after five minutes.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "database: 1:0\nshared cache: 1:0\nCDN: 1:0\nbrowser: 0:0, max-age=3600"
+              }
+            ],
+            "question": "Where is the problem?",
+            "choices": [
+              {
+                "text": "In the CDN. Clear it again.",
+                "reply": "The CDN already says 1:0."
+              },
+              {
+                "text": "In the database. The goal was saved too late.",
+                "reply": "The database already says 1:0."
+              },
+              {
+                "text": "In the browsers. They may keep the page for an hour.",
+                "reply": "Right. Those fans will see 0:0 until their copy expires or they reload the page."
+              }
+            ],
+            "answerIndex": 2
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I set the page to max-age=2. I set the same public rule on \"My team\", to make it fast too."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Good, both pages are fast now.",
+                "reply": "Ben opens \"My team\" and sees the team of Ana, from the CDN."
+              },
+              {
+                "text": "Use max-age=3600 for both, to protect the servers.",
+                "reply": "Fans can see an old score for an hour, and \"My team\" is still shared."
+              },
+              {
+                "text": "Yes for the score. \"My team\" has to be private.",
+                "reply": "The score is shared by all. \"My team\" stays in each fan's own browser."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_s23_0001",
+      "type": "fillBlank",
+      "unitId": "s23",
+      "concepts": [
+        "hot-keys"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        }
+      ],
+      "explanation": "\"public\" allows shared copies, \"private\" allows only the visitor's browser, and \"no-store\" allows no copy.",
+      "payload": {
+        "prompt": "Choose the Cache-Control rule for each page.",
+        "text": "Cinema program, a CDN may keep it: {{0}}. My film list, may stay in my browser: {{1}}. Bank details, keep no copy anywhere: {{2}}.",
+        "blanks": [
+          {
+            "accepted": [
+              "public, max-age=600"
+            ]
+          },
+          {
+            "accepted": [
+              "private, max-age=60"
+            ]
+          },
+          {
+            "accepted": [
+              "no-store"
+            ]
+          }
+        ],
+        "wordBank": [
+          "no-store",
+          "max-age=forever",
+          "private, max-age=60",
+          "shared",
+          "public, max-age=600"
+        ]
+      }
+    },
+    {
+      "id": "mc_s23_0001",
+      "type": "multipleChoice",
+      "unitId": "s23",
+      "concepts": [
+        "cache-layers"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        }
+      ],
+      "explanation": "Memory is empty after a restart. That is fine for copies, because the original is still in the database.",
+      "payload": {
+        "prompt": "Server C restarts. What happens to the copies it kept in its own memory?",
+        "options": [
+          "They move to servers A and B, which keep them until C is back",
+          "They stay, because the shared cache protects them",
+          "They are gone, and it has to fetch them again"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "mc_s23_0002",
+      "type": "multipleChoice",
+      "unitId": "s23",
+      "concepts": [
+        "invalidation"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "AWS: Caching best practices",
+          "url": "https://aws.amazon.com/caching/best-practices/"
+        }
+      ],
+      "explanation": "The 15 minutes start when the copy is saved, at 9:00. The change at 9:05 does not start them again.",
+      "payload": {
+        "prompt": "A copy was saved at 9:00 with a TTL of 15 minutes. The price changed at 9:05, and the delete failed. Until when can visitors see the old price?",
+        "options": [
+          "Until about 9:20",
+          "Until someone deletes the copy by hand",
+          "Until about 9:15"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "mc_s23_0003",
+      "type": "multipleChoice",
+      "unitId": "s23",
+      "concepts": [
+        "write-strategies"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Redis: Cache consistency strategies",
+          "url": "https://redis.io/blog/cache-consistency-strategies/"
+        }
+      ],
+      "explanation": "The database does not know about the cache. Without a time limit, the old copy could stay for a long time.",
+      "payload": {
+        "prompt": "Write-through: a new price is saved in the database, but replacing the old copy in the cache fails. What do guests see?",
+        "options": [
+          "The new price, because the database corrects the cache by itself",
+          "The old price, until the copy expires or is replaced",
+          "No price at all, because the two do not match"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "mc_s23_0004",
+      "type": "multipleChoice",
+      "unitId": "s23",
+      "concepts": [
+        "cache-stampede"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "label": "AWS: Caching best practices",
+          "url": "https://aws.amazon.com/caching/best-practices/"
+        },
+        {
+          "label": "Go Docs: singleflight",
+          "url": "https://pkg.go.dev/golang.org/x/sync/singleflight"
+        }
+      ],
+      "explanation": "For 2 seconds there is no copy: 300 x 2 = 600. The database does the same work 600 times.",
+      "payload": {
+        "prompt": "A page gets 300 requests a second. Building it takes 2 seconds. The copy expires, and there is no protection. About how many requests start the same query?",
+        "options": [
+          "300",
+          "600",
+          "2"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "mc_s23_0005",
+      "type": "multipleChoice",
+      "unitId": "s23",
+      "concepts": [
+        "hot-keys"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Redis Docs: Client-side caching",
+          "url": "https://redis.io/docs/latest/develop/reference/client-side-caching/"
+        }
+      ],
+      "explanation": "Each server asks once every 4 seconds: 20 / 4 = 5 reads a second. The number of visitors no longer matters.",
+      "payload": {
+        "prompt": "20 servers each keep a copy of a hot key for 4 seconds, and each server asks once when its copy expires. How many reads a second reach the cache node?",
+        "options": [
+          "5",
+          "20",
+          "80"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "po_s23_0001",
+      "type": "predictOutput",
+      "unitId": "s23",
+      "concepts": [
+        "cache-stampede"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Go Docs: singleflight",
+          "url": "https://pkg.go.dev/golang.org/x/sync/singleflight"
+        }
+      ],
+      "explanation": "The first call stores its work. The second and third call find it and do not start a new query.",
+      "payload": {
+        "code": [
+          "let queries = 0;",
+          "let work = null;",
+          "function load() {",
+          "  queries++;",
+          "  return Promise.resolve(\"rain\");",
+          "}",
+          "function get() {",
+          "  if (!work) work = load();",
+          "  return work;",
+          "}",
+          "get(); get(); get();",
+          "console.log(queries);"
+        ],
+        "options": [
+          "1",
+          "0",
+          "3"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "sd_s23_0001",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "cache-layers"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        }
+      ],
+      "explanation": "The request stops at the first copy. The database does no work for this rider.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "A rider asks for today's departures. Tap the path until a copy is found.",
+        "facts": [
+          "A request stops at the first copy it finds"
+        ],
+        "nodes": [
+          {
+            "id": "b",
+            "kind": "client",
+            "label": "Browser",
+            "detail": "no copy"
+          },
+          {
+            "id": "c",
+            "kind": "cdn",
+            "label": "CDN",
+            "detail": "no copy"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server",
+            "detail": "no copy in memory"
+          },
+          {
+            "id": "k",
+            "kind": "cache",
+            "label": "Shared cache",
+            "detail": "has a copy"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database"
+          }
+        ],
+        "rows": [
+          [
+            "b"
+          ],
+          [
+            "c"
+          ],
+          [
+            "s"
+          ],
+          [
+            "k"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "b",
+            "to": "c"
+          },
+          {
+            "from": "c",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "k"
+          },
+          {
+            "from": "k",
+            "to": "d",
+            "dashed": true
+          }
+        ],
+        "path": [
+          {
+            "node": "b",
+            "note": "Has no copy, so it asks"
+          },
+          {
+            "node": "c",
+            "note": "Has no copy, passes the request on"
+          },
+          {
+            "node": "s",
+            "note": "Its memory was emptied by a restart"
+          },
+          {
+            "node": "k",
+            "note": "Has the departures, saved 20 seconds ago"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s23_0002",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "cache-layers"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        }
+      ],
+      "explanation": "Files for the whole world go near the visitors. Data for all servers goes in one shared place.",
+      "payload": {
+        "mode": "build",
+        "prompt": "A train site is slow for riders far away, and its database is busy. Choose a place for each copy.",
+        "facts": [
+          "Station maps: the same file for riders in 30 countries",
+          "Departures: 6 servers need the same list"
+        ],
+        "nodes": [
+          {
+            "id": "r",
+            "kind": "client",
+            "label": "Riders"
+          },
+          {
+            "id": "s1",
+            "label": "Copies of the maps",
+            "accepted": [
+              "cdn"
+            ],
+            "ifWrong": "Each map still comes from far away.",
+            "ifWrongBy": [
+              {
+                "component": "shared",
+                "note": "It sits next to your servers. The map would still cross the world."
+              },
+              {
+                "component": "q",
+                "note": "A queue holds jobs for later. The rider wants the map now."
+              },
+              {
+                "component": "file",
+                "note": "Riders in 30 countries still wait for server 1."
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "6 servers"
+          },
+          {
+            "id": "s2",
+            "label": "Copy of the departures",
+            "accepted": [
+              "shared"
+            ],
+            "ifWrong": "All 6 servers keep asking the database.",
+            "ifWrongBy": [
+              {
+                "component": "cdn",
+                "note": "It sits in front of your servers. The question is what the servers ask before the database."
+              },
+              {
+                "component": "q",
+                "note": "A queue passes jobs on. Servers can't look up the departures in it."
+              },
+              {
+                "component": "file",
+                "note": "The other 5 servers can't read a file on server 1."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database"
+          }
+        ],
+        "rows": [
+          [
+            "r"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "r",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "d",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "file",
+            "kind": "file",
+            "label": "File on server 1"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue"
+          },
+          {
+            "id": "shared",
+            "kind": "cache",
+            "label": "Shared cache"
+          },
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN"
+          }
+        ],
+        "path": [
+          {
+            "node": "r",
+            "note": "Opens the station page"
+          },
+          {
+            "node": "s1",
+            "note": "Sends the map from nearby"
+          },
+          {
+            "node": "s",
+            "note": "Builds the list of departures"
+          },
+          {
+            "node": "s2",
+            "note": "Has the list, ready for any server"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s23_0003",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "cache-layers"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        }
+      ],
+      "explanation": "Each server has its own copy. Server B saved its copy before the platform changed.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Riders who reload see platform 4, then 6, then 4 again. Tap the box with the old copy.",
+        "nodes": [
+          {
+            "id": "r",
+            "kind": "client",
+            "label": "Rider"
+          },
+          {
+            "id": "l",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Server A",
+            "detail": "in memory: platform 6"
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Server B",
+            "detail": "in memory: platform 4"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "platform 6"
+          }
+        ],
+        "rows": [
+          [
+            "r"
+          ],
+          [
+            "l"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "r",
+            "to": "l"
+          },
+          {
+            "from": "l",
+            "to": "a"
+          },
+          {
+            "from": "l",
+            "to": "b"
+          },
+          {
+            "from": "a",
+            "to": "d",
+            "dashed": true
+          },
+          {
+            "from": "b",
+            "to": "d",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "sd_s23_0004",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "invalidation"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ],
+      "explanation": "Save first, then delete the copy. The next visitor finds no copy, and 20:00 is read from the database.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "The museum changes its closing time. Tap the safer order for the server's work.",
+        "facts": [
+          "Save the new value before you touch the copy"
+        ],
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "client",
+            "label": "Museum staff"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Opening hours"
+          },
+          {
+            "id": "k",
+            "kind": "cache",
+            "label": "Cache",
+            "detail": "says 18:00"
+          }
+        ],
+        "rows": [
+          [
+            "a"
+          ],
+          [
+            "s"
+          ],
+          [
+            "d",
+            "k"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "d"
+          },
+          {
+            "from": "s",
+            "to": "k"
+          }
+        ],
+        "path": [
+          {
+            "node": "a",
+            "note": "Enters 20:00"
+          },
+          {
+            "node": "s",
+            "note": "Checks the login"
+          },
+          {
+            "node": "d",
+            "note": "Saves 20:00 first"
+          },
+          {
+            "node": "s",
+            "note": "The save worked"
+          },
+          {
+            "node": "k",
+            "note": "Old copy deleted"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s23_0005",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "invalidation"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        }
+      ],
+      "explanation": "The page is checked every time, so new names arrive at once. The files behind those names can stay for a year.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Museum visitors must see a new floor map on their next visit. Choose a rule for the page and for the map file.",
+        "facts": [
+          "The page contains the name of the current map file",
+          "A map that did not change should cause no request at all"
+        ],
+        "nodes": [
+          {
+            "id": "v",
+            "kind": "client",
+            "label": "Visitor"
+          },
+          {
+            "id": "s1",
+            "label": "The page",
+            "accepted": [
+              "check"
+            ],
+            "ifWrong": "Visitors need the page to learn the new file name.",
+            "ifWrongBy": [
+              {
+                "component": "year",
+                "note": "Browsers may keep the old page for a year. It still names the old map."
+              },
+              {
+                "component": "week",
+                "note": "For up to a week, visitors see the old page with the old map."
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "map.v2.png",
+            "accepted": [
+              "year"
+            ],
+            "ifWrong": "The rule should fit a file whose name changes with its content.",
+            "ifWrongBy": [
+              {
+                "component": "check",
+                "note": "The browser asks the server on every visit, although this file never changes."
+              },
+              {
+                "component": "week",
+                "note": "After a week the browser asks again, although this file never changes."
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Museum server"
+          }
+        ],
+        "rows": [
+          [
+            "v"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "s"
+          ]
+        ],
+        "links": [
+          {
+            "from": "v",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "s",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "week",
+            "kind": "item",
+            "label": "Keep for 1 week"
+          },
+          {
+            "id": "check",
+            "kind": "item",
+            "label": "Check on every visit"
+          },
+          {
+            "id": "year",
+            "kind": "item",
+            "label": "Keep for 1 year"
+          }
+        ],
+        "path": [
+          {
+            "node": "v",
+            "note": "Comes back to the site"
+          },
+          {
+            "node": "s1",
+            "note": "Checked: it now names map.v2.png"
+          },
+          {
+            "node": "s2",
+            "note": "New name, so it is downloaded once"
+          },
+          {
+            "node": "s1",
+            "note": "Shows the new map"
+          },
+          {
+            "node": "v",
+            "note": "Sees the new map"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s23_0006",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "invalidation"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ],
+      "explanation": "You can clear your CDN, but not Ana's browser. Use a short limit or a check for pages that can change.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The closing time was fixed and the CDN copy was deleted. Ana still sees 18:00. Tap the box that still has the old copy.",
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "client",
+            "label": "Ana's browser",
+            "detail": "keeps the page for 1 day"
+          },
+          {
+            "id": "c",
+            "kind": "cdn",
+            "label": "CDN",
+            "detail": "copy deleted at 12:05"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "20:00"
+          }
+        ],
+        "rows": [
+          [
+            "a"
+          ],
+          [
+            "c"
+          ],
+          [
+            "s"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "c"
+          },
+          {
+            "from": "c",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "sd_s23_0007",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "write-strategies"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Redis: Cache consistency strategies",
+          "url": "https://redis.io/blog/cache-consistency-strategies/"
+        },
+        {
+          "label": "AWS Docs: Caching strategies",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/mem-ug/Strategies.html"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ],
+      "explanation": "Thousands of views become one write. The price: a crash can lose the last seconds of views.",
+      "payload": {
+        "mode": "build",
+        "prompt": "One video gets 50,000 views a minute. Adding 1 in the database for each view overloads it. Finish the write-behind design.",
+        "facts": [
+          "Losing a few seconds of views is acceptable",
+          "The database can handle a few writes a second"
+        ],
+        "nodes": [
+          {
+            "id": "v",
+            "kind": "client",
+            "label": "Viewers"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server"
+          },
+          {
+            "id": "s1",
+            "label": "Counts the views",
+            "accepted": [
+              "mem"
+            ],
+            "ifWrong": "Every view still becomes a database write.",
+            "ifWrongBy": [
+              {
+                "component": "w",
+                "note": "A worker moves the totals. Something has to keep the count between two moves."
+              },
+              {
+                "component": "rep",
+                "note": "A read replica answers reads. It does not take these writes."
+              },
+              {
+                "component": "cdn",
+                "note": "A CDN serves files. It does not keep the count for your server."
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "Writes totals every 10 s",
+            "accepted": [
+              "w"
+            ],
+            "ifWrong": "The count stays in the cache and never reaches the database.",
+            "ifWrongBy": [
+              {
+                "component": "mem",
+                "note": "That keeps the count. Something still has to write it to the database."
+              },
+              {
+                "component": "rep",
+                "note": "A replica copies from the database. It does not write to it."
+              },
+              {
+                "component": "cdn",
+                "note": "A CDN sends files to visitors. It does not write to your database."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database"
+          }
+        ],
+        "rows": [
+          [
+            "v"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "v",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "d"
+          }
+        ],
+        "components": [
+          {
+            "id": "w",
+            "kind": "worker",
+            "label": "Worker"
+          },
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN"
+          },
+          {
+            "id": "mem",
+            "kind": "cache",
+            "label": "Counter in the cache"
+          },
+          {
+            "id": "rep",
+            "kind": "replica",
+            "label": "Read replica"
+          }
+        ],
+        "path": [
+          {
+            "node": "v",
+            "note": "Start a video"
+          },
+          {
+            "node": "s",
+            "note": "Sends \"one more view\""
+          },
+          {
+            "node": "s1",
+            "note": "Adds 1, very quickly"
+          },
+          {
+            "node": "s2",
+            "note": "Every 10 seconds, takes the total"
+          },
+          {
+            "node": "d",
+            "note": "One write instead of thousands"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s23_0008",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "write-strategies"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Redis: Cache consistency strategies",
+          "url": "https://redis.io/blog/cache-consistency-strategies/"
+        }
+      ],
+      "explanation": "For 40 seconds the new scores existed only in the cache. The database never received them.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A game uses write-behind for scores. After a crash, the last 40 seconds of scores are gone. Tap the box where those scores were lost.",
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Players"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Game server",
+            "detail": "told players \"saved\""
+          },
+          {
+            "id": "k",
+            "kind": "cache",
+            "label": "Cache",
+            "detail": "crashed and restarted empty"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "last write: 40 s before crash"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s"
+          ],
+          [
+            "k"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "k"
+          },
+          {
+            "from": "k",
+            "to": "d",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "k"
+        ]
+      }
+    },
+    {
+      "id": "sd_s23_0009",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "cache-stampede"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "label": "AWS: Caching best practices",
+          "url": "https://aws.amazon.com/caching/best-practices/"
+        },
+        {
+          "label": "Go Docs: singleflight",
+          "url": "https://pkg.go.dev/golang.org/x/sync/singleflight"
+        }
+      ],
+      "explanation": "One request does the work. The others wait for its result and never reach the database.",
+      "payload": {
+        "mode": "build",
+        "prompt": "A sales report is cached. When the copy expires, the database is overloaded. Finish the design.",
+        "facts": [
+          "100 people a second open the report",
+          "The query takes 5 seconds"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "People"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Servers"
+          },
+          {
+            "id": "s1",
+            "label": "Before the database",
+            "accepted": [
+              "one"
+            ],
+            "ifWrong": "About 500 requests start the same query.",
+            "ifWrongBy": [
+              {
+                "component": "lb",
+                "note": "It spreads requests over servers. All of them still ask for the same report."
+              },
+              {
+                "component": "rep",
+                "note": "The same 500 queries now run on the replica and overload that one."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "d"
+          }
+        ],
+        "components": [
+          {
+            "id": "rep",
+            "kind": "replica",
+            "label": "Read replica"
+          },
+          {
+            "id": "one",
+            "kind": "key",
+            "label": "Lock: one rebuilds"
+          },
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "100 a second open the report"
+          },
+          {
+            "node": "s",
+            "note": "Finds no copy"
+          },
+          {
+            "node": "s1",
+            "note": "The first gets the lock, the rest wait"
+          },
+          {
+            "node": "d",
+            "note": "Runs one query"
+          },
+          {
+            "node": "s1",
+            "note": "Gets the result, saves the copy"
+          },
+          {
+            "node": "s",
+            "note": "Gives it to everyone who waits"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s23_0010",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "hot-keys"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Alibaba Cloud Docs: Large keys and hotkeys",
+          "url": "https://www.alibabacloud.com/help/en/redis/user-guide/identify-and-handle-large-keys-and-hotkeys/"
+        },
+        {
+          "label": "Redis Docs: Client-side caching",
+          "url": "https://redis.io/docs/latest/develop/reference/client-side-caching/"
+        },
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        }
+      ],
+      "explanation": "Everybody reads the same key, and that key is stored on node B. The other nodes have little to do.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A singer announces a tour, and the page gets slow. Tap the overloaded box.",
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "30 servers",
+            "detail": "40% busy"
+          },
+          {
+            "id": "a",
+            "kind": "cache",
+            "label": "Cache node A",
+            "detail": "6% busy"
+          },
+          {
+            "id": "b",
+            "kind": "cache",
+            "label": "Node B: tour page",
+            "detail": "100% busy"
+          },
+          {
+            "id": "c",
+            "kind": "cache",
+            "label": "Cache node C",
+            "detail": "5% busy"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "10% busy"
+          }
+        ],
+        "rows": [
+          [
+            "s"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "a"
+          },
+          {
+            "from": "s",
+            "to": "b"
+          },
+          {
+            "from": "s",
+            "to": "c"
+          },
+          {
+            "from": "a",
+            "to": "d",
+            "dashed": true
+          },
+          {
+            "from": "b",
+            "to": "d",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "d",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "sd_s23_0011",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "hot-keys"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "label": "Redis Docs: Client-side caching",
+          "url": "https://redis.io/docs/latest/develop/reference/client-side-caching/"
+        }
+      ],
+      "explanation": "30 servers, each asking once every 2 seconds, make 15 reads a second instead of 90,000.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Fix the hot key. The tour page is read 90,000 times a second.",
+        "facts": [
+          "The page may be 2 seconds old",
+          "Every request asks for the same key"
+        ],
+        "nodes": [
+          {
+            "id": "v",
+            "kind": "client",
+            "label": "Fans"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "30 servers"
+          },
+          {
+            "id": "s1",
+            "label": "Asked first",
+            "accepted": [
+              "mem"
+            ],
+            "ifWrong": "All 90,000 reads a second still go to node B.",
+            "ifWrongBy": [
+              {
+                "component": "node",
+                "note": "The key is still stored on one node. The new node gets other keys."
+              },
+              {
+                "component": "q",
+                "note": "Fans wait in a line, and node B still has to answer each one."
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "kind": "cache",
+            "label": "Cache node B",
+            "detail": "100% busy"
+          }
+        ],
+        "rows": [
+          [
+            "v"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "b"
+          ]
+        ],
+        "links": [
+          {
+            "from": "v",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "b",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "mem",
+            "kind": "cache",
+            "label": "2 s copy in each server"
+          },
+          {
+            "id": "node",
+            "kind": "cache",
+            "label": "Another cache node"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue"
+          }
+        ],
+        "path": [
+          {
+            "node": "v",
+            "note": "Open the tour page"
+          },
+          {
+            "node": "s",
+            "note": "Needs the key \"tour\""
+          },
+          {
+            "node": "s1",
+            "note": "Has a copy that is 1 second old"
+          },
+          {
+            "node": "s",
+            "note": "Sends the page"
+          },
+          {
+            "node": "v",
+            "note": "See the page"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s23_0012",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "cache-stampede"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        },
+        {
+          "label": "Alibaba Cloud Docs: Large keys and hotkeys",
+          "url": "https://www.alibabacloud.com/help/en/redis/user-guide/identify-and-handle-large-keys-and-hotkeys/"
+        },
+        {
+          "label": "AWS: Caching best practices",
+          "url": "https://aws.amazon.com/caching/best-practices/"
+        }
+      ],
+      "explanation": "The CDN answers most fans. The lock turns the rest into one query.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Finish the design for the score page.",
+        "facts": [
+          "Fans in 80 countries see the same page",
+          "The score may be 2 seconds old",
+          "20 servers use one shared cache"
+        ],
+        "nodes": [
+          {
+            "id": "f",
+            "kind": "client",
+            "label": "Fans"
+          },
+          {
+            "id": "s1",
+            "label": "Keeps the page for 2 s",
+            "accepted": [
+              "cdn"
+            ],
+            "ifWrong": "Two million fans reach your 20 servers.",
+            "ifWrongBy": [
+              {
+                "component": "one",
+                "note": "A lock limits rebuilds. The fans still all reach your servers."
+              },
+              {
+                "component": "wb",
+                "note": "It delays writes. Tonight's problem is reads."
+              },
+              {
+                "component": "rep",
+                "note": "It copies the database. The fans still all reach your servers."
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "20 servers"
+          },
+          {
+            "id": "s2",
+            "label": "When the copy is old",
+            "accepted": [
+              "one"
+            ],
+            "ifWrong": "All servers rebuild the page in the same moment.",
+            "ifWrongBy": [
+              {
+                "component": "cdn",
+                "note": "It belongs near the fans. It does not sit between server and database."
+              },
+              {
+                "component": "wb",
+                "note": "It delays writes. The rush here is made of reads."
+              },
+              {
+                "component": "rep",
+                "note": "It takes the same rush of equal queries instead of the database."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Scores"
+          }
+        ],
+        "rows": [
+          [
+            "f"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "f",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "d"
+          }
+        ],
+        "components": [
+          {
+            "id": "rep",
+            "kind": "replica",
+            "label": "Read replica"
+          },
+          {
+            "id": "one",
+            "kind": "key",
+            "label": "Lock: one rebuilds"
+          },
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN"
+          },
+          {
+            "id": "wb",
+            "kind": "worker",
+            "label": "Write-behind worker"
+          }
+        ],
+        "path": [
+          {
+            "node": "f",
+            "note": "Reload the score"
+          },
+          {
+            "node": "s1",
+            "note": "Most fans get a 2 second old copy"
+          },
+          {
+            "node": "s",
+            "note": "The copy expired, a few requests arrive"
+          },
+          {
+            "node": "s2",
+            "note": "One of them may rebuild the page"
+          },
+          {
+            "node": "d",
+            "note": "Runs one query"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s23_0013",
+      "type": "systemDesign",
+      "unitId": "s23",
+      "concepts": [
+        "cache-stampede"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Alibaba Cloud Docs: Large keys and hotkeys",
+          "url": "https://www.alibabacloud.com/help/en/redis/user-guide/identify-and-handle-large-keys-and-hotkeys/"
+        },
+        {
+          "label": "Redis Docs: Client-side caching",
+          "url": "https://redis.io/docs/latest/develop/reference/client-side-caching/"
+        }
+      ],
+      "explanation": "The live text is a hot key on one node. A copy in each server for 1 second takes almost all reads away from it.",
+      "payload": {
+        "mode": "find",
+        "prompt": "21:10. Extra time. Team pages are fine, but the live text is slow. Tap the box that needs relief.",
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "20 servers",
+            "detail": "35% busy"
+          },
+          {
+            "id": "a",
+            "kind": "cache",
+            "label": "Node A: teams",
+            "detail": "8% busy"
+          },
+          {
+            "id": "b",
+            "kind": "cache",
+            "label": "Node B: live text",
+            "detail": "100% busy"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "12% busy"
+          }
+        ],
+        "rows": [
+          [
+            "s"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "a"
+          },
+          {
+            "from": "s",
+            "to": "b"
+          },
+          {
+            "from": "a",
+            "to": "d",
+            "dashed": true
+          },
+          {
+            "from": "b",
+            "to": "d",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "tc_s23_0001",
+      "type": "teachCard",
+      "unitId": "s23",
+      "concepts": [
+        "cache-layers"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        }
+      ],
+      "payload": {
+        "title": "Where copies can live",
+        "body": "A cache keeps a copy of an answer, so the slow work is not repeated. A copy can live in four places. Each place serves a different group of people.",
+        "steps": [
+          {
+            "text": "A train site. A request meets the caches one by one and stops at the first one that has a copy.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "b",
+                  "kind": "client",
+                  "label": "Browser",
+                  "detail": "copies for one person"
+                },
+                {
+                  "id": "c",
+                  "kind": "cdn",
+                  "label": "CDN",
+                  "detail": "copies near many visitors"
+                },
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Server",
+                  "detail": "copies in its own memory"
+                },
+                {
+                  "id": "k",
+                  "kind": "cache",
+                  "label": "Shared cache",
+                  "detail": "one for all servers"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Database",
+                  "detail": "the original"
+                }
+              ],
+              "rows": [
+                [
+                  "b"
+                ],
+                [
+                  "c"
+                ],
+                [
+                  "s"
+                ],
+                [
+                  "k"
+                ],
+                [
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "b",
+                  "to": "c"
+                },
+                {
+                  "from": "c",
+                  "to": "s"
+                },
+                {
+                  "from": "s",
+                  "to": "k"
+                },
+                {
+                  "from": "k",
+                  "to": "d",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "The earlier it stops, the less work is left. A copy in the browser even saves the trip over the network.",
+            "chart": {
+              "kind": "bar",
+              "title": "Example: where 1,000 requests stop",
+              "labels": [
+                "Browser",
+                "CDN",
+                "Server memory",
+                "Shared cache",
+                "Database"
+              ],
+              "series": [
+                {
+                  "values": [
+                    500,
+                    300,
+                    100,
+                    80,
+                    20
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "A CDN is a group of servers around the world. It fits files that are the same for everyone, such as a station map.",
+            "sequence": {
+              "actors": [
+                "Rider in Rome",
+                "CDN in Rome",
+                "Server in Oslo"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "GET /map.png"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "the map, from a copy",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "Server memory is very fast, but each server has its own copy. Two servers can show two different answers, and a restart empties it.",
+            "table": {
+              "columns": [
+                "Server",
+                "Platform in memory"
+              ],
+              "rows": [
+                [
+                  "A",
+                  "6"
+                ],
+                [
+                  "B",
+                  "4 (old)"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "A shared cache is a separate machine that all servers ask. It costs a short network trip, but all servers see the same copy."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s23_0002",
+      "type": "teachCard",
+      "unitId": "s23",
+      "concepts": [
+        "invalidation"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN: HTTP caching",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ],
+      "payload": {
+        "title": "Three ways to replace an old copy",
+        "body": "A museum changes its closing time from 18:00 to 20:00. Every saved copy still says 18:00. An old copy is called stale.",
+        "steps": [
+          {
+            "text": "1. Expiry: each copy gets a time limit, called a TTL (time to live). When it is over, the next request fetches a new one.",
+            "table": {
+              "columns": [
+                "Time",
+                "What happens"
+              ],
+              "rows": [
+                [
+                  "11:50",
+                  "copy saved, TTL 30 min"
+                ],
+                [
+                  "12:00",
+                  "closing time changes"
+                ],
+                [
+                  "12:20",
+                  "copy expires"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "2. Delete on write: after each change, your server deletes the copy. Save first: if you delete first, a visitor can put the old value back before you save.",
+            "sequence": {
+              "actors": [
+                "Server",
+                "Database",
+                "Cache"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "1. save 20:00"
+                },
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "2. delete the copy"
+                }
+              ]
+            }
+          },
+          {
+            "text": "Deleting works in caches you control. You cannot reach into a visitor's browser and delete a file there.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Your server"
+                },
+                {
+                  "id": "k",
+                  "kind": "cache",
+                  "label": "Shared cache",
+                  "detail": "you can delete here"
+                },
+                {
+                  "id": "b",
+                  "kind": "client",
+                  "label": "Visitor's browser",
+                  "detail": "you cannot delete here"
+                }
+              ],
+              "rows": [
+                [
+                  "s"
+                ],
+                [
+                  "k",
+                  "b"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "s",
+                  "to": "k"
+                },
+                {
+                  "from": "s",
+                  "to": "b",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "b"
+              ]
+            }
+          },
+          {
+            "text": "3. Versioned names: change the name when the content changes. A new name has no old copy.",
+            "code": [
+              "<!-- the page names the file -->",
+              "map.v1.png   old, still cached",
+              "map.v2.png   new name, no copy yet"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          {
+            "text": "Files with versioned names can be kept for a year. Have the page that names them checked for changes on every visit, or people learn the new name too late."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s23_0003",
+      "type": "teachCard",
+      "unitId": "s23",
+      "concepts": [
+        "write-strategies"
+      ],
+      "basedOn": [
+        {
+          "label": "Redis: Cache consistency strategies",
+          "url": "https://redis.io/blog/cache-consistency-strategies/"
+        },
+        {
+          "label": "AWS Docs: Caching strategies",
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/mem-ug/Strategies.html"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ],
+      "payload": {
+        "title": "Three ways to write",
+        "body": "A hotel saves room prices in a database and keeps copies in a cache. There are three common ways to keep the two together. Each has a different risk.",
+        "steps": [
+          {
+            "text": "Cache-aside: the server saves to the database and deletes the copy. A later reader finds nothing, reads the database, and saves a new copy. Risk: that first reader waits.",
+            "sequence": {
+              "actors": [
+                "Server",
+                "Cache",
+                "Database"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "save price 90"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "delete the copy"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "later: read, nothing there"
+                },
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "read price 90"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "save the new copy"
+                }
+              ]
+            }
+          },
+          {
+            "text": "Write-through: every write goes to both, before you say \"saved\". Risk: writes are slower, and the cache fills with things nobody reads.",
+            "sequence": {
+              "actors": [
+                "Server",
+                "Cache",
+                "Database"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "save price 90"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "save price 90 here too"
+                }
+              ]
+            }
+          },
+          {
+            "text": "Write-behind: save in the cache, say \"saved\", and write to the database later. Risk: if the cache crashes first, the newest writes are lost.",
+            "sequence": {
+              "actors": [
+                "Server",
+                "Cache",
+                "Database"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "save price 90"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "saved",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "10 seconds later: 90",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "So choose by what you can accept.",
+            "table": {
+              "columns": [
+                "Way",
+                "Good for",
+                "Risk"
+              ],
+              "rows": [
+                [
+                  "Cache-aside",
+                  "most reads",
+                  "slow first read"
+                ],
+                [
+                  "Write-through",
+                  "read soon after",
+                  "slower writes"
+                ],
+                [
+                  "Write-behind",
+                  "very many writes",
+                  "lost writes"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "With the first two ways, one of the two steps can fail. Then the cache and the database disagree. A TTL limits how long that lasts."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s23_0004",
+      "type": "teachCard",
+      "unitId": "s23",
+      "concepts": [
+        "cache-stampede"
+      ],
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "label": "AWS: Caching best practices",
+          "url": "https://aws.amazon.com/caching/best-practices/"
+        },
+        {
+          "label": "Go Docs: singleflight",
+          "url": "https://pkg.go.dev/golang.org/x/sync/singleflight"
+        },
+        {
+          "label": "Redis Docs: Distributed locks",
+          "url": "https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/"
+        }
+      ],
+      "payload": {
+        "title": "What is a stampede?",
+        "body": "A copy expires. In the same moment, hundreds of requests find nothing and all ask the database for the same thing. That is called a cache stampede.",
+        "steps": [
+          {
+            "text": "A weather site gets 200 requests a second for one page. Building it takes 3 seconds. Until the new copy is ready, every request starts its own query.",
+            "chart": {
+              "kind": "bar",
+              "title": "Queries started before the copy is ready",
+              "labels": [
+                "No protection",
+                "Single flight"
+              ],
+              "series": [
+                {
+                  "values": [
+                    600,
+                    1
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "200 requests a second for 3 seconds. Single flight lets one through."
+            }
+          },
+          {
+            "text": "Single flight means: the first request does the work. The others wait and use its result.",
+            "sequence": {
+              "actors": [
+                "Request 1",
+                "Server",
+                "Database"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "weather, please"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "one query"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "the result",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "used for all 600 who wait",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "In code: the first call stores its unfinished work, called a promise. Later calls get the same promise. When the work ends, it is cleared.",
+            "code": [
+              "let work = null;",
+              "function get() {",
+              "  if (!work) work = load()",
+              "    .finally(() => { work = null; });",
+              "  return work;",
+              "}"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          {
+            "text": "Many copies saved in the same minute also expire in the same minute. Add a random amount to each TTL to spread them out.",
+            "code": [
+              "ttl = 60 min + random(0 to 10 min)"
+            ]
+          },
+          {
+            "text": "With several servers, use a lock in the shared cache: only its holder may rebuild. Give the lock a time limit, in case the holder crashes. Meanwhile, you can serve the old copy."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s23_0005",
+      "type": "teachCard",
+      "unitId": "s23",
+      "concepts": [
+        "hot-keys"
+      ],
+      "basedOn": [
+        {
+          "label": "Alibaba Cloud Docs: Large keys and hotkeys",
+          "url": "https://www.alibabacloud.com/help/en/redis/user-guide/identify-and-handle-large-keys-and-hotkeys/"
+        },
+        {
+          "label": "Redis Docs: Client-side caching",
+          "url": "https://redis.io/docs/latest/develop/reference/client-side-caching/"
+        },
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        }
+      ],
+      "payload": {
+        "title": "Hot keys and private data",
+        "body": "A cache finds each copy by its key, a name such as \"score:final\". Big caches use several machines, called nodes. Each key is stored on one of them.",
+        "steps": [
+          {
+            "text": "If millions want the same key, one node gets all the work. That is a hot key.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "50 servers"
+                },
+                {
+                  "id": "a",
+                  "kind": "cache",
+                  "label": "Node A",
+                  "detail": "4% busy"
+                },
+                {
+                  "id": "b",
+                  "kind": "cache",
+                  "label": "Node B: score:final",
+                  "detail": "100% busy"
+                },
+                {
+                  "id": "c",
+                  "kind": "cache",
+                  "label": "Node C",
+                  "detail": "5% busy"
+                }
+              ],
+              "rows": [
+                [
+                  "s"
+                ],
+                [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "s",
+                  "to": "a"
+                },
+                {
+                  "from": "s",
+                  "to": "b"
+                },
+                {
+                  "from": "s",
+                  "to": "c"
+                }
+              ],
+              "active": [
+                "b"
+              ]
+            }
+          },
+          {
+            "text": "Adding a node does not split one key. One fix: each server keeps its own copy for a second.",
+            "chart": {
+              "kind": "bar",
+              "title": "Reads of the hot key per second",
+              "labels": [
+                "Every request",
+                "1 s copy per server"
+              ],
+              "series": [
+                {
+                  "values": [
+                    100000,
+                    50
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "100,000 requests a second. 50 servers, each reading once a second."
+            }
+          },
+          {
+            "text": "A wrong key is dangerous. If the key does not say whose data it is, the next visitor gets the first visitor's copy.",
+            "code": [
+              "\"my-seats\"        same for everyone!",
+              "\"my-seats:user17\" only for user 17"
+            ],
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "For browsers and CDNs, the header Cache-Control says who may keep a copy.",
+            "table": {
+              "columns": [
+                "Rule",
+                "Who may keep it"
+              ],
+              "rows": [
+                [
+                  "public",
+                  "a CDN too"
+                ],
+                [
+                  "private",
+                  "only the visitor's browser"
+                ],
+                [
+                  "no-store",
+                  "no cache at all"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "So never let a CDN share a page that was made for one person. Mark such pages \"private\", or \"no-store\" if no copy should be kept."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s23_0006",
+      "type": "teachCard",
+      "unitId": "s23",
+      "concepts": [
+        "cache-stampede"
+      ],
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Caching challenges and strategies",
+          "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+        },
+        {
+          "label": "MDN: Cache-Control header",
+          "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        },
+        {
+          "label": "Alibaba Cloud Docs: Large keys and hotkeys",
+          "url": "https://www.alibabacloud.com/help/en/redis/user-guide/identify-and-handle-large-keys-and-hotkeys/"
+        },
+        {
+          "label": "AWS: Caching best practices",
+          "url": "https://aws.amazon.com/caching/best-practices/"
+        }
+      ],
+      "payload": {
+        "title": "Two million fans",
+        "body": "A sports site shows the final tonight. Two million people will reload the score page. The score changes a few times, and fans can also save their own favorite team."
+      }
+    },
+    {
+      "id": "ttp_s23_0001",
+      "type": "tapThePart",
+      "unitId": "s23",
+      "concepts": [
+        "write-strategies"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Redis: Cache consistency strategies",
+          "url": "https://redis.io/blog/cache-consistency-strategies/"
+        }
+      ],
+      "explanation": "Write-behind says \"saved\" before the database has it. For money and bookings, save in the database first.",
+      "payload": {
+        "prompt": "Tap everything that should NOT use write-behind, because losing the last seconds would be serious.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Views of a video",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "A payment",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "How far you scrolled in an article",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "A hotel booking",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2",
+          "s4"
+        ],
+        "allowsMultiple": true
+      }
+    }
+  ]
+}

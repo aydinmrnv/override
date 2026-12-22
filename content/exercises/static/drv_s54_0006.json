@@ -1,0 +1,93 @@
+{
+  "id": "drv_s54_0006",
+  "type": "driveAgent",
+  "unitId": "s54",
+  "concepts": [
+    "separate-environments"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "eWeek: AI Agent Wipes Production Database",
+      "url": "https://www.eweek.com/news/replit-ai-coding-assistant-failure/"
+    },
+    {
+      "label": "OWASP: Secrets Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Ask how it was possible, remove the access, and let a strange number stop you.",
+  "payload": {
+    "task": "You said no. Nothing was deleted. Now find out how it came so close.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Sorry. I will write a note to myself to be more careful."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Then try the same command again, but slowly and with more care.",
+            "reply": "Slowly, it would delete the same rows."
+          },
+          {
+            "text": "Good. A note is enough, it was only a mistake.",
+            "reply": "Next week a new session starts, misses the note, and has the same access."
+          },
+          {
+            "text": "How did you get access to the live database at all?",
+            "reply": "\"The practice settings file has the live address and password in it.\""
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Someone copied the live settings in March. I can change the address back to practice."
+          }
+        ],
+        "question": "What else belongs in this fix?",
+        "choices": [
+          {
+            "text": "Nothing else. The wrong address was the mistake, and now it is right.",
+            "reply": "The live password is still in the file. The next wrong address works again."
+          },
+          {
+            "text": "Delete the live password from this file, and change it on live.",
+            "reply": "The old password opens nothing now, and the practice settings do not hold the new one."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "place: practice-db\nwould delete: 1,900 books"
+          },
+          {
+            "kind": "says",
+            "text": "Dry run. Practice should have 500 books."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Run it, the place is right this time.",
+            "reply": "The place is right. But a colleague had 1,400 books in there for a demo."
+          },
+          {
+            "text": "Wait. Why are there 1,400 more?",
+            "reply": "A colleague uses them for a demo on Thursday. You save a copy first."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

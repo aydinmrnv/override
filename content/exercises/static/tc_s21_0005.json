@@ -1,0 +1,256 @@
+{
+  "id": "tc_s21_0005",
+  "type": "teachCard",
+  "unitId": "s21",
+  "concepts": [
+    "match-part-to-symptom"
+  ],
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+    }
+  ],
+  "payload": {
+    "title": "One symptom, one part",
+    "body": "Each part solves a certain problem. It also costs money and can break, so add one, then measure again.",
+    "steps": [
+      {
+        "text": "A language school has an app with audio lessons. These are the parts it could add, and the symptom each one fits.",
+        "table": {
+          "columns": [
+            "Symptom",
+            "Part"
+          ],
+          "rows": [
+            [
+              "App server is full",
+              "Load balancer, 2nd server"
+            ],
+            [
+              "Same question all day",
+              "Cache"
+            ],
+            [
+              "Files slow far away",
+              "CDN"
+            ],
+            [
+              "User waits for slow work",
+              "Queue and worker"
+            ],
+            [
+              "Many different reads",
+              "Read replica"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A cache keeps an answer ready to use again. A CDN keeps copies of files, such as audio, on servers near the listeners.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "l",
+              "kind": "client",
+              "label": "Listener in Chile"
+            },
+            {
+              "id": "c",
+              "kind": "cdn",
+              "label": "CDN in Chile",
+              "detail": "has a copy of the audio"
+            },
+            {
+              "id": "s",
+              "kind": "storage",
+              "label": "Audio files in Spain"
+            }
+          ],
+          "rows": [
+            [
+              "l"
+            ],
+            [
+              "c"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "l",
+              "to": "c"
+            },
+            {
+              "from": "c",
+              "to": "s",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "A load balancer shares the requests between app servers that all do the same job.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "l",
+              "kind": "client",
+              "label": "Listeners"
+            },
+            {
+              "id": "b",
+              "kind": "loadBalancer",
+              "label": "Load balancer"
+            },
+            {
+              "id": "x",
+              "kind": "server",
+              "label": "App server 1"
+            },
+            {
+              "id": "y",
+              "kind": "server",
+              "label": "App server 2"
+            }
+          ],
+          "rows": [
+            [
+              "l"
+            ],
+            [
+              "b"
+            ],
+            [
+              "x",
+              "y"
+            ]
+          ],
+          "links": [
+            {
+              "from": "l",
+              "to": "b"
+            },
+            {
+              "from": "b",
+              "to": "x"
+            },
+            {
+              "from": "b",
+              "to": "y"
+            }
+          ],
+          "active": [
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "A queue holds slow jobs. The user gets an answer now, and a worker, a program in the background, does the job later.",
+        "sequence": {
+          "actors": [
+            "Teacher",
+            "App",
+            "Worker"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Upload a lesson"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Job for the transcript, via the queue"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Saved",
+              "dashed": true
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "Done, 40 s later",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "A read replica is a copy of the database that answers questions. New data goes to the main database, and the copy is often slightly behind.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "App server"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Main database",
+              "detail": "all changes"
+            },
+            {
+              "id": "r",
+              "kind": "replica",
+              "label": "Read replica",
+              "detail": "questions"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "d",
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "d"
+            },
+            {
+              "from": "s",
+              "to": "r"
+            },
+            {
+              "from": "d",
+              "to": "r",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "r"
+          ]
+        }
+      }
+    ]
+  }
+}

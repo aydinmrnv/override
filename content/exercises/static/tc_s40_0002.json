@@ -1,0 +1,175 @@
+{
+  "id": "tc_s40_0002",
+  "type": "teachCard",
+  "unitId": "s40",
+  "concepts": [
+    "images-layers"
+  ],
+  "basedOn": [
+    {
+      "label": "Docker Docs: How image layers and the build cache work",
+      "url": "https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/"
+    },
+    {
+      "label": "Docker Docs: What is a container?",
+      "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+    },
+    {
+      "label": "Docker Docs: Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    }
+  ],
+  "payload": {
+    "title": "Three words that get mixed up",
+    "body": "A Dockerfile is a recipe: a text file with steps. Building it gives an image: a finished package. Starting the image gives a container: the running app.",
+    "steps": [
+      {
+        "text": "Each build gives one image. From one image you can start many containers.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "r",
+              "kind": "file",
+              "label": "Dockerfile",
+              "detail": "the recipe"
+            },
+            {
+              "id": "i",
+              "kind": "storage",
+              "label": "Image",
+              "detail": "the package"
+            },
+            {
+              "id": "a",
+              "kind": "item",
+              "label": "Container 1"
+            },
+            {
+              "id": "b",
+              "kind": "item",
+              "label": "Container 2"
+            }
+          ],
+          "rows": [
+            [
+              "r"
+            ],
+            [
+              "i"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "r",
+              "to": "i"
+            },
+            {
+              "from": "i",
+              "to": "a"
+            },
+            {
+              "from": "i",
+              "to": "b"
+            }
+          ],
+          "active": [
+            "i"
+          ]
+        }
+      },
+      {
+        "text": "FROM names the image to start from, called the base. COPY adds files. RUN does something during the build, here npm ci installs the libraries; CMD runs each time a container starts.",
+        "code": [
+          "FROM node:22",
+          "COPY . .",
+          "RUN npm ci",
+          "CMD [\"node\", \"server.js\"]"
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "Each step that changes files adds a layer on top of the others. Finished layers do not change. Images with the same base share its layers, so they are stored once.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "item",
+              "label": "Your code"
+            },
+            {
+              "id": "b",
+              "kind": "item",
+              "label": "Libraries"
+            },
+            {
+              "id": "c",
+              "kind": "item",
+              "label": "Base: system and runtime"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "b"
+            },
+            {
+              "from": "b",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "Images are kept in a registry: a store for images. Your computer pushes an image there, and a server pulls it.",
+        "sequence": {
+          "actors": [
+            "Laptop",
+            "Registry",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "push birds:32"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "pull birds:32"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "the image",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "What a running container writes to its own files does not go back into the image. To change the image, change the recipe and build again."
+      }
+    ]
+  }
+}

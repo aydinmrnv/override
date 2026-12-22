@@ -1,0 +1,154 @@
+{
+  "id": "tc_s24_0003",
+  "type": "teachCard",
+  "unitId": "s24",
+  "concepts": [
+    "partition-order"
+  ],
+  "basedOn": [
+    {
+      "label": "Apache Kafka: Introduction",
+      "url": "https://kafka.apache.org/40/getting-started/introduction/"
+    },
+    {
+      "label": "Confluent: Kafka partitions",
+      "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+    },
+    {
+      "label": "Cloudera Docs: Record order and assignment",
+      "url": "https://docs.cloudera.com/runtime/7.3.4/kafka-overview/topics/kafka-overview-record-order-assignment.html"
+    },
+    {
+      "label": "Confluent Docs: Choose and change the partition count",
+      "url": "https://docs.confluent.io/kafka/operations-tools/partition-determination.html"
+    },
+    {
+      "label": "Confluent: Kafka partition key",
+      "url": "https://confluent.io/learn/kafka-partition-key"
+    },
+    {
+      "label": "Apache Kafka: Design",
+      "url": "https://kafka.apache.org/40/design/design/"
+    }
+  ],
+  "payload": {
+    "title": "Order for each key",
+    "body": "A parcel is \"packed\", then \"sent\", then \"delivered\". If \"sent\" is handled after \"delivered\", the customer sees nonsense. Order matters for each parcel, not between parcels.",
+    "steps": [
+      {
+        "text": "One log with one reader keeps everything in order, but only as fast as that reader. So a big log is split into parts, called partitions, each with its own reader.",
+        "chart": {
+          "kind": "bar",
+          "title": "Events handled per second",
+          "labels": [
+            "1 partition",
+            "4 partitions",
+            "8 partitions"
+          ],
+          "series": [
+            {
+              "values": [
+                500,
+                2000,
+                4000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Each partition has one reader that handles 500 events a second."
+        }
+      },
+      {
+        "text": "Order is kept inside a partition. Between two partitions there is no order: one reader can be faster than the other.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "server",
+              "label": "Parcel service"
+            },
+            {
+              "id": "a",
+              "kind": "queue",
+              "label": "Partition 1",
+              "detail": "parcel 7: packed, sent"
+            },
+            {
+              "id": "b",
+              "kind": "queue",
+              "label": "Partition 2",
+              "detail": "parcel 8: packed"
+            },
+            {
+              "id": "x",
+              "kind": "worker",
+              "label": "Reader 1"
+            },
+            {
+              "id": "y",
+              "kind": "worker",
+              "label": "Reader 2"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "a",
+              "b"
+            ],
+            [
+              "x",
+              "y"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "a"
+            },
+            {
+              "from": "p",
+              "to": "b"
+            },
+            {
+              "from": "a",
+              "to": "x"
+            },
+            {
+              "from": "b",
+              "to": "y"
+            }
+          ],
+          "active": [
+            "a"
+          ]
+        }
+      },
+      {
+        "text": "Each event has a key. Events with the same key go to the same partition. With the parcel number as key, each parcel stays in order.",
+        "code": [
+          "key: parcel 7   -> partition 1",
+          "key: parcel 8   -> partition 2",
+          "key: parcel 7   -> partition 1"
+        ],
+        "highlight": [
+          0,
+          2
+        ]
+      },
+      {
+        "text": "The partition is calculated from the key and the number of partitions. Here is a simple version: % gives the rest after dividing. If you change the 3, keys can move.",
+        "code": [
+          "partition = parcel % 3",
+          "7 % 3 = 1",
+          "8 % 3 = 2"
+        ]
+      },
+      {
+        "text": "Choose a key with many different values. If most events have the same key, one partition gets most of the work."
+      }
+    ]
+  }
+}

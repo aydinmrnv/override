@@ -1,0 +1,71 @@
+{
+  "id": "sd_s21_0005",
+  "type": "systemDesign",
+  "unitId": "s21",
+  "concepts": [
+    "separate-database"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+      "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+    },
+    {
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+    }
+  ],
+  "explanation": "400 trips of 1 ms are 400 ms. Let the app ask one question that returns the whole list.",
+  "payload": {
+    "mode": "find",
+    "prompt": "After the move, the class list takes 0.4 seconds longer. Tap the box to change.",
+    "facts": [
+      "One trip to the database takes 1 ms",
+      "The questions go one after another"
+    ],
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "client",
+        "label": "Members"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App server",
+        "detail": "asks 400 questions per page"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database server",
+        "detail": "10% busy, answers fast"
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "a"
+    ]
+  }
+}

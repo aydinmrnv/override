@@ -1,0 +1,186 @@
+{
+  "id": "sd_s57_0008",
+  "type": "systemDesign",
+  "unitId": "s57",
+  "concepts": [
+    "grounding"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Working with the Messages API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    },
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "label": "Claude Docs: Stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    },
+    {
+      "label": "Gemini API Docs: Structured outputs",
+      "url": "https://ai.google.dev/gemini-api/docs/structured-output"
+    }
+  ],
+  "explanation": "Facts go in before the call, and checks come after it.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the design of the button.",
+    "facts": [
+      "The draft must use the real rental",
+      "A broken draft must not reach the support page"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Support page"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server"
+      },
+      {
+        "id": "s1",
+        "label": "Gives the facts",
+        "accepted": [
+          "db"
+        ],
+        "ifWrong": "The model has to guess the bike, the dates, and the price.",
+        "ifWrongBy": [
+          {
+            "component": "chk",
+            "note": "There is nothing to check yet. The model needs facts first."
+          },
+          {
+            "component": "cdn",
+            "note": "It holds files such as photos, not the rental of this customer."
+          },
+          {
+            "component": "q",
+            "note": "A line of jobs has no facts about this rental."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "s2",
+        "label": "Before it is shown",
+        "accepted": [
+          "chk"
+        ],
+        "ifWrong": "A draft that was cut off is shown as if it were complete.",
+        "ifWrongBy": [
+          {
+            "component": "db",
+            "note": "It holds facts about rentals. It does not look at the draft."
+          },
+          {
+            "component": "cdn",
+            "note": "It would deliver the broken draft quickly."
+          },
+          {
+            "component": "q",
+            "note": "The broken draft arrives a little later."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "m"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "a"
+      }
+    ],
+    "components": [
+      {
+        "id": "chk",
+        "kind": "tool",
+        "label": "Checks in your code"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Rentals and rules"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Job queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Clicks \"Draft a reply\""
+      },
+      {
+        "node": "s",
+        "note": "Needs facts for rental 52"
+      },
+      {
+        "node": "s1",
+        "note": "City bike, 2 days, 30 euros"
+      },
+      {
+        "node": "s",
+        "note": "Sends the email and the facts"
+      },
+      {
+        "node": "m",
+        "note": "Writes the draft"
+      },
+      {
+        "node": "s2",
+        "note": "Complete, and all fields are there"
+      },
+      {
+        "node": "a",
+        "note": "Shows the draft"
+      }
+    ]
+  }
+}

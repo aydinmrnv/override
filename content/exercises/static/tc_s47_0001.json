@@ -1,0 +1,155 @@
+{
+  "id": "tc_s47_0001",
+  "type": "teachCard",
+  "unitId": "s47",
+  "concepts": [
+    "session-or-token"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Session Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: JSON Web Token",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html"
+    }
+  ],
+  "payload": {
+    "title": "Two ways to remember a login",
+    "body": "After login, each request must show who sent it. There are two common ways. They differ in where the information is kept.",
+    "steps": [
+      {
+        "text": "A session works like a coat check. The browser holds a random number, and the server has the list that says whose number it is.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Browser",
+              "detail": "number 7f3"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Server"
+            },
+            {
+              "id": "l",
+              "kind": "database",
+              "label": "Session list",
+              "detail": "7f3 = Ana"
+            }
+          ],
+          "rows": [
+            [
+              "b"
+            ],
+            [
+              "s"
+            ],
+            [
+              "l"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "l"
+            }
+          ],
+          "active": [
+            "l"
+          ]
+        }
+      },
+      {
+        "text": "A token works like a signed pass. The facts are inside it, so the server needs no list. JWT is a common format.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Browser",
+              "detail": "\"Ana, until 15:00\", signed"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Server",
+              "detail": "checks the signature"
+            }
+          ],
+          "rows": [
+            [
+              "b"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "The signature is made with a key. If someone changes one letter in the token, it no longer fits, and the server refuses it. But whoever has a signed token can usually read it.",
+        "flow": {
+          "items": [
+            "Name changed",
+            "Signature does not fit",
+            "Refused"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Logout shows the difference. A session ends when you delete it from the list. A plain token stays valid until its end time, unless you keep a list of cancelled tokens.",
+        "sequence": {
+          "actors": [
+            "Copied login",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Session 7f3, after logout"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Refused, not on the list",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Token, after logout"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Accepted until 15:00",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Give each login two end times: one after a time without activity, and one for its total age. For a normal website, server sessions are a good start."
+      }
+    ]
+  }
+}

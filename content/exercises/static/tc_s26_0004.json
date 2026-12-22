@@ -1,0 +1,180 @@
+{
+  "id": "tc_s26_0004",
+  "type": "teachCard",
+  "unitId": "s26",
+  "concepts": [
+    "service-boundaries"
+  ],
+  "basedOn": [
+    {
+      "label": "Microservices.io: Database per service",
+      "url": "https://microservices.io/patterns/data/database-per-service"
+    },
+    {
+      "label": "Microservices.io: Shared database",
+      "url": "https://microservices.io/patterns/data/shared-database.html"
+    },
+    {
+      "label": "Martin Fowler: Microservice Trade-Offs",
+      "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+    },
+    {
+      "label": "James Lewis and Martin Fowler: Microservices",
+      "url": "https://www.martinfowler.com/articles/microservices.html"
+    }
+  ],
+  "payload": {
+    "title": "Who owns the data?",
+    "body": "A cinema company splits its app into services. The most important question is not \"how small?\" but \"which data belongs to whom?\"",
+    "steps": [
+      {
+        "text": "If two services use the same table, they are still tied together. The film team renames a column, and the ticket service breaks.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "f",
+              "kind": "service",
+              "label": "Films",
+              "detail": "renames a column"
+            },
+            {
+              "id": "t",
+              "kind": "service",
+              "label": "Tickets",
+              "detail": "broken since then"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Shared table: shows"
+            }
+          ],
+          "rows": [
+            [
+              "f",
+              "t"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "f",
+              "to": "d"
+            },
+            {
+              "from": "t",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "So each service owns its data. Others do not read its tables. They ask through its API, the set of requests that a service answers.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "t",
+              "kind": "service",
+              "label": "Tickets"
+            },
+            {
+              "id": "f",
+              "kind": "service",
+              "label": "Films",
+              "detail": "answers GET /shows/5"
+            },
+            {
+              "id": "x",
+              "kind": "database",
+              "label": "Tickets data"
+            },
+            {
+              "id": "y",
+              "kind": "database",
+              "label": "Films data"
+            }
+          ],
+          "rows": [
+            [
+              "t",
+              "f"
+            ],
+            [
+              "x",
+              "y"
+            ]
+          ],
+          "links": [
+            {
+              "from": "t",
+              "to": "f"
+            },
+            {
+              "from": "t",
+              "to": "x"
+            },
+            {
+              "from": "f",
+              "to": "y"
+            }
+          ],
+          "active": [
+            "f"
+          ]
+        }
+      },
+      {
+        "text": "Cut by job, not by technical layer. With the first cut, a new discount usually changes one service. With the second, almost every feature changes all three.",
+        "table": {
+          "columns": [
+            "Cut",
+            "Services"
+          ],
+          "rows": [
+            [
+              "By job",
+              "Films, Tickets, Snacks"
+            ],
+            [
+              "By layer",
+              "Screens, Rules, Data"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "The price: one query can no longer join the data of both. A service can ask the other one, or keep a small copy that is updated by messages. That copy can be a little old.",
+        "sequence": {
+          "actors": [
+            "Films",
+            "Tickets",
+            "Tickets data"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "show 5 moved to 20:30"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "update my small copy"
+            }
+          ]
+        }
+      },
+      {
+        "text": "A warning sign: two services that almost always have to change together. They are probably one service, and you can join them again."
+      }
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "id": "drv_s58_0006",
+  "type": "driveAgent",
+  "unitId": "s58",
+  "concepts": [
+    "agent-limits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "label": "Claude Docs: How tool use works",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+    },
+    {
+      "label": "Temporal: Idempotency and durable execution",
+      "url": "https://temporal.io/blog/idempotency-and-durable-execution"
+    }
+  ],
+  "explanation": "Clear errors, proof from the tools, and the same key on every try.",
+  "payload": {
+    "task": "The first real trips.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "search_hotels(city: \"Lisbon\")"
+          },
+          {
+            "kind": "output",
+            "text": "error 422"
+          },
+          {
+            "kind": "runs",
+            "text": "search_hotels(city: \"Lisbon\")"
+          },
+          {
+            "kind": "output",
+            "text": "error 422"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Make the error say what is missing: \"Add check_in, YYYY-MM-DD.\"",
+            "reply": "The next call has a date, and three hotels come back."
+          },
+          {
+            "text": "Tell the model in the prompt to try harder.",
+            "reply": "It sends the same call again. It does not know what is wrong."
+          },
+          {
+            "text": "Hide the error and return an empty list instead.",
+            "reply": "The agent tells the traveler that Lisbon has no hotels."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Your hotel is booked!"
+          },
+          {
+            "kind": "output",
+            "text": "calls: search_hotels, search_trains"
+          }
+        ],
+        "question": "What do you change?",
+        "choices": [
+          {
+            "text": "Add \"never say something untrue\" to the prompt.",
+            "reply": "It may happen less often. Nothing checks it when it does."
+          },
+          {
+            "text": "Leave it. The agent will surely book the hotel later on.",
+            "reply": "The run has ended. The traveler arrives and has no room."
+          },
+          {
+            "text": "Show \"booked\" only when the booking tool returned OK.",
+            "reply": "The traveler sees \"Not booked yet. Shall I book it?\""
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "book_hotel: sent, no result saved\n(server restarted)"
+          },
+          {
+            "kind": "says",
+            "text": "The hotel service accepts keys and returns the first booking if a key repeats."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Tell the traveler that the booking has failed.",
+            "reply": "Perhaps it worked. Then a room is paid for that nobody uses."
+          },
+          {
+            "text": "Book again with a new key, so that a room is certain.",
+            "reply": "Now there may be two rooms, and two bills."
+          },
+          {
+            "text": "Book again with the same key, then save the result.",
+            "reply": "The service returns the first booking. One room, one bill."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "id": "rq_s26_0001",
+  "type": "runQuery",
+  "unitId": "s26",
+  "concepts": [
+    "cost-of-split"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenTelemetry Docs: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    },
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    }
+  ],
+  "explanation": "In this request, the hotel service was slow. The 3,500 ms of flights belong to a different request.",
+  "payload": {
+    "prompt": "Request \"a81\" was slow. Complete the query that shows its steps, the slowest first.",
+    "tables": [
+      {
+        "name": "steps",
+        "columns": [
+          "trace",
+          "service",
+          "ms"
+        ],
+        "rows": [
+          [
+            "a81",
+            "flights",
+            "120"
+          ],
+          [
+            "a81",
+            "hotels",
+            "2900"
+          ],
+          [
+            "a81",
+            "reviews",
+            "80"
+          ],
+          [
+            "b22",
+            "flights",
+            "3500"
+          ],
+          [
+            "b22",
+            "hotels",
+            "90"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT service, ms",
+      "FROM steps",
+      "WHERE {{0}}",
+      "ORDER BY ms {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "trace = 'a81'",
+          "trace = 'b22'",
+          "service = 'a81'"
+        ]
+      },
+      {
+        "options": [
+          "ASC",
+          "DESC"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "service",
+          "ms"
+        ],
+        "rows": [
+          [
+            "reviews",
+            "80"
+          ],
+          [
+            "flights",
+            "120"
+          ],
+          [
+            "hotels",
+            "2900"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "service",
+          "ms"
+        ],
+        "rows": [
+          [
+            "hotels",
+            "2900"
+          ],
+          [
+            "flights",
+            "120"
+          ],
+          [
+            "reviews",
+            "80"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "service",
+          "ms"
+        ],
+        "rows": [
+          [
+            "hotels",
+            "90"
+          ],
+          [
+            "flights",
+            "3500"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "service",
+          "ms"
+        ],
+        "rows": [
+          [
+            "flights",
+            "3500"
+          ],
+          [
+            "hotels",
+            "90"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "service",
+          "ms"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "service",
+          "ms"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

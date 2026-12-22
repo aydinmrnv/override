@@ -1,0 +1,140 @@
+{
+  "id": "tc_s47_0003",
+  "type": "teachCard",
+  "unitId": "s47",
+  "concepts": [
+    "second-factor"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Authentication",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+    },
+    {
+      "label": "FIDO Alliance: Passkeys",
+      "url": "https://fidoalliance.org/passkeys/"
+    },
+    {
+      "label": "OWASP: Multifactor Authentication",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html"
+    },
+    {
+      "label": "RFC 6238: Time-based one-time passwords",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6238"
+    },
+    {
+      "label": "MDN: Passkeys",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Passkeys"
+    },
+    {
+      "label": "Okta: Uncloaking VoidProxy",
+      "url": "https://sec.okta.com/articles/uncloakingvoidproxy/"
+    }
+  ],
+  "payload": {
+    "title": "When the password is not enough",
+    "body": "Passwords get guessed, stolen, and used on several sites. A second proof helps: something you have, such as your phone, besides something you know.",
+    "steps": [
+      {
+        "text": "One kind of proof is a code that works once. It comes by text message, or from an authenticator app. The app and the server share a secret from the setup, and both compute a new code from it, usually every 30 seconds.",
+        "flow": {
+          "items": [
+            "Shared secret + time",
+            "App shows 481 220",
+            "Server computes 481 220",
+            "Same: OK"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Codes have a weak spot. A fake page can ask for the password and the code, and quickly use both on the real site. Tricking people with a fake page is called phishing.",
+        "sequence": {
+          "actors": [
+            "You",
+            "Fake page",
+            "Real site"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Password and code 481 220"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "The same, a second later"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "Welcome",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "A passkey is a pair of keys made for one website. The private key stays with you, on your device or in your password manager. The site stores only the public key, which can check a proof but not make one.",
+        "sequence": {
+          "actors": [
+            "Your device",
+            "Real site"
+          ],
+          "messages": [
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Prove it: sign this number"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Signed, after your face or PIN"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Fits the public key, welcome",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "On a fake page, the address is different, so your device offers no passkey for it. There is no code that you could type in by mistake.",
+        "table": {
+          "columns": [
+            "Second proof",
+            "Stolen password",
+            "Fake page"
+          ],
+          "rows": [
+            [
+              "Code by text",
+              "stops it",
+              "can be tricked"
+            ],
+            [
+              "Authenticator app",
+              "stops it",
+              "can be tricked"
+            ],
+            [
+              "Passkey",
+              "stops it",
+              "stops it"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "A passkey can also replace the password. Whatever you choose, plan for a lost phone: recovery codes to keep on paper, or a second passkey."
+      }
+    ]
+  }
+}

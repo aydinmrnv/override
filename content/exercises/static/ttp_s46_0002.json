@@ -1,0 +1,52 @@
+{
+  "id": "ttp_s46_0002",
+  "type": "tapThePart",
+  "unitId": "s46",
+  "concepts": [
+    "leaked-keys"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Vite Docs: Env Variables and Modes",
+      "url": "https://vite.dev/guide/env-and-mode"
+    },
+    {
+      "label": "Stripe Docs: API keys",
+      "url": "https://docs.stripe.com/keys"
+    }
+  ],
+  "explanation": "The name says public, the value is secret. The database address has no PUBLIC_, so it is not copied into the page.",
+  "payload": {
+    "prompt": "PUBLIC_ settings are copied into the page. pk_ is a publishable key, sk_ is a secret key. Tap the line that leaks.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "PUBLIC_SITE_NAME=Invite",
+        "role": "source"
+      },
+      {
+        "id": "s2",
+        "text": "PUBLIC_MAP_KEY=pk_31",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "PUBLIC_CARD_KEY=sk_70",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "DATABASE_URL=postgres://...",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s3"
+    ],
+    "allowsMultiple": false
+  }
+}

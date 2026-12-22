@@ -1,0 +1,194 @@
+{
+  "id": "rq_s52_0003",
+  "type": "runQuery",
+  "unitId": "s52",
+  "concepts": [
+    "hypotheses"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    },
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    }
+  ],
+  "explanation": "Each wrong order has an item above $1,000, and no correct order does. That gives you a guess you can test.",
+  "payload": {
+    "prompt": "Show the wrong orders with the price of their most expensive item, lowest price first. ORDER BY sorts the rows.",
+    "tables": [
+      {
+        "name": "orders",
+        "columns": [
+          "id",
+          "items",
+          "top_price",
+          "ok"
+        ],
+        "rows": [
+          [
+            "301",
+            "1",
+            "49",
+            "yes"
+          ],
+          [
+            "302",
+            "3",
+            "1250",
+            "no"
+          ],
+          [
+            "303",
+            "2",
+            "899",
+            "yes"
+          ],
+          [
+            "304",
+            "1",
+            "1049",
+            "no"
+          ],
+          [
+            "305",
+            "4",
+            "120",
+            "yes"
+          ],
+          [
+            "306",
+            "2",
+            "2300",
+            "no"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, top_price",
+      "FROM orders",
+      "WHERE ok = {{0}}",
+      "ORDER BY {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "'no'",
+          "'yes'"
+        ]
+      },
+      {
+        "options": [
+          "items",
+          "top_price"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "id",
+          "top_price"
+        ],
+        "rows": [
+          [
+            "304",
+            "1049"
+          ],
+          [
+            "306",
+            "2300"
+          ],
+          [
+            "302",
+            "1250"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "id",
+          "top_price"
+        ],
+        "rows": [
+          [
+            "304",
+            "1049"
+          ],
+          [
+            "302",
+            "1250"
+          ],
+          [
+            "306",
+            "2300"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "id",
+          "top_price"
+        ],
+        "rows": [
+          [
+            "301",
+            "49"
+          ],
+          [
+            "303",
+            "899"
+          ],
+          [
+            "305",
+            "120"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "id",
+          "top_price"
+        ],
+        "rows": [
+          [
+            "301",
+            "49"
+          ],
+          [
+            "305",
+            "120"
+          ],
+          [
+            "303",
+            "899"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "id": "tc_s50_0004",
+  "type": "teachCard",
+  "unitId": "s50",
+  "concepts": [
+    "thin-slices"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenAI Cookbook: Using PLANS.md for multi-hour problem solving",
+      "url": "https://developers.openai.com/cookbook/articles/codex_exec_plans"
+    },
+    {
+      "label": "Microsoft Learn: Identifying your vertical story skeleton",
+      "url": "https://learn.microsoft.com/en-nz/archive/blogs/ericgu/identifying-your-vertical-story-skeleton"
+    },
+    {
+      "label": "GitHub Blog: Spec-driven development with AI",
+      "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/"
+    }
+  ],
+  "payload": {
+    "title": "Thin slices, riskiest first",
+    "body": "A big plan needs an order. A good order gives you something to try early, and it shows early whether the idea can work at all.",
+    "steps": [
+      {
+        "text": "A family wants an app that reads shopping receipts. You could build one layer at a time. Then the family can try nothing until the last layer is done.",
+        "flow": {
+          "items": [
+            "All tables",
+            "All server code",
+            "All screens",
+            "First try"
+          ],
+          "active": 3
+        }
+      },
+      {
+        "text": "A thin slice goes through every layer but does very little: one receipt, typed by hand, saved, and shown in a list.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "client",
+              "label": "Screen",
+              "detail": "one form"
+            },
+            {
+              "id": "v",
+              "kind": "server",
+              "label": "Server",
+              "detail": "one action"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database",
+              "detail": "one table"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "v"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "v"
+            },
+            {
+              "from": "v",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "s",
+            "v",
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "Before you build that slice, ask what you are least sure about. Here: can it read the total from a photo of a crumpled receipt?",
+        "chart": {
+          "kind": "bar",
+          "title": "How unsure are we? (0 to 5)",
+          "labels": [
+            "Type a receipt",
+            "Read total from photo",
+            "Chart per month"
+          ],
+          "series": [
+            {
+              "values": [
+                1,
+                5,
+                2
+              ]
+            }
+          ],
+          "basis": "example"
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Test that question early with a small experiment, before you build on it. If the answer is no, you have lost a day and not a month.",
+        "flow": {
+          "items": [
+            "Try 20 real receipts",
+            "Good enough?",
+            "Build on it or change the plan"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "The experiment can be ugly. Its job is to answer one question. Decide before you start what result is good enough."
+      }
+    ]
+  }
+}

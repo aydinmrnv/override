@@ -1,0 +1,77 @@
+{
+  "id": "drv_s39_0003",
+  "type": "driveAgent",
+  "unitId": "s39",
+  "concepts": [
+    "server-setup"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Ubuntu Manpage: ufw",
+      "url": "https://manpages.ubuntu.com/manpages/tenacious/man8/ufw.8.html"
+    },
+    {
+      "label": "Flask Docs: Gunicorn, binding externally",
+      "url": "https://flask.palletsprojects.com/en/stable/deploying/gunicorn/"
+    }
+  ],
+  "explanation": "Open the doors that visitors and you need. The app's own port is not one of them.",
+  "payload": {
+    "task": "An agent is connected to your new server through SSH.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Next I turn on the firewall. It blocks everything that comes in. After that I add a rule for SSH."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Add the SSH rule first, then turn it on.",
+            "reply": "The firewall is on, and the agent is still connected."
+          },
+          {
+            "text": "Go on. Both steps get done, so the order is not important.",
+            "reply": "The connection may drop after step 1. Then the rule cannot be added."
+          },
+          {
+            "text": "Leave the firewall off. The app has a login page anyway.",
+            "reply": "Every open port can now be reached, not only the app."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "app: listening on port 3000\nopen to the internet: 22, 80, 443, 3000"
+          },
+          {
+            "kind": "says",
+            "text": "The app also works at http://203.0.113.5:3000"
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Close 3000. Visitors use the proxy.",
+            "reply": "Port 3000 only answers from inside the server now."
+          },
+          {
+            "text": "Change 3000 to 3999, so that strangers will not find it.",
+            "reply": "Programs that scan ports find 3999 too."
+          },
+          {
+            "text": "Keep it as a second way in, in case the proxy stops working.",
+            "reply": "That way in has no encryption, and it skips the rules in the proxy."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

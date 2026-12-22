@@ -1,0 +1,146 @@
+{
+  "id": "sd_s54_0001",
+  "type": "systemDesign",
+  "unitId": "s54",
+  "concepts": [
+    "separate-environments"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "The Twelve-Factor App: Config",
+      "url": "https://12factor.net/config"
+    }
+  ],
+  "explanation": "Every connection of the practice app ends at a practice service. If one is live, the test is not a test.",
+  "payload": {
+    "mode": "build",
+    "prompt": "An agent will test the booking app of a clinic. Finish its practice setup.",
+    "facts": [
+      "The agent will add and delete bookings",
+      "The app sends an email for each booking"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "p",
+        "kind": "server",
+        "label": "Practice app"
+      },
+      {
+        "id": "s1",
+        "label": "Where bookings go",
+        "accepted": [
+          "pdb"
+        ],
+        "ifWrong": "Test bookings need a database that nobody depends on.",
+        "ifWrongBy": [
+          {
+            "component": "ldb",
+            "note": "The test deletes Monday's bookings. They were real."
+          },
+          {
+            "component": "trap",
+            "note": "An inbox holds emails. It cannot hold bookings."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Where emails go",
+        "accepted": [
+          "trap"
+        ],
+        "ifWrong": "The emails need a place where only you can see them.",
+        "ifWrongBy": [
+          {
+            "component": "mail",
+            "note": "Real patients get 200 emails about bookings they never made."
+          },
+          {
+            "component": "ldb",
+            "note": "A database does not receive emails, and this one is live."
+          },
+          {
+            "component": "pdb",
+            "note": "This one is for the bookings. An email service is still missing."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "p"
+      ],
+      [
+        "s1",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "p",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "trap",
+        "kind": "service",
+        "label": "Test inbox"
+      },
+      {
+        "id": "pdb",
+        "kind": "database",
+        "label": "Practice database"
+      },
+      {
+        "id": "mail",
+        "kind": "service",
+        "label": "Real email service"
+      },
+      {
+        "id": "ldb",
+        "kind": "database",
+        "label": "Live database"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Adds 200 test bookings"
+      },
+      {
+        "node": "p",
+        "note": "Handles them like the live app"
+      },
+      {
+        "node": "s1",
+        "note": "200 made-up bookings saved"
+      },
+      {
+        "node": "p",
+        "note": "Sends 200 emails"
+      },
+      {
+        "node": "s2",
+        "note": "You can read them. No patient can."
+      }
+    ]
+  }
+}

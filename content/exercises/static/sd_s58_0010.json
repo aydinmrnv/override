@@ -1,0 +1,196 @@
+{
+  "id": "sd_s58_0010",
+  "type": "systemDesign",
+  "unitId": "s58",
+  "concepts": [
+    "agent-limits"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "label": "Claude Docs: How tool use works",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+    },
+    {
+      "label": "OpenAI Agents SDK: Running agents",
+      "url": "https://openai.github.io/openai-agents-python/running_agents"
+    },
+    {
+      "label": "Temporal Docs: Activity Definition",
+      "url": "https://docs.temporal.io/activity-definition"
+    },
+    {
+      "label": "Temporal: Idempotency and durable execution",
+      "url": "https://temporal.io/blog/idempotency-and-durable-execution"
+    }
+  ],
+  "explanation": "Limits stop a run that goes on too long. Saved steps rescue a run that breaks off.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the design before the first traveler uses it.",
+    "facts": [
+      "A run may cost at most 50 cents",
+      "A restart must not lose the plan"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Traveler"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Agent loop"
+      },
+      {
+        "id": "s1",
+        "label": "Before every turn",
+        "accepted": [
+          "lim"
+        ],
+        "ifWrong": "The agent compares hotels all night, and you pay for it.",
+        "ifWrongBy": [
+          {
+            "component": "db",
+            "note": "It remembers the steps. It does not stop a run that goes on and on."
+          },
+          {
+            "component": "big",
+            "note": "A larger model can also keep searching. Nothing counts the cost."
+          },
+          {
+            "component": "mem",
+            "note": "A list of steps does not stop the loop."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "After every step",
+        "accepted": [
+          "db"
+        ],
+        "ifWrong": "After a restart, the traveler has to begin again.",
+        "ifWrongBy": [
+          {
+            "component": "lim",
+            "note": "Limits stop a run. They do not remember what was done."
+          },
+          {
+            "component": "big",
+            "note": "No model remembers a run after a restart."
+          },
+          {
+            "component": "mem",
+            "note": "A restart clears the list too."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "t",
+        "kind": "tool",
+        "label": "Search and booking"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "w"
+      ],
+      [
+        "s1",
+        "s2",
+        "t"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "m"
+      },
+      {
+        "from": "w",
+        "to": "s2"
+      },
+      {
+        "from": "w",
+        "to": "t"
+      }
+    ],
+    "components": [
+      {
+        "id": "mem",
+        "kind": "cache",
+        "label": "List in memory"
+      },
+      {
+        "id": "lim",
+        "kind": "gateway",
+        "label": "Limits in your code"
+      },
+      {
+        "id": "big",
+        "kind": "service",
+        "label": "Larger model"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Saved steps"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "\"Lisbon, 3 days, under 400 euros\""
+      },
+      {
+        "node": "w",
+        "note": "Starts turn 1"
+      },
+      {
+        "node": "s1",
+        "note": "0 cents spent: go"
+      },
+      {
+        "node": "m",
+        "note": "Asks for a train search"
+      },
+      {
+        "node": "s1",
+        "note": "Within the limits"
+      },
+      {
+        "node": "w",
+        "note": "Runs the search"
+      },
+      {
+        "node": "s2",
+        "note": "Saved: 2 trains found"
+      }
+    ]
+  }
+}

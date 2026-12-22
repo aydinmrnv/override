@@ -1,0 +1,132 @@
+{
+  "id": "sd_s24_0003",
+  "type": "systemDesign",
+  "unitId": "s24",
+  "concepts": [
+    "event-log"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Apache Kafka: Introduction",
+      "url": "https://kafka.apache.org/40/getting-started/introduction/"
+    },
+    {
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+    },
+    {
+      "label": "Apache Kafka: Design",
+      "url": "https://kafka.apache.org/40/design/design/"
+    }
+  ],
+  "explanation": "Two readers and a replay: both need events that stay after somebody has read them.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Weather sensors send readings. Choose where to keep them.",
+    "facts": [
+      "The alarm and the monthly report both read every reading",
+      "After a bug fix, the report must read last week again"
+    ],
+    "nodes": [
+      {
+        "id": "x",
+        "kind": "client",
+        "label": "300 sensors"
+      },
+      {
+        "id": "s1",
+        "label": "Keeps the readings",
+        "accepted": [
+          "log"
+        ],
+        "ifWrong": "The readings have to be kept somewhere for both readers.",
+        "ifWrongBy": [
+          {
+            "component": "job",
+            "note": "Each reading goes to the alarm or to the report, not to both. Then it is deleted."
+          },
+          {
+            "component": "cache",
+            "note": "It only knows the newest value. Last week is gone."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "service",
+        "label": "Alarm"
+      },
+      {
+        "id": "r",
+        "kind": "service",
+        "label": "Monthly report"
+      }
+    ],
+    "rows": [
+      [
+        "x"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "x",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "r"
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache of the last value"
+      },
+      {
+        "id": "log",
+        "kind": "queue",
+        "label": "Event log, 30 days"
+      },
+      {
+        "id": "job",
+        "kind": "queue",
+        "label": "One shared job queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "x",
+        "note": "Send a reading every minute"
+      },
+      {
+        "node": "s1",
+        "note": "Adds it at the end"
+      },
+      {
+        "node": "a",
+        "note": "Reads it at once"
+      },
+      {
+        "node": "s1",
+        "note": "Still has it, nothing was removed"
+      },
+      {
+        "node": "r",
+        "note": "Reads it later, at its own speed"
+      }
+    ]
+  }
+}

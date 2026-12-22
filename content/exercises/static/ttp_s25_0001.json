@@ -1,0 +1,57 @@
+{
+  "id": "ttp_s25_0001",
+  "type": "tapThePart",
+  "unitId": "s25",
+  "concepts": [
+    "consistency"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: DynamoDB read consistency",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+    },
+    {
+      "label": "Azure Docs: Consistency levels in Cosmos DB",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+    },
+    {
+      "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+    }
+  ],
+  "explanation": "Both reads decide something that is hard to undo. A like count that is a few seconds old hurts nobody.",
+  "payload": {
+    "prompt": "Tap the reads that need the newest value, because an old one does real damage.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "How many people liked this photo",
+        "role": "user"
+      },
+      {
+        "id": "s2",
+        "text": "Is the last hotel room still free, before booking it",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "Which articles are popular today",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "How much money is left, before paying it out",
+        "role": "user",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s2",
+      "s4"
+    ],
+    "allowsMultiple": true
+  }
+}

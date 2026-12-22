@@ -1,0 +1,73 @@
+{
+  "id": "drv_s24_0001",
+  "type": "driveAgent",
+  "unitId": "s24",
+  "concepts": [
+    "publish-subscribe"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Publisher-Subscriber pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+    },
+    {
+      "label": "Apache Kafka: Introduction",
+      "url": "https://kafka.apache.org/40/getting-started/introduction/"
+    }
+  ],
+  "explanation": "Use events to report what happened. Use a direct call when you need the answer to continue.",
+  "payload": {
+    "task": "The city wants statistics about all rides.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Billing, email, and the map already subscribe to \"RideEnded\". How should I connect statistics?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Call statistics from the ride service after each ride.",
+            "reply": "Now the ride service waits for statistics, and it has to change again for the next idea."
+          },
+          {
+            "text": "Let billing pass the event on to statistics.",
+            "reply": "When billing is down, statistics gets nothing."
+          },
+          {
+            "text": "Let statistics subscribe to \"RideEnded\" too.",
+            "reply": "One new subscriber. The ride service did not change."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. I could also publish \"IsCardValid?\" and unlock the bike when an answer event arrives."
+          }
+        ],
+        "question": "The rider stands at the bike and waits.",
+        "choices": [
+          {
+            "text": "Unlock the bike first and check the card tomorrow.",
+            "reply": "Some cards are not valid, and those bikes are gone."
+          },
+          {
+            "text": "Good, then everything in the app works in the same way.",
+            "reply": "Payment is slow today. The rider waits at a locked bike, and nothing says why."
+          },
+          {
+            "text": "Call the payment service directly, with a time limit.",
+            "reply": "The answer comes back at once, or the app shows a clear error."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

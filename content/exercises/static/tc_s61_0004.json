@@ -1,0 +1,121 @@
+{
+  "id": "tc_s61_0004",
+  "type": "teachCard",
+  "unitId": "s61",
+  "concepts": [
+    "ai-latency"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Latency optimization",
+      "url": "https://developers.openai.com/api/docs/guides/latency-optimization"
+    }
+  ],
+  "payload": {
+    "title": "Where the time goes",
+    "body": "People do not like to look at an empty page. There are three good ways to shorten the wait for a model.",
+    "steps": [
+      {
+        "text": "An app sums up meetings. The model starts after 0.8 seconds and writes 50 tokens a second. So a long answer takes long, and a short one is done sooner.",
+        "chart": {
+          "kind": "bar",
+          "title": "Time until the text is complete",
+          "unit": "seconds",
+          "labels": [
+            "600 tokens",
+            "150 tokens"
+          ],
+          "series": [
+            {
+              "values": [
+                12.8,
+                3.8
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "0.8 seconds + tokens / 50"
+        }
+      },
+      {
+        "text": "Streaming: the server passes on each piece of text as soon as it is written. The total time stays about the same, but people can start to read.",
+        "sequence": {
+          "actors": [
+            "Page",
+            "Your server",
+            "Model"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "sum up my meeting"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "notes, please stream"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "\"The team\"",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "\"The team\"",
+              "dashed": true
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "\"decided to\"",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "\"decided to\"",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Parallel calls: if two calls do not need each other's result, start them together. Then you wait for the slowest one, not for the sum.",
+        "chart": {
+          "kind": "bar",
+          "title": "Three calls of 4, 3, and 5 seconds",
+          "unit": "seconds",
+          "labels": [
+            "One after the other",
+            "At the same time"
+          ],
+          "series": [
+            {
+              "values": [
+                12,
+                5
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "4 + 3 + 5, or the largest of the three"
+        }
+      },
+      {
+        "text": "Streaming has a price: people see text before your code could check all of it. If a check must pass first, wait for the full text and show the progress.",
+        "flow": {
+          "items": [
+            "Reading notes",
+            "Writing",
+            "Checking"
+          ],
+          "active": 1
+        }
+      }
+    ]
+  }
+}

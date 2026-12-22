@@ -1,0 +1,79 @@
+{
+  "id": "ctx_s51_0001",
+  "type": "packContext",
+  "unitId": "s51",
+  "concepts": [
+    "requirements"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Blog: Spec-driven development with AI",
+      "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/"
+    },
+    {
+      "label": "Azure Well-Architected: Identify and rate flows",
+      "url": "https://learn.microsoft.com/azure/well-architected/reliability/identify-flows"
+    },
+    {
+      "label": "Google SRE Book: Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives"
+    }
+  ],
+  "explanation": "Who, how many, what goes wrong, how fresh. The design follows from these.",
+  "payload": {
+    "prompt": "A food bank with 12 sites wants to track donations. Pack the facts for the design.",
+    "unit": "lines",
+    "budget": 8,
+    "items": [
+      {
+        "id": "i1",
+        "title": "12 sites, about 30 donations an hour at each",
+        "detail": "Numbers",
+        "cost": 1,
+        "keep": "must",
+        "why": "It shows that the load is small."
+      },
+      {
+        "id": "i3",
+        "title": "Sites lose internet for up to 2 hours",
+        "detail": "What goes wrong",
+        "cost": 1,
+        "keep": "must",
+        "why": "This one line changes the design."
+      },
+      {
+        "id": "i5",
+        "title": "It should scale like the biggest apps in the world",
+        "detail": "A wish",
+        "cost": 1,
+        "keep": "cut",
+        "why": "12 sites do not need that, and you would pay for it."
+      },
+      {
+        "id": "i2",
+        "title": "Volunteers weigh food; the office plans deliveries",
+        "detail": "Who does what",
+        "cost": 1,
+        "keep": "must",
+        "why": "Two groups with two different needs."
+      },
+      {
+        "id": "i4",
+        "title": "Stock may be 5 minutes old in the office",
+        "detail": "How fresh",
+        "cost": 1,
+        "keep": "ok",
+        "why": "It allows a simpler design."
+      },
+      {
+        "id": "i6",
+        "title": "Minutes of the last eight board meetings",
+        "detail": "Raw notes",
+        "cost": 12,
+        "keep": "cut",
+        "why": "Take out the facts about the sites. The rest does not help."
+      }
+    ]
+  }
+}

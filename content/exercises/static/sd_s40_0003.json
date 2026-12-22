@@ -1,0 +1,85 @@
+{
+  "id": "sd_s40_0003",
+  "type": "systemDesign",
+  "unitId": "s40",
+  "concepts": [
+    "images-layers"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Docker Docs: How image layers and the build cache work",
+      "url": "https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/"
+    },
+    {
+      "label": "Docker Docs: Storage drivers",
+      "url": "https://docs.docker.com/engine/storage/drivers/"
+    }
+  ],
+  "explanation": "Both recipes start from the same base image, so its layers are stored once and used twice.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Two images are on one server. Tap the layer that both of them use.",
+    "nodes": [
+      {
+        "id": "q",
+        "kind": "storage",
+        "label": "Image: quiz"
+      },
+      {
+        "id": "m",
+        "kind": "storage",
+        "label": "Image: map"
+      },
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "Quiz code"
+      },
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "Map code"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "Base: node:22"
+      }
+    ],
+    "rows": [
+      [
+        "q",
+        "m"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "q",
+        "to": "a"
+      },
+      {
+        "from": "m",
+        "to": "b"
+      },
+      {
+        "from": "a",
+        "to": "c"
+      },
+      {
+        "from": "b",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

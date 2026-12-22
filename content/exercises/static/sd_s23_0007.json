@@ -1,0 +1,172 @@
+{
+  "id": "sd_s23_0007",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "write-strategies"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Redis: Cache consistency strategies",
+      "url": "https://redis.io/blog/cache-consistency-strategies/"
+    },
+    {
+      "label": "AWS Docs: Caching strategies",
+      "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/mem-ug/Strategies.html"
+    },
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+  ],
+  "explanation": "Thousands of views become one write. The price: a crash can lose the last seconds of views.",
+  "payload": {
+    "mode": "build",
+    "prompt": "One video gets 50,000 views a minute. Adding 1 in the database for each view overloads it. Finish the write-behind design.",
+    "facts": [
+      "Losing a few seconds of views is acceptable",
+      "The database can handle a few writes a second"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Viewers"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "s1",
+        "label": "Counts the views",
+        "accepted": [
+          "mem"
+        ],
+        "ifWrong": "Every view still becomes a database write.",
+        "ifWrongBy": [
+          {
+            "component": "w",
+            "note": "A worker moves the totals. Something has to keep the count between two moves."
+          },
+          {
+            "component": "rep",
+            "note": "A read replica answers reads. It does not take these writes."
+          },
+          {
+            "component": "cdn",
+            "note": "A CDN serves files. It does not keep the count for your server."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Writes totals every 10 s",
+        "accepted": [
+          "w"
+        ],
+        "ifWrong": "The count stays in the cache and never reaches the database.",
+        "ifWrongBy": [
+          {
+            "component": "mem",
+            "note": "That keeps the count. Something still has to write it to the database."
+          },
+          {
+            "component": "rep",
+            "note": "A replica copies from the database. It does not write to it."
+          },
+          {
+            "component": "cdn",
+            "note": "A CDN sends files to visitors. It does not write to your database."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Worker"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "mem",
+        "kind": "cache",
+        "label": "Counter in the cache"
+      },
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Read replica"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Start a video"
+      },
+      {
+        "node": "s",
+        "note": "Sends \"one more view\""
+      },
+      {
+        "node": "s1",
+        "note": "Adds 1, very quickly"
+      },
+      {
+        "node": "s2",
+        "note": "Every 10 seconds, takes the total"
+      },
+      {
+        "node": "d",
+        "note": "One write instead of thousands"
+      }
+    ]
+  }
+}

@@ -26,6 +26,8 @@ Every lesson follows this. A test in the app checks points 1 to 3.
 
 20 units, 100 lessons. System design and the foundations come first, then building software with AI, then deeper data and computer science (Aydin, 2026-12-22). A unit's place comes from its `order` value, never from its id. Units unlock in order (each learner's plan sets the order, see Tailored plans) and can be skipped by passing the checkpoint ("test out").
 
+The path below is the base. Around it grows a pool of more units, grouped by topic, that plans draw from: see `22-lesson-pool.md` (Aydin, 2026-12-22).
+
 | # | Id | Unit | What the learner can do after | Main exercise types |
 |---|---|---|---|---|
 | 1 | s05 | How the web works | Trace a request from browser to database and back | System Design |
@@ -76,7 +78,7 @@ The exact links are on every unit and lesson in `content/`, and listed in `18-le
 
 ## After launch
 
-Observability, frontend performance, mobile architecture, and longer system design cases (chat, feed, payments, search).
+Mobile architecture, and whatever learners ask for that the pool in `22-lesson-pool.md` does not cover yet.
 
 ## Learner adaptation
 

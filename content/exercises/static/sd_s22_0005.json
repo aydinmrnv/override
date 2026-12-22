@@ -1,0 +1,72 @@
+{
+  "id": "sd_s22_0005",
+  "type": "systemDesign",
+  "unitId": "s22",
+  "concepts": [
+    "storage-estimate"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "NIST: Prefixes for binary multiples",
+      "url": "https://www.physics.nist.gov/cgi-bin/cuu/Info/Units/binary.html"
+    }
+  ],
+  "explanation": "Videos: 100 x 50 MB = 5 GB a day. Photos are 2 GB and facts 0.01 GB, so a small count can still be the biggest part.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Space runs out faster than planned. Tap the part that adds the most data per day.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "App server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Facts",
+        "detail": "10,000 a day, 1 KB each"
+      },
+      {
+        "id": "p",
+        "kind": "storage",
+        "label": "Photos",
+        "detail": "10,000 a day, 200 KB each"
+      },
+      {
+        "id": "v",
+        "kind": "storage",
+        "label": "Help videos",
+        "detail": "100 a day, 50 MB each"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "d",
+        "p",
+        "v"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "s",
+        "to": "p"
+      },
+      {
+        "from": "s",
+        "to": "v"
+      }
+    ],
+    "answerNodeIds": [
+      "v"
+    ]
+  }
+}

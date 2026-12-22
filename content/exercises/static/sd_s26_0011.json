@@ -1,0 +1,180 @@
+{
+  "id": "sd_s26_0011",
+  "type": "systemDesign",
+  "unitId": "s26",
+  "concepts": [
+    "strangler-fig"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Strangler Fig pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+    },
+    {
+      "label": "Microservices.io: Database per service",
+      "url": "https://microservices.io/patterns/data/database-per-service"
+    },
+    {
+      "label": "Martin Fowler: Microservice Trade-Offs",
+      "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+    },
+    {
+      "label": "Azure Architecture: API gateways",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+    }
+  ],
+  "explanation": "The gateway hides the move from the shoppers. Its own tables protect payments from changes in the shop.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the setup for the move.",
+    "facts": [
+      "Shoppers must not notice the move",
+      "The shop team changes its tables every week"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Shoppers"
+      },
+      {
+        "id": "s1",
+        "label": "Shop app or payments?",
+        "accepted": [
+          "rt"
+        ],
+        "ifWrong": "Shoppers cannot reach the new service.",
+        "ifWrongBy": [
+          {
+            "component": "lb",
+            "note": "Here it would share requests as if both were equal. They do different jobs."
+          },
+          {
+            "component": "own",
+            "note": "Tables keep data. They do not send requests to a service."
+          },
+          {
+            "component": "sh",
+            "note": "Tables keep data. They do not send requests to a service."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Shop app"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Payments"
+      },
+      {
+        "id": "x",
+        "kind": "database",
+        "label": "Shop tables"
+      },
+      {
+        "id": "s2",
+        "label": "Used by payments",
+        "accepted": [
+          "own"
+        ],
+        "ifWrong": "Payments has no place to save a payment.",
+        "ifWrongBy": [
+          {
+            "component": "sh",
+            "note": "The next weekly change to these tables can break payments."
+          },
+          {
+            "component": "rt",
+            "note": "It sends requests on. It does not keep payments."
+          },
+          {
+            "component": "lb",
+            "note": "It shares requests. It does not keep payments."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "p"
+      ],
+      [
+        "x",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "p"
+      },
+      {
+        "from": "a",
+        "to": "x"
+      },
+      {
+        "from": "p",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "sh",
+        "kind": "database",
+        "label": "The shop's tables"
+      },
+      {
+        "id": "own",
+        "kind": "database",
+        "label": "Payments' own tables"
+      },
+      {
+        "id": "rt",
+        "kind": "gateway",
+        "label": "Gateway with rules"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "Presses \"Pay\""
+      },
+      {
+        "node": "s1",
+        "note": "/pay goes to Payments"
+      },
+      {
+        "node": "p",
+        "note": "Charges the card"
+      },
+      {
+        "node": "s2",
+        "note": "Saves the payment"
+      }
+    ]
+  }
+}

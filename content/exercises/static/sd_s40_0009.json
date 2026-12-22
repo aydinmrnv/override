@@ -1,0 +1,92 @@
+{
+  "id": "sd_s40_0009",
+  "type": "systemDesign",
+  "unitId": "s40",
+  "concepts": [
+    "orchestration"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Kubernetes Docs: Kubernetes Self-Healing",
+      "url": "https://kubernetes.io/docs/concepts/architecture/self-healing/"
+    }
+  ],
+  "explanation": "You wrote down the number once. The orchestrator compares and repairs, day and night.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Server B fails at night. An orchestrator should keep 3 copies of the app running. Tap the path of the repair.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B",
+        "detail": "does not answer"
+      },
+      {
+        "id": "o",
+        "kind": "tool",
+        "label": "Orchestrator",
+        "detail": "wants 3 copies"
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Server C",
+        "detail": "has room"
+      },
+      {
+        "id": "r",
+        "kind": "storage",
+        "label": "Registry",
+        "detail": "app:12"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "o"
+      ],
+      [
+        "c"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "o"
+      },
+      {
+        "from": "o",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "r"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Its copy is lost"
+      },
+      {
+        "node": "o",
+        "note": "Counts 2, wants 3, picks server C"
+      },
+      {
+        "node": "c",
+        "note": "Is told to start a copy"
+      },
+      {
+        "node": "r",
+        "note": "Sends the image app:12"
+      }
+    ]
+  }
+}

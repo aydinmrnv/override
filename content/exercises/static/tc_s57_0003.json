@@ -1,0 +1,154 @@
+{
+  "id": "tc_s57_0003",
+  "type": "teachCard",
+  "unitId": "s57",
+  "concepts": [
+    "stateless-calls"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Docs: Working with the Messages API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    },
+    {
+      "label": "OpenAI Docs: Conversation state",
+      "url": "https://developers.openai.com/api/docs/guides/conversation-state"
+    }
+  ],
+  "payload": {
+    "title": "Every call starts fresh",
+    "body": "Between two calls, the model keeps nothing of your chat. It sees what is in the current request.",
+    "steps": [
+      {
+        "text": "Here the second request holds only the new question. The model has never heard of the fern.",
+        "sequence": {
+          "actors": [
+            "Your server",
+            "Model"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "My fern is in the bathroom."
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Ferns like damp air.",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "How often do I water it?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Which plant do you mean?",
+              "dashed": true
+            }
+          ],
+          "active": 3
+        }
+      },
+      {
+        "text": "So your server saves the messages of each chat and sends them again with the next question. This list is called the history.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "Phone"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Your server"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Messages",
+              "detail": "of this chat"
+            },
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "Model"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "s"
+            ],
+            [
+              "d",
+              "m"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            },
+            {
+              "from": "s",
+              "to": "m"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "Some providers can store the history for you. The model still has to read it on every call, so the input keeps growing.",
+        "chart": {
+          "kind": "line",
+          "title": "Input tokens per call",
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "xLabel": "Call",
+          "series": [
+            {
+              "values": [
+                50,
+                250,
+                450,
+                650,
+                850
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "50 tokens per question and 150 per answer, all sent again"
+        }
+      },
+      {
+        "text": "In a long chat, send less: the key facts, a short summary of the old part, and the last few messages.",
+        "flow": {
+          "items": [
+            "Key facts",
+            "Summary",
+            "Last messages",
+            "New question"
+          ]
+        }
+      }
+    ]
+  }
+}

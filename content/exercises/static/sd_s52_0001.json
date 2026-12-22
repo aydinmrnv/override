@@ -1,0 +1,90 @@
+{
+  "id": "sd_s52_0001",
+  "type": "systemDesign",
+  "unitId": "s52",
+  "concepts": [
+    "bug-report"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    }
+  ],
+  "explanation": "The importer got the right status, but the table has the wrong one. Look at the step that saves it.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A parcel arrived, but the app says \"On the way\". Tap the first box that shows the wrong status.",
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "service",
+        "label": "Courier",
+        "detail": "Delivered"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Status importer",
+        "detail": "got: Delivered"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Parcels table",
+        "detail": "On the way"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App server",
+        "detail": "sends: On the way"
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phone",
+        "detail": "shows: On the way"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "w"
+      ],
+      [
+        "d"
+      ],
+      [
+        "a"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "p"
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

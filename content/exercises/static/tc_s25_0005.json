@@ -1,0 +1,120 @@
+{
+  "id": "tc_s25_0005",
+  "type": "teachCard",
+  "unitId": "s25",
+  "concepts": [
+    "distributed-ids"
+  ],
+  "basedOn": [
+    {
+      "label": "RFC 9562: Universally Unique IDentifiers",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+    },
+    {
+      "label": "PostgreSQL Docs: CREATE SEQUENCE",
+      "url": "https://www.postgresql.org/docs/current/sql-createsequence.html"
+    },
+    {
+      "label": "Azure Architecture: Sharding pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+    }
+  ],
+  "payload": {
+    "title": "Who hands out the numbers?",
+    "body": "With one database, a counter gives each row the next number: 1, 2, 3. When several databases or phones create rows, they need another way, or two rows get the same id.",
+    "steps": [
+      {
+        "text": "Two shards that each count for themselves both create row 1. Asking one shared counter is safe, but each new row needs a trip to it, and if it stops, nobody can create rows.",
+        "table": {
+          "columns": [
+            "Shard",
+            "Id",
+            "Patient"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "Ada"
+            ],
+            [
+              "B",
+              "1",
+              "Noor"
+            ]
+          ]
+        },
+        "highlight": [
+          0,
+          1
+        ]
+      },
+      {
+        "text": "Way 1: ranges. Each server takes a block of numbers and uses it up alone. Numbers can be skipped after a crash, and they no longer show the order in time.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "k",
+              "kind": "key",
+              "label": "Counter",
+              "detail": "next free block: 2001"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Server A",
+              "detail": "uses 1 to 1000"
+            },
+            {
+              "id": "b",
+              "kind": "server",
+              "label": "Server B",
+              "detail": "uses 1001 to 2000"
+            }
+          ],
+          "rows": [
+            [
+              "k"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "k",
+              "to": "a"
+            },
+            {
+              "from": "k",
+              "to": "b"
+            }
+          ],
+          "active": [
+            "k"
+          ]
+        }
+      },
+      {
+        "text": "Way 2: a random id, such as a UUID with 122 random bits. Any device can make one alone, even offline. If the random numbers are good, two equal ones are extremely unlikely.",
+        "code": [
+          "3f0c9a52-7d1e-4b86-",
+          "9c47-e18f5a2b6d03"
+        ]
+      },
+      {
+        "text": "Random ids have no order, so a database puts new rows all over its index. That can slow down a big table. Way 3: start the id with the time, so new ids sort near the end.",
+        "code": [
+          "time      random",
+          "01932a71  c94f...",
+          "01932a72  07be...",
+          "01932a75  e310..."
+        ]
+      },
+      {
+        "text": "A long id is not a lock. Links get shared and copied, so the server still has to check who may open a record. And an id with a time in it shows when the record was made."
+      }
+    ]
+  }
+}

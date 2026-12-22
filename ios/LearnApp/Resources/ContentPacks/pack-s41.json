@@ -1,0 +1,3048 @@
+{
+  "formatVersion": 1,
+  "unitId": "s41",
+  "version": 1,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s41",
+      "order": 380,
+      "title": "Release without fear",
+      "concepts": [
+        "pipeline",
+        "deploy-strategies",
+        "feature-flags",
+        "compatible-changes",
+        "rollback"
+      ],
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Continuous Integration",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
+        },
+        {
+          "label": "The Twelve-Factor App: Build, release, run",
+          "url": "https://12factor.net/build-release-run"
+        },
+        {
+          "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+          "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+        },
+        {
+          "label": "Martin Fowler: Eradicating Non-Determinism in Tests",
+          "url": "https://martinfowler.com/articles/nonDeterminism.html"
+        },
+        {
+          "label": "Kubernetes Docs: Performing a Rolling Update",
+          "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/update-intro/"
+        },
+        {
+          "label": "Martin Fowler: Blue Green Deployment",
+          "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html"
+        },
+        {
+          "label": "Google SRE Workbook: Canarying Releases",
+          "url": "https://sre.google/workbook/canarying-releases/"
+        },
+        {
+          "label": "Martin Fowler: Feature Toggles",
+          "url": "https://martinfowler.com/articles/feature-toggles.html"
+        },
+        {
+          "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+          "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+        },
+        {
+          "label": "Google Cloud: Reliable releases and rollbacks",
+          "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+        },
+        {
+          "label": "Martin Fowler: Parallel Change",
+          "url": "https://martinfowler.com/bliki/ParallelChange.html"
+        },
+        {
+          "label": "PostgreSQL Docs: ALTER TABLE",
+          "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+        },
+        {
+          "label": "Humble and Farley, Continuous Delivery: Only build your binaries once",
+          "url": "https://www.informit.com/articles/article.aspx?p=1621865&seqNum=3"
+        },
+        {
+          "label": "AWS CodeDeploy Docs: Integrating with Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/integrations-aws-elastic-load-balancing.html"
+        },
+        {
+          "label": "AWS Well-Architected: Identify key performance indicators",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops_observability_identify_kpis.html"
+        }
+      ],
+      "lessonIds": [
+        "s41-l01",
+        "s41-l02",
+        "s41-l03",
+        "s41-l04",
+        "s41-l05"
+      ],
+      "checkpointLessonId": "s41-cp",
+      "bossLessonId": "s41-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s41-boss",
+      "unitId": "s41",
+      "title": "A checkout change on Friday",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Feature Toggles",
+          "url": "https://martinfowler.com/articles/feature-toggles.html"
+        },
+        {
+          "label": "Google SRE Workbook: Canarying Releases",
+          "url": "https://sre.google/workbook/canarying-releases/"
+        },
+        {
+          "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+          "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+        },
+        {
+          "label": "Google Cloud: Reliable releases and rollbacks",
+          "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s41_0006"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s41_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0008"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s41_0008"
+        }
+      ]
+    },
+    {
+      "id": "s41-cp",
+      "unitId": "s41",
+      "title": "Checkpoint: Release without fear",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Continuous Integration",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
+        },
+        {
+          "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+          "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+        },
+        {
+          "label": "Martin Fowler: Eradicating Non-Determinism in Tests",
+          "url": "https://martinfowler.com/articles/nonDeterminism.html"
+        },
+        {
+          "label": "Humble and Farley, Continuous Delivery: Only build your binaries once",
+          "url": "https://www.informit.com/articles/article.aspx?p=1621865&seqNum=3"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s41_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s41_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s41_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s41_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s41_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s41_0003"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0006"
+        }
+      ]
+    },
+    {
+      "id": "s41-l01",
+      "unitId": "s41",
+      "title": "A line of checks",
+      "step": "learnIdea",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Continuous Integration",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
+        },
+        {
+          "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+          "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+        },
+        {
+          "label": "Humble and Farley, Continuous Delivery: Only build your binaries once",
+          "url": "https://www.informit.com/articles/article.aspx?p=1621865&seqNum=3"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s41_0002"
+        }
+      ]
+    },
+    {
+      "id": "s41-l02",
+      "unitId": "s41",
+      "title": "Swap without downtime",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Kubernetes Docs: Performing a Rolling Update",
+          "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/update-intro/"
+        },
+        {
+          "label": "Martin Fowler: Blue Green Deployment",
+          "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html"
+        },
+        {
+          "label": "Google SRE Workbook: Canarying Releases",
+          "url": "https://sre.google/workbook/canarying-releases/"
+        },
+        {
+          "label": "AWS CodeDeploy Docs: Integrating with Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/integrations-aws-elastic-load-balancing.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s41_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s41_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s41_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s41_0001"
+        }
+      ]
+    },
+    {
+      "id": "s41-l03",
+      "unitId": "s41",
+      "title": "Ship it switched off",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Feature Toggles",
+          "url": "https://martinfowler.com/articles/feature-toggles.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s41_0003"
+        },
+        {
+          "kind": "static",
+          "id": "po_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s41_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s41_0005"
+        }
+      ]
+    },
+    {
+      "id": "s41-l04",
+      "unitId": "s41",
+      "title": "The database moves too",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+          "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+        },
+        {
+          "label": "Google Cloud: Reliable releases and rollbacks",
+          "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+        },
+        {
+          "label": "Martin Fowler: Parallel Change",
+          "url": "https://martinfowler.com/bliki/ParallelChange.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s41_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s41_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s41_0006"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s41_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s41_0002"
+        }
+      ]
+    },
+    {
+      "id": "s41-l05",
+      "unitId": "s41",
+      "title": "When to go back",
+      "step": "checkAI",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "Google Cloud: Reliable releases and rollbacks",
+          "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+        },
+        {
+          "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+          "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+        },
+        {
+          "label": "AWS Well-Architected: Identify key performance indicators",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops_observability_identify_kpis.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s41_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0006"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s41_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s41_0007"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s41_0007"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s41_0003"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ctx_s41_0001",
+      "type": "packContext",
+      "unitId": "s41",
+      "concepts": [
+        "feature-flags"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Feature Toggles",
+          "url": "https://martinfowler.com/articles/feature-toggles.html"
+        }
+      ],
+      "explanation": "Default, groups, and tests on both sides. The date for removing it saves you trouble later.",
+      "payload": {
+        "prompt": "Ask an agent to put the new invoice page behind a flag. Pack what it cannot guess.",
+        "unit": "lines",
+        "budget": 8,
+        "items": [
+          {
+            "id": "i1",
+            "title": "Off unless we turn it on",
+            "detail": "What happens by default",
+            "cost": 1,
+            "keep": "must",
+            "why": "If the setting is missing, users get the page that works."
+          },
+          {
+            "id": "i4",
+            "title": "Add a task: remove the flag by June 1",
+            "detail": "Cleaning up",
+            "cost": 1,
+            "keep": "ok",
+            "why": "Without a date, it tends to stay."
+          },
+          {
+            "id": "i3",
+            "title": "Test with the flag on, and with it off",
+            "detail": "What to check",
+            "cost": 1,
+            "keep": "must",
+            "why": "Both ways are live, so both must work."
+          },
+          {
+            "id": "i6",
+            "title": "All 40 old invoices as examples",
+            "detail": "Data",
+            "cost": 7,
+            "keep": "cut",
+            "why": "The flag does not depend on what is in the invoices."
+          },
+          {
+            "id": "i2",
+            "title": "First our 6 colleagues, then 10% of customers",
+            "detail": "Who sees it, and when",
+            "cost": 1,
+            "keep": "must",
+            "why": "The flag must be able to tell groups apart."
+          },
+          {
+            "id": "i5",
+            "title": "Release carefully",
+            "detail": "A wish",
+            "cost": 1,
+            "keep": "cut",
+            "why": "It does not say who sees the page or when."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctx_s41_0002",
+      "type": "packContext",
+      "unitId": "s41",
+      "concepts": [
+        "compatible-changes"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Parallel Change",
+          "url": "https://martinfowler.com/bliki/ParallelChange.html"
+        },
+        {
+          "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+          "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+        }
+      ],
+      "explanation": "Who still runs old code, and how to go back: these two facts decide the order of the steps.",
+      "payload": {
+        "prompt": "Ask an agent to plan a data change for a live app. Pack the facts that shape the plan.",
+        "unit": "lines",
+        "budget": 7,
+        "items": [
+          {
+            "id": "i3",
+            "title": "We must be able to go back after each step",
+            "detail": "A rule",
+            "cost": 1,
+            "keep": "must",
+            "why": "So removing the old column comes last."
+          },
+          {
+            "id": "i5",
+            "title": "What a column is",
+            "detail": "Theory",
+            "cost": 3,
+            "keep": "cut",
+            "why": "It knows that."
+          },
+          {
+            "id": "i6",
+            "title": "Please make no mistakes",
+            "detail": "A wish",
+            "cost": 1,
+            "keep": "cut",
+            "why": "It names no risk and no limit."
+          },
+          {
+            "id": "i4",
+            "title": "The table has 3 million rows",
+            "detail": "Size",
+            "cost": 1,
+            "keep": "ok",
+            "why": "Copying takes time, so it may need small batches."
+          },
+          {
+            "id": "i2",
+            "title": "Some phones use an app version from last year",
+            "detail": "Who else reads the data",
+            "cost": 1,
+            "keep": "must",
+            "why": "Old code can live much longer than 10 minutes."
+          },
+          {
+            "id": "i1",
+            "title": "Old and new servers overlap for 10 minutes",
+            "detail": "How we release",
+            "cost": 1,
+            "keep": "must",
+            "why": "Every step has to work for both versions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctx_s41_0003",
+      "type": "packContext",
+      "unitId": "s41",
+      "concepts": [
+        "rollback"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google Cloud: Reliable releases and rollbacks",
+          "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+        },
+        {
+          "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+          "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+        }
+      ],
+      "explanation": "A limit, a way back, and someone who watches. That is a plan you can follow under stress.",
+      "payload": {
+        "prompt": "You ask an agent to write the release plan for tomorrow. Pack what belongs in it.",
+        "unit": "lines",
+        "budget": 8,
+        "items": [
+          {
+            "id": "i1",
+            "title": "Go back if bookings fall by a third",
+            "detail": "A limit",
+            "cost": 1,
+            "keep": "must",
+            "why": "Decided today, while everyone is calm."
+          },
+          {
+            "id": "i6",
+            "title": "Every change of the last 12 months",
+            "detail": "History",
+            "cost": 7,
+            "keep": "cut",
+            "why": "Only the changes in this release matter tomorrow."
+          },
+          {
+            "id": "i2",
+            "title": "Last good version: 117, ready to start",
+            "detail": "The way back",
+            "cost": 1,
+            "keep": "must",
+            "why": "In a hurry, nobody should have to search for it."
+          },
+          {
+            "id": "i4",
+            "title": "5% of users first, then everyone",
+            "detail": "How it goes out",
+            "cost": 1,
+            "keep": "ok",
+            "why": "A mistake reaches fewer people."
+          },
+          {
+            "id": "i3",
+            "title": "Mia watches the numbers until noon",
+            "detail": "Who looks",
+            "cost": 1,
+            "keep": "must",
+            "why": "A limit does nothing if no person or machine checks it."
+          },
+          {
+            "id": "i5",
+            "title": "Version 118 has no bugs",
+            "detail": "A hope",
+            "cost": 1,
+            "keep": "cut",
+            "why": "If you knew that, you would not need a plan."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s41_0001",
+      "type": "driveAgent",
+      "unitId": "s41",
+      "concepts": [
+        "pipeline"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Continuous Integration",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
+        }
+      ],
+      "explanation": "Change the order, and run slow tests side by side. Then you keep the checks and lose the waiting.",
+      "payload": {
+        "task": "Your pipeline takes 43 minutes, and people have stopped waiting for it.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "1. browser tests   40 min\n2. small tests      2 min\n3. code style       1 min"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Remove the browser tests, because they take the most time.",
+                "reply": "Fast now. The Pay button breaks, and customers are the first to notice."
+              },
+              {
+                "text": "Run the pipeline once a week, so that people wait less often.",
+                "reply": "On Friday, 60 changes fail together. Nobody knows which one did it."
+              },
+              {
+                "text": "Quick steps first, and split the browser tests over 5 machines.",
+                "reply": "A typing mistake shows after 1 minute. The whole run takes about 11."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s41_0002",
+      "type": "driveAgent",
+      "unitId": "s41",
+      "concepts": [
+        "pipeline"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Eradicating Non-Determinism in Tests",
+          "url": "https://martinfowler.com/articles/nonDeterminism.html"
+        }
+      ],
+      "explanation": "Checks help only if people believe them. A random test teaches everyone to ignore red.",
+      "payload": {
+        "task": "One test fails in about 1 of 10 runs, with no change in the code.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I will add a rule: if a test fails, run it again until it is green."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Find out why this test is random, and repair it.",
+                "reply": "It depended on the clock. Now red means there is something to look at."
+              },
+              {
+                "text": "Good. A test that passes once has proved its point.",
+                "reply": "A real bug that shows up in half of the runs now gets through too."
+              },
+              {
+                "text": "Delete all tests that have ever failed without a reason.",
+                "reply": "Two of them were the only tests of the login."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s41_0003",
+      "type": "driveAgent",
+      "unitId": "s41",
+      "concepts": [
+        "deploy-strategies"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Workbook: Canarying Releases",
+          "url": "https://sre.google/workbook/canarying-releases/"
+        }
+      ],
+      "explanation": "Give a canary enough traffic, and compare new with old. The total hides a problem that few people see.",
+      "payload": {
+        "task": "A canary is running for the new booking page.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "canary, first minute\nrequests: 12\nerrors: 0"
+              },
+              {
+                "kind": "says",
+                "text": "No errors at all. Shall I give it to everyone?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes. Zero errors is the best result we can get.",
+                "reply": "12 requests, and nobody had tried to pay yet. Paying is broken."
+              },
+              {
+                "text": "No. Stop the canary, it takes too long.",
+                "reply": "You learned nothing, and the next try starts from zero."
+              },
+              {
+                "text": "Not yet. Wait for a few thousand requests, with payments.",
+                "reply": "At 3,000 requests, 150 have failed. Good that you waited."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "all visitors: 0.35% errors\nold version:  0.1%\ncanary (5%):  5.1%"
+              },
+              {
+                "kind": "says",
+                "text": "0.35% in total is still under our limit of 1%."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Go on. The total is under the limit, and that is what counts.",
+                "reply": "At 100% of visitors, the total is 5.1%."
+              },
+              {
+                "text": "Go to 50%, so that the numbers get clearer.",
+                "reply": "They get very clear. So do the complaints."
+              },
+              {
+                "text": "Stop the canary. The new version fails 51 times as often.",
+                "reply": "Everyone is on the old version again. Only 5% ever saw the new one."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s41_0004",
+      "type": "driveAgent",
+      "unitId": "s41",
+      "concepts": [
+        "feature-flags"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Feature Toggles",
+          "url": "https://martinfowler.com/articles/feature-toggles.html"
+        }
+      ],
+      "explanation": "A switch you can only reach with a new release is slow when you need it most.",
+      "payload": {
+        "task": "The new search is live behind a flag, and it returns wrong results.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "const newSearch = true;"
+              },
+              {
+                "kind": "says",
+                "text": "To turn it off, I change this line and release again. That takes 25 minutes."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Leave it on, and write a note that search is being repaired.",
+                "reply": "People read the note, and then get wrong results."
+              },
+              {
+                "text": "Release it now. Then move the flag to a setting we can change live.",
+                "reply": "The next time, off takes 10 seconds."
+              },
+              {
+                "text": "Fine. 25 minutes is quick for a new release.",
+                "reply": "The next time search breaks, off takes 25 minutes again."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s41_0005",
+      "type": "driveAgent",
+      "unitId": "s41",
+      "concepts": [
+        "feature-flags"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Feature Toggles",
+          "url": "https://martinfowler.com/articles/feature-toggles.html"
+        }
+      ],
+      "explanation": "After 8 months without care, the old way is not a safe way back. Flags for a release should be short-lived.",
+      "payload": {
+        "task": "You find an old flag.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "flag: newCheckout\non for everyone since January\nold checkout: untouched for 8 months"
+              },
+              {
+                "kind": "says",
+                "text": "It does no harm. I will leave it in."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Remove the flag and the old checkout code.",
+                "reply": "One way through the code, and nothing left to switch by mistake."
+              },
+              {
+                "text": "Remove only the flag. Keep the old checkout for safety.",
+                "reply": "Nobody can reach this code. People still read it, and wonder."
+              },
+              {
+                "text": "OK. It could be useful to go back to the old checkout one day.",
+                "reply": "Someone turns it off by mistake. The old checkout uses old prices."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s41_0006",
+      "type": "driveAgent",
+      "unitId": "s41",
+      "concepts": [
+        "compatible-changes"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: ALTER TABLE",
+          "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+        },
+        {
+          "label": "Martin Fowler: Parallel Change",
+          "url": "https://martinfowler.com/bliki/ParallelChange.html"
+        }
+      ],
+      "explanation": "A stricter rule comes after the last old server is gone and the old rows are filled.",
+      "payload": {
+        "task": "Every member needs a language from now on. The column is there, and today's rows are filled.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "10:00 make \"language\" required\n10:01 start replacing the 8 servers"
+              },
+              {
+                "kind": "says",
+                "text": "The new code always fills in the language."
+              }
+            ],
+            "question": "What will happen at 10:01?",
+            "choices": [
+              {
+                "text": "Sign-ups get slower, so do it at night.",
+                "reply": "At night there are fewer sign-ups, and on old servers they still fail."
+              },
+              {
+                "text": "Nothing bad. The rule is there before the new code needs it.",
+                "reply": "The old servers still save new members without a language. Each of those sign-ups fails."
+              },
+              {
+                "text": "Old servers leave it empty, so sign-ups fail. Add it last.",
+                "reply": "First all 8 servers, then fill the rows they left empty, then the rule."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s41_0007",
+      "type": "driveAgent",
+      "unitId": "s41",
+      "concepts": [
+        "rollback"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google Cloud: Reliable releases and rollbacks",
+          "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+        },
+        {
+          "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+          "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+        }
+      ],
+      "explanation": "Going back is usually first choice, if the old version can live with the new data. A repair goes through the same checks.",
+      "payload": {
+        "task": "A new version saves bookings in a new format. One page of it is broken.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "saved in the new format: 4,000 bookings\nold version: cannot read the new format\nbroken: the page \"Print my booking\""
+              }
+            ],
+            "question": "Going back takes one minute. What do you do?",
+            "choices": [
+              {
+                "text": "Hide the broken page, then release a small repair.",
+                "reply": "Bookings keep working. Printing is back in an hour."
+              },
+              {
+                "text": "Go back right away, that is what a rollback is for.",
+                "reply": "Now 4,000 guests cannot open their booking at all."
+              },
+              {
+                "text": "Delete the 4,000 bookings, and then go back.",
+                "reply": "4,000 guests arrive, and the hotels have never heard of them."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The repair is one line. To save time, I will skip the tests."
+              }
+            ],
+            "choices": [
+              {
+                "text": "OK. One line is too small to go wrong.",
+                "reply": "The line has a typo. Now the booking page is broken too."
+              },
+              {
+                "text": "Add three other small changes, since we release anyway.",
+                "reply": "Something breaks, and there are four suspects."
+              },
+              {
+                "text": "Run the normal checks, and start with a few users.",
+                "reply": "Seven minutes of checks, and it works."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s41_0008",
+      "type": "driveAgent",
+      "unitId": "s41",
+      "concepts": [
+        "rollback"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Workbook: Canarying Releases",
+          "url": "https://sre.google/workbook/canarying-releases/"
+        },
+        {
+          "label": "Google Cloud: Reliable releases and rollbacks",
+          "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+        },
+        {
+          "label": "AWS Well-Architected: Identify key performance indicators",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops_observability_identify_kpis.html"
+        }
+      ],
+      "explanation": "Release when someone can watch, and look at what customers get done. Half the paid orders is a reason to stop.",
+      "payload": {
+        "task": "The new checkout is on the servers, switched off.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "Friday 16:50, all checks green"
+              },
+              {
+                "kind": "says",
+                "text": "The boss is waiting. Shall I turn it on for all customers?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "No. Remove the code from the servers until Monday.",
+                "reply": "It is off and does no harm. You make work for yourself on Monday."
+              },
+              {
+                "text": "Yes. Green checks mean that it works for everyone.",
+                "reply": "It breaks at 18:00. Nobody is there until Monday."
+              },
+              {
+                "text": "No. Monday at 10:00, for 5%, while we watch.",
+                "reply": "The code is ready. The switch waits until someone can look."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "Monday, visits: old 76,000, new 4,000\n            errors   paid orders\nold checkout  0.1%   62 of 100\nnew checkout  0.1%   31 of 100"
+              },
+              {
+                "kind": "says",
+                "text": "No more errors than before. On to 50%?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Turn the flag off. Then find out why people do not pay.",
+                "reply": "Off in seconds. The Pay button was hidden on small phones."
+              },
+              {
+                "text": "Wait another week, to collect more numbers.",
+                "reply": "A week in which half of the orders in that group are lost."
+              },
+              {
+                "text": "Yes. The errors are the same, so it works.",
+                "reply": "At 50% of customers, about a quarter of all orders is missing."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_s41_0001",
+      "type": "fillBlank",
+      "unitId": "s41",
+      "concepts": [
+        "rollback"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+          "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+        }
+      ],
+      "explanation": "A signal, a limit, and a time. One bad second does not trigger it, and five bad minutes do.",
+      "payload": {
+        "prompt": "Write the rule before the release.",
+        "text": "If {{0}} stays above {{1}} for {{2}}, we go back at once and talk later.",
+        "blanks": [
+          {
+            "accepted": [
+              "the share of failed requests"
+            ]
+          },
+          {
+            "accepted": [
+              "1%"
+            ]
+          },
+          {
+            "accepted": [
+              "5 minutes"
+            ]
+          }
+        ],
+        "wordBank": [
+          "3 weeks",
+          "1%",
+          "the share of failed requests",
+          "5 minutes",
+          "the number of commits"
+        ]
+      }
+    },
+    {
+      "id": "mc_s41_0001",
+      "type": "multipleChoice",
+      "unitId": "s41",
+      "concepts": [
+        "deploy-strategies"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Kubernetes Docs: Performing a Rolling Update",
+          "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/update-intro/"
+        },
+        {
+          "label": "Martin Fowler: Blue Green Deployment",
+          "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html"
+        },
+        {
+          "label": "Google SRE Workbook: Canarying Releases",
+          "url": "https://sre.google/workbook/canarying-releases/"
+        }
+      ],
+      "explanation": "Rolling works with the servers you have. Blue-green would need 6 more, and stopping all of them makes the app unavailable.",
+      "payload": {
+        "prompt": "You have 6 servers and no money for more. Old and new can run together, and going back may take 5 minutes. Which way fits?",
+        "options": [
+          "Stop all 6, then start the new version",
+          "Rolling: change them one by one",
+          "Blue-green: two full sets of 6"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "mc_s41_0002",
+      "type": "multipleChoice",
+      "unitId": "s41",
+      "concepts": [
+        "compatible-changes"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+          "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+        }
+      ],
+      "explanation": "Release 1 understands the 300 paused members. The version before it does not know the word.",
+      "payload": {
+        "prompt": "Release 1 can read \"paused\". Release 2 writes it, and 300 members are paused. Now release 2 has a bug. Which version is safe to go back to?",
+        "options": [
+          "The one before release 1",
+          "None of them",
+          "Release 1"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "ord_s41_0001",
+      "type": "orderSteps",
+      "unitId": "s41",
+      "concepts": [
+        "pipeline"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Continuous Integration",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
+        }
+      ],
+      "explanation": "A typing mistake is found after 20 seconds, and the slow steps run only for changes that passed the quick ones.",
+      "payload": {
+        "prompt": "Put these pipeline steps in a good order: cheap and quick checks first, users last.",
+        "items": [
+          "Run small tests, 2 minutes",
+          "Run tests with a real database, 9 minutes",
+          "Try it on a copy of the live system, 30 minutes",
+          "Release it to users",
+          "Check the code style, 20 seconds"
+        ],
+        "correctOrder": [
+          4,
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "ord_s41_0002",
+      "type": "orderSteps",
+      "unitId": "s41",
+      "concepts": [
+        "deploy-strategies"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS CodeDeploy Docs: Integrating with Elastic Load Balancing",
+          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/integrations-aws-elastic-load-balancing.html"
+        }
+      ],
+      "explanation": "The other servers carry the visitors while A is being changed.",
+      "payload": {
+        "prompt": "A rolling update reaches server A. Put the steps in order.",
+        "items": [
+          "Wait until its health check says ready",
+          "Go on with server B",
+          "Start the new version on A",
+          "Send no new visitors to server A",
+          "Send visitors to A again"
+        ],
+        "correctOrder": [
+          3,
+          2,
+          0,
+          4,
+          1
+        ]
+      }
+    },
+    {
+      "id": "ord_s41_0003",
+      "type": "orderSteps",
+      "unitId": "s41",
+      "concepts": [
+        "compatible-changes"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+          "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+        }
+      ],
+      "explanation": "By the time the first \"paused\" is saved, every server knows what it means.",
+      "payload": {
+        "prompt": "A gym adds a new status, \"paused\". Put the steps in order.",
+        "items": [
+          "Release code that can read \"paused\"",
+          "Show the Pause button to members",
+          "Release code that writes \"paused\"",
+          "Wait until every server runs that code"
+        ],
+        "correctOrder": [
+          0,
+          3,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "po_s41_0001",
+      "type": "predictOutput",
+      "unitId": "s41",
+      "concepts": [
+        "feature-flags"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Feature Toggles",
+          "url": "https://martinfowler.com/articles/feature-toggles.html"
+        }
+      ],
+      "explanation": "The list holds only \"team\", so a guest still gets the old map.",
+      "payload": {
+        "code": [
+          "const flags = { newMap: ['team'] };",
+          "function show(user) {",
+          "  return flags.newMap",
+          "    .includes(user.group);",
+          "}",
+          "console.log(show({ group: 'guest' }));"
+        ],
+        "options": [
+          "undefined",
+          "true",
+          "false"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "sd_s41_0001",
+      "type": "systemDesign",
+      "unitId": "s41",
+      "concepts": [
+        "pipeline"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Humble and Farley, Continuous Delivery: Only build your binaries once",
+          "url": "https://www.informit.com/articles/article.aspx?p=1621865&seqNum=3"
+        }
+      ],
+      "explanation": "Build once, then move the same package from step to step.",
+      "payload": {
+        "mode": "build",
+        "prompt": "The test server was fine, but live broke: its package was built again, with a newer library. Finish the design.",
+        "facts": [
+          "What was tested must be exactly what goes live"
+        ],
+        "nodes": [
+          {
+            "id": "c",
+            "kind": "file",
+            "label": "Code change"
+          },
+          {
+            "id": "b",
+            "kind": "worker",
+            "label": "Build"
+          },
+          {
+            "id": "s1",
+            "label": "Between the steps",
+            "accepted": [
+              "store"
+            ],
+            "ifWrong": "Test and live still run different things.",
+            "ifWrongBy": [
+              {
+                "component": "again",
+                "note": "Two builds can pick up two different libraries. That is what broke live."
+              },
+              {
+                "component": "ca",
+                "note": "It speeds up pages for visitors. It does not hold packages for your servers."
+              }
+            ]
+          },
+          {
+            "id": "t",
+            "kind": "server",
+            "label": "Test server"
+          },
+          {
+            "id": "l",
+            "kind": "server",
+            "label": "Live servers"
+          }
+        ],
+        "rows": [
+          [
+            "c"
+          ],
+          [
+            "b"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "t",
+            "l"
+          ]
+        ],
+        "links": [
+          {
+            "from": "c",
+            "to": "b"
+          },
+          {
+            "from": "b",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "t"
+          },
+          {
+            "from": "s1",
+            "to": "l"
+          }
+        ],
+        "components": [
+          {
+            "id": "ca",
+            "kind": "cache",
+            "label": "Cache for web pages"
+          },
+          {
+            "id": "store",
+            "kind": "storage",
+            "label": "Store for packages"
+          },
+          {
+            "id": "again",
+            "kind": "worker",
+            "label": "Second build"
+          }
+        ],
+        "path": [
+          {
+            "node": "c",
+            "note": "Someone changes the code"
+          },
+          {
+            "node": "b",
+            "note": "Builds package 118, once"
+          },
+          {
+            "node": "s1",
+            "note": "Keeps package 118"
+          },
+          {
+            "node": "t",
+            "note": "Tests package 118: all fine"
+          },
+          {
+            "node": "s1",
+            "note": "Hands out the same package"
+          },
+          {
+            "node": "l",
+            "note": "Runs package 118"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s41_0002",
+      "type": "systemDesign",
+      "unitId": "s41",
+      "concepts": [
+        "pipeline"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Continuous Integration",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
+        }
+      ],
+      "explanation": "The test server should act like live. With another kind of database, it can miss mistakes like this one.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The new version cannot reach the live database, and every check was green. Tap the step to improve.",
+        "nodes": [
+          {
+            "id": "b",
+            "kind": "worker",
+            "label": "Build",
+            "detail": "one package"
+          },
+          {
+            "id": "s",
+            "kind": "worker",
+            "label": "Small tests",
+            "detail": "no database, as planned"
+          },
+          {
+            "id": "t",
+            "kind": "server",
+            "label": "Test server",
+            "detail": "uses another kind of database"
+          },
+          {
+            "id": "l",
+            "kind": "server",
+            "label": "Live servers",
+            "detail": "cannot connect"
+          }
+        ],
+        "rows": [
+          [
+            "b"
+          ],
+          [
+            "s"
+          ],
+          [
+            "t"
+          ],
+          [
+            "l"
+          ]
+        ],
+        "links": [
+          {
+            "from": "b",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "t"
+          },
+          {
+            "from": "t",
+            "to": "l"
+          }
+        ],
+        "answerNodeIds": [
+          "t"
+        ]
+      }
+    },
+    {
+      "id": "sd_s41_0003",
+      "type": "systemDesign",
+      "unitId": "s41",
+      "concepts": [
+        "deploy-strategies"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Blue Green Deployment",
+          "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html"
+        }
+      ],
+      "explanation": "Blue-green goes back quickly because the old set is still there.",
+      "payload": {
+        "mode": "build",
+        "prompt": "A site for online exams must be able to go back in seconds. Finish the design.",
+        "facts": [
+          "The old and the new servers are both running",
+          "All visitors should move at the same moment"
+        ],
+        "nodes": [
+          {
+            "id": "v",
+            "kind": "client",
+            "label": "Students"
+          },
+          {
+            "id": "s1",
+            "label": "Decides who gets them",
+            "accepted": [
+              "lb"
+            ],
+            "ifWrong": "The students cannot be moved from one set to the other.",
+            "ifWrongBy": [
+              {
+                "component": "q",
+                "note": "It lets jobs wait in line. A student in an exam needs an answer now."
+              },
+              {
+                "component": "bk",
+                "note": "A backup helps when data is lost. Restoring it does not move visitors in seconds."
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Blue set",
+            "detail": "old version"
+          },
+          {
+            "id": "g",
+            "kind": "server",
+            "label": "Green set",
+            "detail": "new version"
+          }
+        ],
+        "rows": [
+          [
+            "v"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "b",
+            "g"
+          ]
+        ],
+        "links": [
+          {
+            "from": "v",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "b"
+          },
+          {
+            "from": "s1",
+            "to": "g"
+          }
+        ],
+        "components": [
+          {
+            "id": "bk",
+            "kind": "storage",
+            "label": "Backup"
+          },
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue"
+          }
+        ],
+        "path": [
+          {
+            "node": "v",
+            "note": "Open their exam"
+          },
+          {
+            "node": "s1",
+            "note": "Switched to green"
+          },
+          {
+            "node": "g",
+            "note": "Answers, but with errors"
+          },
+          {
+            "node": "s1",
+            "note": "Switched back"
+          },
+          {
+            "node": "b",
+            "note": "The old version was still running"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s41_0004",
+      "type": "systemDesign",
+      "unitId": "s41",
+      "concepts": [
+        "deploy-strategies"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Kubernetes Docs: Performing a Rolling Update",
+          "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/update-intro/"
+        }
+      ],
+      "explanation": "Server B says it is not ready. The old server C is still good and keeps working until its turn.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A rolling update is halfway. Tap the server that should not get visitors yet.",
+        "nodes": [
+          {
+            "id": "l",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Server A",
+            "detail": "new, health check: ready"
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Server B",
+            "detail": "new, health check: not ready"
+          },
+          {
+            "id": "c",
+            "kind": "server",
+            "label": "Server C",
+            "detail": "old, health check: ready"
+          }
+        ],
+        "rows": [
+          [
+            "l"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "l",
+            "to": "a"
+          },
+          {
+            "from": "l",
+            "to": "b"
+          },
+          {
+            "from": "l",
+            "to": "c"
+          }
+        ],
+        "answerNodeIds": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "sd_s41_0005",
+      "type": "systemDesign",
+      "unitId": "s41",
+      "concepts": [
+        "compatible-changes"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+          "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+        }
+      ],
+      "explanation": "Server B reads Ben's row and finds a word it does not know. The code that reads must arrive before the code that writes.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A release is halfway, and some pages show an error. Tap the server that fails.",
+        "nodes": [
+          {
+            "id": "l",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Server A",
+            "detail": "new, writes \"paused\""
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Server B",
+            "detail": "knows only active, ended"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "members",
+            "detail": "Ben: paused"
+          }
+        ],
+        "rows": [
+          [
+            "l"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "l",
+            "to": "a"
+          },
+          {
+            "from": "l",
+            "to": "b"
+          },
+          {
+            "from": "a",
+            "to": "d"
+          },
+          {
+            "from": "b",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "sd_s41_0006",
+      "type": "systemDesign",
+      "unitId": "s41",
+      "concepts": [
+        "rollback"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+          "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+        },
+        {
+          "label": "AWS Well-Architected: Identify key performance indicators",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops_observability_identify_kpis.html"
+        }
+      ],
+      "explanation": "No errors, quick pages, and hardly any bookings. Something stops people, and the software does not see it as an error.",
+      "payload": {
+        "mode": "find",
+        "prompt": "10 minutes after a release of a hotel app. Tap the signal that says go back.",
+        "nodes": [
+          {
+            "id": "r",
+            "kind": "server",
+            "label": "New version"
+          },
+          {
+            "id": "e",
+            "kind": "item",
+            "label": "Failed requests",
+            "detail": "0.1%, same as before"
+          },
+          {
+            "id": "p",
+            "kind": "item",
+            "label": "Page time",
+            "detail": "210 ms, was 220 ms"
+          },
+          {
+            "id": "b",
+            "kind": "item",
+            "label": "Bookings per 10 min",
+            "detail": "6, was 80"
+          }
+        ],
+        "rows": [
+          [
+            "r"
+          ],
+          [
+            "e",
+            "p",
+            "b"
+          ]
+        ],
+        "links": [
+          {
+            "from": "r",
+            "to": "e"
+          },
+          {
+            "from": "r",
+            "to": "p"
+          },
+          {
+            "from": "r",
+            "to": "b"
+          }
+        ],
+        "answerNodeIds": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "sd_s41_0007",
+      "type": "systemDesign",
+      "unitId": "s41",
+      "concepts": [
+        "rollback"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+          "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+        }
+      ],
+      "explanation": "The limit was set during the day. At night, a machine only has to follow it.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "A release goes wrong at night, and nobody is awake. Tap the path from the first signal to the working version.",
+        "nodes": [
+          {
+            "id": "n",
+            "kind": "server",
+            "label": "New version",
+            "detail": "6% errors"
+          },
+          {
+            "id": "m",
+            "kind": "service",
+            "label": "Monitoring",
+            "detail": "limit: 1%"
+          },
+          {
+            "id": "r",
+            "kind": "tool",
+            "label": "Release tool"
+          },
+          {
+            "id": "o",
+            "kind": "server",
+            "label": "Old version",
+            "detail": "still ready"
+          }
+        ],
+        "rows": [
+          [
+            "n"
+          ],
+          [
+            "m"
+          ],
+          [
+            "r"
+          ],
+          [
+            "o"
+          ]
+        ],
+        "links": [
+          {
+            "from": "n",
+            "to": "m"
+          },
+          {
+            "from": "m",
+            "to": "r"
+          },
+          {
+            "from": "r",
+            "to": "o"
+          }
+        ],
+        "path": [
+          {
+            "node": "n",
+            "note": "Reports its errors"
+          },
+          {
+            "node": "m",
+            "note": "Sees 6% for 5 minutes"
+          },
+          {
+            "node": "r",
+            "note": "Gets the alarm, starts the rollback"
+          },
+          {
+            "node": "o",
+            "note": "Takes all the visitors again"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s41_0008",
+      "type": "systemDesign",
+      "unitId": "s41",
+      "concepts": [
+        "rollback"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Feature Toggles",
+          "url": "https://martinfowler.com/articles/feature-toggles.html"
+        }
+      ],
+      "explanation": "The code is already there. The flag decides who sees it, and can turn it off in seconds.",
+      "payload": {
+        "mode": "build",
+        "prompt": "On Monday, 5% of the customers should get the new checkout. Finish the design.",
+        "facts": [
+          "Old and new checkout both run",
+          "You must be able to stop it in seconds, without a release"
+        ],
+        "nodes": [
+          {
+            "id": "c",
+            "kind": "client",
+            "label": "Customers"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Shop"
+          },
+          {
+            "id": "s1",
+            "label": "Picks the checkout",
+            "accepted": [
+              "flag"
+            ],
+            "ifWrong": "Everyone gets the same checkout, and you cannot stop it quickly.",
+            "ifWrongBy": [
+              {
+                "component": "bk",
+                "note": "It brings back lost data. It does not choose who sees what."
+              },
+              {
+                "component": "q",
+                "note": "It holds work for later. The customer wants to pay now."
+              }
+            ]
+          },
+          {
+            "id": "o",
+            "kind": "server",
+            "label": "Old checkout",
+            "detail": "95%"
+          },
+          {
+            "id": "n",
+            "kind": "server",
+            "label": "New checkout",
+            "detail": "5%"
+          }
+        ],
+        "rows": [
+          [
+            "c"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "o",
+            "n"
+          ]
+        ],
+        "links": [
+          {
+            "from": "c",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "o"
+          },
+          {
+            "from": "s1",
+            "to": "n"
+          }
+        ],
+        "components": [
+          {
+            "id": "bk",
+            "kind": "storage",
+            "label": "Backup of the shop"
+          },
+          {
+            "id": "flag",
+            "kind": "key",
+            "label": "Feature flag"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue"
+          }
+        ],
+        "path": [
+          {
+            "node": "c",
+            "note": "Opens the checkout"
+          },
+          {
+            "node": "s",
+            "note": "Asks which one to show"
+          },
+          {
+            "node": "s1",
+            "note": "This customer is in the 5%"
+          },
+          {
+            "node": "n",
+            "note": "Shows the delivery hours"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s41_0001",
+      "type": "teachCard",
+      "unitId": "s41",
+      "concepts": [
+        "pipeline"
+      ],
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Continuous Integration",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
+        },
+        {
+          "label": "The Twelve-Factor App: Build, release, run",
+          "url": "https://12factor.net/build-release-run"
+        },
+        {
+          "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+          "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+        },
+        {
+          "label": "Martin Fowler: Eradicating Non-Determinism in Tests",
+          "url": "https://martinfowler.com/articles/nonDeterminism.html"
+        },
+        {
+          "label": "Humble and Farley, Continuous Delivery: Only build your binaries once",
+          "url": "https://www.informit.com/articles/article.aspx?p=1621865&seqNum=3"
+        }
+      ],
+      "payload": {
+        "title": "Every change takes the same road",
+        "body": "A pipeline is a fixed row of steps between your code and your users. A computer runs them for each change, and stops at the first step that fails.",
+        "steps": [
+          {
+            "text": "First the code is built: turned into one package that a server can run. Then come the checks, then the release.",
+            "flow": {
+              "items": [
+                "Build",
+                "Small tests",
+                "Big tests",
+                "Test server",
+                "Live"
+              ]
+            }
+          },
+          {
+            "text": "Put quick checks first. Most mistakes then show up in minutes, not after a long wait.",
+            "chart": {
+              "kind": "bar",
+              "title": "Minutes until a small test fails",
+              "labels": [
+                "Quick tests first",
+                "Slow tests first"
+              ],
+              "series": [
+                {
+                  "values": [
+                    2,
+                    42
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "Small tests take 2 minutes, big tests take 40"
+            }
+          },
+          {
+            "text": "Build the package once and use that same one everywhere. If you build again for live, you may release something nobody has tested.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "b",
+                  "kind": "worker",
+                  "label": "Build"
+                },
+                {
+                  "id": "p",
+                  "kind": "storage",
+                  "label": "Package 118"
+                },
+                {
+                  "id": "t",
+                  "kind": "server",
+                  "label": "Test server"
+                },
+                {
+                  "id": "l",
+                  "kind": "server",
+                  "label": "Live servers"
+                }
+              ],
+              "rows": [
+                [
+                  "b"
+                ],
+                [
+                  "p"
+                ],
+                [
+                  "t",
+                  "l"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "b",
+                  "to": "p"
+                },
+                {
+                  "from": "p",
+                  "to": "t"
+                },
+                {
+                  "from": "p",
+                  "to": "l"
+                }
+              ],
+              "active": [
+                "p"
+              ]
+            }
+          },
+          {
+            "text": "The test server should be as close to live as you can make it: same kind of database, same kind of settings.",
+            "table": {
+              "columns": [
+                "What",
+                "Test",
+                "Live"
+              ],
+              "rows": [
+                [
+                  "Database",
+                  "same kind",
+                  "same kind"
+                ],
+                [
+                  "Data",
+                  "made up",
+                  "real"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Some tests fail now and then with no change in the code. People stop believing them, so repair them quickly."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s41_0002",
+      "type": "teachCard",
+      "unitId": "s41",
+      "concepts": [
+        "deploy-strategies"
+      ],
+      "basedOn": [
+        {
+          "label": "Kubernetes Docs: Performing a Rolling Update",
+          "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/update-intro/"
+        },
+        {
+          "label": "Martin Fowler: Blue Green Deployment",
+          "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html"
+        },
+        {
+          "label": "Google SRE Workbook: Canarying Releases",
+          "url": "https://sre.google/workbook/canarying-releases/"
+        }
+      ],
+      "payload": {
+        "title": "Three ways to swap versions",
+        "body": "If you stop the old version and then start the new one, nobody can use the app in between. There are three common ways to avoid that gap.",
+        "steps": [
+          {
+            "text": "Rolling: replace the servers one by one. For a few minutes, old and new versions both answer visitors.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "l",
+                  "kind": "loadBalancer",
+                  "label": "Load balancer"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "Server A",
+                  "detail": "new"
+                },
+                {
+                  "id": "b",
+                  "kind": "server",
+                  "label": "Server B",
+                  "detail": "being replaced"
+                },
+                {
+                  "id": "c",
+                  "kind": "server",
+                  "label": "Server C",
+                  "detail": "old"
+                }
+              ],
+              "rows": [
+                [
+                  "l"
+                ],
+                [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "l",
+                  "to": "a"
+                },
+                {
+                  "from": "l",
+                  "to": "b",
+                  "dashed": true
+                },
+                {
+                  "from": "l",
+                  "to": "c"
+                }
+              ],
+              "active": [
+                "b"
+              ]
+            }
+          },
+          {
+            "text": "Before a new server gets visitors, a health check asks: are you ready? If it says no, the visitors go to the others.",
+            "sequence": {
+              "actors": [
+                "Load balancer",
+                "Server B"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Are you ready?"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "Not yet",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Are you ready?"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "Yes",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "Blue-green: keep two full sets of servers. Test the new set, then switch all visitors to it. To go back, switch again.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "l",
+                  "kind": "loadBalancer",
+                  "label": "Switch"
+                },
+                {
+                  "id": "b",
+                  "kind": "server",
+                  "label": "Blue set",
+                  "detail": "old, still running"
+                },
+                {
+                  "id": "g",
+                  "kind": "server",
+                  "label": "Green set",
+                  "detail": "new"
+                }
+              ],
+              "rows": [
+                [
+                  "l"
+                ],
+                [
+                  "b",
+                  "g"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "l",
+                  "to": "b",
+                  "dashed": true
+                },
+                {
+                  "from": "l",
+                  "to": "g"
+                }
+              ],
+              "active": [
+                "g"
+              ]
+            }
+          },
+          {
+            "text": "Canary: send a small share of visitors to the new version. Compare it with the old one before you go on.",
+            "chart": {
+              "kind": "bar",
+              "title": "Failed requests",
+              "unit": "%",
+              "labels": [
+                "Old, 95% of visitors",
+                "New, 5% of visitors"
+              ],
+              "series": [
+                {
+                  "values": [
+                    0.1,
+                    5
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "Rolling needs few extra servers, but going back takes some minutes. Blue-green goes back quickly, but needs double the servers for a while. A canary limits how many people a mistake can hurt."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s41_0003",
+      "type": "teachCard",
+      "unitId": "s41",
+      "concepts": [
+        "feature-flags"
+      ],
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Feature Toggles",
+          "url": "https://martinfowler.com/articles/feature-toggles.html"
+        }
+      ],
+      "payload": {
+        "title": "Two different moments",
+        "body": "Putting code on your servers is one moment. Showing it to users is another. A feature flag, a switch in the code, lets you pick them separately.",
+        "steps": [
+          {
+            "text": "The code is live on Tuesday, and switched off. On Thursday you turn it on: first for your team, then for more people.",
+            "flow": {
+              "items": [
+                "Tue: live, but off",
+                "Thu: team",
+                "Fri: 10%",
+                "Mon: all"
+              ]
+            }
+          },
+          {
+            "text": "The flag asks who the user is. That way, only some people see the new map.",
+            "code": [
+              "const on = flags.newMap",
+              "  .includes(user.group);",
+              "if (on) return newMap();",
+              "return oldMap();"
+            ],
+            "highlight": [
+              0,
+              1
+            ]
+          },
+          {
+            "text": "Keep the switch outside the code, in a setting your servers read again and again. Then \"off\" takes seconds, with no new release.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "y",
+                  "kind": "user",
+                  "label": "You",
+                  "detail": "turn it off"
+                },
+                {
+                  "id": "f",
+                  "kind": "file",
+                  "label": "Flag settings",
+                  "detail": "newMap: off"
+                },
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Servers",
+                  "detail": "read it every 10 seconds"
+                }
+              ],
+              "rows": [
+                [
+                  "y"
+                ],
+                [
+                  "f"
+                ],
+                [
+                  "s"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "y",
+                  "to": "f"
+                },
+                {
+                  "from": "s",
+                  "to": "f"
+                }
+              ],
+              "active": [
+                "f"
+              ]
+            }
+          },
+          {
+            "text": "Each flag means two ways through the code, so test both on and off. Several flags multiply.",
+            "chart": {
+              "kind": "bar",
+              "title": "Possible on and off combinations",
+              "labels": [
+                "1 flag",
+                "3 flags",
+                "5 flags"
+              ],
+              "series": [
+                {
+                  "values": [
+                    2,
+                    8,
+                    32
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "2 x 2 x 2 for three flags. You rarely need to test all of them."
+            }
+          },
+          {
+            "text": "When everyone has the new version, remove the flag and the old code. Write down that date on the day you add the flag."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s41_0004",
+      "type": "teachCard",
+      "unitId": "s41",
+      "concepts": [
+        "compatible-changes"
+      ],
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+          "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+        },
+        {
+          "label": "Google Cloud: Reliable releases and rollbacks",
+          "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+        },
+        {
+          "label": "Martin Fowler: Parallel Change",
+          "url": "https://martinfowler.com/bliki/ParallelChange.html"
+        }
+      ],
+      "payload": {
+        "title": "Old and new code share the data",
+        "body": "During a release, old and new servers run side by side. Both use the same database. So every change to the data has to work for both.",
+        "steps": [
+          {
+            "text": "Whatever the new version does to the database, the old version sees at once.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "o",
+                  "kind": "server",
+                  "label": "Old version"
+                },
+                {
+                  "id": "n",
+                  "kind": "server",
+                  "label": "New version"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "One database"
+                }
+              ],
+              "rows": [
+                [
+                  "o",
+                  "n"
+                ],
+                [
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "o",
+                  "to": "d"
+                },
+                {
+                  "from": "n",
+                  "to": "d"
+                }
+              ],
+              "active": [
+                "d"
+              ]
+            }
+          },
+          {
+            "text": "An extra column that may stay empty is usually safe. A required one with no default value is not: the old code does not fill it, so its saves fail.",
+            "code": [
+              "-- old code still sends only this",
+              "INSERT INTO members (name)",
+              "VALUES ('Ana');"
+            ],
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "New kinds of values are a trap too. The new code writes \"paused\". The old code only knows \"active\" and \"ended\".",
+            "table": {
+              "name": "members",
+              "columns": [
+                "name",
+                "status"
+              ],
+              "rows": [
+                [
+                  "Ana",
+                  "active"
+                ],
+                [
+                  "Ben",
+                  "paused"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "So use two releases. The first can read the new value, but does not write it yet. The second starts to write it.",
+            "flow": {
+              "items": [
+                "Release 1: can read it",
+                "Wait",
+                "Release 2: writes it"
+              ]
+            }
+          },
+          {
+            "text": "Wait in between, until release 1 runs everywhere and looks healthy. If release 2 then fails, you go back to release 1, and it can read everything."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s41_0005",
+      "type": "teachCard",
+      "unitId": "s41",
+      "concepts": [
+        "rollback"
+      ],
+      "basedOn": [
+        {
+          "label": "Google Cloud: Reliable releases and rollbacks",
+          "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+        },
+        {
+          "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+          "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+        },
+        {
+          "label": "AWS Well-Architected: Identify key performance indicators",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops_observability_identify_kpis.html"
+        }
+      ],
+      "payload": {
+        "title": "Decide before you are nervous",
+        "body": "After a release, somebody has to say: this is fine, or we go back. It is easier if the limits were written down before.",
+        "steps": [
+          {
+            "text": "Pick a few signals and a limit for each. If a limit is crossed, you go back without a discussion.",
+            "table": {
+              "columns": [
+                "Signal",
+                "Go back if"
+              ],
+              "rows": [
+                [
+                  "Failed requests",
+                  "over 1% for 5 min"
+                ],
+                [
+                  "Page time",
+                  "twice as slow"
+                ],
+                [
+                  "Bookings",
+                  "down by a third"
+                ]
+              ]
+            },
+            "highlight": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "text": "Watch what users achieve, not just errors. If a button disappears, nothing fails, and nobody books.",
+            "chart": {
+              "kind": "line",
+              "title": "After a release at 10:00",
+              "labels": [
+                "09:50",
+                "09:55",
+                "10:00",
+                "10:05",
+                "10:10"
+              ],
+              "xLabel": "Time",
+              "series": [
+                {
+                  "name": "Bookings",
+                  "values": [
+                    40,
+                    41,
+                    40,
+                    12,
+                    5
+                  ]
+                },
+                {
+                  "name": "Errors",
+                  "values": [
+                    1,
+                    1,
+                    1,
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "Rollback means putting the last good version back. You know that it worked, so it is usually the first choice.",
+            "flow": {
+              "items": [
+                "Limit crossed",
+                "Old version back",
+                "Check",
+                "Find the cause"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Fix forward means releasing a repair on top. It is for cases where going back is impossible or does more harm, for example when the old version cannot read data that was saved since.",
+            "flow": {
+              "items": [
+                "Can we go back safely?",
+                "No",
+                "Small repair",
+                "Same checks"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "A machine can do the first part. It watches the signals and brings the old version back, even when nobody is looking."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s41_0006",
+      "type": "teachCard",
+      "unitId": "s41",
+      "concepts": [
+        "rollback"
+      ],
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Feature Toggles",
+          "url": "https://martinfowler.com/articles/feature-toggles.html"
+        },
+        {
+          "label": "Google SRE Workbook: Canarying Releases",
+          "url": "https://sre.google/workbook/canarying-releases/"
+        },
+        {
+          "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+          "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+        },
+        {
+          "label": "Google Cloud: Reliable releases and rollbacks",
+          "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+        }
+      ],
+      "payload": {
+        "title": "Friday, 15:00",
+        "body": "A grocery delivery service has a new checkout. People can now pick a delivery hour. The boss wants it out today, and your team leaves at 17:00."
+      }
+    },
+    {
+      "id": "ttl_s41_0001",
+      "type": "tapTheLine",
+      "unitId": "s41",
+      "concepts": [
+        "feature-flags"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Feature Toggles",
+          "url": "https://martinfowler.com/articles/feature-toggles.html"
+        }
+      ],
+      "explanation": "Only the line with the new map stays. The question and the old way are no longer needed.",
+      "payload": {
+        "prompt": "The flag \"newMap\" has been on for everyone for two months. Tap all the lines that can go.",
+        "code": [
+          "if (flags.newMap) {",
+          "  return newMap(place);",
+          "}",
+          "return oldMap(place);"
+        ],
+        "answerLines": [
+          0,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "ttp_s41_0001",
+      "type": "tapThePart",
+      "unitId": "s41",
+      "concepts": [
+        "compatible-changes"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Martin Fowler: Parallel Change",
+          "url": "https://martinfowler.com/bliki/ParallelChange.html"
+        },
+        {
+          "label": "PostgreSQL Docs: ALTER TABLE",
+          "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+        }
+      ],
+      "explanation": "The old code does not notice an extra empty column. The other three break something it reads or writes.",
+      "payload": {
+        "prompt": "Old code is still running. Tap the database change that is safe right now.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Rename the column \"name\"",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Remove the column \"phone\", which it reads",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Add a column \"nickname\" that may be empty",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Make the column \"city\" required, which it leaves empty",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s3"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_s41_0002",
+      "type": "tapThePart",
+      "unitId": "s41",
+      "concepts": [
+        "rollback"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+          "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+        },
+        {
+          "label": "Martin Fowler: Parallel Change",
+          "url": "https://martinfowler.com/bliki/ParallelChange.html"
+        }
+      ],
+      "explanation": "The old checkout is still in use, and it is your way back. Its column can go when nobody has needed it for a while.",
+      "payload": {
+        "prompt": "Read the release plan for today. Tap the line that takes away your way back.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "1. Release the new checkout, switched off.",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "2. Delete the column the old checkout uses.",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "3. On Monday, turn it on for 5% of customers.",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "4. Watch the paid orders for one hour.",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    }
+  ]
+}

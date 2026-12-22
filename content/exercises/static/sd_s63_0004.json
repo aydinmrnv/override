@@ -1,0 +1,120 @@
+{
+  "id": "sd_s63_0004",
+  "type": "systemDesign",
+  "unitId": "s63",
+  "concepts": [
+    "variables"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: Storing the information you need, variables",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Variables"
+    }
+  ],
+  "explanation": "The program puts in the values: 8 * 3 is 24. With quotes around it, the same text would just be shown as words.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the program. It should show the price of 3 tickets.",
+    "facts": [
+      "price is 8",
+      "count is 3",
+      "* means times"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "item",
+        "label": "price",
+        "detail": "value: 8"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "count",
+        "detail": "value: 3"
+      },
+      {
+        "id": "s1",
+        "label": "Works out the total",
+        "accepted": [
+          "mul"
+        ],
+        "ifWrong": "Nothing works out the total, so there is nothing to show.",
+        "ifWrongBy": [
+          {
+            "component": "add",
+            "note": "The screen shows 11, because 8 + 3 is 11."
+          },
+          {
+            "component": "txt",
+            "note": "Quotes make it text. The screen shows the words, not a number."
+          }
+        ]
+      },
+      {
+        "id": "o",
+        "kind": "item",
+        "label": "Screen",
+        "detail": "should show 24"
+      }
+    ],
+    "rows": [
+      [
+        "p",
+        "c"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "o"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "c",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "o"
+      }
+    ],
+    "components": [
+      {
+        "id": "mul",
+        "kind": "tool",
+        "label": "price * count"
+      },
+      {
+        "id": "add",
+        "kind": "tool",
+        "label": "price + count"
+      },
+      {
+        "id": "txt",
+        "kind": "tool",
+        "label": "\"price * count\""
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Gives its value, 8"
+      },
+      {
+        "node": "s1",
+        "note": "Works out 8 * 3"
+      },
+      {
+        "node": "o",
+        "note": "Shows 24"
+      }
+    ]
+  }
+}

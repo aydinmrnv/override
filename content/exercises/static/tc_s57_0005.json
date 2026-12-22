@@ -1,0 +1,90 @@
+{
+  "id": "tc_s57_0005",
+  "type": "teachCard",
+  "unitId": "s57",
+  "concepts": [
+    "structured-output"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Structured outputs",
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs"
+    },
+    {
+      "label": "Claude Docs: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    },
+    {
+      "label": "Gemini API Docs: Structured outputs",
+      "url": "https://ai.google.dev/gemini-api/docs/structured-output"
+    }
+  ],
+  "payload": {
+    "title": "Answers your code can read",
+    "body": "A person can read any sentence. Your code needs the same fields in the same place each time.",
+    "steps": [
+      {
+        "text": "A tenant writes: \"The washer on floor 3 is leaking.\" This answer is hard to use in code.",
+        "code": [
+          "Sure! It sounds like a leaking",
+          "washer on the third floor."
+        ]
+      },
+      {
+        "text": "Many APIs offer structured output. You send a schema, a list of fields and allowed values, and get data in that shape.",
+        "code": [
+          "device: \"washer\", \"dryer\" or \"oven\"",
+          "floor: a number, or \"unknown\"",
+          "urgent: true or false"
+        ]
+      },
+      {
+        "text": "A refusal or a cut-off reply can break the shape. And the right shape can still hold a wrong value. So your code checks both before it uses the data.",
+        "table": {
+          "columns": [
+            "Field",
+            "Value",
+            "Your check"
+          ],
+          "rows": [
+            [
+              "device",
+              "washer",
+              "on the list"
+            ],
+            [
+              "floor",
+              "14",
+              "the house ends at 8"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "If a check fails, ask again and say what was wrong. After one or two tries, give the case to a person.",
+        "flow": {
+          "items": [
+            "Ask",
+            "Check",
+            "Ask again",
+            "Person"
+          ]
+        }
+      },
+      {
+        "text": "Let a field be \"unknown\". If a number is required and the tenant gave none, the model has to fill in something.",
+        "code": [
+          "{ \"device\": \"oven\",",
+          "  \"floor\": \"unknown\",",
+          "  \"urgent\": false }"
+        ],
+        "highlight": [
+          1
+        ]
+      }
+    ]
+  }
+}

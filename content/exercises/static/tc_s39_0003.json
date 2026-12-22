@@ -1,0 +1,187 @@
+{
+  "id": "tc_s39_0003",
+  "type": "teachCard",
+  "unitId": "s39",
+  "concepts": [
+    "server-setup"
+  ],
+  "basedOn": [
+    {
+      "label": "Express: Production best practices",
+      "url": "https://expressjs.com/en/advanced/best-practice-performance/"
+    },
+    {
+      "label": "Ubuntu Manpage: ufw",
+      "url": "https://manpages.ubuntu.com/manpages/tenacious/man8/ufw.8.html"
+    },
+    {
+      "label": "Let's Encrypt: Challenge Types",
+      "url": "https://letsencrypt.org/docs/challenge-types/"
+    }
+  ],
+  "payload": {
+    "title": "From empty machine to safe address",
+    "body": "You rented a virtual server. Five parts stand between an empty machine and a safe public site.",
+    "steps": [
+      {
+        "text": "A port is a numbered door on a computer. The firewall decides which doors are open to the internet. Visitors use 80 and 443.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "v",
+              "kind": "client",
+              "label": "Visitor"
+            },
+            {
+              "id": "f",
+              "kind": "gateway",
+              "label": "Firewall",
+              "detail": "22, 80, 443 open"
+            },
+            {
+              "id": "p",
+              "kind": "gateway",
+              "label": "Reverse proxy",
+              "detail": "HTTPS"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "App",
+              "detail": "port 3000, inside only"
+            },
+            {
+              "id": "m",
+              "kind": "worker",
+              "label": "Process manager"
+            }
+          ],
+          "rows": [
+            [
+              "v"
+            ],
+            [
+              "f"
+            ],
+            [
+              "p"
+            ],
+            [
+              "a",
+              "m"
+            ]
+          ],
+          "links": [
+            {
+              "from": "v",
+              "to": "f"
+            },
+            {
+              "from": "f",
+              "to": "p"
+            },
+            {
+              "from": "p",
+              "to": "a"
+            },
+            {
+              "from": "m",
+              "to": "a",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "You control the server through SSH, a secure remote connection, usually on port 22. Allow SSH first, then turn the firewall on, or you may lock yourself out.",
+        "flow": {
+          "items": [
+            "Allow SSH",
+            "Turn on firewall",
+            "Still connected"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "A process manager restarts your app after a crash. Set it to start with the server too, so the app comes back after a restart.",
+        "flow": {
+          "items": [
+            "App runs",
+            "App crashes",
+            "Manager restarts it"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "A reverse proxy is a program that takes requests from visitors and passes them to your app inside. It can handle HTTPS, the encrypted connection.",
+        "sequence": {
+          "actors": [
+            "Visitor",
+            "Reverse proxy",
+            "App"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET /tickets (encrypted)"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "GET /tickets on port 3000"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "200, the page",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "200 (encrypted)",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Point your domain at the server. Then ask for a certificate: a file that lets browsers check they reached the right server. In a common check, the issuer first visits your name on port 80.",
+        "sequence": {
+          "actors": [
+            "Issuer",
+            "Domain record",
+            "Your server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Where is club.example?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "203.0.113.5",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "Show me the check file"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "Here it is",
+              "dashed": true
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

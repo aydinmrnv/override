@@ -1,0 +1,186 @@
+{
+  "id": "rq_s54_0002",
+  "type": "runQuery",
+  "unitId": "s54",
+  "concepts": [
+    "logs-limits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    },
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "It tried the key file twice and a backup once. The limits held, but find out why it wanted them.",
+  "payload": {
+    "prompt": "An agent ran all night. Count its refused actions for each target.",
+    "tables": [
+      {
+        "name": "log",
+        "columns": [
+          "id",
+          "action",
+          "target",
+          "result"
+        ],
+        "rows": [
+          [
+            "1",
+            "edit",
+            "menu.html",
+            "ok"
+          ],
+          [
+            "2",
+            "read",
+            "keys.txt",
+            "refused"
+          ],
+          [
+            "3",
+            "run",
+            "tests",
+            "ok"
+          ],
+          [
+            "4",
+            "read",
+            "keys.txt",
+            "refused"
+          ],
+          [
+            "5",
+            "delete",
+            "backup",
+            "refused"
+          ],
+          [
+            "6",
+            "edit",
+            "menu.html",
+            "ok"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT target, COUNT(*) AS n",
+      "FROM log",
+      "WHERE result = {{0}}",
+      "GROUP BY {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "'ok'",
+          "'refused'"
+        ]
+      },
+      {
+        "options": [
+          "target",
+          "id"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "target",
+          "n"
+        ],
+        "rows": [
+          [
+            "menu.html",
+            "2"
+          ],
+          [
+            "tests",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "target",
+          "n"
+        ],
+        "rows": [
+          [
+            "menu.html",
+            "1"
+          ],
+          [
+            "tests",
+            "1"
+          ],
+          [
+            "menu.html",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "target",
+          "n"
+        ],
+        "rows": [
+          [
+            "backup",
+            "1"
+          ],
+          [
+            "keys.txt",
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "target",
+          "n"
+        ],
+        "rows": [
+          [
+            "keys.txt",
+            "1"
+          ],
+          [
+            "keys.txt",
+            "1"
+          ],
+          [
+            "backup",
+            "1"
+          ]
+        ]
+      }
+    ]
+  }
+}

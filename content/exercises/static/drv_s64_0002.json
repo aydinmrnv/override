@@ -1,0 +1,53 @@
+{
+  "id": "drv_s64_0002",
+  "type": "driveAgent",
+  "unitId": "s64",
+  "concepts": [
+    "terminal-basics"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Command line crash course",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Command_line"
+    },
+    {
+      "label": "Ubuntu: The Linux command line for beginners",
+      "url": "https://ubuntu.com/desktop/docs/en/latest/tutorial/the-linux-command-line-for-beginners/"
+    }
+  ],
+  "explanation": "rm deletes for good. Look at what is inside before you say yes.",
+  "payload": {
+    "task": "Your disk is almost full. The agent wants to make space.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "May I run this? It deletes the folder \"old\" and everything in it."
+          },
+          {
+            "kind": "runs",
+            "text": "rm -r old"
+          }
+        ],
+        "question": "What do you answer?",
+        "choices": [
+          {
+            "text": "Not yet. First show me what is in that folder.",
+            "reply": "It runs ls old: 240 family photos. You keep the folder."
+          },
+          {
+            "text": "Yes. If we miss something, we take it back out of the trash.",
+            "reply": "rm does not use the trash. Everything in the folder is gone."
+          },
+          {
+            "text": "Yes, and delete the backup copy of that folder too.",
+            "reply": "Now both copies are gone, and nobody looked inside."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "id": "sd_s22_0007",
+  "type": "systemDesign",
+  "unitId": "s22",
+  "concepts": [
+    "server-count"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Best Practices for Production Services",
+      "url": "https://sre.google/sre-book/service-best-practices/"
+    },
+    {
+      "label": "Google SRE Book: Addressing Cascading Failures",
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+    },
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    }
+  ],
+  "explanation": "50 / 28 = 1.8, so 2 servers and one spare. The photos live in a place that all servers can reach.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Now the design for the busiest hour. Fill both places.",
+    "facts": [
+      "Busiest hour: 50 requests a second",
+      "You plan with 28 a second per server",
+      "15 GB of new photos a day, kept for years"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Diary writers",
+        "detail": "50 a second"
+      },
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server 1"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server 2"
+      },
+      {
+        "id": "s1",
+        "label": "If one stops",
+        "accepted": [
+          "spare"
+        ],
+        "ifWrong": "Server 1 stops at 21:30. Server 2 gets 50 a second, far above 28.",
+        "ifWrongBy": [
+          {
+            "component": "files",
+            "note": "Storage keeps photos. It cannot build pages."
+          },
+          {
+            "component": "cache",
+            "note": "It remembers answers. It does not replace a stopped server."
+          },
+          {
+            "component": "q",
+            "note": "The line only grows while one server gets too much work."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Where the photos go",
+        "accepted": [
+          "files"
+        ],
+        "ifWrong": "The photos stay on separate servers. When one breaks, its photos are lost.",
+        "ifWrongBy": [
+          {
+            "component": "spare",
+            "note": "Another server disk is full soon, and the other servers cannot see its files."
+          },
+          {
+            "component": "cache",
+            "note": "A cache may drop photos when it is full. A diary must keep them."
+          },
+          {
+            "component": "q",
+            "note": "A queue holds jobs for a short time. The photos stay for years."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "l"
+      ],
+      [
+        "a",
+        "b",
+        "s1"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "l",
+        "to": "b"
+      },
+      {
+        "from": "l",
+        "to": "s1"
+      },
+      {
+        "from": "a",
+        "to": "s2"
+      },
+      {
+        "from": "b",
+        "to": "s2"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "files",
+        "kind": "storage",
+        "label": "File storage"
+      },
+      {
+        "id": "spare",
+        "kind": "server",
+        "label": "Same server again"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Saves a photo at 21:30"
+      },
+      {
+        "node": "l",
+        "note": "Server 1 has stopped: skips it"
+      },
+      {
+        "node": "s1",
+        "note": "Checks the login"
+      },
+      {
+        "node": "s2",
+        "note": "Keeps the photo"
+      }
+    ]
+  }
+}
