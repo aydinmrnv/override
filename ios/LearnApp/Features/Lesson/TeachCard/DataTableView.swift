@@ -64,7 +64,7 @@ struct DataTableView: View {
     private var layout: AnyLayout {
         isStacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
-            : AnyLayout(GridLayout(alignment: .leading, horizontalSpacing: Spacing.sm, verticalSpacing: Spacing.xxs))
+            : AnyLayout(GridLayout(alignment: .leading, horizontalSpacing: 0, verticalSpacing: Spacing.xxs))
     }
 
     private func valueCell(row: Int, column: Int) -> some View {
@@ -73,8 +73,8 @@ struct DataTableView: View {
         return cell(isStacked ? named : value)
             .foregroundStyle(LearnColor.textPrimary)
             .fontWeight(highlighted.contains(row) ? .bold : nil)
-            .underline(highlighted.contains(row))
-            .accessibilityLabel(Text(verbatim: named))
+            .background(rowFill(row), in: cellShape(column))
+            .accessibilityLabel(highlighted.contains(row) ? Text("Highlighted: \(named)") : Text(verbatim: named))
     }
 
     private func cell(_ text: String) -> some View {
@@ -83,6 +83,24 @@ struct DataTableView: View {
             .lineLimit(isStacked ? nil : 1)
             .fixedSize(horizontal: !isStacked, vertical: true)
             .padding(.vertical, Spacing.xxs)
+            .padding(.horizontal, Spacing.xs)
+            // Fills its column, so a highlighted row is one unbroken band.
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The same soft fill `CodeBlock` gives a highlighted line.
+    private func rowFill(_ row: Int) -> Color {
+        LearnColor.accent.opacity(highlighted.contains(row) ? CodeBlockMetrics.rowTintOpacity : 0)
+    }
+
+    /// Rounds only the outer corners of a row. Stacked cells are each their own band.
+    private func cellShape(_ column: Int) -> UnevenRoundedRectangle {
+        let leading = isStacked || column == 0 ? Radius.small : 0
+        let trailing = isStacked || column == table.columns.count - 1 ? Radius.small : 0
+        return UnevenRoundedRectangle(
+            topLeadingRadius: leading, bottomLeadingRadius: leading,
+            bottomTrailingRadius: trailing, topTrailingRadius: trailing, style: .continuous
+        )
     }
 }
 

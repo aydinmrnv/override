@@ -19,6 +19,7 @@ struct TeachCardView: View {
     @State private var step = 0
     @AccessibilityFocusState private var titleFocused: Bool
     @AccessibilityFocusState private var textFocused: Bool
+    @State private var position = ScrollPosition(idType: Never.self)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -35,6 +36,8 @@ struct TeachCardView: View {
                     .foregroundStyle(LearnColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityFocused($textFocused)
+                    // Focus lands here on Next and Back, so this is where the position is read.
+                    .accessibilityValue(isWorkedExample ? stepPosition : Text(verbatim: ""))
                     .id(step)
                     .transition(.opacity)
                 if let visual = card.payload.visual(at: step) {
@@ -45,7 +48,9 @@ struct TeachCardView: View {
                         Text("Based on \(source.label)", comment: "Link to the source a teach card or exercise is grounded in.")
                             .font(LearnFont.footnote)
                             .foregroundStyle(LearnColor.accent)
-                            .frame(minHeight: Size.minTouchTarget, alignment: .leading)
+                            .multilineTextAlignment(.leading)
+                            .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                 }
             }
@@ -53,6 +58,7 @@ struct TeachCardView: View {
             .padding(.vertical, Spacing.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollPosition($position)
         .background(LearnColor.background)
         // VoiceOver focus moves to the title on each new step (docs/19-screens.md, S13).
         .onAppear { titleFocused = true }
@@ -68,7 +74,11 @@ struct TeachCardView: View {
         card.language?.codeLanguage ?? .plainText
     }
 
+    private var isWorkedExample: Bool { !card.payload.steps.isEmpty }
     private var isLastStep: Bool { step >= card.payload.steps.count }
+
+    /// "Step 2 of 4". The card itself is step 1.
+    private var stepPosition: Text { Text("Step \(step + 1) of \(card.payload.steps.count + 1)") }
 
     private var shownText: AttributedString {
         step == 0
@@ -78,11 +88,22 @@ struct TeachCardView: View {
 
     private var controls: some View {
         VStack(spacing: Spacing.xs) {
-            if step > 0 {
-                Button("Back") { move(by: -1) }
-                    .font(LearnFont.callout)
-                    .foregroundStyle(LearnColor.accent)
-                    .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget)
+            if isWorkedExample {
+                HStack(spacing: Spacing.sm) {
+                    if step > 0 {
+                        Button("Back") { move(by: -1) }
+                            .buttonStyle(.learnText(alignment: .leading))
+                    }
+                    Spacer(minLength: 0)
+                    stepPosition
+                        .font(LearnFont.footnote)
+                        .foregroundStyle(LearnColor.textSecondary)
+                        .monospacedDigit()
+                        // Read with the step's text instead.
+                        .accessibilityHidden(true)
+                }
+                // The same height with and without Back, so the text above never jumps.
+                .frame(minHeight: Size.minTouchTarget)
             }
             if isLastStep {
                 PrimaryButton("Got it", action: onContinue)
@@ -94,6 +115,7 @@ struct TeachCardView: View {
 
     private func move(by offset: Int) {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: Motion.quick)) { step += offset }
+        position.scrollTo(edge: .top)
         // VoiceOver goes to the new text, not back to the title.
         textFocused = true
     }

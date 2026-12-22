@@ -54,6 +54,6 @@ private struct TeachFlowView: View {
                 isActive ? LearnColor.accent : LearnColor.border,
                 lineWidth: isActive ? OptionCardMetrics.emphasisBorderWidth : Size.borderWidth
             ))
-            .accessibilityAddTraits(isActive ? .isSelected : [])
+            .accessibilityLabel(isActive ? Text("Highlighted: \(flow.items[index])") : Text(verbatim: flow.items[index]))
     }
 }

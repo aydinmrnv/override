@@ -36,6 +36,8 @@ public enum Size {
     /// A lesson node on the path, and the larger current node.
     public static let pathNode: CGFloat = 64
     public static let pathNodeCurrent: CGFloat = 80
+    /// The largest either grows to at large text sizes.
+    public static let pathNodeMax: CGFloat = 96
     /// Width of a popover card, such as the lesson start card. Fits the smallest iPhone.
     public static let popoverWidth: CGFloat = 280
     /// Smallest height of a text editor for a typed answer or prompt (about 4 lines).

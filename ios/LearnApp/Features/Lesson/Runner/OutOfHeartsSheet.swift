@@ -25,6 +25,7 @@ struct OutOfHeartsSheet: View {
 
     /// Optional so previews and tests can show the sheet without purchases.
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsPaywall = false
 
     private var isPaid: Bool { purchases?.isPaid ?? false }
@@ -34,8 +35,6 @@ struct OutOfHeartsSheet: View {
             content(remaining: nextRefill.map { max(0, $0.timeIntervalSince(timeline.date)) } ?? 0)
         }
         .background(LearnColor.background)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
         .fullScreenCover(isPresented: $showsPaywall) {
             PaywallScreen(trigger: .hearts)
         }
@@ -69,11 +68,7 @@ struct OutOfHeartsSheet: View {
                 }
                 .multilineTextAlignment(.center)
 
-                if heartIsBack {
-                    PrimaryButton("Keep going", action: onKeepGoing)
-                } else if purchases != nil {
-                    PrimaryButton("Get unlimited hearts") { showsPaywall = true }
-                }
+                if !dynamicTypeSize.isAccessibilitySize { mainButton(heartIsBack: heartIsBack) }
                 if canPractice {
                     VStack(spacing: Spacing.xs) {
                         SecondaryButton("Practice without hearts", action: onPractice)
@@ -93,6 +88,17 @@ struct OutOfHeartsSheet: View {
                 .foregroundStyle(LearnColor.accent)
             }
             .padding(Spacing.screen)
+        }
+        .largeTextSheet { mainButton(heartIsBack: heartIsBack) }
+    }
+
+    /// Pinned to the bottom at accessibility text sizes.
+    @ViewBuilder
+    private func mainButton(heartIsBack: Bool) -> some View {
+        if heartIsBack {
+            PrimaryButton("Keep going", action: onKeepGoing)
+        } else if purchases != nil {
+            PrimaryButton("Get unlimited hearts") { showsPaywall = true }
         }
     }
 

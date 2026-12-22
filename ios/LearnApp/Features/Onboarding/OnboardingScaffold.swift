@@ -9,6 +9,8 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
 
+    @Environment(\.onboardingProgressStart) private var progressStart
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
@@ -20,9 +22,19 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(LearnColor.background)
+        // Covers the status bar and the back button's row, so scrolled content never shows there.
         .safeAreaInset(edge: .top, spacing: 0) {
-            OnboardingProgressBar(progress: progress)
+            Color.clear
+                .frame(height: Spacing.xxs)
+                .background(LearnColor.background, ignoresSafeAreaEdges: .top)
         }
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                OnboardingProgressBar(progress: progress, start: progressStart ?? progress)
+            }
+        }
+        // Keeps the row, and so the bar, in one place on steps without a back button.
+        .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: Spacing.xs) { footer }
                 .padding(.horizontal, Spacing.screen)
@@ -32,15 +44,36 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
     }
 }
 
-/// The thin bar at the top of each onboarding step.
+/// The thin bar at the top of each onboarding step, on the back button's row. It opens at the
+/// last step's value and fills to this step's.
 struct OnboardingProgressBar: View {
     let progress: Double
+    let start: Double
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown: Double?
 
     var body: some View {
-        ProgressView(value: progress)
+        ProgressView(value: shown ?? start)
             .tint(LearnColor.accent)
-            .padding(.horizontal, Spacing.screen)
-            .padding(.vertical, Spacing.xs)
+            .frame(width: OnboardingMetrics.progressBarWidth)
             .accessibilityLabel(Text("Setup progress", comment: "VoiceOver label of the onboarding progress bar."))
+            .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
+            .onAppear {
+                withAnimation(reduceMotion ? nil : .easeOut(duration: OnboardingMetrics.fillDuration)) {
+                    shown = progress
+                }
+            }
     }
+}
+
+enum OnboardingMetrics {
+    /// Leaves room for the back button on both sides, so the bar is centered on the smallest iPhone.
+    static let progressBarWidth: CGFloat = 220
+    static let fillDuration: Double = 0.5
+}
+
+extension EnvironmentValues {
+    /// Progress of the step before this one, where the bar starts filling from. Nil in previews.
+    @Entry var onboardingProgressStart: Double?
 }

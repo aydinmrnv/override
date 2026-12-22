@@ -90,6 +90,12 @@ final class OnboardingFlow {
         return Double(index) / Double(steps.count - 1)
     }
 
+    /// Progress on the step before `step`, where the bar starts filling from.
+    func progress(before step: OnboardingStep) -> Double {
+        guard let index = steps.firstIndex(of: step), index > 0 else { return 0 }
+        return progress(at: steps[index - 1])
+    }
+
     /// You can't un-solve a puzzle (S2): no way back onto it or past it to welcome.
     static func hidesBackButton(on step: OnboardingStep) -> Bool {
         step == .firstPuzzle || step == .frequency || step == .paywall

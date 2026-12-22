@@ -9,6 +9,8 @@ struct PathNodeView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulses = false
+    /// The circle grows with the text size, up to `Size.pathNodeMax`.
+    @ScaledMetric(relativeTo: .title2) private var scale: CGFloat = 1
 
     var body: some View {
         Button(action: onTap) {
@@ -26,13 +28,15 @@ struct PathNodeView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityHint(accessibilityHint)
         .onAppear { pulses = node.state == .current && !reduceMotion }
     }
 
-    private var diameter: CGFloat { node.state == .current ? Size.pathNodeCurrent : Size.pathNode }
+    private var diameter: CGFloat {
+        let base = node.state == .current ? Size.pathNodeCurrent : Size.pathNode
+        return min(max(base * scale, base), Size.pathNodeMax)
+    }
 
     private var circle: some View {
         ZStack {
@@ -55,6 +59,8 @@ struct PathNodeView: View {
                 }
             Image(systemName: glyph)
                 .font(LearnFont.title)
+                // Stops growing where the circle does, so the glyph stays inside it.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .foregroundStyle(glyphColor)
         }
         .accessibilityHidden(true)
@@ -124,3 +130,30 @@ struct PathNodeView: View {
         }
     }
 }
+
+private struct PathNodePreviewColumn: View {
+    var body: some View {
+        ScrollView {
+            VStack(spacing: Spacing.md) {
+                PathNodeView(node: node(.lesson(number: 1), .complete)) {}
+                PathNodeView(node: node(.lesson(number: 2), .current)) {}
+                PathNodeView(node: node(.lesson(number: 3), .locked)) {}
+                PathNodeView(node: node(.checkpoint, .locked)) {}
+                PathNodeView(node: node(.boss, .locked)) {}
+            }
+            .frame(maxWidth: .infinity)
+            .padding(Spacing.screen)
+        }
+        .background(LearnColor.background)
+    }
+
+    private func node(_ kind: PathModel.Node.Kind, _ state: PathModel.Node.State) -> PathModel.Node {
+        PathModel.Node(id: "n", kind: kind, title: "Your first session", state: state, lessonsInUnit: 5, estimatedMinutes: 5)
+    }
+}
+
+#Preview("Light") { PathNodePreviewColumn() }
+
+#Preview("Dark") { PathNodePreviewColumn().preferredColorScheme(.dark) }
+
+#Preview("Largest Dynamic Type") { PathNodePreviewColumn().dynamicTypeSize(.accessibility5) }
