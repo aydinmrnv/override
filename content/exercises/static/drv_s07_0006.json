@@ -3,77 +3,65 @@
   "type": "driveAgent",
   "unitId": "s07",
   "concepts": [
-    "tradeoffs"
+    "sql-review"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
-    },
-    {
-      "label": "The Twelve-Factor App: Processes",
-      "url": "https://12factor.net/processes"
-    },
-    {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
-    },
-    {
-      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
-      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+      "label": "PostgreSQL Docs: Deleting Data",
+      "url": "https://www.postgresql.org/docs/current/dml-delete.html"
     }
   ],
-  "explanation": "A design is a guess until you load it and break it on purpose.",
+  "explanation": "DELETE and UPDATE hit every row unless WHERE says otherwise. Look at the rows before you change them.",
   "payload": {
-    "task": "8:30. One last check.",
+    "task": "You ask the agent to remove canceled orders from the test database.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "Everything is deployed. I think it will hold."
-          }
-        ],
-        "choices": [
-          {
-            "text": "Send 20 times the normal traffic at a test copy now.",
-            "reply": "It falls over at 14 times: too few database connections. Fixed by 8:50."
+            "kind": "runs",
+            "text": "DELETE FROM orders;"
           },
           {
-            "text": "Think positive.",
-            "reply": "It fell over at 14 times. At 9:06. With everyone watching."
+            "kind": "output",
+            "text": "DELETE 5"
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "question": "There was one canceled order. What happened?",
+        "choices": [
+          {
+            "text": "Without WHERE, it deleted every order. Restore them.",
+            "reply": "All 5 are back. Next time, look at a SELECT first."
+          },
+          {
+            "text": "The number means it took 5 milliseconds.",
+            "reply": "It is the number of deleted rows."
+          },
+          {
+            "text": "It deleted the canceled order and four copies of it.",
+            "reply": "There were no copies. The other four were real orders."
+          }
+        ],
+        "answerIndex": 0
       },
       {
         "agent": [
           {
-            "kind": "runs",
-            "text": "loadtest --rate 20x"
-          },
-          {
-            "kind": "output",
-            "text": "ok, slowest page 420 ms"
-          },
-          {
             "kind": "says",
-            "text": "What if server A dies at 9:10?"
+            "text": "Restored. How should I do it this time?"
           }
         ],
         "choices": [
           {
-            "text": "Stop server A in the test and watch.",
-            "reply": "The balancer moves everyone to B. It is slower, and it stays up."
+            "text": "Same command, but slower and with more care.",
+            "reply": "The command is the problem, not the speed."
           },
           {
-            "text": "It will not. It ran fine for two years.",
-            "reply": "It might. Now is the free moment to find out."
+            "text": "Show me the rows first: SELECT ... WHERE status = 'canceled'.",
+            "reply": "One row: order 4. Now the DELETE is safe."
           }
         ],
-        "answerIndex": 0,
+        "answerIndex": 1,
         "question": "What do you do next?"
       }
     ]

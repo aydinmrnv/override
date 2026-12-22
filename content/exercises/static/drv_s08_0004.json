@@ -3,46 +3,42 @@
   "type": "driveAgent",
   "unitId": "s08",
   "concepts": [
-    "timeouts"
+    "db-normalize"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
-      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
-    },
-    {
-      "label": "Azure Architecture: Circuit Breaker pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+      "label": "Microsoft Learn: Database normalization description",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
     }
   ],
-  "explanation": "Tips are nice to have. Checkout must work without them.",
+  "explanation": "Two equal numbers can be two different facts: the price today, and the price on that day.",
   "payload": {
-    "task": "\"You may also like\" comes from another service. It just died.",
+    "task": "The agent \"simplifies\" your order history.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "output",
-            "text": "GET /tips  timeout after 30 s"
+            "kind": "edits",
+            "text": "schema.sql  +1 -1"
           },
           {
             "kind": "says",
-            "text": "Checkout waits 30 seconds, then shows an error."
+            "text": "I removed price_paid. The price is in products already, so it was stored twice."
           }
         ],
         "choices": [
           {
-            "text": "Remove checkout.",
-            "reply": "Technically, no more errors."
+            "text": "Fine, but copy the product name there instead.",
+            "reply": "The receipts are still wrong, with a name on top."
           },
           {
-            "text": "Wait 60 seconds, it may come back.",
-            "reply": "The shopper left at second 8."
+            "text": "Right, every fact should live in one place and only there.",
+            "reply": "You raise a price in May. All the receipts from April change too."
           },
           {
-            "text": "Wait 1 second. If there are no tips, show checkout without them.",
-            "reply": "Nobody misses the tips. Everybody can pay."
+            "text": "Put it back. What they paid then is a different fact.",
+            "reply": "Old receipts stay correct, whatever happens to the price."
           }
         ],
         "answerIndex": 2,

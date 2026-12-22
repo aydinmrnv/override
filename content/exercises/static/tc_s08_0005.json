@@ -3,45 +3,59 @@
   "type": "teachCard",
   "unitId": "s08",
   "concepts": [
-    "rate-limits"
+    "db-migrations"
   ],
   "basedOn": [
     {
-      "label": "Azure Architecture: Throttling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+      "label": "PostgreSQL Docs: Modifying Tables",
+      "url": "https://www.postgresql.org/docs/current/ddl-alter.html"
     },
     {
-      "label": "MDN: HTTP response status codes",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+      "label": "Martin Fowler: Parallel Change",
+      "url": "https://martinfowler.com/bliki/ParallelChange.html"
     }
   ],
   "payload": {
-    "title": "Limit each caller",
-    "body": "Your API is shared by everyone. One script that sends thousands of requests can slow it down for all the others.",
+    "title": "Migrations",
+    "body": "Your app is live and the tables are full of data. Now you need a new column. You cannot start over.",
     "steps": [
       {
-        "text": "A rate limiter counts the requests of each caller. Above the limit, it says no.",
-        "flow": {
-          "items": [
-            "Caller",
-            "Rate limiter",
-            "API"
-          ],
-          "active": 1
-        }
-      },
-      {
-        "text": "It answers with status 429 and says when to come back.",
+        "text": "A migration is a small file with the change. It is saved with your code, so every copy of the database gets the same steps.",
         "code": [
-          "429 Too Many Requests",
-          "Retry-After: 30"
+          "-- 014_add_phone.sql",
+          "ALTER TABLE customers",
+          "ADD COLUMN phone text;"
         ]
       },
       {
-        "text": "With several servers, keep the count in a shared store. Otherwise each server counts on its own."
+        "text": "Adding a column is safe: old code does not notice it.",
+        "flow": {
+          "items": [
+            "Old code keeps working",
+            "New code uses phone"
+          ]
+        }
       },
       {
-        "text": "If each call costs you money, such as a paid AI service, also set a limit per day and a total budget."
+        "text": "Renaming or removing one is not. While you update the app, old code is still running and asks for the old name.",
+        "code": [
+          "ERROR: column \"name\" does not exist"
+        ]
+      },
+      {
+        "text": "So do it in steps. Add the new one, write to both, copy the old data over, switch, and only then remove the old one.",
+        "flow": {
+          "items": [
+            "Add",
+            "Write both",
+            "Copy",
+            "Switch",
+            "Remove"
+          ]
+        }
+      },
+      {
+        "text": "Never edit a migration that has already run. Write a new one."
       }
     ]
   }

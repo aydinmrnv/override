@@ -3,67 +3,61 @@
   "type": "teachCard",
   "unitId": "s09",
   "concepts": [
-    "test-first"
+    "index-choice"
   ],
-  "language": "javascript",
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
     },
     {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "PostgreSQL Docs: Multicolumn Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
     }
   ],
   "payload": {
-    "title": "Write the test first",
-    "body": "A test is code that runs your code and compares the result with what you expect. It passes or it fails.",
+    "title": "What an index can and cannot do",
+    "body": "You know that an index lets the database jump to rows instead of reading them all. The next question is which column to put it on.",
     "steps": [
       {
-        "text": "This test says: a $120 order with 10% off should cost $108.",
+        "text": "Look at the slow query. Index the column it filters on.",
         "code": [
-          "expect(discount(120)).toBe(108);"
-        ]
-      },
-      {
-        "text": "Run it before the fix. It fails, which proves that the test can see the bug. People call this \"red\".",
-        "code": [
-          "expected 108, got 120"
-        ]
-      },
-      {
-        "text": "Now fix the code, not the test. When it passes, it is \"green\", and that means something.",
-        "code": [
-          "1 passed"
-        ]
-      },
-      {
-        "text": "Test the edges too. If the discount starts at $100, bugs hide at $99.99 and $100, not at $500.",
-        "table": {
-          "columns": [
-            "Order",
-            "Discount?"
-          ],
-          "rows": [
-            [
-              "$99.99",
-              "no"
-            ],
-            [
-              "$100",
-              "yes"
-            ],
-            [
-              "$500",
-              "yes"
-            ]
-          ]
-        },
+          "SELECT * FROM orders",
+          "WHERE customer_id = 3;"
+        ],
         "highlight": [
-          0,
           1
         ]
+      },
+      {
+        "text": "That gives you this index. The database keeps a sorted list of customer ids, each with a pointer to its rows.",
+        "code": [
+          "CREATE INDEX ON orders (customer_id);"
+        ]
+      },
+      {
+        "text": "An index can cover two columns. It is sorted by the first, then by the second, like a phone book: last name, then first name.",
+        "code": [
+          "CREATE INDEX ON orders",
+          "(customer_id, created_at);"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "So it is great for \"customer 3, newest first\". It hardly helps for a date alone, just like a phone book does not help you find everyone called Anna.",
+        "flow": {
+          "items": [
+            "customer 3",
+            "May 1",
+            "May 9",
+            "customer 4"
+          ]
+        }
+      },
+      {
+        "text": "Every index must be updated on each write and takes space. Add one for a real, slow query, not just in case."
       }
     ]
   }

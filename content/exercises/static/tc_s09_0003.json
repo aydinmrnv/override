@@ -3,77 +3,74 @@
   "type": "teachCard",
   "unitId": "s09",
   "concepts": [
-    "debugging"
+    "n-plus-one"
   ],
-  "language": "javascript",
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
     }
   ],
   "payload": {
-    "title": "How to find a bug",
-    "body": "Do not start by changing code. First make the bug happen on purpose, so you can see when it is gone.",
+    "title": "The N+1 problem",
+    "body": "Sometimes every query is fast and the page is still slow. Then count the queries.",
     "steps": [
       {
-        "text": "Make it happen, then shrink it to the smallest case that still fails.",
-        "flow": {
-          "items": [
-            "Make it happen",
-            "Make it small",
-            "Find the cause",
-            "Fix it",
-            "Keep a test"
-          ],
-          "active": 1
-        }
+        "text": "This code loads the orders with one query. Then it asks for the customer of each order, one at a time.",
+        "code": [
+          "const orders = await getOrders();",
+          "for (const o of orders) {",
+          "  o.user = await getUser(o.userId);",
+          "}"
+        ],
+        "highlight": [
+          2
+        ]
       },
       {
-        "text": "Collect real cases and ask what they share. Here, both wrong orders used a gift card.",
+        "text": "With 100 orders that is 101 queries: 1 for the list and N for the rows. That is why it is called N+1.",
         "table": {
-          "name": "wrong orders",
           "columns": [
-            "id",
-            "total",
-            "gift_card"
+            "orders",
+            "queries",
+            "time"
           ],
           "rows": [
             [
-              "5512",
-              "99.00",
-              "yes"
+              "10",
+              "11",
+              "55_ms"
             ],
             [
-              "5530",
-              "49.00",
-              "yes"
+              "100",
+              "101",
+              "505_ms"
+            ],
+            [
+              "1000",
+              "1001",
+              "5_s"
             ]
           ]
-        },
-        "highlight": [
-          0,
-          1
+        }
+      },
+      {
+        "text": "Fix 1: let the database join them. One query.",
+        "code": [
+          "SELECT orders.*, users.name",
+          "FROM orders",
+          "JOIN users ON users.id = user_id;"
         ]
       },
       {
-        "text": "Fix the cause, not the symptom. This code only hides the error, and the bug is still there.",
+        "text": "Fix 2: collect the ids and ask for all of them at once. Two queries.",
         "code": [
-          "try { show(user) } catch {}"
-        ],
-        "highlight": [
-          0
+          "SELECT * FROM users",
+          "WHERE id IN (3, 7, 9);"
         ]
       },
       {
-        "text": "Watch for empty data. The average of zero items is 0 divided by 0, and the computer calls that NaN: not a number.",
-        "code": [
-          "0 / 0   // NaN"
-        ]
+        "text": "You will not notice it on your laptop with 5 rows. Ask the agent to count the queries on a page with real amounts of data."
       }
     ]
   }

@@ -3,120 +3,72 @@
   "type": "systemDesign",
   "unitId": "s12",
   "concepts": [
-    "design-upload"
+    "timeouts"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Valet Key pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/valet-key"
-    },
-    {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "MDN: CDN",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
     }
   ],
-  "explanation": "Your server hands out a short-lived pass. The heavy file goes straight to storage.",
+  "explanation": "It waits forever for a service it does not even need. Set a timeout.",
   "payload": {
-    "mode": "build",
-    "prompt": "Users upload 20 MB photos and your server is overloaded. Add the place where the photos should go directly.",
-    "facts": [
-      "The server only needs to know that it happened",
-      "Nobody may upload without permission"
-    ],
+    "mode": "find",
+    "prompt": "Checkout hangs for minutes. Tap the part that waits without a time limit.",
     "nodes": [
       {
-        "id": "p",
+        "id": "u",
         "kind": "client",
-        "label": "Phone"
+        "label": "Shopper"
       },
       {
         "id": "s",
         "kind": "server",
-        "label": "Your server",
-        "detail": "gives a pass"
+        "label": "Checkout",
+        "detail": "waits forever for a reply"
       },
       {
-        "id": "s1",
-        "label": "Takes the big file",
-        "accepted": [
-          "st"
-        ],
-        "ifWrong": "20 MB times 1,000 users, all through your server.",
-        "ifWrongBy": [
-          {
-            "component": "db",
-            "note": "A table full of 20 MB rows. Every backup now takes hours."
-          },
-          {
-            "component": "cache",
-            "note": "A cache may throw it away when it is full. Bye, photo."
-          }
-        ]
+        "id": "r",
+        "kind": "service",
+        "label": "Tips service",
+        "detail": "not answering"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Payments",
+        "detail": "fine"
       }
     ],
     "rows": [
       [
-        "p"
+        "u"
       ],
       [
-        "s",
-        "s1"
+        "s"
+      ],
+      [
+        "r",
+        "p"
       ]
     ],
     "links": [
       {
-        "from": "p",
+        "from": "u",
         "to": "s"
       },
       {
-        "from": "p",
-        "to": "s1"
+        "from": "s",
+        "to": "r"
       },
       {
         "from": "s",
-        "to": "s1",
-        "dashed": true
+        "to": "p"
       }
     ],
-    "components": [
-      {
-        "id": "st",
-        "kind": "storage",
-        "label": "File storage"
-      },
-      {
-        "id": "db",
-        "kind": "database",
-        "label": "User table"
-      },
-      {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Cache"
-      }
-    ],
-    "path": [
-      {
-        "node": "p",
-        "note": "\"May I upload?\""
-      },
-      {
-        "node": "s",
-        "note": "Checks, gives a 5-minute pass"
-      },
-      {
-        "node": "p",
-        "note": "Has the pass"
-      },
-      {
-        "node": "s1",
-        "note": "Takes the 20 MB directly"
-      }
+    "answerNodeIds": [
+      "s"
     ]
   }
 }

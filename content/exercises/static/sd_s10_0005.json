@@ -3,108 +3,124 @@
   "type": "systemDesign",
   "unitId": "s10",
   "concepts": [
-    "permissions"
+    "background-jobs"
   ],
   "difficulty": 3,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Configure permissions",
-      "url": "https://code.claude.com/docs/en/permissions"
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
     },
     {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
     }
   ],
-  "explanation": "In a sandbox, a mistake costs a reset.",
+  "explanation": "The visitor waits for the note, not for the work.",
   "payload": {
     "mode": "build",
-    "prompt": "The agent will work alone tonight. Add a safe place for it to run in.",
+    "prompt": "Uploading a photo takes 20 seconds, because the server makes 5 sizes. Finish the design.",
     "facts": [
-      "It may break anything in its own space",
-      "It must not reach real customers"
+      "The visitor should wait less than 1 second",
+      "No photo may be forgotten"
     ],
     "nodes": [
       {
-        "id": "a",
-        "kind": "agent",
-        "label": "Agent"
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
       },
       {
         "id": "s1",
-        "label": "Where it runs",
+        "label": "Holds the work",
         "accepted": [
-          "box"
+          "q"
         ],
-        "ifWrong": "It has no safe place to run anything.",
+        "ifWrong": "The visitor waits for all 5 sizes.",
         "ifWrongBy": [
           {
-            "component": "live",
-            "note": "One wrong command and customers notice."
+            "component": "mem",
+            "note": "The server restarts, and the list is gone. So are 40 photos."
           },
           {
-            "component": "lap",
-            "note": "Your photos, your keys, and your email are one command away."
+            "component": "lb",
+            "note": "It picks a server. That server still needs 20 seconds."
           }
         ]
       },
       {
-        "id": "t",
-        "kind": "database",
-        "label": "Test data",
-        "detail": "fake"
+        "id": "w",
+        "kind": "worker",
+        "label": "Worker",
+        "detail": "makes 5 sizes"
       }
     ],
     "rows": [
       [
-        "a"
+        "v"
+      ],
+      [
+        "s"
       ],
       [
         "s1"
       ],
       [
-        "t"
+        "w"
       ]
     ],
     "links": [
       {
-        "from": "a",
+        "from": "v",
+        "to": "s"
+      },
+      {
+        "from": "s",
         "to": "s1"
       },
       {
         "from": "s1",
-        "to": "t"
+        "to": "w"
       }
     ],
     "components": [
       {
-        "id": "live",
-        "kind": "server",
-        "label": "The live server"
+        "id": "q",
+        "kind": "queue",
+        "label": "Job queue"
       },
       {
-        "id": "box",
-        "kind": "gateway",
-        "label": "Sandbox"
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
       },
       {
-        "id": "lap",
-        "kind": "client",
-        "label": "Your laptop, full access"
+        "id": "mem",
+        "kind": "file",
+        "label": "List in memory"
       }
     ],
     "path": [
       {
-        "node": "a",
-        "note": "Tries a risky command"
+        "node": "v",
+        "note": "Uploads a photo"
+      },
+      {
+        "node": "s",
+        "note": "Saves it, adds a job, answers"
       },
       {
         "node": "s1",
-        "note": "Only its own files are here"
+        "note": "Keeps the job safe"
       },
       {
-        "node": "t",
-        "note": "Breaks fake data, tries again"
+        "node": "w",
+        "note": "Makes 5 sizes in peace"
       }
     ]
   }

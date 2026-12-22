@@ -3,132 +3,64 @@
   "type": "systemDesign",
   "unitId": "s09",
   "concepts": [
-    "ci"
+    "db-concurrency"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
     },
     {
-      "label": "Claude Code Docs: Automate actions with hooks",
-      "url": "https://code.claude.com/docs/en/hooks-guide"
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
     }
   ],
-  "explanation": "A check nobody has to remember is the one that always runs.",
+  "explanation": "Someone started a transaction and never finished it. Keep transactions short, and never wait for a person inside one.",
   "payload": {
-    "mode": "build",
-    "prompt": "People forget to run the tests. Add the part that runs them on every change.",
-    "facts": [
-      "Every change must pass before it goes live",
-      "Humans and agents both forget"
-    ],
+    "mode": "find",
+    "prompt": "Orders hang all morning. Tap the box that holds the lock for too long.",
     "nodes": [
       {
-        "id": "d",
-        "kind": "agent",
-        "label": "You or an agent"
-      },
-      {
-        "id": "r",
-        "kind": "file",
-        "label": "Proposed change"
-      },
-      {
-        "id": "s1",
-        "label": "Runs by itself",
-        "accepted": [
-          "ci"
-        ],
-        "ifWrong": "A broken change goes live on Friday evening.",
-        "ifWrongBy": [
-          {
-            "component": "note",
-            "note": "Everyone agrees with the reminder. Someone still forgets."
-          },
-          {
-            "component": "queue",
-            "note": "The change waits its turn, then goes live just as broken."
-          }
-        ]
+        "id": "a",
+        "kind": "server",
+        "label": "Checkout",
+        "detail": "5 ms"
       },
       {
         "id": "m",
         "kind": "server",
-        "label": "Live app"
+        "label": "Admin script",
+        "detail": "open for 3 hours"
+      },
+      {
+        "id": "p",
+        "kind": "database",
+        "label": "products",
+        "detail": "40 waiting"
       }
     ],
     "rows": [
       [
-        "d"
-      ],
-      [
-        "r"
-      ],
-      [
-        "s1"
-      ],
-      [
+        "a",
         "m"
+      ],
+      [
+        "p"
       ]
     ],
     "links": [
       {
-        "from": "d",
-        "to": "r"
+        "from": "a",
+        "to": "p"
       },
       {
-        "from": "r",
-        "to": "s1"
-      },
-      {
-        "from": "s1",
-        "to": "m"
+        "from": "m",
+        "to": "p"
       }
     ],
-    "components": [
-      {
-        "id": "note",
-        "kind": "file",
-        "label": "A reminder in the docs"
-      },
-      {
-        "id": "ci",
-        "kind": "tool",
-        "label": "Tests on every change"
-      },
-      {
-        "id": "queue",
-        "kind": "queue",
-        "label": "Queue"
-      }
-    ],
-    "path": [
-      {
-        "node": "d",
-        "note": "Proposes a change"
-      },
-      {
-        "node": "r",
-        "note": "40 lines"
-      },
-      {
-        "node": "s1",
-        "note": "1 test fails: blocked"
-      },
-      {
-        "node": "r",
-        "note": "Fixed"
-      },
-      {
-        "node": "s1",
-        "note": "All green"
-      },
-      {
-        "node": "m",
-        "note": "Goes live"
-      }
+    "answerNodeIds": [
+      "m"
     ]
   }
 }

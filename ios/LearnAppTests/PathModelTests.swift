@@ -114,3 +114,23 @@ struct PathModelTests {
         }
     }
 }
+
+@MainActor
+struct PathNodeCardTests {
+    private func node(_ kind: PathModel.Node.Kind, _ state: PathModel.Node.State) -> PathModel.Node {
+        PathModel.Node(id: "n", kind: kind, title: "Title", state: state, lessonsInUnit: 5, estimatedMinutes: 5)
+    }
+
+    @Test func checkpointsAndBossLevelsOpenAsSheets() {
+        #expect(PathNodeCard.opensAsSheet(node(.checkpoint, .locked), isAccessibilitySize: false))
+        #expect(PathNodeCard.opensAsSheet(node(.checkpoint, .current), isAccessibilitySize: false))
+        #expect(PathNodeCard.opensAsSheet(node(.boss, .available), isAccessibilitySize: false))
+    }
+
+    @Test func lessonsAndNotesArePopoversExceptAtAccessibilitySizes() {
+        for node in [node(.lesson(number: 1), .current), node(.lesson(number: 2), .locked), node(.boss, .locked)] {
+            #expect(!PathNodeCard.opensAsSheet(node, isAccessibilitySize: false))
+            #expect(PathNodeCard.opensAsSheet(node, isAccessibilitySize: true))
+        }
+    }
+}

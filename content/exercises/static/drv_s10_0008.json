@@ -3,38 +3,42 @@
   "type": "driveAgent",
   "unitId": "s10",
   "concepts": [
-    "permissions"
+    "config-logs"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Configure permissions",
-      "url": "https://code.claude.com/docs/en/permissions"
-    },
-    {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "OWASP: Secrets Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
     }
   ],
-  "explanation": "Read-only turns a possible disaster into a question answered.",
+  "explanation": "A key that was seen once is no longer a secret. Replace it first, clean up later.",
   "payload": {
-    "task": "A task needs one look at live data.",
+    "task": "The agent committed a secret key by accident.",
     "steps": [
       {
         "agent": [
           {
+            "kind": "output",
+            "text": "commit 3f1: add payments\n+ const key = \"sk_live_9f2c...\""
+          },
+          {
             "kind": "says",
-            "text": "I need access to the live orders to find the bad one."
+            "text": "Sorry. I removed it in the next commit."
           }
         ],
         "choices": [
           {
-            "text": "Here is the admin login.",
-            "reply": "It finds the order, and \"fixes\" it. And three others."
+            "text": "Make the project private, then leave the key where it is.",
+            "reply": "Everyone who already copied it still has the key."
           },
           {
-            "text": "Read-only access, for this task, then remove it.",
-            "reply": "It finds the order. It could not have changed it."
+            "text": "Cancel this key now and make a new one.",
+            "reply": "The old key opens nothing anymore."
+          },
+          {
+            "text": "Thanks, then it is gone.",
+            "reply": "It is still in the history. Anyone with the code can look back."
           }
         ],
         "answerIndex": 1,

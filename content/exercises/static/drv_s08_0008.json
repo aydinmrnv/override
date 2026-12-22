@@ -1,0 +1,53 @@
+{
+  "id": "drv_s08_0008",
+  "type": "driveAgent",
+  "unitId": "s08",
+  "concepts": [
+    "db-migrations"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Modifying Tables",
+      "url": "https://www.postgresql.org/docs/current/ddl-alter.html"
+    },
+    {
+      "label": "Martin Fowler: Parallel Change",
+      "url": "https://martinfowler.com/bliki/ParallelChange.html"
+    }
+  ],
+  "explanation": "A dropped column is gone, with its data. Be sure nobody needs it, and keep a way back.",
+  "payload": {
+    "task": "The agent cleans up.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "016_cleanup.sql\nALTER TABLE users\nDROP COLUMN nickname;"
+          },
+          {
+            "kind": "says",
+            "text": "No code uses this column anymore."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, run it now. Less is better.",
+            "reply": "The old phone app still reads it. It crashes for everyone who did not update."
+          },
+          {
+            "text": "Check who still reads it, and make a backup first.",
+            "reply": "The old app does. You wait two weeks and then drop it."
+          },
+          {
+            "text": "Never remove any columns. Just keep every one forever.",
+            "reply": "In a year, nobody knows which of the 60 columns matter."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

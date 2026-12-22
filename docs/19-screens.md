@@ -57,7 +57,7 @@ Global: SignInPromptView (sheet, medium), share sheet (system ShareLink), Offlin
 | Push (`NavigationLink`) | Drill-down inside a tab: Settings, Delete account, {dailyName} archive | Back button, swipe back |
 | `fullScreenCover` | Anything that takes over: lessons, {dailyName} play, paywall, onboarding | Has its own close button. Never stack two covers except paywall over a lesson. |
 | Sheet (detents) | Short decisions and info: out of hearts or Sparks, sign in prompt, glossary, streak and hearts info, Spark store, checkpoint and boss intros | Drag indicator visible, swipe to dismiss allowed |
-| Popover | `LessonStartCard` on a path node | `.presentationCompactAdaptation(.popover)` |
+| Popover | `LessonStartCard` and the locked note on a path node | `.presentationCompactAdaptation(.popover)`. A sheet at accessibility text sizes, so nothing is cut off. |
 | `confirmationDialog` / `alert` | Quit lesson, sign out, purchase errors | System styling |
 
 - Never show a sheet on top of a sheet. If a sheet needs to open another flow (for example `OutOfSparksSheet` to `SparkStoreView`), dismiss the first, then present the next.
@@ -262,7 +262,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **A11y:** each node is a button: "Lesson 3, Reading a diff, complete. Replay." / "Lesson 4, Undo, current." / "Checkpoint, Unit 6, locked. Double tap to test out." Unit headers are headers (rotor navigation by unit). The zigzag is visual only; reading order is top to bottom.
 
 ### S9. Lesson start card
-- **View:** `LessonStartCard` (popover from a node).
+- **View:** `LessonStartCard` (popover from a node; a sheet at accessibility text sizes).
 - **Layout:** lesson title, "Lesson {n} of {total}", "About {m} min", the lesson's main exercise types as small labels (for example "Spot the Bug", "Prompt Duel"), a {Sparks} hint if the lesson has live AI ("Uses up to 3 {Sparks}"), `PrimaryButton` "Start" or "Replay (half XP)".
 - **States:** free with 0 hearts: button "Start" still shown; tapping opens `OutOfHeartsSheet`. Replay never needs hearts.
 - **Actions:** Start or Replay opens `LessonRunnerView` (cover) in mode `.lesson` or `.replay`.
@@ -535,7 +535,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 - **A11y:** one announcement summarizing: "Lesson complete. 120 XP. 92 percent. Streak 8 days." Stat tiles are one combined element each.
 
 ### S30. Checkpoint intro
-- **View:** `CheckpointIntroView` (sheet, large). Entry: checkpoint node (locked or not).
+- **View:** `CheckpointStartCard` (sheet, large). Entry: checkpoint node (locked or not).
 - **Layout:**
   1. Flag glyph, title "Unit {n} checkpoint".
   2. Body (normal): "{count} questions from the whole unit. Get 80% right to pass."
@@ -554,7 +554,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 - **A11y:** result announced with the percentage.
 
 ### S32. Boss intro
-- **View:** `BossIntroView` (sheet, large). Entry: boss node.
+- **View:** `BossStartCard` (sheet, large). Entry: boss node.
 - **Layout:**
   1. Title: the task ("Write a cover letter without inventing experience"), subtitle "Unit {n} boss level".
   2. Steps list (3 to 5): each a row with the step type and goal ("Build the first prompt", "Fix the draft with a follow-up", "Catch what it made up", "Get the final version").

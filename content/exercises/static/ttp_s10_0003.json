@@ -3,51 +3,50 @@
   "type": "tapThePart",
   "unitId": "s10",
   "concepts": [
-    "permissions"
+    "background-jobs"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Configure permissions",
-      "url": "https://code.claude.com/docs/en/permissions"
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
     },
     {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
     }
   ],
-  "explanation": "Reading and testing are safe to repeat. The other two destroy things.",
+  "explanation": "If the order is not saved, the answer is a lie. The rest can come a few seconds later.",
   "payload": {
-    "prompt": "Tap the two commands that are safe to allow without asking.",
+    "prompt": "A customer pays. Tap what has to happen before you answer.",
     "spans": [
       {
         "id": "s1",
-        "text": "npm test",
+        "text": "Send the receipt by email",
         "role": "user"
       },
       {
         "id": "s2",
-        "text": "git push --force",
+        "text": "Save the order as paid",
         "role": "user",
         "break": true
       },
       {
         "id": "s3",
-        "text": "git status",
+        "text": "Update the sales chart",
         "role": "user",
         "break": true
       },
       {
         "id": "s4",
-        "text": "rm -rf data",
+        "text": "Make a PDF of the invoice",
         "role": "user",
         "break": true
       }
     ],
     "answerSpanIds": [
-      "s1",
-      "s3"
+      "s2"
     ],
-    "allowsMultiple": true
+    "allowsMultiple": false
   }
 }

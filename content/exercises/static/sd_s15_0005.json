@@ -1,0 +1,157 @@
+{
+  "id": "sd_s15_0005",
+  "type": "systemDesign",
+  "unitId": "s15",
+  "concepts": [
+    "parallel-sessions"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Run parallel sessions with worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "They work apart, and their changes are joined and tested before they reach the main project.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Three agents built three features in separate folders. Add the part where their work is joined and tested.",
+    "facts": [
+      "They must not touch each other's files",
+      "Everything must be tested together at the end"
+    ],
+    "nodes": [
+      {
+        "id": "y",
+        "kind": "client",
+        "label": "You"
+      },
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent A",
+        "detail": "own worktree"
+      },
+      {
+        "id": "b",
+        "kind": "agent",
+        "label": "Agent B",
+        "detail": "own worktree"
+      },
+      {
+        "id": "c",
+        "kind": "agent",
+        "label": "Agent C",
+        "detail": "own worktree"
+      },
+      {
+        "id": "s1",
+        "label": "Where the work meets",
+        "accepted": [
+          "mrg"
+        ],
+        "ifWrong": "Each part works alone. Together they do not start.",
+        "ifWrongBy": [
+          {
+            "component": "same",
+            "note": "Three agents, one folder. Files change under their hands."
+          },
+          {
+            "component": "cache",
+            "note": "A cache can't tell you that A and C broke each other."
+          }
+        ]
+      },
+      {
+        "id": "l",
+        "kind": "file",
+        "label": "Main project"
+      }
+    ],
+    "rows": [
+      [
+        "y"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "y",
+        "to": "a"
+      },
+      {
+        "from": "y",
+        "to": "b"
+      },
+      {
+        "from": "y",
+        "to": "c"
+      },
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "c",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "l"
+      }
+    ],
+    "components": [
+      {
+        "id": "same",
+        "kind": "file",
+        "label": "One shared folder"
+      },
+      {
+        "id": "mrg",
+        "kind": "gateway",
+        "label": "Review and tests"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      }
+    ],
+    "path": [
+      {
+        "node": "y",
+        "note": "Starts three jobs"
+      },
+      {
+        "node": "b",
+        "note": "Finishes first"
+      },
+      {
+        "node": "s1",
+        "note": "A small clash with A: fixed"
+      },
+      {
+        "node": "l",
+        "note": "All three are in, tests green"
+      }
+    ]
+  }
+}

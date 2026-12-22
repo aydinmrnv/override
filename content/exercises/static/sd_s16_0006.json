@@ -1,0 +1,103 @@
+{
+  "id": "sd_s16_0006",
+  "type": "systemDesign",
+  "unitId": "s16",
+  "concepts": [
+    "design-upload"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Valet Key pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/valet-key"
+    },
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    }
+  ],
+  "explanation": "Storage announces it, a worker picks it up, the small copy goes next to the original.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A new photo needs a small version. Tap the boxes in the order things happen.",
+    "facts": [
+      "Small copies are stored with the originals"
+    ],
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "storage",
+        "label": "Storage"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Resizer"
+      },
+      {
+        "id": "c",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "q"
+      ],
+      [
+        "w"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "q"
+      },
+      {
+        "from": "q",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "s"
+      },
+      {
+        "from": "w",
+        "to": "c"
+      }
+    ],
+    "path": [
+      {
+        "node": "s",
+        "note": "New photo arrived"
+      },
+      {
+        "node": "q",
+        "note": "\"Resize photo 88\""
+      },
+      {
+        "node": "w",
+        "note": "Makes a small copy"
+      },
+      {
+        "node": "s",
+        "note": "Stores the small copy"
+      }
+    ]
+  }
+}

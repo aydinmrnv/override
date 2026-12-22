@@ -3,75 +3,63 @@
   "type": "systemDesign",
   "unitId": "s08",
   "concepts": [
-    "queues"
+    "db-relations"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Competing Consumers pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+      "label": "PostgreSQL Docs: Foreign Keys",
+      "url": "https://www.postgresql.org/docs/current/tutorial-fk.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
     }
   ],
-  "explanation": "The line is long because one worker can't keep up. More workers, shorter line.",
+  "explanation": "Each book has exactly one author, so author_id fits in one column on books.",
   "payload": {
     "mode": "find",
-    "prompt": "Receipts arrive 3 hours late because the queue is long. Tap the part you need more of.",
+    "prompt": "One author writes many books, and each book has one author. Tap the table that gets the pointer.",
     "nodes": [
       {
-        "id": "s",
-        "kind": "server",
-        "label": "Shop",
-        "detail": "20% busy"
-      },
-      {
-        "id": "q",
-        "kind": "queue",
-        "label": "Queue",
-        "detail": "40,000 jobs waiting"
-      },
-      {
-        "id": "w",
-        "kind": "worker",
-        "label": "Email worker",
-        "detail": "1, always busy"
+        "id": "a",
+        "kind": "database",
+        "label": "authors",
+        "detail": "id, name"
       },
       {
         "id": "m",
-        "kind": "service",
-        "label": "Mail service",
-        "detail": "fine"
+        "kind": "server",
+        "label": "Your app"
+      },
+      {
+        "id": "b",
+        "kind": "database",
+        "label": "books",
+        "detail": "id, title"
       }
     ],
     "rows": [
       [
-        "s"
-      ],
-      [
-        "q"
-      ],
-      [
-        "w"
-      ],
-      [
         "m"
+      ],
+      [
+        "a",
+        "b"
       ]
     ],
     "links": [
       {
-        "from": "s",
-        "to": "q"
+        "from": "m",
+        "to": "a"
       },
       {
-        "from": "q",
-        "to": "w"
-      },
-      {
-        "from": "w",
-        "to": "m"
+        "from": "m",
+        "to": "b"
       }
     ],
     "answerNodeIds": [
-      "w"
+      "b"
     ]
   }
 }

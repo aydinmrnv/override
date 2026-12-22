@@ -3,45 +3,65 @@
   "type": "driveAgent",
   "unitId": "s12",
   "concepts": [
-    "design-chat"
+    "idempotency"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "MDN: Overview of HTTP",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+      "label": "MDN Glossary: Idempotent",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
     },
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "PostgreSQL Docs: Constraints",
-      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      "label": "Stripe Docs: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
     }
   ],
-  "explanation": "Asking again and again wastes work. An open connection lets the server speak first.",
+  "explanation": "A retry must be safe to repeat. A key lets the server recognize the second try.",
   "payload": {
-    "task": "Messages should appear at once.",
+    "task": "A customer pays. The network drops before the reply. The app tries again.",
     "steps": [
       {
         "agent": [
           {
+            "kind": "output",
+            "text": "POST /charge  (no reply)\nPOST /charge  200 OK"
+          }
+        ],
+        "question": "No reply came the first time. What could have happened?",
+        "choices": [
+          {
+            "text": "The customer may be charged twice.",
+            "reply": "Right. No reply does not mean nothing happened."
+          },
+          {
+            "text": "Only the second one counted, since the first got no reply.",
+            "reply": "The first charge worked too. Only its reply got lost."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
             "kind": "says",
-            "text": "Each phone can ask \"anything new?\" every second."
+            "text": "How should I prevent that?"
           }
         ],
         "choices": [
           {
-            "text": "OK, simple.",
-            "reply": "10,000 phones, 10,000 questions a second. Nearly all answers are \"no\"."
+            "text": "Ask the customer to check their bank.",
+            "reply": "They do. Then they call you."
           },
           {
-            "text": "Keep one open connection, and let the server send when there is news.",
-            "reply": "Quiet when nothing happens, instant when something does."
+            "text": "Never try again.",
+            "reply": "Now some orders are never paid, and nobody knows which."
+          },
+          {
+            "text": "Send a unique key with each payment. Same key: return the first result.",
+            "reply": "Two requests, one key, one charge."
           }
         ],
-        "answerIndex": 1,
+        "answerIndex": 2,
         "question": "What do you do next?"
       }
     ]

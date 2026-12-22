@@ -3,140 +3,78 @@
   "type": "systemDesign",
   "unitId": "s12",
   "concepts": [
-    "design-chat"
+    "retries"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "MDN: Overview of HTTP",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
     },
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "PostgreSQL Docs: Constraints",
-      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      "label": "Azure Architecture: Retry pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
     }
   ],
-  "explanation": "The servers pass messages through a shared channel, so it does not matter who is connected to which one.",
+  "explanation": "3 times 3 times 3 is 27 calls for one click. Retry at one level only.",
   "payload": {
-    "mode": "build",
-    "prompt": "Ana is connected to server 1, Ben to server 2. Add the part that passes messages between the servers.",
-    "facts": [
-      "Each phone is connected to one server",
-      "Any two people may chat"
-    ],
+    "mode": "find",
+    "prompt": "Each service tries 3 times. Tap the box where one click turns into 27 calls.",
     "nodes": [
       {
         "id": "a",
         "kind": "client",
-        "label": "Ana"
+        "label": "App",
+        "detail": "no retries"
       },
       {
-        "id": "x",
+        "id": "g",
+        "kind": "gateway",
+        "label": "Gateway",
+        "detail": "no retries"
+      },
+      {
+        "id": "o",
         "kind": "server",
-        "label": "Server 1"
+        "label": "Three services in a row",
+        "detail": "each tries 3 times"
       },
       {
-        "id": "s1",
-        "label": "Between the servers",
-        "accepted": [
-          "bus"
-        ],
-        "ifWrong": "Server 1 has no way to reach Ben.",
-        "ifWrongBy": [
-          {
-            "component": "cache",
-            "note": "Server 1 remembers \"hi\". Server 2 never hears about it."
-          },
-          {
-            "component": "cdn",
-            "note": "It hands out files. A chat is not a file."
-          }
-        ]
-      },
-      {
-        "id": "y",
-        "kind": "server",
-        "label": "Server 2"
-      },
-      {
-        "id": "b",
-        "kind": "client",
-        "label": "Ben"
+        "id": "d",
+        "kind": "database",
+        "label": "Slow database"
       }
     ],
     "rows": [
       [
-        "a",
-        "b"
+        "a"
       ],
       [
-        "x",
-        "y"
+        "g"
       ],
       [
-        "s1"
+        "o"
+      ],
+      [
+        "d"
       ]
     ],
     "links": [
       {
         "from": "a",
-        "to": "x"
+        "to": "g"
       },
       {
-        "from": "b",
-        "to": "y"
+        "from": "g",
+        "to": "o"
       },
       {
-        "from": "x",
-        "to": "s1"
-      },
-      {
-        "from": "s1",
-        "to": "y"
+        "from": "o",
+        "to": "d"
       }
     ],
-    "components": [
-      {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Local memory"
-      },
-      {
-        "id": "bus",
-        "kind": "queue",
-        "label": "Message channel"
-      },
-      {
-        "id": "cdn",
-        "kind": "cdn",
-        "label": "CDN"
-      }
-    ],
-    "path": [
-      {
-        "node": "a",
-        "note": "\"hi\""
-      },
-      {
-        "node": "x",
-        "note": "Ben is not here"
-      },
-      {
-        "node": "s1",
-        "note": "\"For Ben: hi\""
-      },
-      {
-        "node": "y",
-        "note": "Ben is connected here"
-      },
-      {
-        "node": "b",
-        "note": "Sees \"hi\""
-      }
+    "answerNodeIds": [
+      "o"
     ]
   }
 }

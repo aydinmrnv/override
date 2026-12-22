@@ -3,33 +3,39 @@
   "type": "spotHallucination",
   "unitId": "s10",
   "concepts": [
-    "reading-diffs"
+    "background-jobs"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
     }
   ],
-  "explanation": "The scan points to search.js, line 20. Fixing the wrong file leaves the hole open.",
+  "explanation": "Nothing here says how long a job takes. Without that, an hour is a guess.",
   "payload": {
-    "task": "What did the scan find?",
+    "task": "How is the job queue?",
     "source": [
       {
         "id": "src1",
-        "text": "1 high: SQL built from user input, search.js:20",
+        "text": "waiting: 35",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "2 low: outdated packages",
+        "text": "running: 4",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "0 secrets found",
+        "text": "failed today: 2",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src4",
+        "text": "workers: 4",
         "role": "source",
         "break": true
       }
@@ -37,35 +43,36 @@
     "answer": [
       {
         "id": "a1",
-        "text": "One high risk problem.",
+        "text": "Every worker is busy.",
         "role": "ai",
         "supportedBy": [
-          "src1"
+          "src2",
+          "src4"
         ]
       },
       {
         "id": "a2",
-        "text": "No secrets were found.",
+        "text": "The queue will be empty in an hour.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "Two jobs failed today.",
         "role": "ai",
         "supportedBy": [
           "src3"
         ]
-      },
-      {
-        "id": "a3",
-        "text": "The high one is in login.js.",
-        "role": "ai",
-        "supportedBy": []
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a3"
+      "a2"
     ],
     "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "It is always the login page.",
-      "caughtLine": "It was the search box this time."
+      "claim": "Done by lunch!",
+      "caughtLine": "I have no idea how long a job takes."
     }
   }
 }

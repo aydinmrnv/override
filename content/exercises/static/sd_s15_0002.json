@@ -1,0 +1,78 @@
+{
+  "id": "sd_s15_0002",
+  "type": "systemDesign",
+  "unitId": "s15",
+  "concepts": [
+    "skills"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "label": "Claude Code Docs: Extend Claude with skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    }
+  ],
+  "explanation": "It is a short fact every session needs. Steps go in skills, and must-happen actions go in hooks.",
+  "payload": {
+    "mode": "find",
+    "prompt": "\"Prices are always whole cents.\" Tap the place for this short fact.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "agent",
+        "label": "Session"
+      },
+      {
+        "id": "c",
+        "kind": "file",
+        "label": "CLAUDE.md",
+        "detail": "facts, always loaded"
+      },
+      {
+        "id": "k",
+        "kind": "file",
+        "label": "Skill",
+        "detail": "steps, on demand"
+      },
+      {
+        "id": "h",
+        "kind": "tool",
+        "label": "Hook",
+        "detail": "runs code"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "c",
+        "k",
+        "h"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "c"
+      },
+      {
+        "from": "s",
+        "to": "k",
+        "dashed": true
+      },
+      {
+        "from": "s",
+        "to": "h",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "id": "rq_s07_0004",
+  "type": "runQuery",
+  "unitId": "s07",
+  "concepts": [
+    "sql-order"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    },
+    {
+      "label": "PostgreSQL Docs: LIMIT and OFFSET",
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+    }
+  ],
+  "explanation": "DESC puts the highest first, then LIMIT keeps the first two.",
+  "payload": {
+    "prompt": "Show the 2 products with the most stock, highest first.",
+    "tables": [
+      {
+        "name": "products",
+        "columns": [
+          "id",
+          "name",
+          "price",
+          "stock"
+        ],
+        "rows": [
+          [
+            "1",
+            "Red mug",
+            "12",
+            "4"
+          ],
+          [
+            "2",
+            "Blue mug",
+            "12",
+            "0"
+          ],
+          [
+            "3",
+            "Desk lamp",
+            "40",
+            "7"
+          ],
+          [
+            "4",
+            "Notebook",
+            "5",
+            "30"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name, stock",
+      "FROM products",
+      "ORDER BY {{0}}",
+      "LIMIT {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "stock DESC",
+          "price DESC",
+          "stock"
+        ]
+      },
+      {
+        "options": [
+          "1",
+          "4",
+          "2"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      2
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Notebook",
+            "30"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Notebook",
+            "30"
+          ],
+          [
+            "Desk lamp",
+            "7"
+          ],
+          [
+            "Red mug",
+            "4"
+          ],
+          [
+            "Blue mug",
+            "0"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          2
+        ],
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Notebook",
+            "30"
+          ],
+          [
+            "Desk lamp",
+            "7"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Desk lamp",
+            "7"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Desk lamp",
+            "7"
+          ],
+          [
+            "Red mug",
+            "4"
+          ],
+          [
+            "Blue mug",
+            "0"
+          ],
+          [
+            "Notebook",
+            "30"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          2
+        ],
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Desk lamp",
+            "7"
+          ],
+          [
+            "Red mug",
+            "4"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Blue mug",
+            "0"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Blue mug",
+            "0"
+          ],
+          [
+            "Red mug",
+            "4"
+          ],
+          [
+            "Desk lamp",
+            "7"
+          ],
+          [
+            "Notebook",
+            "30"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          2
+        ],
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Blue mug",
+            "0"
+          ],
+          [
+            "Red mug",
+            "4"
+          ]
+        ]
+      }
+    ]
+  }
+}

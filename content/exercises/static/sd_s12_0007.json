@@ -3,44 +3,69 @@
   "type": "systemDesign",
   "unitId": "s12",
   "concepts": [
-    "design-upload"
+    "rate-limits"
   ],
-  "difficulty": 2,
+  "difficulty": 3,
   "basedOn": [
     {
-      "label": "MDN: CDN",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    },
+    {
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
     }
   ],
-  "explanation": "Photos never change and many people look at them. Turn on the copies near the users.",
+  "explanation": "A limit per caller keeps one from using up what belongs to all.",
   "payload": {
-    "mode": "find",
-    "prompt": "Photos open slowly for users far away. Tap the part that can keep copies near them.",
+    "mode": "build",
+    "prompt": "One script sends 5,000 requests a second, and everyone else gets errors. Add the part that limits it.",
+    "facts": [
+      "A normal user sends 1 or 2 a second",
+      "The script's owner is a paying customer"
+    ],
     "nodes": [
       {
-        "id": "p",
+        "id": "a",
         "kind": "client",
-        "label": "Phone far away"
+        "label": "Users"
       },
       {
-        "id": "c",
-        "kind": "cdn",
-        "label": "CDN",
-        "detail": "off"
+        "id": "b",
+        "kind": "client",
+        "label": "The script"
+      },
+      {
+        "id": "s1",
+        "label": "At the front door",
+        "accepted": [
+          "lim"
+        ],
+        "ifWrong": "The script takes every slot. Users see errors.",
+        "ifWrongBy": [
+          {
+            "component": "queue",
+            "note": "The line fills with the script's requests. Users wait behind 5,000 of them."
+          },
+          {
+            "component": "rep",
+            "note": "More room, and the script fills that too."
+          }
+        ]
       },
       {
         "id": "s",
-        "kind": "storage",
-        "label": "Photo storage",
-        "detail": "one place"
+        "kind": "server",
+        "label": "API"
       }
     ],
     "rows": [
       [
-        "p"
+        "a",
+        "b"
       ],
       [
-        "c"
+        "s1"
       ],
       [
         "s"
@@ -48,17 +73,56 @@
     ],
     "links": [
       {
-        "from": "p",
-        "to": "c"
+        "from": "a",
+        "to": "s1"
       },
       {
-        "from": "c",
-        "to": "s",
-        "dashed": true
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s"
       }
     ],
-    "answerNodeIds": [
-      "c"
+    "components": [
+      {
+        "id": "lim",
+        "kind": "gateway",
+        "label": "Rate limiter"
+      },
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Read replica"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Request 11 in one second"
+      },
+      {
+        "node": "s1",
+        "note": "Over the limit: 429, try later"
+      },
+      {
+        "node": "a",
+        "note": "Request 1 in one second"
+      },
+      {
+        "node": "s1",
+        "note": "Fine, go ahead"
+      },
+      {
+        "node": "s",
+        "note": "Answers the user"
+      }
     ]
   }
 }

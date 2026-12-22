@@ -3,66 +3,42 @@
   "type": "driveAgent",
   "unitId": "s08",
   "concepts": [
-    "idempotency"
+    "db-tables"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "MDN Glossary: Idempotent",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
-    },
-    {
-      "label": "Stripe Docs: Idempotent requests",
-      "url": "https://docs.stripe.com/api/idempotent_requests"
+      "label": "PostgreSQL Docs: Numeric Types",
+      "url": "https://www.postgresql.org/docs/current/datatype-numeric.html"
     }
   ],
-  "explanation": "A retry must be safe to repeat. A key lets the server recognize the second try.",
+  "explanation": "The type is the first check on your data. Pick the strictest one that fits.",
   "payload": {
-    "task": "A customer pays. The network drops before the reply. The app tries again.",
+    "task": "You sell event tickets. The agent picks column types.",
     "steps": [
       {
         "agent": [
           {
             "kind": "output",
-            "text": "POST /charge  (no reply)\nPOST /charge  200 OK"
+            "text": "price       float\nevent_date  text"
           }
         ],
-        "question": "No reply came the first time. What could have happened?",
+        "question": "Which problem do you see?",
         "choices": [
           {
-            "text": "The customer may be charged twice.",
-            "reply": "Right. No reply does not mean nothing happened."
+            "text": "Float rounds money, and text accepts \"next Friday\" as a date.",
+            "reply": "Price in whole cents, event_date as a real date."
           },
           {
-            "text": "Only the second one counted, since the first got no reply.",
-            "reply": "The first charge worked too. Only its reply got lost."
+            "text": "Text for both would be safer, since it never fails.",
+            "reply": "Now \"abc\" is a valid price."
+          },
+          {
+            "text": "None. A float holds decimals, and text can hold any date you like.",
+            "reply": "0.1 + 0.2 becomes 0.30000000000000004. And \"31 Feb\" is saved."
           }
         ],
         "answerIndex": 0
-      },
-      {
-        "agent": [
-          {
-            "kind": "says",
-            "text": "How should I prevent that?"
-          }
-        ],
-        "choices": [
-          {
-            "text": "Ask the customer to check their bank.",
-            "reply": "They do. Then they call you."
-          },
-          {
-            "text": "Never try again.",
-            "reply": "Now some orders are never paid, and nobody knows which."
-          },
-          {
-            "text": "Send a unique key with each payment. Same key: return the first result.",
-            "reply": "Two requests, one key, one charge."
-          }
-        ],
-        "answerIndex": 2,
-        "question": "What do you do next?"
       }
     ]
   }

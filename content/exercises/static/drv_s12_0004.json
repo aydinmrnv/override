@@ -3,49 +3,49 @@
   "type": "driveAgent",
   "unitId": "s12",
   "concepts": [
-    "design-upload"
+    "timeouts"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Valet Key pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/valet-key"
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
     },
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "MDN: CDN",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+      "label": "Azure Architecture: Circuit Breaker pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
     }
   ],
-  "explanation": "\"It works\" is half of the job. The other half is who else it works for.",
+  "explanation": "Tips are nice to have. Checkout must work without them.",
   "payload": {
-    "task": "The agent opens the storage.",
+    "task": "\"You may also like\" comes from another service. It just died.",
     "steps": [
       {
         "agent": [
           {
             "kind": "output",
-            "text": "storage: public read, public write"
+            "text": "GET /tips  timeout after 30 s"
           },
           {
             "kind": "says",
-            "text": "Uploads work now!"
+            "text": "Checkout waits 30 seconds, then shows an error."
           }
         ],
         "choices": [
           {
-            "text": "Keep it. Uploads work, and nobody knows the address of our storage anyway.",
-            "reply": "By Sunday someone hosts their movies in your storage. You pay."
+            "text": "Remove checkout.",
+            "reply": "Technically, no more errors."
           },
           {
-            "text": "Only with a pass from our server, for one file, for 5 minutes.",
-            "reply": "Uploads still work. Strangers can't."
+            "text": "Wait 60 seconds, it may come back.",
+            "reply": "The shopper left at second 8."
+          },
+          {
+            "text": "Wait 1 second. If there are no tips, show checkout without them.",
+            "reply": "Nobody misses the tips. Everybody can pay."
           }
         ],
-        "answerIndex": 1,
+        "answerIndex": 2,
         "question": "What do you do next?"
       }
     ]

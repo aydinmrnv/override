@@ -3,171 +3,87 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "unattended-runs"
+    "caching"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
     },
     {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
-    },
-    {
-      "label": "Claude Code Docs: Run parallel sessions with worktrees",
-      "url": "https://code.claude.com/docs/en/worktrees"
-    },
-    {
-      "label": "Anthropic: Effective harnesses for long-running agents",
-      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
     }
   ],
-  "explanation": "One shared source of truth, helpers in parallel, people at the end.",
+  "explanation": "Look in the cache, fall back to the database, store a copy. The next request is a hit.",
   "payload": {
-    "mode": "build",
-    "prompt": "Add two parts: one that keeps the words the same in every language, and one that checks the result.",
+    "mode": "trace",
+    "prompt": "The cache is empty. Tap the boxes the first request visits, in order.",
     "facts": [
-      "The screens are independent",
-      "The same word must be translated the same way everywhere"
+      "The server does the asking, not the cache"
     ],
     "nodes": [
       {
-        "id": "l",
-        "kind": "agent",
-        "label": "Lead agent"
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
       },
       {
-        "id": "s1",
-        "label": "All helpers read it",
-        "accepted": [
-          "g"
-        ],
-        "ifWrong": "\"Save\" gets three different translations.",
-        "ifWrongBy": [
-          {
-            "component": "chat",
-            "note": "40,000 tokens of chat, and the word list is somewhere in there."
-          },
-          {
-            "component": "rv",
-            "note": "You need them later. There is nothing to check yet."
-          },
-          {
-            "component": "cache",
-            "note": "It keeps old answers. It does not agree on words."
-          }
-        ]
+        "id": "c",
+        "kind": "cache",
+        "label": "Cache",
+        "detail": "empty"
       },
       {
-        "id": "h1",
-        "kind": "agent",
-        "label": "Helper: French"
-      },
-      {
-        "id": "h2",
-        "kind": "agent",
-        "label": "Helper: Japanese"
-      },
-      {
-        "id": "s2",
-        "label": "Before it ships",
-        "accepted": [
-          "rv"
-        ],
-        "ifWrong": "The button says \"Rescue\" instead of \"Save\". In Japanese. For a month.",
-        "ifWrongBy": [
-          {
-            "component": "chat",
-            "note": "The lead does not speak Japanese any better than its helpers."
-          },
-          {
-            "component": "g",
-            "note": "The list keeps words the same. It does not tell you a sentence sounds rude."
-          },
-          {
-            "component": "cache",
-            "note": "It would keep the mistake, too."
-          }
-        ]
+        "id": "db",
+        "kind": "database",
+        "label": "Database"
       }
     ],
     "rows": [
       [
-        "l"
+        "s"
       ],
       [
-        "s1"
-      ],
-      [
-        "h1",
-        "h2"
-      ],
-      [
-        "s2"
+        "c",
+        "db"
       ]
     ],
     "links": [
       {
-        "from": "l",
-        "to": "s1"
+        "from": "s",
+        "to": "c"
       },
       {
-        "from": "s1",
-        "to": "h1"
-      },
-      {
-        "from": "s1",
-        "to": "h2"
-      },
-      {
-        "from": "h1",
-        "to": "s2"
-      },
-      {
-        "from": "h2",
-        "to": "s2"
-      }
-    ],
-    "components": [
-      {
-        "id": "rv",
-        "kind": "client",
-        "label": "Native speakers check"
-      },
-      {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Cache"
-      },
-      {
-        "id": "g",
-        "kind": "file",
-        "label": "Shared word list"
-      },
-      {
-        "id": "chat",
-        "kind": "client",
-        "label": "The lead's full chat"
+        "from": "s",
+        "to": "db"
       }
     ],
     "path": [
       {
-        "node": "l",
-        "note": "Plans 6 languages"
+        "node": "s",
+        "note": "Needs product 42"
       },
       {
-        "node": "s1",
-        "note": "\"Save\" is always \"Enregistrer\""
+        "node": "c",
+        "note": "Not here: a miss"
       },
       {
-        "node": "h1",
-        "note": "Translates 120 screens"
+        "node": "s",
+        "note": "Has to ask the source"
       },
       {
-        "node": "s2",
-        "note": "2 lines sound odd: fixed"
+        "node": "db",
+        "note": "Returns product 42"
+      },
+      {
+        "node": "s",
+        "note": "Keeps a copy for next time"
+      },
+      {
+        "node": "c",
+        "note": "Stored for 60 seconds"
       }
     ]
   }

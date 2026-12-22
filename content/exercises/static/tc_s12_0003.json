@@ -3,58 +3,70 @@
   "type": "teachCard",
   "unitId": "s12",
   "concepts": [
-    "design-upload"
+    "retries"
   ],
   "basedOn": [
     {
-      "label": "Azure Architecture: Valet Key pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/valet-key"
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
     },
     {
-      "label": "MDN: CDN",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+      "label": "Azure Architecture: Retry pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
     }
   ],
   "payload": {
-    "title": "How photo upload works",
-    "body": "Photos are big. If each one passes through your server, the server is soon busy with nothing else.",
+    "title": "Trying again the right way",
+    "body": "Short failures are normal. Often the same request works a second later, so your program can try again. That is a retry.",
     "steps": [
       {
-        "text": "Instead, the phone asks your server for permission. The server gives it a pass for one file, for a few minutes.",
-        "flow": {
-          "items": [
-            "Phone",
-            "Your server gives a pass",
-            "Phone uploads to storage"
-          ],
-          "active": 1
-        }
+        "text": "Wait longer after each try. This gives the other service time to recover.",
+        "code": [
+          "try 1: wait 1 s",
+          "try 2: wait 2 s",
+          "try 3: wait 4 s",
+          "then give up"
+        ]
       },
       {
-        "text": "With that pass, the phone sends the photo straight to file storage.",
-        "flow": {
-          "items": [
-            "Phone",
-            "Your server gives a pass",
-            "Phone uploads to storage"
-          ],
-          "active": 2
-        }
+        "text": "Add a little randomness to each wait. Otherwise thousands of apps all come back in the same second."
       },
       {
-        "text": "Then a worker makes a small version, with a queue in between.",
-        "flow": {
-          "items": [
-            "Storage",
-            "Queue",
-            "Worker makes a small copy",
-            "CDN"
+        "text": "Retry only errors that can pass, such as a timeout or a 503. A 400 or 403 fails the same way every time.",
+        "table": {
+          "columns": [
+            "Error",
+            "Retry?"
           ],
-          "active": 2
-        }
+          "rows": [
+            [
+              "Timeout",
+              "yes"
+            ],
+            [
+              "503 unavailable",
+              "yes"
+            ],
+            [
+              "400 bad request",
+              "no"
+            ],
+            [
+              "403 not allowed",
+              "no"
+            ]
+          ]
+        },
+        "highlight": [
+          0,
+          1
+        ]
       },
       {
-        "text": "Check every upload: who sends it, whether it is really a photo, and how big it is."
+        "text": "Retry in one place only. If three layers each try 3 times, one click becomes 27 calls.",
+        "code": [
+          "3 x 3 x 3 = 27"
+        ]
       }
     ]
   }

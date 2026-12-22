@@ -3,69 +3,41 @@
   "type": "driveAgent",
   "unitId": "s08",
   "concepts": [
-    "queues"
+    "db-constraints"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
-      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
-    },
-    {
-      "label": "Stripe Docs: Idempotent requests",
-      "url": "https://docs.stripe.com/api/idempotent_requests"
-    },
-    {
-      "label": "Azure Architecture: Throttling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+      "label": "PostgreSQL Docs: Foreign Keys",
+      "url": "https://www.postgresql.org/docs/current/tutorial-fk.html"
     }
   ],
-  "explanation": "Ease the pressure, keep retries safe, then clean up what already went wrong.",
+  "explanation": "The error is a question: what about the orders? That is your decision, not the agent's.",
   "payload": {
-    "task": "00:10. The agent wants to help.",
+    "task": "You delete a customer in the admin page.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "Payments is slow. I can retry every 100 ms, with no limit."
+            "kind": "output",
+            "text": "ERROR: violates foreign key constraint\ncustomer 3 still has 4 orders"
           }
         ],
         "choices": [
           {
-            "text": "Yes. Every order counts tonight, so keep pushing until it answers.",
-            "reply": "Payments goes from slow to down."
+            "text": "Try again, it was probably a temporary error.",
+            "reply": "Same error. The rule is doing its job."
           },
           {
-            "text": "Three tries, growing waits, same key.",
-            "reply": "Payments breathes. Orders go through."
-          }
-        ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
-      },
-      {
-        "agent": [
-          {
-            "kind": "says",
-            "text": "Orders are fine. 212 people were charged twice before the fix."
-          }
-        ],
-        "choices": [
-          {
-            "text": "Wait and see who complains, and refund those people quickly and without any questions.",
-            "reply": "40 complain tonight. The others tell their friends."
+            "text": "Tell the agent to remove the rule so that it works again.",
+            "reply": "The orders now point to nobody, and the reports break."
           },
           {
-            "text": "List them from the payment records, refund the extra charge, and tell them.",
-            "reply": "212 short emails. Most people reply \"thanks\"."
+            "text": "Decide what should happen to the orders first.",
+            "reply": "You keep the orders and mark the customer as closed."
           }
         ],
-        "answerIndex": 1,
+        "answerIndex": 2,
         "question": "What do you do next?"
       }
     ]

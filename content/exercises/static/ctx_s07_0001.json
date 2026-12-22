@@ -3,76 +3,76 @@
   "type": "packContext",
   "unitId": "s07",
   "concepts": [
-    "tradeoffs"
+    "sql-review"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
     },
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "PostgreSQL Docs: Deleting Data",
+      "url": "https://www.postgresql.org/docs/current/dml-delete.html"
     },
     {
-      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
-      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+      "label": "PostgreSQL Docs: Comparison Functions and Operators",
+      "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
     }
   ],
-  "explanation": "Load, freshness, limits. Without numbers, any design looks right.",
+  "explanation": "Give it the shape of the data and the meaning of the words. The rows can stay in the database.",
   "payload": {
-    "prompt": "You ask the agent to design a news site. Pick the facts it needs.",
+    "prompt": "Ask the agent for a sales report. Pack what it needs to write the right query.",
     "unit": "lines",
-    "budget": 9,
+    "budget": 10,
     "items": [
       {
-        "id": "i1",
-        "title": "2,000 readers a minute, 20 writers a day",
-        "detail": "Load",
-        "cost": 2,
-        "keep": "must",
-        "why": "Mostly reading. That points to caching."
-      },
-      {
-        "id": "i2",
-        "title": "A story may be 1 minute old",
-        "detail": "How fresh",
-        "cost": 1,
-        "keep": "must",
-        "why": "This allows the cache."
-      },
-      {
-        "id": "i5",
-        "title": "Design it like a big tech company would",
-        "detail": "A style",
-        "cost": 2,
+        "id": "i6",
+        "title": "All 5,000 orders as text",
+        "detail": "Raw data",
+        "cost": 9,
         "keep": "cut",
-        "why": "They have other problems than you."
+        "why": "The database will read them. The agent only needs the columns."
+      },
+      {
+        "id": "i1",
+        "title": "Tables: orders, customers, with columns",
+        "detail": "Schema",
+        "cost": 3,
+        "keep": "must",
+        "why": "Without it, the agent guesses column names."
       },
       {
         "id": "i4",
-        "title": "It must survive one server dying",
-        "detail": "How safe",
+        "title": "Paid orders last month: 212",
+        "detail": "A known number",
         "cost": 1,
         "keep": "ok",
-        "why": "Tells it whether you need two of things."
+        "why": "You can check the query against it."
       },
       {
-        "id": "i6",
-        "title": "Explain what a server is",
-        "detail": "A lesson",
-        "cost": 6,
+        "id": "i2",
+        "title": "Count only orders with status \"paid\"",
+        "detail": "A rule",
+        "cost": 1,
+        "keep": "must",
+        "why": "The difference between 65 and 170."
+      },
+      {
+        "id": "i5",
+        "title": "A list of all SQL keywords",
+        "detail": "Theory",
+        "cost": 4,
         "keep": "cut",
-        "why": "You need a design, not a course."
+        "why": "It knows SQL. It does not know your tables."
       },
       {
         "id": "i3",
-        "title": "One person runs this, budget $50 a month",
-        "detail": "Limits",
-        "cost": 2,
+        "title": "\"This month\" means Oslo time",
+        "detail": "A rule",
+        "cost": 1,
         "keep": "must",
-        "why": "Rules out half of the fancy answers."
+        "why": "Otherwise the first and last hours land in the wrong month."
       }
     ]
   }

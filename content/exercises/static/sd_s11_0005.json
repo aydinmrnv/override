@@ -3,103 +3,94 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "parallel-sessions"
+    "stateless"
   ],
   "difficulty": 3,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Run parallel sessions with worktrees",
-      "url": "https://code.claude.com/docs/en/worktrees"
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     }
   ],
-  "explanation": "They work apart, and their changes are joined and tested before they reach the main project.",
+  "explanation": "Keep state in a shared place, and any server can take any request.",
   "payload": {
     "mode": "build",
-    "prompt": "Three agents built three features in separate folders. Add the part where their work is joined and tested.",
+    "prompt": "Add the part that lets every server see the same cart.",
     "facts": [
-      "They must not touch each other's files",
-      "Everything must be tested together at the end"
+      "Any server may get any click",
+      "A restart must not empty the carts"
     ],
     "nodes": [
       {
-        "id": "y",
+        "id": "u",
         "kind": "client",
-        "label": "You"
-      },
-      {
-        "id": "a",
-        "kind": "agent",
-        "label": "Agent A",
-        "detail": "own worktree"
-      },
-      {
-        "id": "b",
-        "kind": "agent",
-        "label": "Agent B",
-        "detail": "own worktree"
-      },
-      {
-        "id": "c",
-        "kind": "agent",
-        "label": "Agent C",
-        "detail": "own worktree"
-      },
-      {
-        "id": "s1",
-        "label": "Where the work meets",
-        "accepted": [
-          "mrg"
-        ],
-        "ifWrong": "Each part works alone. Together they do not start.",
-        "ifWrongBy": [
-          {
-            "component": "same",
-            "note": "Three agents, one folder. Files change under their hands."
-          },
-          {
-            "component": "cache",
-            "note": "A cache can't tell you that A and C broke each other."
-          }
-        ]
+        "label": "Shopper"
       },
       {
         "id": "l",
-        "kind": "file",
-        "label": "Main project"
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B"
+      },
+      {
+        "id": "s1",
+        "label": "Shared by all servers",
+        "accepted": [
+          "kv"
+        ],
+        "ifWrong": "Server B has no way to see the cart.",
+        "ifWrongBy": [
+          {
+            "component": "note",
+            "note": "Server B can't read a file on server A."
+          },
+          {
+            "component": "cdn",
+            "note": "A CDN shares the same file with everyone. A cart belongs to one person."
+          }
+        ]
       }
     ],
     "rows": [
       [
-        "y"
-      ],
-      [
-        "a",
-        "b",
-        "c"
-      ],
-      [
-        "s1"
+        "u"
       ],
       [
         "l"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "s1"
       ]
     ],
     "links": [
       {
-        "from": "y",
+        "from": "u",
+        "to": "l"
+      },
+      {
+        "from": "l",
         "to": "a"
       },
       {
-        "from": "y",
+        "from": "l",
         "to": "b"
-      },
-      {
-        "from": "y",
-        "to": "c"
       },
       {
         "from": "a",
@@ -108,49 +99,45 @@
       {
         "from": "b",
         "to": "s1"
-      },
-      {
-        "from": "c",
-        "to": "s1"
-      },
-      {
-        "from": "s1",
-        "to": "l"
       }
     ],
     "components": [
       {
-        "id": "same",
+        "id": "note",
         "kind": "file",
-        "label": "One shared folder"
+        "label": "File on server A"
       },
       {
-        "id": "mrg",
-        "kind": "gateway",
-        "label": "Review and tests"
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
       },
       {
-        "id": "cache",
+        "id": "kv",
         "kind": "cache",
-        "label": "Cache"
+        "label": "Shared cart store"
       }
     ],
     "path": [
       {
-        "node": "y",
-        "note": "Starts three jobs"
-      },
-      {
-        "node": "b",
-        "note": "Finishes first"
-      },
-      {
-        "node": "s1",
-        "note": "A small clash with A: fixed"
+        "node": "u",
+        "note": "Adds a hat"
       },
       {
         "node": "l",
-        "note": "All three are in, tests green"
+        "note": "Picks A"
+      },
+      {
+        "node": "a",
+        "note": "Saves the cart outside itself"
+      },
+      {
+        "node": "s1",
+        "note": "Cart: 1 hat"
+      },
+      {
+        "node": "b",
+        "note": "Next click: finds the hat here"
       }
     ]
   }

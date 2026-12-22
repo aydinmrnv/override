@@ -3,113 +3,75 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "subagents"
+    "stateless"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
     },
     {
-      "label": "Claude Code Docs: Manage costs",
-      "url": "https://code.claude.com/docs/en/costs"
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     }
   ],
-  "explanation": "Independent pieces can run side by side.",
+  "explanation": "The cart lives in one server's memory. The next click may land on the other server.",
   "payload": {
-    "mode": "build",
-    "prompt": "One agent needs an hour to check 30 pages for broken links. Add the part that makes it faster.",
-    "facts": [
-      "Each page can be checked on its own",
-      "You want one list at the end"
-    ],
+    "mode": "find",
+    "prompt": "Since you added a second server, users sometimes lose their cart. Tap the box that keeps the cart only for itself.",
     "nodes": [
       {
-        "id": "m",
-        "kind": "agent",
-        "label": "Lead agent"
+        "id": "u",
+        "kind": "client",
+        "label": "Shopper"
       },
       {
-        "id": "s1",
-        "label": "Do the checking",
-        "accepted": [
-          "hp"
-        ],
-        "ifWrong": "Page after page after page. See you in an hour.",
-        "ifWrongBy": [
-          {
-            "component": "big",
-            "note": "Still one page at a time, and now with 30 pages of text in its head."
-          },
-          {
-            "component": "queue",
-            "note": "A line of jobs does nothing until somebody works on it."
-          }
-        ]
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
       },
       {
-        "id": "r",
-        "kind": "file",
-        "label": "One list"
+        "id": "a",
+        "kind": "server",
+        "label": "Server A",
+        "detail": "cart in memory"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B",
+        "detail": "never saw the cart"
       }
     ],
     "rows": [
       [
-        "m"
+        "u"
       ],
       [
-        "s1"
+        "l"
       ],
       [
-        "r"
+        "a",
+        "b"
       ]
     ],
     "links": [
       {
-        "from": "m",
-        "to": "s1"
+        "from": "u",
+        "to": "l"
       },
       {
-        "from": "s1",
-        "to": "r"
+        "from": "l",
+        "to": "a"
       },
       {
-        "from": "m",
-        "to": "r",
-        "dashed": true
+        "from": "l",
+        "to": "b"
       }
     ],
-    "components": [
-      {
-        "id": "hp",
-        "kind": "agent",
-        "label": "5 helpers in parallel"
-      },
-      {
-        "id": "queue",
-        "kind": "queue",
-        "label": "Database queue"
-      },
-      {
-        "id": "big",
-        "kind": "agent",
-        "label": "One longer chat"
-      }
-    ],
-    "path": [
-      {
-        "node": "m",
-        "note": "Splits 30 pages into 5 groups"
-      },
-      {
-        "node": "s1",
-        "note": "6 pages each, at the same time"
-      },
-      {
-        "node": "r",
-        "note": "4 broken links found"
-      }
+    "answerNodeIds": [
+      "a"
     ]
   }
 }

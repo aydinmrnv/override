@@ -3,46 +3,50 @@
   "type": "driveAgent",
   "unitId": "s07",
   "concepts": [
-    "caching"
+    "sql-order"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
     },
     {
-      "label": "MDN: HTTP caching",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+      "label": "PostgreSQL Docs: LIMIT and OFFSET",
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html"
     }
   ],
-  "explanation": "Clear on change, plus an expiry in case the clearing fails.",
+  "explanation": "Rows with the same price can swap places between two queries. A unique second column settles it.",
   "payload": {
-    "task": "You changed a price. The site still shows the old one.",
+    "task": "The agent loads page 2 of the product list.",
     "steps": [
       {
         "agent": [
           {
+            "kind": "output",
+            "text": "SELECT name FROM products\nORDER BY price\nLIMIT 10 OFFSET 10;"
+          },
+          {
             "kind": "says",
-            "text": "The cache keeps prices for 24 hours."
+            "text": "OFFSET skips the first 10 rows."
           }
         ],
+        "question": "Many products cost 12. A shopper sees the same mug on pages 1 and 2. What do you ask?",
         "choices": [
           {
-            "text": "Ask customers to wait a day.",
-            "reply": "They screenshot the old price and want it."
+            "text": "Remove the ORDER BY, it causes the trouble.",
+            "reply": "Now nothing is sorted and pages overlap even more."
           },
           {
-            "text": "Clear that product from the cache when its price changes, and keep a short limit as backup.",
-            "reply": "The new price shows at once. If a clear is ever missed, it fixes itself."
+            "text": "Sort by price, then by id, so ties always fall the same way.",
+            "reply": "The order is now fixed. Each product shows up once."
           },
           {
-            "text": "Remove the cache.",
-            "reply": "Right prices, and the database is at 95% again."
+            "text": "Raise the limit to 1,000 products, so nobody ever needs page 2.",
+            "reply": "The page gets slow and the ties still jump around."
           }
         ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
+        "answerIndex": 1
       }
     ]
   }

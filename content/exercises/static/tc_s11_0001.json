@@ -3,49 +3,62 @@
   "type": "teachCard",
   "unitId": "s11",
   "concepts": [
-    "tools-mcp"
+    "load-balancing"
   ],
   "basedOn": [
     {
-      "label": "Claude Code Docs: Connect to tools via MCP",
-      "url": "https://code.claude.com/docs/en/mcp"
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
     },
     {
-      "label": "Anthropic: Building effective agents",
-      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      "label": "Azure Architecture: Health Endpoint Monitoring pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
     }
   ],
   "payload": {
-    "title": "Give your agent tools",
-    "body": "An AI model on its own only writes text. Tools let it do things: read a file, run a command, or look up a ticket.",
+    "title": "From one server to many",
+    "body": "One server can only handle so many visitors. You can buy a bigger one, or add more of the same size.",
     "steps": [
       {
-        "text": "MCP is a common way to connect an agent to other services, such as an issue tracker.",
+        "text": "With several servers, something has to share the visitors between them. That is a load balancer.",
         "flow": {
           "items": [
-            "Agent",
-            "MCP server",
-            "Issue tracker"
+            "Visitors",
+            "Load balancer",
+            "Server A, B, or C"
           ],
           "active": 1
         }
       },
       {
-        "text": "The agent picks a tool by its name and description. Make clear what each tool does.",
-        "code": [
-          "search_orders",
-          "  Find orders by email or date."
-        ]
+        "text": "It also checks which servers are healthy. If server B crashes, it sends everyone to A and C.",
+        "flow": {
+          "items": [
+            "Visitors",
+            "Load balancer",
+            "Server A or C"
+          ],
+          "active": 2
+        }
       },
       {
-        "text": "Do not connect everything. With many similar tools, the agent picks the wrong one more often."
+        "text": "Now look for a part that exists only once. If it stops, everything stops. That is called a single point of failure.",
+        "flow": {
+          "items": [
+            "Visitors",
+            "2 load balancers",
+            "3 servers",
+            "1 database"
+          ],
+          "active": 3
+        }
       },
       {
-        "text": "A connected server sends text to your agent and can act for it. Connect only servers you trust."
+        "text": "Files must not live on just one server either, or the other servers cannot find them. Put them in shared storage."
       }
     ]
   }
