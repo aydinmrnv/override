@@ -235,11 +235,12 @@ final class ProgressStore {
     ///
     /// The server stores which checkpoints were passed, not what a test out marked complete. A
     /// checkpoint only passes when everything before it is done or marked, so every lesson before
-    /// the last passed checkpoint is marked here.
-    /// - Parameter units: Every unit, in the order this learner's path shows them.
+    /// the last passed checkpoint is marked here. Two exceptions, as on the path: a checkpoint
+    /// outside the plan says nothing about other units, and optional lessons were never needed.
+    /// - Parameter path: Every unit, in the order this learner's path shows them.
     /// - Returns: Whether anything was restored.
     @discardableResult
-    func restore(_ snapshot: ProgressSnapshot, units: [Models.Unit]) -> Bool {
+    func restore(_ snapshot: ProgressSnapshot, path: [PathOrder.Entry]) -> Bool {
         guard completedLessonIds.isEmpty, totalXP == 0, !snapshot.lessons.isEmpty else { return false }
         for lesson in snapshot.lessons {
             context.insert(LessonCompletionRecord(
@@ -258,8 +259,10 @@ final class ProgressStore {
         }
         let done = Dictionary(snapshot.lessons.map { ($0.lessonId, $0.completedAt) }, uniquingKeysWith: max)
         var before: [String] = []
-        for unit in units {
-            before += unit.lessonIds
+        for entry in path {
+            let unit = entry.unit
+            if !entry.isInPlan { before = [] }
+            before += entry.requiredLessonIds
             guard let checkpoint = unit.checkpointLessonId else { continue }
             if let passedAt = done[checkpoint] {
                 let marked = before.filter { done[$0] == nil }

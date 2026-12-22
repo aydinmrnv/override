@@ -163,7 +163,10 @@ struct FirstPuzzleSessionTests {
 struct OnboardingFlowTests {
     @Test func stepsInOrder() {
         let flow = OnboardingFlow()
-        #expect(flow.steps == [.welcome, .firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications, .saveProgress, .paywall])
+        #expect(flow.steps == [
+            .welcome, .firstPuzzle, .question(.experience), .question(.aiUse), .question(.goal), .question(.knownTopics),
+            .dailyGoal, .plan, .notifications, .saveProgress, .paywall,
+        ])
         #expect(flow.currentStep == .welcome)
     }
 
@@ -190,21 +193,28 @@ struct OnboardingFlowTests {
             step = flow.currentStep
             pushes += 1
         }
-        #expect(flow.path == [.firstPuzzle, .frequency, .purpose, .dailyGoal, .notifications, .saveProgress, .paywall])
-        #expect(pushes == 8)
+        #expect(flow.path == Array(OnboardingStep.all.dropFirst()))
+        #expect(pushes == OnboardingStep.all.count)
     }
 
     @Test func progressBarFillsFromTheStepBefore() {
         let flow = OnboardingFlow()
         #expect(flow.progress(before: .welcome) == 0)
-        #expect(flow.progress(before: .frequency) == flow.progress(at: .firstPuzzle))
-        #expect(flow.progress(before: .frequency) < flow.progress(at: .frequency))
+        #expect(flow.progress(before: .question(.experience)) == flow.progress(at: .firstPuzzle))
+        #expect(flow.progress(before: .question(.experience)) < flow.progress(at: .question(.experience)))
+    }
+
+    @Test func skipsThePlanPageWithoutAPlan() {
+        let flow = OnboardingFlow()
+        #expect(flow.next(after: .dailyGoal) == .plan)
+        flow.includesPlan = false
+        #expect(flow.next(after: .dailyGoal) == .notifications)
     }
 
     @Test func skipsNotificationsWhenAlreadyDecided() {
         let flow = OnboardingFlow()
         flow.includesNotifications = false
-        #expect(flow.next(after: .dailyGoal) == .saveProgress)
+        #expect(flow.next(after: .plan) == .saveProgress)
     }
 
     @Test func signInComesBeforeThePaywall() {
@@ -235,12 +245,12 @@ struct OnboardingFlowTests {
         #expect(flow.next(after: .notifications) == nil)
         #expect(flow.advance(from: .notifications))
         flow.includesNotifications = false
-        #expect(flow.advance(from: .dailyGoal))
+        #expect(flow.advance(from: .plan))
     }
 
     @Test func skipsAMissingPuzzle() {
         let flow = OnboardingFlow(includesFirstPuzzle: false)
-        #expect(flow.next(after: .welcome) == .frequency)
+        #expect(flow.next(after: .welcome) == .question(.experience))
     }
 
     @Test func progressRisesToOne() {
@@ -253,8 +263,8 @@ struct OnboardingFlowTests {
 
     @Test func noWayBackOntoThePuzzle() {
         #expect(OnboardingFlow.hidesBackButton(on: .firstPuzzle))
-        #expect(OnboardingFlow.hidesBackButton(on: .frequency))
-        #expect(!OnboardingFlow.hidesBackButton(on: .purpose))
+        #expect(OnboardingFlow.hidesBackButton(on: .question(.experience)))
+        #expect(!OnboardingFlow.hidesBackButton(on: .question(.aiUse)))
     }
 }
 
@@ -271,31 +281,30 @@ struct OnboardingStoreTests {
         let defaults = freshDefaults()
         let date = Date(timeIntervalSinceReferenceDate: 800_000_000)
         let store = OnboardingStore(defaults: defaults, now: { date })
-        store.answers.frequency = .everyDay
-        store.answers.purpose = .coding
+        store.answers.plan = PlanDraft(experience: .usedByOthers, aiUse: .agent, goal: .buildApp, knownTopics: [])
         store.answers.dailyGoal = .three
         store.complete()
 
         let reloaded = OnboardingStore(defaults: defaults)
         #expect(reloaded.hasOnboarded)
         #expect(reloaded.completedAt == date)
-        #expect(reloaded.answers.frequency == .everyDay)
-        #expect(reloaded.answers.purpose == .coding)
+        #expect(reloaded.answers.plan == store.answers.plan)
+        #expect(reloaded.answers.plan.answers != nil)
         #expect(reloaded.answers.dailyGoal == .three)
     }
 
     @Test func answersSurviveQuittingMidway() {
         let defaults = freshDefaults()
         let store = OnboardingStore(defaults: defaults)
-        store.answers.frequency = .nowAndThen
-        #expect(OnboardingStore(defaults: defaults).answers.frequency == .nowAndThen)
+        store.answers.plan.aiUse = .chat
+        #expect(OnboardingStore(defaults: defaults).answers.plan.aiUse == .chat)
         #expect(!OnboardingStore(defaults: defaults).hasOnboarded)
     }
 
     @Test func resetStartsOver() {
         let defaults = freshDefaults()
         let store = OnboardingStore(defaults: defaults)
-        store.answers.purpose = .work
+        store.answers.plan.goal = .designSystems
         store.complete()
         store.reset()
         let reloaded = OnboardingStore(defaults: defaults)
@@ -329,12 +338,29 @@ struct OnboardingStoreTests {
     }
 
     @Test func everyAnswerHasALabel() {
-        #expect(OnboardingQuestions.frequency.count == 4)
-        // Every purpose except `writing`, which is no longer offered.
-        #expect(Set(OnboardingQuestions.purpose.map(\.value)) == Set(AIUsePurpose.allCases).subtracting([.writing]))
         #expect(OnboardingQuestions.dailyGoal.count == 3)
-        let labels = (OnboardingQuestions.frequency.map(\.label) + OnboardingQuestions.purpose.map(\.label)
-            + OnboardingQuestions.dailyGoal.map(\.label))
-        #expect(labels.allSatisfy { !$0.isEmpty && !$0.contains("\u{2014}") })
+        let labels = OnboardingQuestions.dailyGoal.map(\.label)
+            + BuildExperience.allCases.map { PlanAnswerLabels.label(for: $0) }
+            + AICodingUse.allCases.map { PlanAnswerLabels.label(for: $0) }
+            + PlanGoal.allCases.map { PlanAnswerLabels.label(for: $0) }
+            + PlanTopic.askedAbout.map { PlanAnswerLabels.label(for: $0) }
+        let bad = labels.filter { $0.isEmpty || $0.contains("\u{2014}") }
+        #expect(bad.isEmpty)
+    }
+
+    @Test func answersSavedBeforeThePlanQuestionsStillLoad() throws {
+        let old = Data(#"{"frequency":"everyDay","purpose":"coding","dailyGoal":2,"solvedFirstPuzzle":true}"#.utf8)
+        let answers = try JSONDecoder().decode(OnboardingAnswers.self, from: old)
+        #expect(answers == OnboardingAnswers(dailyGoal: .two, solvedFirstPuzzle: true))
+    }
+
+    @Test func aPlanNeedsEveryAnswer() {
+        var draft = PlanDraft(experience: .nothingYet, aiUse: .notYet, goal: .buildApp)
+        #expect(draft.answers == nil)
+        draft.knownTopics = []
+        #expect(draft.answers == PlanAnswers(experience: .nothingYet, aiUse: .notYet, goal: .buildApp))
+        #expect(PlanQuestion.knownTopics.answerKey(in: draft) == "none")
+        draft.knownTopics = [.git, .web]
+        #expect(PlanQuestion.knownTopics.answerKey(in: draft) == "web,git")
     }
 }

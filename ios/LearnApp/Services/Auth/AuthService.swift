@@ -83,6 +83,12 @@ final class AuthService {
         return SessionProfileAPI(api: api) { [self] in try await self.accessToken() }
     }
 
+    /// The `POST /ai/plan` call with this account's token, or nil in builds without an API.
+    func planAPI() -> (any PlanAPI)? {
+        guard let api else { return nil }
+        return SessionPlanAPI(api: api) { [self] in try await self.accessToken() }
+    }
+
     /// A valid access token for the product API, refreshing or creating the guest as needed.
     func accessToken() async throws -> String {
         guard let client else { throw AuthError.notConfigured }
@@ -170,6 +176,12 @@ final class AuthService {
         } catch APIError.server(status: _, code: "NOT_FOUND") {
             return nil
         }
+    }
+
+    /// The plan saved on the account, or `nil` when it has none or it can't be read.
+    func fetchPlan() async -> LearningPlan? {
+        guard let api, let token = try? await accessToken() else { return nil }
+        return try? await api.getMyPlan(accessToken: token)
     }
 
     /// The Daily Catch calls with this account's token, or nil in builds without an API.
