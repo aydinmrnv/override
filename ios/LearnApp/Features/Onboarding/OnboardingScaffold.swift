@@ -8,7 +8,8 @@ import SwiftUI
 /// `secondary` is the text button under the main one. At accessibility text sizes it scrolls with
 /// the content instead, so the pinned footer never takes half the screen.
 struct OnboardingScaffold<Content: View, Footer: View, Secondary: View>: View {
-    let progress: Double
+    /// Nil hides the progress bar (the plan page in Profile).
+    let progress: Double?
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
     @ViewBuilder let secondary: Secondary
@@ -35,8 +36,10 @@ struct OnboardingScaffold<Content: View, Footer: View, Secondary: View>: View {
                 .background(LearnColor.background, ignoresSafeAreaEdges: .top)
         }
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                OnboardingProgressBar(progress: progress, start: progressStart ?? progress)
+            if let progress {
+                ToolbarItem(placement: .principal) {
+                    OnboardingProgressBar(progress: progress, start: progressStart ?? progress)
+                }
             }
         }
         // Keeps the row, and so the bar, in one place on steps without a back button.
@@ -54,7 +57,7 @@ struct OnboardingScaffold<Content: View, Footer: View, Secondary: View>: View {
 }
 
 extension OnboardingScaffold where Secondary == EmptyView {
-    init(progress: Double, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+    init(progress: Double?, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
         self.init(progress: progress, content: content, footer: footer, secondary: { EmptyView() })
     }
 }

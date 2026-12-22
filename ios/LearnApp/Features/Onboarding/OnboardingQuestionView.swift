@@ -14,7 +14,7 @@ struct OnboardingQuestionView<Value: Hashable>: View {
     let question: LocalizedStringKey
     let options: [Option]
     @Binding var selection: Value?
-    let progress: Double
+    let progress: Double?
     let onContinue: () -> Void
 
     var body: some View {
@@ -38,42 +38,12 @@ struct OnboardingQuestionView<Value: Hashable>: View {
     }
 }
 
-/// The S3 questions and their answer labels.
+/// The daily goal question's answer labels. The plan questions are in `PlanQuestions.swift`.
 enum OnboardingQuestions {
-    typealias FrequencyOption = OnboardingQuestionView<AIUseFrequency>.Option
-    typealias PurposeOption = OnboardingQuestionView<AIUsePurpose>.Option
     typealias DailyGoalOption = OnboardingQuestionView<DailyGoal>.Option
-
-    static let frequency: [FrequencyOption] = AIUseFrequency.allCases.map {
-        FrequencyOption(value: $0, label: OnboardingQuestions.label(for: $0))
-    }
-
-    /// `writing` is no longer offered, but still decodes for people who picked it earlier.
-    static let purpose: [PurposeOption] = [AIUsePurpose.coding, .work, .school, .everyday].map {
-        PurposeOption(value: $0, label: OnboardingQuestions.label(for: $0))
-    }
 
     static let dailyGoal: [DailyGoalOption] = DailyGoal.allCases.map {
         DailyGoalOption(value: $0, label: OnboardingQuestions.label(for: $0))
-    }
-
-    static func label(for frequency: AIUseFrequency) -> String {
-        switch frequency {
-        case .everyDay: String(localized: "Every day", comment: "Onboarding: how often you code with AI.")
-        case .fewTimesAWeek: String(localized: "A few times a week", comment: "Onboarding: how often you code with AI.")
-        case .nowAndThen: String(localized: "Now and then", comment: "Onboarding: how often you code with AI.")
-        case .hardlyEver: String(localized: "Hardly ever", comment: "Onboarding: how often you code with AI.")
-        }
-    }
-
-    static func label(for purpose: AIUsePurpose) -> String {
-        switch purpose {
-        case .work: String(localized: "Software at my job", comment: "Onboarding: what you want to build.")
-        case .school: String(localized: "Projects for school or a course", comment: "Onboarding: what you want to build.")
-        case .writing: String(localized: "Writing", comment: "Onboarding: what you want to build.")
-        case .coding: String(localized: "My own app or side project", comment: "Onboarding: what you want to build.")
-        case .everyday: String(localized: "Not sure yet, I want to learn", comment: "Onboarding: what you want to build.")
-        }
     }
 
     static func label(for goal: DailyGoal) -> String {
@@ -86,13 +56,13 @@ enum OnboardingQuestions {
 }
 
 private struct QuestionPreview: View {
-    @State private var selection: AIUseFrequency? = .fewTimesAWeek
+    @State private var selection: DailyGoal? = .two
 
     var body: some View {
         NavigationStack {
             OnboardingQuestionView(
-                question: "How often do you code with AI?",
-                options: OnboardingQuestions.frequency,
+                question: "Pick a daily goal.",
+                options: OnboardingQuestions.dailyGoal,
                 selection: $selection,
                 progress: 0.4
             ) {}

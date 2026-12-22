@@ -32,6 +32,22 @@ actor APIClient {
         try await send("me", method: "PATCH", body: patch, accessToken: accessToken)
     }
 
+    /// `GET /me`, only the learner's plan. Gives up early, because a learner is waiting to start.
+    func getMyPlan(accessToken: String) async throws -> LearningPlan? {
+        let me: MyPlanResponse = try await send(
+            "me", method: "GET", body: Optional<EmptyRequest>.none, accessToken: accessToken, timeout: Self.planTimeout
+        )
+        return me.profile.learningPlan
+    }
+
+    /// Seconds `getMyPlan` waits.
+    static let planTimeout: TimeInterval = 10
+
+    /// `POST /ai/plan`: changes the AI proposes to the learner's plan. Free.
+    func plan(_ body: PlanAIRequest, accessToken: String) async throws -> PlanAIResponse {
+        try await send("ai/plan", method: "POST", body: body, accessToken: accessToken, timeout: Self.liveAITimeout)
+    }
+
     /// `GET /sparks`: balance, allowance, and recent ledger entries.
     func getSparks(accessToken: String) async throws -> SparksSummary {
         try await send("sparks", method: "GET", body: Optional<EmptyRequest>.none, accessToken: accessToken)
@@ -159,6 +175,15 @@ nonisolated struct APIErrorBody: Decodable, Sendable {
 
 /// No request body.
 nonisolated struct EmptyRequest: Encodable, Sendable {}
+
+/// The part of the `GET /me` body that holds the plan. Servers from before plans leave it out.
+nonisolated struct MyPlanResponse: Decodable, Sendable {
+    nonisolated struct Profile: Decodable, Sendable {
+        let learningPlan: LearningPlan?
+    }
+
+    let profile: Profile
+}
 
 /// `DELETE /me` body (`DeleteMeBodySchema` in `backend/supabase/functions/_shared/schemas/me.ts`).
 nonisolated struct DeleteMeRequest: Encodable, Sendable {

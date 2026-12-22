@@ -39,7 +39,7 @@ struct AnalyticsTests {
     /// Every event in docs/17-operations.md, with realistic values.
     static let everyEvent: [AnalyticsEvent] = [
         .appOpen(isFirstOpen: true),
-        .onboardingStep(step: "ai_frequency", answer: "everyDay"),
+        .onboardingStep(step: "built_so_far", answer: "somethingSmall"),
         .onboardingComplete(durationSeconds: 95),
         .lessonStart(lessonId: "u01-l01", isReplay: false),
         .lessonComplete(lessonId: "u01-l01", isReplay: false, accuracy: 80, durationSeconds: 240, xp: 25),
