@@ -290,6 +290,15 @@ struct OnboardingStoreTests {
         #expect(reloaded.answers == OnboardingAnswers())
     }
 
+    @Test func theDeletionMessageShowsOnce() {
+        let defaults = freshDefaults()
+        let store = OnboardingStore(defaults: defaults)
+        store.accountWasDeleted = true
+        #expect(!OnboardingStore(defaults: defaults).accountWasDeleted, "not shown again after a relaunch")
+        store.complete()
+        #expect(!store.accountWasDeleted)
+    }
+
     @Test func dailyGoalMinutes() {
         #expect(DailyGoal.allCases.map(\.minutes) == [5, 10, 15])
     }
