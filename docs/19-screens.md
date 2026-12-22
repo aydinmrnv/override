@@ -377,6 +377,7 @@ XP and hearts follow `14-gamification.md` unless a section says otherwise: only 
 - **Layout:** prompt, `TextBlock` (a prompt with blanks) or `CodeBlock` (AI for Coding) with inline blank slots, word bank of `TokenChip`s below (wrapping flow layout).
 - **Behavior:** tap a chip to fill the first empty blank (or the focused blank). Tap a filled blank to send its token back. Check enabled when all blanks are filled. A blank looks the same in a prompt and in code (`BlankSlot`): dashed when empty, accent outline when filled, tint and icon after Check. Graded blanks keep full contrast and ignore taps; only the unused word bank dims. Punctuation stays on the line of the blank it follows.
 - **A11y:** blanks read "Blank 1 of 2, empty" / "Blank 1, filled with in 3 bullets". Chips are buttons "Insert in 3 bullets". Custom rotor not needed.
+- **Placing (all exercises with a bank or pool: S18, S19, System Design):** every placement and removal is announced the same way ("Cache placed in Check first", "Cache taken out"), and focus moves to the next chip still in the bank.
 
 ### S19. Order the Steps
 - **View:** `OrderStepsView`.

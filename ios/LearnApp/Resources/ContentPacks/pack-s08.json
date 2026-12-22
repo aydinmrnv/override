@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s08",
-  "version": 9,
+  "version": 10,
   "tracks": [],
   "units": [
     {
@@ -2445,13 +2445,47 @@
         "steps": [
           {
             "text": "Say the idea out loud and listen for the nouns: \"Guests book rooms in a hotel.\"",
-            "flow": {
-              "items": [
-                "Guest",
-                "Booking",
-                "Room"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "g",
+                  "kind": "user",
+                  "label": "Guest"
+                },
+                {
+                  "id": "r",
+                  "kind": "item",
+                  "label": "Room"
+                },
+                {
+                  "id": "b",
+                  "kind": "file",
+                  "label": "Booking",
+                  "detail": "one guest, one room, one night"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "g",
+                  "r"
+                ],
+                [
+                  "b"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "b",
+                  "to": "g"
+                },
+                {
+                  "from": "b",
+                  "to": "r"
+                }
+              ],
+              "active": [
+                "b"
+              ]
             }
           },
           {
@@ -2519,29 +2553,62 @@
         "steps": [
           {
             "text": "One to many: one customer has many orders. The pointer goes on the \"many\" side.",
-            "table": {
-              "name": "orders",
-              "columns": [
-                "id",
-                "customer_id",
-                "total"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "c1",
+                  "kind": "user",
+                  "label": "Customer 1"
+                },
+                {
+                  "id": "c2",
+                  "kind": "user",
+                  "label": "Customer 2"
+                },
+                {
+                  "id": "o1",
+                  "kind": "item",
+                  "label": "Order 1"
+                },
+                {
+                  "id": "o2",
+                  "kind": "item",
+                  "label": "Order 2"
+                },
+                {
+                  "id": "o3",
+                  "kind": "item",
+                  "label": "Order 3"
+                }
               ],
               "rows": [
                 [
-                  "1",
-                  "1",
-                  "40"
+                  "c1",
+                  "c2"
                 ],
                 [
-                  "2",
-                  "2",
-                  "15"
-                ],
-                [
-                  "3",
-                  "1",
-                  "25"
+                  "o1",
+                  "o2",
+                  "o3"
                 ]
+              ],
+              "links": [
+                {
+                  "from": "o1",
+                  "to": "c1"
+                },
+                {
+                  "from": "o2",
+                  "to": "c1"
+                },
+                {
+                  "from": "o3",
+                  "to": "c2"
+                }
+              ],
+              "active": [
+                "o1",
+                "o2"
               ]
             }
           },
@@ -2554,13 +2621,68 @@
           },
           {
             "text": "Many to many: an order holds many products, and a product is in many orders. One pointer is not enough.",
-            "flow": {
-              "items": [
-                "Orders",
-                "?",
-                "Products"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "o1",
+                  "kind": "item",
+                  "label": "Order 1"
+                },
+                {
+                  "id": "o2",
+                  "kind": "item",
+                  "label": "Order 2"
+                },
+                {
+                  "id": "p7",
+                  "kind": "item",
+                  "label": "Product 7"
+                },
+                {
+                  "id": "p9",
+                  "kind": "item",
+                  "label": "Product 9"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "o1",
+                  "o2"
+                ],
+                [
+                  "p7",
+                  "p9"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "o1",
+                  "to": "p7"
+                },
+                {
+                  "from": "p7",
+                  "to": "o1"
+                },
+                {
+                  "from": "o1",
+                  "to": "p9"
+                },
+                {
+                  "from": "p9",
+                  "to": "o1"
+                },
+                {
+                  "from": "o2",
+                  "to": "p7"
+                },
+                {
+                  "from": "p7",
+                  "to": "o2"
+                }
+              ],
+              "active": [
+                "p7"
+              ]
             }
           },
           {
@@ -2773,7 +2895,27 @@
             ]
           },
           {
-            "text": "When a rule is broken, the database gives an error and saves nothing. Your app turns that error into a clear message."
+            "text": "When a rule is broken, the database gives an error and saves nothing. Your app turns that error into a clear message.",
+            "sequence": {
+              "actors": [
+                "Your app",
+                "Database"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "save quantity 0"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "error: quantity must be over 0",
+                  "dashed": true
+                }
+              ],
+              "active": 1
+            }
           }
         ]
       }

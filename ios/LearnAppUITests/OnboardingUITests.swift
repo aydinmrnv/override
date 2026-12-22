@@ -85,11 +85,24 @@ final class OnboardingUITests: XCTestCase {
         runOnboarding(largestText: true)
     }
 
+    /// Waits (5 seconds at most) until `element` has the same place twice in a row.
+    private func waitUntilStill(_ element: XCUIElement) {
+        var last = element.frame
+        for _ in 0..<10 {
+            Thread.sleep(forTimeInterval: 0.5)
+            let frame = element.frame
+            if frame == last { return }
+            last = frame
+        }
+    }
+
     /// The first lesson's card opens on its own when onboarding ends, and only once (S7).
     func testFirstLessonCardOpensAfterOnboarding() {
         let app = launch(["-UITestFinishOnboarding"], largestText: false)
         let start = app.buttons["Start"]
         XCTAssertTrue(start.waitForExistence(timeout: 10))
+        // The card counts as there while it still opens, and a tap beside it is then ignored.
+        waitUntilStill(start)
         keepScreenshot(app, name: "path-after-onboarding")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
         XCTAssertTrue(start.waitForNonExistence(timeout: 5))

@@ -21,53 +21,265 @@
     "steps": [
       {
         "text": "Computers find each other by number, not by name. DNS turns the name shop.com into the server's address.",
-        "flow": {
-          "items": [
-            "Browser",
-            "DNS",
-            "Web server",
-            "Database"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Browser"
+            },
+            {
+              "id": "dns",
+              "kind": "dns",
+              "label": "DNS",
+              "detail": "name to address"
+            },
+            {
+              "id": "web",
+              "kind": "server",
+              "label": "Web server"
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "Database"
+            }
           ],
-          "active": 1
+          "rows": [
+            [
+              "b"
+            ],
+            [
+              "dns",
+              "web"
+            ],
+            [
+              "db"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "dns"
+            },
+            {
+              "from": "b",
+              "to": "web"
+            },
+            {
+              "from": "web",
+              "to": "db"
+            }
+          ],
+          "active": [
+            "dns"
+          ]
         }
       },
       {
         "text": "Now the browser can send its request to the web server.",
-        "flow": {
-          "items": [
-            "Browser",
-            "DNS",
-            "Web server",
-            "Database"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Browser"
+            },
+            {
+              "id": "dns",
+              "kind": "dns",
+              "label": "DNS",
+              "detail": "name to address"
+            },
+            {
+              "id": "web",
+              "kind": "server",
+              "label": "Web server"
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "Database"
+            }
           ],
-          "active": 2
+          "rows": [
+            [
+              "b"
+            ],
+            [
+              "dns",
+              "web"
+            ],
+            [
+              "db"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "dns"
+            },
+            {
+              "from": "b",
+              "to": "web"
+            },
+            {
+              "from": "web",
+              "to": "db"
+            }
+          ],
+          "active": [
+            "web"
+          ]
         }
       },
       {
         "text": "The server needs the products, so it asks the database, where the data is stored.",
-        "flow": {
-          "items": [
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Browser"
+            },
+            {
+              "id": "dns",
+              "kind": "dns",
+              "label": "DNS",
+              "detail": "name to address"
+            },
+            {
+              "id": "web",
+              "kind": "server",
+              "label": "Web server"
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "Database"
+            }
+          ],
+          "rows": [
+            [
+              "b"
+            ],
+            [
+              "dns",
+              "web"
+            ],
+            [
+              "db"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "dns"
+            },
+            {
+              "from": "b",
+              "to": "web"
+            },
+            {
+              "from": "web",
+              "to": "db"
+            }
+          ],
+          "active": [
+            "db"
+          ]
+        }
+      },
+      {
+        "text": "The answer travels back to the browser: that is the response. The server never starts by itself, it only answers.",
+        "sequence": {
+          "actors": [
             "Browser",
-            "DNS",
             "Web server",
             "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET shop.com"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "which products?"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "the products",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "200 OK, the page",
+              "dashed": true
+            }
           ],
           "active": 3
         }
       },
       {
-        "text": "The answer travels back to the browser: that is the response. The server never starts by itself, it only answers.",
-        "flow": {
-          "items": [
-            "Database",
-            "Web server",
-            "Browser"
+        "text": "When a site is down, check these stops in order. The first one that fails is where the problem is.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Browser"
+            },
+            {
+              "id": "dns",
+              "kind": "dns",
+              "label": "DNS",
+              "detail": "check first"
+            },
+            {
+              "id": "web",
+              "kind": "server",
+              "label": "Web server",
+              "detail": "check second"
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "Database",
+              "detail": "check third"
+            }
           ],
-          "active": 2
+          "rows": [
+            [
+              "b"
+            ],
+            [
+              "dns",
+              "web"
+            ],
+            [
+              "db"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "dns"
+            },
+            {
+              "from": "b",
+              "to": "web"
+            },
+            {
+              "from": "web",
+              "to": "db"
+            }
+          ]
         }
-      },
-      {
-        "text": "When a site is down, check these stops in order. The first one that fails is where the problem is."
       }
     ]
   }

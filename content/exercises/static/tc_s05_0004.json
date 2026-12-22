@@ -21,23 +21,76 @@
     "steps": [
       {
         "text": "Without a CDN, every photo comes all the way from Paris.",
-        "flow": {
-          "items": [
-            "Visitor in Sydney",
-            "Server in Paris"
+        "chart": {
+          "kind": "bar",
+          "title": "Fastest possible trip there and back",
+          "unit": "ms",
+          "labels": [
+            "Paris, 17,000 km away",
+            "A copy 100 km away"
           ],
-          "active": 1
-        }
+          "series": [
+            {
+              "values": [
+                170,
+                1
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "distance there and back, at 200,000 km per second in fiber"
+        },
+        "highlight": [
+          0
+        ]
       },
       {
         "text": "With a CDN, the copy comes from nearby. Paris is asked only when there is no copy yet.",
-        "flow": {
-          "items": [
-            "Visitor in Sydney",
-            "CDN in Sydney",
-            "Server in Paris"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "v",
+              "kind": "user",
+              "label": "Visitor in Sydney"
+            },
+            {
+              "id": "c",
+              "kind": "cdn",
+              "label": "CDN in Sydney",
+              "detail": "has a copy"
+            },
+            {
+              "id": "p",
+              "kind": "server",
+              "label": "Server in Paris",
+              "detail": "only if there is no copy"
+            }
           ],
-          "active": 1
+          "rows": [
+            [
+              "v"
+            ],
+            [
+              "c"
+            ],
+            [
+              "p"
+            ]
+          ],
+          "links": [
+            {
+              "from": "v",
+              "to": "c"
+            },
+            {
+              "from": "c",
+              "to": "p",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "c"
+          ]
         }
       },
       {

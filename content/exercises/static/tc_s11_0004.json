@@ -21,13 +21,69 @@
     "steps": [
       {
         "text": "A tree starts with one item at the top, the root. Each item can have children below it.",
-        "flow": {
-          "items": [
-            "Documents",
-            "Work",
-            "report.pdf"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "d",
+              "kind": "folder",
+              "label": "Documents",
+              "detail": "the root"
+            },
+            {
+              "id": "w",
+              "kind": "folder",
+              "label": "Work"
+            },
+            {
+              "id": "p",
+              "kind": "folder",
+              "label": "Photos"
+            },
+            {
+              "id": "r",
+              "kind": "file",
+              "label": "report.pdf"
+            },
+            {
+              "id": "c",
+              "kind": "file",
+              "label": "beach.jpg"
+            }
           ],
-          "active": 0
+          "rows": [
+            [
+              "d"
+            ],
+            [
+              "w",
+              "p"
+            ],
+            [
+              "r",
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "d",
+              "to": "w"
+            },
+            {
+              "from": "d",
+              "to": "p"
+            },
+            {
+              "from": "w",
+              "to": "r"
+            },
+            {
+              "from": "p",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "d"
+          ]
         }
       },
       {
@@ -65,28 +121,185 @@
       },
       {
         "text": "A search tree is a sorted tree. Smaller values go left, bigger values go right.",
-        "flow": {
-          "items": [
-            "50",
-            "smaller: 30",
-            "bigger: 40"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n50",
+              "kind": "item",
+              "label": "50"
+            },
+            {
+              "id": "n30",
+              "kind": "item",
+              "label": "30",
+              "detail": "smaller, so left"
+            },
+            {
+              "id": "n70",
+              "kind": "item",
+              "label": "70",
+              "detail": "bigger, so right"
+            },
+            {
+              "id": "n20",
+              "kind": "item",
+              "label": "20"
+            },
+            {
+              "id": "n40",
+              "kind": "item",
+              "label": "40"
+            },
+            {
+              "id": "n90",
+              "kind": "item",
+              "label": "90"
+            }
           ],
-          "active": 0
+          "rows": [
+            [
+              "n50"
+            ],
+            [
+              "n30",
+              "n70"
+            ],
+            [
+              "n20",
+              "n40",
+              "n90"
+            ]
+          ],
+          "links": [
+            {
+              "from": "n50",
+              "to": "n30"
+            },
+            {
+              "from": "n50",
+              "to": "n70"
+            },
+            {
+              "from": "n30",
+              "to": "n20"
+            },
+            {
+              "from": "n30",
+              "to": "n40"
+            },
+            {
+              "from": "n70",
+              "to": "n90"
+            }
+          ],
+          "active": [
+            "n50"
+          ]
         }
       },
       {
         "text": "To find 40: it is less than 50, go left. More than 30, go right. Each step skips a whole side.",
-        "flow": {
-          "items": [
-            "50",
-            "30",
-            "40"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n50",
+              "kind": "item",
+              "label": "50"
+            },
+            {
+              "id": "n30",
+              "kind": "item",
+              "label": "30",
+              "detail": "smaller, so left"
+            },
+            {
+              "id": "n70",
+              "kind": "item",
+              "label": "70",
+              "detail": "bigger, so right"
+            },
+            {
+              "id": "n20",
+              "kind": "item",
+              "label": "20"
+            },
+            {
+              "id": "n40",
+              "kind": "item",
+              "label": "40"
+            },
+            {
+              "id": "n90",
+              "kind": "item",
+              "label": "90"
+            }
           ],
-          "active": 2
+          "rows": [
+            [
+              "n50"
+            ],
+            [
+              "n30",
+              "n70"
+            ],
+            [
+              "n20",
+              "n40",
+              "n90"
+            ]
+          ],
+          "links": [
+            {
+              "from": "n50",
+              "to": "n30"
+            },
+            {
+              "from": "n50",
+              "to": "n70"
+            },
+            {
+              "from": "n30",
+              "to": "n20"
+            },
+            {
+              "from": "n30",
+              "to": "n40"
+            },
+            {
+              "from": "n70",
+              "to": "n90"
+            }
+          ],
+          "active": [
+            "n50",
+            "n30",
+            "n40"
+          ]
         }
       },
       {
-        "text": "With a million sorted values, a balanced tree needs only about 20 steps. Database indexes work on the same idea."
+        "text": "With a million sorted values, a balanced tree needs only about 20 steps. Database indexes work on the same idea.",
+        "chart": {
+          "kind": "bar",
+          "title": "Steps to find 1 value in 1 million, at worst",
+          "labels": [
+            "Look at each one",
+            "Balanced search tree"
+          ],
+          "series": [
+            {
+              "values": [
+                1000000,
+                20
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "each step in the tree halves what is left"
+        },
+        "highlight": [
+          1
+        ]
       }
     ]
   }

@@ -36,19 +36,60 @@
       },
       {
         "text": "The server gives your browser a cookie with that id. A cookie is a small text the browser keeps.",
-        "code": [
-          "Set-Cookie: id=a3fWa; HttpOnly"
-        ]
+        "sequence": {
+          "actors": [
+            "Browser",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "log in as Ana"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Set-Cookie: id=a3fWa",
+              "dashed": true
+            }
+          ],
+          "active": 1
+        }
       },
       {
         "text": "The browser sends the cookie back with every request. The server looks up the id and knows it is you.",
-        "flow": {
-          "items": [
-            "Browser sends the cookie",
+        "sequence": {
+          "actors": [
+            "Browser",
             "Server",
-            "Looks up the session"
+            "Sessions"
           ],
-          "active": 2
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Cookie: id=a3fWa"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "who is a3fWa?"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "Ana",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Hello, Ana",
+              "dashed": true
+            }
+          ],
+          "active": 1
         }
       },
       {

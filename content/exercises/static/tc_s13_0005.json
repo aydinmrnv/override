@@ -32,38 +32,36 @@
       },
       {
         "text": "If both read before one of them writes, one update is lost. Two adds, and the counter only went up by 1.",
-        "table": {
-          "columns": [
-            "step",
+        "sequence": {
+          "actors": [
             "Thread 1",
+            "Counter",
             "Thread 2"
           ],
-          "rows": [
-            [
-              "1",
-              "reads 5",
-              ""
-            ],
-            [
-              "2",
-              "",
-              "reads 5"
-            ],
-            [
-              "3",
-              "writes 6",
-              ""
-            ],
-            [
-              "4",
-              "",
-              "writes 6"
-            ]
-          ]
-        },
-        "highlight": [
-          1
-        ]
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "read: 5"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "read: 5"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "write: 6"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "write: 6"
+            }
+          ],
+          "active": 3
+        }
       },
       {
         "text": "A lock fixes it. Only one may hold the lock, and the other one waits.",
@@ -78,25 +76,37 @@
       },
       {
         "text": "It happens in apps too. You type \"ca\", then \"cat\". The answer for \"ca\" arrives last and replaces the right one.",
-        "table": {
-          "columns": [
-            "search",
-            "answer arrives"
+        "sequence": {
+          "actors": [
+            "App",
+            "Server"
           ],
-          "rows": [
-            [
-              "ca",
-              "after 900 ms"
-            ],
-            [
-              "cat",
-              "after 200 ms"
-            ]
-          ]
-        },
-        "highlight": [
-          0
-        ]
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "search: ca"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "search: cat"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "results for cat",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "results for ca, too late",
+              "dashed": true
+            }
+          ],
+          "active": 3
+        }
       },
       {
         "text": "The sign of a race: \"it only happens sometimes\". Then ask what could happen in a different order."
