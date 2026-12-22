@@ -1,0 +1,238 @@
+{
+  "id": "rq_s07_0014",
+  "type": "runQuery",
+  "unitId": "s07",
+  "concepts": [
+    "sql-review"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    }
+  ],
+  "explanation": "Group by person, sort by what they spent, biggest first.",
+  "payload": {
+    "prompt": "Who spent the most? Show the top 2 names, best first.",
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          "id",
+          "name",
+          "city"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana",
+            "Oslo"
+          ],
+          [
+            "2",
+            "Ben",
+            "Rome"
+          ],
+          [
+            "3",
+            "Cleo",
+            "Oslo"
+          ],
+          [
+            "4",
+            "Dan",
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          "id",
+          "customer_id",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "1",
+            "40"
+          ],
+          [
+            "2",
+            "2",
+            "15"
+          ],
+          [
+            "3",
+            "1",
+            "25"
+          ],
+          [
+            "4",
+            "3",
+            "60"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name, {{0}}",
+      "FROM orders",
+      "JOIN customers ON customers.id = customer_id",
+      "GROUP BY name",
+      "ORDER BY {{1}}",
+      "LIMIT 2;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "SUM(total)",
+          "COUNT(*)"
+        ]
+      },
+      {
+        "options": [
+          "SUM(total)",
+          "SUM(total) DESC",
+          "name DESC"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "name",
+          "SUM(total)"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "15"
+          ],
+          [
+            "Cleo",
+            "60"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "name",
+          "SUM(total)"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "65"
+          ],
+          [
+            "Cleo",
+            "60"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          2
+        ],
+        "columns": [
+          "name",
+          "SUM(total)"
+        ],
+        "rows": [
+          [
+            "Cleo",
+            "60"
+          ],
+          [
+            "Ben",
+            "15"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "name",
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "1"
+          ],
+          [
+            "Cleo",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "name",
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "2"
+          ],
+          [
+            "Cleo",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          2
+        ],
+        "columns": [
+          "name",
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "Cleo",
+            "1"
+          ],
+          [
+            "Ben",
+            "1"
+          ]
+        ]
+      }
+    ]
+  }
+}

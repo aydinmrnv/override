@@ -1,0 +1,20 @@
+#if DEBUG
+import Models
+import SwiftUI
+
+/// Screens the UI tests open on their own with `-UITestScreen <name>` (`RewardScreenTests`,
+/// `SparkStoreUITests`),
+/// filled with preview data.
+enum UITestScreens {
+    static func screen(named name: String) -> AnyView? {
+        switch name {
+        case "daily-play": AnyView(DailyBugPlayView(slot: dailySlot, puzzle: .hallucination(PromptingPreviewData.spotHallucination)))
+        // The App Store has no products in CI, so the store shows sample packs.
+        case "spark-store": AnyView(SparkStoreView(seller: SparkStorePreviewSeller()))
+        default: nil
+        }
+    }
+
+    private static let dailySlot = DailyCatchSlot(day: LocalDay(year: 2026, month: 12, day: 18), number: 18, kind: .hallucination, itemId: "sth_preview")
+}
+#endif

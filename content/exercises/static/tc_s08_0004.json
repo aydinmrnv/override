@@ -3,55 +3,47 @@
   "type": "teachCard",
   "unitId": "s08",
   "concepts": [
-    "timeouts"
+    "db-constraints"
   ],
   "basedOn": [
     {
-      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
-      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
-    },
-    {
-      "label": "Azure Architecture: Circuit Breaker pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
     }
   ],
   "payload": {
-    "title": "Set a limit on waiting",
-    "body": "Your page asks another service for something, and it does not answer. Without a limit, your page waits too, and so does your user.",
+    "title": "Rules that cannot be skipped",
+    "body": "Your app has many places that write data: the website, the phone app, a script someone runs at night. A rule in the database holds for all of them.",
     "steps": [
       {
-        "text": "A timeout is that limit. After 1 second, stop waiting.",
+        "text": "NOT NULL: this must be filled in.",
         "code": [
-          "wait at most 1 second"
+          "email text NOT NULL"
         ]
       },
       {
-        "text": "Then use a fallback: something good enough, such as the page without its tips.",
-        "flow": {
-          "items": [
-            "Ask for tips",
-            "No answer after 1 s",
-            "Show the page without tips"
-          ],
-          "active": 2
-        }
+        "text": "UNIQUE: no two rows may have the same value.",
+        "code": [
+          "email text NOT NULL UNIQUE"
+        ],
+        "highlight": [
+          0
+        ]
       },
       {
-        "text": "If a service keeps failing, a circuit breaker stops calling it for a while and uses the fallback at once.",
-        "flow": {
-          "items": [
-            "Shop",
-            "Circuit breaker",
-            "Broken service"
-          ],
-          "active": 1
-        }
+        "text": "CHECK: the value must make sense.",
+        "code": [
+          "quantity integer CHECK (quantity > 0)"
+        ]
       },
       {
-        "text": "After a pause, it lets one call through to see if the service works again."
+        "text": "REFERENCES: it must point to a row that exists.",
+        "code": [
+          "customer_id bigint REFERENCES customers(id)"
+        ]
       },
       {
-        "text": "Pick a timeout close to the normal time. If answers normally take 0.1 seconds, 30 seconds is far too long."
+        "text": "When a rule is broken, the database gives an error and saves nothing. Your app turns that error into a clear message."
       }
     ]
   }

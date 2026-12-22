@@ -1,0 +1,72 @@
+{
+  "id": "sth_s16_0102",
+  "type": "spotHallucination",
+  "unitId": "s16",
+  "concepts": [
+    "design-upload"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+  ],
+  "explanation": "2 GB a day for 30 days is 60 GB. One extra zero can change the whole design.",
+  "payload": {
+    "task": "Check this estimate.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "1,000 photos a day",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "2 MB each",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Kept for 30 days",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "That is 2 GB a day.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "A month needs about 600 GB.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "Photos are kept for 30 days.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "math-error",
+    "ai": {
+      "claim": "Order a bigger disk.",
+      "caughtLine": "A tenth of that is plenty."
+    }
+  }
+}

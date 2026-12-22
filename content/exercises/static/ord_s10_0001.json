@@ -3,33 +3,35 @@
   "type": "orderSteps",
   "unitId": "s10",
   "concepts": [
-    "reading-diffs"
+    "request-lifecycle"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
     }
   ],
-  "explanation": "Compare with the goal, then spend your attention where mistakes hurt.",
+  "explanation": "Cheap checks come first, so bad requests never reach the database.",
   "payload": {
-    "prompt": "You have 600 changed lines to review. Put what you look at in order.",
+    "prompt": "A request to create an order arrives. Put the steps in order.",
     "items": [
-      "Which files changed that should not have?",
-      "The risky parts: money, login, deletes",
-      "The rest, quickly",
-      "What was it supposed to do?"
+      "Save the order in the database",
+      "Check that the input is complete",
+      "Find the code for POST /orders",
+      "Answer with 201",
+      "Check who is asking"
     ],
     "correctOrder": [
-      3,
-      0,
+      2,
+      4,
       1,
-      2
+      0,
+      3
     ]
   }
 }

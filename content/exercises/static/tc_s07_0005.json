@@ -3,61 +3,77 @@
   "type": "teachCard",
   "unitId": "s07",
   "concepts": [
-    "tradeoffs"
+    "sql-review"
   ],
   "basedOn": [
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "PostgreSQL Docs: Comparison Functions and Operators",
+      "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
     },
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "PostgreSQL Docs: Deleting Data",
+      "url": "https://www.postgresql.org/docs/current/dml-delete.html"
     },
     {
-      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
-      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
     }
   ],
   "payload": {
-    "title": "Choose the part that fits the problem",
-    "body": "You now know the main parts. Each one solves one problem, and each one is also something that can break.",
+    "title": "Read a query before you trust it",
+    "body": "Agents write good SQL quickly. A wrong query also runs without any error, so you need to know where to look.",
     "steps": [
       {
-        "text": "Match the part to the problem you have.",
+        "text": "First check which rows are included. NULL means \"no value\", and it is never equal or unequal to anything.",
         "table": {
+          "name": "customers",
           "columns": [
-            "Part",
-            "Solves"
+            "name",
+            "city"
           ],
           "rows": [
             [
-              "CDN",
-              "files far from users"
+              "Ana",
+              "Oslo"
             ],
             [
-              "Load balancer",
-              "too many requests"
+              "Ben",
+              "Rome"
             ],
             [
-              "Cache",
-              "same reads again"
-            ],
-            [
-              "Replica",
-              "too many reads"
+              "Dan",
+              "NULL"
             ]
           ]
-        }
+        },
+        "highlight": [
+          2
+        ]
       },
       {
-        "text": "Start with numbers: how many people read, how many write, and how old an answer may be."
+        "text": "This looks like \"everyone outside Oslo\". It returns only Ben, because Dan's city is unknown.",
+        "code": [
+          "WHERE city <> 'Oslo'"
+        ]
       },
       {
-        "text": "Try the cheap fix first. If data may be 5 minutes old, keep the slow result for 5 minutes."
+        "text": "To find missing values, use IS NULL.",
+        "code": [
+          "WHERE city <> 'Oslo' OR city IS NULL"
+        ]
       },
       {
-        "text": "With 200 users a day, one server and one database are usually enough. Add a part when a number says you need it."
+        "text": "Next, look for queries that change data. Without WHERE, they change every row in the table.",
+        "code": [
+          "DELETE FROM orders;"
+        ]
+      },
+      {
+        "text": "A safe habit: write it as a SELECT first, look at the rows, then turn it into the DELETE.",
+        "code": [
+          "SELECT id FROM orders",
+          "WHERE status = 'canceled';"
+        ]
       }
     ]
   }

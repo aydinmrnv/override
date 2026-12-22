@@ -15,7 +15,7 @@ final class SparkStoreUITests: XCTestCase {
     private func launch(dark: Bool = false, largestText: Bool = false) -> XCUIApplication {
         XCUIDevice.shared.appearance = dark ? .dark : .light
         let app = XCUIApplication()
-        app.launchArguments = ["-UITestSparkStore"]
+        app.launchArguments = ["-UITestScreen", "spark-store"]
         if largestText {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         }

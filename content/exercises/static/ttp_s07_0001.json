@@ -3,50 +3,44 @@
   "type": "tapThePart",
   "unitId": "s07",
   "concepts": [
-    "stateless"
+    "sql-group"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "The Twelve-Factor App: Processes",
-      "url": "https://12factor.net/processes"
-    },
-    {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
     }
   ],
-  "explanation": "Any server can load the country list again. The rest would be lost.",
+  "explanation": "WHERE holds the conditions about single rows. The average belongs in SELECT.",
   "payload": {
-    "prompt": "Tap the only thing that is fine to keep in one server's memory.",
+    "prompt": "A teammate asks: \"What was our average order last week?\" Tap the parts that go into WHERE.",
     "spans": [
       {
         "id": "s1",
-        "text": "The shopper's cart",
+        "text": "The average",
         "role": "user"
       },
       {
         "id": "s2",
-        "text": "A copy of the list of countries",
-        "role": "user",
-        "break": true
+        "text": "of the total",
+        "role": "user"
       },
       {
         "id": "s3",
-        "text": "Who is logged in",
-        "role": "user",
-        "break": true
+        "text": "from last week",
+        "role": "user"
       },
       {
         "id": "s4",
-        "text": "A half-finished upload",
-        "role": "user",
-        "break": true
+        "text": "and only paid orders",
+        "role": "user"
       }
     ],
     "answerSpanIds": [
-      "s2"
+      "s3",
+      "s4"
     ],
-    "allowsMultiple": false
+    "allowsMultiple": true
   }
 }

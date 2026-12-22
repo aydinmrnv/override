@@ -1,0 +1,74 @@
+{
+  "id": "sd_s11_0012",
+  "type": "systemDesign",
+  "unitId": "s11",
+  "concepts": [
+    "tradeoffs"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    }
+  ],
+  "explanation": "Each server knows only its own logins. Move them to a shared store.",
+  "payload": {
+    "mode": "find",
+    "prompt": "You go from one server to two. Use the notes and tap the part that will break.",
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Servers",
+        "detail": "logins kept in memory"
+      },
+      {
+        "id": "c",
+        "kind": "cache",
+        "label": "Cache",
+        "detail": "shared"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database",
+        "detail": "shared"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "a"
+      ],
+      [
+        "c",
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "c"
+      },
+      {
+        "from": "a",
+        "to": "db"
+      }
+    ],
+    "answerNodeIds": [
+      "a"
+    ]
+  }
+}

@@ -3,41 +3,45 @@
   "type": "driveAgent",
   "unitId": "s10",
   "concepts": [
-    "secrets"
+    "auth-basics"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secrets Management",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
-    },
-    {
-      "label": "The Twelve-Factor App: Config",
-      "url": "https://12factor.net/config"
+      "label": "OWASP: Password Storage",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
     }
   ],
-  "explanation": "Give it a safe place to work instead of the real keys.",
+  "explanation": "You never need to know a password. You only need to check it.",
   "payload": {
-    "task": "The agent needs the database to test something.",
+    "task": "The agent builds the sign-up.",
     "steps": [
       {
         "agent": [
           {
+            "kind": "output",
+            "text": "users\n  email     text\n  password  text"
+          },
+          {
             "kind": "says",
-            "text": "Please paste the live database password so I can check."
+            "text": "Passwords are saved. Login compares them."
           }
         ],
         "choices": [
           {
-            "text": "Paste it, but tell it to forget the password as soon as the test is over.",
-            "reply": "It is now in the chat history and in a log."
+            "text": "Save only an Argon2id hash, with a known library.",
+            "reply": "A leak now shows scrambled text."
           },
           {
-            "text": "Use the test database. Its settings are already in your environment.",
-            "reply": "It tests on fake data. Nothing real is at risk."
+            "text": "Good. It is simple, and easy to help people who forget.",
+            "reply": "One leaked backup, and every account is open. Many people use the same password at their bank."
+          },
+          {
+            "text": "Encrypt them with a key that is in our code.",
+            "reply": "Whoever gets the code can read them all."
           }
         ],
-        "answerIndex": 1,
+        "answerIndex": 0,
         "question": "What do you do next?"
       }
     ]

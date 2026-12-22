@@ -3,62 +3,104 @@
   "type": "teachCard",
   "unitId": "s07",
   "concepts": [
-    "load-balancing"
+    "sql-select"
   ],
   "basedOn": [
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
-    },
-    {
-      "label": "The Twelve-Factor App: Processes",
-      "url": "https://12factor.net/processes"
-    },
-    {
-      "label": "Azure Architecture: Health Endpoint Monitoring pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
     }
   ],
   "payload": {
-    "title": "From one server to many",
-    "body": "One server can only handle so many visitors. You can buy a bigger one, or add more of the same size.",
+    "title": "SELECT, FROM, WHERE",
+    "body": "SQL is the language you use to talk to a database. A query says what you want, and the database works out how to find it.",
     "steps": [
       {
-        "text": "With several servers, something has to share the visitors between them. That is a load balancer.",
-        "flow": {
-          "items": [
-            "Visitors",
-            "Load balancer",
-            "Server A, B, or C"
+        "text": "This is the table we will ask about. Each row is one product.",
+        "table": {
+          "name": "products",
+          "columns": [
+            "id",
+            "name",
+            "price",
+            "stock"
           ],
-          "active": 1
+          "rows": [
+            [
+              "1",
+              "Red mug",
+              "12",
+              "4"
+            ],
+            [
+              "2",
+              "Blue mug",
+              "12",
+              "0"
+            ],
+            [
+              "3",
+              "Desk lamp",
+              "40",
+              "7"
+            ],
+            [
+              "4",
+              "Notebook",
+              "5",
+              "30"
+            ]
+          ]
         }
       },
       {
-        "text": "It also checks which servers are healthy. If server B crashes, it sends everyone to A and C.",
-        "flow": {
-          "items": [
-            "Visitors",
-            "Load balancer",
-            "Server A or C"
+        "text": "SELECT names the columns you want. FROM names the table.",
+        "code": [
+          "SELECT name, price",
+          "FROM products;"
+        ]
+      },
+      {
+        "text": "WHERE keeps only the rows that match. This one leaves out everything that costs 20 or more.",
+        "code": [
+          "SELECT name, price",
+          "FROM products",
+          "WHERE price < 20;"
+        ],
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Here is what comes back: two columns, three rows. The table itself does not change.",
+        "table": {
+          "name": "result",
+          "columns": [
+            "name",
+            "price"
           ],
-          "active": 2
+          "rows": [
+            [
+              "Red mug",
+              "12"
+            ],
+            [
+              "Blue mug",
+              "12"
+            ],
+            [
+              "Notebook",
+              "5"
+            ]
+          ]
         }
       },
       {
-        "text": "Now look for a part that exists only once. If it stops, everything stops. That is called a single point of failure.",
-        "flow": {
-          "items": [
-            "Visitors",
-            "2 load balancers",
-            "3 servers",
-            "1 database"
-          ],
-          "active": 3
-        }
-      },
-      {
-        "text": "Files must not live on just one server either, or the other servers cannot find them. Put them in shared storage."
+        "text": "Text goes in single quotes. Numbers do not.",
+        "code": [
+          "WHERE name = 'Notebook'",
+          "WHERE price = 5"
+        ]
       }
     ]
   }

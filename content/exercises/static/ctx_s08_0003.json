@@ -1,0 +1,79 @@
+{
+  "id": "ctx_s08_0003",
+  "type": "packContext",
+  "unitId": "s08",
+  "concepts": [
+    "db-constraints"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Database normalization description",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
+    },
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Foreign Keys",
+      "url": "https://www.postgresql.org/docs/current/tutorial-fk.html"
+    }
+  ],
+  "explanation": "A visit links a patient, a doctor, and a time. Everything else is one step away.",
+  "payload": {
+    "prompt": "Choose the columns for the table \"visits\".",
+    "unit": "lines",
+    "budget": 6,
+    "items": [
+      {
+        "id": "i6",
+        "title": "doctor_room",
+        "detail": "Copied from doctors",
+        "cost": 1,
+        "keep": "cut",
+        "why": "When the doctor moves rooms, old rows are wrong."
+      },
+      {
+        "id": "i3",
+        "title": "starts_at",
+        "detail": "Date and time",
+        "cost": 1,
+        "keep": "must",
+        "why": "When."
+      },
+      {
+        "id": "i5",
+        "title": "patient_name, patient_phone",
+        "detail": "Copied from patients",
+        "cost": 2,
+        "keep": "cut",
+        "why": "They get out of date. Follow patient_id instead."
+      },
+      {
+        "id": "i1",
+        "title": "patient_id",
+        "detail": "Points to patients",
+        "cost": 1,
+        "keep": "must",
+        "why": "Who is coming."
+      },
+      {
+        "id": "i4",
+        "title": "reason",
+        "detail": "Short text",
+        "cost": 1,
+        "keep": "ok",
+        "why": "A fact about this visit."
+      },
+      {
+        "id": "i2",
+        "title": "doctor_id",
+        "detail": "Points to doctors",
+        "cost": 1,
+        "keep": "must",
+        "why": "Who they will see."
+      }
+    ]
+  }
+}

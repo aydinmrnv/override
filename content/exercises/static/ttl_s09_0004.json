@@ -1,0 +1,34 @@
+{
+  "id": "ttl_s09_0004",
+  "type": "tapTheLine",
+  "unitId": "s09",
+  "concepts": [
+    "db-concurrency"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  ],
+  "explanation": "It writes a number it read earlier, and others bought in between. Use one UPDATE with \"WHERE stock > 0\".",
+  "payload": {
+    "prompt": "Tap the line that sold 40 lamps too many.",
+    "code": [
+      "const stock = await getStock(id);",
+      "if (stock > 0) {",
+      "  await setStock(id, stock - 1);",
+      "  await createOrder(id);",
+      "}"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

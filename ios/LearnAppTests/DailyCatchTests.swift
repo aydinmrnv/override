@@ -112,6 +112,19 @@ struct DailyCatchRoundTests {
         #expect(right.tap("1", elapsedMs: 3_200) == .solved(timeMs: 3_200))
     }
 
+    @Test func triesLeftCountsDown() {
+        var claims = DailyCatchRound(kind: .hallucination, answers: ["a3"])
+        #expect(claims.triesLeft == 3)
+        _ = claims.tap("a1", elapsedMs: 0)
+        _ = claims.tap("a1", elapsedMs: 0)
+        #expect(claims.triesLeft == 2)
+        _ = claims.tap("a2", elapsedMs: 0)
+        #expect(claims.triesLeft == 1)
+        _ = claims.tap("a4", elapsedMs: 0)
+        #expect(claims.triesLeft == 0)
+        #expect(DailyCatchRound(kind: .prompt, answers: ["1"]).triesLeft == 1)
+    }
+
     @Test func formatting() {
         #expect(DailyCatchFormat.time(ms: 14_999) == "14s")
         #expect(DailyCatchFormat.time(ms: 65_000) == "1:05")

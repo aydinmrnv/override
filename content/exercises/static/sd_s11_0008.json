@@ -1,0 +1,120 @@
+{
+  "id": "sd_s11_0008",
+  "type": "systemDesign",
+  "unitId": "s11",
+  "concepts": [
+    "replicas"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+    }
+  ],
+  "explanation": "Writes go to the main one. Copies share the reading.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Reports are slowing down the shop's database. Add the part that lets reports read somewhere else.",
+    "facts": [
+      "95% of the work is reading",
+      "Reports may be a few seconds behind"
+    ],
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Shop"
+      },
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Reports"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Main database",
+        "detail": "all writes"
+      },
+      {
+        "id": "s1",
+        "label": "Read-only copy",
+        "accepted": [
+          "rep"
+        ],
+        "ifWrong": "Reports slow down the shop again.",
+        "ifWrongBy": [
+          {
+            "component": "queue",
+            "note": "A queue holds jobs. You can't run a report on it."
+          },
+          {
+            "component": "cdn",
+            "note": "A CDN stores files. It can't answer \"sales by week\"."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "s",
+        "r"
+      ],
+      [
+        "db",
+        "s1"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "db"
+      },
+      {
+        "from": "r",
+        "to": "s1"
+      },
+      {
+        "from": "db",
+        "to": "s1",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Read replica"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "s",
+        "note": "Writes a new order"
+      },
+      {
+        "node": "db",
+        "note": "Saves it"
+      },
+      {
+        "node": "s1",
+        "note": "Copies it a moment later"
+      },
+      {
+        "node": "r",
+        "note": "Runs a heavy report here"
+      }
+    ]
+  }
+}

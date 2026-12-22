@@ -1,0 +1,73 @@
+{
+  "id": "drv_s13_0001",
+  "type": "driveAgent",
+  "unitId": "s13",
+  "concepts": [
+    "test-first"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Docs: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "explanation": "A test that failed first proves that it can see the bug. Now a pass means something.",
+  "payload": {
+    "task": "Discounts are wrong for orders over $100.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I see the discount code. Shall I fix it?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "First write a test: a $120 order with 10% off is $108. Run it and show me it fails.",
+            "reply": "Red: got $120. Now you know the test sees the bug."
+          },
+          {
+            "text": "Write 50 tests for everything.",
+            "reply": "49 pass and tell you nothing. One of them might be about this."
+          },
+          {
+            "text": "Yes, fix it. Look at the discount code carefully and correct whatever is wrong in there.",
+            "reply": "It changes something. You both hope."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "npm test -- discount"
+          },
+          {
+            "kind": "output",
+            "text": "expected 108, got 120"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. Now make it pass without changing the test.",
+            "reply": "It was comparing cents with dollars. One line changes. Green."
+          },
+          {
+            "text": "The code says 120, so change the test to expect 120.",
+            "reply": "Green too. And every big order still pays full price."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

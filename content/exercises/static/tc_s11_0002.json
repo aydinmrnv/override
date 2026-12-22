@@ -3,70 +3,48 @@
   "type": "teachCard",
   "unitId": "s11",
   "concepts": [
-    "skills"
+    "stateless"
   ],
   "basedOn": [
     {
-      "label": "Claude Code Docs: Extend Claude with skills",
-      "url": "https://code.claude.com/docs/en/skills"
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     }
   ],
   "payload": {
-    "title": "Save a procedure as a skill",
-    "body": "If you paste the same steps into the chat again and again, save them once as a skill. A skill is a folder with a file called SKILL.md.",
+    "title": "Servers should not remember",
+    "body": "With several servers, your next click may go to a different one. If the first server kept your cart in its own memory, the cart seems to be gone.",
     "steps": [
       {
-        "text": "It starts with when to use it. The agent always sees this short part.",
-        "code": [
-          "Use when: publishing a new version",
-          "1. Run all tests. Stop if one fails.",
-          "2. Back up, tag, publish.",
-          "3. Check that the site shows it."
-        ],
-        "highlight": [
-          0
-        ]
-      },
-      {
-        "text": "The steps are loaded only when the agent needs them.",
-        "code": [
-          "Use when: publishing a new version",
-          "1. Run all tests. Stop if one fails.",
-          "2. Back up, tag, publish.",
-          "3. Check that the site shows it."
-        ],
-        "highlight": [
-          1,
-          2,
-          3
-        ]
-      },
-      {
-        "text": "Remember the three places: a short fact, a list of steps, and something that must always happen.",
-        "table": {
-          "columns": [
-            "What",
-            "Where"
+        "text": "Click 1 goes to server A, which remembers the cart. Click 2 goes to server B, which knows nothing.",
+        "flow": {
+          "items": [
+            "Click 1: server A saves the cart",
+            "Click 2: server B has no cart"
           ],
-          "rows": [
-            [
-              "short fact",
-              "CLAUDE.md"
-            ],
-            [
-              "steps",
-              "skill"
-            ],
-            [
-              "must always run",
-              "hook"
-            ]
-          ]
+          "active": 1
         }
+      },
+      {
+        "text": "The fix is a shared store that all servers can read. Now any server can take any click.",
+        "flow": {
+          "items": [
+            "Any click",
+            "Any server",
+            "Shared store with the cart"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "A server that keeps nothing of its own is called stateless. You can add one, restart one, or lose one, and nobody notices."
+      },
+      {
+        "text": "Ask this: if this server restarts now, does a user lose something? If yes, it belongs in the shared store."
       }
     ]
   }

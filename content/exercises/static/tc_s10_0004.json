@@ -3,66 +3,81 @@
   "type": "teachCard",
   "unitId": "s10",
   "concepts": [
-    "permissions"
+    "background-jobs"
   ],
   "basedOn": [
     {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
     },
     {
-      "label": "Claude Code Docs: Configure permissions",
-      "url": "https://code.claude.com/docs/en/permissions"
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
     }
   ],
   "payload": {
-    "title": "Give it only the access it needs",
-    "body": "An agent can only break what it can reach. So before you let it work alone, decide what that is.",
+    "title": "Answer first, work later",
+    "body": "Some work is slow: sending an email, resizing a photo, making a PDF. A visitor should not have to wait for it.",
     "steps": [
       {
-        "text": "Allow safe commands that only read or test. Keep asking for commands that destroy things.",
-        "table": {
-          "columns": [
-            "Command",
-            "Rule"
-          ],
-          "rows": [
-            [
-              "npm test",
-              "allow"
-            ],
-            [
-              "git status",
-              "allow"
-            ],
-            [
-              "rm -rf data",
-              "ask"
-            ],
-            [
-              "git push --force",
-              "ask"
-            ]
-          ]
-        },
-        "highlight": [
-          0,
-          1
-        ]
-      },
-      {
-        "text": "Let it work in a sandbox: a closed-off space with test data. A mistake there harms nobody.",
+        "text": "If you do everything inside the request, the visitor waits for the slowest part.",
         "flow": {
           "items": [
-            "Agent",
-            "Sandbox",
-            "Test data"
+            "Save order",
+            "Make PDF",
+            "Send email",
+            "Answer"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Instead, save the order and write a note: \"send the email for order 88\". Then answer right away.",
+        "flow": {
+          "items": [
+            "Save order",
+            "Write a note",
+            "Answer"
           ],
           "active": 1
         }
       },
       {
-        "text": "If it needs real data once, give it read-only access for that task, and take it away afterward."
+        "text": "That note is called a job. Another program, the worker, picks up jobs one by one.",
+        "flow": {
+          "items": [
+            "Jobs",
+            "Worker",
+            "Email sent"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "If a job fails, the worker tries again later. The visitor never notices.",
+        "table": {
+          "name": "jobs",
+          "columns": [
+            "id",
+            "task",
+            "tries"
+          ],
+          "rows": [
+            [
+              "1",
+              "email_88",
+              "1"
+            ],
+            [
+              "2",
+              "photo_12",
+              "3"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A job can run twice, for example after a crash. Write it so that the second time does no harm: check first if the email was already sent."
       }
     ]
   }

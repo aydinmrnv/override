@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s07",
   "concepts": [
-    "load-balancing"
+    "sql-review"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
     }
   ],
-  "explanation": "app-3 is failing. Users don't notice, which is exactly why you should.",
+  "explanation": "There is no LIMIT, so every match comes back. The 10 is made up.",
   "payload": {
-    "task": "What is the load balancer doing?",
+    "task": "Explain this query.",
     "source": [
       {
         "id": "src1",
-        "text": "app-1: healthy, 50%",
+        "text": "SELECT name FROM customers",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "app-2: healthy, 50%",
+        "text": "WHERE city = 'Oslo'",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "app-3: failing, 0%",
+        "text": "ORDER BY name;",
         "role": "source",
         "break": true
       }
@@ -37,36 +37,35 @@
     "answer": [
       {
         "id": "a1",
-        "text": "Two servers share the traffic.",
+        "text": "It lists customers from Oslo.",
         "role": "ai",
         "supportedBy": [
-          "src1",
           "src2"
         ]
       },
       {
         "id": "a2",
-        "text": "All three are healthy.",
-        "role": "ai",
-        "supportedBy": []
-      },
-      {
-        "id": "a3",
-        "text": "app-3 gets no requests.",
+        "text": "It sorts them by name.",
         "role": "ai",
         "supportedBy": [
           "src3"
         ]
+      },
+      {
+        "id": "a3",
+        "text": "It shows only the first 10.",
+        "role": "ai",
+        "supportedBy": []
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a2"
+      "a3"
     ],
-    "hallucinationType": "unsupported-by-source",
+    "hallucinationType": "invented-fact",
     "ai": {
-      "claim": "Full team on the field.",
-      "caughtLine": "One of them is on the bench."
+      "claim": "A neat top 10.",
+      "caughtLine": "There is no LIMIT in there. I imagined it."
     }
   }
 }

@@ -1,0 +1,78 @@
+{
+  "id": "tc_s16_0001",
+  "type": "teachCard",
+  "unitId": "s16",
+  "concepts": [
+    "design-shortener"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    }
+  ],
+  "payload": {
+    "title": "How to start a design",
+    "body": "A system design starts with questions, not with boxes. Let us design a link shortener: a short link that sends you to a long one.",
+    "steps": [
+      {
+        "text": "First, the numbers. Each new link gets about 100 clicks, so this system mostly reads.",
+        "table": {
+          "name": "what we know",
+          "columns": [
+            "Question",
+            "Answer"
+          ],
+          "rows": [
+            [
+              "Clicks per link",
+              "100"
+            ],
+            [
+              "Time to redirect",
+              "under 100 ms"
+            ],
+            [
+              "Click counts",
+              "may be late"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Then, what must always be true. Here: a link must never lead to the wrong page."
+      },
+      {
+        "text": "Now pick parts that fit. Many reads of the same links means a cache.",
+        "flow": {
+          "items": [
+            "Visitor",
+            "Redirect server",
+            "Cache with popular links",
+            "All links"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Counting clicks may be late, so it goes in a queue and does not slow down the visitor.",
+        "flow": {
+          "items": [
+            "Redirect server",
+            "Queue",
+            "Counter",
+            "Totals"
+          ],
+          "active": 1
+        }
+      }
+    ]
+  }
+}

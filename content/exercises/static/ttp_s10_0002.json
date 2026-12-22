@@ -3,52 +3,46 @@
   "type": "tapThePart",
   "unitId": "s10",
   "concepts": [
-    "prompt-injection"
+    "auth-basics"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: LLM Prompt Injection Prevention",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
-    },
-    {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "OWASP: Authentication",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
     }
   ],
-  "explanation": "All three together let a stranger pull private data out. Remove one, and the trick gets nowhere.",
+  "explanation": "The others tell a stranger which emails have an account, or worse.",
   "payload": {
-    "prompt": "Tap the three abilities that are dangerous when one agent has them all.",
+    "prompt": "Someone types a wrong password. Tap the best message to show.",
     "spans": [
       {
         "id": "s1",
-        "text": "Reads text from strangers",
+        "text": "\"Wrong password for ana@mail.com\"",
         "role": "user"
       },
       {
         "id": "s2",
-        "text": "Uses a small model",
+        "text": "\"There is no account with this email\"",
         "role": "user",
         "break": true
       },
       {
         "id": "s3",
-        "text": "Can see private data",
+        "text": "\"Email or password is wrong\"",
         "role": "user",
         "break": true
       },
       {
         "id": "s4",
-        "text": "Can send things out",
+        "text": "\"Your password has 9 letters\"",
         "role": "user",
         "break": true
       }
     ],
     "answerSpanIds": [
-      "s1",
-      "s3",
-      "s4"
+      "s3"
     ],
-    "allowsMultiple": true
+    "allowsMultiple": false
   }
 }

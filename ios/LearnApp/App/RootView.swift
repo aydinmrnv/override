@@ -16,8 +16,8 @@ struct RootView: View {
         Group {
             if let exercise = Self.uiTestExercise {
                 StaticExerciseView(exercise: exercise) { _ in }
-            } else if Self.isUITestSparkStore {
-                SparkStoreView(seller: SparkStorePreviewSeller())
+            } else if let screen = Self.uiTestScreen {
+                screen
             } else if onboarding.hasOnboarded {
                 MainTabsView()
             } else {
@@ -37,13 +37,13 @@ struct RootView: View {
         #endif
     }
 
-    /// `-UITestSparkStore` opens the Spark store with sample packs, because the App Store has no
-    /// products in CI. Debug builds only.
-    private static var isUITestSparkStore: Bool {
+    /// `-UITestScreen <name>` opens one screen with preview data, so UI tests can photograph
+    /// screens that take a while to reach. Debug builds only.
+    private static var uiTestScreen: AnyView? {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-UITestSparkStore")
+        UserDefaults.standard.string(forKey: "UITestScreen").flatMap(UITestScreens.screen(named:))
         #else
-        false
+        nil
         #endif
     }
 }

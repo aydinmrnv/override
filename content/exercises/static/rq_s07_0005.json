@@ -1,0 +1,155 @@
+{
+  "id": "rq_s07_0005",
+  "type": "runQuery",
+  "unitId": "s07",
+  "concepts": [
+    "sql-order"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    },
+    {
+      "label": "PostgreSQL Docs: LIMIT and OFFSET",
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+    }
+  ],
+  "explanation": "Without DESC, the smallest value comes first.",
+  "payload": {
+    "prompt": "Show all orders, the smallest total first.",
+    "tables": [
+      {
+        "name": "orders",
+        "columns": [
+          "id",
+          "customer_id",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "1",
+            "40"
+          ],
+          [
+            "2",
+            "2",
+            "15"
+          ],
+          [
+            "3",
+            "1",
+            "25"
+          ],
+          [
+            "4",
+            "3",
+            "60"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, total",
+      "FROM orders",
+      "ORDER BY {{0}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "total",
+          "id",
+          "total DESC"
+        ]
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "id",
+          "total"
+        ],
+        "rows": [
+          [
+            "2",
+            "15"
+          ],
+          [
+            "3",
+            "25"
+          ],
+          [
+            "1",
+            "40"
+          ],
+          [
+            "4",
+            "60"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "id",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "40"
+          ],
+          [
+            "2",
+            "15"
+          ],
+          [
+            "3",
+            "25"
+          ],
+          [
+            "4",
+            "60"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "id",
+          "total"
+        ],
+        "rows": [
+          [
+            "4",
+            "60"
+          ],
+          [
+            "1",
+            "40"
+          ],
+          [
+            "3",
+            "25"
+          ],
+          [
+            "2",
+            "15"
+          ]
+        ]
+      }
+    ]
+  }
+}

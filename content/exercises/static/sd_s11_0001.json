@@ -3,119 +3,131 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "tools-mcp"
+    "load-balancing"
   ],
   "difficulty": 3,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Connect to tools via MCP",
-      "url": "https://code.claude.com/docs/en/mcp"
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
     },
     {
-      "label": "Anthropic: Building effective agents",
-      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      "label": "Azure Architecture: Health Endpoint Monitoring pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
     }
   ],
-  "explanation": "MCP is a common way to plug tools and data into an agent.",
+  "explanation": "A load balancer spreads the requests, so three servers share the work.",
   "payload": {
     "mode": "build",
-    "prompt": "You keep copying tickets into the chat by hand. Add the part that lets the agent read them itself.",
+    "prompt": "Your server is at 100%. You added two more. Add the part that shares the visitors between them.",
     "facts": [
-      "Tickets live in your issue tracker",
-      "It should read them by itself"
+      "3 times more visitors than one server can handle",
+      "If a server dies, the site must stay up"
     ],
     "nodes": [
       {
-        "id": "a",
-        "kind": "agent",
-        "label": "Agent"
+        "id": "u",
+        "kind": "client",
+        "label": "Visitors"
       },
       {
         "id": "s1",
-        "label": "Connects the two",
+        "label": "Spreads the visitors",
         "accepted": [
-          "mcp"
+          "lb"
         ],
-        "ifWrong": "It still can't see the tickets.",
+        "ifWrong": "All visitors still land on one server.",
         "ifWrongBy": [
           {
-            "component": "paste",
-            "note": "It works. You are now the slowest part of the system."
+            "component": "cache",
+            "note": "A cache saves repeat work. It does not send people to servers B and C."
           },
           {
-            "component": "cache",
-            "note": "There is nothing to remember. It never saw a ticket."
+            "component": "queue",
+            "note": "Visitors are waiting for a page now, not a place in line."
           }
         ]
       },
       {
-        "id": "t",
-        "kind": "service",
-        "label": "Issue tracker"
+        "id": "a",
+        "kind": "server",
+        "label": "Server A"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B"
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Server C"
       }
     ],
     "rows": [
       [
-        "a"
+        "u"
       ],
       [
         "s1"
       ],
       [
-        "t"
+        "a",
+        "b",
+        "c"
       ]
     ],
     "links": [
       {
-        "from": "a",
+        "from": "u",
         "to": "s1"
       },
       {
         "from": "s1",
-        "to": "t"
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "s1",
+        "to": "c"
       }
     ],
     "components": [
       {
-        "id": "paste",
-        "kind": "client",
-        "label": "You, copying text"
-      },
-      {
-        "id": "mcp",
-        "kind": "tool",
-        "label": "MCP server"
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
       },
       {
         "id": "cache",
         "kind": "cache",
         "label": "Cache"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
       }
     ],
     "path": [
       {
-        "node": "a",
-        "note": "\"What is ticket 412?\""
+        "node": "u",
+        "note": "900 requests a second"
       },
       {
         "node": "s1",
-        "note": "Offers a tool: read ticket"
+        "note": "Sends each to a free server"
       },
       {
-        "node": "t",
-        "note": "Returns ticket 412"
-      },
-      {
-        "node": "s1",
-        "note": "Passes it back"
-      },
-      {
-        "node": "a",
-        "note": "Starts on the fix"
+        "node": "b",
+        "note": "Handles its third"
       }
     ]
   }

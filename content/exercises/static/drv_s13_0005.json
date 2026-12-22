@@ -1,0 +1,53 @@
+{
+  "id": "drv_s13_0005",
+  "type": "driveAgent",
+  "unitId": "s13",
+  "concepts": [
+    "debugging"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Docs: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "explanation": "An empty catch hides the error. The bug is still there, and now nobody sees it.",
+  "payload": {
+    "task": "The page crashes on some profiles.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "profile.js"
+          },
+          {
+            "kind": "output",
+            "text": "try { show(user) } catch {}"
+          },
+          {
+            "kind": "says",
+            "text": "No more crashes!"
+          }
+        ],
+        "choices": [
+          {
+            "text": "That hides it. Why does show(user) crash for these users?",
+            "reply": "They have no photo. It shows a default picture now."
+          },
+          {
+            "text": "Smart.",
+            "reply": "Those profiles are now blank, and nobody gets an error to look at."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

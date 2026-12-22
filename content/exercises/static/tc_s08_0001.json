@@ -3,63 +3,71 @@
   "type": "teachCard",
   "unitId": "s08",
   "concepts": [
-    "queues"
+    "db-tables"
   ],
   "basedOn": [
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+      "label": "Microsoft Learn: Database normalization description",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
     },
     {
-      "label": "Azure Architecture: Competing Consumers pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
     }
   ],
   "payload": {
-    "title": "What is a queue?",
-    "body": "Some work can wait. A queue is a line of jobs: your app puts a job in, and a separate program does it later.",
+    "title": "Find the things in your app",
+    "body": "Before you ask an agent to build, decide what the app has to remember. Every kind of thing usually becomes a table.",
     "steps": [
       {
-        "text": "A new user signs up. The app saves the account and puts \"send welcome email\" in the queue.",
+        "text": "Say the idea out loud and listen for the nouns: \"Guests book rooms in a hotel.\"",
         "flow": {
           "items": [
-            "Sign-up",
-            "Queue",
-            "Worker",
-            "Email sent"
+            "Guest",
+            "Booking",
+            "Room"
           ],
           "active": 1
         }
       },
       {
-        "text": "The user is done and sees the next page. They did not wait for the email.",
-        "flow": {
-          "items": [
-            "Sign-up",
-            "Queue",
-            "Worker",
-            "Email sent"
+        "text": "A guest is one table. Each column holds one fact, and each row is one guest.",
+        "table": {
+          "name": "guests",
+          "columns": [
+            "id",
+            "name",
+            "email"
           ],
-          "active": 0
+          "rows": [
+            [
+              "1",
+              "Ana",
+              "ana@mail.com"
+            ],
+            [
+              "2",
+              "Ben",
+              "ben@mail.com"
+            ]
+          ]
         }
       },
       {
-        "text": "A worker is the program that takes jobs from the line and does them, one after another.",
-        "flow": {
-          "items": [
-            "Sign-up",
-            "Queue",
-            "Worker",
-            "Email sent"
-          ],
-          "active": 2
-        }
+        "text": "Every table gets a primary key: a column that is different in every row. Usually it is called id.",
+        "code": [
+          "id bigint primary key"
+        ]
       },
       {
-        "text": "If the line keeps growing, add more workers."
+        "text": "Each column also has a type, such as text, integer, or date. The database refuses anything that does not fit.",
+        "code": [
+          "night date",
+          "guests integer"
+        ]
       },
       {
-        "text": "A worker should remove a job only when it is finished. If it crashes halfway, the job is still in the line."
+        "text": "Do not use a name or an email as the key. People change those, and every link to them would break."
       }
     ]
   }

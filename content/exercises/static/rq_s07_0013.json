@@ -1,0 +1,109 @@
+{
+  "id": "rq_s07_0013",
+  "type": "runQuery",
+  "unitId": "s07",
+  "concepts": [
+    "sql-review"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Comparison Functions and Operators",
+      "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+    }
+  ],
+  "explanation": "Dan has no city, so \"not Oslo\" skips him. You have to ask for missing values separately.",
+  "payload": {
+    "prompt": "Email everyone who is not from Oslo, also if we do not know their city.",
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          "id",
+          "name",
+          "city"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana",
+            "Oslo"
+          ],
+          [
+            "2",
+            "Ben",
+            "Rome"
+          ],
+          [
+            "3",
+            "Cleo",
+            "Oslo"
+          ],
+          [
+            "4",
+            "Dan",
+            "NULL"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name",
+      "FROM customers",
+      "WHERE city <> 'Oslo'",
+      "{{0}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "OR city = NULL",
+          "OR city IS NULL",
+          "AND city IS NULL"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Ben"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Ben"
+          ],
+          [
+            "Dan"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

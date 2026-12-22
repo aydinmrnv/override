@@ -3,44 +3,67 @@
   "type": "teachCard",
   "unitId": "s09",
   "concepts": [
-    "evidence"
+    "explain"
   ],
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "PostgreSQL Docs: Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
     }
   ],
   "payload": {
-    "title": "Ask for proof",
-    "body": "\"Done, it works perfectly\" is a claim. An agent can say it without having run anything.",
+    "title": "EXPLAIN shows the plan",
+    "body": "When a query is slow, do not guess. The database can tell you how it finds the rows.",
     "steps": [
       {
-        "text": "Proof is something you could not get from broken code: the output of a command, a screenshot, or the saved row in the database."
-      },
-      {
-        "text": "Check at the end of the path. The contact form works only when the message arrives in the inbox.",
-        "flow": {
-          "items": [
-            "Form",
-            "API",
-            "Queue",
-            "Inbox"
-          ],
-          "active": 3
-        }
-      },
-      {
-        "text": "Read test results closely. \"Skipped\" means the test did not run.",
+        "text": "Put EXPLAIN ANALYZE in front of the query. It runs the query and prints each step with its time.",
         "code": [
-          "cart: 8 passed, 1 skipped"
+          "EXPLAIN ANALYZE",
+          "SELECT * FROM orders",
+          "WHERE customer_id = 3;"
         ],
         "highlight": [
           0
         ]
       },
       {
-        "text": "So \"nothing failed\" and \"everything passed\" are two different things."
+        "text": "Seq Scan means it read the whole table. Fine for 100 rows, bad for 5 million.",
+        "code": [
+          "Seq Scan on orders",
+          "  rows removed by filter: 4,999,988",
+          "  time: 2,900 ms"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Rows removed by filter is work for nothing: it read almost 5 million rows to keep 12.",
+        "code": [
+          "Seq Scan on orders",
+          "  rows removed by filter: 4,999,988",
+          "  time: 2,900 ms"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "After adding the index, the plan says Index Scan. It goes straight to the 12 rows.",
+        "code": [
+          "Index Scan on orders",
+          "  rows: 12",
+          "  time: 0.4 ms"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Careful: ANALYZE really runs the query. With DELETE or UPDATE, it changes your data.",
+        "code": [
+          "EXPLAIN ANALYZE DELETE ..."
+        ]
       }
     ]
   }
