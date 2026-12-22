@@ -99,6 +99,8 @@ struct CodeReviewExerciseView: ExerciseView {
                 }
                 .font(LearnFont.codeLineNumber)
                 .foregroundStyle(LearnColor.textSecondary)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("File: \(fileName)", comment: "VoiceOver: the name of the file the AI changed."))
             }
         }
         .padding(Spacing.card)
