@@ -63,8 +63,7 @@ struct PackContextExerciseView: ExerciseView {
                 .accessibilityHidden(true)
             if isOver { overage }
         }
-        .padding(Spacing.card)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+        .learnCard()
         .animation(.easeOut(duration: Motion.quick), value: included)
     }
 

@@ -22,8 +22,7 @@ struct PlaceholderContent: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        .padding(Spacing.card)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
+        .learnCard()
         .accessibilityElement(children: .combine)
     }
 }

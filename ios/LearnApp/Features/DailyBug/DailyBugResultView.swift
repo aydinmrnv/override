@@ -93,12 +93,7 @@ struct DailyBugResultView: View {
             .foregroundStyle(LearnColor.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
         ForEach(puzzle.basedOn, id: \.url) { source in
-            Link(destination: source.url) {
-                Text("Based on: \(source.label)")
-                    .font(LearnFont.footnote)
-                    .multilineTextAlignment(.leading)
-                    .frame(minHeight: Size.minTouchTarget, alignment: .leading)
-            }
+            SourceLink(source)
         }
     }
 

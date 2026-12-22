@@ -115,12 +115,7 @@ struct CheckpointResultView: View {
         .font(LearnFont.headline)
         .foregroundStyle(LearnColor.textPrimary)
         .frame(maxWidth: .infinity)
-        .padding(Spacing.card)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                .strokeBorder(LearnColor.border, lineWidth: Size.borderWidth)
-        )
+        .learnCard()
     }
 
     // MARK: - Celebration

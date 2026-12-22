@@ -73,14 +73,10 @@ struct DailyBugPlayView: View {
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Button {
+        ToolbarItem(placement: .cancellationAction) {
+            CloseButton {
                 if isOver || mode != .timed { dismiss() } else { confirmingClose = true }
-            } label: {
-                Image(systemName: "xmark")
-                    .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget)
             }
-            .accessibilityLabel(Text("Close"))
         }
         ToolbarItem(placement: .principal) {
             // The result's headline gives the time, so the clock leaves with the puzzle.
