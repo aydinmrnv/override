@@ -23,31 +23,14 @@ struct DataTableView: View {
                 .font(LearnFont.footnote.weight(.semibold))
                 .foregroundStyle(LearnColor.textSecondary)
             }
-            ScrollView(isStacked ? [] : .horizontal) {
-                // One layout that changes, so each cell stays the same view at every text size.
-                layout {
-                    if !isStacked {
-                        GridRow {
-                            ForEach(table.columns.indices, id: \.self) { column in
-                                cell(table.columns[column])
-                                    .foregroundStyle(LearnColor.textSecondary)
-                            }
-                        }
-                    }
-                    ForEach(table.rows.indices, id: \.self) { row in
-                        if row == 0 || isStacked {
-                            Divider()
-                                .gridCellUnsizedAxes(.horizontal)
-                        }
-                        GridRow {
-                            ForEach(table.columns.indices, id: \.self) { column in
-                                valueCell(row: row, column: column)
-                            }
-                        }
-                    }
-                }
+            // Only the grid scrolls. A scroll view without axes gave the stacked rows no height,
+            // so they were invisible.
+            if isStacked {
+                rows
+            } else {
+                ScrollView(.horizontal) { rows }
+                    .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             }
-            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             if table.rows.isEmpty {
                 Text("No rows")
                     .font(LearnFont.footnote)
@@ -57,6 +40,31 @@ struct DataTableView: View {
         .padding(Spacing.card)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+    }
+
+    private var rows: some View {
+        layout {
+            if !isStacked {
+                GridRow {
+                    ForEach(table.columns.indices, id: \.self) { column in
+                        cell(table.columns[column])
+                            .foregroundStyle(LearnColor.textSecondary)
+                    }
+                }
+            }
+            ForEach(table.rows.indices, id: \.self) { row in
+                // Stacked rows have no column names above them, so the first needs a line only under a name.
+                if isStacked ? row > 0 || table.name != nil : row == 0 {
+                    Divider()
+                        .gridCellUnsizedAxes(.horizontal)
+                }
+                GridRow {
+                    ForEach(table.columns.indices, id: \.self) { column in
+                        valueCell(row: row, column: column)
+                    }
+                }
+            }
+        }
     }
 
     private var isStacked: Bool { dynamicTypeSize.isAccessibilitySize }

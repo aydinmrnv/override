@@ -17,7 +17,7 @@ final class AccessibilityAuditTests: XCTestCase {
     /// Findings that come from system UI we can't change. Matched against the element label.
     private static let knownIssues: [String] = []
 
-    /// The code in the Code Review exercise. Code stops growing at `accessibility2` on purpose
+    /// The code in the Code Review and Fill the Blank exercises. Code stops growing at `accessibility2` on purpose
     /// (docs/decisions/open/2026-12-22-code-text-size-cap.md), which the audit reports as
     /// "partially unsupported". Only that finding, on these lines and their line numbers, is
     /// expected. `testCodeGrowsWithTheTextSize` checks that code still scales up to the cap.
@@ -28,6 +28,11 @@ final class AccessibilityAuditTests: XCTestCase {
         "const data = await res.json();",
         "render(data);",
         "}",
+        // Fill the Blank in code, split at its blank.
+        "let total = 0;",
+        "for (let i = 0; i",
+        "items.length; i++) {",
+        "total += items[i];",
     ]
 
     private static func isCappedCode(_ issue: XCUIAccessibilityAuditIssue, label: String) -> Bool {
@@ -167,7 +172,7 @@ final class AccessibilityAuditTests: XCTestCase {
     /// each screen in the test results (CI uploads them, so a change can be looked at).
     private func runHandsOn(largestText: Bool) {
         let size = largestText ? "largest text" : "default text"
-        for name in ["build", "trace", "find", "pack", "memory", "drive", "query", "hallucination", "buildPrompt", "pickPrompt", "codeReview"] {
+        for name in ["build", "trace", "find", "pack", "memory", "drive", "query", "hallucination", "buildPrompt", "pickPrompt", "codeReview", "fill", "fillCode"] {
             // The wrong build plays four stops. At the normal pace that is over in about 4 seconds,
             // which a busy CI machine can miss.
             let pace = name == "build" ? ["-UITestRunPace", "4"] : []
@@ -207,6 +212,16 @@ final class AccessibilityAuditTests: XCTestCase {
                 XCTAssertTrue(missed.firstMatch.waitForExistence(timeout: 5))
                 keepScreenshot(app, name: "pack-wrong-\(largestText ? "largest" : "default")")
             }
+            if name == "fill" {
+                fillBothBlanks(in: app)
+                keepScreenshot(app, name: "fill-filled-\(largestText ? "largest" : "default")")
+                app.buttons["Check"].tap()
+                let graded = app.descendants(matching: .any).matching(NSPredicate(
+                    format: "label CONTAINS %@", "Blank 1, filled with in 3 bullets, Correct, Blank 2, filled with make it good, Incorrect."
+                ))
+                XCTAssertTrue(graded.firstMatch.waitForExistence(timeout: 5))
+                keepScreenshot(app, name: "fill-graded-\(largestText ? "largest" : "default")")
+            }
             if name == "drive", !largestText {
                 app.buttons["Great, merge it."].tap()
                 app.buttons["Send"].tap()
@@ -219,6 +234,15 @@ final class AccessibilityAuditTests: XCTestCase {
                 keepScreenshot(app, name: "drive-move-2")
             }
             app.terminate()
+        }
+    }
+
+    /// Fills "Summarize this report for my team [ ], [ ]." with a right and a wrong chip.
+    private func fillBothBlanks(in app: XCUIApplication) {
+        for token in ["in 3 bullets", "make it good"] {
+            let chip = app.buttons["Insert \(token)"]
+            for _ in 0..<6 where !chip.isHittable { app.swipeUp(velocity: .slow) }
+            chip.tap()
         }
     }
 
@@ -324,6 +348,11 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(app.buttons["Got it"].waitForExistence(timeout: 5))
         audit(app, screen: "Teach card table, \(size)")
         keepScreenshot(app, name: "teach-3-\(size)")
+        // The audit can't tell that a table shows no rows, so look for the last one.
+        let lastCell = app.staticTexts["Highlighted: item: Lamp"]
+        for _ in 0..<4 where !lastCell.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(lastCell.isHittable, "The table's last row is not on screen at \(size) text")
+        keepScreenshot(app, name: "teach-3-\(size)-end")
         app.terminate()
     }
 

@@ -34,6 +34,8 @@ struct TeachSequenceView: View {
                         .frame(maxWidth: .infinity)
                 }
             }
+            // All boxes are as tall as the tallest, so they line up when one name wraps.
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
             ForEach(sequence.messages.indices, id: \.self) { index in
                 message(index)
@@ -53,7 +55,7 @@ struct TeachSequenceView: View {
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(Spacing.xs)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(LearnColor.surfaceElevated, in: shape)
             .overlay(shape.strokeBorder(LearnColor.border, lineWidth: Size.borderWidth))
     }
@@ -72,7 +74,10 @@ struct TeachSequenceView: View {
                     // Hides the line of an actor the message passes.
                     .background(LearnColor.surface)
             }
-            SequenceArrow(from: message.from, to: message.to, count: sequence.actors.count, dashed: message.dashed == true)
+            SequenceArrow(
+                from: message.from, to: message.to, count: sequence.actors.count,
+                dashed: message.dashed == true, lost: message.lost == true
+            )
                 .stroke(
                     isActive ? LearnColor.accent : LearnColor.textTertiary,
                     style: StrokeStyle(lineWidth: OptionCardMetrics.emphasisBorderWidth, lineCap: .round, lineJoin: .round)
@@ -173,22 +178,33 @@ private nonisolated struct SequenceLifelines: Shape {
 }
 
 /// An arrow from one actor to another. Only the line is dashed: dashes break up the arrowhead.
+/// A lost message stops halfway at a cross.
 private nonisolated struct SequenceArrow: Shape {
     let from: Int
     let to: Int
     let count: Int
     let dashed: Bool
+    let lost: Bool
 
     func path(in rect: CGRect) -> Path {
         let direction: CGFloat = to > from ? 1 : -1
         let start = CGPoint(x: SequenceColumns.center(from, of: count, in: rect) + direction * Spacing.xxs, y: rect.midY)
         let end = CGPoint(x: SequenceColumns.center(to, of: count, in: rect) - direction * Spacing.xxs, y: rect.midY)
         var path = Path()
-        let length = abs(end.x - start.x)
+        let length = abs(end.x - start.x) * (lost ? 0.5 : 1)
         let dash = dashed ? Spacing.xxs : length
         for offset in stride(from: 0, to: length, by: dash + Spacing.xs) {
             path.move(to: CGPoint(x: start.x + direction * offset, y: start.y))
             path.addLine(to: CGPoint(x: start.x + direction * min(offset + dash, length), y: start.y))
+        }
+        if lost {
+            let arm = Spacing.xxs
+            let center = CGPoint(x: start.x + direction * (length + arm * 2), y: start.y)
+            for side in [CGFloat(-1), 1] {
+                path.move(to: CGPoint(x: center.x - arm, y: center.y - side * arm))
+                path.addLine(to: CGPoint(x: center.x + arm, y: center.y + side * arm))
+            }
+            return path
         }
         for side in [CGFloat(-1), 1] {
             path.move(to: end)
@@ -207,6 +223,11 @@ private nonisolated struct SequenceArrow: Shape {
     TeachSequenceView(sequence: TeachPicturePreviewData.login)
         .padding()
         .preferredColorScheme(.dark)
+}
+
+#Preview("Lost answer") {
+    TeachSequenceView(sequence: TeachPicturePreviewData.lostAnswer)
+        .padding()
 }
 
 #Preview("Largest type") {

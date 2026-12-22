@@ -14,8 +14,6 @@ public enum CodeBlockMetrics {
     public static let selectionBorderWidth: CGFloat = 2
     /// Fill opacity for selected and highlighted rows.
     public static let rowTintOpacity: Double = 0.14
-    /// Dash pattern for an empty blank slot.
-    public static let emptyBlankDash: [CGFloat] = [Spacing.xxs, Spacing.xxs / 2]
     /// Code stops growing here (about twice the default size). Prompts and answers keep scaling.
     public static let largestTextSize = DynamicTypeSize.accessibility2
     /// Minimum horizontal overflow (points) before the fade hint shows.

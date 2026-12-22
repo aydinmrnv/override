@@ -580,7 +580,7 @@ export const TeachDiagramSchema = z
 export const TeachSequenceSchema = z
   .object({
     actors: z.array(text.max(16)).min(2).max(3),
-    messages: z.array(z.object({ from: z.int().nonnegative(), to: z.int().nonnegative(), text: text.max(40), dashed: z.boolean().optional() }).strict()).min(1).max(6),
+    messages: z.array(z.object({ from: z.int().nonnegative(), to: z.int().nonnegative(), text: text.max(40), dashed: z.boolean().optional(), lost: z.boolean().optional() }).strict()).min(1).max(6),
     active: z.int().nonnegative().optional(),
   })
   .strict()
