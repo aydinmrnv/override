@@ -2,7 +2,7 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// "Unit 3", the unit title, and progress ("2 of 6 lessons" and a bar) above the unit's nodes
+/// "Unit 3", the unit title, and progress ("2 of 6 lessons" and a ring) above the unit's nodes
 /// (S8). A header for VoiceOver, so the rotor can move unit by unit. "Guides" lists the
 /// published guides the unit is built on. A unit under "More to learn" also has a button that
 /// shows its lessons.
@@ -17,31 +17,52 @@ struct PathUnitHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text("Unit \(unit.number)")
-                    .font(LearnFont.caption)
-                    .foregroundStyle(LearnColor.textSecondary)
-                Text(verbatim: unit.title)
-                    .font(LearnFont.title)
-                    .foregroundStyle(LearnColor.textPrimary)
-                progress
-                if let tag = earlyAccessTag {
-                    tag
-                        .font(LearnFont.caption)
-                        .foregroundStyle(LearnColor.accent)
+            HStack(spacing: Spacing.sm) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("Unit \(unit.number)")
+                        .font(LearnFont.footnote.weight(.semibold))
+                        .foregroundStyle(LearnColor.textSecondary)
+                    Text(verbatim: unit.title)
+                        .font(LearnFont.title)
+                        .foregroundStyle(LearnColor.textPrimary)
+                    Text("\(unit.completed) of \(unit.total) lessons")
+                        .font(LearnFont.footnote)
+                        .foregroundStyle(LearnColor.textSecondary)
+                        .contentTransition(reduceMotion ? .identity : .numericText(value: Double(unit.completed)))
+                    if let tag = unit.earlyAccessTag {
+                        tag
+                            .font(LearnFont.footnote)
+                            .foregroundStyle(LearnColor.accent)
+                    }
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                ring
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(accessibilityText)
+            .accessibilityLabel(unit.spokenTitle)
             .accessibilityAddTraits(.isHeader)
             if let isExpanded { lessonsButton(isExpanded: isExpanded) }
             if !unit.guides.isEmpty, isExpanded != false {
                 guidesButton
             }
         }
-        .learnCard()
+        .padding(.top, Spacing.md)
+        .padding(.bottom, Spacing.xs)
         .sheet(isPresented: $showsGuides) {
             UnitGuidesView(title: unit.title, guides: unit.guides)
+        }
+    }
+
+    /// A finished unit shows a check mark instead, so it never relies on color alone.
+    @ViewBuilder
+    private var ring: some View {
+        if unit.total > 0, unit.completed >= unit.total {
+            Image(systemName: "checkmark.circle.fill")
+                .font(LearnFont.title)
+                .foregroundStyle(LearnColor.accent)
+        } else {
+            ProgressRing(done: unit.completed, total: unit.total, size: Size.smallRing, lineWidth: Size.smallRingLine)
         }
     }
 
@@ -63,27 +84,6 @@ struct PathUnitHeader: View {
         .accessibilityLabel(isExpanded ? Text("Hide lessons of unit \(unit.number)") : Text("Show lessons of unit \(unit.number)"))
     }
 
-    private var isComplete: Bool { unit.total > 0 && unit.completed >= unit.total }
-
-    /// "2 of 6 lessons" over a thin bar. A finished unit also gets a check mark, so it never
-    /// relies on color alone.
-    private var progress: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack(spacing: Spacing.xxs) {
-                if isComplete {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(LearnColor.success)
-                }
-                Text("\(unit.completed) of \(unit.total) lessons")
-                    .foregroundStyle(LearnColor.textSecondary)
-                    .contentTransition(reduceMotion ? .identity : .numericText(value: Double(unit.completed)))
-            }
-            .font(LearnFont.footnote)
-            ProgressView(value: Double(min(unit.completed, unit.total)), total: Double(max(unit.total, 1)))
-                .tint(isComplete ? LearnColor.success : LearnColor.accent)
-        }
-    }
-
     private var guidesButton: some View {
         Button {
             showsGuides = true
@@ -97,16 +97,19 @@ struct PathUnitHeader: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Guides for unit \(unit.number)"))
     }
+}
 
-    private var accessibilityText: Text {
-        let base = Text("Unit \(unit.number), \(unit.title), \(unit.completed) of \(unit.total) lessons done")
+extension PathModel.UnitSection {
+    /// What VoiceOver reads for the unit's title and progress.
+    var spokenTitle: Text {
+        let base = Text("Unit \(number), \(title), \(completed) of \(total) lessons done")
         guard let tag = earlyAccessTag else { return base }
         return Text("\(base), \(tag)")
     }
 
     /// "Early access" (paid) or "Free on {date}" (free), docs/19-screens.md S8 states.
-    private var earlyAccessTag: Text? {
-        switch unit.earlyAccess {
+    var earlyAccessTag: Text? {
+        switch earlyAccess {
         case .open:
             Text("Early access")
         case .lockedUntil(let day):

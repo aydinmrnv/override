@@ -56,11 +56,11 @@ struct PathModelTests {
         #expect(path.units[0].total == 3)
     }
 
-    @Test func onlyTheFirstTwoNodesAreNearTheTop() {
-        #expect(model().isCurrentNearTop)
-        #expect(model(completed: ["u01-l01"]).isCurrentNearTop)
-        #expect(!model(completed: ["u01-l01", "u01-l02"]).isCurrentNearTop)
-        #expect(!model(completed: ["u01-l01", "u01-l02", "u01-l03"]).isCurrentNearTop)
+    @Test func theHeaderShowsTheUnitWithTheCurrentLesson() {
+        #expect(model().currentUnit?.id == "u01")
+        #expect(model(completed: ["u01-l01"]).currentNode?.id == "u01-l02")
+        #expect(model(completed: ["u01-l01", "u01-l02", "u01-l03"]).currentUnit?.id == "u02")
+        #expect(model(completed: ["u01-l01", "u01-l02", "u01-l03", "u02-l01", "u02-l02"]).currentUnit == nil)
     }
 
     @Test func laterCompletedLessonStaysComplete() {
@@ -160,13 +160,31 @@ struct PathNodeCardTests {
 
 @MainActor
 struct PathRowTests {
-    @Test func rowsFollowThePathOrder() {
+    @Test func theCurrentUnitComesFirstWithoutAHeader() {
         let rows = PathRow.rows(for: model())
-        #expect(rows.prefix(6).map(\.id) == ["u01", "u01-l01", "u01-l02", "u01-l03", "u01-cp", "u01-boss"])
+        #expect(rows.prefix(6).map(\.id) == ["u01-l01", "u01-l02", "u01-l03", "u01-cp", "u01-boss", "u02"])
         #expect(Set(rows.map(\.id)).count == rows.count)
-        #expect(!rows.contains { $0.kind == .allDone })
-        let done = model(completed: ["u01-l01", "u01-l02", "u01-l03", "u02-l01", "u02-l02"])
-        #expect(PathRow.rows(for: done).last?.kind == .allDone)
+    }
+
+    @Test func theLineBetweenNodesStopsAtTheEndOfAUnit() {
+        let ends = PathRow.rows(for: model()).compactMap { row -> [Bool]? in
+            guard case .node(_, let isFirst, let isLast) = row.kind else { return nil }
+            return [isFirst, isLast]
+        }
+        #expect(ends.prefix(5) == [[true, false], [false, false], [false, false], [false, false], [false, true]])
+    }
+
+    @Test func passedUnitsFoldAwayBelowTheRest() {
+        let next = model(completed: ["u01-l01", "u01-l02", "u01-l03"])
+        #expect(PathRow.rows(for: next).suffix(2).map(\.id) == ["earlier", "u01"])
+        let opened = PathRow.rows(for: next, expandedUnitIds: ["u01"])
+        #expect(opened.suffix(6).map(\.id) == ["u01", "u01-l01", "u01-l02", "u01-l03", "u01-cp", "u01-boss"])
+    }
+
+    @Test func everyUnitShowsWhenAllIsDone() {
+        let done = PathRow.rows(for: model(completed: ["u01-l01", "u01-l02", "u01-l03", "u02-l01", "u02-l02"]))
+        #expect(done.first?.id == "u01")
+        #expect(!done.contains { $0.kind == .earlier })
     }
 
     /// SwiftUI can build a lazy stack's rows on a background thread (issue #361).

@@ -28,6 +28,9 @@ Final palette (issue #52, 2026-12-17). Values live in `ios/LearnKit/DesignSystem
 | `textTertiary` | `#62666D` | `#8E929A` | Line numbers, captions, AI card outline |
 | `accent` ("cobalt") | `#2B4BDB` | `#7F9BFF` | Primary buttons, current path node, links. One accent only. |
 | `textOnAccent` | `#FFFFFF` | `#0E0F11` | Text and icons on `accent` |
+| `hero` | `#2B4BDB` | `#2340B8` | The blue header of Learn |
+| `textOnHero` | `#FFFFFF` | `#FFFFFF` | Text on `hero`, and the fill of the button on it |
+| `heroMark` | `#FFB020` | `#FFB020` | The dot in the ring and the flame on `hero`. Never text |
 | `celebration` ("amber") | `#C76A00` | `#FFB020` | Streak flame and celebrations. Not for UI controls. |
 | `success` | `#1E7A3A` | `#4ADE80` | Feedback, with icon and text |
 | `error` | `#C62828` | `#FF7A7A` | Feedback, with icon and text |
@@ -51,6 +54,7 @@ Changing a color value means the check must still pass. Adding a token that carr
 ## Typography
 
 - **UI:** SF Pro (system). Use text styles (`.title`, `.headline`, `.body`, `.footnote`) so Dynamic Type works.
+- **Display** (`LearnFont.display`): SF Pro bold in its wide style, for the one big title of a screen, such as the unit on Learn. One per screen.
 - **Code:** SF Mono, scaled with Dynamic Type (relative to `.body`). In `CodeBlock` it stops growing at `accessibility2` (about twice the default size); prompts and answers keep scaling.
 - Lesson prompts: `.title3` semibold. Explanations: `.body`. Max 2 to 3 short sentences.
 
@@ -76,6 +80,14 @@ Changing a color value means the check must still pass. Adding a token that carr
 - An arrow that skips a row of a diagram runs down the side, never behind a box.
 - Where the numbers come from is always shown under the chart.
 
+## The look (2026-12-22)
+
+Aydin picked this direction from pictures, after finding that every element was the same white card and nothing led the eye.
+
+- **One area leads.** Each main screen has one full-width field of color with the thing to do in it. Lists below it sit on the page itself, without a card around each part.
+- **The ring is ours.** The ring with a dot from the app icon marks progress everywhere: `ProgressRing` has one part per lesson and the dot where the learner is. No padlocks.
+- **Size shows importance.** One display title, readable row titles, quiet details.
+
 ## Key components (design system)
 
 - `PrimaryButton` (Check / Continue), `SecondaryButton`. Disabled: `surfaceElevated` fill, `border` hairline, `textTertiary` label (never faded with opacity). `Button(role: .destructive)` with the primary style: `error` fill, for actions that can't be undone.
@@ -88,8 +100,9 @@ Changing a color value means the check must still pass. Adding a token that carr
 - `OptionCard` (multiple choice, diagnosis, verdicts). Shakes once when it turns wrong; other views use `.shake(whenWrong:)`
 - `TokenChip` (fill the blank, prompt builder). Used: `textTertiary` text in a dashed outline, in the same place, so the bank never moves
 - `ResultBanner` (correct/incorrect sheet from bottom)
-- `PathNode` (locked, available, current, complete, checkpoint)
-- `StatPill` (streak, Sparks, hearts)
+- `ProgressRing` (large on Learn, small in unit headers, and the current lesson's mark)
+- `PathNodeView` (locked, available, current, complete, checkpoint)
+- `StatPill` (streak, Sparks, hearts; white and without a capsule inside `.statPillOnHero()`)
 - `ProgressHeader` (lesson progress bar + close + hearts)
 - `softEdgeBar` (solid lesson header and bottom button bar; content fades out in the last 16pt before it, and never shows behind the controls)
 

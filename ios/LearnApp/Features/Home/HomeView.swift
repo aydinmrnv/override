@@ -10,14 +10,12 @@ struct HomeView: View {
     @Environment(PlanStore.self) private var planStore: PlanStore?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @State private var launch: LessonLaunch?
     @State private var showsOutOfHearts = false
     /// Opened once `OutOfHeartsSheet` is gone, so a cover never opens over a sheet.
     @State private var launchAfterSheet: LessonLaunch?
     /// The lesson whose Start opened `OutOfHeartsSheet`, for "Keep going".
     @State private var blockedLessonId: String?
-    @State private var hasScrolledToCurrent = false
     @State private var reveal = PathReveal()
     /// Goes up each time a lesson has closed and the path is on screen again.
     @State private var lessonsClosed = 0
@@ -29,14 +27,8 @@ struct HomeView: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: Spacing.md) {
-                        if dynamicTypeSize.isAccessibilitySize {
-                            // Too tall to pin at these sizes (PathStatsBar pins a symbol).
-                            OfflineBanner(message: Text(PathStatsBar.offlineMessage))
-                        }
-                        if let progressStore {
-                            DailyGoalStrip(progress: progressStore.goalProgress)
-                        }
+                    VStack(alignment: .leading, spacing: 0) {
+                        if dynamicTypeSize.isAccessibilitySize { largeTextNotes }
                         PathView(model: path, onOpen: { node in
                             if node.kind == .checkpoint {
                                 // No hearts needed (S30), so no out of hearts check.
@@ -45,26 +37,14 @@ struct HomeView: View {
                             } else {
                                 open(node.id, mode: node.state == .complete ? .replay : .lesson)
                             }
-                        }, onEarlyAccess: { showsEarlyAccessPaywall = true },
-                        opensCurrentCard: onboarding?.opensFirstLesson == true,
-                        onOpenedCurrentCard: { onboarding?.didOpenFirstLesson() })
+                        }, onEarlyAccess: { showsEarlyAccessPaywall = true })
                     }
-                    .padding(.horizontal, Spacing.screen)
-                    .padding(.vertical, Spacing.sm)
                 }
                 // Path text would show, half readable, behind the tab bar.
                 .scrollEdgeEffectStyle(.hard, for: .bottom)
-                // Scroll to the current lesson once, not on every tab switch (S8).
-                .onAppear {
-                    guard !hasScrolledToCurrent, let current = path.currentLessonId else { return }
-                    hasScrolledToCurrent = true
-                    // The first nodes need no scroll, or only a short one, so the top of the
-                    // path stays in view.
-                    proxy.scrollTo(current, anchor: path.isCurrentNearTop ? nil : .center)
-                }
                 .task(id: lessonsClosed) { await showProgress(proxy) }
             }
-            .safeAreaBar(edge: .top, spacing: 0) {
+            .safeAreaInset(edge: .top, spacing: 0) {
                 PathStatsBar(
                     onStreak: { statDetail = .streak },
                     onSparks: { showsSparkStore = true },
@@ -73,8 +53,12 @@ struct HomeView: View {
             }
             .background(LearnColor.background)
             .announcesOffline(PathStatsBar.offlineMessage)
-            .navigationTitle("Learn")
+            .navigationTitle(goalTitle)
             .navigationBarTitleDisplayMode(.inline)
+            // Blue up to the top edge, with a light title and status bar on it.
+            .toolbarBackground(LearnColor.hero, for: .navigationBar)
+            .toolbarBackgroundVisibility(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             // A light tap when a lesson opens, and a buzz when hearts run out.
             .haptic(.impact, trigger: launch?.lessonId) { _, new in new != nil }
             .haptic(.error, trigger: showsOutOfHearts) { _, new in new }
@@ -120,6 +104,30 @@ struct HomeView: View {
         }
     }
 
+    /// The daily goal, in place of a title: the tab bar already says "Learn".
+    private var goalTitle: Text {
+        guard let goal = progressStore?.goalProgress else { return Text("Learn") }
+        return goal.isMet ? Text("Goal done. Streak safe.") : Text("Today: \(goal.done) of \(goal.target) lessons")
+    }
+
+    /// What is too tall to pin at accessibility text sizes: the note that the device is offline
+    /// (`PathStatsBar` pins a symbol), and the goal, which stays small in the navigation bar.
+    private var largeTextNotes: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            OfflineBanner(message: Text(PathStatsBar.offlineMessage))
+            if progressStore != nil {
+                goalTitle
+                    .font(LearnFont.headline)
+                    .foregroundStyle(LearnColor.textOnHero)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Spacing.screen)
+        .padding(.bottom, Spacing.xs)
+        .background(LearnColor.hero)
+    }
+
     /// The sheets behind the streak and hearts pills (S10, S11).
     private enum StatDetail: Identifiable {
         case streak, hearts
@@ -154,12 +162,10 @@ struct HomeView: View {
 
     private var completedLessonIds: Set<String> { progressStore?.completedLessonIds ?? [] }
 
-    private var path: PathModel { path(completed: reveal.shown(completed: completedLessonIds)) }
-
-    private func path(completed: Set<String>) -> PathModel {
+    private var path: PathModel {
         PathModel(
             library: AppContent.library,
-            completedLessonIds: completed,
+            completedLessonIds: reveal.shown(completed: completedLessonIds),
             isPaid: purchases?.isPaid ?? false,
             // Early access ends on the learner's own calendar day (DebugClock for testers).
             today: Models.Unit.day(of: DebugClock.now()),
@@ -168,8 +174,8 @@ struct HomeView: View {
         )
     }
 
-    /// After a lesson: its node fills in and the next one opens, then the path moves to the next
-    /// one (S8, "After a lesson"). Under Reduce Motion both happen at once.
+    /// After a lesson: its node fills in and the next one opens, then the path goes back to
+    /// the top, where the next one starts (S8, "After a lesson"). Under Reduce Motion both happen at once.
     private func showProgress(_ proxy: ScrollViewProxy) async {
         // Also runs when the tab appears, when there is nothing to show.
         guard launch == nil, reveal.heldIds != nil else { return }
@@ -178,18 +184,15 @@ struct HomeView: View {
             reveal.release()
             return
         }
-        let before = path.currentLessonId
-        let after = path(completed: completed)
         withAnimation(reduceMotion ? nil : .spring(duration: Motion.advance, bounce: Motion.advanceBounce)) {
             reveal.release()
         }
-        guard let current = after.currentLessonId, current != before else { return }
         if !reduceMotion {
             try? await Task.sleep(for: .seconds(Motion.advance))
             guard !Task.isCancelled, launch == nil else { return }
         }
         withAnimation(reduceMotion ? nil : .smooth(duration: Motion.settle)) {
-            proxy.scrollTo(current, anchor: after.isCurrentNearTop ? nil : .center)
+            proxy.scrollTo(PathView.topId, anchor: .top)
         }
     }
 

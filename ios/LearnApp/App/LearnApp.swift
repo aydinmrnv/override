@@ -166,7 +166,7 @@ struct LearnApp: App {
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-UITestResetOnboarding") { store.reset() }
         if arguments.contains("-UITestSkipOnboarding") { store.complete() }
-        if arguments.contains("-UITestFinishOnboarding") { store.complete(opensFirstLesson: true) }
+        if arguments.contains("-UITestFinishOnboarding") { store.complete() }
         #endif
         return store
     }

@@ -1,121 +1,81 @@
 import DesignSystem
 import SwiftUI
 
-/// One node on the path (docs/19-screens.md, S8, node states). The parent decides what a tap
-/// does; this view only draws the state and reads it to VoiceOver.
+/// One lesson, checkpoint or boss level on the path (docs/19-screens.md, S8, node states): its
+/// mark, its title and a short line, with a line down to the next one. The parent decides what a
+/// tap does; this view only draws the state and reads it to VoiceOver.
 struct PathNodeView: View {
     let node: PathModel.Node
+    /// The last of its unit: no line below it.
+    var isLast = false
     let onTap: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var pulses = false
-    /// Goes up when the node is finished while on screen, for the ring and the tap.
-    @State private var completions = 0
-    /// The circle grows with the text size, up to `Size.pathNodeMax`.
-    @ScaledMetric(relativeTo: .title2) private var scale: CGFloat = 1
+    /// The mark grows with the text size, up to `Size.pathNodeMax`.
+    @ScaledMetric(relativeTo: .body) private var scaledDiameter = Size.pathNode
 
     var body: some View {
         Button(action: onTap) {
-            VStack(spacing: Spacing.xs) {
-                circle
-                if !caption.isEmpty {
-                    Text(verbatim: caption)
-                        .font(LearnFont.caption)
-                        .foregroundStyle(node.state == .current ? LearnColor.textPrimary : LearnColor.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(3)
+            HStack(alignment: .top, spacing: Spacing.sm) {
+                PathNodeMark(node: node, diameter: diameter)
+                VStack(alignment: .leading, spacing: Spacing.xxs / 2) {
+                    title
+                        .font(LearnFont.rowTitle)
+                        .foregroundStyle(LearnColor.textPrimary)
+                    if let detail {
+                        detail
+                            .font(LearnFont.footnote)
+                            .foregroundStyle(node.state == .current ? LearnColor.accent : LearnColor.textSecondary)
+                    }
                 }
-                if node.isOptional {
-                    Text("Optional")
-                        .font(LearnFont.caption)
-                        .foregroundStyle(LearnColor.textSecondary)
-                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: diameter, alignment: .leading)
             }
-            .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget)
+            .padding(.vertical, Self.verticalPadding)
+            .background(alignment: .topLeading) { if !isLast { line } }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityHint(accessibilityHint)
-        .onAppear { pulses = node.state == .current && !reduceMotion }
-        .onChange(of: node.state) { old, new in
-            pulses = new == .current && !reduceMotion
-            if new == .complete, old != .complete { completions += 1 }
-        }
-        .haptic(.impact, trigger: completions)
     }
 
-    private var diameter: CGFloat {
-        let base = node.state == .current ? Size.pathNodeCurrent : Size.pathNode
-        return min(max(base * scale, base), Size.pathNodeMax)
+    private static let verticalPadding = Spacing.sm
+
+    private var diameter: CGFloat { min(max(scaledDiameter, Size.pathNode), Size.pathNodeMax) }
+
+    /// From below this mark to just above the next one.
+    private var line: some View {
+        Capsule()
+            .fill(node.state == .complete ? LearnColor.accent : LearnColor.textTertiary.opacity(Opacity.track))
+            .frame(width: Size.pathLine)
+            .padding(.top, Self.verticalPadding + diameter + Spacing.xxs)
+            .padding(.bottom, Spacing.xxs - Self.verticalPadding)
+            .padding(.leading, (diameter - Size.pathLine) / 2)
     }
 
-    private var circle: some View {
-        ZStack {
-            if node.state == .current {
-                // The ring pulses; under Reduce Motion it stays still.
-                Circle()
-                    .stroke(LearnColor.accent.opacity(Opacity.disabled), lineWidth: Spacing.xxs)
-                    .frame(width: diameter + Spacing.sm, height: diameter + Spacing.sm)
-                    .scaleEffect(pulses ? Motion.pulseScale : 1)
-                    .animation(pulses ? .easeInOut(duration: Motion.pulse).repeatForever(autoreverses: true) : nil, value: pulses)
-            }
-            PathNodeRipple(diameter: diameter, completions: completions)
-            Circle()
-                .fill(fill)
-                .frame(width: diameter, height: diameter)
-                .overlay {
-                    Circle().strokeBorder(
-                        LearnColor.border,
-                        style: StrokeStyle(lineWidth: Size.borderWidth, dash: node.state == .comingSoon ? [Spacing.xxs] : [])
-                    )
-                }
-            Image(systemName: glyph)
-                .font(LearnFont.title)
-                // Stops growing where the circle does, so the glyph stays inside it.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .foregroundStyle(glyphColor)
-                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
-        }
-        .accessibilityHidden(true)
-    }
-
-    private var fill: Color {
-        switch node.state {
-        case .current, .available: LearnColor.accent
-        case .complete: LearnColor.success
-        case .locked, .comingSoon: LearnColor.surface
-        }
-    }
-
-    private var glyphColor: Color {
-        switch node.state {
-        case .current, .available, .complete: LearnColor.textOnAccent
-        case .locked, .comingSoon: LearnColor.textTertiary
-        }
-    }
-
-    private var glyph: String {
+    private var title: Text {
         switch node.kind {
-        case .checkpoint: return "flag.fill"
-        case .boss: return "flag.checkered"
-        case .lesson:
-            switch node.state {
-            case .complete: return "checkmark"
-            case .current, .available: return "play.fill"
-            case .locked: return "lock.fill"
-            case .comingSoon: return "clock"
-            }
+        case .lesson: Text(verbatim: node.title)
+        case .checkpoint: Text("Checkpoint")
+        case .boss: Text("Boss level")
         }
     }
 
-    private var caption: String {
-        switch node.kind {
-        case .lesson: node.title
-        case .checkpoint: String(localized: "Checkpoint")
-        case .boss: String(localized: "Boss level")
+    private var detail: Text? {
+        if node.isEarlyAccessLocked { return minutes }
+        switch node.state {
+        case .complete: return Text("Done")
+        case .current: return Text("You are here")
+        case .comingSoon: return Text("Coming soon.")
+        case .available, .locked:
+            if node.kind == .checkpoint { return Text("Already know this? Test out") }
+            if node.isOptional || node.kind == .boss { return Text("Optional") }
+            return minutes
         }
     }
+
+    private var minutes: Text? { node.estimatedMinutes.map { Text("\($0) min") } }
 
     private var accessibilityLabel: Text {
         let state: Text = switch node.state {
@@ -146,48 +106,13 @@ struct PathNodeView: View {
     }
 }
 
-/// A ring that spreads from a node once when its lesson is finished. Still under Reduce Motion.
-private struct PathNodeRipple: View {
-    let diameter: CGFloat
-    let completions: Int
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    nonisolated private struct Frame {
-        var opacity = 0.0
-        var scale: CGFloat = 1
-    }
-
-    var body: some View {
-        let isVisible = !reduceMotion
-        Circle()
-            .stroke(LearnColor.success, lineWidth: Spacing.xxs)
-            .frame(width: diameter, height: diameter)
-            .keyframeAnimator(initialValue: Frame(), trigger: completions) { content, frame in
-                content
-                    .scaleEffect(frame.scale)
-                    .opacity(isVisible ? frame.opacity : 0)
-            } keyframes: { _ in
-                KeyframeTrack(\.opacity) {
-                    MoveKeyframe(1)
-                    LinearKeyframe(0, duration: Motion.settle)
-                }
-                KeyframeTrack(\.scale) {
-                    MoveKeyframe(1)
-                    CubicKeyframe(Motion.rippleScale, duration: Motion.settle)
-                }
-            }
-            .allowsHitTesting(false)
-    }
-}
-
 /// A path whose current lesson can be finished with a tap, to look at the change (previews and
 /// `-UITestScreen path-advance`).
 struct PathAdvancePreview: View {
     @State private var done = 1
 
     var body: some View {
-        VStack(spacing: Spacing.lg) {
+        VStack(spacing: 0) {
             ForEach(1..<5) { number in
                 PathNodeView(node: PathModel.Node(
                     id: "n\(number)", kind: .lesson(number: number), title: "Lesson \(number)",
@@ -198,6 +123,7 @@ struct PathAdvancePreview: View {
                 }
             }
         }
+        .padding(.horizontal, Spacing.screen)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LearnColor.background)
     }
@@ -208,12 +134,12 @@ struct PathAdvancePreview: View {
 private struct PathNodePreviewColumn: View {
     var body: some View {
         ScrollView {
-            VStack(spacing: Spacing.md) {
+            VStack(spacing: 0) {
                 PathNodeView(node: node(.lesson(number: 1), .complete)) {}
                 PathNodeView(node: node(.lesson(number: 2), .current)) {}
                 PathNodeView(node: node(.lesson(number: 3), .locked)) {}
                 PathNodeView(node: node(.checkpoint, .locked)) {}
-                PathNodeView(node: node(.boss, .locked)) {}
+                PathNodeView(node: node(.boss, .locked), isLast: true) {}
             }
             .frame(maxWidth: .infinity)
             .padding(Spacing.screen)

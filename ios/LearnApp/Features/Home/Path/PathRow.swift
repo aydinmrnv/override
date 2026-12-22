@@ -2,49 +2,58 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// One row of the path: a unit's header, a node, or the note at the end.
+/// One row of the path: a heading, a unit's header, or a node.
 nonisolated struct PathRow: Identifiable, Hashable, Sendable {
     nonisolated enum Kind: Hashable, Sendable {
         /// `isExpanded` is nil when the unit's nodes always show.
         case unit(PathModel.UnitSection, isExpanded: Bool?)
+        /// "Earlier units", before the units the learner has passed.
+        case earlier
         /// "More to learn", before the units outside the plan.
         case more
         case topic(PlanTopic?)
-        /// `index` is the node's place in its unit.
-        case node(PathModel.Node, index: Int)
-        case allDone
+        /// First and last in its unit: the line between the nodes starts and ends there.
+        case node(PathModel.Node, isFirst: Bool, isLast: Bool)
     }
 
     /// The unit's or node's id, so the path can scroll to it.
     let id: String
     let kind: Kind
 
-    /// Every row in path order. Units outside the plan show only their header until the learner
-    /// opens them (`expandedUnitIds`), except the one with the current node.
+    /// The rows under the header (`PathHero`), which stands for the unit with the current node: that
+    /// unit's nodes, the units after it, the plan's units before it under "Earlier units", and the
+    /// units outside the plan under "More to learn". The last two show only their unit headers until
+    /// the learner opens them (`expandedUnitIds`).
     static func rows(for model: PathModel, expandedUnitIds: Set<String> = []) -> [PathRow] {
-        var rows: [PathRow] = []
-        var hasMore = false
-        var lastTopic: PlanTopic?
-        for unit in model.units {
-            var isExpanded: Bool?
-            if !unit.isInPlan {
-                if !hasMore { rows.append(PathRow(id: "more", kind: .more)) }
-                if !hasMore || lastTopic != unit.topic {
-                    rows.append(PathRow(id: "topic-\(unit.topic?.rawValue ?? "other")", kind: .topic(unit.topic)))
-                }
-                hasMore = true
-                lastTopic = unit.topic
-                if !unit.nodes.contains(where: { $0.id == model.currentLessonId }) {
-                    isExpanded = expandedUnitIds.contains(unit.id)
-                }
-            }
-            rows.append(PathRow(id: unit.id, kind: .unit(unit, isExpanded: isExpanded)))
-            if isExpanded != false {
-                rows += unit.nodes.enumerated().map { PathRow(id: $1.id, kind: .node($1, index: $0)) }
-            }
+        let current = model.currentUnit
+        var rows = current.map(nodes(of:)) ?? []
+        for unit in model.units where unit.isInPlan && unit.number > (current?.number ?? 0) {
+            rows.append(PathRow(id: unit.id, kind: .unit(unit, isExpanded: nil)))
+            rows += nodes(of: unit)
         }
-        if model.isEverythingComplete { rows.append(PathRow(id: "all-done", kind: .allDone)) }
+        func folded(_ unit: PathModel.UnitSection) -> [PathRow] {
+            let isExpanded = expandedUnitIds.contains(unit.id)
+            return [PathRow(id: unit.id, kind: .unit(unit, isExpanded: isExpanded))] + (isExpanded ? nodes(of: unit) : [])
+        }
+        let earlier = model.units.filter { $0.isInPlan && $0.number < (current?.number ?? 0) }
+        if !earlier.isEmpty { rows.append(PathRow(id: "earlier", kind: .earlier)) }
+        rows += earlier.flatMap(folded)
+
+        let more = model.units.filter { !$0.isInPlan && $0.id != current?.id }
+        if !more.isEmpty { rows.append(PathRow(id: "more", kind: .more)) }
+        for (index, unit) in more.enumerated() {
+            if index == 0 || more[index - 1].topic != unit.topic {
+                rows.append(PathRow(id: "topic-\(unit.topic?.rawValue ?? "other")", kind: .topic(unit.topic)))
+            }
+            rows += folded(unit)
+        }
         return rows
+    }
+
+    private static func nodes(of unit: PathModel.UnitSection) -> [PathRow] {
+        unit.nodes.enumerated().map { index, node in
+            PathRow(id: node.id, kind: .node(node, isFirst: index == 0, isLast: index == unit.nodes.count - 1))
+        }
     }
 }
 
@@ -85,34 +94,30 @@ struct PathRowView: View {
         switch row.kind {
         case .unit(let unit, let isExpanded):
             PathUnitHeader(unit: unit, isExpanded: isExpanded)
+        case .earlier:
+            PathEarlierHeader()
         case .more:
             PathMoreHeader()
         case .topic(let topic):
             PathTopicHeader(topic: topic)
-        case .node(let node, let index):
-            PathNodeRow(node: node, index: index)
-        case .allDone:
-            PlaceholderContent(
-                systemImage: "checkmark.seal",
-                title: Text("All done"),
-                message: Text("You've finished every unit. New ones land soon.")
-            )
+        case .node(let node, let isFirst, let isLast):
+            PathNodeRow(node: node, isFirst: isFirst, isLast: isLast)
         }
     }
 }
 
-/// A node with its popover, moved sideways by the zigzag.
+/// A node with its popover.
 private struct PathNodeRow: View {
     let node: PathModel.Node
-    let index: Int
+    let isFirst: Bool
+    let isLast: Bool
 
     @Environment(PathActions.self) private var actions
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        PathNodeView(node: node) { actions.onSelect(node) }
+        PathNodeView(node: node, isLast: isLast) { actions.onSelect(node) }
             // Below a unit's first node, so the card never covers half of the unit's header.
-            .popover(isPresented: isSelected, arrowEdge: index == 0 ? .top : .bottom) {
+            .popover(isPresented: isSelected, arrowEdge: isFirst ? .top : .bottom) {
                 PathNodeCard(node: node, onStart: {
                     actions.popoverNodeId.wrappedValue = nil
                     actions.onOpen(node)
@@ -122,7 +127,6 @@ private struct PathNodeRow: View {
                 .frame(width: Size.popoverWidth, alignment: .leading)
                 .presentationCompactAdaptation(.popover)
             }
-            .offset(x: zigzagOffset)
     }
 
     private var isSelected: Binding<Bool> {
@@ -131,13 +135,5 @@ private struct PathNodeRow: View {
             get: { selected.wrappedValue == node.id },
             set: { if !$0, selected.wrappedValue == node.id { selected.wrappedValue = nil } }
         )
-    }
-
-    /// The zigzag is visual only (reading order stays top to bottom), and straightens out at
-    /// accessibility text sizes so long titles have room.
-    private var zigzagOffset: CGFloat {
-        guard !dynamicTypeSize.isAccessibilitySize else { return 0 }
-        let pattern: [CGFloat] = [0, 1, 0, -1]
-        return pattern[index % pattern.count] * Spacing.xl
     }
 }

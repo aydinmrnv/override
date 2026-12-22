@@ -4,6 +4,10 @@ import SwiftUI
 /// Dynamic Type works everywhere. Code uses SF Mono scaled relative to `.body`.
 public enum LearnFont {
     public static let largeTitle = Font.largeTitle.weight(.bold)
+    /// The one big title of a screen, such as the unit on Learn. SF Pro's wide style.
+    public static let display = Font.title.weight(.bold).width(.expanded)
+    /// Titles in a list, such as lessons on the path.
+    public static let rowTitle = Font.body.weight(.semibold)
     public static let title = Font.title2.weight(.bold)
     /// Lesson prompts.
     public static let prompt = Font.title3.weight(.semibold)

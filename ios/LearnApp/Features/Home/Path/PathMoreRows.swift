@@ -2,6 +2,19 @@ import DesignSystem
 import Models
 import SwiftUI
 
+/// "Earlier units" above the units the learner has passed (docs/19-screens.md, S8).
+struct PathEarlierHeader: View {
+    var body: some View {
+        Text("Earlier units")
+            .font(LearnFont.title)
+            .foregroundStyle(LearnColor.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, Spacing.xl)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
 /// "More to learn" between the plan and the units outside it (docs/19-screens.md, S8).
 struct PathMoreHeader: View {
     var body: some View {
@@ -16,7 +29,7 @@ struct PathMoreHeader: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, Spacing.lg)
+        .padding(.top, Spacing.xl)
     }
 }
 
@@ -29,6 +42,7 @@ struct PathTopicHeader: View {
             .font(LearnFont.headline)
             .foregroundStyle(LearnColor.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, Spacing.md)
             .accessibilityAddTraits(.isHeader)
     }
 }
@@ -54,7 +68,8 @@ extension PlanTopic {
 struct PathMorePreview: View {
     var body: some View {
         ScrollView {
-            VStack(spacing: Spacing.md) {
+            VStack(spacing: 0) {
+                PathEarlierHeader()
                 PathMoreHeader()
                 PathTopicHeader(topic: .systemDesign)
                 PathUnitHeader(unit: .init(id: "s09", number: 9, title: "Caching", completed: 1, total: 5, nodes: []), isExpanded: false)
