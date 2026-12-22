@@ -31,8 +31,9 @@ public enum Size {
     public static let minTouchTarget: CGFloat = 44
     /// Hairline borders on cards and secondary buttons.
     public static let borderWidth: CGFloat = 1
-    /// The system Sign in with Apple button (fixed height; the label does not scale).
+    /// The system Sign in with Apple button at the default text size, and the tallest it grows.
     public static let appleButtonHeight: CGFloat = 50
+    public static let appleButtonMaxHeight: CGFloat = 100
     /// A lesson node on the path, and the larger current node.
     public static let pathNode: CGFloat = 64
     public static let pathNodeCurrent: CGFloat = 80
