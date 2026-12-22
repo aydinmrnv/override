@@ -21,15 +21,18 @@ nonisolated private final class StubProfileAPI: ProfileAPI, @unchecked Sendable 
     }
 }
 
-private let answers = OnboardingAnswers(frequency: .fewTimesAWeek, purpose: .writing, dailyGoal: .two)
+private let answers = OnboardingAnswers(dailyGoal: .two)
+private let plan = LearningPlan(
+    answers: PlanAnswers(experience: .somethingSmall, aiUse: .chat, goal: .buildApp),
+    units: [.init(unitId: "s05", optionalLessonIds: ["s05-l01"])]
+)
 private let pacific = TimeZone(identifier: "America/Los_Angeles")!
 
 @Suite("PATCH /me body")
 struct ProfilePatchTests {
     @Test func mapsAnswersToTheDocumentedValues() throws {
         let patch = ProfilePatch(answers: answers, timeZone: pacific)
-        #expect(patch == ProfilePatch(experienceLevel: "weekly", goal: "writing", dailyGoalMinutes: 10, timezone: "America/Los_Angeles"))
-        #expect(AIUseFrequency.allCases.map(\.apiValue) == ["daily", "weekly", "sometimes", "rarely"])
+        #expect(patch == ProfilePatch(dailyGoalMinutes: 10, timezone: "America/Los_Angeles"))
     }
 
     @Test func leavesOutUnansweredFields() throws {
@@ -60,6 +63,18 @@ struct ProfileSyncTests {
         changed.dailyGoal = .three
         #expect(await sync.sync(answers: changed, hasOnboarded: true, timeZone: pacific))
         #expect(api.sent.map(\.dailyGoalMinutes) == [10, 15])
+    }
+
+    @Test func thePlanIsSentOnceInItsOwnRequest() async {
+        let api = StubProfileAPI()
+        let sync = ProfileSync(defaults: freshDefaults(), api: api)
+        #expect(await sync.sync(plan: nil, hasOnboarded: true) == false)
+        #expect(await sync.sync(plan: plan, hasOnboarded: false) == false)
+        #expect(await sync.sync(plan: plan, hasOnboarded: true))
+        #expect(await sync.sync(plan: plan, hasOnboarded: true) == false)
+        #expect(api.sent == [ProfilePatch(learningPlan: plan)])
+        sync.reset()
+        #expect(await sync.sync(plan: plan, hasOnboarded: true))
     }
 
     @Test func aFailedSendIsRetriedAndANewAccountGetsTheAnswers() async {

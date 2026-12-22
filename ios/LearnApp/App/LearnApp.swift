@@ -88,6 +88,7 @@ struct LearnApp: App {
                     if !hasOnboarded { planStore.reset() }
                     syncProfile()
                 }
+                .onChange(of: planStore.plan) { syncProfile() }
                 // RevenueCat follows the account: guest, signed in, or signed out.
                 // So do Sparks: the store calls the API with this account's token.
                 .onChange(of: authService.userId, initial: true) { oldUserId, userId in
@@ -105,6 +106,7 @@ struct LearnApp: App {
                     if oldUserId != userId { profileSync.reset() }
                     profileSync.api = userId == nil ? nil : authService.profileAPI()
                     syncProfile()
+                    planStore.api = userId == nil ? nil : authService.planAPI()
                     dailyCatchStore.api = userId == nil ? nil : authService.dailyCatchAPI()
                     Task { await dailyCatchStore.refresh() }
                 }
@@ -140,7 +142,11 @@ struct LearnApp: App {
     private func syncProfile() {
         let answers = onboardingStore.answers
         let hasOnboarded = onboardingStore.hasOnboarded
-        Task { await profileSync.sync(answers: answers, hasOnboarded: hasOnboarded) }
+        let plan = planStore.plan
+        Task {
+            await profileSync.sync(answers: answers, hasOnboarded: hasOnboarded)
+            await profileSync.sync(plan: plan, hasOnboarded: hasOnboarded)
+        }
     }
 
     /// `app_open`, with `is_first_open` true only on the first launch of this install.
@@ -171,7 +177,7 @@ struct LearnApp: App {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-UITestPlan"),
            let defaults = UserDefaults(suiteName: "ui-test.plan"),
-           let unit = ContentLibrary.installed().units.values.min(by: Models.Unit.comesBefore) {
+           let unit = AppContent.library.units.values.min(by: Models.Unit.comesBefore) {
             let store = PlanStore(defaults: defaults)
             store.save(LearningPlan(
                 answers: PlanAnswers(experience: .somethingSmall, aiUse: .chat, goal: .buildApp),

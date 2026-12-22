@@ -14,11 +14,13 @@ nonisolated protocol ProfileAPI: Sendable {
 @MainActor
 final class ProfileSync {
     static let lastSentKey = "profile.lastSentPatch"
+    static let lastSentPlanKey = "profile.lastSentPlan"
 
     /// Nil until the learner has a session.
     var api: (any ProfileAPI)?
     private let defaults: UserDefaults
     private var inFlight: ProfilePatch?
+    private var planInFlight: LearningPlan?
 
     init(defaults: UserDefaults = .standard, api: (any ProfileAPI)? = nil) {
         self.defaults = defaults
@@ -50,9 +52,33 @@ final class ProfileSync {
         }
     }
 
+    /// Sends the learner's plan unless the server has it. A request of its own, so a server that
+    /// doesn't know plans yet still gets the daily goal and the time zone.
+    /// - Returns: Whether a request succeeded.
+    @discardableResult
+    func sync(plan: LearningPlan?, hasOnboarded: Bool) async -> Bool {
+        guard hasOnboarded, let plan, let api, plan != lastSentPlan, plan != planInFlight else { return false }
+        planInFlight = plan
+        defer { planInFlight = nil }
+        do {
+            try await api.patchMe(ProfilePatch(learningPlan: plan))
+            if let data = try? JSONEncoder().encode(plan) {
+                defaults.set(data, forKey: Self.lastSentPlanKey)
+            }
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    private var lastSentPlan: LearningPlan? {
+        defaults.data(forKey: Self.lastSentPlanKey).flatMap { try? JSONDecoder().decode(LearningPlan.self, from: $0) }
+    }
+
     /// Forgets what was sent (the account changed, so the new one needs the answers too).
     func reset() {
         defaults.removeObject(forKey: Self.lastSentKey)
+        defaults.removeObject(forKey: Self.lastSentPlanKey)
     }
 }
 

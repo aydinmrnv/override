@@ -1,25 +1,5 @@
 import Foundation
 
-/// How often the learner codes with AI (docs/19-screens.md, S3 question 1).
-///
-/// Personalizes copy and analytics only. It never changes the path (no placement at launch,
-/// docs/00-decisions.md, Pivot follow-ups).
-public enum AIUseFrequency: String, Codable, Hashable, Sendable, CaseIterable {
-    case everyDay
-    case fewTimesAWeek
-    case nowAndThen
-    case hardlyEver
-}
-
-/// What the learner wants to build (docs/19-screens.md, S3 question 2). Copy only.
-public enum AIUsePurpose: String, Codable, Hashable, Sendable, CaseIterable {
-    case work
-    case school
-    case writing
-    case coding
-    case everyday
-}
-
 /// Lessons per day (docs/19-screens.md, S3 question 3). About 5 minutes per lesson.
 public enum DailyGoal: Int, Codable, Hashable, Sendable, CaseIterable {
     case one = 1
@@ -38,21 +18,27 @@ public enum DailyGoal: Int, Codable, Hashable, Sendable, CaseIterable {
 
 /// Everything onboarding asks, kept on the device until accounts sync it with `PATCH /me`.
 public struct OnboardingAnswers: Codable, Hashable, Sendable {
-    public var frequency: AIUseFrequency?
-    public var purpose: AIUsePurpose?
+    /// The questions the learner's plan is built from.
+    public var plan: PlanDraft
     public var dailyGoal: DailyGoal
     /// Whether the learner caught the made-up claim in the first puzzle (on any try).
     public var solvedFirstPuzzle: Bool?
 
-    public init(
-        frequency: AIUseFrequency? = nil,
-        purpose: AIUsePurpose? = nil,
-        dailyGoal: DailyGoal = .default,
-        solvedFirstPuzzle: Bool? = nil
-    ) {
-        self.frequency = frequency
-        self.purpose = purpose
+    public init(plan: PlanDraft = PlanDraft(), dailyGoal: DailyGoal = .default, solvedFirstPuzzle: Bool? = nil) {
+        self.plan = plan
         self.dailyGoal = dailyGoal
         self.solvedFirstPuzzle = solvedFirstPuzzle
+    }
+
+    /// Answers saved before the plan questions existed have no `plan`.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        plan = try container.decodeIfPresent(PlanDraft.self, forKey: .plan) ?? PlanDraft()
+        dailyGoal = try container.decodeIfPresent(DailyGoal.self, forKey: .dailyGoal) ?? .default
+        solvedFirstPuzzle = try container.decodeIfPresent(Bool.self, forKey: .solvedFirstPuzzle)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case plan, dailyGoal, solvedFirstPuzzle
     }
 }

@@ -17,8 +17,10 @@ public struct PlanBuilder: Sendable {
     /// The plan for `answers`. Units this build doesn't have are left out.
     public func plan(for answers: PlanAnswers) -> LearningPlan {
         let template = content.templates.first { $0.goal == answers.goal }
-        let units = (template?.unitIds ?? [])
+        let fromZero = answers.experience == .nothingYet && template != nil ? content.fromZeroUnitIds : []
+        let chosen = (template?.unitIds ?? [])
             .filter { answers.experience.hasShipped || template?.experiencedUnitIds.contains($0) != true }
+        let units = (fromZero + chosen)
             .filter(exists)
             .map { plannedUnit($0, answers: answers) }
         return LearningPlan(answers: answers, units: units)

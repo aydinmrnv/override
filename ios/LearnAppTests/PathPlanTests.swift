@@ -135,6 +135,14 @@ struct PathPlanRowTests {
     }
 }
 
+nonisolated private struct StubPlanAPI: PlanAPI {
+    let changes: PlanChanges
+
+    func plan(_ request: PlanAIRequest) async throws -> PlanAIResponse {
+        PlanAIResponse(reply: nil, changes: changes)
+    }
+}
+
 @MainActor
 struct PlanStoreTests {
     @Test func aPlanIsKeptUntilReset() throws {
@@ -148,6 +156,59 @@ struct PlanStoreTests {
         #expect(PlanStore(defaults: defaults, content: nil).plan == onlyC)
         store.reset()
         #expect(PlanStore(defaults: defaults, content: nil).plan == nil)
+    }
+
+    /// Two units, `a` and `b`, in the plan for building an app.
+    private func makeStore(api: (any PlanAPI)? = nil) throws -> PlanStore {
+        let defaults = try #require(UserDefaults(suiteName: "PlanStoreTests.\(UUID().uuidString)"))
+        let content = PlanContent(
+            units: ["a": .init(topic: .web, needs: [], levels: [:]), "b": .init(topic: .data, needs: [], levels: [:])],
+            templates: [.init(goal: .buildApp, unitIds: ["a", "b"], experiencedUnitIds: [])]
+        )
+        return PlanStore(defaults: defaults, content: content, api: api, units: { units })
+    }
+
+    private let answers = PlanAnswers(experience: .somethingSmall, aiUse: .chat, goal: .buildApp)
+
+    @Test func theSameAnswersKeepTheChangedPlan() throws {
+        let store = try makeStore()
+        #expect(store.makePlan(for: answers))
+        #expect(store.plan?.unitIds == ["a", "b"])
+        let changed = LearningPlan(answers: answers, units: [.init(unitId: "b")])
+        store.save(changed)
+        #expect(store.makePlan(for: answers))
+        #expect(store.plan == changed)
+        let noTemplate = PlanAnswers(experience: .somethingSmall, aiUse: .chat, goal: .designSystems)
+        #expect(!store.makePlan(for: noTemplate))
+    }
+
+    @Test func aNoteAppliesOnlyAllowedChanges() async throws {
+        let api = StubPlanAPI(changes: PlanChanges(removeUnitIds: ["a"], firstUnitIds: ["b"]))
+        let store = try makeStore(api: api)
+        store.makePlan(for: answers)
+        let applied = try await store.adjust(note: "  Databases first.  ")
+        #expect(applied == PlanChanges(firstUnitIds: ["b"]))
+        #expect(store.plan?.unitIds == ["b", "a"])
+    }
+
+    @Test func aFailedNoteLeavesThePlan() async throws {
+        let store = try makeStore()
+        store.makePlan(for: answers)
+        await #expect(throws: APIError.network) { try await store.adjust(note: "Hi") }
+        #expect(store.plan?.unitIds == ["a", "b"])
+    }
+
+    @Test func theSummaryCountsLessonsAndDays() {
+        let byId = Dictionary(uniqueKeysWithValues: units.map { ($0.id, $0) })
+        let summary = PlanSummary(
+            plan: plan([.init(unitId: "c", optionalLessonIds: ["c-1"]), .init(unitId: "gone"), .init(unitId: "a")]),
+            units: byId, lessonsPerDay: 2
+        )
+        #expect(summary.units.map(\.id) == ["c", "a"])
+        #expect(summary.units.map(\.number) == [1, 2])
+        #expect(summary.requiredLessons == 3)
+        #expect(summary.optionalLessons == 1)
+        #expect(summary.days == 2)
     }
 
     @Test func everyBundledUnitHasATopic() {
