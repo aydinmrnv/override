@@ -175,6 +175,9 @@ final class LessonSession {
     /// Graded steps in the lesson, for the checkpoint score ("11 of 13").
     var questionCount: Int { steps.count(where: { $0.item.isGraded }) }
 
+    /// The graded question on screen, one-based. Teach cards don't count.
+    var questionNumber: Int { max(1, steps.prefix(stepNumber).count(where: { $0.item.isGraded })) }
+
     /// Whether a checkpoint run passes at the current score (80%, rounded up).
     var passesCheckpoint: Bool {
         CheckpointRules.passed(correct: correctCount, total: questionCount)

@@ -229,6 +229,17 @@ struct LessonSessionTeachCardTests {
         #expect(session.hearts == 1)
     }
 
+    @Test func theQuestionNumberSkipsTeachCards() {
+        let session = session([.teachCard(card), .exercise(.predictOutput(item(1))), .exercise(.predictOutput(item(2)))])
+        #expect(session.questionNumber == 1)
+        #expect(session.questionCount == 2)
+        session.continuePastTeachCard()
+        #expect(session.questionNumber == 1)
+        answer(session, correct: true)
+        session.advance()
+        #expect(session.questionNumber == 2)
+    }
+
     @Test func advanceAndRecordIgnoreTeachCards() {
         let session = session([.teachCard(card), .exercise(.predictOutput(item(1)))])
         session.advance()

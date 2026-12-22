@@ -40,7 +40,6 @@ struct ProgressHeader: View {
         }
         .padding(.horizontal, Spacing.xs)
         .padding(.vertical, Spacing.xxs)
-        .background(LearnColor.background)
     }
 
     private var fraction: Double {

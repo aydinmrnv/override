@@ -80,6 +80,7 @@ Changing a color value means the check must still pass. Adding a token that carr
 - `PathNode` (locked, available, current, complete, checkpoint)
 - `StatPill` (streak, Sparks, hearts)
 - `ProgressHeader` (lesson progress bar + close + hearts)
+- `softEdgeBar` (solid lesson header and bottom button bar; content fades out in the last 16pt before it, and never shows behind the controls)
 
 ## Motion and feedback
 
