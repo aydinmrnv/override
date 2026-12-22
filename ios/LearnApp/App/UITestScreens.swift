@@ -30,6 +30,12 @@ enum UITestScreens {
         })
         case "milestone-7": AnyView(StreakMilestoneView(growth: .preview(to: 7, earnedFreeze: true)) {})
         case "milestone-100": AnyView(StreakMilestoneView(growth: .preview(to: 100, earnedFreeze: false)) {})
+        case "checkpoint-passed": AnyView(CheckpointResultView(
+            result: CheckpointResult(correct: 12, total: 13, launch: CheckpointLaunch(
+                unitId: "u06", unitNumber: 6, isTestOut: true, testOutLessonIds: ["u05-l01"], firstTestOutUnit: 5, isRetake: false
+            )),
+            onContinue: {}, onRetry: {}, onReplay: { _ in }))
+        case "checkpoint-failed": AnyView(CheckpointResultView(result: .previewFailed, onContinue: {}, onRetry: {}, onReplay: { _ in }))
         default: nil
         }
     }

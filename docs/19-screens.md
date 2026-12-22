@@ -548,8 +548,8 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 
 ### S31. Checkpoint result
 - **View:** `CheckpointResultView` (inside the lesson cover).
-- **Layout (pass):** title "Checkpoint passed", score "{right} of {total} ({pct}%)", XP earned, test out only: "Units {a} to {b} marked complete.", `PrimaryButton` "Continue" (next unit's first lesson becomes current).
-- **Layout (fail):** title "Not this time", "{right} of {total} ({pct}%). You need 80%.", list of the concepts missed (max 3, from item concepts), `PrimaryButton` "Try again", `SecondaryButton` "Back to the path". Normal (not test out) fail also suggests "Replay lesson {n}" for the weakest concept.
+- **Layout (pass):** one `CelebrationBurst` behind the flag (under 2 seconds, a tap skips it), title "Checkpoint passed", score ("{pct}%", "{right} of {total}") and XP (ticks up) as stat tiles, test out only: a card "Units {a} to {b} marked complete.", `PrimaryButton` "Continue" (next unit's first lesson becomes current).
+- **Layout (fail):** title "Not this time", "{right} of {total} ({pct}%). You need 80%.", "What to go over": the lessons the missed questions came from (max 3, most misses first), each a `SecondaryButton` "Replay lesson {n}: {title}", or only its name when the learner has not finished it (test out). `PrimaryButton` "Try again", `SecondaryButton` "Back to the path".
 - **Analytics:** `checkpoint_result` (unit_id, score, passed, is_test_out).
 - **A11y:** result announced with the percentage.
 

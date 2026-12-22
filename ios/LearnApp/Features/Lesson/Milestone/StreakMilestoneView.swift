@@ -120,8 +120,9 @@ struct StreakMilestoneView: View {
     }
 
     private var announcement: String {
-        let reward = sparksAmount > 0 ? " Plus \(sparksAmount) \(Brand.currencyName(for: sparksAmount))." : ""
-        return "\(days) day streak.\(reward)"
+        let streak = String(localized: "\(days) day streak.")
+        guard sparksAmount > 0 else { return streak }
+        return streak + " " + String(localized: "Plus \(sparksAmount) \(Brand.currencyName(for: sparksAmount)).")
     }
 
     @ViewBuilder private var share: some View {
