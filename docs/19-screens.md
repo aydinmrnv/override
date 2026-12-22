@@ -172,7 +172,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   1. Progress bar.
   2. Source card: a short source (3 to 4 sentences, a summary of a small code change).
   3. `AIOutputHeader(.text)` "AI said this" + line: "Here's your summary. Trust me, it's all in there."
-  4. Prompt: "Tap the claim that isn't in the source."
+  4. Prompt: "One of these 4 claims isn't in the source. Tap it." The count shows there are more claims below on a small iPhone.
   5. `TextBlock` (tappable claims, 3 to 4).
   6. Text button "All supported" (present but the item has one made-up claim).
   7. `PrimaryButton` "Check" (disabled until a claim is selected).

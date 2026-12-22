@@ -31,7 +31,8 @@ struct FirstPuzzleView: View {
         ) {
             FirstPuzzleSourceCard(session: session)
             FirstPuzzleAIHeader(claim: session.puzzle.ai.claim)
-            Text("Tap the claim that isn't in the source.", comment: "First puzzle instruction.")
+            // Says how many claims there are, because the last ones are below the fold on small iPhones.
+            Text("One of these \(session.puzzle.answer.count) claims isn't in the source. Tap it.", comment: "First puzzle instruction. The argument is the number of claims, 3 or 4.")
                 .font(LearnFont.prompt)
                 .foregroundStyle(LearnColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
