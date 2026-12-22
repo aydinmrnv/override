@@ -3,6 +3,7 @@ import { ApiError } from "../_shared/errors.ts";
 import type { AuthUser } from "../_shared/auth.ts";
 import { effectiveStreak, type SyncRequest, SyncResponseSchema, toSqlEvent } from "../_shared/schemas/progress.ts";
 import { createProgressHandler, type ProgressDeps } from "./handler.ts";
+import { latestPerLesson } from "./load.ts";
 
 const USER: AuthUser = { id: "6f1c1a2e-3b4d-4c5e-8f90-112233445566", isAnonymous: true };
 const URL_SYNC = "http://localhost/functions/v1/progress/sync";
@@ -13,6 +14,13 @@ const RESPONSE = {
   streak: { current: 1, longest: 1, lastActiveDate: "2026-12-17", freezes: 0 },
   xp: { total: 60 },
   sparks: { balance: 10 },
+};
+
+const RESTORED = {
+  lessons: [{ lessonId: "s01-l01", completedAt: "2026-12-17T08:00:00.000Z", xp: 60, accuracy: 0.8 }],
+  streak: RESPONSE.streak,
+  xp: { total: 60 },
+  dailyGoalMinutes: 10,
 };
 
 const lesson = {
@@ -39,6 +47,7 @@ function handler(overrides: Partial<ProgressDeps> = {}, seen: SyncRequest[] = []
     authenticate: () => Promise.resolve(USER),
     userForToken: () => Promise.resolve(GUEST),
     mergeGuest: () => Promise.resolve({ merged: true, lessons: 2, xp: 20 }),
+    restore: () => Promise.resolve(RESTORED),
     deleteUser: () => Promise.resolve(),
     sync: (_user, body) => {
       seen.push(body);
@@ -91,6 +100,39 @@ Deno.test("invalid bodies are VALIDATION_ERROR and never reach the database", as
     assertEquals((await res.json()).error.code, "VALIDATION_ERROR");
   }
   assertEquals(seen.length, 0);
+});
+
+Deno.test("GET /progress returns the learner's own progress", async () => {
+  const seen: string[] = [];
+  const res = await handler({
+    restore: (user) => {
+      seen.push(user.id);
+      return Promise.resolve(RESTORED);
+    },
+  })(new Request("http://localhost/functions/v1/progress"));
+  assertEquals(res.status, 200);
+  assertEquals(await res.json(), RESTORED);
+  assertEquals(seen, [USER.id]);
+
+  const unauth = await handler({ authenticate: () => Promise.reject(new ApiError("UNAUTHORIZED", "Sign in.")) })(
+    new Request("http://localhost/functions/v1/progress"),
+  );
+  assertEquals(unauth.status, 401);
+});
+
+Deno.test("latestPerLesson keeps one completion per lesson, newest first", () => {
+  const row = (lesson_id: string, completed_at: string, xp: number) => ({ lesson_id, completed_at, xp, accuracy: 1 });
+  assertEquals(
+    latestPerLesson([
+      row("a", "2026-12-15T08:00:00+00:00", 60),
+      row("b", "2026-12-16T08:00:00+00:00", 40),
+      row("a", "2026-12-17T08:00:00.5+00:00", 30),
+    ]),
+    [
+      { lessonId: "a", completedAt: "2026-12-17T08:00:00.500Z", xp: 30, accuracy: 1 },
+      { lessonId: "b", completedAt: "2026-12-16T08:00:00.000Z", xp: 40, accuracy: 1 },
+    ],
+  );
 });
 
 Deno.test("auth, method, and path errors use the standard format", async () => {

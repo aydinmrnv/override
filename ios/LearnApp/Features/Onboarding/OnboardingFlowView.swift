@@ -10,6 +10,7 @@ struct OnboardingFlowView: View {
     @Environment(AuthService.self) private var auth: AuthService?
     /// Optional so previews run without purchases; without it the paywall step is skipped.
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
+    @Environment(ProgressStore.self) private var progressStore: ProgressStore?
     @Environment(\.analytics) private var analytics
     @State private var startedAt = Date.now
     @State private var flow: OnboardingFlow
@@ -28,7 +29,9 @@ struct OnboardingFlowView: View {
     var body: some View {
         @Bindable var flow = flow
         NavigationStack(path: $flow.path) {
-            WelcomeView(onStart: { advance(from: .welcome) }, onSignedIn: { advance(from: .welcome) })
+            WelcomeView(onStart: { advance(from: .welcome) }, onSignedIn: {
+                if try await restoreProgress() { finish(from: .welcome) } else { advance(from: .welcome) }
+            })
                 .navigationDestination(for: OnboardingStep.self) { step in
                     destination(for: step)
                         .environment(\.onboardingProgressStart, flow.progress(before: step))
@@ -94,7 +97,14 @@ struct OnboardingFlowView: View {
                 onNotNow: { advance(from: step) }
             )
         case .saveProgress:
-            OnboardingSignInView(progress: flow.progress(at: step)) { advance(from: step) }
+            OnboardingSignInView(progress: flow.progress(at: step)) {
+                Task {
+                    // Signing in to an account with progress brings it here; onboarding is nearly
+                    // done, so it goes on either way.
+                    if auth?.isSignedIn == true { _ = try? await restoreProgress() }
+                    advance(from: step)
+                }
+            }
         case .paywall:
             // Any exit (purchase or "Continue for free") finishes onboarding (S6).
             PaywallScreen(trigger: .onboarding) { advance(from: step) }
@@ -107,6 +117,22 @@ struct OnboardingFlowView: View {
             get: { store.answers.dailyGoal },
             set: { if let goal = $0 { store.answers.dailyGoal = goal } }
         )
+    }
+
+    /// Brings the signed-in account's progress to this device.
+    /// - Returns: False when the account has none.
+    private func restoreProgress() async throws -> Bool {
+        guard let snapshot = try await auth?.fetchProgress() else { return false }
+        let units = ContentLibrary.installed().units.values.sorted(by: Models.Unit.comesBefore)
+        progressStore?.restore(snapshot, units: units)
+        if let goal = snapshot.dailyGoal { store.answers.dailyGoal = goal }
+        return true
+    }
+
+    /// Ends onboarding early for a returning learner (S1).
+    private func finish(from step: OnboardingStep) {
+        analytics.track(.onboardingStep(step: step.analyticsName, answer: "restored"))
+        store.complete()
     }
 
     private func advance(from step: OnboardingStep) {

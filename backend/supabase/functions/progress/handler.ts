@@ -4,6 +4,8 @@ import {
   MergeGuestRequestSchema,
   type MergeGuestResponse,
   MergeGuestResponseSchema,
+  type RestoreResponse,
+  RestoreResponseSchema,
   type SyncRequest,
   SyncRequestSchema,
   type SyncResponse,
@@ -16,6 +18,8 @@ export const MAX_BODY_BYTES = 128 * 1024;
 export interface ProgressDeps {
   authenticate(req: Request): Promise<AuthUser>;
   sync(user: AuthUser, body: SyncRequest): Promise<SyncResponse>;
+  /** Reads the learner's completed lessons, streak, XP total, and daily goal. */
+  restore(user: AuthUser): Promise<RestoreResponse>;
   /** Resolves the user behind another access token (the guest's), or rejects. */
   userForToken(token: string): Promise<AuthUser>;
   /** Moves the guest's synced progress into the target account (`merge_guest_progress`). */
@@ -26,7 +30,7 @@ export interface ProgressDeps {
 
 /**
  * `/progress` endpoint group: POST /progress/sync, the only write path for progress, and
- * POST /progress/merge-guest (issue #212).
+ * POST /progress/merge-guest (issue #212). GET /progress reads it back for a new device (#299).
  */
 export function createProgressHandler(deps: ProgressDeps): (req: Request) => Promise<Response> {
   return async (req: Request): Promise<Response> => {
@@ -34,6 +38,12 @@ export function createProgressHandler(deps: ProgressDeps): (req: Request) => Pro
       const path = new URL(req.url).pathname.replace(/\/+$/, "");
       const isSync = path.endsWith("/progress/sync");
       const isMerge = path.endsWith("/progress/merge-guest");
+      if (path.endsWith("/progress") && req.method === "GET") {
+        const user = await deps.authenticate(req);
+        const out = RestoreResponseSchema.safeParse(await deps.restore(user));
+        if (!out.success) throw new Error(`GET /progress produced an invalid response: ${out.error.message}`);
+        return jsonResponse(out.data);
+      }
       if (!isSync && !isMerge) throw new ApiError("NOT_FOUND", "Not found.");
       if (req.method !== "POST") throw new ApiError("NOT_FOUND", "Not found.", { method: req.method }, 405);
 
