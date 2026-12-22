@@ -17,11 +17,11 @@ final class ProfilePresentationTests: XCTestCase {
     }
 
     /// Opens Profile. `account` is `-UITestGuest` or `-UITestSignedIn`, which show the Account rows.
-    private func openProfile(account: String? = nil, dark: Bool = false, largestText: Bool = false) -> XCUIApplication {
+    private func openProfile(account: String..., dark: Bool = false, largestText: Bool = false) -> XCUIApplication {
         XCUIDevice.shared.appearance = dark ? .dark : .light
         let app = XCUIApplication()
         app.launchArguments = ["-UITestSkipOnboarding"]
-        if let account { app.launchArguments.append(account) }
+        app.launchArguments += account
         if largestText {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         }
@@ -80,5 +80,22 @@ final class ProfilePresentationTests: XCTestCase {
         let app = openProfile(account: "-UITestSignedIn")
         tapRow("Sign out", in: app)
         assertStays(app.staticTexts["Sign out?"], "The sign out dialog", in: app, screenshot: "profile-sign-out")
+    }
+
+    /// Issue #315: when queued progress can't upload, signing out asks again before losing it.
+    func testSignOutWarnsAboutProgressThatCannotUpload() {
+        let app = openProfile(account: "-UITestSignedIn", "-UITestUnsynced")
+        tapRow("Sign out", in: app)
+        XCTAssertTrue(app.staticTexts["Sign out?"].waitForExistence(timeout: 5))
+        // The row under the dialog has the same label, but the dialog covers it for taps.
+        let buttons = app.buttons.matching(identifier: "Sign out").allElementsBoundByIndex
+        guard let confirm = buttons.first(where: \.isHittable) else {
+            print(app.debugDescription)
+            return XCTFail("The sign out dialog has no button to tap")
+        }
+        confirm.tap()
+        let warning = app.staticTexts["You have progress that hasn't synced yet. Sign out anyway and lose it?"]
+        assertStays(warning, "The unsynced warning", in: app, screenshot: "profile-sign-out-unsynced")
+        XCTAssertFalse(app.buttons["Start"].exists, "Signed out without a second confirmation")
     }
 }

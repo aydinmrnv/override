@@ -15,7 +15,7 @@ struct LearnApp: App {
     // Its API follows the account too.
     @State private var liveAI = LiveAIService(monitorsNetwork: true)
     // Uploads finished lessons to `/progress/sync`; its API follows the account too.
-    @State private var progressSync = ProgressSyncQueue()
+    @State private var progressSync = Self.makeProgressSync()
     // Sends onboarding answers to the account with PATCH /me (#211); follows the account too.
     @State private var profileSync = ProfileSync()
     @State private var foundingStore = FoundingStore()
@@ -177,6 +177,20 @@ struct LearnApp: App {
         }
         #endif
         return .live()
+    }
+
+    /// `-UITestUnsynced` starts with one lesson that never uploads. Debug builds only.
+    private static func makeProgressSync() -> ProgressSyncQueue {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-UITestUnsynced"),
+           let defaults = UserDefaults(suiteName: "ui-test.unsynced") {
+            let queue = ProgressSyncQueue(defaults: defaults)
+            queue.reset()
+            queue.record([ProgressEvent(kind: .lessonComplete(lessonId: "ui-test", xp: 10, accuracy: 1, isReplay: false))])
+            return queue
+        }
+        #endif
+        return ProgressSyncQueue()
     }
 
     /// Replaces pending reminders from the learner's state now (docs/19-screens.md, Notifications).

@@ -7,11 +7,15 @@ struct AccountSection: View {
     @Environment(AuthService.self) private var auth: AuthService?
     /// Owned by `ProfileView`, which presents it with `accountPresentations`.
     @Binding var presented: Presented
+    @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
 
     /// What the account rows can open.
     struct Presented {
         var signIn = false
-        var signOut = false
+        var signOut: SignOutPrompt?
+        /// True while queued progress uploads and the session ends.
+        var isSigningOut = false
     }
 
     var body: some View {
@@ -31,9 +35,19 @@ struct AccountSection: View {
                         .foregroundStyle(LearnColor.textPrimary)
                 }
                 if auth.isSignedIn {
-                    Button { presented.signOut = true } label: {
-                        Text("Sign out", comment: "Settings button.")
+                    Button {
+                        presented.signOut = .first(
+                            hasPending: progressSync?.pending.isEmpty == false,
+                            isOnline: network?.isOnline ?? true
+                        )
+                    } label: {
+                        HStack {
+                            Text("Sign out", comment: "Settings button.")
+                            Spacer()
+                            if presented.isSigningOut { ProgressView() }
+                        }
                     }
+                    .disabled(presented.isSigningOut)
                 } else {
                     Button { presented.signIn = true } label: {
                         Text("Sign in with Apple", comment: "Settings button for guests. Opens the sign in prompt.")
@@ -59,6 +73,19 @@ struct AccountSection: View {
     }
 }
 
+/// Which sign out dialog to show (docs/19-screens.md, S39).
+enum SignOutPrompt: Equatable {
+    /// Progress is on the account, or will be uploaded before the session ends.
+    case saved
+    /// Queued progress can't be uploaded: signing out loses it.
+    case unsynced
+
+    /// The dialog for a tap on "Sign out". Offline with queued progress warns right away.
+    static func first(hasPending: Bool, isOnline: Bool) -> SignOutPrompt {
+        hasPending && !isOnline ? .unsynced : .saved
+    }
+}
+
 extension View {
     /// Presents what `AccountSection` opens. Attach it to the List, never to a Section or a row:
     /// SwiftUI applies a Section's modifiers to every row, and the sheet then never stays open.
@@ -79,26 +106,45 @@ private struct AccountPresentations: ViewModifier {
             .sheet(isPresented: $presented.signIn) { SignInPromptView() }
             .confirmationDialog(
                 Text("Sign out?", comment: "Sign out dialog title."),
-                isPresented: $presented.signOut,
-                titleVisibility: .visible
-            ) {
+                isPresented: Binding(
+                    get: { presented.signOut != nil },
+                    set: { if !$0 { presented.signOut = nil } }
+                ),
+                titleVisibility: .visible,
+                presenting: presented.signOut
+            ) { prompt in
                 Button(role: .destructive) {
-                    Task { await signOut() }
+                    Task { await signOut(confirmed: prompt) }
                 } label: {
                     Text("Sign out", comment: "Confirms sign out.")
                 }
                 Button(role: .cancel) {} label: { Text("Cancel", comment: "Generic cancel button.") }
-            } message: {
-                Text(
-                    "Your progress is saved to your account. Sign back in any time to pick up where you left off.",
-                    comment: "Sign out dialog message."
-                )
+            } message: { prompt in
+                switch prompt {
+                case .saved:
+                    Text(
+                        "Your progress is saved to your account. Sign back in any time to pick up where you left off.",
+                        comment: "Sign out dialog message."
+                    )
+                case .unsynced:
+                    Text(
+                        "You have progress that hasn't synced yet. Sign out anyway and lose it?",
+                        comment: "Sign out dialog message when queued progress couldn't upload, for example offline."
+                    )
+                }
             }
     }
 
-    private func signOut() async {
-        // Upload what is still queued, so it is on the account as promised.
-        await progressSync?.flush()
+    private func signOut(confirmed prompt: SignOutPrompt) async {
+        presented.isSigningOut = true
+        defer { presented.isSigningOut = false }
+        // Upload what is still queued, so it is on the account as promised. If that fails, ask
+        // again with the truth instead of dropping it.
+        let isSaved = await progressSync?.uploadEverything() ?? true
+        if !isSaved, prompt == .saved {
+            presented.signOut = .unsynced
+            return
+        }
         await auth?.signOut()
         // The device record stays: the server has no download yet (#212), so signing back in
         // finds the same path.

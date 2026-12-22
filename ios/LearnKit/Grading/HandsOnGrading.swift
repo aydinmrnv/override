@@ -24,6 +24,15 @@ public func grade(_ item: SystemDesign, trace: [String]) -> AnswerResult {
     )
 }
 
+/// Whether every stop the learner put on this box is where the request really goes at that point.
+/// `nil` when they never tapped it.
+public func traceMark(_ p: SystemDesignPayload, trace: [String], nodeId: String) -> Bool? {
+    let stops = trace.indices.filter { trace[$0] == nodeId }
+    guard !stops.isEmpty else { return nil }
+    let path = p.path ?? []
+    return stops.allSatisfy { path.indices.contains($0) && path[$0].node == nodeId }
+}
+
 /// System Design, find mode: exactly the answer boxes are picked.
 public func grade(_ item: SystemDesign, foundNodeIds: Set<String>) -> AnswerResult {
     let p = item.payload

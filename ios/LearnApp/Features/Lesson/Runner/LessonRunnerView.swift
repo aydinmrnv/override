@@ -126,9 +126,11 @@ struct LessonRunnerView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stepHeight = $0 }
         }
-        .confirmationDialog("Quit this lesson?", isPresented: $confirmsQuit, titleVisibility: .visible) {
-            Button("Quit", role: .destructive) { quit(session) }
+        // An alert, not a confirmation dialog: iOS 26 shows the dialog as a popover and drops
+        // its cancel button, so the safe choice would be missing.
+        .alert("Quit this lesson?", isPresented: $confirmsQuit) {
             Button("Keep going", role: .cancel) {}
+            Button("Quit", role: .destructive) { quit(session) }
         } message: {
             Text("You'll lose your progress in this lesson.")
         }

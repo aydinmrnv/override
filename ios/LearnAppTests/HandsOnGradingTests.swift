@@ -107,6 +107,25 @@ struct PackContextGradingTests {
 }
 
 @MainActor
+struct TraceMarkTests {
+    @Test func marksEveryTappedStopRightOrWrong() {
+        let payload = HandsOnPreviewData.trace.payload
+        let trace = ["phone", "db", "api"]
+        #expect(traceMark(payload, trace: trace, nodeId: "phone") == true)
+        #expect(traceMark(payload, trace: trace, nodeId: "db") == false)
+        #expect(traceMark(payload, trace: trace, nodeId: "api") == false)
+        #expect(traceMark(payload, trace: trace, nodeId: "logs") == nil)
+    }
+
+    @Test func aRunSaysTheBoxAndWhetherItPassed() {
+        let payload = HandsOnPreviewData.build.payload
+        let run = simulatedRun(payload, placements: ["front": "lb", "fast": "queue"])
+        #expect(run.last.map { RunStopRow.spoken($0, in: payload) }
+            == "Check first, Failed. A queue is for work that can wait. The shopper is waiting now.")
+    }
+}
+
+@MainActor
 struct DiagramRoutesTests {
     private func lane(_ from: String, _ to: String, in item: SystemDesign) -> Int? {
         DiagramRoutes(item.payload).lane(of: .init(from: from, to: to))

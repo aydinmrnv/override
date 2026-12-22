@@ -31,20 +31,30 @@ final class AccessibilityAuditTests: XCTestCase {
         return app
     }
 
+    /// Runs the checks that can fail the test, then contrast on its own. One audit has a fixed
+    /// time limit, and contrast (which samples pixels) uses up most of it on a busy CI machine.
     private func audit(_ app: XCUIApplication, screen: String) {
         do {
-            let findings: [String]
-            do {
-                findings = try runAudit(app, screen: screen)
-            } catch let error as NSError where error.code == Self.auditTimedOut {
-                // The audit has a fixed time limit, and a busy CI machine can miss it. It checked
-                // nothing then, so run it again. A second timeout fails the test.
-                print("A11Y-AUDIT [\(screen)] timed out, running it again")
-                findings = try runAudit(app, screen: screen)
-            }
+            let findings = try runAuditTwiceIfNeeded(app, for: .all.subtracting(.contrast), screen: screen)
             XCTAssertTrue(findings.isEmpty, "\(findings.count) accessibility findings on \(screen):\n" + findings.joined(separator: "\n"))
         } catch {
             XCTFail("Audit could not run on \(screen): \(error)")
+        }
+        do {
+            _ = try runAuditTwiceIfNeeded(app, for: .contrast, screen: screen)
+        } catch {
+            // Contrast findings are only ever warnings, so a missing contrast audit is one too.
+            print("A11Y-AUDIT [\(screen)] warning: contrast audit could not run: \(error)")
+        }
+    }
+
+    /// An audit that runs out of time checked nothing, so it runs again. A second timeout throws.
+    private func runAuditTwiceIfNeeded(_ app: XCUIApplication, for types: XCUIAccessibilityAuditType, screen: String) throws -> [String] {
+        do {
+            return try runAudit(app, for: types, screen: screen)
+        } catch let error as NSError where error.code == Self.auditTimedOut {
+            print("A11Y-AUDIT [\(screen)] timed out, running it again")
+            return try runAudit(app, for: types, screen: screen)
         }
     }
 
@@ -52,9 +62,9 @@ final class AccessibilityAuditTests: XCTestCase {
     private static let auditTimedOut = -56
 
     /// Audits the screen once and returns the findings that fail the test.
-    private func runAudit(_ app: XCUIApplication, screen: String) throws -> [String] {
+    private func runAudit(_ app: XCUIApplication, for types: XCUIAccessibilityAuditType, screen: String) throws -> [String] {
         var findings: [String] = []
-        try app.performAccessibilityAudit { issue in
+        try app.performAccessibilityAudit(for: types) { issue in
             let label = issue.element?.label ?? ""
             let isContrast = issue.auditType == .contrast
             let line = "A11Y-AUDIT [\(screen)]\(isContrast ? " warning" : "") \(issue.auditType): \(issue.compactDescription) | element: \"\(label)\" | \(issue.detailedDescription)"
@@ -119,8 +129,18 @@ final class AccessibilityAuditTests: XCTestCase {
                 app.buttons["Queue"].firstMatch.tap()
                 keepScreenshot(app, name: "build-filled")
                 app.buttons["Run it"].tap()
-                _ = app.staticTexts["Check first: A queue is for work that can wait. The shopper is waiting now."].waitForExistence(timeout: 10)
+                XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5))
+                keepScreenshot(app, name: "build-running")
+                XCTAssertTrue(app.buttons["Skip"].waitForNonExistence(timeout: 15))
                 keepScreenshot(app, name: "build-failed-run")
+            }
+            if name == "trace", !largestText {
+                for box in ["Browser", "Database", "API"] {
+                    app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", box)).firstMatch.tap()
+                }
+                app.buttons["Check"].tap()
+                XCTAssertTrue(app.buttons["Skip"].waitForNonExistence(timeout: 15))
+                keepScreenshot(app, name: "trace-wrong")
             }
             if name == "pack" {
                 app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "login.test.ts")).firstMatch.tap()
@@ -202,6 +222,31 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(outcome.exists && title.exists)
         XCTAssertLessThanOrEqual(outcome.frame.maxY, title.frame.minY)
         app.terminate()
+    }
+
+    /// Quitting after an answer asks first, with both choices on screen.
+    private func runQuitAlert(largestText: Bool) {
+        let app = launch(["-UITestExercise", "find"], largestText: largestText)
+        let box = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Database")).firstMatch
+        XCTAssertTrue(box.waitForExistence(timeout: 10))
+        box.tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        app.buttons["Quit lesson"].tap()
+        XCTAssertTrue(app.alerts.buttons["Keep going"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alerts.buttons["Quit"].exists)
+        keepScreenshot(app, name: "quit-alert-\(largestText ? "largest" : "default")")
+        app.alerts.buttons["Keep going"].tap()
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        app.terminate()
+    }
+
+    func testQuitAlertDefaultTextSize() {
+        runQuitAlert(largestText: false)
+    }
+
+    func testQuitAlertLargestTextSize() {
+        runQuitAlert(largestText: true)
     }
 
     func testResultBannerDefaultTextSize() {

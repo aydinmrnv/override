@@ -167,6 +167,33 @@ struct ProgressSyncQueueTests {
         #expect(store.pending.isEmpty)
     }
 
+    @Test func offlineSignOutKnowsProgressWouldBeLost() async {
+        let store = ProgressSyncQueue(defaults: freshDefaults())
+        store.record([lesson()])
+        store.api = StubProgressAPI([.fail(APIError.network), .ok(response())])
+        #expect(await store.uploadEverything() == false)
+        #expect(store.pending.count == 1, "cancelling the sign out keeps the queue")
+        #expect(await store.uploadEverything())
+        #expect(store.pending.isEmpty)
+    }
+
+    @Test func aSecondFlushWaitsForTheUploadInFlight() async {
+        let store = ProgressSyncQueue(defaults: freshDefaults())
+        store.record([lesson()])
+        let api = StubProgressAPI([.ok(response())])
+        store.api = api
+        async let first: Void = store.flush()
+        #expect(await store.uploadEverything())
+        await first
+        #expect(api.batches.count == 1)
+    }
+
+    @Test func signOutWarnsRightAwayOnlyWhenOfflineWithQueuedProgress() {
+        #expect(SignOutPrompt.first(hasPending: true, isOnline: false) == .unsynced)
+        #expect(SignOutPrompt.first(hasPending: true, isOnline: true) == .saved)
+        #expect(SignOutPrompt.first(hasPending: false, isOnline: false) == .saved)
+    }
+
     @Test func anExpiredSessionKeepsTheQueue() async {
         let store = ProgressSyncQueue(defaults: freshDefaults())
         store.record([lesson()])
