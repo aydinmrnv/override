@@ -323,10 +323,10 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 ### S14. Teach card
 - **View:** `TeachCardView`.
 - **Purpose:** introduce one idea in under 20 seconds.
-- **Layout:** no badge (teacher mode; an example that is real AI output gets `AIOutputHeader(.text)`), title (`.title3` semibold), body (max 3 short sentences, glossary terms underlined), optional example: a short prompt or response in a `TextBlock`, or code in a `CodeBlock` (read-only, max 6 lines, optional highlighted part), optional "Based on {source}" link, `PrimaryButton` "Got it". With a worked example (`steps`), "Next" swaps the text and picture (`TeachVisualView`) in place, "Back" returns, "Step {n} of {total}" shows above the button, and the link and "Got it" appear on the last step.
+- **Layout:** no badge (teacher mode; an example that is real AI output gets `AIOutputHeader(.text)`), title (`.title3` semibold), body (max 3 short sentences, glossary terms underlined), optional example: a short prompt or response in a `TextBlock`, or code in a `CodeBlock` (read-only, max 6 lines, optional highlighted part), optional "Based on {source}" link, `PrimaryButton` "Got it". With a worked example (`steps`), "Next" swaps the text and picture (`TeachVisualView`) in place, "Back" returns, "Step {n} of {total}" shows above the button, and the link and "Got it" appear on the last step. Pictures (`05-exercise-types.md`, Pictures): at accessibility text sizes a `sequence` becomes a list of "Browser to Server" lines and a `line` chart becomes a list of values.
 - **States:** none beyond default. No hearts, no XP.
 - **Analytics:** `teach_card_view` (lesson_id, card_id).
-- **A11y:** title is a header. A highlighted part reads "Highlighted: ...".
+- **A11y:** title is a header. A highlighted part reads "Highlighted: ...". A message reads "Browser to Server: GET /notes/5", a bar reads its label and value.
 
 ### S15. Result banner (state of every graded exercise)
 - **View:** `ResultBanner` (component), slides up from the bottom and pushes the exercise up (a safe area inset, never an overlay), so everything being judged can be scrolled above it. It takes at most 70% of the step area: longer text scrolls inside the banner, and Continue stays fixed below it, in the same place as Check.

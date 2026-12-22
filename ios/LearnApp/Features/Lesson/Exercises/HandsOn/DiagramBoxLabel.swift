@@ -115,6 +115,10 @@ extension Optional where Wrapped == NodeKind {
         case "agent": "sparkles"
         case "tool": "wrench.and.screwdriver"
         case "file": "doc.text"
+        case "folder": "folder"
+        case "user": "person"
+        case "commit": "smallcircle.filled.circle"
+        case "key": "key"
         default: "square"
         }
     }

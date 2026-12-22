@@ -43,10 +43,13 @@ public struct TeachStep: Codable, Hashable, Sendable {
         public let items: [String]
         /// Zero-based index of the marked item. Nothing is marked when missing.
         public let active: Int?
+        /// The last item leads back to the first.
+        public let loop: Bool?
 
-        public init(items: [String], active: Int? = nil) {
+        public init(items: [String], active: Int? = nil, loop: Bool? = nil) {
             self.items = items
             self.active = active
+            self.loop = loop
         }
     }
 
@@ -66,6 +69,9 @@ public struct TeachStep: Codable, Hashable, Sendable {
         case table(DataTable, highlighted: [Int])
         case flow(Flow)
         case note(Note)
+        case diagram(TeachDiagram)
+        case sequence(TeachSequence)
+        case chart(TeachChart, highlighted: [Int])
     }
 
     public static let maxCodeLines = 8
@@ -75,18 +81,25 @@ public struct TeachStep: Codable, Hashable, Sendable {
     public let table: DataTable?
     public let flow: Flow?
     public let note: Note?
-    /// Zero-based lines of `code`, or rows of `table`, to highlight.
+    public let diagram: TeachDiagram?
+    public let sequence: TeachSequence?
+    public let chart: TeachChart?
+    /// Zero-based lines of `code`, rows of `table`, or bars, parts, or lines of `chart` to highlight.
     public let highlight: [Int]?
 
     public init(
         text: String, code: [String]? = nil, table: DataTable? = nil, flow: Flow? = nil,
-        note: Note? = nil, highlight: [Int]? = nil
+        note: Note? = nil, diagram: TeachDiagram? = nil, sequence: TeachSequence? = nil,
+        chart: TeachChart? = nil, highlight: [Int]? = nil
     ) {
         self.text = text
         self.code = code
         self.table = table
         self.flow = flow
         self.note = note
+        self.diagram = diagram
+        self.sequence = sequence
+        self.chart = chart
         self.highlight = highlight
     }
 
@@ -94,22 +107,28 @@ public struct TeachStep: Codable, Hashable, Sendable {
         if let code { return .code(code, highlighted: highlight ?? []) }
         if let table { return .table(table, highlighted: highlight ?? []) }
         if let flow { return .flow(flow) }
-        return note.map(Visual.note)
+        if let note { return .note(note) }
+        if let diagram { return .diagram(diagram) }
+        if let sequence { return .sequence(sequence) }
+        return chart.map { .chart($0, highlighted: highlight ?? []) }
     }
 
     /// What is wrong with this step, or `nil`.
     var problem: String? {
         if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "a step has no text" }
-        let pictures = [code != nil, table != nil, flow != nil, note != nil].filter { $0 }.count
+        let pictures = [
+            code != nil, table != nil, flow != nil, note != nil, diagram != nil, sequence != nil, chart != nil,
+        ].filter { $0 }.count
         if pictures > 1 { return "a step shows one picture at most" }
         if let code, !(1...Self.maxCodeLines).contains(code.count) { return "step code has 1 to \(Self.maxCodeLines) lines" }
         if let flow {
             if flow.items.count < 2 { return "a flow has at least 2 items" }
             if let active = flow.active, !flow.items.indices.contains(active) { return "active must point at a flow item" }
         }
-        let highlightable = code?.count ?? table?.rows.count ?? 0
+        if let problem = diagram?.problem ?? sequence?.problem ?? chart?.problem { return problem }
+        let highlightable = code?.count ?? table?.rows.count ?? chart?.highlightable ?? 0
         if let highlight, !highlight.allSatisfy((0..<highlightable).contains) {
-            return "highlight must point at a code line or table row"
+            return "highlight must point at a code line, a table row, or a bar, part, or line of a chart"
         }
         return nil
     }

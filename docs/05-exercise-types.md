@@ -60,9 +60,26 @@ Every live type ships with a pre-generated fallback (see `06-ai-system.md`). Che
 ## Teach Card
 Comes before each new idea, and opens every lesson: nothing is asked before it is taught (changed 2026-12-21 at Aydin's request). 2 to 3 short sentences, an optional tiny example (a short prompt or response, max 6 lines), an optional glossary term.
 
-A card can carry a **worked example** of 1 to 5 steps. Each tap of Next shows a sentence or two with one picture: code with lines marked, a small table with rows marked, a path such as Browser, Server, Database with one part marked, or a note such as a prompt. A step without a picture keeps the one before it. Back goes back a step.
+A card can carry a **worked example** of 1 to 5 steps. Each tap of Next shows a sentence or two with one picture (see Pictures below). A step without a picture keeps the one before it. Back goes back a step.
 
- No grading, hearts, or XP. Can be reopened from the result banner of the exercises that follow it.
+### Pictures
+Added 2026-12-22 at Aydin's request: a drawing often explains an idea faster than a sentence, and real numbers make it easier to trust. Pictures are data in the content files and the app draws them, so they work in dark mode, at every text size, and with VoiceOver. No image files.
+
+| Picture | Use it for |
+|---|---|
+| `code` | Lines of code, with the ones that matter marked |
+| `table` | Rows of data, or a comparison of a few options |
+| `flow` | 2 to 6 steps in order, one marked. `loop` when the last step leads back to the first |
+| `note` | Text someone writes, such as a prompt or a memory file |
+| `diagram` | A node graph: parts of a system, a tree, linked tables, branches in Git |
+| `sequence` | Who says what to whom, in order: a request and its response, a login, two agents, two users writing at once |
+| `chart` | Numbers: `bar` to compare, `line` for growth, `parts` for how a whole splits up |
+
+- **Pick the picture by the idea.** If the text says "sends", "answers", or "at the same time", it is a sequence. If it says "is connected to" or "sits in front of", it is a diagram. If it says "faster", "more", or "most of", it is a chart. If a picture only repeats the sentence, leave it out.
+- **Numbers say where they come from.** Every chart has a `basis`, and the app shows it under the chart: `source` (published numbers, with a link the pipeline checks), `calculated` (worked out from a rule, with the rule), or `example` (made up to show the idea). Never draw a made-up number as a measurement.
+- **One idea is marked** per step (`active` or `highlight`). To explain a system part by part, repeat the same picture and move the mark.
+
+No grading, hearts, or XP. Can be reopened from the result banner of the exercises that follow it.
 
 ## Hands-on types
 
