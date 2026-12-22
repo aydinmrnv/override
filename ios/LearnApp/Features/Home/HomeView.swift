@@ -4,6 +4,7 @@ import SwiftUI
 
 /// Learn tab: the learning path (docs/19-screens.md, S8).
 struct HomeView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
     @Environment(ProgressStore.self) private var progressStore: ProgressStore?
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
@@ -55,9 +56,10 @@ struct HomeView: View {
             .announcesOffline(PathStatsBar.offlineMessage)
             .navigationTitle(goalTitle)
             .navigationBarTitleDisplayMode(.inline)
-            // The blue of `PathStatsBar` reaches the top edge, with a light title and status bar on it. The
-            // navigation bar can't draw it: its dark color scheme picks the dark blue in light mode too.
-            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            // Blue up to the top edge, with a light title and status bar on it. The bar follows its
+            // color scheme only while its background is visible.
+            .toolbarBackground(barColor, for: .navigationBar)
+            .toolbarBackgroundVisibility(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
             // A light tap when a lesson opens, and a buzz when hearts run out.
             .haptic(.impact, trigger: launch?.lessonId) { _, new in new != nil }
@@ -128,6 +130,14 @@ struct HomeView: View {
         .background(LearnColor.hero)
         // Over the blue that `PathHero` draws above itself.
         .zIndex(1)
+    }
+
+    /// The header's blue for the screen's own color scheme. The navigation bar is always dark, so
+    /// it would pick the dark blue in light mode too.
+    private var barColor: Color {
+        var environment = EnvironmentValues()
+        environment.colorScheme = colorScheme
+        return Color(LearnColor.hero.resolve(in: environment))
     }
 
     /// The sheets behind the streak and hearts pills (S10, S11).
