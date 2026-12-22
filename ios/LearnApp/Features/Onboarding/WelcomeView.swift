@@ -20,17 +20,25 @@ struct WelcomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Spacing.md) {
+            // Tighter at accessibility sizes, so the account button shows above Start on small iPhones.
+            VStack(spacing: dynamicTypeSize.isAccessibilitySize ? Spacing.xs : Spacing.md) {
                 brand
                 if dynamicTypeSize.isAccessibilitySize { accountButton }
             }
             .multilineTextAlignment(.center)
+            .padding(.horizontal, Spacing.screen)
             .padding(.vertical, Spacing.sm)
             // At least as tall as the free space, so the block sits in the middle of it.
             .frame(maxWidth: .infinity, minHeight: freeHeight)
         }
         .scrollBounceBehavior(.basedOnSize)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { freeHeight = $0 }
+        // Covers the status bar, so scrolled text never shows behind the clock.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Color.clear
+                .frame(height: Spacing.xxs)
+                .background(LearnColor.background, ignoresSafeAreaEdges: .top)
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: Spacing.xs) {
                 PrimaryButton("Start") {
@@ -40,10 +48,10 @@ struct WelcomeView: View {
                 // At accessibility sizes this scrolls with the text, so only Start is pinned.
                 if !dynamicTypeSize.isAccessibilitySize { accountButton }
             }
+            .padding(.horizontal, Spacing.screen)
             .padding(.vertical, Spacing.sm)
             .background(LearnColor.background)
         }
-        .padding(.horizontal, Spacing.screen)
         .background(LearnColor.background)
         .toolbarVisibility(.hidden, for: .navigationBar)
     }
