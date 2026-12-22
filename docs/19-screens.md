@@ -641,7 +641,7 @@ Folder `Features/Profile/`.
 - **Layout:**
   1. Header: display name, or "Guest" with `SecondaryButton` "Save your progress" (opens `SignInPromptView`). Toolbar gear button "Settings" (push `SettingsView`).
   2. Stats grid (2x2 `StatTile`s): current streak, longest streak, total XP, lessons completed. One column at accessibility text sizes.
-  3. Streak calendar: current month grid, done days filled, frozen days with a snowflake glyph, today outlined. Swipe or arrows for previous months (6 months back).
+  3. Streak calendar: current month grid, done days (at least one lesson finished) filled, frozen days with a snowflake glyph, today outlined. Arrows for previous months (6 months back). At the largest text sizes the weeks scroll sideways, starting where today shows.
   4. {Sparks} card: balance; free: "Free {Sparks} refill to 10 every day."; paid: "{monthly} {Sparks} every month. Next grant {date}." Button "Get more" (opens `SparkStoreView`).
   5. Streak freezes: "{n} streak freezes ready."
   6. Plan card: free: "{appName} Pro: unlimited hearts, more {Sparks}, boss levels." `PrimaryButton` "See plans" (paywall, trigger `profile` *(new trigger value)*); trial: "Free trial ends {date}" + "Manage"; paid: plan name, "Renews {date}" ("Ends {date}" once cancelled) or "Lifetime", "Manage subscription" (system `manageSubscriptionsSheet`; hidden for lifetime).

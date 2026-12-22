@@ -1,8 +1,9 @@
 import DesignSystem
 import SwiftUI
 
-/// Top of Profile (docs/19-screens.md, S38 items 1, 2, and 5): the guest header, the 2x2 stats,
-/// and the streak freezes. Shows this device's progress, so it never waits for the network.
+/// Top of Profile (docs/19-screens.md, S38 items 1, 2, 3, and 5): the guest header, the 2x2
+/// stats, the streak freezes, and the streak calendar. Shows this device's progress, so it never
+/// waits for the network.
 struct ProgressOverviewSection: View {
     @Environment(ProgressStore.self) private var progress: ProgressStore?
     @Environment(AuthService.self) private var auth: AuthService?
@@ -35,6 +36,16 @@ struct ProgressOverviewSection: View {
             .listRowInsets(EdgeInsets())
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
+            Section {
+                StreakCalendar(
+                    today: progress.today,
+                    practiceDays: progress.practiceDays,
+                    frozenDays: Set(progress.streak.frozenDays)
+                )
+            } header: {
+                Text("Streak calendar")
+            }
+            .listRowBackground(LearnColor.surface)
         }
     }
 
