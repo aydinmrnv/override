@@ -57,6 +57,7 @@ Read in order if you are new to the project.
 | [docs/20-app-store-submission.md](docs/20-app-store-submission.md) | App Privacy labels, age rating answers, App Review notes |
 | [docs/21-owner-setup.md](docs/21-owner-setup.md) | Owner checklist: accounts, keys, and secrets that switch each feature on |
 | [docs/22-lesson-pool.md](docs/22-lesson-pool.md) | The lesson pool: 44 more units by topic, with levels, needs, and lesson plans |
+| [docs/23-writing-guide.md](docs/23-writing-guide.md) | How lesson text should sound and explain, with before and after examples |
 | [docs/tester/test-plan.md](docs/tester/test-plan.md) | How the owner runs the app, Debug tester tools, what to check before launch, how to log feedback |
 | [reference/lessons.ts](reference/lessons.ts) | Early sketch of the AI lesson backend (reference only) |
 

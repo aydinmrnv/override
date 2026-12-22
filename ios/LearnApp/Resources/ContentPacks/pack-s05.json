@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s05",
-  "version": 10,
+  "version": 12,
   "tracks": [],
   "units": [
     {
@@ -191,7 +191,7 @@
     {
       "id": "s05-l01",
       "unitId": "s05",
-      "title": "One click, many stops",
+      "title": "Opening a website",
       "step": "learnIdea",
       "estimatedMinutes": 4,
       "basedOn": [
@@ -498,26 +498,26 @@
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
         }
       ],
-      "explanation": "Walk the path stop by stop. The first stop that fails is where to look.",
+      "explanation": "Find out what's broken before you let the agent change any code. If you check things in the order a request goes through them, you can stop at the first one that fails.",
       "payload": {
-        "task": "Your site is down and you ask the agent for help.",
+        "task": "Your site is down, and you ask your AI agent for help.",
         "steps": [
           {
             "agent": [
               {
                 "kind": "says",
-                "text": "I can rewrite the server start-up code."
+                "text": "I think it's the server. Should I rewrite the code that starts it?"
               }
             ],
-            "question": "You do not know what is broken yet. What do you tell the agent?",
+            "question": "Nobody knows what's broken yet. What do you tell the agent?",
             "choices": [
               {
-                "text": "Yes, do that. The server is what shows the page, so the problem has to be somewhere in its start-up code.",
-                "reply": "The server was fine. Now there are two problems."
+                "text": "Yes, go ahead. The server is what sends the page, so the problem must be somewhere in the code that starts it.",
+                "reply": "The server was working all along. Your site is still down, and now you have new code to worry about too."
               },
               {
-                "text": "First check each stop: does the name resolve, does the server answer, does the database answer?",
-                "reply": "The name does not resolve. The domain expired yesterday."
+                "text": "Not yet. First check if DNS finds the address, then if the server answers, then if the database does.",
+                "reply": "DNS can't find the address. It turns out the site's name expired yesterday, so the server's code was never the problem."
               }
             ],
             "answerIndex": 1
@@ -1045,12 +1045,12 @@
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
         }
       ],
-      "explanation": "First find the address, then ask the server, then the answer travels back.",
+      "explanation": "The browser has to ask DNS first, because it can't send a request until it knows the server's address. Then the server gets the products from the database and sends the finished page back.",
       "payload": {
         "mode": "trace",
-        "prompt": "You type shop.com and press enter. Tap the boxes in the order the request visits them, there and back.",
+        "prompt": "You type shop.com and press enter. Starting at the browser, tap the boxes in the order things happen, until the page is back on your screen.",
         "facts": [
-          "The browser needs an address before it can ask",
+          "The browser needs the server's address before it can ask for a page",
           "Only the server talks to the database"
         ],
         "nodes": [
@@ -1105,31 +1105,31 @@
         "path": [
           {
             "node": "b",
-            "note": "Has a name, not an address"
+            "note": "You typed a name, but it needs an address"
           },
           {
             "node": "d",
-            "note": "Answers: 203.0.113.7"
+            "note": "Looks up shop.com and finds 203.0.113.7"
           },
           {
             "node": "b",
-            "note": "Knows where to go now"
+            "note": "Now it knows which computer to ask"
           },
           {
             "node": "s",
-            "note": "Gets the request"
+            "note": "Gets the request for the page"
           },
           {
             "node": "db",
-            "note": "Looks up the products"
+            "note": "Gives the server the products"
           },
           {
             "node": "s",
-            "note": "Builds the page"
+            "note": "Puts the products into the page"
           },
           {
             "node": "b",
-            "note": "Shows it"
+            "note": "Shows you the finished page"
           }
         ]
       }
@@ -1152,13 +1152,13 @@
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
         }
       ],
-      "explanation": "Name to address, then request, then data. Most online shops work like this.",
+      "explanation": "DNS gives the browser the address, and the database gives the server the products. Most online shops are built from these same parts.",
       "payload": {
         "mode": "build",
-        "prompt": "Two parts are missing. Add the one that finds the server's address, and the one that stores the products.",
+        "prompt": "This shop is missing two parts. Add the one that looks up the server's address, and the one that stores the products.",
         "facts": [
-          "Visitors type a name, not a number",
-          "The products live in the database"
+          "Visitors type a name, but the browser needs an address",
+          "The shop's products have to be stored somewhere"
         ],
         "nodes": [
           {
@@ -1168,15 +1168,15 @@
           },
           {
             "id": "s1",
-            "label": "Finds the address",
+            "label": "Looks up the address",
             "accepted": [
               "dns"
             ],
-            "ifWrong": "The browser still has no address for the server.",
+            "ifWrong": "The browser still doesn't know the server's address, so it has nowhere to send the request.",
             "ifWrongBy": [
               {
                 "component": "cdn",
-                "note": "A CDN serves copies of files. Something still has to turn the name into an address."
+                "note": "A CDN keeps copies of files close to visitors so they load faster. It doesn't look up addresses, so the browser is still stuck."
               }
             ]
           },
@@ -1187,15 +1187,15 @@
           },
           {
             "id": "s2",
-            "label": "Remembers products",
+            "label": "Stores the products",
             "accepted": [
               "database"
             ],
-            "ifWrong": "The product list has to come from somewhere that keeps it.",
+            "ifWrong": "The server still has nowhere to get the products from.",
             "ifWrongBy": [
               {
                 "component": "queue",
-                "note": "A queue passes jobs along. It does not keep a product list to search."
+                "note": "A queue holds jobs that are waiting to be done. The server can't look up products in it."
               }
             ]
           }
@@ -1251,27 +1251,27 @@
         "path": [
           {
             "node": "b",
-            "note": "Wants shop.com"
+            "note": "Needs the address of shop.com"
           },
           {
             "node": "s1",
-            "note": "It lives at 203.0.113.7"
+            "note": "Answers with 203.0.113.7"
           },
           {
             "node": "b",
-            "note": "Sends the request there"
+            "note": "Sends its request to that address"
           },
           {
             "node": "s",
-            "note": "Needs the products"
+            "note": "Needs the products to build the page"
           },
           {
             "node": "s2",
-            "note": "Here are 20 products"
+            "note": "Gives it 20 products"
           },
           {
             "node": "s",
-            "note": "Builds the page"
+            "note": "Puts them into the page"
           }
         ]
       }
@@ -1294,10 +1294,10 @@
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
         }
       ],
-      "explanation": "Without a DNS record the name leads nowhere. The request never reaches your healthy server.",
+      "explanation": "The site's entry in DNS is gone, so browsers can't look up the server's address anymore. The server is working fine, but no requests reach it.",
       "payload": {
         "mode": "find",
-        "prompt": "Visitors see \"server not found\". The server and database are running fine. Tap the first place to look.",
+        "prompt": "Visitors get the message \"server not found\", even though the server and the database are both running. Tap the part you would check first.",
         "nodes": [
           {
             "id": "b",
@@ -1308,7 +1308,7 @@
             "id": "d",
             "kind": "dns",
             "label": "DNS",
-            "detail": "record deleted at noon"
+            "detail": "the site's entry was deleted at noon"
           },
           {
             "id": "s",
@@ -2531,10 +2531,10 @@
       ],
       "payload": {
         "title": "What happens when you open a website",
-        "body": "Your browser is the client: the one that asks. Another computer, the server, answers. Here is what happens when you type shop.com.",
+        "body": "Say you type shop.com into your browser and press enter. The page shows up a moment later, but a few computers had to work together to get it to you. Let's follow what happens.",
         "steps": [
           {
-            "text": "Computers find each other by number, not by name. DNS turns the name shop.com into the server's address.",
+            "text": "First, your browser has to find the computer that runs shop.com. Computers on the internet are reached by a number, called an IP address, so the browser asks DNS for it. DNS works like the contacts on your phone: you look up a name and get the number.",
             "diagram": {
               "nodes": [
                 {
@@ -2591,7 +2591,7 @@
             }
           },
           {
-            "text": "Now the browser can send its request to the web server.",
+            "text": "Now your browser knows where to go, so it sends a message asking for the page. That message is called a request. The computer that gets it is a web server, and its job is to wait for requests and answer them.",
             "diagram": {
               "nodes": [
                 {
@@ -2648,7 +2648,7 @@
             }
           },
           {
-            "text": "The server needs the products, so it asks the database, where the data is stored.",
+            "text": "The server doesn't have the shop's products itself. They're stored in a database, which is where an app keeps its information. So before it can build the page, the server has to ask the database for them.",
             "diagram": {
               "nodes": [
                 {
@@ -2705,7 +2705,7 @@
             }
           },
           {
-            "text": "The answer travels back to the browser: that is the response. The server never starts by itself, it only answers.",
+            "text": "Once it has the products, the server puts them into the page and sends it back to your browser. That answer is called the response. Your browser reads it and shows you the shop.",
             "sequence": {
               "actors": [
                 "Browser",
@@ -2716,23 +2716,23 @@
                 {
                   "from": 0,
                   "to": 1,
-                  "text": "GET shop.com"
+                  "text": "can I have the page?"
                 },
                 {
                   "from": 1,
                   "to": 2,
-                  "text": "which products?"
+                  "text": "which products are there?"
                 },
                 {
                   "from": 2,
                   "to": 1,
-                  "text": "the products",
+                  "text": "here are the products",
                   "dashed": true
                 },
                 {
                   "from": 1,
                   "to": 0,
-                  "text": "200 OK, the page",
+                  "text": "here is the page",
                   "dashed": true
                 }
               ],
@@ -2740,7 +2740,7 @@
             }
           },
           {
-            "text": "When a site is down, check these stops in order. The first one that fails is where the problem is.",
+            "text": "Knowing this order helps when a site won't load. Check DNS first, then the server, then the database. If DNS isn't working, requests never even reach the server, so starting with the server would waste your time.",
             "diagram": {
               "nodes": [
                 {

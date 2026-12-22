@@ -40,7 +40,7 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s05-l01 | L | One click, many stops | TC, sd×3, drv |
+| s05-l01 | L | Opening a website | TC, sd×3, drv |
 | s05-l02 | C | Read the status | TC, sd, fb, drv, ttp, drv, sth |
 | s05-l03 | L | Who are you? | TC, drv, sd, ttp, sd, ctx |
 | s05-l04 | L | Closer is faster | TC, sd, fb, sd, drv |

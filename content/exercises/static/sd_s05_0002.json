@@ -16,13 +16,13 @@
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
     }
   ],
-  "explanation": "Name to address, then request, then data. Most online shops work like this.",
+  "explanation": "DNS gives the browser the address, and the database gives the server the products. Most online shops are built from these same parts.",
   "payload": {
     "mode": "build",
-    "prompt": "Two parts are missing. Add the one that finds the server's address, and the one that stores the products.",
+    "prompt": "This shop is missing two parts. Add the one that looks up the server's address, and the one that stores the products.",
     "facts": [
-      "Visitors type a name, not a number",
-      "The products live in the database"
+      "Visitors type a name, but the browser needs an address",
+      "The shop's products have to be stored somewhere"
     ],
     "nodes": [
       {
@@ -32,15 +32,15 @@
       },
       {
         "id": "s1",
-        "label": "Finds the address",
+        "label": "Looks up the address",
         "accepted": [
           "dns"
         ],
-        "ifWrong": "The browser still has no address for the server.",
+        "ifWrong": "The browser still doesn't know the server's address, so it has nowhere to send the request.",
         "ifWrongBy": [
           {
             "component": "cdn",
-            "note": "A CDN serves copies of files. Something still has to turn the name into an address."
+            "note": "A CDN keeps copies of files close to visitors so they load faster. It doesn't look up addresses, so the browser is still stuck."
           }
         ]
       },
@@ -51,15 +51,15 @@
       },
       {
         "id": "s2",
-        "label": "Remembers products",
+        "label": "Stores the products",
         "accepted": [
           "database"
         ],
-        "ifWrong": "The product list has to come from somewhere that keeps it.",
+        "ifWrong": "The server still has nowhere to get the products from.",
         "ifWrongBy": [
           {
             "component": "queue",
-            "note": "A queue passes jobs along. It does not keep a product list to search."
+            "note": "A queue holds jobs that are waiting to be done. The server can't look up products in it."
           }
         ]
       }
@@ -115,27 +115,27 @@
     "path": [
       {
         "node": "b",
-        "note": "Wants shop.com"
+        "note": "Needs the address of shop.com"
       },
       {
         "node": "s1",
-        "note": "It lives at 203.0.113.7"
+        "note": "Answers with 203.0.113.7"
       },
       {
         "node": "b",
-        "note": "Sends the request there"
+        "note": "Sends its request to that address"
       },
       {
         "node": "s",
-        "note": "Needs the products"
+        "note": "Needs the products to build the page"
       },
       {
         "node": "s2",
-        "note": "Here are 20 products"
+        "note": "Gives it 20 products"
       },
       {
         "node": "s",
-        "note": "Builds the page"
+        "note": "Puts them into the page"
       }
     ]
   }
