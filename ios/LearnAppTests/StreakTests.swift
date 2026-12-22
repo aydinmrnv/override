@@ -245,6 +245,28 @@ struct StreakTests {
     }
 }
 
+struct StreakWeekTests {
+    @Test func showsTheRunningStreakWithItsFrozenDay() {
+        let streak = Streak(current: 4, longest: 4, lastActiveDay: day("2026-12-21"), frozenDays: [day("2026-12-19")])
+        let week = StreakWeek(streak: streak, goalDays: [], today: day("2026-12-22"))
+        #expect(week.days.map(\.day.day) == [16, 17, 18, 19, 20, 21, 22])
+        #expect(week.days.map(\.status) == [.missed, .done, .done, .frozen, .done, .done, .today])
+    }
+
+    @Test func keepsDaysOfAnEarlierStreakAndTodayOnceDone() {
+        let today = day("2026-12-22")
+        let streak = Streak(current: 1, longest: 9, lastActiveDay: today)
+        let week = StreakWeek(streak: streak, goalDays: [day("2026-12-18")], today: today)
+        #expect(week.days.map(\.status) == [.missed, .missed, .done, .missed, .missed, .missed, .done])
+    }
+
+    @Test func aNewLearnerHasNoDaysDone() {
+        let week = StreakWeek(streak: .empty, goalDays: [], today: day("2026-12-22"))
+        #expect(week.days.filter { $0.status == .done }.isEmpty)
+        #expect(week.days.last?.status == .today)
+    }
+}
+
 struct DailyGoalTests {
     @Test func defaultIsOneLesson() {
         #expect(DailyGoal.default.lessonsPerDay == 1)

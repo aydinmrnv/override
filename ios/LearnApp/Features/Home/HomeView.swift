@@ -18,6 +18,7 @@ struct HomeView: View {
     @State private var blockedLessonId: String?
     @State private var hasScrolledToCurrent = false
     @State private var showsSparkStore = false
+    @State private var statDetail: StatDetail?
     @State private var showsEarlyAccessPaywall = false
 
     var body: some View {
@@ -59,7 +60,11 @@ struct HomeView: View {
                 }
             }
             .safeAreaBar(edge: .top, spacing: 0) {
-                PathStatsBar(onSparks: { showsSparkStore = true })
+                PathStatsBar(
+                    onStreak: { statDetail = .streak },
+                    onSparks: { showsSparkStore = true },
+                    onHearts: { statDetail = .hearts }
+                )
             }
             .background(LearnColor.background)
             .navigationTitle("Learn")
@@ -77,6 +82,9 @@ struct HomeView: View {
                     reviewLessonId: progressStore?.mostRecentCompletedLessonId,
                     checkpoint: launch.checkpoint
                 )
+            }
+            .sheet(item: $statDetail, onDismiss: openPendingLaunch) { detail in
+                statSheet(detail)
             }
             .sheet(isPresented: $showsSparkStore) {
                 SparkStoreView()
@@ -100,6 +108,38 @@ struct HomeView: View {
                     onClose: { showsOutOfHearts = false }
                 )
             }
+        }
+    }
+
+    /// The sheets behind the streak and hearts pills (S10, S11).
+    private enum StatDetail: Identifiable {
+        case streak, hearts
+        var id: Self { self }
+    }
+
+    @ViewBuilder
+    private func statSheet(_ detail: StatDetail) -> some View {
+        switch detail {
+        case .streak:
+            if let progressStore {
+                StreakDetailSheet(
+                    streakDays: progressStore.streakDays,
+                    streak: progressStore.streak,
+                    week: progressStore.streakWeek,
+                    isPaid: progressStore.isPaid,
+                    onClose: { statDetail = nil }
+                )
+            }
+        case .hearts:
+            HeartsSheet(
+                onPractice: practiceLaunch.map { launch in
+                    {
+                        launchAfterSheet = launch
+                        statDetail = nil
+                    }
+                },
+                onClose: { statDetail = nil }
+            )
         }
     }
 
