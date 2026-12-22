@@ -106,11 +106,14 @@ struct LessonRunnerView: View {
     // MARK: - Runner
 
     private func runner(_ session: LessonSession) -> some View {
-        stepContent(session)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stepHeight = $0 }
-            // A bar, not a stacked view, so content fades out under it as it scrolls.
-            .safeAreaBar(edge: .top, spacing: 0) { header(session) }
+        VStack(spacing: 0) {
+            header(session)
+                // In front, so its soft edge covers the content below.
+                .zIndex(1)
+            stepContent(session)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stepHeight = $0 }
+        }
         // An alert, not a confirmation dialog: iOS 26 shows the dialog as a popover and drops
         // its cancel button, so the safe choice would be missing.
         .alert("Quit this lesson?", isPresented: $confirmsQuit) {
@@ -165,6 +168,7 @@ struct LessonRunnerView: View {
                         .padding(.bottom, Spacing.xxs)
                 }
             }
+            .softEdgeBar(.top)
         }
     }
 

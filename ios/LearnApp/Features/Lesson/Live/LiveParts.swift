@@ -134,6 +134,7 @@ struct LiveSendButton: View {
         }
         .padding(.horizontal, Spacing.screen)
         .padding(.vertical, Spacing.xs)
+        .softEdgeBar(.bottom)
     }
 }
 

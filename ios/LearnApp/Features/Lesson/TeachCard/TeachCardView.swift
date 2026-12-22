@@ -62,10 +62,11 @@ struct TeachCardView: View {
         .background(LearnColor.background)
         // VoiceOver focus moves to the title on each new step (docs/19-screens.md, S13).
         .onAppear { titleFocused = true }
-        .safeAreaBar(edge: .bottom) {
+        .safeAreaInset(edge: .bottom) {
             controls
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.xs)
+                .softEdgeBar(.bottom)
         }
     }
 
