@@ -51,12 +51,20 @@ enum DailyCatchPuzzle {
         }
     }
 
-    /// Up to 3 lines of the source (or goal), with no answer in them, for the widget teaser.
+    /// The source (or goal), with no answer in it, for the widget teaser. One source line per
+    /// text line, without the blank lines of `joinedText`: the widget has room for 3 lines.
     var teaser: String {
         let text: String = switch self {
-        case .hallucination(let item): item.payload.source.map(\.text).joined()
+        case .hallucination(let item): Self.teaser(source: item.payload.source)
         case .prompt(let item): item.payload.goal
         }
         return text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    static func teaser(source: [TextSpan]) -> String {
+        source
+            .map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
     }
 }

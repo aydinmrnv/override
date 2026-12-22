@@ -9,8 +9,8 @@ struct LearnWidgetEntry: TimelineEntry {
     var isPlaceholder = false
 }
 
-/// Now and local midnight (a new day resets "Done today" and brings a new puzzle). The app
-/// also reloads both widgets after lessons and Daily Catch results.
+/// Now, local midnight (a new day resets "Done today" and brings a new puzzle), and the
+/// midnight an unattended streak ends. The app also reloads both widgets after lessons and Daily Catch results.
 struct LearnWidgetProvider: TimelineProvider {
     func placeholder(in context: Context) -> LearnWidgetEntry {
         LearnWidgetEntry(date: .now, data: .sample, isPlaceholder: true)
@@ -22,15 +22,9 @@ struct LearnWidgetProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<LearnWidgetEntry>) -> Void) {
-        let now = Date.now
-        let midnight = Calendar.current.nextDate(
-            after: now, matching: DateComponents(hour: 0, minute: 0, second: 5), matchingPolicy: .nextTime
-        ) ?? now.addingTimeInterval(86_400)
-        let entries = [
-            LearnWidgetEntry(date: now, data: .load(on: now)),
-            LearnWidgetEntry(date: midnight, data: .load(on: midnight)),
-        ]
-        completion(Timeline(entries: entries, policy: .after(midnight)))
+        let dates = WidgetData.entryDates(from: .now)
+        let entries = dates.map { LearnWidgetEntry(date: $0, data: .load(on: $0)) }
+        completion(Timeline(entries: entries, policy: .after(dates[1])))
     }
 }
 
@@ -40,7 +34,7 @@ extension WidgetData {
         streak: 12,
         goalMetToday: false,
         daily: Daily(day: "2026-12-18", number: 18, state: .unplayed, timeMs: nil, topPercent: nil,
-                     teaser: "We picked Saturday, May 10 for the party. We talked about Friday too, but dropped it.")
+                     teaser: "login.js: 4 lines added, 1 removed\nlogin.test.js: 22 lines added\nNo other files changed")
     )
 }
 
