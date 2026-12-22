@@ -5,7 +5,14 @@ import SwiftUI
 
 /// Seconds the request rests at each stop.
 enum RunPace {
-    static let normal = 1.1
+    static var normal: Double {
+        #if DEBUG
+        // `-UITestRunPace <seconds>` slows the run, so a UI test on a busy machine can see it.
+        let slowed = UserDefaults.standard.double(forKey: "UITestRunPace")
+        if slowed > 0 { return slowed }
+        #endif
+        return 1.1
+    }
 
     /// Long enough for VoiceOver to finish the stop before the next one.
     static func voiceOver(for text: String) -> Double {

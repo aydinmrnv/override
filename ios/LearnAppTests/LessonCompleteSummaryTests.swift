@@ -126,8 +126,44 @@ struct LessonCompleteStreakTests {
         #expect(streak == .init(from: 7, to: 8))
     }
 
+    @Test func aNewStreakNeverCountsFromZero() {
+        #expect(LessonCompleteSummary.StreakChange(from: 0, to: 1).countsFrom == 1)
+        #expect(LessonCompleteSummary.StreakChange(from: 7, to: 8).countsFrom == 7)
+    }
+
     @Test func unchangedStreakHidesTheRow() {
         #expect(summary(correct: 1, of: 1, streak: .init(from: 8, to: 8)).streak == nil)
+    }
+}
+
+struct LessonCompleteUnitTests {
+    private let units = ["u02", "u01"].map { id in
+        Models.Unit(id: id, title: id, concepts: [], basedOn: [], lessonIds: ["\(id)-l1", "\(id)-l2"],
+                    checkpointLessonId: "\(id)-cp", bossLessonId: "\(id)-boss")
+    }
+
+    private func completed(_ lessonId: String, before: Set<String>) -> Int? {
+        LessonCompleteSummary.unitCompleted(by: lessonId, completedBefore: before, units: units)
+    }
+
+    @Test func theLastLessonFinishesItsUnit() {
+        #expect(completed("u02-l2", before: ["u01-l1", "u02-l1"]) == 2)
+        #expect(completed("u01-l1", before: ["u01-l2"]) == 1)
+    }
+
+    @Test func otherLessonsReplaysAndBossesDoNot() {
+        #expect(completed("u01-l1", before: []) == nil)
+        #expect(completed("u01-l2", before: ["u01-l1", "u01-l2"]) == nil)
+        #expect(completed("u01-boss", before: ["u01-l1", "u01-l2"]) == nil)
+    }
+}
+
+struct CelebrationTimingTests {
+    @Test func everythingEndsInsideTheCelebration() {
+        #expect(CelebrationTiming.fadeDelay >= CelebrationTiming.flyOut)
+        #expect(CelebrationTiming.fadeDelay + CelebrationTiming.fade <= CelebrationTiming.total)
+        #expect(CelebrationTiming.xpCount <= CelebrationTiming.total)
+        #expect(CelebrationTiming.total < 2)
     }
 }
 

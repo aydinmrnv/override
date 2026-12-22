@@ -20,6 +20,9 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
     struct StreakChange: Hashable, Sendable {
         let from: Int
         let to: Int
+
+        /// Where the count on screen starts: a new streak shows 1 day from the start.
+        var countsFrom: Int { max(1, from) }
     }
 
     /// Lowest accuracy that still gets the "good" reaction.
@@ -40,6 +43,9 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
     let goal: DailyGoal.DayProgress?
     /// A boss level: the title reads "Boss level beaten" (S29, `.boss` variant).
     var isBoss = false
+    /// The unit's number when this lesson was the last one of its unit to be finished: the
+    /// title reads "Unit 3 complete" (S29, `.unitComplete` variant).
+    let completedUnit: Int?
 
     init(
         xp: LessonXP,
@@ -50,7 +56,8 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
         isReplay: Bool,
         streak: StreakChange? = nil,
         goal: DailyGoal.DayProgress? = nil,
-        isBoss: Bool = false
+        isBoss: Bool = false,
+        completedUnit: Int? = nil
     ) {
         self.xp = xp
         self.answerCount = max(0, answerCount)
@@ -60,12 +67,13 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
         self.isReplay = isReplay
         self.streak = streak.flatMap { $0.to > $0.from ? $0 : nil }
         self.goal = goal
+        self.completedUnit = completedUnit
         self.isBoss = isBoss
     }
 
     /// Reads the numbers of a lesson that just finished.
     @MainActor
-    init(session: LessonSession, duration: TimeInterval, streak: StreakChange? = nil, goal: DailyGoal.DayProgress? = nil) {
+    init(session: LessonSession, duration: TimeInterval, streak: StreakChange? = nil, goal: DailyGoal.DayProgress? = nil, completedUnit: Int? = nil) {
         self.init(
             xp: session.lessonXP,
             correctCount: session.correctCount,
@@ -75,8 +83,21 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
             isReplay: session.mode != .lesson,
             streak: streak,
             goal: goal,
-            isBoss: session.isBoss
+            isBoss: session.isBoss,
+            completedUnit: completedUnit
         )
+    }
+
+    /// The number of the unit that `lessonId` finishes: every lesson of its unit is now
+    /// complete, and this one was not before. `nil` otherwise. Units count in path order
+    /// (sorted by id, like `PathModel`).
+    static func unitCompleted(by lessonId: String, completedBefore: Set<String>, units: [Models.Unit]) -> Int? {
+        let sorted = units.sorted { $0.id < $1.id }
+        guard !completedBefore.contains(lessonId),
+              let index = sorted.firstIndex(where: { $0.lessonIds.contains(lessonId) }),
+              completedBefore.union([lessonId]).isSuperset(of: sorted[index].lessonIds)
+        else { return nil }
+        return index + 1
     }
 
     var mistakes: Int { answerCount - correctCount }
