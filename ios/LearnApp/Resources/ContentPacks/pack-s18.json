@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s18",
-  "version": 3,
+  "version": 4,
   "tracks": [],
   "units": [
     {
@@ -2258,7 +2258,27 @@
             }
           },
           {
-            "text": "Size is not risk. Three lines that decide who is an admin matter more than 300 lines of help text."
+            "text": "Size is not risk. Three lines that decide who is an admin matter more than 300 lines of help text.",
+            "chart": {
+              "kind": "bar",
+              "title": "Lines changed",
+              "labels": [
+                "Who is an admin",
+                "Help text"
+              ],
+              "series": [
+                {
+                  "values": [
+                    3,
+                    300
+                  ]
+                }
+              ],
+              "basis": "example"
+            },
+            "highlight": [
+              0
+            ]
           },
           {
             "text": "If a change is too big to follow, ask the agent to split it."
@@ -2308,11 +2328,35 @@
           },
           {
             "text": "An app on a phone cannot hide a secret, because people can take the app apart. Keep the key on your server.",
-            "flow": {
-              "items": [
+            "sequence": {
+              "actors": [
                 "Phone app",
-                "Your server has the key",
+                "Your server",
                 "Paid service"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "please pay order 88"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "pay, with the secret key"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "paid",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "done",
+                  "dashed": true
+                }
               ],
               "active": 1
             }
@@ -2374,7 +2418,61 @@
             }
           },
           {
-            "text": "The most dangerous mix has three parts: it reads text from strangers, it can see private data, and it can send things out."
+            "text": "The most dangerous mix has three parts: it reads text from strangers, it can see private data, and it can send things out.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "t",
+                  "kind": "file",
+                  "label": "Text from strangers"
+                },
+                {
+                  "id": "p",
+                  "kind": "database",
+                  "label": "Private data"
+                },
+                {
+                  "id": "o",
+                  "kind": "service",
+                  "label": "Can send things"
+                },
+                {
+                  "id": "a",
+                  "kind": "agent",
+                  "label": "Agent",
+                  "detail": "all three at once"
+                }
+              ],
+              "rows": [
+                [
+                  "t",
+                  "p",
+                  "o"
+                ],
+                [
+                  "a"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "t",
+                  "to": "a"
+                },
+                {
+                  "from": "p",
+                  "to": "a"
+                },
+                {
+                  "from": "a",
+                  "to": "o"
+                }
+              ],
+              "active": [
+                "t",
+                "p",
+                "o"
+              ]
+            }
           }
         ]
       }
@@ -2433,13 +2531,55 @@
           },
           {
             "text": "Let it work in a sandbox: a closed-off space with test data. A mistake there harms nobody.",
-            "flow": {
-              "items": [
-                "Agent",
-                "Sandbox",
-                "Test data"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "agent",
+                  "label": "Agent"
+                },
+                {
+                  "id": "s",
+                  "kind": "gateway",
+                  "label": "Sandbox"
+                },
+                {
+                  "id": "t",
+                  "kind": "database",
+                  "label": "Test data"
+                },
+                {
+                  "id": "l",
+                  "kind": "database",
+                  "label": "Live data",
+                  "detail": "out of reach"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "a"
+                ],
+                [
+                  "s"
+                ],
+                [
+                  "t",
+                  "l"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "s"
+                },
+                {
+                  "from": "s",
+                  "to": "t"
+                }
+              ],
+              "active": [
+                "s"
+              ]
             }
           },
           {
@@ -2474,7 +2614,29 @@
         "body": "A package is code that someone else wrote and that you add to your project. It runs with the same rights as your own code.",
         "steps": [
           {
-            "text": "An AI can suggest a package that does not exist, because the name sounds right. Attackers sometimes register such names and wait."
+            "text": "An AI can suggest a package that does not exist, because the name sounds right. Attackers sometimes register such names and wait.",
+            "chart": {
+              "kind": "bar",
+              "title": "Suggested packages that did not exist",
+              "unit": "%",
+              "labels": [
+                "Open-source AI models",
+                "Commercial AI models"
+              ],
+              "series": [
+                {
+                  "values": [
+                    21.7,
+                    5.2
+                  ]
+                }
+              ],
+              "basis": "source",
+              "source": {
+                "label": "Spracklen et al., 2024 study of 16 models",
+                "url": "https://arxiv.org/abs/2406.10279v3"
+              }
+            }
           },
           {
             "text": "Look up the package first. This one is 3 days old and hardly anyone uses it.",

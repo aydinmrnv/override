@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s16",
-  "version": 4,
+  "version": 5,
   "tracks": [],
   "units": [
     {
@@ -2387,42 +2387,207 @@
         "steps": [
           {
             "text": "A new user signs up. The app saves the account and puts \"send welcome email\" in the queue.",
-            "flow": {
-              "items": [
-                "Sign-up",
-                "Queue",
-                "Worker",
-                "Email sent"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "App",
+                  "detail": "account saved"
+                },
+                {
+                  "id": "q",
+                  "kind": "queue",
+                  "label": "Queue"
+                },
+                {
+                  "id": "w",
+                  "kind": "worker",
+                  "label": "Worker"
+                },
+                {
+                  "id": "e",
+                  "kind": "service",
+                  "label": "Welcome email"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "a"
+                ],
+                [
+                  "q"
+                ],
+                [
+                  "w"
+                ],
+                [
+                  "e"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "q"
+                },
+                {
+                  "from": "q",
+                  "to": "w"
+                },
+                {
+                  "from": "w",
+                  "to": "e"
+                }
+              ],
+              "active": [
+                "q"
+              ]
             }
           },
           {
             "text": "The user is done and sees the next page. They did not wait for the email.",
-            "flow": {
-              "items": [
-                "Sign-up",
-                "Queue",
-                "Worker",
-                "Email sent"
+            "sequence": {
+              "actors": [
+                "User",
+                "App",
+                "Queue"
               ],
-              "active": 0
-            }
-          },
-          {
-            "text": "A worker is the program that takes jobs from the line and does them, one after another.",
-            "flow": {
-              "items": [
-                "Sign-up",
-                "Queue",
-                "Worker",
-                "Email sent"
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "sign up"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "send welcome email"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "you are in",
+                  "dashed": true
+                }
               ],
               "active": 2
             }
           },
           {
-            "text": "If the line keeps growing, add more workers."
+            "text": "A worker is the program that takes jobs from the line and does them, one after another.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "App",
+                  "detail": "account saved"
+                },
+                {
+                  "id": "q",
+                  "kind": "queue",
+                  "label": "Queue"
+                },
+                {
+                  "id": "w",
+                  "kind": "worker",
+                  "label": "Worker"
+                },
+                {
+                  "id": "e",
+                  "kind": "service",
+                  "label": "Welcome email"
+                }
+              ],
+              "rows": [
+                [
+                  "a"
+                ],
+                [
+                  "q"
+                ],
+                [
+                  "w"
+                ],
+                [
+                  "e"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "q"
+                },
+                {
+                  "from": "q",
+                  "to": "w"
+                },
+                {
+                  "from": "w",
+                  "to": "e"
+                }
+              ],
+              "active": [
+                "w"
+              ]
+            }
+          },
+          {
+            "text": "If the line keeps growing, add more workers.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "q",
+                  "kind": "queue",
+                  "label": "Queue",
+                  "detail": "900 jobs waiting"
+                },
+                {
+                  "id": "w1",
+                  "kind": "worker",
+                  "label": "Worker 1"
+                },
+                {
+                  "id": "w2",
+                  "kind": "worker",
+                  "label": "Worker 2"
+                },
+                {
+                  "id": "w3",
+                  "kind": "worker",
+                  "label": "Worker 3"
+                }
+              ],
+              "rows": [
+                [
+                  "q"
+                ],
+                [
+                  "w1",
+                  "w2",
+                  "w3"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "q",
+                  "to": "w1"
+                },
+                {
+                  "from": "q",
+                  "to": "w2"
+                },
+                {
+                  "from": "q",
+                  "to": "w3"
+                }
+              ],
+              "active": [
+                "w1",
+                "w2",
+                "w3"
+              ]
+            }
           },
           {
             "text": "A worker should remove a job only when it is finished. If it crashes halfway, the job is still in the line."
@@ -2453,14 +2618,38 @@
         "steps": [
           {
             "text": "It may have. The server charged the card, but its answer got lost. A second try charges again.",
-            "code": [
-              "POST /charge   (no reply)",
-              "POST /charge   200 OK"
-            ],
-            "highlight": [
-              0,
-              1
-            ]
+            "sequence": {
+              "actors": [
+                "App",
+                "Payments"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "charge $40"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "paid (this gets lost)",
+                  "dashed": true,
+                  "lost": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "charge $40"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "paid, a second time",
+                  "dashed": true
+                }
+              ],
+              "active": 2
+            }
           },
           {
             "text": "Some actions are safe to repeat: \"set the light to on\" ends the same way every time. \"Flip the light\" does not. The safe kind is called idempotent."
@@ -2518,12 +2707,27 @@
         "steps": [
           {
             "text": "Wait longer after each try. This gives the other service time to recover.",
-            "code": [
-              "try 1 fails: wait 1 s",
-              "try 2 fails: wait 2 s",
-              "try 3 fails: wait 4 s",
-              "try 4 fails: give up"
-            ]
+            "chart": {
+              "kind": "bar",
+              "title": "Wait before the next try",
+              "unit": "s",
+              "labels": [
+                "After try 1",
+                "After try 2",
+                "After try 3"
+              ],
+              "series": [
+                {
+                  "values": [
+                    1,
+                    2,
+                    4
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "each wait is twice the one before"
+            }
           },
           {
             "text": "Add a little randomness to each wait. Otherwise thousands of apps all come back in the same second."
@@ -2561,8 +2765,28 @@
           },
           {
             "text": "Retry in one place only. If three layers each try 3 times, one click becomes 27 calls.",
-            "code": [
-              "3 x 3 x 3 = 27"
+            "chart": {
+              "kind": "bar",
+              "title": "Calls from one click",
+              "labels": [
+                "1 layer retries",
+                "2 layers retry",
+                "3 layers retry"
+              ],
+              "series": [
+                {
+                  "values": [
+                    3,
+                    9,
+                    27
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "3 tries in each layer, multiplied"
+            },
+            "highlight": [
+              2
             ]
           }
         ]
@@ -2597,31 +2821,104 @@
           },
           {
             "text": "Then use a fallback: something good enough, such as the page without its tips.",
-            "flow": {
-              "items": [
-                "Ask for tips",
-                "No answer after 1 s",
-                "Show the page without tips"
+            "sequence": {
+              "actors": [
+                "Visitor",
+                "Page",
+                "Tips service"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "open the page"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "any tips?"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "the page, without tips",
+                  "dashed": true
+                }
               ],
               "active": 2
             }
           },
           {
             "text": "If a service keeps failing, a circuit breaker stops calling it for a while and uses the fallback at once.",
-            "flow": {
-              "items": [
-                "Shop",
-                "Circuit breaker",
-                "Broken service"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Shop"
+                },
+                {
+                  "id": "b",
+                  "kind": "gateway",
+                  "label": "Circuit breaker",
+                  "detail": "stops the calls"
+                },
+                {
+                  "id": "x",
+                  "kind": "service",
+                  "label": "Broken service"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "s"
+                ],
+                [
+                  "b"
+                ],
+                [
+                  "x"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "s",
+                  "to": "b"
+                }
+              ],
+              "active": [
+                "b"
+              ]
             }
           },
           {
             "text": "After a pause, it lets one call through to see if the service works again."
           },
           {
-            "text": "Pick a timeout a bit above the slowest normal answers. If most take 0.1 seconds, 30 seconds is far too long."
+            "text": "Pick a timeout a bit above the slowest normal answers. If most take 0.1 seconds, 30 seconds is far too long.",
+            "chart": {
+              "kind": "bar",
+              "title": "How long a visitor could wait",
+              "unit": "s",
+              "labels": [
+                "A normal answer",
+                "Timeout of 1 second",
+                "Timeout of 30 seconds"
+              ],
+              "series": [
+                {
+                  "values": [
+                    0.1,
+                    1,
+                    30
+                  ]
+                }
+              ],
+              "basis": "example"
+            },
+            "highlight": [
+              2
+            ]
           }
         ]
       }
@@ -2653,13 +2950,62 @@
         "steps": [
           {
             "text": "A rate limiter counts the requests of each caller. Above the limit, it says no.",
-            "flow": {
-              "items": [
-                "Caller",
-                "Rate limiter",
-                "API"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "p",
+                  "kind": "user",
+                  "label": "A customer",
+                  "detail": "sends 2"
+                },
+                {
+                  "id": "s",
+                  "kind": "file",
+                  "label": "A script",
+                  "detail": "sends 5,000"
+                },
+                {
+                  "id": "r",
+                  "kind": "gateway",
+                  "label": "Rate limiter",
+                  "detail": "100 for each caller"
+                },
+                {
+                  "id": "api",
+                  "kind": "server",
+                  "label": "API",
+                  "detail": "gets 2 and 100"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "p",
+                  "s"
+                ],
+                [
+                  "r"
+                ],
+                [
+                  "api"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "p",
+                  "to": "r"
+                },
+                {
+                  "from": "s",
+                  "to": "r"
+                },
+                {
+                  "from": "r",
+                  "to": "api"
+                }
+              ],
+              "active": [
+                "r"
+              ]
             }
           },
           {
@@ -2670,7 +3016,49 @@
             ]
           },
           {
-            "text": "With several servers, keep the count in a shared store. Otherwise each server counts on its own."
+            "text": "With several servers, keep the count in a shared store. Otherwise each server counts on its own.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "Server A"
+                },
+                {
+                  "id": "b",
+                  "kind": "server",
+                  "label": "Server B"
+                },
+                {
+                  "id": "c",
+                  "kind": "cache",
+                  "label": "Shared store",
+                  "detail": "this caller: 97 of 100"
+                }
+              ],
+              "rows": [
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "c"
+                },
+                {
+                  "from": "b",
+                  "to": "c"
+                }
+              ],
+              "active": [
+                "c"
+              ]
+            }
           },
           {
             "text": "If each call costs you money, such as a paid AI service, also set a limit per day and a total budget."

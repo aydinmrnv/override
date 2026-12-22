@@ -51,26 +51,139 @@
       },
       {
         "text": "Now pick parts that fit. Many reads of the same links means a cache.",
-        "flow": {
-          "items": [
-            "Visitor",
-            "Redirect server",
-            "Cache with popular links",
-            "All links"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "v",
+              "kind": "client",
+              "label": "Visitor"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Redirect server"
+            },
+            {
+              "id": "c",
+              "kind": "cache",
+              "label": "Cache",
+              "detail": "popular links"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database",
+              "detail": "all links"
+            }
           ],
-          "active": 2
+          "rows": [
+            [
+              "v"
+            ],
+            [
+              "s"
+            ],
+            [
+              "c",
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "v",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "c"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "c"
+          ]
         }
       },
       {
         "text": "Counting clicks may be late, so it goes in a queue and does not slow down the visitor.",
-        "flow": {
-          "items": [
-            "Redirect server",
-            "Queue",
-            "Counter",
-            "Totals"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "v",
+              "kind": "client",
+              "label": "Visitor"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Redirect server"
+            },
+            {
+              "id": "c",
+              "kind": "cache",
+              "label": "Cache"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database"
+            },
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "Queue",
+              "detail": "count this click"
+            },
+            {
+              "id": "w",
+              "kind": "worker",
+              "label": "Counter"
+            }
           ],
-          "active": 1
+          "rows": [
+            [
+              "v"
+            ],
+            [
+              "s"
+            ],
+            [
+              "c",
+              "d",
+              "q"
+            ],
+            [
+              "w"
+            ]
+          ],
+          "links": [
+            {
+              "from": "v",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "c"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            },
+            {
+              "from": "s",
+              "to": "q"
+            },
+            {
+              "from": "q",
+              "to": "w"
+            }
+          ],
+          "active": [
+            "q"
+          ]
         }
       }
     ]

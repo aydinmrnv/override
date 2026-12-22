@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s01",
-  "version": 8,
+  "version": 9,
   "tracks": [],
   "units": [
     {
@@ -2001,7 +2001,8 @@
                 "Run a check",
                 "Look at the result"
               ],
-              "active": 0
+              "active": 0,
+              "loop": true
             }
           },
           {
@@ -2157,20 +2158,85 @@
             }
           },
           {
-            "text": "If two corrections did not help, the chat is full of wrong attempts, and they pull the agent back to the same ideas. Start a new chat with a better first message."
+            "text": "If two corrections did not help, the chat is full of wrong attempts, and they pull the agent back to the same ideas. Start a new chat with a better first message.",
+            "chart": {
+              "kind": "parts",
+              "title": "What fills the chat after two failed fixes",
+              "unit": "%",
+              "labels": [
+                "What you asked for",
+                "Failed try 1",
+                "Failed try 2",
+                "What still helps"
+              ],
+              "series": [
+                {
+                  "values": [
+                    10,
+                    40,
+                    40,
+                    10
+                  ]
+                }
+              ],
+              "basis": "example"
+            },
+            "highlight": [
+              1,
+              2
+            ]
           },
           {
             "text": "Start a new chat for a new, unrelated task too."
           },
           {
             "text": "Commit before a big change. If it goes wrong, you can go back to that save point. Many agents can also undo their own edits, which is called rewinding.",
-            "flow": {
-              "items": [
-                "Commit",
-                "Try the big change",
-                "Bad result? Go back to the commit"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "save",
+                  "kind": "commit",
+                  "label": "Commit",
+                  "detail": "your save point"
+                },
+                {
+                  "id": "try",
+                  "kind": "agent",
+                  "label": "Big change"
+                },
+                {
+                  "id": "bad",
+                  "kind": "item",
+                  "label": "Bad result"
+                }
               ],
-              "active": 0
+              "rows": [
+                [
+                  "save",
+                  "try"
+                ],
+                [
+                  "bad"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "save",
+                  "to": "try"
+                },
+                {
+                  "from": "try",
+                  "to": "bad"
+                },
+                {
+                  "from": "bad",
+                  "to": "save",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "save"
+              ]
             }
           },
           {

@@ -30,21 +30,59 @@
       },
       {
         "text": "Lists and objects are not copied. Both names point to the same list.",
-        "code": [
-          "const a = [\"milk\"];",
-          "const b = a;",
-          "b.push(\"eggs\");",
-          "// a now has eggs too"
-        ],
-        "highlight": [
-          1,
-          3
-        ]
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "item",
+              "label": "a"
+            },
+            {
+              "id": "b",
+              "kind": "item",
+              "label": "b"
+            },
+            {
+              "id": "l",
+              "kind": "file",
+              "label": "One list",
+              "detail": "\"milk\", \"eggs\""
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "l"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "l"
+            },
+            {
+              "from": "b",
+              "to": "l"
+            }
+          ],
+          "active": [
+            "l"
+          ]
+        }
       },
       {
         "text": "If you want a second list, ask for one. Objects inside it are still shared.",
         "code": [
-          "const b = [...a];"
+          "// the same list",
+          "const b = a;",
+          "// a second list",
+          "const c = [...a];"
+        ],
+        "highlight": [
+          3
         ]
       },
       {

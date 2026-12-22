@@ -21,35 +21,122 @@
     "steps": [
       {
         "text": "First, the server looks in the cache.",
-        "flow": {
-          "items": [
+        "sequence": {
+          "actors": [
             "Server",
             "Cache",
             "Database"
           ],
-          "active": 1
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "price of mug 7?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "not here",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "price of mug 7?"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "$12",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "keep: mug 7 is $12"
+            }
+          ],
+          "active": 0
         }
       },
       {
         "text": "If the answer is not there, that is a miss. The server asks the database.",
-        "flow": {
-          "items": [
+        "sequence": {
+          "actors": [
             "Server",
             "Cache",
             "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "price of mug 7?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "not here",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "price of mug 7?"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "$12",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "keep: mug 7 is $12"
+            }
           ],
           "active": 2
         }
       },
       {
         "text": "Then the server saves a copy in the cache. The next request finds it there, and that is a hit.",
-        "flow": {
-          "items": [
-            "Database answers",
+        "sequence": {
+          "actors": [
             "Server",
-            "Copy saved in the cache"
+            "Cache",
+            "Database"
           ],
-          "active": 2
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "price of mug 7?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "not here",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "price of mug 7?"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "$12",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "keep: mug 7 is $12"
+            }
+          ],
+          "active": 4
         }
       },
       {
