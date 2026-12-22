@@ -1,0 +1,81 @@
+{
+  "id": "sd_s29_0007",
+  "type": "systemDesign",
+  "unitId": "s29",
+  "concepts": [
+    "video-delivery"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "RFC 8216: HTTP Live Streaming",
+      "url": "https://www.rfc-editor.org/rfc/rfc8216"
+    },
+    {
+      "label": "MDN: Setting up adaptive streaming media sources",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery/Setting_up_adaptive_streaming_media_sources"
+    },
+    {
+      "label": "Apple Developer: HTTP Live Streaming",
+      "url": "https://developer.apple.com/streaming/"
+    }
+  ],
+  "explanation": "Only low needs less than 1.5 Mbit a second. The picture is less sharp, but the lesson keeps playing.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The connection of a viewer drops to 1.5 Mbit a second. Tap the quality the player should choose for the next segment.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Player",
+        "detail": "gets 1.5 Mbit/s"
+      },
+      {
+        "id": "h",
+        "kind": "item",
+        "label": "High",
+        "detail": "needs 5 Mbit/s"
+      },
+      {
+        "id": "m",
+        "kind": "item",
+        "label": "Medium",
+        "detail": "needs 2.5 Mbit/s"
+      },
+      {
+        "id": "l",
+        "kind": "item",
+        "label": "Low",
+        "detail": "needs 0.8 Mbit/s"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "h",
+        "m",
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "h"
+      },
+      {
+        "from": "p",
+        "to": "m"
+      },
+      {
+        "from": "p",
+        "to": "l"
+      }
+    ],
+    "answerNodeIds": [
+      "l"
+    ]
+  }
+}

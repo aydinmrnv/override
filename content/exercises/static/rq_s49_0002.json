@@ -1,0 +1,163 @@
+{
+  "id": "rq_s49_0002",
+  "type": "runQuery",
+  "unitId": "s49",
+  "concepts": [
+    "trial-abuse"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Free trial abuse prevention",
+      "url": "https://docs.stripe.com/radar/free-trial-abuse"
+    },
+    {
+      "label": "Stripe: Free trial abuse",
+      "url": "https://stripe.com/resources/more/free-trial-abuse"
+    }
+  ],
+  "explanation": "c_70 was used three times. c_11 has two trials, which may be a couple that shares a card.",
+  "payload": {
+    "prompt": "The payment service gives each card a code. List cards that were used for more than two trials.",
+    "tables": [
+      {
+        "name": "trials",
+        "columns": [
+          "account",
+          "card"
+        ],
+        "rows": [
+          [
+            "a1",
+            "c_70"
+          ],
+          [
+            "a2",
+            "c_11"
+          ],
+          [
+            "a3",
+            "c_70"
+          ],
+          [
+            "a4",
+            "c_70"
+          ],
+          [
+            "a5",
+            "c_52"
+          ],
+          [
+            "a6",
+            "c_11"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT card, COUNT(*) AS trials",
+      "FROM trials",
+      "GROUP BY {{0}}",
+      "HAVING COUNT(*) {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "card",
+          "account"
+        ]
+      },
+      {
+        "options": [
+          "< 2",
+          "> 2"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "card",
+          "trials"
+        ],
+        "rows": [
+          [
+            "c_52",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "card",
+          "trials"
+        ],
+        "rows": [
+          [
+            "c_70",
+            "3"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "card",
+          "trials"
+        ],
+        "rows": [
+          [
+            "c_70",
+            "1"
+          ],
+          [
+            "c_11",
+            "1"
+          ],
+          [
+            "c_70",
+            "1"
+          ],
+          [
+            "c_70",
+            "1"
+          ],
+          [
+            "c_52",
+            "1"
+          ],
+          [
+            "c_11",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "card",
+          "trials"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

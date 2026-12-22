@@ -1,0 +1,148 @@
+{
+  "id": "sd_s31_0011",
+  "type": "systemDesign",
+  "unitId": "s31",
+  "concepts": [
+    "authoritative-server"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Gabriel Gambetta: Client-Server Game Architecture",
+      "url": "https://www.gabrielgambetta.com/client-server-game-architecture.html"
+    }
+  ],
+  "explanation": "The phone sends a choice. The server knows the right answer, the time, and the rules.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the design for one question.",
+    "facts": [
+      "Players can change the app on their phone",
+      "Answers after 20 seconds do not count"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Players"
+      },
+      {
+        "id": "s1",
+        "label": "The phone sends",
+        "accepted": [
+          "ans"
+        ],
+        "ifWrong": "The server does not know what the player chose.",
+        "ifWrongBy": [
+          {
+            "component": "res",
+            "note": "A changed app says \"right, in 0 s\" for every question."
+          },
+          {
+            "component": "ref",
+            "note": "The server is the referee. First it needs the player's choice."
+          },
+          {
+            "component": "ph",
+            "note": "Players can change the clock of their phone."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Checks answer and time",
+        "accepted": [
+          "ref"
+        ],
+        "ifWrong": "Nobody checks whether B is right and in time.",
+        "ifWrongBy": [
+          {
+            "component": "ans",
+            "note": "That is the choice. Somebody has to check it."
+          },
+          {
+            "component": "res",
+            "note": "That is a claim by the player."
+          },
+          {
+            "component": "ph",
+            "note": "Players can change it, and it does not know the right answer."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Points"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "ref",
+        "kind": "server",
+        "label": "Quiz server"
+      },
+      {
+        "id": "ph",
+        "kind": "client",
+        "label": "Clock of the phone"
+      },
+      {
+        "id": "ans",
+        "kind": "item",
+        "label": "\"Question 4: B\""
+      },
+      {
+        "id": "res",
+        "kind": "item",
+        "label": "\"I was right, in 2 s\""
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Tap answer B"
+      },
+      {
+        "node": "s1",
+        "note": "Sends the choice only"
+      },
+      {
+        "node": "s2",
+        "note": "In time by its own clock, and B is right"
+      },
+      {
+        "node": "d",
+        "note": "+10 points"
+      }
+    ]
+  }
+}

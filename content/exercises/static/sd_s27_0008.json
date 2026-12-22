@@ -1,0 +1,237 @@
+{
+  "id": "sd_s27_0008",
+  "type": "systemDesign",
+  "unitId": "s27",
+  "concepts": [
+    "holds"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    },
+    {
+      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
+    },
+    {
+      "label": "AWS Architecture Blog: Build a virtual waiting room",
+      "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+    },
+    {
+      "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+      "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+    }
+  ],
+  "explanation": "A line for the crowd, one row that decides about each seat, and a checked message that the money is there.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Design the sale. Fill the three empty places.",
+    "facts": [
+      "The ticket server can handle 800 people at once",
+      "Each seat is sold once",
+      "Fans may close the page after paying"
+    ],
+    "nodes": [
+      {
+        "id": "f",
+        "kind": "client",
+        "label": "80,000 fans"
+      },
+      {
+        "id": "s1",
+        "label": "Before the server",
+        "accepted": [
+          "room"
+        ],
+        "ifWrong": "80,000 fans reach a server that can handle 800.",
+        "ifWrongBy": [
+          {
+            "component": "hold",
+            "note": "The rows decide about seats. The crowd still arrives all at once."
+          },
+          {
+            "component": "hook",
+            "note": "It reports payments. It does not slow down a crowd."
+          },
+          {
+            "component": "map",
+            "note": "The map loads fast. Then 80,000 fans still try to book."
+          },
+          {
+            "component": "thx",
+            "note": "It comes after the sale. The rush comes before it."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Ticket server"
+      },
+      {
+        "id": "s2",
+        "label": "Who gets seat 12?",
+        "accepted": [
+          "hold"
+        ],
+        "ifWrong": "Two fans buy seat 12, and both have a receipt.",
+        "ifWrongBy": [
+          {
+            "component": "room",
+            "note": "It decides who enters, not who gets which seat."
+          },
+          {
+            "component": "hook",
+            "note": "It says that somebody paid. Two fans could still have the same seat."
+          },
+          {
+            "component": "map",
+            "note": "The copy can be old. It says \"free\" to two fans."
+          },
+          {
+            "component": "thx",
+            "note": "A page on a phone cannot decide who owns a seat."
+          }
+        ]
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Payment provider"
+      },
+      {
+        "id": "s3",
+        "label": "Is it paid?",
+        "accepted": [
+          "hook"
+        ],
+        "ifWrong": "You do not learn that a fan has paid.",
+        "ifWrongBy": [
+          {
+            "component": "room",
+            "note": "It is in front of the sale. It does not see the money."
+          },
+          {
+            "component": "hold",
+            "note": "It knows who has the seat, not whether the bank has paid."
+          },
+          {
+            "component": "map",
+            "note": "It shows seats. It knows nothing about money."
+          },
+          {
+            "component": "thx",
+            "note": "Fans who close the page would lose their paid seat."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s2",
+        "p"
+      ],
+      [
+        "s3"
+      ]
+    ],
+    "links": [
+      {
+        "from": "f",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s2"
+      },
+      {
+        "from": "s",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "s3"
+      },
+      {
+        "from": "s3",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "room",
+        "kind": "queue",
+        "label": "Waiting room"
+      },
+      {
+        "id": "hook",
+        "kind": "key",
+        "label": "Checked webhook"
+      },
+      {
+        "id": "map",
+        "kind": "cache",
+        "label": "Copy of the seat map"
+      },
+      {
+        "id": "thx",
+        "kind": "client",
+        "label": "Thank you page"
+      },
+      {
+        "id": "hold",
+        "kind": "database",
+        "label": "Seat rows with holds"
+      }
+    ],
+    "path": [
+      {
+        "node": "f",
+        "note": "10:00, everybody clicks"
+      },
+      {
+        "node": "s1",
+        "note": "Lets in as many as leave"
+      },
+      {
+        "node": "s",
+        "note": "A fan wants seat 12"
+      },
+      {
+        "node": "s2",
+        "note": "One command: held until 10:10"
+      },
+      {
+        "node": "s",
+        "note": "Starts the payment with a key"
+      },
+      {
+        "node": "p",
+        "note": "Charges the card"
+      },
+      {
+        "node": "s3",
+        "note": "The signature is right: it is paid"
+      },
+      {
+        "node": "s2",
+        "note": "Seat 12 is sold"
+      }
+    ]
+  }
+}

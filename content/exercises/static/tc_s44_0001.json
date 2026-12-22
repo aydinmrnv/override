@@ -1,0 +1,133 @@
+{
+  "id": "tc_s44_0001",
+  "type": "teachCard",
+  "unitId": "s44",
+  "concepts": [
+    "baseline-profile"
+  ],
+  "basedOn": [
+    {
+      "label": "Node.js Docs: Profiling applications",
+      "url": "https://nodejs.org/en/learn/getting-started/profiling"
+    },
+    {
+      "label": "Microsoft Learn: Performance testing recommendations",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test"
+    },
+    {
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+    },
+    {
+      "label": "Brendan Gregg: Off-CPU Analysis",
+      "url": "https://www.brendangregg.com/offcpuanalysis.html"
+    }
+  ],
+  "payload": {
+    "title": "First find out where the time goes",
+    "body": "People often guess why an app is slow, and the guess is often wrong. Two measurements help: a baseline and a profile.",
+    "steps": [
+      {
+        "text": "A baseline is how fast it is now, written down before you change anything. Note how you measured, so you can repeat it later.",
+        "table": {
+          "columns": [
+            "What",
+            "Baseline"
+          ],
+          "rows": [
+            [
+              "Page",
+              "school timetable"
+            ],
+            [
+              "Time",
+              "2,400 ms"
+            ],
+            [
+              "Data",
+              "40,000 test lessons"
+            ],
+            [
+              "Measured",
+              "10 loads on the test server, middle value"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Then split the time into its parts. Here the database takes 1,900 of 2,400 ms, about 79%. Work on that part first.",
+        "chart": {
+          "kind": "parts",
+          "title": "Where 2,400 ms go",
+          "unit": "ms",
+          "labels": [
+            "Database",
+            "Build the page",
+            "Network"
+          ],
+          "series": [
+            {
+              "values": [
+                1900,
+                300,
+                200
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "A profile shows which code keeps the processor busy. A profiler looks at the running program many times and counts what it finds.",
+        "table": {
+          "columns": [
+            "Function",
+            "Share of samples"
+          ],
+          "rows": [
+            [
+              "hashPassword",
+              "52%"
+            ],
+            [
+              "readFile",
+              "9%"
+            ],
+            [
+              "other",
+              "39%"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "A processor profile shows work, not waiting. If the program waits for a database, measure the time of each step as well.",
+        "sequence": {
+          "actors": [
+            "Server",
+            "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "query sent"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "answer after 1,900 ms",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Measure with real amounts of data. With 10 rows on your laptop, almost everything looks fast."
+      }
+    ]
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "id": "sd_s35_0005",
+  "type": "systemDesign",
+  "unitId": "s35",
+  "concepts": [
+    "tcp-udp"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN Glossary: UDP",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/UDP"
+    },
+    {
+      "label": "MDN Glossary: TCP",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/TCP"
+    }
+  ],
+  "explanation": "Old positions lose their value at once, purchases do not. One app can use both.",
+  "payload": {
+    "mode": "build",
+    "prompt": "An online racing game sends two kinds of data. Choose the rules for each.",
+    "facts": [
+      "Car positions: 30 a second, a new one replaces the old",
+      "Prize purchases: each one must arrive"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Player"
+      },
+      {
+        "id": "s1",
+        "label": "Car positions",
+        "accepted": [
+          "udp"
+        ],
+        "ifWrong": "The positions have no way to the server.",
+        "ifWrongBy": [
+          {
+            "component": "tcp",
+            "note": "One lost position holds back the newer ones behind it. The cars freeze, then jump."
+          },
+          {
+            "component": "mail",
+            "note": "The race is over before the positions arrive."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Purchases",
+        "accepted": [
+          "tcp"
+        ],
+        "ifWrong": "The purchases have no way to the server.",
+        "ifWrongBy": [
+          {
+            "component": "udp",
+            "note": "A lost purchase is not sent again by UDP. The player gets no prize."
+          },
+          {
+            "component": "mail",
+            "note": "The player waits up to an hour for the prize."
+          }
+        ]
+      },
+      {
+        "id": "g",
+        "kind": "server",
+        "label": "Game server"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1",
+        "s2"
+      ],
+      [
+        "g"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "p",
+        "to": "s2"
+      },
+      {
+        "from": "s1",
+        "to": "g"
+      },
+      {
+        "from": "s2",
+        "to": "g"
+      }
+    ],
+    "components": [
+      {
+        "id": "tcp",
+        "kind": "gateway",
+        "label": "TCP"
+      },
+      {
+        "id": "udp",
+        "kind": "gateway",
+        "label": "UDP"
+      },
+      {
+        "id": "mail",
+        "kind": "queue",
+        "label": "Send once an hour"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Steers and buys a new helmet"
+      },
+      {
+        "node": "s1",
+        "note": "Position 412 is lost, 413 arrives"
+      },
+      {
+        "node": "g",
+        "note": "Draws the car at 413"
+      },
+      {
+        "node": "s2",
+        "note": "The purchase is confirmed"
+      },
+      {
+        "node": "g",
+        "note": "Adds the helmet"
+      }
+    ]
+  }
+}

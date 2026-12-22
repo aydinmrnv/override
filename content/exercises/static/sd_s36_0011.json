@@ -1,0 +1,194 @@
+{
+  "id": "sd_s36_0011",
+  "type": "systemDesign",
+  "unitId": "s36",
+  "concepts": [
+    "sse-or-websocket"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: Using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    },
+    {
+      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
+    },
+    {
+      "label": "HTML Standard: Server-sent events",
+      "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+    },
+    {
+      "label": "Socket.IO Docs: Redis adapter",
+      "url": "https://socket.io/docs/v4/redis-adapter/"
+    }
+  ],
+  "explanation": "Server to server: a signed webhook. Server to page: one open line, one way.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the design. Choose how each kind of news travels.",
+    "facts": [
+      "The kitchen system belongs to another company",
+      "The customer page only shows positions"
+    ],
+    "nodes": [
+      {
+        "id": "k",
+        "kind": "service",
+        "label": "Kitchen system"
+      },
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Courier phone"
+      },
+      {
+        "id": "s1",
+        "label": "Tells you: food is ready",
+        "accepted": [
+          "hook"
+        ],
+        "ifWrong": "The food gets cold, because your server does not hear that it is ready.",
+        "ifWrongBy": [
+          {
+            "component": "sse",
+            "note": "SSE brings news to a page. Here, another company's server has to tell yours."
+          },
+          {
+            "component": "mail",
+            "note": "A person would have to read it and type it in."
+          },
+          {
+            "component": "slow",
+            "note": "Your server is not a page. And 5 minutes is a long time for hot food."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server"
+      },
+      {
+        "id": "s2",
+        "label": "Brings the position",
+        "accepted": [
+          "sse"
+        ],
+        "ifWrong": "Your server knows the position, but the page does not.",
+        "ifWrongBy": [
+          {
+            "component": "hook",
+            "note": "A webhook needs a server with a public address. A browser page has none."
+          },
+          {
+            "component": "mail",
+            "note": "One email for each move of the courier."
+          },
+          {
+            "component": "slow",
+            "note": "The courier is at the door, and the map still shows an old street."
+          }
+        ]
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Customer page"
+      }
+    ],
+    "rows": [
+      [
+        "k",
+        "c"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "k",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s"
+      },
+      {
+        "from": "c",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "p"
+      }
+    ],
+    "components": [
+      {
+        "id": "slow",
+        "kind": "item",
+        "label": "Reload every 5 minutes"
+      },
+      {
+        "id": "mail",
+        "kind": "service",
+        "label": "Email"
+      },
+      {
+        "id": "sse",
+        "kind": "item",
+        "label": "SSE line"
+      },
+      {
+        "id": "hook",
+        "kind": "key",
+        "label": "Webhook + signature"
+      }
+    ],
+    "path": [
+      {
+        "node": "k",
+        "note": "Order 88 is ready"
+      },
+      {
+        "node": "s1",
+        "note": "The signature matches"
+      },
+      {
+        "node": "s",
+        "note": "Sends the courier"
+      },
+      {
+        "node": "c",
+        "note": "Rides, sends the position"
+      },
+      {
+        "node": "s",
+        "note": "Has a new position"
+      },
+      {
+        "node": "s2",
+        "note": "Sends it down the open line"
+      },
+      {
+        "node": "p",
+        "note": "The dot moves"
+      }
+    ]
+  }
+}

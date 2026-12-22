@@ -1,0 +1,132 @@
+{
+  "id": "rq_s28_0003",
+  "type": "runQuery",
+  "unitId": "s28",
+  "concepts": [
+    "delete-everywhere"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Comparison Functions and Operators",
+      "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+    }
+  ],
+  "explanation": "NULL means \"no value\": the post was not deleted. A comparison with = NULL finds no rows at all.",
+  "payload": {
+    "prompt": "Eva and Dan have deleted posts. Complete the query that loads the feed without them.",
+    "tables": [
+      {
+        "name": "posts",
+        "columns": [
+          "id",
+          "author",
+          "text",
+          "deleted_at"
+        ],
+        "rows": [
+          [
+            "87",
+            "Dan",
+            "Hills",
+            "NULL"
+          ],
+          [
+            "88",
+            "Eva",
+            "My street",
+            "14:02"
+          ],
+          [
+            "89",
+            "Ben",
+            "Soup",
+            "NULL"
+          ],
+          [
+            "90",
+            "Dan",
+            "Test",
+            "14:10"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, author, text",
+      "FROM posts",
+      "WHERE id IN (87, 88, 89, 90)",
+      "  AND {{0}}",
+      "ORDER BY id DESC;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "deleted_at IS NULL",
+          "deleted_at IS NOT NULL",
+          "deleted_at = NULL"
+        ]
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "id",
+          "author",
+          "text"
+        ],
+        "rows": [
+          [
+            "89",
+            "Ben",
+            "Soup"
+          ],
+          [
+            "87",
+            "Dan",
+            "Hills"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "id",
+          "author",
+          "text"
+        ],
+        "rows": [
+          [
+            "90",
+            "Dan",
+            "Test"
+          ],
+          [
+            "88",
+            "Eva",
+            "My street"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "id",
+          "author",
+          "text"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

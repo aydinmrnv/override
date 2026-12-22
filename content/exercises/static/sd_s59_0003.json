@@ -1,0 +1,83 @@
+{
+  "id": "sd_s59_0003",
+  "type": "systemDesign",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Retrieval",
+      "url": "https://developers.openai.com/api/docs/guides/retrieval"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    }
+  ],
+  "explanation": "The customer asked about a dishwasher. The search returned oven pages, so the right text never reached the model.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The answer about E4 was wrong. Tap the part to fix first.",
+    "facts": [
+      "Question: \"My dishwasher shows E4\""
+    ],
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server"
+      },
+      {
+        "id": "i",
+        "kind": "database",
+        "label": "Search",
+        "detail": "found: 4 pages about ovens"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "used those 4 pages"
+      },
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Answer",
+        "detail": "\"E4: the oven is too hot\""
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "i"
+      ],
+      [
+        "m"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "i"
+      },
+      {
+        "from": "i",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "a"
+      }
+    ],
+    "answerNodeIds": [
+      "i"
+    ]
+  }
+}

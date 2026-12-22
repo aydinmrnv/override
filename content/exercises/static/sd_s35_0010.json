@@ -1,0 +1,190 @@
+{
+  "id": "sd_s35_0010",
+  "type": "systemDesign",
+  "unitId": "s35",
+  "concepts": [
+    "proxies-vpn"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "EFF: Choosing the VPN That's Right for You",
+      "url": "https://ssd.eff.org/module/choosing-vpn-thats-right-you"
+    },
+    {
+      "label": "MDN: Proxy servers and tunneling",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling"
+    }
+  ],
+  "explanation": "The reverse proxy is a public door. The VPN is a private one.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A hospital has a public website, a booking app, and a private work plan. Choose the two machines in the middle.",
+    "facts": [
+      "Patients should see one address for website and booking",
+      "Nurses open the work plan from home, strangers must not reach it"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Patient"
+      },
+      {
+        "id": "n",
+        "kind": "client",
+        "label": "Nurse at home"
+      },
+      {
+        "id": "s1",
+        "label": "One public address",
+        "accepted": [
+          "rev"
+        ],
+        "ifWrong": "Patients need a separate address for each app.",
+        "ifWrongBy": [
+          {
+            "component": "vpn",
+            "note": "Each patient would need a VPN login just to read the opening hours."
+          },
+          {
+            "component": "fwd",
+            "note": "It works for users on their way out. Here you need one door for incoming visitors."
+          },
+          {
+            "component": "open",
+            "note": "Two apps cannot share one public port. Something has to choose between them."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "The way in for staff",
+        "accepted": [
+          "vpn"
+        ],
+        "ifWrong": "Nurses at home cannot reach the work plan.",
+        "ifWrongBy": [
+          {
+            "component": "rev",
+            "note": "It makes an app public under one address. The plan should not be public."
+          },
+          {
+            "component": "fwd",
+            "note": "It helps users to reach websites outside. The plan is inside."
+          },
+          {
+            "component": "open",
+            "note": "Strangers can now try the login of the work plan all day."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Website"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Booking app"
+      },
+      {
+        "id": "w",
+        "kind": "server",
+        "label": "Work plan",
+        "detail": "private"
+      }
+    ],
+    "rows": [
+      [
+        "p",
+        "n"
+      ],
+      [
+        "s1",
+        "s2"
+      ],
+      [
+        "a",
+        "b",
+        "w"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "n",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "w"
+      },
+      {
+        "from": "b",
+        "to": "w",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "rev",
+        "kind": "gateway",
+        "label": "Reverse proxy"
+      },
+      {
+        "id": "fwd",
+        "kind": "gateway",
+        "label": "Forward proxy"
+      },
+      {
+        "id": "vpn",
+        "kind": "gateway",
+        "label": "VPN server"
+      },
+      {
+        "id": "open",
+        "kind": "gateway",
+        "label": "Port open to all"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Books a visit"
+      },
+      {
+        "node": "s1",
+        "note": "Passes /book to the booking app"
+      },
+      {
+        "node": "b",
+        "note": "Asks who works on Friday"
+      },
+      {
+        "node": "w",
+        "note": "Two doctors, one visit added"
+      },
+      {
+        "node": "s2",
+        "note": "Sends the new plan through the tunnel"
+      },
+      {
+        "node": "n",
+        "note": "Sees it at home"
+      }
+    ]
+  }
+}

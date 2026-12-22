@@ -1,0 +1,97 @@
+{
+  "id": "drv_s56_0007",
+  "type": "driveAgent",
+  "unitId": "s56",
+  "concepts": [
+    "layered-review"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Docs: Responsible use of Copilot code review",
+      "url": "https://docs.github.com/en/copilot/responsible-use/code-review"
+    },
+    {
+      "label": "GitHub Docs: About code owners",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"
+    }
+  ],
+  "explanation": "Check the claim, turn the rule into a test, and let the person who knows the part decide.",
+  "payload": {
+    "task": "You read the change about deposits.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "AI review: 1 comment\n\"line 31: a late return gets the\nfull deposit back\""
+          }
+        ],
+        "question": "What do you do with the comment?",
+        "choices": [
+          {
+            "text": "Compare line 31 with our rule for late returns.",
+            "reply": "The rule says: minus $5 a day. The comment is right, and the agent fixes it."
+          },
+          {
+            "text": "Ignore it. AI reviewers report things that do not exist.",
+            "reply": "Sometimes they do. This one was real, and late returns are now free."
+          },
+          {
+            "text": "Tell the agent to change line 31, whatever it does.",
+            "reply": "Maybe right, maybe wrong. Nobody has looked at the rule."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Fixed. The rule for late returns is only in an old email, by the way."
+          }
+        ],
+        "question": "How do you keep it from happening again?",
+        "choices": [
+          {
+            "text": "Add a test: 2 days late means $10 less. Write the rule down.",
+            "reply": "The next agent that breaks it sees a red test."
+          },
+          {
+            "text": "Forward the old email to the whole team.",
+            "reply": "The team has read it. The agents and the tests have not."
+          },
+          {
+            "text": "Remind all agents in the chat to be more careful with deposits.",
+            "reply": "Next weekend new sessions start, and they have not read the chat."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "All 41 tests pass. The owner of payments, Noor, is back at 11:00. Merge now?"
+          }
+        ],
+        "question": "You know the camping app, but not the payments part.",
+        "choices": [
+          {
+            "text": "Yes, and tell Noor about it at 11:00.",
+            "reply": "Noor finds the mistake at 11:20. By then, 6 refunds went out twice."
+          },
+          {
+            "text": "Wait for Noor. Payments need the OK of their owner.",
+            "reply": "Noor adds one case: customers who paid with two cards."
+          },
+          {
+            "text": "Yes. You have read it, and the tests are green.",
+            "reply": "It pays back twice for split payments. Noor would have seen it at once."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

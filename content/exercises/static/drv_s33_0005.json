@@ -1,0 +1,85 @@
+{
+  "id": "drv_s33_0005",
+  "type": "driveAgent",
+  "unitId": "s33",
+  "concepts": [
+    "search-sync"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Materialized View pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view"
+    },
+    {
+      "label": "Microsoft Learn: Hybrid search overview",
+      "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview"
+    },
+    {
+      "label": "groundcover: Elasticsearch reindex",
+      "url": "https://www.groundcover.com/learn/logging/elasticsearch-reindex"
+    }
+  ],
+  "explanation": "Build beside the old one, then switch. Words for exact names, meaning for descriptions.",
+  "payload": {
+    "task": "The search index of the homes site needs new rules.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I will empty the index and fill it again."
+          },
+          {
+            "kind": "output",
+            "text": "80,000 homes, about 40 minutes"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Fill a second index, then switch to it.",
+            "reply": "Visitors notice nothing. The switch takes a moment."
+          },
+          {
+            "text": "Do it, but hide the search box while it runs.",
+            "reply": "No wrong results, but nobody can search for 40 minutes."
+          },
+          {
+            "text": "OK, 40 minutes is not very long.",
+            "reply": "For 40 minutes, visitors find few homes or none. Many of them leave."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The new index works. I will only do searches by meaning now and drop the word search."
+          },
+          {
+            "kind": "output",
+            "text": "search: Villa 7B\n1. Villa 9A\n2. Villa 7B"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Keep both, and merge the two lists.",
+            "reply": "The word list has Villa 7B in place 1 and does not have Villa 9A. Merged, Villa 7B is on top."
+          },
+          {
+            "text": "Drop the search by meaning instead.",
+            "reply": "\"Quiet place near water\" finds nothing again, unless a text uses these words."
+          },
+          {
+            "text": "Fine. Villa 9A is similar enough.",
+            "reply": "The visitor has booked Villa 7B, and now reads about another house."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

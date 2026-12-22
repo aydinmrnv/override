@@ -1,0 +1,152 @@
+{
+  "id": "tc_s60_0005",
+  "type": "teachCard",
+  "unitId": "s60",
+  "concepts": [
+    "live-quality"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "Hamel Husain: Your AI product needs evals",
+      "url": "https://hamel.dev/blog/posts/evals/"
+    }
+  ],
+  "payload": {
+    "title": "Real users surprise you",
+    "body": "Your set holds the questions that you know, and real people bring new ones. So start small, keep watching, and add what you learn to the set.",
+    "steps": [
+      {
+        "text": "Give the new version to a few users first. The rest stay on the old one. Compare both at the same time.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "u",
+              "kind": "client",
+              "label": "Users of a plant app"
+            },
+            {
+              "id": "r",
+              "kind": "gateway",
+              "label": "Splitter"
+            },
+            {
+              "id": "o",
+              "kind": "service",
+              "label": "Old version",
+              "detail": "95%"
+            },
+            {
+              "id": "n",
+              "kind": "service",
+              "label": "New version",
+              "detail": "5%"
+            }
+          ],
+          "rows": [
+            [
+              "u"
+            ],
+            [
+              "r"
+            ],
+            [
+              "o",
+              "n"
+            ]
+          ],
+          "links": [
+            {
+              "from": "u",
+              "to": "r"
+            },
+            {
+              "from": "r",
+              "to": "o"
+            },
+            {
+              "from": "r",
+              "to": "n"
+            }
+          ],
+          "active": [
+            "n"
+          ]
+        }
+      },
+      {
+        "text": "Ask for feedback, but do not rely on it alone. Most people do not press the button.",
+        "chart": {
+          "kind": "parts",
+          "title": "1,000 answers",
+          "unit": "answers",
+          "labels": [
+            "No rating",
+            "Thumbs up",
+            "Thumbs down"
+          ],
+          "series": [
+            {
+              "values": [
+                960,
+                28,
+                12
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Look at what people do as well. Do they ask the same thing again, or ask for a person?",
+        "table": {
+          "columns": [
+            "What you see",
+            "It may mean"
+          ],
+          "rows": [
+            [
+              "Asks again",
+              "the answer did not help"
+            ],
+            [
+              "Copies the answer",
+              "it was useful"
+            ],
+            [
+              "Asks for a person",
+              "the bot was stuck"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Also pick a few answers at random every day and read them. Random matters: complaints show only what people noticed.",
+        "flow": {
+          "items": [
+            "Pick 20 at random",
+            "Read them",
+            "Save failures as cases",
+            "Improve",
+            "Run all cases"
+          ],
+          "loop": true
+        }
+      },
+      {
+        "text": "Decide before the start when you go back to the old version, for example if twice as many people ask for a person."
+      }
+    ]
+  }
+}

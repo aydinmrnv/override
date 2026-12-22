@@ -1,0 +1,113 @@
+{
+  "id": "sd_s49_0007",
+  "type": "systemDesign",
+  "unitId": "s49",
+  "concepts": [
+    "moderation"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "The Santa Clara Principles on content moderation",
+      "url": "https://santaclaraprinciples.org/"
+    },
+    {
+      "label": "Google Docs: reCAPTCHA v3",
+      "url": "https://developers.google.com/recaptcha/docs/v3"
+    }
+  ],
+  "explanation": "Clear cases go straight to the forum. This one needs somebody who understands the joke.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A post is unclear, and the program is not sure. Tap the path until readers can see the post.",
+    "facts": [
+      "Unclear posts wait until a person decides"
+    ],
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "client",
+        "label": "Writer"
+      },
+      {
+        "id": "c",
+        "kind": "gateway",
+        "label": "Automatic check"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Review queue"
+      },
+      {
+        "id": "m",
+        "kind": "user",
+        "label": "Team member"
+      },
+      {
+        "id": "f",
+        "kind": "server",
+        "label": "Forum"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "c",
+        "q"
+      ],
+      [
+        "m"
+      ],
+      [
+        "f"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "q"
+      },
+      {
+        "from": "q",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "f"
+      },
+      {
+        "from": "c",
+        "to": "f"
+      }
+    ],
+    "path": [
+      {
+        "node": "w",
+        "note": "\"My dog bites... his toys!\""
+      },
+      {
+        "node": "c",
+        "note": "Not sure: \"bites\""
+      },
+      {
+        "node": "q",
+        "note": "Waits for a person"
+      },
+      {
+        "node": "m",
+        "note": "Sees the joke: fine"
+      },
+      {
+        "node": "f",
+        "note": "The post is online"
+      }
+    ]
+  }
+}

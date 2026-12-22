@@ -1,0 +1,185 @@
+{
+  "id": "sd_s29_0010",
+  "type": "systemDesign",
+  "unitId": "s29",
+  "concepts": [
+    "file-sync"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Amazon S3?",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "label": "AWS Docs: Multipart upload overview",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+    },
+    {
+      "label": "Dropbox Engineering: Streaming file synchronization",
+      "url": "https://dropbox.tech/infrastructure/streaming-file-synchronization"
+    },
+    {
+      "label": "Android Developers: Build an offline-first app",
+      "url": "https://developer.android.com/topic/architecture/data-layer/offline-first"
+    }
+  ],
+  "explanation": "Content in object storage, facts and versions in the database. Both devices follow the same list of versions.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the design of the drive.",
+    "facts": [
+      "Files are up to 4 GB",
+      "Laptop and tablet must know the newest version"
+    ],
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "client",
+        "label": "Laptop"
+      },
+      {
+        "id": "m",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "s1",
+        "label": "Parts of the files",
+        "accepted": [
+          "obj"
+        ],
+        "ifWrong": "The films have no place to stay.",
+        "ifWrongBy": [
+          {
+            "component": "db",
+            "note": "It could hold them, but films of 4 GB make it and its backups huge."
+          },
+          {
+            "component": "c",
+            "note": "A cache may throw away an essay when it is full."
+          },
+          {
+            "component": "cdn",
+            "note": "It keeps copies of files that are stored somewhere else."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Versions and hashes",
+        "accepted": [
+          "db"
+        ],
+        "ifWrong": "The server can't say which version is the newest.",
+        "ifWrongBy": [
+          {
+            "component": "obj",
+            "note": "It keeps the parts. The server also needs a list it can search and update."
+          },
+          {
+            "component": "c",
+            "note": "If the cache is emptied, nobody knows which parts make up a file."
+          },
+          {
+            "component": "cdn",
+            "note": "It delivers files. It does not keep a list of versions."
+          }
+        ]
+      },
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Tablet"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "m",
+        "s1"
+      ],
+      [
+        "s2",
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "m"
+      },
+      {
+        "from": "l",
+        "to": "s1"
+      },
+      {
+        "from": "m",
+        "to": "s2"
+      },
+      {
+        "from": "m",
+        "to": "t"
+      },
+      {
+        "from": "s1",
+        "to": "t",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "obj",
+        "kind": "storage",
+        "label": "Object storage"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database"
+      },
+      {
+        "id": "c",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "l",
+        "note": "Has a new version of an essay"
+      },
+      {
+        "node": "s1",
+        "note": "Stores the parts that changed"
+      },
+      {
+        "node": "l",
+        "note": "Sends the new list of parts"
+      },
+      {
+        "node": "m",
+        "note": "Checks that every part is there"
+      },
+      {
+        "node": "s2",
+        "note": "Saves it as version 4"
+      },
+      {
+        "node": "m",
+        "note": "Tells the other device"
+      },
+      {
+        "node": "t",
+        "note": "Loads only the new parts"
+      }
+    ]
+  }
+}

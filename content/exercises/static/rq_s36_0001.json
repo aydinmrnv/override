@@ -1,0 +1,115 @@
+{
+  "id": "rq_s36_0001",
+  "type": "runQuery",
+  "unitId": "s36",
+  "concepts": [
+    "open-connections"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Socket.IO Docs: Using multiple nodes",
+      "url": "https://socket.io/docs/v4/using-multiple-nodes"
+    }
+  ],
+  "explanation": "The line ends at server C, so only that server can write to it. A person may also have two lines, for phone and laptop.",
+  "payload": {
+    "prompt": "A private message is for Chen. Complete the query that finds the server with Chen's open line.",
+    "tables": [
+      {
+        "name": "lines",
+        "columns": [
+          "name",
+          "server",
+          "lang"
+        ],
+        "rows": [
+          [
+            "Aiko",
+            "B",
+            "ja"
+          ],
+          [
+            "Bruno",
+            "A",
+            "it"
+          ],
+          [
+            "Chen",
+            "C",
+            "en"
+          ],
+          [
+            "Dina",
+            "B",
+            "en"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT server",
+      "FROM lines",
+      "WHERE {{0}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "name = 'Chen'",
+          "server = 'B'",
+          "lang = 'en'"
+        ]
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "server"
+        ],
+        "rows": [
+          [
+            "C"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "server"
+        ],
+        "rows": [
+          [
+            "B"
+          ],
+          [
+            "B"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "server"
+        ],
+        "rows": [
+          [
+            "C"
+          ],
+          [
+            "B"
+          ]
+        ]
+      }
+    ]
+  }
+}

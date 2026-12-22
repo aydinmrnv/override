@@ -1,0 +1,3679 @@
+{
+  "formatVersion": 1,
+  "unitId": "s34",
+  "version": 1,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s34",
+      "order": 310,
+      "title": "Run a database for real",
+      "concepts": [
+        "connection-pool",
+        "restore-test",
+        "db-diagnosis",
+        "online-migration",
+        "optimistic-locking"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Connection settings",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        },
+        {
+          "label": "node-postgres Docs: Pooling",
+          "url": "https://node-postgres.com/features/pooling"
+        },
+        {
+          "label": "PgBouncer: Features",
+          "url": "https://www.pgbouncer.org/features.html"
+        },
+        {
+          "label": "AWS Well-Architected: Disaster recovery objectives",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html"
+        },
+        {
+          "label": "Google SRE Book: Data integrity",
+          "url": "https://sre.google/sre-book/data-integrity/"
+        },
+        {
+          "label": "PostgreSQL Docs: Continuous archiving and point-in-time recovery",
+          "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Monitoring statistics",
+          "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Error reporting and logging",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-logging.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Sorting Rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Querying a Table",
+          "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "PostgreSQL Docs: ALTER TABLE",
+          "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Client connection defaults",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-client.html"
+        },
+        {
+          "label": "GitLab Docs: Batched background migrations",
+          "url": "https://docs.gitlab.com/development/database/batched_background_migrations/"
+        },
+        {
+          "label": "PostgreSQL Docs: CREATE INDEX",
+          "url": "https://www.postgresql.org/docs/current/sql-createindex.html"
+        },
+        {
+          "label": "Martin Fowler: Parallel Change",
+          "url": "https://martinfowler.com/bliki/ParallelChange.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Comparison Functions and Operators",
+          "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+        },
+        {
+          "label": "PostgreSQL Docs: LIMIT and OFFSET",
+          "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+        },
+        {
+          "label": "Microsoft Learn: Handling concurrency conflicts",
+          "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+        },
+        {
+          "label": "PostgreSQL Docs: Joins Between Tables",
+          "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+        },
+        {
+          "label": "Xata: Migrations and exclusive locks",
+          "url": "https://xata.io/blog/migrations-and-exclusive-locks"
+        },
+        {
+          "label": "AWS Well-Architected: Secure your backups",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_backing_up_data_secured_backups_data.html"
+        }
+      ],
+      "lessonIds": [
+        "s34-l01",
+        "s34-l02",
+        "s34-l03",
+        "s34-l04",
+        "s34-l05"
+      ],
+      "checkpointLessonId": "s34-cp",
+      "bossLessonId": "s34-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s34-boss",
+      "unitId": "s34",
+      "title": "Monday morning",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Monitoring statistics",
+          "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "node-postgres Docs: Pooling",
+          "url": "https://node-postgres.com/features/pooling"
+        },
+        {
+          "label": "PostgreSQL Docs: ALTER TABLE",
+          "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s34_0006"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s34_0005"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s34_0006"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s34_0003"
+        }
+      ]
+    },
+    {
+      "id": "s34-cp",
+      "unitId": "s34",
+      "title": "Checkpoint: Run a database for real",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Connection settings",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        },
+        {
+          "label": "node-postgres Docs: Pooling",
+          "url": "https://node-postgres.com/features/pooling"
+        },
+        {
+          "label": "PgBouncer: Features",
+          "url": "https://www.pgbouncer.org/features.html"
+        },
+        {
+          "label": "AWS Well-Architected: Disaster recovery objectives",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s34_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s34_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s34_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s34_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s34_0001"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s34_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0006"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s34_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s34_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0008"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s34_0002"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s34_0004"
+        }
+      ]
+    },
+    {
+      "id": "s34-l01",
+      "unitId": "s34",
+      "title": "Share the connections",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Connection settings",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        },
+        {
+          "label": "node-postgres Docs: Pooling",
+          "url": "https://node-postgres.com/features/pooling"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s34_0001"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s34_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s34_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s34_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0002"
+        }
+      ]
+    },
+    {
+      "id": "s34-l02",
+      "unitId": "s34",
+      "title": "A backup you never restored",
+      "step": "checkAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "AWS Well-Architected: Disaster recovery objectives",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html"
+        },
+        {
+          "label": "Google SRE Book: Data integrity",
+          "url": "https://sre.google/sre-book/data-integrity/"
+        },
+        {
+          "label": "AWS Well-Architected: Secure your backups",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_backing_up_data_secured_backups_data.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s34_0002"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s34_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s34_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s34_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0004"
+        }
+      ]
+    },
+    {
+      "id": "s34-l03",
+      "unitId": "s34",
+      "title": "Slow all of a sudden",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Monitoring statistics",
+          "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Error reporting and logging",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-logging.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s34_0003"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s34_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s34_0003"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s34_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s34_0001"
+        }
+      ]
+    },
+    {
+      "id": "s34-l04",
+      "unitId": "s34",
+      "title": "Change a big table in use",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: ALTER TABLE",
+          "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "Xata: Migrations and exclusive locks",
+          "url": "https://xata.io/blog/migrations-and-exclusive-locks"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s34_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s34_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s34_0004"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s34_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0006"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s34_0002"
+        }
+      ]
+    },
+    {
+      "id": "s34-l05",
+      "unitId": "s34",
+      "title": "Two editors, one row",
+      "step": "directAI",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Handling concurrency conflicts",
+          "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s34_0005"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s34_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0007"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s34_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s34_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s34_0008"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "drv_s34_0001",
+      "type": "driveAgent",
+      "unitId": "s34",
+      "concepts": [
+        "connection-pool"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Connection settings",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        },
+        {
+          "label": "node-postgres Docs: Pooling",
+          "url": "https://node-postgres.com/features/pooling"
+        }
+      ],
+      "explanation": "A small pool can serve many visitors, because each query holds a connection only for a few milliseconds.",
+      "payload": {
+        "task": "First day of school. The portal shows errors.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "ERROR: too many connections\nopen: 100 of 100\ndatabase CPU: 9%"
+              },
+              {
+                "kind": "says",
+                "text": "Each page view opens its own connection."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Raise the limit of the database to 5,000.",
+                "reply": "Every open connection takes memory. With thousands of them, the database slows down or runs out."
+              },
+              {
+                "text": "Buy a database with twice the processors.",
+                "reply": "The processors were 91% free. The connections were full."
+              },
+              {
+                "text": "Use a pool of 10 connections on each server.",
+                "reply": "8 servers, 80 connections. Page views share them, and the errors stop."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "8 servers, pool: 10 each\nqueries take 4 ms\nwait for a connection: 1 ms"
+              },
+              {
+                "kind": "says",
+                "text": "Page views sometimes wait. I will set the pools to 50."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes, nobody should ever wait for a connection.",
+                "reply": "8 x 50 = 400 connections. At the next rush, the errors are back."
+              },
+              {
+                "text": "Leave it. Waiting 1 ms is fine.",
+                "reply": "The portal answers quickly, and 20 connections stay free for other programs."
+              },
+              {
+                "text": "Yes, but only on 4 of the servers.",
+                "reply": "4 x 50 + 4 x 10 = 240. Still far over the limit of 100."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s34_0002",
+      "type": "driveAgent",
+      "unitId": "s34",
+      "concepts": [
+        "restore-test"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Data integrity",
+          "url": "https://sre.google/sre-book/data-integrity/"
+        },
+        {
+          "label": "AWS Well-Architected: Disaster recovery objectives",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html"
+        }
+      ],
+      "explanation": "A restore test answers two questions: is everything there, and how long does it take?",
+      "payload": {
+        "task": "You take over a clinic database. The agent reports on backups.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Backups are fine. The job was green on all 365 nights."
+              },
+              {
+                "kind": "output",
+                "text": "last file: 38 MB\ndatabase: 210 GB"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Restore the last file and count the rows.",
+                "reply": "0 patients. The job saved only the empty tables. Today this is easy to fix."
+              },
+              {
+                "text": "Make the backup job run every hour.",
+                "reply": "Now you get 24 nearly empty files a day."
+              },
+              {
+                "text": "Good. 365 green nights in a row are proof enough.",
+                "reply": "On the bad day, you find 38 MB: the table names, and no patients."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "backup fixed: 84 GB\nrestore test: 1,204,331 patients, all there\ntime: 5 hours"
+              },
+              {
+                "kind": "says",
+                "text": "The clinic accepts 2 hours without data."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Skip the test next time, because it takes 5 hours.",
+                "reply": "Then nobody knows if next month's backup works."
+              },
+              {
+                "text": "Find a faster way to restore and test it.",
+                "reply": "With a copy that is kept ready to start, the next test takes 50 minutes."
+              },
+              {
+                "text": "The rows are all there, so the test has passed.",
+                "reply": "The data is safe. On the bad day, the clinic still waits 3 hours longer than it accepts."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s34_0003",
+      "type": "driveAgent",
+      "unitId": "s34",
+      "concepts": [
+        "db-diagnosis"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Error reporting and logging",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-logging.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Indexes",
+          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        }
+      ],
+      "explanation": "A missing index stays hidden while a table is small. The slow query log shows it early.",
+      "payload": {
+        "task": "Friday evening. The cinema app is slow.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "slow log, last hour:\nSELECT * FROM seats WHERE show_id = ..\ncalls: 9,000, average: 300 ms\nplan: reads all 4,000,000 rows"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Restart the database, it has been running for a year.",
+                "reply": "All visitors lose their connection. After the restart, the query still reads 4,000,000 rows."
+              },
+              {
+                "text": "Turn off the slow query log, it uses disk space.",
+                "reply": "The app is as slow as before, and now you cannot see why."
+              },
+              {
+                "text": "Add an index on show_id.",
+                "reply": "It is built in the background, so booking goes on. The query reads 180 rows now, in 2 ms."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "It was fast for a year. Why did it get slow now?"
+              },
+              {
+                "kind": "output",
+                "text": "rows in seats, a year ago: 40,000\nrows in seats, today: 4,000,000"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Because the index was built too late in the evening.",
+                "reply": "The app was slow before the index. The time of day changes nothing."
+              },
+              {
+                "text": "Because databases get slower with age.",
+                "reply": "Age alone does not matter. The same 40,000 rows would still be fast."
+              },
+              {
+                "text": "The table grew. Reading it all became slow bit by bit.",
+                "reply": "With 40,000 rows nobody noticed the missing index. With 4,000,000 everyone does."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s34_0004",
+      "type": "driveAgent",
+      "unitId": "s34",
+      "concepts": [
+        "online-migration"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "GitLab Docs: Batched background migrations",
+          "url": "https://docs.gitlab.com/development/database/batched_background_migrations/"
+        }
+      ],
+      "explanation": "Small batches keep locks short. And a job that looks for empty rows can stop and continue at any time.",
+      "payload": {
+        "task": "The agent changes the parcel table in the middle of the day.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "runs",
+                "text": "UPDATE parcels SET country = ...\n(all 20,000,000 rows)"
+              },
+              {
+                "kind": "says",
+                "text": "One command, so it is simple. It takes about 40 minutes."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Fine, one command cannot get stuck in the middle.",
+                "reply": "For up to 40 minutes, drivers cannot update a parcel that is already changed."
+              },
+              {
+                "text": "Update 5,000 rows at a time.",
+                "reply": "Each batch is done in under a second. Drivers notice nothing."
+              },
+              {
+                "text": "Close the website for 40 minutes and then run it.",
+                "reply": "It works, but drivers stand in front of doors and cannot scan anything."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "batch 1,812 of 4,000 saved\nserver restarted, job stopped"
+              },
+              {
+                "kind": "says",
+                "text": "Should I start again from the beginning?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes, start again from the first row to be safe.",
+                "reply": "It works, but 9 million finished rows are written a second time."
+              },
+              {
+                "text": "Go on where country is still empty.",
+                "reply": "The finished batches were saved. The job continues at batch 1,813."
+              },
+              {
+                "text": "No, 45% is good enough for now.",
+                "reply": "11 million parcels have no country. The next step, making it required, fails."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s34_0005",
+      "type": "driveAgent",
+      "unitId": "s34",
+      "concepts": [
+        "optimistic-locking"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Handling concurrency conflicts",
+          "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+        }
+      ],
+      "explanation": "When a person edited the text, a person has to decide. Trying again with a new number just hides the conflict.",
+      "payload": {
+        "task": "The agent builds the Save button for the event page.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "UPDATE events SET ...\nWHERE id = 7 AND version = 3\n\nrows changed: 0"
+              },
+              {
+                "kind": "says",
+                "text": "No error, so I will show \"Saved\"."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Remove the version check, so that it changes 1 row.",
+                "reply": "Ben's form is saved. Ana's new time is gone."
+              },
+              {
+                "text": "0 rows means a conflict. Tell the user.",
+                "reply": "Ben sees that Ana was faster, and nothing disappears in silence."
+              },
+              {
+                "text": "Good. If there is no error, it has worked.",
+                "reply": "Ben reads \"Saved\" and goes home. His new address was not saved."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "if 0 rows changed:\n  load the newest version number\n  save the form again with it"
+              },
+              {
+                "kind": "says",
+                "text": "Now the user never sees a conflict."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Great, that solves it without any extra click for the user.",
+                "reply": "It writes the old time over the new one again. The version check has become useless."
+              },
+              {
+                "text": "Let it try three times, in case it fails again.",
+                "reply": "The first try already writes over Ana's change."
+              },
+              {
+                "text": "No. That overwrites Ana's change. Show both versions.",
+                "reply": "Ben keeps the new time and adds his address. Both changes are in version 5."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s34_0006",
+      "type": "driveAgent",
+      "unitId": "s34",
+      "concepts": [
+        "db-diagnosis"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Error reporting and logging",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-logging.html"
+        },
+        {
+          "label": "PostgreSQL Docs: CREATE INDEX",
+          "url": "https://www.postgresql.org/docs/current/sql-createindex.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "explanation": "First free the lock, then fix the slow query, then make sure that the cause does not come back.",
+      "payload": {
+        "task": "You stop the import tool. Bookings go through again, but the app is still slow.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "slow log, 8:00 to 8:30\nSELECT * FROM bookings WHERE class_id = ..\ncalls: 20,000, average: 400 ms\nplan: reads all 6,000,000 rows"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Give each server 100 more connections.",
+                "reply": "More queries run at the same time, and each still reads 6,000,000 rows. It gets slower."
+              },
+              {
+                "text": "Build a normal index now, it is quicker.",
+                "reply": "It is quicker, but nobody can book while it is being built, at 8:30 on Monday."
+              },
+              {
+                "text": "Build an index on class_id in the background.",
+                "reply": "Members can book while it is built. Then the query takes 1 ms."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The import tool must also fill a new column in all 6,000,000 bookings. I will do it in one update."
+              }
+            ],
+            "choices": [
+              {
+                "text": "OK, and leave the transaction open to check the result.",
+                "reply": "That is how the morning began: an open transaction that holds locks."
+              },
+              {
+                "text": "OK, but start it at 7:00, before the members come.",
+                "reply": "It takes 90 minutes and holds its locks until the end. At 8:00, members cannot change their bookings."
+              },
+              {
+                "text": "Do it in small batches, each saved on its own.",
+                "reply": "Each batch holds its locks for less than a second."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_s34_0001",
+      "type": "fillBlank",
+      "unitId": "s34",
+      "concepts": [
+        "connection-pool"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Connection settings",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        }
+      ],
+      "explanation": "Count the pools of all servers together, and leave some connections for other programs.",
+      "payload": {
+        "prompt": "A school portal runs on 6 servers. Each has a pool of 15 connections. The database allows 100. Do the math.",
+        "text": "6 x 15 = {{0}} connections. {{1}} are left for backups and reports. With 8 servers it would be {{2}}, which is too many.",
+        "blanks": [
+          {
+            "accepted": [
+              "90"
+            ]
+          },
+          {
+            "accepted": [
+              "10"
+            ]
+          },
+          {
+            "accepted": [
+              "120"
+            ]
+          }
+        ],
+        "wordBank": [
+          "75",
+          "10",
+          "21",
+          "100",
+          "90",
+          "120"
+        ]
+      }
+    },
+    {
+      "id": "fb_s34_0002",
+      "type": "fillBlank",
+      "unitId": "s34",
+      "concepts": [
+        "restore-test"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Well-Architected: Disaster recovery objectives",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html"
+        }
+      ],
+      "explanation": "The loss is counted back to the last backup. The waiting time is counted forward from the crash.",
+      "payload": {
+        "prompt": "A hotel makes a backup at 03:00 every night. It has no log of changes. The disk breaks at 11:00. The restore takes 2 hours. Fill in the times.",
+        "text": "Bookings made between 03:00 and {{0}} are lost. That is {{1}} hours. If the restore starts at once, the hotel works again at {{2}}.",
+        "blanks": [
+          {
+            "accepted": [
+              "11:00"
+            ]
+          },
+          {
+            "accepted": [
+              "8"
+            ]
+          },
+          {
+            "accepted": [
+              "13:00"
+            ]
+          }
+        ],
+        "wordBank": [
+          "2",
+          "11:00",
+          "05:00",
+          "03:00",
+          "8",
+          "13:00"
+        ]
+      }
+    },
+    {
+      "id": "fb_s34_0003",
+      "type": "fillBlank",
+      "unitId": "s34",
+      "concepts": [
+        "db-diagnosis"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Connection settings",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        },
+        {
+          "label": "node-postgres Docs: Pooling",
+          "url": "https://node-postgres.com/features/pooling"
+        }
+      ],
+      "explanation": "12 x 8 = 96 is just under 100. If other programs need more than 4 connections, choose an even smaller pool.",
+      "payload": {
+        "prompt": "Last check: the gym adds servers for next Monday. The database allows 100 connections. Fill in the numbers.",
+        "text": "9 servers with a pool of 10 can open {{0}} connections. With 12 servers it would be {{1}}, so each pool should be at most {{2}}.",
+        "blanks": [
+          {
+            "accepted": [
+              "90"
+            ]
+          },
+          {
+            "accepted": [
+              "120"
+            ]
+          },
+          {
+            "accepted": [
+              "8"
+            ]
+          }
+        ],
+        "wordBank": [
+          "12",
+          "8",
+          "22",
+          "90",
+          "100",
+          "120"
+        ]
+      }
+    },
+    {
+      "id": "mc_s34_0001",
+      "type": "multipleChoice",
+      "unitId": "s34",
+      "concepts": [
+        "db-diagnosis"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Monitoring statistics",
+          "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+        }
+      ],
+      "explanation": "The query is not reading anything yet. It stands in line, so a faster way to read does not help it.",
+      "payload": {
+        "prompt": "A query has been running for 8 minutes. Its state is \"waiting for lock\". What helps?",
+        "options": [
+          "Give the database faster disks",
+          "Find the connection that holds the lock",
+          "Add an index for this query"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "mc_s34_0002",
+      "type": "multipleChoice",
+      "unitId": "s34",
+      "concepts": [
+        "online-migration"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: CREATE INDEX",
+          "url": "https://www.postgresql.org/docs/current/sql-createindex.html"
+        }
+      ],
+      "explanation": "In PostgreSQL, a normal index build blocks writes until it is done. The background build is slower but lets them through.",
+      "payload": {
+        "prompt": "You need a new index on the parcel table. A normal build takes 6 minutes. What happens to drivers who save a parcel in that time?",
+        "options": [
+          "Their parcels are saved, but without an id",
+          "Nothing, an index only affects reading",
+          "They wait, unless you build it in the background"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "ord_s34_0001",
+      "type": "orderSteps",
+      "unitId": "s34",
+      "concepts": [
+        "restore-test"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Data integrity",
+          "url": "https://sre.google/sre-book/data-integrity/"
+        }
+      ],
+      "explanation": "The test runs beside the real database and changes nothing in it. On a bad day, add the time to notice the problem and to get a new server.",
+      "payload": {
+        "prompt": "Put the steps of a restore test in order.",
+        "items": [
+          "The count is right, so open the app on the test data",
+          "Count the rows: about as many as in the real database?",
+          "Write down how long it took",
+          "Start an empty test server",
+          "Load the newest backup into it"
+        ],
+        "correctOrder": [
+          3,
+          4,
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "ord_s34_0002",
+      "type": "orderSteps",
+      "unitId": "s34",
+      "concepts": [
+        "online-migration"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: ALTER TABLE",
+          "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+        },
+        {
+          "label": "Martin Fowler: Parallel Change",
+          "url": "https://martinfowler.com/bliki/ParallelChange.html"
+        }
+      ],
+      "explanation": "If you make it required too early, old code cannot save parcels, and if you fill too early, new gaps appear. The last step can read the whole table under a lock, so ask the agent for a way that does not block.",
+      "payload": {
+        "prompt": "Every parcel needs a new column \"country\". Old code is still running. Put the steps in the safe order.",
+        "items": [
+          "Add the column, empty",
+          "New code writes country for new parcels",
+          "Check that no parcel is empty",
+          "Make the column required",
+          "Fill the old parcels in small batches"
+        ],
+        "correctOrder": [
+          0,
+          1,
+          4,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "rq_s34_0001",
+      "type": "runQuery",
+      "unitId": "s34",
+      "concepts": [
+        "db-diagnosis"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Error reporting and logging",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-logging.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Sorting Rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        }
+      ],
+      "explanation": "Find seats costs 2,700,000 ms, about 45 minutes. The year report has the slowest single run, but it ran only twice.",
+      "payload": {
+        "prompt": "Here the log notes every query, fast ones too. Which one costs the database the most time in total? Put it on top.",
+        "tables": [
+          {
+            "name": "slow_log",
+            "columns": [
+              "query",
+              "calls",
+              "avg_ms"
+            ],
+            "rows": [
+              [
+                "find seats",
+                "9000",
+                "300"
+              ],
+              [
+                "year report",
+                "2",
+                "40000"
+              ],
+              [
+                "login",
+                "5000",
+                "20"
+              ],
+              [
+                "send tickets",
+                "600",
+                "900"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT query, {{0}} AS total_ms",
+          "FROM slow_log",
+          "ORDER BY total_ms {{1}};"
+        ],
+        "slots": [
+          {
+            "options": [
+              "avg_ms",
+              "calls * avg_ms",
+              "calls"
+            ]
+          },
+          {
+            "options": [
+              "ASC",
+              "DESC"
+            ]
+          }
+        ],
+        "answer": [
+          1,
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "query",
+              "total_ms"
+            ],
+            "rows": [
+              [
+                "login",
+                "20"
+              ],
+              [
+                "find seats",
+                "300"
+              ],
+              [
+                "send tickets",
+                "900"
+              ],
+              [
+                "year report",
+                "40000"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "query",
+              "total_ms"
+            ],
+            "rows": [
+              [
+                "year report",
+                "40000"
+              ],
+              [
+                "send tickets",
+                "900"
+              ],
+              [
+                "find seats",
+                "300"
+              ],
+              [
+                "login",
+                "20"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "query",
+              "total_ms"
+            ],
+            "rows": [
+              [
+                "year report",
+                "80000"
+              ],
+              [
+                "login",
+                "100000"
+              ],
+              [
+                "send tickets",
+                "540000"
+              ],
+              [
+                "find seats",
+                "2700000"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "query",
+              "total_ms"
+            ],
+            "rows": [
+              [
+                "find seats",
+                "2700000"
+              ],
+              [
+                "send tickets",
+                "540000"
+              ],
+              [
+                "login",
+                "100000"
+              ],
+              [
+                "year report",
+                "80000"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              0
+            ],
+            "columns": [
+              "query",
+              "total_ms"
+            ],
+            "rows": [
+              [
+                "year report",
+                "2"
+              ],
+              [
+                "send tickets",
+                "600"
+              ],
+              [
+                "login",
+                "5000"
+              ],
+              [
+                "find seats",
+                "9000"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              1
+            ],
+            "columns": [
+              "query",
+              "total_ms"
+            ],
+            "rows": [
+              [
+                "find seats",
+                "9000"
+              ],
+              [
+                "login",
+                "5000"
+              ],
+              [
+                "send tickets",
+                "600"
+              ],
+              [
+                "year report",
+                "2"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s34_0002",
+      "type": "runQuery",
+      "unitId": "s34",
+      "concepts": [
+        "db-diagnosis"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Monitoring statistics",
+          "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Querying a Table",
+          "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+        }
+      ],
+      "explanation": "The admin tool opened a transaction 39 minutes ago. One minute later, the first query began to wait.",
+      "payload": {
+        "prompt": "Many queries wait for a lock. Find the connection that holds it: it does nothing, but its transaction is still open.",
+        "tables": [
+          {
+            "name": "activity",
+            "columns": [
+              "id",
+              "program",
+              "state",
+              "minutes"
+            ],
+            "rows": [
+              [
+                "41",
+                "website",
+                "working",
+                "0"
+              ],
+              [
+                "42",
+                "website",
+                "waiting for lock",
+                "38"
+              ],
+              [
+                "43",
+                "website",
+                "waiting for lock",
+                "21"
+              ],
+              [
+                "57",
+                "admin tool",
+                "idle in transaction",
+                "39"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT id, program, minutes",
+          "FROM activity",
+          "WHERE state = {{0}}",
+          "ORDER BY minutes DESC;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "'working'",
+              "'idle in transaction'",
+              "'waiting for lock'"
+            ]
+          }
+        ],
+        "answer": [
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0
+            ],
+            "columns": [
+              "id",
+              "program",
+              "minutes"
+            ],
+            "rows": [
+              [
+                "41",
+                "website",
+                "0"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1
+            ],
+            "columns": [
+              "id",
+              "program",
+              "minutes"
+            ],
+            "rows": [
+              [
+                "57",
+                "admin tool",
+                "39"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2
+            ],
+            "columns": [
+              "id",
+              "program",
+              "minutes"
+            ],
+            "rows": [
+              [
+                "42",
+                "website",
+                "38"
+              ],
+              [
+                "43",
+                "website",
+                "21"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s34_0003",
+      "type": "runQuery",
+      "unitId": "s34",
+      "concepts": [
+        "online-migration"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Comparison Functions and Operators",
+          "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+        },
+        {
+          "label": "PostgreSQL Docs: LIMIT and OFFSET",
+          "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+        }
+      ],
+      "explanation": "NULL means \"no value\", and it is tested with IS NULL. \"= NULL\" is not true for any row, so the job would think it is finished.",
+      "payload": {
+        "prompt": "Write the query that finds the next batch of 3 parcels to fill, in the order of their ids.",
+        "tables": [
+          {
+            "name": "parcels",
+            "columns": [
+              "id",
+              "city",
+              "country"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome",
+                "IT"
+              ],
+              [
+                "2",
+                "Oslo",
+                "NO"
+              ],
+              [
+                "3",
+                "Paris",
+                "NULL"
+              ],
+              [
+                "4",
+                "Bonn",
+                "NULL"
+              ],
+              [
+                "5",
+                "Lima",
+                "PE"
+              ],
+              [
+                "6",
+                "Bern",
+                "NULL"
+              ],
+              [
+                "7",
+                "Kyiv",
+                "NULL"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT id, city",
+          "FROM parcels",
+          "WHERE country {{0}}",
+          "ORDER BY id",
+          "LIMIT 3;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "IS NULL",
+              "= NULL",
+              "IS NOT NULL"
+            ]
+          }
+        ],
+        "answer": [
+          0
+        ],
+        "results": [
+          {
+            "picks": [
+              0
+            ],
+            "columns": [
+              "id",
+              "city"
+            ],
+            "rows": [
+              [
+                "3",
+                "Paris"
+              ],
+              [
+                "4",
+                "Bonn"
+              ],
+              [
+                "6",
+                "Bern"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1
+            ],
+            "columns": [
+              "id",
+              "city"
+            ],
+            "rows": []
+          },
+          {
+            "picks": [
+              2
+            ],
+            "columns": [
+              "id",
+              "city"
+            ],
+            "rows": [
+              [
+                "1",
+                "Rome"
+              ],
+              [
+                "2",
+                "Oslo"
+              ],
+              [
+                "5",
+                "Lima"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s34_0004",
+      "type": "runQuery",
+      "unitId": "s34",
+      "concepts": [
+        "optimistic-locking"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Handling concurrency conflicts",
+          "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+        },
+        {
+          "label": "PostgreSQL Docs: Joins Between Tables",
+          "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+        }
+      ],
+      "explanation": "Cleo and Dan have the newest version. Ben opened version 3, and event 7 is at version 4 now.",
+      "payload": {
+        "prompt": "Three people press Save. Each form remembers the version it was opened with. Find the saves that are still allowed.",
+        "tables": [
+          {
+            "name": "events",
+            "columns": [
+              "id",
+              "title",
+              "version"
+            ],
+            "rows": [
+              [
+                "7",
+                "Street fair",
+                "4"
+              ],
+              [
+                "8",
+                "Book market",
+                "2"
+              ]
+            ]
+          },
+          {
+            "name": "saves",
+            "columns": [
+              "person",
+              "event_id",
+              "opened_version"
+            ],
+            "rows": [
+              [
+                "Ben",
+                "7",
+                "3"
+              ],
+              [
+                "Cleo",
+                "7",
+                "4"
+              ],
+              [
+                "Dan",
+                "8",
+                "2"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT person, title",
+          "FROM saves",
+          "JOIN events ON events.id = event_id",
+          "WHERE opened_version {{0}} version",
+          "ORDER BY person;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "=",
+              "<=",
+              "<"
+            ]
+          }
+        ],
+        "answer": [
+          0
+        ],
+        "results": [
+          {
+            "picks": [
+              0
+            ],
+            "columns": [
+              "person",
+              "title"
+            ],
+            "rows": [
+              [
+                "Cleo",
+                "Street fair"
+              ],
+              [
+                "Dan",
+                "Book market"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1
+            ],
+            "columns": [
+              "person",
+              "title"
+            ],
+            "rows": [
+              [
+                "Ben",
+                "Street fair"
+              ],
+              [
+                "Cleo",
+                "Street fair"
+              ],
+              [
+                "Dan",
+                "Book market"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2
+            ],
+            "columns": [
+              "person",
+              "title"
+            ],
+            "rows": [
+              [
+                "Ben",
+                "Street fair"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s34_0005",
+      "type": "runQuery",
+      "unitId": "s34",
+      "concepts": [
+        "db-diagnosis"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Monitoring statistics",
+          "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+        }
+      ],
+      "explanation": "The import tool opened a transaction 15 minutes ago and never finished it. Bookings have been waiting since then.",
+      "payload": {
+        "prompt": "First look at what is going on right now. Find the connection that is open but does nothing.",
+        "tables": [
+          {
+            "name": "activity",
+            "columns": [
+              "id",
+              "program",
+              "state",
+              "minutes"
+            ],
+            "rows": [
+              [
+                "11",
+                "booking",
+                "waiting for lock",
+                "14"
+              ],
+              [
+                "12",
+                "booking",
+                "waiting for lock",
+                "13"
+              ],
+              [
+                "19",
+                "import tool",
+                "idle in transaction",
+                "15"
+              ],
+              [
+                "23",
+                "reports",
+                "working",
+                "2"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT id, program",
+          "FROM activity",
+          "WHERE state {{0}}",
+          "ORDER BY minutes DESC;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "= 'working'",
+              "= 'idle in transaction'",
+              "LIKE 'waiting%'"
+            ]
+          }
+        ],
+        "answer": [
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0
+            ],
+            "columns": [
+              "id",
+              "program"
+            ],
+            "rows": [
+              [
+                "23",
+                "reports"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1
+            ],
+            "columns": [
+              "id",
+              "program"
+            ],
+            "rows": [
+              [
+                "19",
+                "import tool"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2
+            ],
+            "columns": [
+              "id",
+              "program"
+            ],
+            "rows": [
+              [
+                "11",
+                "booking"
+              ],
+              [
+                "12",
+                "booking"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s34_0001",
+      "type": "systemDesign",
+      "unitId": "s34",
+      "concepts": [
+        "connection-pool"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Connection settings",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        },
+        {
+          "label": "PgBouncer: Features",
+          "url": "https://www.pgbouncer.org/features.html"
+        }
+      ],
+      "explanation": "A pool inside each copy cannot help when there are hundreds of copies. One shared pool in front of the database can.",
+      "payload": {
+        "mode": "build",
+        "prompt": "A photo app runs as many tiny copies that start and stop all day. Finish the design.",
+        "facts": [
+          "Up to 400 copies at the same time",
+          "Each copy opens at least 1 connection",
+          "The database allows 100 connections"
+        ],
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Phones"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "400 small copies"
+          },
+          {
+            "id": "s1",
+            "label": "Between app and database",
+            "accepted": [
+              "pooler"
+            ],
+            "ifWrong": "400 copies ask for 400 connections. 300 of them get an error.",
+            "ifWrongBy": [
+              {
+                "component": "own",
+                "note": "A pool inside each copy is not shared. 400 pools need at least 400 connections."
+              },
+              {
+                "component": "rep",
+                "note": "A backup keeps data safe. It does not share connections."
+              },
+              {
+                "component": "cdn",
+                "note": "It keeps copies of files near users. It does not lend database connections."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Photo data",
+            "detail": "limit: 100"
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "a"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "a"
+          },
+          {
+            "from": "a",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "d"
+          }
+        ],
+        "components": [
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN"
+          },
+          {
+            "id": "own",
+            "kind": "server",
+            "label": "Bigger pool in each copy"
+          },
+          {
+            "id": "pooler",
+            "kind": "gateway",
+            "label": "Shared pool"
+          },
+          {
+            "id": "rep",
+            "kind": "storage",
+            "label": "Nightly backup"
+          }
+        ],
+        "path": [
+          {
+            "node": "u",
+            "note": "400 people open the app"
+          },
+          {
+            "node": "a",
+            "note": "400 copies are running"
+          },
+          {
+            "node": "s1",
+            "note": "Lends out 80 connections in turn"
+          },
+          {
+            "node": "d",
+            "note": "Sees 80 connections, not 400"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s34_0002",
+      "type": "systemDesign",
+      "unitId": "s34",
+      "concepts": [
+        "connection-pool"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Connection settings",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        }
+      ],
+      "explanation": "The email jobs hold 12 x 5 = 60 connections, the website 4 x 10 = 40, and the reports 8. A small pool counts many times if there are many copies.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The database is at its limit. Tap the program that uses the most connections.",
+        "nodes": [
+          {
+            "id": "w",
+            "kind": "server",
+            "label": "Website",
+            "detail": "4 copies, pool of 10"
+          },
+          {
+            "id": "j",
+            "kind": "worker",
+            "label": "Email jobs",
+            "detail": "12 copies, pool of 5"
+          },
+          {
+            "id": "r",
+            "kind": "service",
+            "label": "Reports",
+            "detail": "1 copy, pool of 8"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "108 open"
+          }
+        ],
+        "rows": [
+          [
+            "w",
+            "j",
+            "r"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "w",
+            "to": "d"
+          },
+          {
+            "from": "j",
+            "to": "d"
+          },
+          {
+            "from": "r",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "j"
+        ]
+      }
+    },
+    {
+      "id": "sd_s34_0003",
+      "type": "systemDesign",
+      "unitId": "s34",
+      "concepts": [
+        "restore-test"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Continuous archiving and point-in-time recovery",
+          "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"
+        },
+        {
+          "label": "Google SRE Book: Data integrity",
+          "url": "https://sre.google/sre-book/data-integrity/"
+        }
+      ],
+      "explanation": "A full copy plus the log of changes can bring back a moment that you choose, such as one minute before the bug.",
+      "payload": {
+        "mode": "build",
+        "prompt": "At 14:32 a bug deletes half of all patients. The dentist may lose at most 5 minutes of work. Finish the design.",
+        "facts": [
+          "Full copy every night at 02:00",
+          "The deletion was copied to the replica at once"
+        ],
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Dentist app"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Patient records"
+          },
+          {
+            "id": "r",
+            "kind": "replica",
+            "label": "Replica",
+            "detail": "also half empty"
+          },
+          {
+            "id": "s1",
+            "label": "Saves every change",
+            "accepted": [
+              "log"
+            ],
+            "ifWrong": "The nightly copy brings back 02:00. Twelve hours of work are missing.",
+            "ifWrongBy": [
+              {
+                "component": "rep2",
+                "note": "It copies the deletion too, a moment later."
+              },
+              {
+                "component": "week",
+                "note": "It is even older than the nightly copy."
+              },
+              {
+                "component": "cache",
+                "note": "It holds a few recent answers, not every change since 02:00."
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "kind": "storage",
+            "label": "Nightly copy"
+          },
+          {
+            "id": "n",
+            "kind": "database",
+            "label": "New database",
+            "detail": "as of 14:31"
+          }
+        ],
+        "rows": [
+          [
+            "a"
+          ],
+          [
+            "d",
+            "r"
+          ],
+          [
+            "s1",
+            "b"
+          ],
+          [
+            "n"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "d"
+          },
+          {
+            "from": "d",
+            "to": "r"
+          },
+          {
+            "from": "d",
+            "to": "s1",
+            "dashed": true
+          },
+          {
+            "from": "d",
+            "to": "b",
+            "dashed": true
+          },
+          {
+            "from": "s1",
+            "to": "n"
+          },
+          {
+            "from": "b",
+            "to": "n"
+          }
+        ],
+        "components": [
+          {
+            "id": "rep2",
+            "kind": "replica",
+            "label": "Second replica"
+          },
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "week",
+            "kind": "storage",
+            "label": "Weekly copy"
+          },
+          {
+            "id": "log",
+            "kind": "file",
+            "label": "Log of changes"
+          }
+        ],
+        "path": [
+          {
+            "node": "a",
+            "note": "The bug runs at 14:32"
+          },
+          {
+            "node": "d",
+            "note": "Half of the patients are gone"
+          },
+          {
+            "node": "b",
+            "note": "First restore the copy from 02:00"
+          },
+          {
+            "node": "n",
+            "note": "Now it is as of 02:00"
+          },
+          {
+            "node": "s1",
+            "note": "Repeat all changes until 14:31"
+          },
+          {
+            "node": "n",
+            "note": "All patients are back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s34_0004",
+      "type": "systemDesign",
+      "unitId": "s34",
+      "concepts": [
+        "restore-test"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Data integrity",
+          "url": "https://sre.google/sre-book/data-integrity/"
+        },
+        {
+          "label": "AWS Well-Architected: Secure your backups",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_backing_up_data_secured_backups_data.html"
+        }
+      ],
+      "explanation": "Three copies in one place can be lost together. One copy behind another login stays.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A thief gets into the main account of the dentist and deletes everything in it. Tap the copy that survives.",
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "client",
+            "label": "Thief"
+          },
+          {
+            "id": "m",
+            "kind": "folder",
+            "label": "Main account"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Patient records",
+            "detail": "main account"
+          },
+          {
+            "id": "r",
+            "kind": "replica",
+            "label": "Replica",
+            "detail": "main account"
+          },
+          {
+            "id": "b",
+            "kind": "storage",
+            "label": "Backup A",
+            "detail": "main account"
+          },
+          {
+            "id": "o",
+            "kind": "storage",
+            "label": "Backup B",
+            "detail": "other account"
+          }
+        ],
+        "rows": [
+          [
+            "t"
+          ],
+          [
+            "m"
+          ],
+          [
+            "d",
+            "r",
+            "b"
+          ],
+          [
+            "o"
+          ]
+        ],
+        "links": [
+          {
+            "from": "t",
+            "to": "m"
+          },
+          {
+            "from": "m",
+            "to": "d"
+          },
+          {
+            "from": "m",
+            "to": "r"
+          },
+          {
+            "from": "m",
+            "to": "b"
+          },
+          {
+            "from": "b",
+            "to": "o",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "o"
+        ]
+      }
+    },
+    {
+      "id": "sd_s34_0005",
+      "type": "systemDesign",
+      "unitId": "s34",
+      "concepts": [
+        "db-diagnosis"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Monitoring statistics",
+          "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "explanation": "Follow the arrows: emails wait for the website, and the website waits for refunds. Refunds waits for nobody.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Booking hangs. Tap the program that you have to stop so that the others can go on.",
+        "nodes": [
+          {
+            "id": "w",
+            "kind": "server",
+            "label": "Website",
+            "detail": "waits for Refunds"
+          },
+          {
+            "id": "m",
+            "kind": "worker",
+            "label": "Emails",
+            "detail": "waits for Website"
+          },
+          {
+            "id": "r",
+            "kind": "worker",
+            "label": "Refunds",
+            "detail": "idle in transaction, 25 min"
+          },
+          {
+            "id": "t",
+            "kind": "database",
+            "label": "Table: bookings"
+          }
+        ],
+        "rows": [
+          [
+            "w",
+            "m",
+            "r"
+          ],
+          [
+            "t"
+          ]
+        ],
+        "links": [
+          {
+            "from": "m",
+            "to": "w",
+            "dashed": true
+          },
+          {
+            "from": "w",
+            "to": "r",
+            "dashed": true
+          },
+          {
+            "from": "r",
+            "to": "t"
+          }
+        ],
+        "answerNodeIds": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "sd_s34_0006",
+      "type": "systemDesign",
+      "unitId": "s34",
+      "concepts": [
+        "online-migration"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "PostgreSQL Docs: ALTER TABLE",
+          "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Client connection defaults",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-client.html"
+        },
+        {
+          "label": "Xata: Migrations and exclusive locks",
+          "url": "https://xata.io/blog/migrations-and-exclusive-locks"
+        }
+      ],
+      "explanation": "The change waits for the report, and everyone else lines up behind the change. A waiting limit of 2 seconds would have let the website go on.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The agent adds an empty column. That takes a moment, but now the whole website hangs. Tap the box that everyone else is waiting for in the end.",
+        "nodes": [
+          {
+            "id": "v",
+            "kind": "client",
+            "label": "Visitors",
+            "detail": "wait for the website"
+          },
+          {
+            "id": "w",
+            "kind": "server",
+            "label": "Website",
+            "detail": "waits for the change"
+          },
+          {
+            "id": "a",
+            "kind": "worker",
+            "label": "Add column",
+            "detail": "waits for the report"
+          },
+          {
+            "id": "r",
+            "kind": "service",
+            "label": "Report",
+            "detail": "reading for 12 minutes"
+          }
+        ],
+        "rows": [
+          [
+            "v"
+          ],
+          [
+            "w"
+          ],
+          [
+            "a"
+          ],
+          [
+            "r"
+          ]
+        ],
+        "links": [
+          {
+            "from": "v",
+            "to": "w",
+            "dashed": true
+          },
+          {
+            "from": "w",
+            "to": "a",
+            "dashed": true
+          },
+          {
+            "from": "a",
+            "to": "r",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "sd_s34_0007",
+      "type": "systemDesign",
+      "unitId": "s34",
+      "concepts": [
+        "optimistic-locking"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Handling concurrency conflicts",
+          "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+        }
+      ],
+      "explanation": "The database compares and saves in one step. No other save can slip in between.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "Ben opened the event at version 3. Ana has saved since then. Tap the path of Ben's save.",
+        "facts": [
+          "The version is checked in the UPDATE itself"
+        ],
+        "nodes": [
+          {
+            "id": "b",
+            "kind": "client",
+            "label": "Ben's form",
+            "detail": "opened version 3"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "City website"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Event 7",
+            "detail": "version 4"
+          }
+        ],
+        "rows": [
+          [
+            "b"
+          ],
+          [
+            "s"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "b",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "d"
+          }
+        ],
+        "path": [
+          {
+            "node": "b",
+            "note": "Sends: new address, version 3"
+          },
+          {
+            "node": "s",
+            "note": "Update only if version is still 3"
+          },
+          {
+            "node": "d",
+            "note": "It is 4, so 0 rows change"
+          },
+          {
+            "node": "s",
+            "note": "Notices: 0 rows"
+          },
+          {
+            "node": "b",
+            "note": "Sees Ana's change, then decides"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s34_0008",
+      "type": "systemDesign",
+      "unitId": "s34",
+      "concepts": [
+        "optimistic-locking"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Handling concurrency conflicts",
+          "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "explanation": "A lock fits work that takes milliseconds. When people type for minutes, check the version at the end.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Two editors can open the same page for 20 minutes. Choose what protects their work.",
+        "facts": [
+          "Nobody should have to wait for the other editor",
+          "No change may be lost in silence",
+          "Conflicts are rare: about 2 a week"
+        ],
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "client",
+            "label": "Editor 1"
+          },
+          {
+            "id": "b",
+            "kind": "client",
+            "label": "Editor 2"
+          },
+          {
+            "id": "s1",
+            "label": "Protects the page",
+            "accepted": [
+              "ver"
+            ],
+            "ifWrong": "The second save removes the first, and nobody notices.",
+            "ifWrongBy": [
+              {
+                "component": "row",
+                "note": "Editor 2 waits up to 20 minutes, until editor 1 is done."
+              },
+              {
+                "component": "last",
+                "note": "The first editor's work disappears without a message."
+              },
+              {
+                "component": "ca",
+                "note": "It makes reading faster. It does not compare two changes."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Page text"
+          }
+        ],
+        "rows": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "s1"
+          },
+          {
+            "from": "b",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "d"
+          }
+        ],
+        "components": [
+          {
+            "id": "last",
+            "kind": "item",
+            "label": "Last save wins"
+          },
+          {
+            "id": "ver",
+            "kind": "item",
+            "label": "Version check on save"
+          },
+          {
+            "id": "row",
+            "kind": "key",
+            "label": "Row lock while editing"
+          },
+          {
+            "id": "ca",
+            "kind": "cache",
+            "label": "Cache"
+          }
+        ],
+        "path": [
+          {
+            "node": "a",
+            "note": "Opens version 12"
+          },
+          {
+            "node": "s1",
+            "note": "Notes: version 12"
+          },
+          {
+            "node": "b",
+            "note": "Opens version 12 too and saves"
+          },
+          {
+            "node": "s1",
+            "note": "12 is still right: saved as 13"
+          },
+          {
+            "node": "a",
+            "note": "Saves later, with version 12"
+          },
+          {
+            "node": "s1",
+            "note": "12 is old: asks editor 1 to compare"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s34_0001",
+      "type": "teachCard",
+      "unitId": "s34",
+      "concepts": [
+        "connection-pool"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Connection settings",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        },
+        {
+          "label": "node-postgres Docs: Pooling",
+          "url": "https://node-postgres.com/features/pooling"
+        }
+      ],
+      "payload": {
+        "title": "A connection is not free",
+        "body": "Before a program can ask the database anything, it opens a connection: a line between the two. A school portal opens one for each page view. On the first day of school, it stops working.",
+        "steps": [
+          {
+            "text": "Opening a line takes time: both sides say hello and check the password. For a small query, this can take longer than the query.",
+            "chart": {
+              "kind": "bar",
+              "title": "One page view with a new connection",
+              "unit": "ms",
+              "labels": [
+                "Open the connection",
+                "Run the query"
+              ],
+              "series": [
+                {
+                  "values": [
+                    25,
+                    3
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "A database accepts a limited number of connections, often around 100 unless you change it. Each one uses some of its memory. Number 101 gets an error.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "client",
+                  "label": "160 page views"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "School data",
+                  "detail": "limit: 100"
+                },
+                {
+                  "id": "e",
+                  "kind": "item",
+                  "label": "60 errors",
+                  "detail": "too many connections"
+                }
+              ],
+              "rows": [
+                [
+                  "a"
+                ],
+                [
+                  "d",
+                  "e"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "d"
+                },
+                {
+                  "from": "a",
+                  "to": "e",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "e"
+              ]
+            }
+          },
+          {
+            "text": "A pool opens a few connections once and lends them out. A page view borrows one, runs its query, and gives it back.",
+            "sequence": {
+              "actors": [
+                "Page view",
+                "Pool",
+                "Database"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "borrow a connection"
+                },
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "run the query"
+                },
+                {
+                  "from": 2,
+                  "to": 0,
+                  "text": "the rows",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "give it back"
+                }
+              ]
+            }
+          },
+          {
+            "text": "Every copy of your server has its own pool. Add them up: 8 servers with 20 connections each can open 160. That is more than 100.",
+            "table": {
+              "columns": [
+                "Servers",
+                "Pool size",
+                "Together"
+              ],
+              "rows": [
+                [
+                  "4",
+                  "20",
+                  "80"
+                ],
+                [
+                  "8",
+                  "20",
+                  "160"
+                ],
+                [
+                  "8",
+                  "10",
+                  "80"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "When all connections in a pool are lent out, the next page view waits its turn. A short wait is normal. If code forgets to give connections back, the pool runs empty and everyone waits."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s34_0002",
+      "type": "teachCard",
+      "unitId": "s34",
+      "concepts": [
+        "restore-test"
+      ],
+      "basedOn": [
+        {
+          "label": "AWS Well-Architected: Disaster recovery objectives",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html"
+        },
+        {
+          "label": "Google SRE Book: Data integrity",
+          "url": "https://sre.google/sre-book/data-integrity/"
+        },
+        {
+          "label": "PostgreSQL Docs: Continuous archiving and point-in-time recovery",
+          "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"
+        },
+        {
+          "label": "AWS Well-Architected: Secure your backups",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_backing_up_data_secured_backups_data.html"
+        }
+      ],
+      "payload": {
+        "title": "Two questions about the bad day",
+        "body": "A dentist keeps all patient records in one database, and saves a copy every night at 02:00. On Tuesday at 15:00, the disk breaks. Two questions matter now.",
+        "steps": [
+          {
+            "text": "Question 1: how much is lost? Everything since the last copy: 13 hours. The most you are willing to lose is called the recovery point objective, RPO.",
+            "flow": {
+              "items": [
+                "02:00 backup",
+                "13 hours of work",
+                "15:00 disk breaks"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Question 2: how long until it works again? The longest time you accept is called the recovery time objective, RTO. Copying the data back is only one part of it.",
+            "chart": {
+              "kind": "bar",
+              "title": "Minutes until the dentist can work",
+              "unit": "min",
+              "labels": [
+                "Notice it",
+                "New server",
+                "Copy data back",
+                "Check it"
+              ],
+              "series": [
+                {
+                  "values": [
+                    20,
+                    40,
+                    150,
+                    30
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "To lose less, also save the log: a list of every change, sent away minute by minute. Restore the nightly copy, then repeat the changes up to the moment you choose.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "b",
+                  "kind": "storage",
+                  "label": "Copy",
+                  "detail": "02:00"
+                },
+                {
+                  "id": "l",
+                  "kind": "file",
+                  "label": "Log of changes",
+                  "detail": "02:00 to 14:59"
+                },
+                {
+                  "id": "n",
+                  "kind": "database",
+                  "label": "New database",
+                  "detail": "as of 14:59"
+                }
+              ],
+              "rows": [
+                [
+                  "b",
+                  "l"
+                ],
+                [
+                  "n"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "b",
+                  "to": "n"
+                },
+                {
+                  "from": "l",
+                  "to": "n"
+                }
+              ],
+              "active": [
+                "n"
+              ]
+            }
+          },
+          {
+            "text": "A backup can fail without anyone seeing it: an empty file, a missing table, a lost password. A restore test finds this before the bad day.",
+            "flow": {
+              "items": [
+                "Restore on a test server",
+                "Count the rows",
+                "Open the app",
+                "Write down the time"
+              ]
+            }
+          },
+          {
+            "text": "Keep a copy where a mistake or a thief cannot reach it together with the database, for example under another account."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s34_0003",
+      "type": "teachCard",
+      "unitId": "s34",
+      "concepts": [
+        "db-diagnosis"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Monitoring statistics",
+          "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Error reporting and logging",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-logging.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        }
+      ],
+      "payload": {
+        "title": "Look before you change anything",
+        "body": "A cinema app is fast for a year, and on Friday evening every page takes 8 seconds. Do not restart it at once. First ask the database what is going on.",
+        "steps": [
+          {
+            "text": "The slow query log notes each query that takes longer than a limit you choose, such as 250 ms. Multiply time by number of calls to see which query costs most.",
+            "table": {
+              "name": "slow_log",
+              "columns": [
+                "query",
+                "calls",
+                "avg_ms"
+              ],
+              "rows": [
+                [
+                  "find seats",
+                  "9000",
+                  "300"
+                ],
+                [
+                  "year report",
+                  "2",
+                  "40000"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Find seats: 9,000 x 0.3 s = 2,700 s. Year report: 2 x 40 s = 80 s. The query that looks harmless costs far more.",
+            "chart": {
+              "kind": "bar",
+              "title": "Total time in one hour",
+              "unit": "s",
+              "labels": [
+                "find seats",
+                "year report"
+              ],
+              "series": [
+                {
+                  "values": [
+                    2700,
+                    80
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "Calls times average time"
+            }
+          },
+          {
+            "text": "The list of active queries shows what happens right now. Each line is one connection: is it working, or waiting for someone else?",
+            "table": {
+              "name": "activity",
+              "columns": [
+                "id",
+                "state",
+                "minutes"
+              ],
+              "rows": [
+                [
+                  "41",
+                  "working",
+                  "0"
+                ],
+                [
+                  "42",
+                  "waiting for lock",
+                  "6"
+                ],
+                [
+                  "43",
+                  "waiting for lock",
+                  "6"
+                ]
+              ]
+            },
+            "highlight": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "Working for long often means that it reads too many rows, for example because an index is missing. Waiting for a lock means that another connection holds what it needs.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "item",
+                  "label": "Slow query"
+                },
+                {
+                  "id": "w",
+                  "kind": "item",
+                  "label": "Working",
+                  "detail": "read its plan, check indexes"
+                },
+                {
+                  "id": "l",
+                  "kind": "item",
+                  "label": "Waiting",
+                  "detail": "find who holds the lock"
+                }
+              ],
+              "rows": [
+                [
+                  "s"
+                ],
+                [
+                  "w",
+                  "l"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "s",
+                  "to": "w"
+                },
+                {
+                  "from": "s",
+                  "to": "l"
+                }
+              ]
+            }
+          },
+          {
+            "text": "A common cause of waiting: a program started a transaction, changed a row, and then stopped without finishing. The state is called \"idle in transaction\". It does nothing, and still holds its locks."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s34_0004",
+      "type": "teachCard",
+      "unitId": "s34",
+      "concepts": [
+        "online-migration"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: ALTER TABLE",
+          "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Client connection defaults",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-client.html"
+        },
+        {
+          "label": "GitLab Docs: Batched background migrations",
+          "url": "https://docs.gitlab.com/development/database/batched_background_migrations/"
+        },
+        {
+          "label": "PostgreSQL Docs: CREATE INDEX",
+          "url": "https://www.postgresql.org/docs/current/sql-createindex.html"
+        },
+        {
+          "label": "Xata: Migrations and exclusive locks",
+          "url": "https://xata.io/blog/migrations-and-exclusive-locks"
+        }
+      ],
+      "payload": {
+        "title": "A change can stop everyone",
+        "body": "A parcel service has a table with 20 million parcels. The website reads and writes it all day. Now the table needs a new column.",
+        "steps": [
+          {
+            "text": "To change a table, the database usually needs it alone for a moment: a table lock. If the change is quick, nobody notices. If it has to rewrite 20 million rows, everyone waits.",
+            "table": {
+              "columns": [
+                "Change",
+                "How long it locks"
+              ],
+              "rows": [
+                [
+                  "add an empty column",
+                  "a moment"
+                ],
+                [
+                  "add a column with a different computed value in each row",
+                  "until all rows are rewritten"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "Even a quick change can block. It waits for a long report to finish, and all new queries on this table line up behind it. So set a short waiting limit: give up after 2 seconds and try again later.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "r",
+                  "kind": "service",
+                  "label": "Report",
+                  "detail": "runs for 10 minutes"
+                },
+                {
+                  "id": "a",
+                  "kind": "worker",
+                  "label": "Change",
+                  "detail": "waits for the report"
+                },
+                {
+                  "id": "w",
+                  "kind": "server",
+                  "label": "Website",
+                  "detail": "waits for the change"
+                }
+              ],
+              "rows": [
+                [
+                  "r"
+                ],
+                [
+                  "a"
+                ],
+                [
+                  "w"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "r",
+                  "dashed": true
+                },
+                {
+                  "from": "w",
+                  "to": "a",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "a"
+              ]
+            }
+          },
+          {
+            "text": "Safe way: add, then fill. Add an empty column, let new code write it, and fill the old rows afterwards.",
+            "flow": {
+              "items": [
+                "Add empty column",
+                "New code writes it",
+                "Fill old rows",
+                "Make it required"
+              ]
+            }
+          },
+          {
+            "text": "Fill in small batches. One update of all rows holds its row locks until the end. A batch of 5,000 lets go after a moment.",
+            "chart": {
+              "kind": "bar",
+              "title": "Longest time a row can stay locked",
+              "unit": "s",
+              "labels": [
+                "All at once",
+                "Batches of 5,000"
+              ],
+              "series": [
+                {
+                  "values": [
+                    2400,
+                    0.6
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "20 million rows at 8,333 a second is 2,400 s; 5,000 rows is 0.6 s"
+            }
+          },
+          {
+            "text": "A new index can block writing while it is built. Many databases can build it in the background instead: slower, but the table stays in use."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s34_0005",
+      "type": "teachCard",
+      "unitId": "s34",
+      "concepts": [
+        "optimistic-locking"
+      ],
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Handling concurrency conflicts",
+          "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+        }
+      ],
+      "payload": {
+        "title": "The last one wins, and nobody notices",
+        "body": "Ana and Ben open the same event page of a city website at 10:00. Ana corrects the time, and Ben corrects the address. Both press Save.",
+        "steps": [
+          {
+            "text": "The form sends all fields, so Ben's save brings the old time back. Ana's work is gone, without any error. This is called a lost update.",
+            "sequence": {
+              "actors": [
+                "Ana",
+                "Event 7",
+                "Ben"
+              ],
+              "messages": [
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "time 18:00",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "time 18:00",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "10:05 save time 19:00"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "10:07 save address, time 18:00"
+                }
+              ],
+              "active": 3
+            }
+          },
+          {
+            "text": "Fix: give each row a version number. It goes up by 1 with each save. The form remembers which version it was opened with.",
+            "table": {
+              "name": "events",
+              "columns": [
+                "id",
+                "title",
+                "time",
+                "version"
+              ],
+              "rows": [
+                [
+                  "7",
+                  "Street fair",
+                  "19:00",
+                  "4"
+                ]
+              ]
+            },
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "Save only if the version is still the same. Ben opened version 3, but the row is at version 4 now.",
+            "code": [
+              "UPDATE events",
+              "SET address = 'Main St 5',",
+              "    version = version + 1",
+              "WHERE id = 7 AND version = 3;"
+            ],
+            "highlight": [
+              3
+            ]
+          },
+          {
+            "text": "The database changes 0 rows, and your code checks this number. Ben sees: \"Ana changed this event. Look at her version first.\" Nothing is lost.",
+            "flow": {
+              "items": [
+                "0 rows changed",
+                "Load version 4",
+                "Show both",
+                "Ben decides"
+              ]
+            }
+          },
+          {
+            "text": "This is called optimistic locking: nobody has to wait, and a conflict shows up when saving. It fits when conflicts are rare and people think for minutes between opening and saving."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s34_0006",
+      "type": "teachCard",
+      "unitId": "s34",
+      "concepts": [
+        "db-diagnosis"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Monitoring statistics",
+          "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Explicit Locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "node-postgres Docs: Pooling",
+          "url": "https://node-postgres.com/features/pooling"
+        },
+        {
+          "label": "PostgreSQL Docs: ALTER TABLE",
+          "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+        }
+      ],
+      "payload": {
+        "title": "The gym app hangs",
+        "body": "A gym app is slow every Monday at 8:00, and today it does not answer at all. 4,000 members want to book a class. You and the agent look at the database."
+      }
+    },
+    {
+      "id": "ttl_s34_0001",
+      "type": "tapTheLine",
+      "unitId": "s34",
+      "concepts": [
+        "connection-pool"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "node-postgres Docs: Pooling",
+          "url": "https://node-postgres.com/features/pooling"
+        }
+      ],
+      "explanation": "The return skips db.release(). Put the release in a \"finally\" block, which also runs after an early return or an error.",
+      "payload": {
+        "prompt": "This code borrows a connection. When there are no rows, it does not give it back. Tap the line where it leaves too early.",
+        "code": [
+          "const db = await pool.connect();",
+          "const r = await db.query(sql);",
+          "if (r.rows.length === 0) {",
+          "  return null;",
+          "}",
+          "db.release();",
+          "return r.rows;"
+        ],
+        "answerLines": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "ttl_s34_0002",
+      "type": "tapTheLine",
+      "unitId": "s34",
+      "concepts": [
+        "optimistic-locking"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Handling concurrency conflicts",
+          "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+        }
+      ],
+      "explanation": "rowCount says how many rows were changed. 0 means that no row had this id and this version.",
+      "payload": {
+        "prompt": "This code saves an event. Tap the line that notices that someone else was faster.",
+        "code": [
+          "const r = await db.query(",
+          "  updateSql, [address, id, version]);",
+          "if (r.rowCount === 0) {",
+          "  return showConflict(id);",
+          "}",
+          "return showSaved(id);"
+        ],
+        "answerLines": [
+          2
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "id": "sd_s36_0005",
+  "type": "systemDesign",
+  "unitId": "s36",
+  "concepts": [
+    "open-connections"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Socket.IO Docs: Redis adapter",
+      "url": "https://socket.io/docs/v4/redis-adapter/"
+    }
+  ],
+  "explanation": "Each server can only write to its own lines. The channel gives all of them the same warning.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Only phones on server A got the earthquake warning. Finish the design.",
+    "facts": [
+      "Every server holds a part of the phones",
+      "Each server must get each warning"
+    ],
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Quake detector"
+      },
+      {
+        "id": "s1",
+        "label": "Passes the warning on",
+        "accepted": [
+          "chan"
+        ],
+        "ifWrong": "The detector reaches one server, and the others hear nothing.",
+        "ifWrongBy": [
+          {
+            "component": "job",
+            "note": "One server takes the warning. The phones on the other server get nothing."
+          },
+          {
+            "component": "lb",
+            "note": "It picks one server for each request. The other one gets no warning."
+          },
+          {
+            "component": "mem",
+            "note": "Server B cannot look into the memory of server A."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B"
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phones on A"
+      },
+      {
+        "id": "q",
+        "kind": "client",
+        "label": "Phones on B"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "p",
+        "q"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "a",
+        "to": "p"
+      },
+      {
+        "from": "b",
+        "to": "q"
+      }
+    ],
+    "components": [
+      {
+        "id": "job",
+        "kind": "queue",
+        "label": "Job queue: one takes it"
+      },
+      {
+        "id": "mem",
+        "kind": "cache",
+        "label": "Memory of server A"
+      },
+      {
+        "id": "chan",
+        "kind": "queue",
+        "label": "Channel: copy to all"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      }
+    ],
+    "path": [
+      {
+        "node": "w",
+        "note": "\"Strong quake near Izmir\""
+      },
+      {
+        "node": "s1",
+        "note": "Copies it to every server"
+      },
+      {
+        "node": "a",
+        "note": "Writes to its open lines"
+      },
+      {
+        "node": "p",
+        "note": "Warned"
+      },
+      {
+        "node": "a",
+        "note": "Done"
+      },
+      {
+        "node": "s1",
+        "note": "The same warning, second copy"
+      },
+      {
+        "node": "b",
+        "note": "Writes to its own lines"
+      },
+      {
+        "node": "q",
+        "note": "Warned too"
+      }
+    ]
+  }
+}

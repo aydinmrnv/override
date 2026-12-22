@@ -1,0 +1,153 @@
+{
+  "id": "sd_s33_0002",
+  "type": "systemDesign",
+  "unitId": "s33",
+  "concepts": [
+    "text-normalization"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Full Text Search, Introduction",
+      "url": "https://www.postgresql.org/docs/current/textsearch-intro.html"
+    },
+    {
+      "label": "PostgreSQL Docs: pg_trgm",
+      "url": "https://www.postgresql.org/docs/current/pgtrgm.html"
+    }
+  ],
+  "explanation": "First bring the search into the same form as the index. Look for similar spellings when nothing matches.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A repair site finds nothing for \"Repairing\" and nothing for \"wrensh\". Finish the path of a search.",
+    "facts": [
+      "The index holds lowercase stems, such as repair and wrench",
+      "Stemming does not fix typos"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "s1",
+        "label": "First, for every search",
+        "accepted": [
+          "steps"
+        ],
+        "ifWrong": "\"Repairing\" does not match \"repair\".",
+        "ifWrongBy": [
+          {
+            "component": "up",
+            "note": "\"REPAIRING\" does not match \"repair\" either. The index is lowercase."
+          },
+          {
+            "component": "cache",
+            "note": "It keeps old answers. The answer for \"Repairing\" was: nothing found."
+          },
+          {
+            "component": "near",
+            "note": "This helps with typos, but first the word needs the same form as the index."
+          }
+        ]
+      },
+      {
+        "id": "i",
+        "kind": "folder",
+        "label": "Word index"
+      },
+      {
+        "id": "s2",
+        "label": "If nothing was found",
+        "accepted": [
+          "near"
+        ],
+        "ifWrong": "\"wrensh\" still finds nothing.",
+        "ifWrongBy": [
+          {
+            "component": "steps",
+            "note": "It already ran. \"wrensh\" has a wrong letter, not a different ending."
+          },
+          {
+            "component": "up",
+            "note": "Capital letters do not repair a wrong letter."
+          },
+          {
+            "component": "cache",
+            "note": "It would only remember that nothing was found."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "i"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "i"
+      },
+      {
+        "from": "i",
+        "to": "s2",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "steps",
+        "kind": "worker",
+        "label": "Lowercase + stem"
+      },
+      {
+        "id": "up",
+        "kind": "worker",
+        "label": "Make all capitals"
+      },
+      {
+        "id": "near",
+        "kind": "worker",
+        "label": "Find similar words"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Types: Wrensh"
+      },
+      {
+        "node": "s1",
+        "note": "Makes it lowercase: wrensh"
+      },
+      {
+        "node": "i",
+        "note": "No such word"
+      },
+      {
+        "node": "s2",
+        "note": "Suggests: Did you mean wrench?"
+      }
+    ]
+  }
+}

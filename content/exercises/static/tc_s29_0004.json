@@ -1,0 +1,186 @@
+{
+  "id": "tc_s29_0004",
+  "type": "teachCard",
+  "unitId": "s29",
+  "concepts": [
+    "video-delivery"
+  ],
+  "basedOn": [
+    {
+      "label": "RFC 8216: HTTP Live Streaming",
+      "url": "https://www.rfc-editor.org/rfc/rfc8216"
+    },
+    {
+      "label": "MDN: Setting up adaptive streaming media sources",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery/Setting_up_adaptive_streaming_media_sources"
+    },
+    {
+      "label": "Apple Developer: HTTP Live Streaming",
+      "url": "https://developer.apple.com/streaming/"
+    }
+  ],
+  "payload": {
+    "title": "Several qualities, small pieces",
+    "body": "A dance school puts lessons online. Some people watch on a TV at home, others on a phone in a train. The video should keep playing for both.",
+    "steps": [
+      {
+        "text": "The bit rate says how much data one second of video needs (8 Mbit are 1 MB). This train delivers 3 Mbit a second. High quality needs 5, so it would stop again and again.",
+        "chart": {
+          "kind": "bar",
+          "title": "Mbit per second",
+          "labels": [
+            "High needs",
+            "Medium needs",
+            "Low needs",
+            "Train delivers"
+          ],
+          "series": [
+            {
+              "values": [
+                5,
+                2.5,
+                0.8,
+                3
+              ]
+            }
+          ],
+          "basis": "example"
+        },
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "So a worker makes several qualities of each lesson, before anyone watches. This is called transcoding. It takes time, so it runs behind a queue.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "o",
+              "kind": "storage",
+              "label": "Original lesson"
+            },
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "Queue"
+            },
+            {
+              "id": "w",
+              "kind": "worker",
+              "label": "Transcoding worker"
+            },
+            {
+              "id": "h",
+              "kind": "item",
+              "label": "High",
+              "detail": "5 Mbit/s"
+            },
+            {
+              "id": "m",
+              "kind": "item",
+              "label": "Medium",
+              "detail": "2.5 Mbit/s"
+            },
+            {
+              "id": "l",
+              "kind": "item",
+              "label": "Low",
+              "detail": "0.8 Mbit/s"
+            }
+          ],
+          "rows": [
+            [
+              "o"
+            ],
+            [
+              "q"
+            ],
+            [
+              "w"
+            ],
+            [
+              "h",
+              "m",
+              "l"
+            ]
+          ],
+          "links": [
+            {
+              "from": "o",
+              "to": "q"
+            },
+            {
+              "from": "q",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "h"
+            },
+            {
+              "from": "w",
+              "to": "m"
+            },
+            {
+              "from": "w",
+              "to": "l"
+            }
+          ],
+          "active": [
+            "w"
+          ]
+        }
+      },
+      {
+        "text": "Each quality is cut into segments: small files of a few seconds. A playlist is a text file that lists them.",
+        "code": [
+          "medium, 2.5 Mbit/s",
+          "  seg1.ts   seconds 0 to 6",
+          "  seg2.ts   seconds 6 to 12",
+          "  seg3.ts   seconds 12 to 18"
+        ]
+      },
+      {
+        "text": "The player measures how fast the segments arrive. Before each segment, it can choose another quality. In the tunnel it takes low, and after the tunnel it goes up again.",
+        "sequence": {
+          "actors": [
+            "Player",
+            "CDN"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "medium, segment 1"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "arrives fast enough",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "medium, segment 2"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "arrives slowly (tunnel)",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "low, segment 3"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Segments are normal files, so a CDN (servers around the world that keep copies) can deliver them from a place near the viewer."
+      }
+    ]
+  }
+}

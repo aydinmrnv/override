@@ -1,0 +1,73 @@
+{
+  "id": "drv_s28_0002",
+  "type": "driveAgent",
+  "unitId": "s28",
+  "concepts": [
+    "mixed-feed"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "High Scalability: The architecture Twitter uses to deal with 150M active users",
+      "url": "https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/"
+    }
+  ],
+  "explanation": "Choose the limit by measuring, and cache what millions of people read.",
+  "payload": {
+    "task": "The agent builds the mixed way.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "accounts by followers\n0 to 10,000: 99.9%\nmore than 1 million: 40 accounts"
+          },
+          {
+            "kind": "says",
+            "text": "Which accounts count as big?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Start with 1 million. Measure, then adjust the limit.",
+            "reply": "Posts of 40 accounts are added on opening. At 100,000 lists a second, any other post is spread in 10 seconds or less."
+          },
+          {
+            "text": "Accounts with a verified badge, because these are famous.",
+            "reply": "A baker with 300 followers has a badge. A cat with 9 million has none."
+          },
+          {
+            "text": "All accounts, so there is one rule for everybody.",
+            "reply": "Now each feed looks up hundreds of accounts on each open. The ready lists are gone."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "singer's list: 900,000 reads a minute\nall go to the database"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Show her posts only to people who open her page.",
+            "reply": "Her fans follow her to see the posts in their feed."
+          },
+          {
+            "text": "Keep her newest posts in a cache.",
+            "reply": "All readers need the same short list. The database is asked once in a while."
+          },
+          {
+            "text": "Copy her posts into the lists of her followers after all.",
+            "reply": "That is 50 million writes per post again."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "id": "sd_s27_0005",
+  "type": "systemDesign",
+  "unitId": "s27",
+  "concepts": [
+    "waiting-room"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "AWS Architecture Blog: Build a virtual waiting room",
+      "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+    }
+  ],
+  "explanation": "The waiting room controls how many people enter. The pass check makes sure that the line cannot be skipped.",
+  "payload": {
+    "mode": "build",
+    "prompt": "60,000 parents come at 9:00. Protect the booking site, and make sure that nobody can skip the line.",
+    "facts": [
+      "The site can handle 500 people at once",
+      "The address of the booking page is known"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Parents"
+      },
+      {
+        "id": "s1",
+        "label": "Catches the rush",
+        "accepted": [
+          "room"
+        ],
+        "ifWrong": "All 60,000 reach the site in the first minute.",
+        "ifWrongBy": [
+          {
+            "component": "pass",
+            "note": "Nobody has a pass yet, because nothing hands them out in order."
+          },
+          {
+            "component": "srv",
+            "note": "Now there is room for 1,000. But 60,000 are coming."
+          },
+          {
+            "component": "rep",
+            "note": "It takes over some database reads. The site still gets all 60,000."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "For each request",
+        "accepted": [
+          "pass"
+        ],
+        "ifWrong": "People share the direct link and walk past the line.",
+        "ifWrongBy": [
+          {
+            "component": "room",
+            "note": "A line only works if the door behind it is closed for everybody else."
+          },
+          {
+            "component": "srv",
+            "note": "It answers people who skipped the line, too."
+          },
+          {
+            "component": "rep",
+            "note": "It copies the database. It does not check who may enter."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Booking site",
+        "detail": "500 at once"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Places"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "pass",
+        "kind": "key",
+        "label": "Pass check"
+      },
+      {
+        "id": "srv",
+        "kind": "server",
+        "label": "One more server"
+      },
+      {
+        "id": "room",
+        "kind": "queue",
+        "label": "Waiting room"
+      },
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Read replica"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Open the page at 9:00"
+      },
+      {
+        "node": "s1",
+        "note": "Gives numbers, lets in 100 a minute"
+      },
+      {
+        "node": "s2",
+        "note": "This pass is valid until 9:20"
+      },
+      {
+        "node": "s",
+        "note": "Shows the free places"
+      },
+      {
+        "node": "d",
+        "note": "One place is booked"
+      }
+    ]
+  }
+}

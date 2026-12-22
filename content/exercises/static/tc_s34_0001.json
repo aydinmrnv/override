@@ -1,0 +1,158 @@
+{
+  "id": "tc_s34_0001",
+  "type": "teachCard",
+  "unitId": "s34",
+  "concepts": [
+    "connection-pool"
+  ],
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Connection settings",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+    },
+    {
+      "label": "node-postgres Docs: Pooling",
+      "url": "https://node-postgres.com/features/pooling"
+    }
+  ],
+  "payload": {
+    "title": "A connection is not free",
+    "body": "Before a program can ask the database anything, it opens a connection: a line between the two. A school portal opens one for each page view. On the first day of school, it stops working.",
+    "steps": [
+      {
+        "text": "Opening a line takes time: both sides say hello and check the password. For a small query, this can take longer than the query.",
+        "chart": {
+          "kind": "bar",
+          "title": "One page view with a new connection",
+          "unit": "ms",
+          "labels": [
+            "Open the connection",
+            "Run the query"
+          ],
+          "series": [
+            {
+              "values": [
+                25,
+                3
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "A database accepts a limited number of connections, often around 100 unless you change it. Each one uses some of its memory. Number 101 gets an error.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "client",
+              "label": "160 page views"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "School data",
+              "detail": "limit: 100"
+            },
+            {
+              "id": "e",
+              "kind": "item",
+              "label": "60 errors",
+              "detail": "too many connections"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "d",
+              "e"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "d"
+            },
+            {
+              "from": "a",
+              "to": "e",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "e"
+          ]
+        }
+      },
+      {
+        "text": "A pool opens a few connections once and lends them out. A page view borrows one, runs its query, and gives it back.",
+        "sequence": {
+          "actors": [
+            "Page view",
+            "Pool",
+            "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "borrow a connection"
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "run the query"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "the rows",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "give it back"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Every copy of your server has its own pool. Add them up: 8 servers with 20 connections each can open 160. That is more than 100.",
+        "table": {
+          "columns": [
+            "Servers",
+            "Pool size",
+            "Together"
+          ],
+          "rows": [
+            [
+              "4",
+              "20",
+              "80"
+            ],
+            [
+              "8",
+              "20",
+              "160"
+            ],
+            [
+              "8",
+              "10",
+              "80"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "When all connections in a pool are lent out, the next page view waits its turn. A short wait is normal. If code forgets to give connections back, the pool runs empty and everyone waits."
+      }
+    ]
+  }
+}

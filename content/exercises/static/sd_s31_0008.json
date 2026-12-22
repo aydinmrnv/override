@@ -1,0 +1,83 @@
+{
+  "id": "sd_s31_0008",
+  "type": "systemDesign",
+  "unitId": "s31",
+  "concepts": [
+    "calls-and-relays"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Introduction to WebRTC protocols",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Protocols"
+    },
+    {
+      "label": "freeCodeCamp: How WebRTC scales",
+      "url": "https://www.freecodecamp.org/news/how-webrtc-scales-signaling-nat-traversal-and-the-mesh-sfu-mcu-tradeoff/"
+    }
+  ],
+  "explanation": "The voice travels from Lisbon to Sydney and back. A relay near the callers makes the way short.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Ana and Ben live in the same city, but they hear each other half a second late. Tap the box that makes the way so long.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Ana",
+        "detail": "Lisbon"
+      },
+      {
+        "id": "r",
+        "kind": "server",
+        "label": "Relay",
+        "detail": "Sydney"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ben",
+        "detail": "Lisbon"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Meeting server",
+        "detail": "sends no voice"
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "a",
+        "r",
+        "b"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "a",
+        "dashed": true
+      },
+      {
+        "from": "m",
+        "to": "b",
+        "dashed": true
+      },
+      {
+        "from": "a",
+        "to": "r"
+      },
+      {
+        "from": "r",
+        "to": "b"
+      }
+    ],
+    "answerNodeIds": [
+      "r"
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "drv_s56_0001",
+  "type": "driveAgent",
+  "unitId": "s56",
+  "concepts": [
+    "small-changes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Engineering Practices: Small CLs",
+      "url": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+    },
+    {
+      "label": "GitHub Docs: Helping others review your changes",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/getting-started/helping-others-review-your-changes"
+    }
+  ],
+  "explanation": "Split by purpose, not by file. Parts that need each other can be stacked.",
+  "payload": {
+    "task": "A library wants text messages when a loan is almost due.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "1 pull request\n1,150 lines, 31 files"
+          },
+          {
+            "kind": "says",
+            "text": "Reminders are done. I also changed how all dates are stored."
+          }
+        ],
+        "question": "Your teammate has to review it. What do you ask for?",
+        "choices": [
+          {
+            "text": "Add a note at the top that asks the reviewer to take extra care.",
+            "reply": "The reviewer takes care for 200 lines, then gets tired. 950 lines are left."
+          },
+          {
+            "text": "Two purposes, so two pull requests. Put the dates first.",
+            "reply": "The dates are 240 lines. In them, your teammate finds a wrong time zone."
+          },
+          {
+            "text": "Cut it into 31 pull requests, one for each file.",
+            "reply": "Most of them do not work alone. Nobody can tell what they are for."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The reminders are still 910 lines: settings, sending, and a history page."
+          }
+        ],
+        "question": "What now?",
+        "choices": [
+          {
+            "text": "Stack three: settings, then sending, then the history page.",
+            "reply": "Each part builds on the one before and can be read alone."
+          },
+          {
+            "text": "Delete the tests, so that it gets shorter.",
+            "reply": "It is shorter. Now nothing shows whether the messages are sent."
+          },
+          {
+            "text": "Leave it as it is, because now all the lines have one topic.",
+            "reply": "One topic, and still about three hours of reading."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

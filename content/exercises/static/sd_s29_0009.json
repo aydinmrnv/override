@@ -1,0 +1,157 @@
+{
+  "id": "sd_s29_0009",
+  "type": "systemDesign",
+  "unitId": "s29",
+  "concepts": [
+    "offline-first"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Android Developers: Build an offline-first app",
+      "url": "https://developer.android.com/topic/architecture/data-layer/offline-first"
+    }
+  ],
+  "explanation": "The phone has all it needs to work alone. The outbox brings the changes to the server later.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the ranger app. It has to work for 8 hours without internet.",
+    "facts": [
+      "A note is saved at once, even with no signal",
+      "Nothing is lost when the app is closed"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Screen"
+      },
+      {
+        "id": "s1",
+        "label": "Screen reads from here",
+        "accepted": [
+          "db"
+        ],
+        "ifWrong": "With no signal, the screen has nothing to show.",
+        "ifWrongBy": [
+          {
+            "component": "out",
+            "note": "It holds what must be sent. It does not hold all the notes to show."
+          },
+          {
+            "component": "cdn",
+            "note": "A CDN is on the internet. In the forest, the phone can't reach it."
+          },
+          {
+            "component": "lb",
+            "note": "It is on the internet too, and it stores nothing."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Waits for a connection",
+        "accepted": [
+          "out"
+        ],
+        "ifWrong": "The notes stay on the phone and never reach the server.",
+        "ifWrongBy": [
+          {
+            "component": "db",
+            "note": "It keeps the notes. Something must remember which ones are not sent yet."
+          },
+          {
+            "component": "cdn",
+            "note": "It delivers files to people. It does not collect notes."
+          },
+          {
+            "component": "lb",
+            "note": "It can't hold a note until the signal is back."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "s",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database on phone"
+      },
+      {
+        "id": "out",
+        "kind": "queue",
+        "label": "Outbox on phone"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "\"Owl at the lake\""
+      },
+      {
+        "node": "s1",
+        "note": "Saved on the phone"
+      },
+      {
+        "node": "u",
+        "note": "Shows the owl at once"
+      },
+      {
+        "node": "s1",
+        "note": "The change must also be sent"
+      },
+      {
+        "node": "s2",
+        "note": "Waits for a signal"
+      },
+      {
+        "node": "s",
+        "note": "Receives it at the gate"
+      }
+    ]
+  }
+}

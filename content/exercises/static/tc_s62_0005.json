@@ -1,0 +1,137 @@
+{
+  "id": "tc_s62_0005",
+  "type": "teachCard",
+  "unitId": "s62",
+  "concepts": [
+    "confirm-log-undo"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    }
+  ],
+  "payload": {
+    "title": "Confirm, log, undo",
+    "body": "Small steps can run by themselves. For steps that are costly or hard to take back, put the user in between.",
+    "steps": [
+      {
+        "text": "A landlord's assistant can write to tenants. A confirmation shows exactly what will happen: which action, to whom, with what content.",
+        "note": {
+          "label": "Confirm",
+          "text": "Send to: Kim Berg, flat 4. Text: \"Your rent goes up by 5 euros from May 1.\" [Send] [Cancel]"
+        }
+      },
+      {
+        "text": "Your code builds this screen from the real action, the values that will be used. If the model describes the action in its own words, the words can differ from the action.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "Model"
+            },
+            {
+              "id": "a",
+              "kind": "file",
+              "label": "The action",
+              "detail": "to: all 80 tenants"
+            },
+            {
+              "id": "w",
+              "kind": "file",
+              "label": "Its words",
+              "detail": "\"a note to Kim\""
+            },
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "Confirm screen"
+            }
+          ],
+          "rows": [
+            [
+              "m"
+            ],
+            [
+              "a",
+              "w"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "m",
+              "to": "a"
+            },
+            {
+              "from": "m",
+              "to": "w"
+            },
+            {
+              "from": "a",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "a",
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "The yes counts for this action only. If a value changes later, ask again.",
+        "sequence": {
+          "actors": [
+            "User",
+            "Your code",
+            "Mail service"
+          ],
+          "messages": [
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Send to Kim, 5 euros?"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Yes"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Same values: send"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Now 50 euros? Ask again"
+            }
+          ],
+          "active": 3
+        }
+      },
+      {
+        "text": "Give time to undo where you can. Hold a message for a minute before it leaves, or keep deleted things for 30 days.",
+        "flow": {
+          "items": [
+            "Yes",
+            "Wait 60 seconds, \"Undo\"",
+            "Send"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Write a log: who asked, which action, which values, who said yes, and the result. Without it, it is hard to find out what happened."
+      }
+    ]
+  }
+}

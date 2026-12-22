@@ -1,0 +1,148 @@
+{
+  "id": "tc_s44_0003",
+  "type": "teachCard",
+  "unitId": "s44",
+  "concepts": [
+    "amdahl"
+  ],
+  "basedOn": [
+    {
+      "label": "LLNL: Introduction to Parallel Computing Tutorial",
+      "url": "https://hpc.llnl.gov/documentation/tutorials/introduction-parallel-computing-tutorial"
+    },
+    {
+      "label": "Node.js Docs: Blocking vs Non-Blocking",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/overview-of-blocking-vs-non-blocking"
+    },
+    {
+      "label": "MDN: Promise.all",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+    }
+  ],
+  "payload": {
+    "title": "Why a bigger machine may not help",
+    "body": "A processor (CPU) does the computing. If a job is slow because it computes, more of them can help. Often the job is slow for another reason.",
+    "steps": [
+      {
+        "text": "It waits. This report asks three services, one after the other. The processor has almost nothing to do for 1.5 seconds.",
+        "sequence": {
+          "actors": [
+            "Report",
+            "Services"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "weather?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "after 600 ms",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "traffic?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "after 500 ms",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "events?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "after 400 ms",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "The three questions do not depend on each other. Ask all at once, and you wait only for the slowest answer.",
+        "chart": {
+          "kind": "bar",
+          "title": "Time spent waiting",
+          "unit": "ms",
+          "labels": [
+            "One after the other",
+            "All at once"
+          ],
+          "series": [
+            {
+              "values": [
+                1500,
+                600
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "600 + 500 + 400, against the longest: 600"
+        }
+      },
+      {
+        "text": "Some work cannot be shared. Making a video: 2 seconds to open and close the file, 8 seconds of pictures. Only the pictures can be split between processors.",
+        "chart": {
+          "kind": "line",
+          "title": "Time to make the video",
+          "unit": "s",
+          "labels": [
+            "1",
+            "2",
+            "4",
+            "8",
+            "16"
+          ],
+          "xLabel": "Processors",
+          "series": [
+            {
+              "values": [
+                10.0,
+                6.0,
+                4.0,
+                3.0,
+                2.5
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "2 seconds + 8 seconds / number of processors"
+        }
+      },
+      {
+        "text": "The 2 seconds stay, with any number of processors. So the video can become at most 5 times faster: 10 seconds against 2. This rule is called Amdahl's law.",
+        "chart": {
+          "kind": "parts",
+          "title": "The video with 16 processors",
+          "unit": "s",
+          "labels": [
+            "Cannot be shared",
+            "Shared"
+          ],
+          "series": [
+            {
+              "values": [
+                2,
+                0.5
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "8 seconds / 16 = 0.5 seconds"
+        }
+      },
+      {
+        "text": "So before you pay for more, ask: is it computing or waiting? And which part can really be shared?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "id": "sd_s29_0006",
+  "type": "systemDesign",
+  "unitId": "s29",
+  "concepts": [
+    "file-sync"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Dropbox Engineering: Streaming file synchronization",
+      "url": "https://dropbox.tech/infrastructure/streaming-file-synchronization"
+    },
+    {
+      "label": "Dropbox Help: Conflicted copies",
+      "url": "https://help.dropbox.com/organize/conflicted-copy"
+    }
+  ],
+  "explanation": "The version counts only when all its blocks are stored. So the PC never hears about a version it cannot load.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "The laptop has a new version with one new block. Tap the path until the office PC hears about it.",
+    "facts": [
+      "The server first says which blocks are missing",
+      "A new version is saved only when its blocks are stored"
+    ],
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "client",
+        "label": "Laptop"
+      },
+      {
+        "id": "m",
+        "kind": "server",
+        "label": "Server",
+        "detail": "keeps lists of hashes"
+      },
+      {
+        "id": "b",
+        "kind": "storage",
+        "label": "Block storage"
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Office PC"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "m",
+        "b"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "m"
+      },
+      {
+        "from": "l",
+        "to": "b"
+      },
+      {
+        "from": "m",
+        "to": "p"
+      }
+    ],
+    "path": [
+      {
+        "node": "l",
+        "note": "Sends the new list: a1, x9, c3"
+      },
+      {
+        "node": "m",
+        "note": "Answers: block x9 is missing"
+      },
+      {
+        "node": "l",
+        "note": "Reads block x9 from the disk"
+      },
+      {
+        "node": "b",
+        "note": "Stores block x9"
+      },
+      {
+        "node": "l",
+        "note": "Sends the list again"
+      },
+      {
+        "node": "m",
+        "note": "All blocks are there: saved as version 8"
+      },
+      {
+        "node": "p",
+        "note": "Hears: there is a version 8"
+      }
+    ]
+  }
+}

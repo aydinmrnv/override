@@ -1,0 +1,81 @@
+{
+  "id": "drv_s35_0002",
+  "type": "driveAgent",
+  "unitId": "s35",
+  "concepts": [
+    "https-certificates"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Let's Encrypt: FAQ",
+      "url": "https://letsencrypt.org/docs/faq/"
+    },
+    {
+      "label": "MDN Glossary: TLS",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/TLS"
+    },
+    {
+      "label": "Help Net Security: Let's Encrypt 64-day certificates",
+      "url": "https://www.helpnetsecurity.com/2026/10/12/lets-encrypt-64-day-certificate-lifetime/"
+    }
+  ],
+  "explanation": "A failed check is a warning, not an obstacle. Fix the certificate and let a program renew it.",
+  "payload": {
+    "task": "Your app gets the weather from another server of your team. Since today, each call fails.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Error: certificate has expired"
+          },
+          {
+            "kind": "says",
+            "text": "I can turn off the certificate check in our app. Then the calls work again."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, turn it off. The weather is not secret anyway.",
+            "reply": "Your app now accepts any server that claims to be the weather server."
+          },
+          {
+            "text": "Use HTTP instead of HTTPS for these calls.",
+            "reply": "Now anyone on the way can read and change the answers."
+          },
+          {
+            "text": "Keep the check. Renew the certificate.",
+            "reply": "The calls work, and your app still knows which server it talks to."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Renewed by hand. It is valid for 90 days."
+          }
+        ],
+        "question": "What do you ask for next?",
+        "choices": [
+          {
+            "text": "Put a note in the calendar of the person who is here today.",
+            "reply": "On day 90 that person is on vacation. The calls fail again."
+          },
+          {
+            "text": "Nothing. Ninety days is a long time, and we know the fix now.",
+            "reply": "It ends on a holiday, and the calls fail again."
+          },
+          {
+            "text": "Renew it by a program, with an alert if it fails.",
+            "reply": "It renews with a third of the time left. If that fails, you have a month to fix it."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

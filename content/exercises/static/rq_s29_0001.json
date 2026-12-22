@@ -1,0 +1,176 @@
+{
+  "id": "rq_s29_0001",
+  "type": "runQuery",
+  "unitId": "s29",
+  "concepts": [
+    "object-storage"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    },
+    {
+      "label": "PostgreSQL Docs: LIMIT and OFFSET",
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+    },
+    {
+      "label": "Azure Architecture: Claim Check pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/claim-check"
+    }
+  ],
+  "explanation": "This clinic adds the row early, so the status says whether the file is complete. DESC puts the newest date first.",
+  "payload": {
+    "prompt": "Get the key of the newest X-ray of Luna that is completely stored.",
+    "tables": [
+      {
+        "name": "xrays",
+        "columns": [
+          "pet",
+          "taken",
+          "status",
+          "file_key"
+        ],
+        "rows": [
+          [
+            "Luna",
+            "2026-05-03",
+            "ready",
+            "x/81f.png"
+          ],
+          [
+            "Rex",
+            "2026-05-04",
+            "ready",
+            "x/c07.png"
+          ],
+          [
+            "Luna",
+            "2026-06-10",
+            "ready",
+            "x/2ab.png"
+          ],
+          [
+            "Luna",
+            "2026-06-11",
+            "uploading",
+            "x/9d4.png"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT file_key FROM xrays",
+      "WHERE pet = 'Luna'",
+      "AND {{0}}",
+      "ORDER BY taken {{1}}",
+      "LIMIT 1"
+    ],
+    "slots": [
+      {
+        "options": [
+          "taken IS NOT NULL",
+          "status = 'ready'",
+          "status = 'uploading'"
+        ]
+      },
+      {
+        "options": [
+          "ASC",
+          "DESC"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "file_key"
+        ],
+        "rows": [
+          [
+            "x/81f.png"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "file_key"
+        ],
+        "rows": [
+          [
+            "x/9d4.png"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "file_key"
+        ],
+        "rows": [
+          [
+            "x/81f.png"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "file_key"
+        ],
+        "rows": [
+          [
+            "x/2ab.png"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "file_key"
+        ],
+        "rows": [
+          [
+            "x/9d4.png"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "file_key"
+        ],
+        "rows": [
+          [
+            "x/9d4.png"
+          ]
+        ]
+      }
+    ]
+  }
+}

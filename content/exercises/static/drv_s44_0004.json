@@ -1,0 +1,73 @@
+{
+  "id": "drv_s44_0004",
+  "type": "driveAgent",
+  "unitId": "s44",
+  "concepts": [
+    "biggest-slice"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+    }
+  ],
+  "explanation": "Pick the biggest slice, fix it, measure again. The order can change after every fix.",
+  "payload": {
+    "task": "A recipe search takes 2,000 ms: database 1,400, sending 400, building 200.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can make the building step 10 times faster. It needs a rewrite, about 600 lines."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, 10 times faster sounds excellent.",
+            "reply": "600 new lines to check, and the page goes from 2,000 to 1,820 ms."
+          },
+          {
+            "text": "Leave it. Show me the queries behind the 1,400 ms.",
+            "reply": "One query reads all 90,000 recipes to show 50."
+          },
+          {
+            "text": "Do the rewrite, and look at the database after that.",
+            "reply": "You save 180 ms first and leave the 1,400 ms for later."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "search.js  +4 -9"
+          },
+          {
+            "kind": "output",
+            "text": "total: 750 ms\ndatabase: 150\nsending: 400\nbuilding: 200"
+          }
+        ],
+        "question": "What is the best next target?",
+        "choices": [
+          {
+            "text": "Sending. Leave out what the list does not show.",
+            "reply": "The payload shrinks, and sending takes 60 ms. Total: 410 ms."
+          },
+          {
+            "text": "The building step, with the big rewrite.",
+            "reply": "The most you can win is 200 ms, for 600 new lines."
+          },
+          {
+            "text": "The database again, because it was the problem.",
+            "reply": "It is the smallest slice now. The most you can win is 150 ms."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

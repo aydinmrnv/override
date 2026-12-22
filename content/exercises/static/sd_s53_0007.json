@@ -1,0 +1,161 @@
+{
+  "id": "sd_s53_0007",
+  "type": "systemDesign",
+  "unitId": "s53",
+  "concepts": [
+    "bulk-changes"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Software Engineering at Google: Large-Scale Changes",
+      "url": "https://abseil.io/resources/swe-book/html/ch22.html"
+    },
+    {
+      "label": "Claude Blog: Large code migrations with AI",
+      "url": "https://claude.com/blog/ai-code-migration"
+    }
+  ],
+  "explanation": "Small batches with a check keep the search short. The list shows where to continue.",
+  "payload": {
+    "mode": "build",
+    "prompt": "480 files need the same edit. Finish the process.",
+    "facts": [
+      "A mistake must be found soon after it is made",
+      "Good work must not be lost"
+    ],
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "file",
+        "label": "List of 480 files"
+      },
+      {
+        "id": "s1",
+        "label": "Take from the list",
+        "accepted": [
+          "batch"
+        ],
+        "ifWrong": "The script needs to know which files to change now.",
+        "ifWrongBy": [
+          {
+            "component": "all",
+            "note": "The first check comes after 480 changes. Any of them can be the cause."
+          },
+          {
+            "component": "check",
+            "note": "No files have changed yet, so there is nothing to check."
+          },
+          {
+            "component": "look",
+            "note": "Looking changes nothing. The 480 files are still waiting."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Before you save",
+        "accepted": [
+          "check"
+        ],
+        "ifWrong": "You would commit 20 files that nobody checked.",
+        "ifWrongBy": [
+          {
+            "component": "batch",
+            "note": "20 more changed files, and the first 20 are still unchecked."
+          },
+          {
+            "component": "all",
+            "note": "This changes everything before the first check."
+          },
+          {
+            "component": "look",
+            "note": "The other 19 files may be broken, and you would not know."
+          }
+        ]
+      },
+      {
+        "id": "c",
+        "kind": "commit",
+        "label": "Commit, update the list"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "l",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "all",
+        "kind": "folder",
+        "label": "All 480 files"
+      },
+      {
+        "id": "batch",
+        "kind": "folder",
+        "label": "Next 20 files"
+      },
+      {
+        "id": "look",
+        "kind": "user",
+        "label": "Look at one file"
+      },
+      {
+        "id": "check",
+        "kind": "tool",
+        "label": "Run the checks"
+      }
+    ],
+    "path": [
+      {
+        "node": "l",
+        "note": "480 files to do"
+      },
+      {
+        "node": "s1",
+        "note": "Changes 20 of them"
+      },
+      {
+        "node": "s2",
+        "note": "All checks pass"
+      },
+      {
+        "node": "c",
+        "note": "Saved, 460 left"
+      },
+      {
+        "node": "l",
+        "note": "The next batch starts here"
+      }
+    ]
+  }
+}

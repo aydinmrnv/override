@@ -1,0 +1,121 @@
+{
+  "id": "sd_s42_0002",
+  "type": "systemDesign",
+  "unitId": "s42",
+  "concepts": [
+    "telemetry-kinds"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "label": "OpenTelemetry Docs: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    }
+  ],
+  "explanation": "The metric counts failures. The log keeps the details of each one.",
+  "payload": {
+    "mode": "build",
+    "prompt": "You can see that unlocks fail, but not which bikes or why. Finish the design.",
+    "facts": [
+      "The metric says: 31 failed unlocks a minute",
+      "You need the bike number and the error text"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phones"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Bike server"
+      },
+      {
+        "id": "m",
+        "kind": "item",
+        "label": "Metric",
+        "detail": "31 failed a minute"
+      },
+      {
+        "id": "s1",
+        "label": "One record per event",
+        "accepted": [
+          "log"
+        ],
+        "ifWrong": "You still do not know which bikes fail.",
+        "ifWrongBy": [
+          {
+            "component": "bk",
+            "note": "A backup is a copy of your data for bad days. It does not say why an unlock failed."
+          },
+          {
+            "component": "m2",
+            "note": "Now two numbers say that 31 unlocks fail. Neither names a bike or an error."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s"
+      ],
+      [
+        "m",
+        "s1"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      }
+    ],
+    "components": [
+      {
+        "id": "log",
+        "kind": "file",
+        "label": "Logs"
+      },
+      {
+        "id": "m2",
+        "kind": "item",
+        "label": "A second counter"
+      },
+      {
+        "id": "bk",
+        "kind": "storage",
+        "label": "Backup"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Someone taps \"Unlock\""
+      },
+      {
+        "node": "s",
+        "note": "The lock does not answer"
+      },
+      {
+        "node": "s1",
+        "note": "unlock_failed bike=731 error=battery_empty"
+      }
+    ]
+  }
+}

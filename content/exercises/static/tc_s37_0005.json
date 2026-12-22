@@ -1,0 +1,128 @@
+{
+  "id": "tc_s37_0005",
+  "type": "teachCard",
+  "unitId": "s37",
+  "concepts": [
+    "api-speed"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Chatty I/O antipattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/"
+    },
+    {
+      "label": "Chrome DevTools: Network features reference",
+      "url": "https://developer.chrome.com/docs/devtools/network/reference"
+    },
+    {
+      "label": "MDN: Server-Timing header",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing"
+    }
+  ],
+  "payload": {
+    "title": "Find where the time goes",
+    "body": "\"The app is slow\" is not enough to fix it. Look at the number of calls, the parts of each call, and the size of the answer.",
+    "steps": [
+      {
+        "text": "A call has parts: connect, wait for the server, and download the answer. Browser tools show the time for each.",
+        "chart": {
+          "kind": "parts",
+          "title": "One slow call",
+          "unit": "ms",
+          "labels": [
+            "Connect",
+            "Wait for the server",
+            "Download"
+          ],
+          "series": [
+            {
+              "values": [
+                60,
+                900,
+                40
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Each part points to another fix.",
+        "table": {
+          "columns": [
+            "Slow part",
+            "Look at"
+          ],
+          "rows": [
+            [
+              "connect",
+              "distance, new connections"
+            ],
+            [
+              "waiting",
+              "code and database on the server"
+            ],
+            [
+              "download",
+              "size of the answer"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Many small calls add up. A screen loads a list of 50 players, then asks for each player, one after another.",
+        "chart": {
+          "kind": "bar",
+          "title": "Time for 50 players",
+          "unit": "ms",
+          "labels": [
+            "50 calls in a row",
+            "1 call for all"
+          ],
+          "series": [
+            {
+              "values": [
+                4000,
+                120
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "50 times 80 ms. One larger call is assumed to take 120 ms."
+        }
+      },
+      {
+        "text": "Size costs time too. On a connection of 1 MB a second, 3 MB takes 3 seconds. Send what the screen shows, not all you have.",
+        "chart": {
+          "kind": "bar",
+          "title": "Download time at 1 MB a second",
+          "unit": "ms",
+          "labels": [
+            "3 MB",
+            "0.1 MB"
+          ],
+          "series": [
+            {
+              "values": [
+                3000,
+                100
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Size divided by speed"
+        }
+      },
+      {
+        "text": "A server can report its own times in a header, a line sent along with the answer. \"dur\" is the duration in ms.",
+        "code": [
+          "Server-Timing: login;dur=8,",
+          " db;dur=840, page;dur=30"
+        ],
+        "highlight": [
+          1
+        ]
+      }
+    ]
+  }
+}

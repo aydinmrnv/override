@@ -1,0 +1,104 @@
+{
+  "id": "tc_s34_0005",
+  "type": "teachCard",
+  "unitId": "s34",
+  "concepts": [
+    "optimistic-locking"
+  ],
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Handling concurrency conflicts",
+      "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+    }
+  ],
+  "payload": {
+    "title": "The last one wins, and nobody notices",
+    "body": "Ana and Ben open the same event page of a city website at 10:00. Ana corrects the time, and Ben corrects the address. Both press Save.",
+    "steps": [
+      {
+        "text": "The form sends all fields, so Ben's save brings the old time back. Ana's work is gone, without any error. This is called a lost update.",
+        "sequence": {
+          "actors": [
+            "Ana",
+            "Event 7",
+            "Ben"
+          ],
+          "messages": [
+            {
+              "from": 1,
+              "to": 0,
+              "text": "time 18:00",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "time 18:00",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "10:05 save time 19:00"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "10:07 save address, time 18:00"
+            }
+          ],
+          "active": 3
+        }
+      },
+      {
+        "text": "Fix: give each row a version number. It goes up by 1 with each save. The form remembers which version it was opened with.",
+        "table": {
+          "name": "events",
+          "columns": [
+            "id",
+            "title",
+            "time",
+            "version"
+          ],
+          "rows": [
+            [
+              "7",
+              "Street fair",
+              "19:00",
+              "4"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Save only if the version is still the same. Ben opened version 3, but the row is at version 4 now.",
+        "code": [
+          "UPDATE events",
+          "SET address = 'Main St 5',",
+          "    version = version + 1",
+          "WHERE id = 7 AND version = 3;"
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "The database changes 0 rows, and your code checks this number. Ben sees: \"Ana changed this event. Look at her version first.\" Nothing is lost.",
+        "flow": {
+          "items": [
+            "0 rows changed",
+            "Load version 4",
+            "Show both",
+            "Ben decides"
+          ]
+        }
+      },
+      {
+        "text": "This is called optimistic locking: nobody has to wait, and a conflict shows up when saving. It fits when conflicts are rare and people think for minutes between opening and saving."
+      }
+    ]
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "id": "sd_s28_0008",
+  "type": "systemDesign",
+  "unitId": "s28",
+  "concepts": [
+    "delete-everywhere"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    }
+  ],
+  "explanation": "The mark hides the post at once. The queue remembers the rest of the work until each copy is gone.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the delete. Eva should not wait, and no copy may be forgotten when one system is down.",
+    "facts": [
+      "The search is down for 10 minutes each night",
+      "The post must disappear from feeds at once"
+    ],
+    "nodes": [
+      {
+        "id": "e",
+        "kind": "client",
+        "label": "Eva"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "App server"
+      },
+      {
+        "id": "s1",
+        "label": "At once",
+        "accepted": [
+          "soft"
+        ],
+        "ifWrong": "Feeds still load the post and show it.",
+        "ifWrongBy": [
+          {
+            "component": "ev",
+            "note": "The event tells the copies. The post itself still looks normal to each feed."
+          },
+          {
+            "component": "rep",
+            "note": "It copies the posts. The post is still in both places."
+          },
+          {
+            "component": "lim",
+            "note": "It counts requests. The post is still there."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Tells the copies",
+        "accepted": [
+          "ev"
+        ],
+        "ifWrong": "The photo stays on the CDN, and the text stays in the search.",
+        "ifWrongBy": [
+          {
+            "component": "soft",
+            "note": "The mark is in the database. The CDN and the search do not read it."
+          },
+          {
+            "component": "rep",
+            "note": "The CDN and the search do not look into a replica."
+          },
+          {
+            "component": "lim",
+            "note": "It limits requests. It tells nobody that a post is gone."
+          }
+        ]
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Clean-up workers"
+      },
+      {
+        "id": "c",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "i",
+        "kind": "database",
+        "label": "Search"
+      }
+    ],
+    "rows": [
+      [
+        "e"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "w"
+      ],
+      [
+        "c",
+        "i"
+      ]
+    ],
+    "links": [
+      {
+        "from": "e",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "c"
+      },
+      {
+        "from": "w",
+        "to": "i"
+      }
+    ],
+    "components": [
+      {
+        "id": "ev",
+        "kind": "queue",
+        "label": "Queue: PostDeleted"
+      },
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Read replica"
+      },
+      {
+        "id": "lim",
+        "kind": "gateway",
+        "label": "Rate limiter"
+      },
+      {
+        "id": "soft",
+        "kind": "database",
+        "label": "Mark as deleted"
+      }
+    ],
+    "path": [
+      {
+        "node": "e",
+        "note": "Deletes post 88"
+      },
+      {
+        "node": "s",
+        "note": "It is really her post"
+      },
+      {
+        "node": "s1",
+        "note": "Marked: feeds skip it from now on"
+      },
+      {
+        "node": "s2",
+        "note": "\"PostDeleted 88\" waits for the workers"
+      },
+      {
+        "node": "w",
+        "note": "Cleans the copies, one by one"
+      },
+      {
+        "node": "i",
+        "note": "Was down, so the job is tried again"
+      }
+    ]
+  }
+}

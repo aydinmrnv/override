@@ -1,0 +1,77 @@
+{
+  "id": "drv_s34_0003",
+  "type": "driveAgent",
+  "unitId": "s34",
+  "concepts": [
+    "db-diagnosis"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Error reporting and logging",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-logging.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+    }
+  ],
+  "explanation": "A missing index stays hidden while a table is small. The slow query log shows it early.",
+  "payload": {
+    "task": "Friday evening. The cinema app is slow.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "slow log, last hour:\nSELECT * FROM seats WHERE show_id = ..\ncalls: 9,000, average: 300 ms\nplan: reads all 4,000,000 rows"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Restart the database, it has been running for a year.",
+            "reply": "All visitors lose their connection. After the restart, the query still reads 4,000,000 rows."
+          },
+          {
+            "text": "Turn off the slow query log, it uses disk space.",
+            "reply": "The app is as slow as before, and now you cannot see why."
+          },
+          {
+            "text": "Add an index on show_id.",
+            "reply": "It is built in the background, so booking goes on. The query reads 180 rows now, in 2 ms."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "It was fast for a year. Why did it get slow now?"
+          },
+          {
+            "kind": "output",
+            "text": "rows in seats, a year ago: 40,000\nrows in seats, today: 4,000,000"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Because the index was built too late in the evening.",
+            "reply": "The app was slow before the index. The time of day changes nothing."
+          },
+          {
+            "text": "Because databases get slower with age.",
+            "reply": "Age alone does not matter. The same 40,000 rows would still be fast."
+          },
+          {
+            "text": "The table grew. Reading it all became slow bit by bit.",
+            "reply": "With 40,000 rows nobody noticed the missing index. With 4,000,000 everyone does."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

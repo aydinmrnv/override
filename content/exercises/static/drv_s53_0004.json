@@ -1,0 +1,81 @@
+{
+  "id": "drv_s53_0004",
+  "type": "driveAgent",
+  "unitId": "s53",
+  "concepts": [
+    "refactor-separately"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Definition of Refactoring",
+      "url": "https://martinfowler.com/bliki/DefinitionOfRefactoring.html"
+    },
+    {
+      "label": "Google Engineering Practices: Small CLs",
+      "url": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+    },
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    }
+  ],
+  "explanation": "Split first, with the same results. Each new result gets its own commit and its own reason.",
+  "payload": {
+    "task": "A 900-line file creates the receipts. You want to split it, and later add a second currency.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can split the file and add Swiss francs in one go."
+          }
+        ],
+        "choices": [
+          {
+            "text": "First add francs, then split it if there is time.",
+            "reply": "Francs now sit in eight places of the long file. There is no time left to split it."
+          },
+          {
+            "text": "First split it, with the same results. Francs come after.",
+            "reply": "Four small commits, tests pass after each. Then francs are a short change."
+          },
+          {
+            "text": "Yes, doing both in one go saves us a lot of time.",
+            "reply": "A receipt shows a wrong total. The cause is somewhere in 1,300 changed lines."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "receipt.js, split into 4 files"
+          },
+          {
+            "kind": "says",
+            "text": "Tests pass. I also fixed a rounding bug that I found on the way."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Great, two things done at once.",
+            "reply": "Totals change by one cent. The accountant asks why, and the commit only says \"split file\"."
+          },
+          {
+            "text": "Take the rounding fix out, and make it its own commit.",
+            "reply": "The split is easy to review. The new rounding gets its own description and its own test."
+          },
+          {
+            "text": "Undo everything and start again.",
+            "reply": "The split was fine. You throw away good work."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

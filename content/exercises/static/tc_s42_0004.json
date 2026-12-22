@@ -1,0 +1,165 @@
+{
+  "id": "tc_s42_0004",
+  "type": "teachCard",
+  "unitId": "s42",
+  "concepts": [
+    "alerting"
+  ],
+  "basedOn": [
+    {
+      "label": "Prometheus Docs: Alerting",
+      "url": "https://prometheus.io/docs/practices/alerting/"
+    },
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    },
+    {
+      "label": "Google SRE Book: Being On-Call",
+      "url": "https://sre.google/sre-book/being-on-call/"
+    }
+  ],
+  "payload": {
+    "title": "An alert is a request to act",
+    "body": "An alert is a message to a person: something is wrong, please act now. If there is nothing to do, it should not wake anybody.",
+    "steps": [
+      {
+        "text": "A clinic lets patients book online. A symptom is what users notice, and a cause is why it happens. One alert on the symptom covers many causes, also some you did not think of.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "item",
+              "label": "Server is full",
+              "detail": "a cause"
+            },
+            {
+              "id": "b",
+              "kind": "item",
+              "label": "Network fault",
+              "detail": "a cause"
+            },
+            {
+              "id": "c",
+              "kind": "item",
+              "label": "Mistake in the code",
+              "detail": "a cause"
+            },
+            {
+              "id": "s",
+              "kind": "user",
+              "label": "Patients cannot book",
+              "detail": "symptom: alert here"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "s"
+            },
+            {
+              "from": "b",
+              "to": "s"
+            },
+            {
+              "from": "c",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "Set a limit and a time, such as \"over 2% for 3 minutes\". The single bad minute is ignored. The lasting problem is not.",
+        "chart": {
+          "kind": "line",
+          "title": "Failed bookings in %",
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "xLabel": "Minute",
+          "series": [
+            {
+              "values": [
+                0,
+                6,
+                0,
+                0,
+                7,
+                8,
+                9,
+                8
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Not every problem is urgent. Decide for each one what should happen.",
+        "table": {
+          "columns": [
+            "What",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "Patients cannot book",
+              "Call someone now"
+            ],
+            [
+              "Disk full in 12 days",
+              "A task for tomorrow"
+            ],
+            [
+              "CPU high, all works",
+              "Just a chart"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Too many alerts make people tired. If 56 of 60 needed no action, the next real one is easy to miss.",
+        "chart": {
+          "kind": "parts",
+          "title": "60 alerts last week",
+          "labels": [
+            "Needed action",
+            "Nothing to do"
+          ],
+          "series": [
+            {
+              "values": [
+                4,
+                56
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "A helpful alert says what users notice, since when, and where to look first."
+      }
+    ]
+  }
+}

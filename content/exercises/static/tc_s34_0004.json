@@ -1,0 +1,149 @@
+{
+  "id": "tc_s34_0004",
+  "type": "teachCard",
+  "unitId": "s34",
+  "concepts": [
+    "online-migration"
+  ],
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: ALTER TABLE",
+      "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Client connection defaults",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-client.html"
+    },
+    {
+      "label": "GitLab Docs: Batched background migrations",
+      "url": "https://docs.gitlab.com/development/database/batched_background_migrations/"
+    },
+    {
+      "label": "PostgreSQL Docs: CREATE INDEX",
+      "url": "https://www.postgresql.org/docs/current/sql-createindex.html"
+    },
+    {
+      "label": "Xata: Migrations and exclusive locks",
+      "url": "https://xata.io/blog/migrations-and-exclusive-locks"
+    }
+  ],
+  "payload": {
+    "title": "A change can stop everyone",
+    "body": "A parcel service has a table with 20 million parcels. The website reads and writes it all day. Now the table needs a new column.",
+    "steps": [
+      {
+        "text": "To change a table, the database usually needs it alone for a moment: a table lock. If the change is quick, nobody notices. If it has to rewrite 20 million rows, everyone waits.",
+        "table": {
+          "columns": [
+            "Change",
+            "How long it locks"
+          ],
+          "rows": [
+            [
+              "add an empty column",
+              "a moment"
+            ],
+            [
+              "add a column with a different computed value in each row",
+              "until all rows are rewritten"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Even a quick change can block. It waits for a long report to finish, and all new queries on this table line up behind it. So set a short waiting limit: give up after 2 seconds and try again later.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "r",
+              "kind": "service",
+              "label": "Report",
+              "detail": "runs for 10 minutes"
+            },
+            {
+              "id": "a",
+              "kind": "worker",
+              "label": "Change",
+              "detail": "waits for the report"
+            },
+            {
+              "id": "w",
+              "kind": "server",
+              "label": "Website",
+              "detail": "waits for the change"
+            }
+          ],
+          "rows": [
+            [
+              "r"
+            ],
+            [
+              "a"
+            ],
+            [
+              "w"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "r",
+              "dashed": true
+            },
+            {
+              "from": "w",
+              "to": "a",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "a"
+          ]
+        }
+      },
+      {
+        "text": "Safe way: add, then fill. Add an empty column, let new code write it, and fill the old rows afterwards.",
+        "flow": {
+          "items": [
+            "Add empty column",
+            "New code writes it",
+            "Fill old rows",
+            "Make it required"
+          ]
+        }
+      },
+      {
+        "text": "Fill in small batches. One update of all rows holds its row locks until the end. A batch of 5,000 lets go after a moment.",
+        "chart": {
+          "kind": "bar",
+          "title": "Longest time a row can stay locked",
+          "unit": "s",
+          "labels": [
+            "All at once",
+            "Batches of 5,000"
+          ],
+          "series": [
+            {
+              "values": [
+                2400,
+                0.6
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "20 million rows at 8,333 a second is 2,400 s; 5,000 rows is 0.6 s"
+        }
+      },
+      {
+        "text": "A new index can block writing while it is built. Many databases can build it in the background instead: slower, but the table stays in use."
+      }
+    ]
+  }
+}

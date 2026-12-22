@@ -1,0 +1,249 @@
+{
+  "id": "rq_s34_0001",
+  "type": "runQuery",
+  "unitId": "s34",
+  "concepts": [
+    "db-diagnosis"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Error reporting and logging",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-logging.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    }
+  ],
+  "explanation": "Find seats costs 2,700,000 ms, about 45 minutes. The year report has the slowest single run, but it ran only twice.",
+  "payload": {
+    "prompt": "Here the log notes every query, fast ones too. Which one costs the database the most time in total? Put it on top.",
+    "tables": [
+      {
+        "name": "slow_log",
+        "columns": [
+          "query",
+          "calls",
+          "avg_ms"
+        ],
+        "rows": [
+          [
+            "find seats",
+            "9000",
+            "300"
+          ],
+          [
+            "year report",
+            "2",
+            "40000"
+          ],
+          [
+            "login",
+            "5000",
+            "20"
+          ],
+          [
+            "send tickets",
+            "600",
+            "900"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT query, {{0}} AS total_ms",
+      "FROM slow_log",
+      "ORDER BY total_ms {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "avg_ms",
+          "calls * avg_ms",
+          "calls"
+        ]
+      },
+      {
+        "options": [
+          "ASC",
+          "DESC"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "query",
+          "total_ms"
+        ],
+        "rows": [
+          [
+            "login",
+            "20"
+          ],
+          [
+            "find seats",
+            "300"
+          ],
+          [
+            "send tickets",
+            "900"
+          ],
+          [
+            "year report",
+            "40000"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "query",
+          "total_ms"
+        ],
+        "rows": [
+          [
+            "year report",
+            "40000"
+          ],
+          [
+            "send tickets",
+            "900"
+          ],
+          [
+            "find seats",
+            "300"
+          ],
+          [
+            "login",
+            "20"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "query",
+          "total_ms"
+        ],
+        "rows": [
+          [
+            "year report",
+            "80000"
+          ],
+          [
+            "login",
+            "100000"
+          ],
+          [
+            "send tickets",
+            "540000"
+          ],
+          [
+            "find seats",
+            "2700000"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "query",
+          "total_ms"
+        ],
+        "rows": [
+          [
+            "find seats",
+            "2700000"
+          ],
+          [
+            "send tickets",
+            "540000"
+          ],
+          [
+            "login",
+            "100000"
+          ],
+          [
+            "year report",
+            "80000"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "query",
+          "total_ms"
+        ],
+        "rows": [
+          [
+            "year report",
+            "2"
+          ],
+          [
+            "send tickets",
+            "600"
+          ],
+          [
+            "login",
+            "5000"
+          ],
+          [
+            "find seats",
+            "9000"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "query",
+          "total_ms"
+        ],
+        "rows": [
+          [
+            "find seats",
+            "9000"
+          ],
+          [
+            "login",
+            "5000"
+          ],
+          [
+            "send tickets",
+            "600"
+          ],
+          [
+            "year report",
+            "2"
+          ]
+        ]
+      }
+    ]
+  }
+}

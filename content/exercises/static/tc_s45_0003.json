@@ -1,0 +1,130 @@
+{
+  "id": "tc_s45_0003",
+  "type": "teachCard",
+  "unitId": "s45",
+  "concepts": [
+    "cost-guardrails"
+  ],
+  "basedOn": [
+    {
+      "label": "Google Cloud Docs: Budgets and budget alerts",
+      "url": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+    },
+    {
+      "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+      "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+    },
+    {
+      "label": "Google Cloud Docs: Set maximum instances for services",
+      "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+    },
+    {
+      "label": "AWS Docs: Lambda recursive loop detection",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html"
+    },
+    {
+      "label": "Google Cloud Docs: Instance autoscaling",
+      "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling"
+    }
+  ],
+  "payload": {
+    "title": "Why bills explode",
+    "body": "Pay per use has a risk: if something runs a million times by mistake, you pay a million times. Three things protect you: an alert, a limit, and code that cannot start itself.",
+    "steps": [
+      {
+        "text": "A classic mistake is a loop: a function starts for each new photo, and saves a small copy in the same folder. The copy is a new photo, so it starts again. Some clouds can stop such a loop, but do not count on it.",
+        "flow": {
+          "items": [
+            "New photo",
+            "Function runs",
+            "Saves a copy",
+            "Copy is a new photo"
+          ],
+          "active": 3,
+          "loop": true
+        }
+      },
+      {
+        "text": "If each run saves two copies, the number of runs doubles every round. After 20 rounds, the next one has about a million runs.",
+        "chart": {
+          "kind": "line",
+          "title": "Runs started by one photo",
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "xLabel": "Round",
+          "series": [
+            {
+              "values": [
+                1,
+                2,
+                4,
+                8,
+                16,
+                32
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Twice as many in each round"
+        }
+      },
+      {
+        "text": "A budget alert is a message when the cost passes a line you set. It does not usually stop anything, and cost numbers can arrive hours late.",
+        "sequence": {
+          "actors": [
+            "Cloud",
+            "You"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "50% of your budget is used"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "90% of your budget is used"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "100%. Still running."
+            }
+          ]
+        }
+      },
+      {
+        "text": "A limit holds things back: at most 5 copies of the function at once (the rest wait or get an error), or at most 3 tries for each job. The first one slows a loop down, but does not end it.",
+        "table": {
+          "columns": [
+            "Protection",
+            "What it does"
+          ],
+          "rows": [
+            [
+              "Budget alert",
+              "tells you"
+            ],
+            [
+              "Limit",
+              "holds the cost down"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Some providers also offer a spending cap that pauses services. Pausing protects your money and takes your app offline, so choose the line with care."
+      }
+    ]
+  }
+}

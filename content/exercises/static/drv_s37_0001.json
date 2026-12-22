@@ -1,0 +1,77 @@
+{
+  "id": "drv_s37_0001",
+  "type": "driveAgent",
+  "unitId": "s37",
+  "concepts": [
+    "api-styles"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS: GraphQL and REST compared",
+      "url": "https://aws.amazon.com/compare/the-difference-between-graphql-and-rest/"
+    },
+    {
+      "label": "GraphQL: Performance",
+      "url": "https://graphql.org/learn/performance/"
+    }
+  ],
+  "explanation": "Letting clients choose the fields saves calls. It also means that you must set limits.",
+  "payload": {
+    "task": "A travel company has a phone app, a website, and a screen for airports. All use the same REST API.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "phone, start screen: 6 calls\n90 fields received, 11 shown"
+          },
+          {
+            "kind": "says",
+            "text": "Each of the three apps needs different fields."
+          }
+        ],
+        "question": "The start screen is slow on mobile networks. What do you try?",
+        "choices": [
+          {
+            "text": "Remove the 79 fields that the phone does not show.",
+            "reply": "The website and the airport screen used many of them. Both break."
+          },
+          {
+            "text": "Offer GraphQL for these three apps.",
+            "reply": "Each app asks once, and gets the fields it shows."
+          },
+          {
+            "text": "Let the website call plain gRPC directly from the page.",
+            "reply": "Browsers cannot do that without a helper. The website stops."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "one query asked for:\nhotels > reviews > authors > reviews ...\n2,000,000 rows read, server stopped"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Hide the address of the API from other people.",
+            "reply": "The apps contain the address. Anyone can read it there."
+          },
+          {
+            "text": "Limit how deep and how large a query may be.",
+            "reply": "The same query now gets a clear error. Normal screens still work."
+          },
+          {
+            "text": "Rent a server with twice the memory.",
+            "reply": "A query that goes one step deeper stops it again."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

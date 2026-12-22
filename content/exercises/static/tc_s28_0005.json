@@ -1,0 +1,231 @@
+{
+  "id": "tc_s28_0005",
+  "type": "teachCard",
+  "unitId": "s28",
+  "concepts": [
+    "delete-everywhere"
+  ],
+  "basedOn": [
+    {
+      "label": "Google Cloud: Data deletion",
+      "url": "https://docs.cloud.google.com/docs/security/deletion"
+    },
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    },
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "AWS Docs: Invalidate files in CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html"
+    }
+  ],
+  "payload": {
+    "title": "Design \"Delete\"",
+    "body": "Eva deletes a photo in a photo app. She expects it to be gone for everybody, now. But the photo is not in one place.",
+    "steps": [
+      {
+        "text": "First, list all places with a copy. This list is the most important part of the design.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "e",
+              "kind": "client",
+              "label": "Eva: delete 88"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Posts",
+              "detail": "the original"
+            },
+            {
+              "id": "l",
+              "kind": "cache",
+              "label": "Feed lists",
+              "detail": "id 88 in 300 lists"
+            },
+            {
+              "id": "c",
+              "kind": "cdn",
+              "label": "CDN",
+              "detail": "the photo file"
+            },
+            {
+              "id": "i",
+              "kind": "database",
+              "label": "Search",
+              "detail": "words of the text"
+            }
+          ],
+          "rows": [
+            [
+              "e"
+            ],
+            [
+              "d"
+            ],
+            [
+              "l",
+              "c",
+              "i"
+            ]
+          ],
+          "links": [
+            {
+              "from": "e",
+              "to": "d"
+            },
+            {
+              "from": "d",
+              "to": "l",
+              "dashed": true
+            },
+            {
+              "from": "d",
+              "to": "c",
+              "dashed": true
+            },
+            {
+              "from": "d",
+              "to": "i",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "Step 1, at once: a soft delete. Write the time into \"deleted_at\", and let each read skip such rows. This is quick, and a mistake can be undone.",
+        "table": {
+          "name": "posts",
+          "columns": [
+            "id",
+            "author",
+            "deleted_at"
+          ],
+          "rows": [
+            [
+              "87",
+              "Dan",
+              "NULL"
+            ],
+            [
+              "88",
+              "Eva",
+              "14:02"
+            ],
+            [
+              "89",
+              "Ben",
+              "NULL"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Step 2, in the next seconds: tell the copies. One event, \"PostDeleted 88\", goes into a queue. Workers block the original file, so the CDN cannot fetch it again, and clean the CDN and the search.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Posts"
+            },
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "PostDeleted 88"
+            },
+            {
+              "id": "w",
+              "kind": "worker",
+              "label": "Clean-up workers"
+            },
+            {
+              "id": "o",
+              "kind": "storage",
+              "label": "Original file",
+              "detail": "block it"
+            },
+            {
+              "id": "c",
+              "kind": "cdn",
+              "label": "CDN",
+              "detail": "delete the photo"
+            },
+            {
+              "id": "i",
+              "kind": "database",
+              "label": "Search",
+              "detail": "remove the text"
+            }
+          ],
+          "rows": [
+            [
+              "d"
+            ],
+            [
+              "q"
+            ],
+            [
+              "w"
+            ],
+            [
+              "o",
+              "c",
+              "i"
+            ]
+          ],
+          "links": [
+            {
+              "from": "d",
+              "to": "q"
+            },
+            {
+              "from": "q",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "o"
+            },
+            {
+              "from": "w",
+              "to": "c"
+            },
+            {
+              "from": "w",
+              "to": "i"
+            }
+          ],
+          "active": [
+            "q"
+          ]
+        }
+      },
+      {
+        "text": "The 300 feed lists hold only the id 88. They do not need to be cleaned at once: the feed loads the posts by id and skips the deleted one.",
+        "flow": {
+          "items": [
+            "List: 87, 88, 89",
+            "Load posts",
+            "Show 87, 89"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Step 3, for example after 30 days: erase the row and the original file for good. Backups still contain the post until they are too old and are deleted. Tell people honestly how long that takes."
+      }
+    ]
+  }
+}

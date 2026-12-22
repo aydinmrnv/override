@@ -1,0 +1,178 @@
+{
+  "id": "sd_s35_0004",
+  "type": "systemDesign",
+  "unitId": "s35",
+  "concepts": [
+    "https-certificates"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN Glossary: TLS",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/TLS"
+    },
+    {
+      "label": "Let's Encrypt: FAQ",
+      "url": "https://letsencrypt.org/docs/faq/"
+    },
+    {
+      "label": "FTC: Are Public Wi-Fi Networks Safe?",
+      "url": "https://consumer.ftc.gov/articles/are-public-wi-fi-networks-safe-what-you-need-know"
+    },
+    {
+      "label": "Help Net Security: Let's Encrypt 64-day certificates",
+      "url": "https://www.helpnetsecurity.com/2026/10/12/lets-encrypt-64-day-certificate-lifetime/"
+    }
+  ],
+  "explanation": "HTTPS protects the trip, and the renewal program keeps it working.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Patients log in to a clinic's site from cafés and trains. Finish the design.",
+    "facts": [
+      "Passwords pass through networks of strangers",
+      "Nobody at the clinic wants to remember dates"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Patient"
+      },
+      {
+        "id": "w",
+        "kind": "gateway",
+        "label": "Café Wi-Fi"
+      },
+      {
+        "id": "s1",
+        "label": "Protects the trip",
+        "accepted": [
+          "https"
+        ],
+        "ifWrong": "The password crosses the café's network in readable form.",
+        "ifWrongBy": [
+          {
+            "component": "pic",
+            "note": "Anyone can draw a lock on a page. It encrypts nothing."
+          },
+          {
+            "component": "auto",
+            "note": "It renews a certificate. There is none here yet."
+          },
+          {
+            "component": "big",
+            "note": "The password arrives faster, and is still readable on the way."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Clinic site"
+      },
+      {
+        "id": "s2",
+        "label": "Before the end date",
+        "accepted": [
+          "auto"
+        ],
+        "ifWrong": "One day the certificate ends, and all patients see a warning.",
+        "ifWrongBy": [
+          {
+            "component": "https",
+            "note": "That is what must be renewed. It does not renew itself."
+          },
+          {
+            "component": "pic",
+            "note": "A picture does not change the end date."
+          },
+          {
+            "component": "big",
+            "note": "A faster server also needs a certificate that is still valid."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "w"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s"
+      },
+      {
+        "from": "s2",
+        "to": "s1"
+      }
+    ],
+    "components": [
+      {
+        "id": "https",
+        "kind": "key",
+        "label": "HTTPS + certificate"
+      },
+      {
+        "id": "auto",
+        "kind": "worker",
+        "label": "Renewal program"
+      },
+      {
+        "id": "pic",
+        "kind": "file",
+        "label": "Lock picture on page"
+      },
+      {
+        "id": "big",
+        "kind": "server",
+        "label": "Faster server"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Types a password"
+      },
+      {
+        "node": "w",
+        "note": "Sees only encrypted data"
+      },
+      {
+        "node": "s1",
+        "note": "Name, date, and issuer are fine"
+      },
+      {
+        "node": "s",
+        "note": "Logs the patient in"
+      },
+      {
+        "node": "s1",
+        "note": "The end date comes closer"
+      },
+      {
+        "node": "s2",
+        "note": "Renews the certificate in time"
+      }
+    ]
+  }
+}

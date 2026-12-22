@@ -1,0 +1,85 @@
+{
+  "id": "drv_s37_0002",
+  "type": "driveAgent",
+  "unitId": "s37",
+  "concepts": [
+    "pagination"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Use The Index, Luke: No Offset",
+      "url": "https://use-the-index-luke.com/no-offset"
+    },
+    {
+      "label": "Use The Index, Luke: Fetching the next page",
+      "url": "https://use-the-index-luke.com/sql/partial-results/fetch-next-page"
+    }
+  ],
+  "explanation": "A cursor needs an order in which no two rows share a place.",
+  "payload": {
+    "task": "A partner downloads 1 million bird sightings from your API, 100 at a time.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "page 1: 20 ms\npage 5000: 2,400 ms\npage 9000: timeout"
+          },
+          {
+            "kind": "says",
+            "text": "The API uses OFFSET for each page."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Use a cursor: start after the last row.",
+            "reply": "With an index on the sort order, page 9000 takes about as long as page 1."
+          },
+          {
+            "text": "Allow more time for each request.",
+            "reply": "The late pages arrive after some seconds. Each one still walks through all the rows before it."
+          },
+          {
+            "text": "Send all the sightings in one answer.",
+            "reply": "400 MB in one answer. The first lost connection means starting again."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "sightings.js"
+          },
+          {
+            "kind": "says",
+            "text": "The cursor is the time of the last sighting. The list is sorted by time."
+          },
+          {
+            "kind": "output",
+            "text": "expected 1,000,000\nreceived 999,874"
+          }
+        ],
+        "question": "Many sightings have the same time. What is missing?",
+        "choices": [
+          {
+            "text": "Ask the partner to download everything a second time.",
+            "reply": "The same 126 rows are skipped again."
+          },
+          {
+            "text": "Sort by time and id, and use both.",
+            "reply": "Each row now has one exact place. All 1,000,000 arrive."
+          },
+          {
+            "text": "Use larger pages, so that there are fewer borders.",
+            "reply": "Fewer rows are lost, but some still are."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "id": "rq_s45_0002",
+  "type": "runQuery",
+  "unitId": "s45",
+  "concepts": [
+    "rightsizing"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+    },
+    {
+      "label": "AWS Well-Architected: Select the correct resource type, size, and number",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost06.html"
+    }
+  ],
+  "explanation": "Blog and wiki have room even at their peak. \"reports\" has a tiny average, but needs almost everything in its busiest hour.",
+  "payload": {
+    "prompt": "Find servers that could be smaller: even in their busiest hour, they use less than 25%.",
+    "tables": [
+      {
+        "name": "servers",
+        "columns": [
+          "name",
+          "avg_busy",
+          "max_busy"
+        ],
+        "rows": [
+          [
+            "shop",
+            "12",
+            "85"
+          ],
+          [
+            "blog",
+            "4",
+            "9"
+          ],
+          [
+            "reports",
+            "3",
+            "96"
+          ],
+          [
+            "wiki",
+            "8",
+            "21"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name",
+      "FROM servers",
+      "WHERE {{0}}",
+      "  < {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "max_busy",
+          "avg_busy"
+        ]
+      },
+      {
+        "options": [
+          "90",
+          "25"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "shop"
+          ],
+          [
+            "blog"
+          ],
+          [
+            "wiki"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "blog"
+          ],
+          [
+            "wiki"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "shop"
+          ],
+          [
+            "blog"
+          ],
+          [
+            "reports"
+          ],
+          [
+            "wiki"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "shop"
+          ],
+          [
+            "blog"
+          ],
+          [
+            "reports"
+          ],
+          [
+            "wiki"
+          ]
+        ]
+      }
+    ]
+  }
+}

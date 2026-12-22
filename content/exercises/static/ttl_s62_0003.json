@@ -1,0 +1,29 @@
+{
+  "id": "ttl_s62_0003",
+  "type": "tapTheLine",
+  "unitId": "s62",
+  "concepts": [
+    "confirm-log-undo"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The user said yes to \"action\", and this line takes the next one from the plan. Run the action that was shown.",
+  "payload": {
+    "prompt": "The user must get exactly the action they saw. plan.next() takes a new action from the plan each time. Tap the line that runs a different one.",
+    "code": [
+      "const action = plan.next();",
+      "const yes = await askUser(action);",
+      "if (yes) await run(plan.next());",
+      "await log(action, yes);"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

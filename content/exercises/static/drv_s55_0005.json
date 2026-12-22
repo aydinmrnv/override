@@ -1,0 +1,73 @@
+{
+  "id": "drv_s55_0005",
+  "type": "driveAgent",
+  "unitId": "s55",
+  "concepts": [
+    "lock-in"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Gregor Hohpe: Don't get locked up into avoiding lock-in",
+      "url": "https://martinfowler.com/articles/oss-lockin.html"
+    },
+    {
+      "label": "GOV.UK: Managing technical lock-in in the cloud",
+      "url": "https://www.gov.uk/guidance/managing-technical-lock-in-in-the-cloud"
+    }
+  ],
+  "explanation": "Test the exit on the first day, with a few records. A promise on a website is not an export.",
+  "payload": {
+    "task": "A sports club looks for a service to manage 4,000 members.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Service X is the cheapest: 9 euros a month. Shall I sign up?"
+          }
+        ],
+        "question": "What do you want to know first?",
+        "choices": [
+          {
+            "text": "Can we choose our own colors?",
+            "reply": "Yes, 12 colors. Two years later you learn that the export holds only names."
+          },
+          {
+            "text": "Nothing. For 9 euros you cannot go wrong.",
+            "reply": "After two years the price is 90 euros, and the export holds only names."
+          },
+          {
+            "text": "Can we export all members, and what is in the file?",
+            "reply": "Names only. The payments and the join dates are missing. Good to know now."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Service Y costs 12 euros. Its website says \"full export\"."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, a full export is all we need. Sign for three years.",
+            "reply": "Nobody has looked inside the export. If a field is missing, you still pay for three years."
+          },
+          {
+            "text": "Put in 5 test members, export them, and open the file.",
+            "reply": "A CSV file with every field. Now you know it works."
+          },
+          {
+            "text": "Then we build our own service, just to be safe.",
+            "reply": "It takes months, and the club has to look after it for years."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

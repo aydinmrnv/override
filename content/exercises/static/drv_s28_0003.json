@@ -1,0 +1,81 @@
+{
+  "id": "drv_s28_0003",
+  "type": "driveAgent",
+  "unitId": "s28",
+  "concepts": [
+    "typing-signals"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stream Docs: Typing indicators",
+      "url": "https://getstream.io/chat/docs/javascript/typing-indicators/"
+    },
+    {
+      "label": "Redis Docs: Pub/Sub",
+      "url": "https://redis.io/docs/latest/develop/pubsub/"
+    }
+  ],
+  "explanation": "Send rarely, save nothing, and let the receiver end it. The sender can disappear without a word.",
+  "payload": {
+    "task": "The agent adds \"is typing\" to the chat.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "on each key:\nINSERT INTO typing (name, chat, time)"
+          },
+          {
+            "kind": "output",
+            "text": "8,000 people typing\n40,000 inserts per second\ndatabase: 97% busy"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Keep the inserts, and delete all old rows each minute.",
+            "reply": "The table stays small. The 40,000 inserts a second are still there."
+          },
+          {
+            "text": "Send it through the channel only, once each 3 seconds.",
+            "reply": "About 2,700 small signals a second, and none of them is saved."
+          },
+          {
+            "text": "Get a bigger database for the inserts.",
+            "reply": "You pay for 40,000 writes a second that nobody reads a moment later."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. Ben sees \"Ana is typing...\" since yesterday evening."
+          },
+          {
+            "kind": "output",
+            "text": "Ana's phone: battery empty, 21:14"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Hide the line when no signal comes for 7 seconds.",
+            "reply": "It goes away by itself, whatever happened to Ana's phone."
+          },
+          {
+            "text": "Hide the line after Ana's next message.",
+            "reply": "Her next message comes tomorrow. Until then she is \"typing\"."
+          },
+          {
+            "text": "Let Ana's phone send \"stopped\" before it turns off.",
+            "reply": "A dead battery or a tunnel gives the phone no chance to send."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

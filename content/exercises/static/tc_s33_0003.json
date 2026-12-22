@@ -1,0 +1,161 @@
+{
+  "id": "tc_s33_0003",
+  "type": "teachCard",
+  "unitId": "s33",
+  "concepts": [
+    "search-ranking"
+  ],
+  "basedOn": [
+    {
+      "label": "Elastic Docs: How full-text search works",
+      "url": "https://www.elastic.co/docs/solutions/search/full-text/how-full-text-works"
+    },
+    {
+      "label": "PostgreSQL Docs: Controlling Text Search",
+      "url": "https://www.postgresql.org/docs/current/textsearch-controls.html"
+    },
+    {
+      "label": "Azure AI Search: Relevance scoring",
+      "url": "https://learn.microsoft.com/en-us/azure/search/index-similarity-and-scoring"
+    }
+  ],
+  "payload": {
+    "title": "Order by score",
+    "body": "A search in 10,000 podcast episodes finds 300. Nobody reads 300 titles, so the order matters. Search gives each result a score and shows the highest first.",
+    "steps": [
+      {
+        "text": "A common method looks at three things: how often the word appears, how rare the word is, and how long the text is.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "item",
+              "label": "How often",
+              "detail": "in this episode"
+            },
+            {
+              "id": "b",
+              "kind": "item",
+              "label": "How rare",
+              "detail": "in all episodes"
+            },
+            {
+              "id": "c",
+              "kind": "item",
+              "label": "How long",
+              "detail": "the text is"
+            },
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "Score"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "s"
+            },
+            {
+              "from": "b",
+              "to": "s"
+            },
+            {
+              "from": "c",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "Rare words tell you more. For \"volcano interview\", 4,000 episodes contain \"interview\" and only 12 contain \"volcano\". So \"volcano\" gets more weight.",
+        "chart": {
+          "kind": "bar",
+          "title": "Weight of each word",
+          "labels": [
+            "interview",
+            "history",
+            "volcano"
+          ],
+          "series": [
+            {
+              "values": [
+                0.9,
+                2.4,
+                6.7
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "ln(10,000 / episodes with the word): 4,000, 900, and 12 episodes"
+        }
+      },
+      {
+        "text": "Length matters too. One \"volcano\" in a text of 10 words says more than one in a text of 9,000 words.",
+        "table": {
+          "columns": [
+            "Text length",
+            "Times volcano",
+            "Score"
+          ],
+          "rows": [
+            [
+              "10 words",
+              "1",
+              "higher"
+            ],
+            [
+              "9,000 words",
+              "1",
+              "lower"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "You can add a boost: a match in the title counts more than a match in the text. Here a title match counts 3 times.",
+        "table": {
+          "columns": [
+            "Episode",
+            "Title",
+            "Text",
+            "Score"
+          ],
+          "rows": [
+            [
+              "A",
+              "1",
+              "2",
+              "3 + 2 = 5"
+            ],
+            [
+              "B",
+              "0",
+              "4",
+              "0 + 4 = 4"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "How big should a boost be? Do not guess. Write down real searches with the result you want on top, and run this list after every change."
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "drv_s34_0004",
+  "type": "driveAgent",
+  "unitId": "s34",
+  "concepts": [
+    "online-migration"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    },
+    {
+      "label": "GitLab Docs: Batched background migrations",
+      "url": "https://docs.gitlab.com/development/database/batched_background_migrations/"
+    }
+  ],
+  "explanation": "Small batches keep locks short. And a job that looks for empty rows can stop and continue at any time.",
+  "payload": {
+    "task": "The agent changes the parcel table in the middle of the day.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "UPDATE parcels SET country = ...\n(all 20,000,000 rows)"
+          },
+          {
+            "kind": "says",
+            "text": "One command, so it is simple. It takes about 40 minutes."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Fine, one command cannot get stuck in the middle.",
+            "reply": "For up to 40 minutes, drivers cannot update a parcel that is already changed."
+          },
+          {
+            "text": "Update 5,000 rows at a time.",
+            "reply": "Each batch is done in under a second. Drivers notice nothing."
+          },
+          {
+            "text": "Close the website for 40 minutes and then run it.",
+            "reply": "It works, but drivers stand in front of doors and cannot scan anything."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "batch 1,812 of 4,000 saved\nserver restarted, job stopped"
+          },
+          {
+            "kind": "says",
+            "text": "Should I start again from the beginning?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, start again from the first row to be safe.",
+            "reply": "It works, but 9 million finished rows are written a second time."
+          },
+          {
+            "text": "Go on where country is still empty.",
+            "reply": "The finished batches were saved. The job continues at batch 1,813."
+          },
+          {
+            "text": "No, 45% is good enough for now.",
+            "reply": "11 million parcels have no country. The next step, making it required, fails."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

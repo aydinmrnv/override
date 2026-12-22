@@ -1,0 +1,191 @@
+{
+  "id": "tc_s53_0002",
+  "type": "teachCard",
+  "unitId": "s53",
+  "concepts": [
+    "trace-feature"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "label": "Claude Code Docs: Monorepos and large codebases",
+      "url": "https://code.claude.com/docs/en/large-codebases"
+    }
+  ],
+  "payload": {
+    "title": "From the button to the data",
+    "body": "You rarely need to understand a whole system. To change one thing, follow that one thing through the code, from the screen to the data and back.",
+    "steps": [
+      {
+        "text": "A gym app lets members cancel a class up to 8 hours before it starts. You want to change that to 12 hours. Where is this rule?",
+        "sequence": {
+          "actors": [
+            "Member",
+            "Server",
+            "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "cancel yoga at 18:00"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "when does it start?"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "18:00 today",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "\"Too late to cancel\"",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Start with something you can see. Search the code for the exact words on the screen. Then search for the name you found.",
+        "code": [
+          "search: \"Too late to cancel\"",
+          "texts.js:41   tooLate: \"Too late...\"",
+          "search: \"texts.tooLate\"",
+          "cancel.js:88  show(texts.tooLate)"
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "Then ask the agent to trace the feature: list each file from the button to the database, in order, and say what it does.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "file",
+              "label": "button.js",
+              "detail": "sends the request"
+            },
+            {
+              "id": "c",
+              "kind": "file",
+              "label": "cancel.js",
+              "detail": "handles it"
+            },
+            {
+              "id": "r",
+              "kind": "file",
+              "label": "rules.js",
+              "detail": "8 hours"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Bookings"
+            }
+          ],
+          "rows": [
+            [
+              "b"
+            ],
+            [
+              "c"
+            ],
+            [
+              "r",
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "c"
+            },
+            {
+              "from": "c",
+              "to": "r"
+            },
+            {
+              "from": "c",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "r"
+          ]
+        }
+      },
+      {
+        "text": "Before you change a line, ask who else uses it. Code that uses a function is called its caller.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "file",
+              "label": "cancel.js"
+            },
+            {
+              "id": "m",
+              "kind": "file",
+              "label": "reminder.js",
+              "detail": "\"you can cancel until...\""
+            },
+            {
+              "id": "p",
+              "kind": "file",
+              "label": "report.js",
+              "detail": "counts late cancels"
+            },
+            {
+              "id": "r",
+              "kind": "file",
+              "label": "rules.js",
+              "detail": "hoursToCancel()"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "m",
+              "p"
+            ],
+            [
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "r"
+            },
+            {
+              "from": "m",
+              "to": "r"
+            },
+            {
+              "from": "p",
+              "to": "r"
+            }
+          ],
+          "active": [
+            "a",
+            "m",
+            "p"
+          ]
+        }
+      },
+      {
+        "text": "A search can miss callers, for example in another project. So also run the tests, and ask someone who knows the system."
+      }
+    ]
+  }
+}

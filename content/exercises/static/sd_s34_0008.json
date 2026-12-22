@@ -1,0 +1,142 @@
+{
+  "id": "sd_s34_0008",
+  "type": "systemDesign",
+  "unitId": "s34",
+  "concepts": [
+    "optimistic-locking"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Handling concurrency conflicts",
+      "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+    },
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  ],
+  "explanation": "A lock fits work that takes milliseconds. When people type for minutes, check the version at the end.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Two editors can open the same page for 20 minutes. Choose what protects their work.",
+    "facts": [
+      "Nobody should have to wait for the other editor",
+      "No change may be lost in silence",
+      "Conflicts are rare: about 2 a week"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Editor 1"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Editor 2"
+      },
+      {
+        "id": "s1",
+        "label": "Protects the page",
+        "accepted": [
+          "ver"
+        ],
+        "ifWrong": "The second save removes the first, and nobody notices.",
+        "ifWrongBy": [
+          {
+            "component": "row",
+            "note": "Editor 2 waits up to 20 minutes, until editor 1 is done."
+          },
+          {
+            "component": "last",
+            "note": "The first editor's work disappears without a message."
+          },
+          {
+            "component": "ca",
+            "note": "It makes reading faster. It does not compare two changes."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Page text"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "last",
+        "kind": "item",
+        "label": "Last save wins"
+      },
+      {
+        "id": "ver",
+        "kind": "item",
+        "label": "Version check on save"
+      },
+      {
+        "id": "row",
+        "kind": "key",
+        "label": "Row lock while editing"
+      },
+      {
+        "id": "ca",
+        "kind": "cache",
+        "label": "Cache"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Opens version 12"
+      },
+      {
+        "node": "s1",
+        "note": "Notes: version 12"
+      },
+      {
+        "node": "b",
+        "note": "Opens version 12 too and saves"
+      },
+      {
+        "node": "s1",
+        "note": "12 is still right: saved as 13"
+      },
+      {
+        "node": "a",
+        "note": "Saves later, with version 12"
+      },
+      {
+        "node": "s1",
+        "note": "12 is old: asks editor 1 to compare"
+      }
+    ]
+  }
+}

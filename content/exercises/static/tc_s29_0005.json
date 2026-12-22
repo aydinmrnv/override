@@ -1,0 +1,169 @@
+{
+  "id": "tc_s29_0005",
+  "type": "teachCard",
+  "unitId": "s29",
+  "concepts": [
+    "offline-first"
+  ],
+  "basedOn": [
+    {
+      "label": "Android Developers: Build an offline-first app",
+      "url": "https://developer.android.com/topic/architecture/data-layer/offline-first"
+    },
+    {
+      "label": "Stripe Docs: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    }
+  ],
+  "payload": {
+    "title": "Save here first, send later",
+    "body": "A park ranger counts birds for 8 hours, with internet only at the gate. The app must save every note at once and send it later. This is called offline first.",
+    "steps": [
+      {
+        "text": "The app writes to a database on the phone. The screen reads only from there. A list called the outbox holds the changes that still have to be sent.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "u",
+              "kind": "client",
+              "label": "Screen"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database on the phone"
+            },
+            {
+              "id": "o",
+              "kind": "queue",
+              "label": "Outbox",
+              "detail": "30 notes waiting"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Server",
+              "detail": "reached at the gate"
+            }
+          ],
+          "rows": [
+            [
+              "u"
+            ],
+            [
+              "d"
+            ],
+            [
+              "o"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "u",
+              "to": "d"
+            },
+            {
+              "from": "d",
+              "to": "o"
+            },
+            {
+              "from": "o",
+              "to": "s",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "d",
+            "o"
+          ]
+        }
+      },
+      {
+        "text": "At the gate, the phone sends the outbox. A reply can get lost, and then the phone sends again. So each change has its own id, and the server skips ids it has.",
+        "sequence": {
+          "actors": [
+            "Phone",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "id 9: owl at the lake"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "saved (reply gets lost)",
+              "lost": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "id 9: owl at the lake"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "I have id 9 already",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Two rangers can change the same thing while offline. Decide a rule for each kind of data.",
+        "table": {
+          "columns": [
+            "Data",
+            "Rule"
+          ],
+          "rows": [
+            [
+              "map color",
+              "newest change wins"
+            ],
+            [
+              "notes",
+              "keep both"
+            ],
+            [
+              "bird count",
+              "add both changes"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Counting shows why one rule is not enough. The count was 12, then Ana adds 3 and Ben adds 2. If each phone sends a new total, one change is lost.",
+        "chart": {
+          "kind": "bar",
+          "title": "Birds after both phones have synced",
+          "labels": [
+            "Newest total wins",
+            "Add both changes"
+          ],
+          "series": [
+            {
+              "values": [
+                14,
+                17
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Ana sends 15, then Ben sends 14. Or: 12 + 3 + 2 = 17."
+        }
+      },
+      {
+        "text": "\"Newest wins\" is simple, but it throws one change away. It also needs care with time, because the clock of a phone can be wrong. Show people which notes are still waiting to be sent."
+      }
+    ]
+  }
+}

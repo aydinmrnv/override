@@ -1,0 +1,158 @@
+{
+  "id": "tc_s42_0001",
+  "type": "teachCard",
+  "unitId": "s42",
+  "concepts": [
+    "telemetry-kinds"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "label": "OpenTelemetry Docs: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    }
+  ],
+  "payload": {
+    "title": "Your app has to leave evidence",
+    "body": "You cannot see your app work on a server. So it has to record what it does. There are three common kinds of evidence, and each answers a different question.",
+    "steps": [
+      {
+        "text": "A city rents out bikes. Ana taps \"Unlock\" on her phone. While the server handles her request, it can record logs, metrics, and traces.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "Ana's phone"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Bike server"
+            },
+            {
+              "id": "l",
+              "kind": "file",
+              "label": "Logs",
+              "detail": "single events"
+            },
+            {
+              "id": "m",
+              "kind": "item",
+              "label": "Metrics",
+              "detail": "numbers over time"
+            },
+            {
+              "id": "t",
+              "kind": "item",
+              "label": "Traces",
+              "detail": "one request in steps"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "s"
+            ],
+            [
+              "l",
+              "m",
+              "t"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "l",
+              "dashed": true
+            },
+            {
+              "from": "s",
+              "to": "m",
+              "dashed": true
+            },
+            {
+              "from": "s",
+              "to": "t",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "l",
+            "m",
+            "t"
+          ]
+        }
+      },
+      {
+        "text": "A log is a list of events, each with a time. It answers: what exactly happened?",
+        "code": [
+          "10:02:14 unlock_failed bike=731",
+          "10:02:15 unlock_ok     bike=208"
+        ]
+      },
+      {
+        "text": "A metric is a number that is measured again and again. It answers: how many, and since when?",
+        "chart": {
+          "kind": "line",
+          "title": "Failed unlocks per minute",
+          "labels": [
+            "09:50",
+            "09:55",
+            "10:00",
+            "10:05",
+            "10:10"
+          ],
+          "xLabel": "Time",
+          "series": [
+            {
+              "values": [
+                1,
+                2,
+                1,
+                14,
+                31
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "A trace follows one request and shows how long each step took. It answers: where did the time go?",
+        "chart": {
+          "kind": "bar",
+          "title": "One slow unlock, step by step",
+          "unit": "ms",
+          "labels": [
+            "Check the account",
+            "Find the bike",
+            "Open the lock"
+          ],
+          "series": [
+            {
+              "values": [
+                100,
+                100,
+                4000
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "They work together. Often a metric shows that something is wrong, a trace shows in which step, and a log shows what went wrong there."
+      }
+    ]
+  }
+}

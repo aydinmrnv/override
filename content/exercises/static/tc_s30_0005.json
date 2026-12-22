@@ -1,0 +1,119 @@
+{
+  "id": "tc_s30_0005",
+  "type": "teachCard",
+  "unitId": "s30",
+  "concepts": [
+    "bloom-filter"
+  ],
+  "basedOn": [
+    {
+      "label": "Redis Docs: Bloom filter",
+      "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+    }
+  ],
+  "payload": {
+    "title": "A small filter in front",
+    "body": "A game has 100 million player names. While people type a new name, the app says if it is taken. Most tries are free names, and each one costs a database lookup.",
+    "steps": [
+      {
+        "text": "A bloom filter answers \"is it in the set?\" with very little memory. It does not store the names. Its two answers are \"certainly not\" and \"probably yes\".",
+        "chart": {
+          "kind": "bar",
+          "title": "Memory for 100 million names",
+          "unit": "MB",
+          "labels": [
+            "The names",
+            "Bloom filter, 1% wrong"
+          ],
+          "series": [
+            {
+              "values": [
+                1200,
+                120
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "12 bytes per name on average, or 9.585 bits per name in the filter."
+        }
+      },
+      {
+        "text": "It is a row of zeros and ones. To add a name, a few hash functions (calculations that turn text into a number) each pick a position. Those positions are set to 1.",
+        "table": {
+          "columns": [
+            "Name",
+            "Positions"
+          ],
+          "rows": [
+            [
+              "mia",
+              "1, 4, 6"
+            ],
+            [
+              "leo",
+              "2, 4, 7"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "To check a name, look at its positions. If one of them is 0, the name was never added. If all are 1, it was probably added.",
+        "table": {
+          "columns": [
+            "Check",
+            "Positions",
+            "Values",
+            "Answer"
+          ],
+          "rows": [
+            [
+              "zoe",
+              "1, 3, 7",
+              "1, 0, 1",
+              "certainly not"
+            ],
+            [
+              "dan",
+              "2, 6, 7",
+              "1, 1, 1",
+              "probably yes"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "But dan was never added! Mia and Leo happened to set the same positions. This wrong \"yes\" is called a false positive, and more bits per name make it rarer.",
+        "chart": {
+          "kind": "bar",
+          "title": "Bits per name for a wrong \"yes\" rate",
+          "unit": "bits",
+          "labels": [
+            "1%",
+            "0.1%",
+            "0.01%"
+          ],
+          "series": [
+            {
+              "values": [
+                9.585,
+                14.378,
+                19.17
+              ]
+            }
+          ],
+          "basis": "source",
+          "source": {
+            "label": "Redis Docs: Bloom filter",
+            "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+          }
+        }
+      },
+      {
+        "text": "So \"certainly not\" needs no lookup, and after \"probably yes\" you ask the database. You cannot remove a name from a simple filter, because other names may share its positions."
+      }
+    ]
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "id": "sd_s31_0001",
+  "type": "systemDesign",
+  "unitId": "s31",
+  "concepts": [
+    "authoritative-server"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Gabriel Gambetta: Client-Server Game Architecture",
+      "url": "https://www.gabrielgambetta.com/client-server-game-architecture.html"
+    },
+    {
+      "label": "Gabriel Gambetta: Client-Side Prediction",
+      "url": "https://gabrielgambetta.com/client-side-prediction-server-reconciliation.html"
+    }
+  ],
+  "explanation": "The phone says what the player wants. The server decides what happens.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Players of a snowball game send invented scores. Finish the design.",
+    "facts": [
+      "Players can change the app on their phone",
+      "Points must follow the rules"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Player's phone"
+      },
+      {
+        "id": "s1",
+        "label": "The phone sends",
+        "accepted": [
+          "want"
+        ],
+        "ifWrong": "The server does not know what the player wants to do.",
+        "ifWrongBy": [
+          {
+            "component": "res",
+            "note": "That is a result. A changed app can send it without a throw."
+          },
+          {
+            "component": "rules",
+            "note": "The rules belong to the referee, not to the message."
+          },
+          {
+            "component": "other",
+            "note": "Ben's phone does not know what this player wants to do."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Decides about the points",
+        "accepted": [
+          "rules"
+        ],
+        "ifWrong": "Nobody checks the throw.",
+        "ifWrongBy": [
+          {
+            "component": "want",
+            "note": "That is the wish of the player. Somebody has to decide what comes of it."
+          },
+          {
+            "component": "res",
+            "note": "That is a claim, not a decision."
+          },
+          {
+            "component": "other",
+            "note": "Ben can change his app too, and say that nobody ever hits him."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Scores"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "rules",
+        "kind": "server",
+        "label": "Rules on the server"
+      },
+      {
+        "id": "want",
+        "kind": "item",
+        "label": "\"Throw left, force 60\""
+      },
+      {
+        "id": "res",
+        "kind": "item",
+        "label": "\"I hit Ben, +10\""
+      },
+      {
+        "id": "other",
+        "kind": "client",
+        "label": "Ben's phone"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Swipes to throw"
+      },
+      {
+        "node": "s1",
+        "note": "Sends the wish, not the result"
+      },
+      {
+        "node": "s2",
+        "note": "Checks the angle, the wall, and Ben"
+      },
+      {
+        "node": "d",
+        "note": "Saves +10, or nothing"
+      }
+    ]
+  }
+}

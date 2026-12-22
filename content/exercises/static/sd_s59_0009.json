@@ -1,0 +1,137 @@
+{
+  "id": "sd_s59_0009",
+  "type": "systemDesign",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval-permissions"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Document-level access control in Azure AI Search",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview"
+    },
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: Vector and Embedding Weaknesses",
+      "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+    },
+    {
+      "label": "OWASP: Sensitive Information Disclosure",
+      "url": "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/"
+    }
+  ],
+  "explanation": "What the model never gets, it cannot tell. Filter in the search, before the model is called.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A new colleague asked the assistant about salaries and got them. Finish the design.",
+    "facts": [
+      "HR files are only for the HR team",
+      "All files are in one index"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Colleague"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server",
+        "detail": "knows the login"
+      },
+      {
+        "id": "s1",
+        "label": "Search",
+        "accepted": [
+          "flt"
+        ],
+        "ifWrong": "The model gets HR files for a person from another team.",
+        "ifWrongBy": [
+          {
+            "component": "all",
+            "note": "The model reads the salaries, and a clever question can bring them out."
+          },
+          {
+            "component": "ans",
+            "note": "The word \"pay\" gets through, and so do all other HR files."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "flt",
+        "kind": "database",
+        "label": "Only files they may read"
+      },
+      {
+        "id": "all",
+        "kind": "database",
+        "label": "All files, strict prompt"
+      },
+      {
+        "id": "ans",
+        "kind": "database",
+        "label": "Block the word salary"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "\"What does Ana earn?\""
+      },
+      {
+        "node": "s",
+        "note": "Team: sales"
+      },
+      {
+        "node": "s1",
+        "note": "Finds only sales files and files for all"
+      },
+      {
+        "node": "s",
+        "note": "Sends those passages"
+      },
+      {
+        "node": "m",
+        "note": "\"I cannot find that.\""
+      }
+    ]
+  }
+}

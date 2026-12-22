@@ -1,0 +1,49 @@
+{
+  "id": "drv_s33_0002",
+  "type": "driveAgent",
+  "unitId": "s33",
+  "concepts": [
+    "text-normalization"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Full Text Search, Introduction",
+      "url": "https://www.postgresql.org/docs/current/textsearch-intro.html"
+    }
+  ],
+  "explanation": "When you change how words are cleaned, the index has to be built again. Otherwise old and new forms do not match.",
+  "payload": {
+    "task": "The agent adds stemming to a site with 9,000 repair guides.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "search.js: stem the search text"
+          },
+          {
+            "kind": "output",
+            "text": "search: drills\nlooked up: drill\nresults: 3 (before: 41)"
+          }
+        ],
+        "question": "The index still holds the full words. What do you ask for?",
+        "choices": [
+          {
+            "text": "Tell visitors to type words exactly as in the guides.",
+            "reply": "They do not know how the guides are written. That is why they search."
+          },
+          {
+            "text": "Build the index again with the same stemming.",
+            "reply": "Both sides say \"drill\" now. 44 results."
+          },
+          {
+            "text": "Remove the last letter of the search only if it is an s.",
+            "reply": "\"drills\" becomes \"drill\" again. The guides that say \"drills\" are still missing."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

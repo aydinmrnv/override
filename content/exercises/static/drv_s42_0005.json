@@ -1,0 +1,81 @@
+{
+  "id": "drv_s42_0005",
+  "type": "driveAgent",
+  "unitId": "s42",
+  "concepts": [
+    "tracing"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "label": "OpenTelemetry Docs: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    },
+    {
+      "label": "W3C: Trace Context",
+      "url": "https://www.w3.org/TR/trace-context/"
+    }
+  ],
+  "explanation": "Look at the shape as well as the longest bar: many short steps in a row add up too.",
+  "payload": {
+    "task": "The page \"My trips\" takes 2 seconds. You open its trace.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "my-trips         2,000 ms\n  get list          40 ms\n  get station       48 ms\n  get station       48 ms\n  ... 38 more like this"
+          }
+        ],
+        "question": "What do you see?",
+        "choices": [
+          {
+            "text": "40 small calls, one after the other. Ask for all at once.",
+            "reply": "One call for 40 stations takes 60 ms. The page needs about 0.15 seconds."
+          },
+          {
+            "text": "Each step is fast, so the trace shows no problem.",
+            "reply": "40 fast steps in a row are 1,920 ms. That is the problem."
+          },
+          {
+            "text": "\"get list\" is the first step, so make that one faster first.",
+            "reply": "You save up to 40 of 2,000 ms. Nobody notices."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "my-trips        140 ms\n  get list         40 ms\n  get stations     60 ms"
+          },
+          {
+            "kind": "says",
+            "text": "Good. Now I will rewrite \"get list\" to save 10 ms."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Leave it. Look at the slowest page next.",
+            "reply": "\"Buy ticket\" takes 4 seconds. That is worth a day."
+          },
+          {
+            "text": "Yes. Every millisecond counts.",
+            "reply": "A day of work for 10 ms that no traveler can feel."
+          },
+          {
+            "text": "Rewrite the whole page in another language.",
+            "reply": "Weeks of work on a page that already answers in 0.14 seconds."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

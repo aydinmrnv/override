@@ -1,0 +1,86 @@
+{
+  "id": "sd_s33_0003",
+  "type": "systemDesign",
+  "unitId": "s33",
+  "concepts": [
+    "text-normalization"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Full Text Search, Introduction",
+      "url": "https://www.postgresql.org/docs/current/textsearch-intro.html"
+    }
+  ],
+  "explanation": "The search arrives as \"saws\", but the index holds \"saw\". Both sides need the same steps.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The search \"Saws\" finds nothing, although there are 14 guides about saws. The site wants to keep stemming. Tap the step that has to change.",
+    "nodes": [
+      {
+        "id": "g",
+        "kind": "file",
+        "label": "Guides",
+        "detail": "Using SAWS"
+      },
+      {
+        "id": "a",
+        "kind": "worker",
+        "label": "Guide steps",
+        "detail": "lowercase, then stem"
+      },
+      {
+        "id": "i",
+        "kind": "folder",
+        "label": "Index",
+        "detail": "saw"
+      },
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor",
+        "detail": "Saws"
+      },
+      {
+        "id": "b",
+        "kind": "worker",
+        "label": "Search steps",
+        "detail": "lowercase only"
+      }
+    ],
+    "rows": [
+      [
+        "g",
+        "v"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "i"
+      ]
+    ],
+    "links": [
+      {
+        "from": "g",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "i"
+      },
+      {
+        "from": "v",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "i"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "id": "sd_s27_0003",
+  "type": "systemDesign",
+  "unitId": "s27",
+  "concepts": [
+    "payment-states"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
+    },
+    {
+      "label": "Stripe Docs: Process undelivered events",
+      "url": "https://docs.stripe.com/webhooks/process-undelivered-events"
+    }
+  ],
+  "explanation": "The signature check blocks fake messages. The comparison finds real messages that never arrived.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the part that learns about payments. It must not believe fake messages, and it must notice lost ones.",
+    "facts": [
+      "Anybody can send a request to your webhook address",
+      "Some webhooks never reached you last night"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Payment provider"
+      },
+      {
+        "id": "s1",
+        "label": "For each webhook",
+        "accepted": [
+          "sig"
+        ],
+        "ifWrong": "A stranger sends \"payment 504 is paid\" and gets a free course.",
+        "ifWrongBy": [
+          {
+            "component": "rec",
+            "note": "It finds differences at night. The fake message is believed until then."
+          },
+          {
+            "component": "lim",
+            "note": "It limits how many messages arrive. One fake message is enough."
+          },
+          {
+            "component": "cch",
+            "note": "It keeps copies. It cannot tell who sent a message."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Once each night",
+        "accepted": [
+          "rec"
+        ],
+        "ifWrong": "Payments with a lost webhook stay on \"processing\".",
+        "ifWrongBy": [
+          {
+            "component": "sig",
+            "note": "It checks messages that arrive. It cannot see the ones that got lost."
+          },
+          {
+            "component": "lim",
+            "note": "It counts requests. It does not know which payments are missing."
+          },
+          {
+            "component": "cch",
+            "note": "It keeps copies of what you know. The missing payments are not in it."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Payments"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1",
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      },
+      {
+        "from": "p",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "rec",
+        "kind": "worker",
+        "label": "List comparison"
+      },
+      {
+        "id": "cch",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "lim",
+        "kind": "gateway",
+        "label": "Rate limiter"
+      },
+      {
+        "id": "sig",
+        "kind": "key",
+        "label": "Signature check"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Webhook: payment 501 is paid"
+      },
+      {
+        "node": "s1",
+        "note": "The signature is right"
+      },
+      {
+        "node": "d",
+        "note": "501 is now \"paid\""
+      },
+      {
+        "node": "s2",
+        "note": "At night: compares both lists"
+      },
+      {
+        "node": "p",
+        "note": "Its list says 502 was paid too"
+      }
+    ]
+  }
+}

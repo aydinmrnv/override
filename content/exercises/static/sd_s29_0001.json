@@ -1,0 +1,154 @@
+{
+  "id": "sd_s29_0001",
+  "type": "systemDesign",
+  "unitId": "s29",
+  "concepts": [
+    "object-storage"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Amazon S3?",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "label": "Azure Architecture: Claim Check pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/claim-check"
+    }
+  ],
+  "explanation": "Big files go to object storage, small searchable facts go to the database. The key connects them.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the design for the clinic. Choose a place for the X-ray files and a place for the facts.",
+    "facts": [
+      "1 GB of new X-rays a day",
+      "Vets search by pet and by date"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Clinic app"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "s1",
+        "label": "25 MB each",
+        "accepted": [
+          "obj"
+        ],
+        "ifWrong": "The X-rays have no place to stay.",
+        "ifWrongBy": [
+          {
+            "component": "db",
+            "note": "It can hold files, but it grows by 1 GB a day, and so do its backups."
+          },
+          {
+            "component": "q",
+            "note": "A queue passes jobs on. It is not a place to keep files for years."
+          },
+          {
+            "component": "c",
+            "note": "A cache may throw a file away when it is full."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Pet, date, file key",
+        "accepted": [
+          "db"
+        ],
+        "ifWrong": "Nobody can find the X-ray of Luna from May 3.",
+        "ifWrongBy": [
+          {
+            "component": "obj",
+            "note": "It finds a file by its key. It is not made to search by pet and date."
+          },
+          {
+            "component": "q",
+            "note": "You can't search a queue by pet."
+          },
+          {
+            "component": "c",
+            "note": "A cache may drop the facts, and then the files can't be found."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "c",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database"
+      },
+      {
+        "id": "obj",
+        "kind": "storage",
+        "label": "Object storage"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "New X-ray of Luna"
+      },
+      {
+        "node": "s",
+        "note": "Picks a unique key"
+      },
+      {
+        "node": "s1",
+        "note": "Keeps the 25 MB file"
+      },
+      {
+        "node": "s",
+        "note": "The file is safe"
+      },
+      {
+        "node": "s2",
+        "note": "Keeps the pet, the date, and the key"
+      }
+    ]
+  }
+}

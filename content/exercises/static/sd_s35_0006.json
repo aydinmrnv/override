@@ -1,0 +1,89 @@
+{
+  "id": "sd_s35_0006",
+  "type": "systemDesign",
+  "unitId": "s35",
+  "concepts": [
+    "tcp-udp"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN Glossary: UDP",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/UDP"
+    },
+    {
+      "label": "Daily Docs: Corporate firewalls and calls",
+      "url": "https://docs.daily.co/docs/guides/privacy-and-security/corporate-firewalls-nats-allowed-ip-list"
+    }
+  ],
+  "explanation": "Only the call depends on UDP. For this reason, many call apps can switch to TCP when UDP is blocked.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The Wi-Fi of a hotel lets TCP through and blocks UDP. Tap the app that stops working.",
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "client",
+        "label": "Laptop"
+      },
+      {
+        "id": "f",
+        "kind": "gateway",
+        "label": "Hotel Wi-Fi",
+        "detail": "TCP yes, UDP no"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Email",
+        "detail": "TCP"
+      },
+      {
+        "id": "v",
+        "kind": "service",
+        "label": "Voice call",
+        "detail": "UDP, no other way"
+      },
+      {
+        "id": "d",
+        "kind": "service",
+        "label": "File download",
+        "detail": "TCP"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "f"
+      ],
+      [
+        "m",
+        "v",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "m"
+      },
+      {
+        "from": "f",
+        "to": "v"
+      },
+      {
+        "from": "f",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "v"
+    ]
+  }
+}

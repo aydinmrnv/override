@@ -1,0 +1,92 @@
+{
+  "id": "sd_s56_0007",
+  "type": "systemDesign",
+  "unitId": "s56",
+  "concepts": [
+    "ownership"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Docs: About code owners",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"
+    }
+  ],
+  "explanation": "The list finds the right person, even if Tom is new and does not know whom to ask.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A pull request changes the battery code. The owner must say yes before it is merged. Tap the path.",
+    "facts": [
+      "The tool looks up the owner by folder"
+    ],
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Tom's pull request"
+      },
+      {
+        "id": "l",
+        "kind": "file",
+        "label": "List of owners"
+      },
+      {
+        "id": "o",
+        "kind": "user",
+        "label": "Aya",
+        "detail": "owns battery/"
+      },
+      {
+        "id": "m",
+        "kind": "file",
+        "label": "Main code"
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "l"
+      ],
+      [
+        "o"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "o"
+      },
+      {
+        "from": "o",
+        "to": "m"
+      }
+    ],
+    "path": [
+      {
+        "node": "t",
+        "note": "Changes battery/control.js"
+      },
+      {
+        "node": "l",
+        "note": "battery/ belongs to Aya"
+      },
+      {
+        "node": "o",
+        "note": "Reads it, asks one question, says yes"
+      },
+      {
+        "node": "m",
+        "note": "Gets the change"
+      }
+    ]
+  }
+}

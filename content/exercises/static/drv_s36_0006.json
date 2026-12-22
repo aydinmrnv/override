@@ -1,0 +1,101 @@
+{
+  "id": "drv_s36_0006",
+  "type": "driveAgent",
+  "unitId": "s36",
+  "concepts": [
+    "sse-or-websocket"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+    },
+    {
+      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
+    }
+  ],
+  "explanation": "Spread the return, send the current state, and handle each event once.",
+  "payload": {
+    "task": "You restart server B. 40,000 customer pages lose their line.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The pages will connect again. How long should they wait?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "A random time, and longer after each failed try.",
+            "reply": "They return over some seconds, and the server keeps up."
+          },
+          {
+            "text": "No wait. The customers are hungry.",
+            "reply": "40,000 pages arrive in one second, and the server goes down again."
+          },
+          {
+            "text": "10 minutes for each page.",
+            "reply": "Most dinners arrive before the map does."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The pages are back. What should each one get first?"
+          }
+        ],
+        "question": "Only the newest position of the courier matters.",
+        "choices": [
+          {
+            "text": "All 90 positions that it missed, one by one.",
+            "reply": "The dot replays old streets. Only the last position was needed."
+          },
+          {
+            "text": "The newest position and status of the order.",
+            "reply": "The dot jumps to the right place, and the page is up to date."
+          },
+          {
+            "text": "Nothing. The next position comes soon.",
+            "reply": "If the courier is waiting at a red light, the page shows an old place and status."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "POST /kitchen  order 88 ready  event 555\nPOST /kitchen  order 88 ready  event 555"
+          },
+          {
+            "kind": "says",
+            "text": "The kitchen system sent this twice. The signatures are valid."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Handle event 555 once, and answer 200 to both.",
+            "reply": "One courier. The kitchen system stops repeating the message."
+          },
+          {
+            "text": "Reject both, because one must be forged.",
+            "reply": "Both are real. The food waits, and nobody picks it up."
+          },
+          {
+            "text": "Send two couriers, to be safe.",
+            "reply": "Two couriers arrive for one dinner."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

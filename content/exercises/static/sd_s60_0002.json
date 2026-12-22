@@ -1,0 +1,87 @@
+{
+  "id": "sd_s60_0002",
+  "type": "systemDesign",
+  "unitId": "s60",
+  "concepts": [
+    "eval-sets"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "Claude Docs: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "explanation": "The model never saw the rest of the letter. A normal test with a long letter would find this quickly.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The eval says 90%. But parents get letters with the text cut off at 500 characters. Tap the part that needs its own normal test.",
+    "facts": [
+      "The eval sends whole letters straight to the model"
+    ],
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "database",
+        "label": "Letters",
+        "detail": "complete"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Letter loader",
+        "detail": "keeps 500 characters"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "rewrites what it gets"
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Parent's phone"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "s"
+      ],
+      [
+        "m"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "p"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

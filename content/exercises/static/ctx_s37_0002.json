@@ -1,0 +1,87 @@
+{
+  "id": "ctx_s37_0002",
+  "type": "packContext",
+  "unitId": "s37",
+  "concepts": [
+    "api-errors"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "RFC 9457: Problem Details for HTTP APIs",
+      "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+    },
+    {
+      "label": "Stripe Docs: Errors",
+      "url": "https://docs.stripe.com/api/errors"
+    },
+    {
+      "label": "Stripe Docs: Request IDs",
+      "url": "https://docs.stripe.com/api/request_ids"
+    }
+  ],
+  "explanation": "A fixed format, stable codes, safe details, and your own list of cases.",
+  "payload": {
+    "prompt": "Ask an agent to give your API one error format. Pack the rules.",
+    "unit": "lines",
+    "budget": 8,
+    "items": [
+      {
+        "id": "i2",
+        "title": "Codes do not change, messages may",
+        "detail": "A promise",
+        "cost": 1,
+        "keep": "must",
+        "why": "Apps can safely decide by the code."
+      },
+      {
+        "id": "i6",
+        "title": "Send the full code path with each error",
+        "detail": "Inner details",
+        "cost": 1,
+        "keep": "cut",
+        "why": "This shows strangers how your system is built."
+      },
+      {
+        "id": "i1",
+        "title": "Status, code, message, request id",
+        "detail": "The format",
+        "cost": 2,
+        "keep": "must",
+        "why": "All clients can rely on the same four parts."
+      },
+      {
+        "id": "i7",
+        "title": "Errors should feel friendly",
+        "detail": "A wish",
+        "cost": 1,
+        "keep": "cut",
+        "why": "It does not say what the answer contains."
+      },
+      {
+        "id": "i3",
+        "title": "Details go to the log, with the id",
+        "detail": "Safety",
+        "cost": 1,
+        "keep": "must",
+        "why": "Strangers learn nothing, and you still find the cause."
+      },
+      {
+        "id": "i4",
+        "title": "List of our 9 cases, for example \"seat_taken\"",
+        "detail": "Cases",
+        "cost": 2,
+        "keep": "must",
+        "why": "It cannot know what can go wrong in your business."
+      },
+      {
+        "id": "i5",
+        "title": "One finished example",
+        "detail": "Example",
+        "cost": 1,
+        "keep": "ok",
+        "why": "It shows the style of the messages."
+      }
+    ]
+  }
+}

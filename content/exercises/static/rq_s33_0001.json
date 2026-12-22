@@ -1,0 +1,140 @@
+{
+  "id": "rq_s33_0001",
+  "type": "runQuery",
+  "unitId": "s33",
+  "concepts": [
+    "inverted-index"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    },
+    {
+      "label": "Azure AI Search: How full-text search works",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-lucene-query-architecture"
+    }
+  ],
+  "explanation": "Recipes 5 and 9 are in both lists, so they have two rows. A count of 1 means that only one of the words was found.",
+  "payload": {
+    "prompt": "This table is a small inverted index. Find the recipes that contain both words: tomato and soup.",
+    "tables": [
+      {
+        "name": "word_index",
+        "columns": [
+          "word",
+          "recipe_id"
+        ],
+        "rows": [
+          [
+            "soup",
+            "2"
+          ],
+          [
+            "soup",
+            "5"
+          ],
+          [
+            "soup",
+            "9"
+          ],
+          [
+            "tomato",
+            "5"
+          ],
+          [
+            "tomato",
+            "7"
+          ],
+          [
+            "tomato",
+            "9"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT recipe_id",
+      "FROM word_index",
+      "WHERE word {{0}}",
+      "GROUP BY recipe_id",
+      "HAVING COUNT(*) = {{1}}",
+      "ORDER BY recipe_id;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "= 'tomato soup'",
+          "IN ('tomato', 'soup')"
+        ]
+      },
+      {
+        "options": [
+          "2",
+          "1"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "recipe_id"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "recipe_id"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "recipe_id"
+        ],
+        "rows": [
+          [
+            "5"
+          ],
+          [
+            "9"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "recipe_id"
+        ],
+        "rows": [
+          [
+            "2"
+          ],
+          [
+            "7"
+          ]
+        ]
+      }
+    ]
+  }
+}

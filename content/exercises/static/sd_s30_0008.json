@@ -1,0 +1,166 @@
+{
+  "id": "sd_s30_0008",
+  "type": "systemDesign",
+  "unitId": "s30",
+  "concepts": [
+    "nearby-search"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Redis Docs: GEOSEARCH",
+      "url": "https://redis.io/docs/latest/commands/geosearch/"
+    },
+    {
+      "label": "MDN Glossary: Debounce",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+    },
+    {
+      "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+    }
+  ],
+  "explanation": "Both searches avoid looking at everything. One uses cells, the other uses prepared answers.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the two searches of the food finder.",
+    "facts": [
+      "\"Near me\" must not measure all 30,000 distances",
+      "Suggestions must appear while people type"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Food app"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "s1",
+        "label": "For \"near me\"",
+        "accepted": [
+          "cell"
+        ],
+        "ifWrong": "The server measures 30,000 distances for every tap.",
+        "ifWrongBy": [
+          {
+            "component": "top",
+            "note": "It knows names by their first letters. It does not know where a place is."
+          },
+          {
+            "component": "seen",
+            "note": "It helps to collect pages. It says nothing about distance."
+          },
+          {
+            "component": "q",
+            "note": "A queue passes jobs on. The person wants an answer now."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "For the search box",
+        "accepted": [
+          "top"
+        ],
+        "ifWrong": "The server searches all names after each pause.",
+        "ifWrongBy": [
+          {
+            "component": "cell",
+            "note": "It knows where places are. It does not list names by their first letters."
+          },
+          {
+            "component": "seen",
+            "note": "It holds addresses of web pages, not suggestions for people."
+          },
+          {
+            "component": "q",
+            "note": "Suggestions that wait in a line arrive too late."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "seen",
+        "kind": "item",
+        "label": "Set of seen pages"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "top",
+        "kind": "cache",
+        "label": "Top 3 per prefix"
+      },
+      {
+        "id": "cell",
+        "kind": "database",
+        "label": "Places by grid cell"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Taps \"near me\""
+      },
+      {
+        "node": "s",
+        "note": "Finds the cell and its 8 neighbours"
+      },
+      {
+        "node": "s1",
+        "note": "Returns 70 places nearby"
+      },
+      {
+        "node": "s",
+        "note": "Sorts them by exact distance"
+      },
+      {
+        "node": "p",
+        "note": "Then types \"piz\""
+      },
+      {
+        "node": "s",
+        "note": "Needs suggestions"
+      },
+      {
+        "node": "s2",
+        "note": "One row, ready: 3 names"
+      }
+    ]
+  }
+}

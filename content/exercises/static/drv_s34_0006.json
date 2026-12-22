@@ -1,0 +1,77 @@
+{
+  "id": "drv_s34_0006",
+  "type": "driveAgent",
+  "unitId": "s34",
+  "concepts": [
+    "db-diagnosis"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Error reporting and logging",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-logging.html"
+    },
+    {
+      "label": "PostgreSQL Docs: CREATE INDEX",
+      "url": "https://www.postgresql.org/docs/current/sql-createindex.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  ],
+  "explanation": "First free the lock, then fix the slow query, then make sure that the cause does not come back.",
+  "payload": {
+    "task": "You stop the import tool. Bookings go through again, but the app is still slow.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "slow log, 8:00 to 8:30\nSELECT * FROM bookings WHERE class_id = ..\ncalls: 20,000, average: 400 ms\nplan: reads all 6,000,000 rows"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Give each server 100 more connections.",
+            "reply": "More queries run at the same time, and each still reads 6,000,000 rows. It gets slower."
+          },
+          {
+            "text": "Build a normal index now, it is quicker.",
+            "reply": "It is quicker, but nobody can book while it is being built, at 8:30 on Monday."
+          },
+          {
+            "text": "Build an index on class_id in the background.",
+            "reply": "Members can book while it is built. Then the query takes 1 ms."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The import tool must also fill a new column in all 6,000,000 bookings. I will do it in one update."
+          }
+        ],
+        "choices": [
+          {
+            "text": "OK, and leave the transaction open to check the result.",
+            "reply": "That is how the morning began: an open transaction that holds locks."
+          },
+          {
+            "text": "OK, but start it at 7:00, before the members come.",
+            "reply": "It takes 90 minutes and holds its locks until the end. At 8:00, members cannot change their bookings."
+          },
+          {
+            "text": "Do it in small batches, each saved on its own.",
+            "reply": "Each batch holds its locks for less than a second."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

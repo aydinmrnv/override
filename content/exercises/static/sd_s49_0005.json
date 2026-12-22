@@ -1,0 +1,128 @@
+{
+  "id": "sd_s49_0005",
+  "type": "systemDesign",
+  "unitId": "s49",
+  "concepts": [
+    "graded-response"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: Bot Management and Anti-Automation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet"
+    },
+    {
+      "label": "Google Docs: reCAPTCHA v3",
+      "url": "https://developers.google.com/recaptcha/docs/v3"
+    }
+  ],
+  "explanation": "A real person loses half a minute. A bot with thousands of accounts now has to answer a code for each one.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A site lists flats to rent. Bots send thousands of messages to owners. Finish the ladder.",
+    "facts": [
+      "Some real people write to 10 owners a day",
+      "The score is sometimes wrong"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "r",
+        "kind": "gateway",
+        "label": "Bot score"
+      },
+      {
+        "id": "s1",
+        "label": "When the score is high",
+        "accepted": [
+          "chk"
+        ],
+        "ifWrong": "High scores go straight through. Owners get 4,000 messages.",
+        "ifWrongBy": [
+          {
+            "component": "ban",
+            "note": "The score is a guess. Some people who look for a flat are locked out for good."
+          },
+          {
+            "component": "log",
+            "note": "You can read later how 4,000 messages went out."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Messages to owners"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "r"
+      ],
+      [
+        "s1",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "r"
+      },
+      {
+        "from": "r",
+        "to": "m"
+      },
+      {
+        "from": "r",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "log",
+        "kind": "storage",
+        "label": "Log only"
+      },
+      {
+        "id": "chk",
+        "kind": "gateway",
+        "label": "Code by email or phone"
+      },
+      {
+        "id": "ban",
+        "kind": "gateway",
+        "label": "Block for good"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Writes to owner number 11"
+      },
+      {
+        "node": "r",
+        "note": "Score 75: high"
+      },
+      {
+        "node": "s1",
+        "note": "Sends a code and gets the right one back"
+      },
+      {
+        "node": "m",
+        "note": "The message goes out"
+      }
+    ]
+  }
+}

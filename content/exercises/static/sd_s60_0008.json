@@ -1,0 +1,166 @@
+{
+  "id": "sd_s60_0008",
+  "type": "systemDesign",
+  "unitId": "s60",
+  "concepts": [
+    "compare-versions"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    },
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "explanation": "Start small, compare both on the same days, and read real answers. Each new mistake becomes a case.",
+  "payload": {
+    "mode": "build",
+    "prompt": "All groups are fine now. Finish the plan for Friday.",
+    "facts": [
+      "Listeners should hardly notice a mistake",
+      "The old model still works for four weeks"
+    ],
+    "nodes": [
+      {
+        "id": "e",
+        "kind": "file",
+        "label": "New episodes"
+      },
+      {
+        "id": "s1",
+        "label": "Decides which model",
+        "accepted": [
+          "split"
+        ],
+        "ifWrong": "No episode reaches the new model.",
+        "ifWrongBy": [
+          {
+            "component": "all",
+            "note": "If something is wrong, every listener sees it on the first day."
+          },
+          {
+            "component": "read",
+            "note": "Reading comes after the summaries are written."
+          },
+          {
+            "component": "star",
+            "note": "Somebody has to decide which model writes the summary."
+          }
+        ]
+      },
+      {
+        "id": "o",
+        "kind": "service",
+        "label": "Old model"
+      },
+      {
+        "id": "n",
+        "kind": "service",
+        "label": "New model"
+      },
+      {
+        "id": "s2",
+        "label": "Every day",
+        "accepted": [
+          "read"
+        ],
+        "ifWrong": "Nobody looks at the real summaries.",
+        "ifWrongBy": [
+          {
+            "component": "star",
+            "note": "Most people do not complain. They just skip the episode."
+          },
+          {
+            "component": "split",
+            "note": "The split is done already. Now someone has to look at the result."
+          },
+          {
+            "component": "all",
+            "note": "This sends out more summaries. It does not check them."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "e"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "o",
+        "n"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "e",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "o"
+      },
+      {
+        "from": "s1",
+        "to": "n"
+      },
+      {
+        "from": "o",
+        "to": "s2"
+      },
+      {
+        "from": "n",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "read",
+        "kind": "user",
+        "label": "Reads a random sample"
+      },
+      {
+        "id": "all",
+        "kind": "gateway",
+        "label": "100% to the new one"
+      },
+      {
+        "id": "split",
+        "kind": "gateway",
+        "label": "10% to the new one"
+      },
+      {
+        "id": "star",
+        "kind": "item",
+        "label": "Waits for complaints"
+      }
+    ],
+    "path": [
+      {
+        "node": "e",
+        "note": "60 new episodes today"
+      },
+      {
+        "node": "s1",
+        "note": "6 go to the new model"
+      },
+      {
+        "node": "n",
+        "note": "Writes 6 summaries"
+      },
+      {
+        "node": "s2",
+        "note": "Reads some from both, finds one mistake"
+      }
+    ]
+  }
+}

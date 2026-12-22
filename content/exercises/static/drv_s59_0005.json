@@ -1,0 +1,81 @@
+{
+  "id": "drv_s59_0005",
+  "type": "driveAgent",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval-permissions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Document-level access control in Azure AI Search",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview"
+    },
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "Microsoft Learn: Delete documents in a search index",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-how-to-delete-documents"
+    }
+  ],
+  "explanation": "Rights and texts both change. The search has to follow them quickly.",
+  "payload": {
+    "task": "Lea moved from HR to sales on Monday. On Friday the assistant still shows her HR files.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "login: Lea, team hr (copied on May 1)\nstaff list: Lea, team sales (since May 4)"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Tell the model that Lea is no longer in HR.",
+            "reply": "The search still returns HR files for her. The model still reads them."
+          },
+          {
+            "text": "Delete the HR files from the index for everybody.",
+            "reply": "Now the HR team cannot ask about them either."
+          },
+          {
+            "text": "Read her team from the staff list each time.",
+            "reply": "The next search uses \"sales\". The HR files are gone for her."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Fixed. One more thing: the file \"Party plan\" was deleted last week."
+          },
+          {
+            "kind": "output",
+            "text": "search \"party\": 3 chunks of \"Party plan\""
+          }
+        ],
+        "choices": [
+          {
+            "text": "Delete its chunks too, and compare index and files every night.",
+            "reply": "The old plan is gone, and a missed delete is repaired by the next morning."
+          },
+          {
+            "text": "Tell the model to ignore deleted files.",
+            "reply": "The model does not know which files were deleted."
+          },
+          {
+            "text": "Leave them. The file is deleted, so nobody can open it.",
+            "reply": "The assistant still invites people to last week's party."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

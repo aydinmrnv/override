@@ -1,0 +1,29 @@
+{
+  "id": "ttl_s27_0001",
+  "type": "tapTheLine",
+  "unitId": "s27",
+  "concepts": [
+    "ledger"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+      "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+    }
+  ],
+  "explanation": "It overwrites the 90. Add a new row with -30 instead, and the balance is 60 as well.",
+  "payload": {
+    "prompt": "A customer gets $30 back. Tap the line that destroys the history.",
+    "code": [
+      "const key = \"refund-\" + request.id;",
+      "await bank.refund(payment, 30, key);",
+      "await ledger.change(row1, { amount: 60 });",
+      "await mail.send(\"Your refund is coming\");"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

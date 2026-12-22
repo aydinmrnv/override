@@ -1,0 +1,166 @@
+{
+  "id": "rq_s42_0001",
+  "type": "runQuery",
+  "unitId": "s42",
+  "concepts": [
+    "structured-logs"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Logging",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+    },
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    }
+  ],
+  "explanation": "Started, payment refused, booking failed. The request id collects the story of one customer out of everyone's lines.",
+  "payload": {
+    "prompt": "A customer sends you the code r7f3. Find every log line of that request, oldest first.",
+    "tables": [
+      {
+        "name": "logs",
+        "columns": [
+          "time",
+          "request_id",
+          "event"
+        ],
+        "rows": [
+          [
+            "10:02:03",
+            "r7f3",
+            "payment_refused"
+          ],
+          [
+            "10:02:01",
+            "r7f3",
+            "booking_started"
+          ],
+          [
+            "10:02:02",
+            "r7f4",
+            "booking_started"
+          ],
+          [
+            "10:02:04",
+            "r7f3",
+            "booking_failed"
+          ],
+          [
+            "10:02:05",
+            "r7f4",
+            "booking_ok"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT time, event",
+      "FROM logs",
+      "WHERE {{0}}",
+      "ORDER BY {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "event = 'booking_failed'",
+          "request_id = 'r7f3'"
+        ]
+      },
+      {
+        "options": [
+          "event",
+          "time"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "time",
+          "event"
+        ],
+        "rows": [
+          [
+            "10:02:04",
+            "booking_failed"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "time",
+          "event"
+        ],
+        "rows": [
+          [
+            "10:02:04",
+            "booking_failed"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "time",
+          "event"
+        ],
+        "rows": [
+          [
+            "10:02:04",
+            "booking_failed"
+          ],
+          [
+            "10:02:01",
+            "booking_started"
+          ],
+          [
+            "10:02:03",
+            "payment_refused"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "time",
+          "event"
+        ],
+        "rows": [
+          [
+            "10:02:01",
+            "booking_started"
+          ],
+          [
+            "10:02:03",
+            "payment_refused"
+          ],
+          [
+            "10:02:04",
+            "booking_failed"
+          ]
+        ]
+      }
+    ]
+  }
+}

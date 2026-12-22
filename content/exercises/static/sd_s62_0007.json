@@ -1,0 +1,178 @@
+{
+  "id": "sd_s62_0007",
+  "type": "systemDesign",
+  "unitId": "s62",
+  "concepts": [
+    "confirm-log-undo"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    }
+  ],
+  "explanation": "The person sees the number before it counts. The log keeps what was agreed.",
+  "payload": {
+    "mode": "build",
+    "prompt": "An assistant orders food for an office kitchen. It once ordered 400 cakes instead of 4. Finish the design.",
+    "facts": [
+      "An order cannot be cancelled",
+      "The office must be able to look up every old order"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Office manager"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "s1",
+        "label": "Before the order",
+        "accepted": [
+          "conf"
+        ],
+        "ifWrong": "400 cakes are on the way.",
+        "ifWrongBy": [
+          {
+            "component": "self",
+            "note": "The model says yes. It was sure the first time too."
+          },
+          {
+            "component": "ann",
+            "note": "The message is correct: \"400 cakes ordered.\" It is too late."
+          },
+          {
+            "component": "log",
+            "note": "You can read later that 400 cakes were ordered."
+          }
+        ]
+      },
+      {
+        "id": "v",
+        "kind": "service",
+        "label": "Food shop"
+      },
+      {
+        "id": "s2",
+        "label": "After each order",
+        "accepted": [
+          "log"
+        ],
+        "ifWrong": "Next month, nobody can tell who ordered what.",
+        "ifWrongBy": [
+          {
+            "component": "conf",
+            "note": "The order is done. There is nothing left to confirm."
+          },
+          {
+            "component": "self",
+            "note": "The model does not remember last week's order."
+          },
+          {
+            "component": "ann",
+            "note": "Messages get deleted. You need one place with all orders."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "m"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "v",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "v"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "ann",
+        "kind": "service",
+        "label": "Message after order"
+      },
+      {
+        "id": "conf",
+        "kind": "gateway",
+        "label": "Shows the real order"
+      },
+      {
+        "id": "self",
+        "kind": "service",
+        "label": "\"Are you sure?\" to AI"
+      },
+      {
+        "id": "log",
+        "kind": "storage",
+        "label": "Log of orders"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "\"Four cakes for Friday\""
+      },
+      {
+        "node": "m",
+        "note": "Order: cake, 400"
+      },
+      {
+        "node": "s1",
+        "note": "\"400 cakes, 1,800 euros?\" No!"
+      },
+      {
+        "node": "m",
+        "note": "Order: cake, 4"
+      },
+      {
+        "node": "s1",
+        "note": "\"4 cakes, 18 euros?\" Yes"
+      },
+      {
+        "node": "v",
+        "note": "Takes the order"
+      },
+      {
+        "node": "s1",
+        "note": "Reports the result"
+      },
+      {
+        "node": "s2",
+        "note": "Who, what, when, yes by"
+      }
+    ]
+  }
+}

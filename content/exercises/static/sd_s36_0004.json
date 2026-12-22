@@ -1,0 +1,66 @@
+{
+  "id": "sd_s36_0004",
+  "type": "systemDesign",
+  "unitId": "s36",
+  "concepts": [
+    "sse-or-websocket"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    }
+  ],
+  "explanation": "The six open lines use all six connections. HTTP/2 lets many streams share one connection.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Kim has 7 tabs of a news site open. The seventh does not load. Tap the box that uses up the connections.",
+    "facts": [
+      "HTTP/1.1: 6 connections per browser and site"
+    ],
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Tabs 1 to 6",
+        "detail": "each has an open SSE line"
+      },
+      {
+        "id": "n",
+        "kind": "client",
+        "label": "Tab 7",
+        "detail": "waiting for a connection"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "News server",
+        "detail": "5% busy, HTTP/1.1"
+      }
+    ],
+    "rows": [
+      [
+        "t",
+        "n"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "s"
+      },
+      {
+        "from": "n",
+        "to": "s",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "t"
+    ]
+  }
+}

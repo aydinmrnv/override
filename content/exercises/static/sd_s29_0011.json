@@ -1,0 +1,78 @@
+{
+  "id": "sd_s29_0011",
+  "type": "systemDesign",
+  "unitId": "s29",
+  "concepts": [
+    "file-sync"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Android Developers: Build an offline-first app",
+      "url": "https://developer.android.com/topic/architecture/data-layer/offline-first"
+    }
+  ],
+  "explanation": "The laptop saved the essay, but the change still waits for a connection. The tablet gets it after the outbox has been sent.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Mia saved her essay on the laptop. The tablet still shows version 5. Tap the box where version 6 is stuck.",
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "database",
+        "label": "Laptop database",
+        "detail": "version 6 saved"
+      },
+      {
+        "id": "o",
+        "kind": "queue",
+        "label": "Laptop outbox",
+        "detail": "1 change waiting, no Wi-Fi"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "newest: version 5"
+      },
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Tablet",
+        "detail": "version 5"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "o"
+      ],
+      [
+        "s"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "o"
+      },
+      {
+        "from": "o",
+        "to": "s",
+        "dashed": true
+      },
+      {
+        "from": "s",
+        "to": "t"
+      }
+    ],
+    "answerNodeIds": [
+      "o"
+    ]
+  }
+}

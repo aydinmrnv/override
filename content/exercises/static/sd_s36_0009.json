@@ -1,0 +1,164 @@
+{
+  "id": "sd_s36_0009",
+  "type": "systemDesign",
+  "unitId": "s36",
+  "concepts": [
+    "reconnect"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "HTML Standard: Server-sent events",
+      "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+    },
+    {
+      "label": "MDN: Using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    }
+  ],
+  "explanation": "The number says where to start, and the saved events fill the gap.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Screens lose the network for a minute and miss gate changes. Finish the design.",
+    "facts": [
+      "A returning screen must get what it missed",
+      "It should not get the events it already has"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Screen at gate B7"
+      },
+      {
+        "id": "s1",
+        "label": "Sent when it returns",
+        "accepted": [
+          "id"
+        ],
+        "ifWrong": "The server cannot know what this screen has missed.",
+        "ifWrongBy": [
+          {
+            "component": "log",
+            "note": "The screen does not have the events it missed. The server needs them."
+          },
+          {
+            "component": "beat",
+            "note": "It shows that the line is alive. It does not say what is missing."
+          },
+          {
+            "component": "rnd",
+            "note": "It spreads the load. It does not say what is missing."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Airport server"
+      },
+      {
+        "id": "s2",
+        "label": "The server looks here",
+        "accepted": [
+          "log"
+        ],
+        "ifWrong": "The server has already forgotten events 42 and 43.",
+        "ifWrongBy": [
+          {
+            "component": "id",
+            "note": "The number says where to start. The events themselves must be kept."
+          },
+          {
+            "component": "beat",
+            "note": "A heartbeat contains no gate changes."
+          },
+          {
+            "component": "rnd",
+            "note": "Waiting does not bring back the missed events."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "beat",
+        "kind": "item",
+        "label": "Heartbeat"
+      },
+      {
+        "id": "log",
+        "kind": "queue",
+        "label": "Events of the last hour"
+      },
+      {
+        "id": "rnd",
+        "kind": "item",
+        "label": "A random wait"
+      },
+      {
+        "id": "id",
+        "kind": "key",
+        "label": "Last event number"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "The network is back"
+      },
+      {
+        "node": "s1",
+        "note": "\"My last event is 41\""
+      },
+      {
+        "node": "s",
+        "note": "Looks for everything after 41"
+      },
+      {
+        "node": "s2",
+        "note": "Has 42 and 43"
+      },
+      {
+        "node": "s",
+        "note": "Sends just those two"
+      },
+      {
+        "node": "s1",
+        "note": "The line is open again"
+      },
+      {
+        "node": "c",
+        "note": "Shows gate C1 as closed"
+      }
+    ]
+  }
+}

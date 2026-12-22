@@ -1,0 +1,81 @@
+{
+  "id": "drv_s45_0001",
+  "type": "driveAgent",
+  "unitId": "s45",
+  "concepts": [
+    "cost-drivers"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS: Overview of data transfer costs for common architectures",
+      "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+    },
+    {
+      "label": "Azure Well-Architected: Optimizing component costs",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs"
+    }
+  ],
+  "explanation": "First the biggest line, then the things nobody uses.",
+  "payload": {
+    "task": "Your podcast pays $90 a month for data out, and $4 for storage.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "90 episodes, 100 MB each\n9,000 downloads a month = 900 GB"
+          },
+          {
+            "kind": "says",
+            "text": "How should we save?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Make the files smaller. 50 MB is enough for speech.",
+            "reply": "Half the data for each download. Data out falls to about $45."
+          },
+          {
+            "text": "Delete all episodes older than a year.",
+            "reply": "Storage falls from $4 to $2. Few people downloaded the old ones, so data out hardly changes."
+          },
+          {
+            "text": "Rent a stronger server for the downloads.",
+            "reply": "The server costs more, and the same 900 GB are sent."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "server \"test-old\": $15 a month\nlast request: 7 months ago"
+          },
+          {
+            "kind": "says",
+            "text": "I found this. What about it?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Move the podcast to it, so both are used.",
+            "reply": "You still pay for two servers, and now both have work for one."
+          },
+          {
+            "text": "Find out whose it is, then turn it off.",
+            "reply": "It was yours, from a test in spring. That saves $15 a month."
+          },
+          {
+            "text": "Keep it. It has no visitors, so it is free.",
+            "reply": "You pay for the hours it runs, with or without visitors."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

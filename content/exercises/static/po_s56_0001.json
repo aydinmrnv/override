@@ -1,0 +1,34 @@
+{
+  "id": "po_s56_0001",
+  "type": "predictOutput",
+  "unitId": "s56",
+  "concepts": [
+    "enforced-rules"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "MDN: RegExp.prototype.test()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/test"
+    }
+  ],
+  "explanation": "The pattern looks for number, slash, number, slash, number. It finds that in the first line only.",
+  "payload": {
+    "code": [
+      "const bad = /\\d+\\/\\d+\\/\\d+/;",
+      "function check(line) {",
+      "  return bad.test(line) ? \"stop\" : \"ok\";",
+      "}",
+      "console.log(check(\"due 5/9/31\"));",
+      "console.log(check(\"due 2031-05-09\"));"
+    ],
+    "options": [
+      "stop\nok",
+      "stop\nstop",
+      "ok\nok",
+      "ok\nstop"
+    ],
+    "answerIndex": 0
+  }
+}

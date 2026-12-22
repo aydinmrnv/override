@@ -1,0 +1,77 @@
+{
+  "id": "sd_s45_0007",
+  "type": "systemDesign",
+  "unitId": "s45",
+  "concepts": [
+    "false-savings"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+    },
+    {
+      "label": "NCSC: Offline backups in an online world",
+      "url": "https://www.ncsc.gov.uk/blog-post/offline-backups-in-an-online-world"
+    }
+  ],
+  "explanation": "If the disk breaks, the database and backup 1 are gone. Backup 2 is up to a week old, but it is still there.",
+  "payload": {
+    "mode": "find",
+    "prompt": "This shop tried to save money. Tap the part that would be lost together with the server.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "shop and database"
+      },
+      {
+        "id": "a",
+        "kind": "storage",
+        "label": "Backup 1",
+        "detail": "on the disk of the server"
+      },
+      {
+        "id": "b",
+        "kind": "storage",
+        "label": "Backup 2",
+        "detail": "other city, weekly"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Alerts",
+        "detail": "other company"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "a",
+        "b",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "a"
+      },
+      {
+        "from": "s",
+        "to": "b"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "a"
+    ]
+  }
+}

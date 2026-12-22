@@ -1,0 +1,108 @@
+{
+  "id": "tc_s30_0003",
+  "type": "teachCard",
+  "unitId": "s30",
+  "concepts": [
+    "near-duplicates"
+  ],
+  "basedOn": [
+    {
+      "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+    }
+  ],
+  "payload": {
+    "title": "Copies and almost copies",
+    "body": "A site for flat ads gets the same ad again and again. Some copies are exact, others have one word changed. People should see each flat once.",
+    "steps": [
+      {
+        "text": "Comparing each ad with all the others takes far too long. So make a short value from each ad, and look that value up.",
+        "chart": {
+          "kind": "bar",
+          "title": "Work for 1,000 ads",
+          "labels": [
+            "Compare all pairs",
+            "Look up one value each"
+          ],
+          "series": [
+            {
+              "values": [
+                499500,
+                1000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "1,000 x 999 / 2 pairs, or one lookup for each ad."
+        }
+      },
+      {
+        "text": "For exact copies, use a normal hash: a short value calculated from the content. The same text gives the same hash. But one extra \"!\" changes the whole hash.",
+        "table": {
+          "columns": [
+            "Text",
+            "Hash (first 8 digits)"
+          ],
+          "rows": [
+            [
+              "Sunny flat, 2 rooms, near the park",
+              "630aea30"
+            ],
+            [
+              "Sunny flat, 2 rooms, near the park!",
+              "506290b5"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "For almost copies, use a similarity fingerprint. Similar texts usually get similar fingerprints. Count the positions that differ: this is much faster than comparing whole texts.",
+        "table": {
+          "columns": [
+            "Ad",
+            "Fingerprint",
+            "Differs from A"
+          ],
+          "rows": [
+            [
+              "A",
+              "10110010",
+              "0"
+            ],
+            [
+              "A, one word new",
+              "10110011",
+              "1"
+            ],
+            [
+              "B, other flat",
+              "01011100",
+              "6"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Choose a limit. Up to the limit, two ads count as almost the same. For 8 billion web pages, Google researchers found 3 of 64 positions a reasonable limit.",
+        "flow": {
+          "items": [
+            "New ad",
+            "Fingerprint",
+            "Count differences",
+            "Up to 3: same"
+          ],
+          "active": 3
+        }
+      },
+      {
+        "text": "No limit is perfect. Too high, and two different flats become one; too low, and copies slip through. Test the limit with real examples, and let a person check before anything is deleted."
+      }
+    ]
+  }
+}
