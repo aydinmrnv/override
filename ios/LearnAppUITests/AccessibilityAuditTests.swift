@@ -108,6 +108,12 @@ final class AccessibilityAuditTests: XCTestCase {
             XCTAssertTrue(app.scrollViews.firstMatch.waitForExistence(timeout: 10))
             audit(app, screen: "Exercise \(name), \(size)")
             keepScreenshot(app, name: "\(name)-\(largestText ? "largest" : "default")")
+            if largestText, ["build", "trace", "find"].contains(name) {
+                app.swipeUp()
+                keepScreenshot(app, name: "\(name)-largest-diagram")
+                app.swipeUp()
+                keepScreenshot(app, name: "\(name)-largest-diagram-end")
+            }
             if name == "build", !largestText {
                 app.buttons["Load balancer"].firstMatch.tap()
                 app.buttons["Queue"].firstMatch.tap()
