@@ -132,9 +132,11 @@ Rules:
 
 Built as: the model returns `{ keyIdeas: [{ id, present }], misconceptions: [id], feedback }` and pass, partial, or fail is computed in code from those marks with the rules above. The same grader handles Spot the Hallucination Explain, with the item's stored explanation as the reference. The learner can tap "I think this was graded wrong"; flags go to the review tool.
 
-### Plan AI (v1)
+### Plan AI (v2)
 
-`prompts/plan.v1.ts`, use case `plan`, 400 max tokens, model override `PLAN_MODEL`. The system prompt holds the rules and the whole lesson pool (id, level, title), the same for every learner, so it is cached. The user message holds the answers, the plan, up to 6 earlier turns, and the learner's words (300 characters at most) inside tags.
+`prompts/plan.v2.ts`, use case `plan`, 400 max tokens, model override `PLAN_MODEL`. The system prompt holds the rules and the whole lesson pool (id, level, title), the same for every learner, so it is cached. The user message holds the answers, the plan, up to 6 earlier turns, and the learner's words (300 characters at most) inside tags.
+
+v2 (2026-12-22) came from ten test messages to v1 on the dev project: v1 changed nothing for "I already know Git well", and its chat replies sometimes named changes that were not in its lists. v2 says that knowing a topic makes its basic and everyday lessons optional, and that the reply must match the lists.
 
 The model returns lists of unit and lesson ids and, in the chat, a reply. Code drops ids that are not in the pool or don't fit the plan, applies the limits from `04-curriculum.md`, and removes em dashes from the reply. The app then applies the changes with its own rules, after the learner's tap in the chat. It never grades. Costs 0 Sparks; the rate limits and daily spend caps apply. Without it the plan from the rules stands, and plans can still be edited by hand.
 
