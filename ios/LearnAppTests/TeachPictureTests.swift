@@ -77,6 +77,7 @@ struct TeachBarTests {
     @Test func valuesCarryTheirUnit() {
         #expect(chart(.bar, [1, 2]).text(for: 1.5) == 1.5.formatted())
         #expect(chart(.bar, [1, 2], unit: "%").text(for: 12) == "12%")
+        #expect(chart(.bar, [1, 2], unit: "x").text(for: 4) == "4x")
         #expect(chart(.bar, [1, 2], unit: "$").text(for: 40) == "$40")
         #expect(chart(.bar, [1, 2], unit: "ms").text(for: 80) == "80 ms")
     }

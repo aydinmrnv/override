@@ -150,13 +150,13 @@ public struct TeachChart: Codable, Hashable, Sendable {
         return nil
     }
 
-    /// A value with its unit: `$40`, `12%`, `1,200 ms`.
+    /// A value with its unit: `$40`, `12%`, `4x`, `1,200 ms`.
     public func text(for value: Double) -> String {
         let number = value.formatted()
         return switch unit {
         case nil: number
         case "$": "$\(number)"
-        case "%": "\(number)%"
+        case "%", "x": "\(number)\(unit ?? "")"
         case let unit?: "\(number) \(unit)"
         }
     }

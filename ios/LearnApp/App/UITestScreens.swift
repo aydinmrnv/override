@@ -39,7 +39,8 @@ enum UITestScreens {
         case "lesson-complete": AnyView(LessonCompleteView(summary: LessonCompletePreview.perfect) {})
         case "unit-complete": AnyView(LessonCompleteView(summary: LessonCompletePreview.unit) {})
         case "lesson-complete-replay": AnyView(LessonCompleteView(summary: LessonCompletePreview.replay) {})
-        default: nil
+        // Any teach card by its content id, such as `tc_s15_0001`, to look at its pictures.
+        default: ContentLibrary.bundled().teachCards[name].map { AnyView(TeachCardView(card: $0) {}) }
         }
     }
 
