@@ -9,6 +9,7 @@ struct HomeView: View {
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
     @Environment(ProgressStore.self) private var progressStore: ProgressStore?
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
+    @Environment(PlanStore.self) private var planStore: PlanStore?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @State private var launch: LessonLaunch?
@@ -110,7 +111,9 @@ struct HomeView: View {
             completedLessonIds: progressStore?.completedLessonIds ?? [],
             isPaid: purchases?.isPaid ?? false,
             // Early access ends on the learner's own calendar day (DebugClock for testers).
-            today: Models.Unit.day(of: DebugClock.now())
+            today: Models.Unit.day(of: DebugClock.now()),
+            plan: planStore?.plan,
+            topics: planStore?.topics ?? [:]
         )
     }
 

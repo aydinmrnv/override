@@ -18,14 +18,16 @@ struct PathView: View {
     @State private var sheetNode: PathModel.Node?
     /// Opened once the sheet is gone, so a cover never opens over a sheet.
     @State private var nodeToOpen: PathModel.Node?
+    /// Units under "More to learn" whose lessons show.
+    @State private var expandedUnitIds: Set<String> = []
 
     var body: some View {
         // Lazy, so changing the text size only lays out the rows near the screen. The rows must be
         // built by `PathRowView.init` itself, not by a closure here (see its comment, issue #361).
         LazyVStack(spacing: Spacing.md) {
-            ForEach(PathRow.rows(for: model), content: PathRowView.init(row:))
+            ForEach(PathRow.rows(for: model, expandedUnitIds: expandedUnitIds), content: PathRowView.init(row:))
         }
-        .environment(PathActions(popoverNodeId: $popoverNodeId, onSelect: select, onOpen: onOpen))
+        .environment(PathActions(popoverNodeId: $popoverNodeId, onSelect: select, onOpen: onOpen, onToggleUnit: toggle))
         .task { await openCurrentCard() }
         .sheet(item: $sheetNode, onDismiss: openPendingNode) { node in
             ScrollingSheetContent {
@@ -49,6 +51,10 @@ struct PathView: View {
         } else {
             popoverNodeId = node.id
         }
+    }
+
+    private func toggle(_ unitId: String) {
+        if expandedUnitIds.remove(unitId) == nil { expandedUnitIds.insert(unitId) }
     }
 
     /// Waits for the switch from onboarding and the scroll to the current node to finish, so the

@@ -1,10 +1,15 @@
 import DesignSystem
+import Models
 import SwiftUI
 
 /// One row of the path: a unit's header, a node, or the note at the end.
 nonisolated struct PathRow: Identifiable, Hashable, Sendable {
     nonisolated enum Kind: Hashable, Sendable {
-        case unit(PathModel.UnitSection)
+        /// `isExpanded` is nil when the unit's nodes always show.
+        case unit(PathModel.UnitSection, isExpanded: Bool?)
+        /// "More to learn", before the units outside the plan.
+        case more
+        case topic(PlanTopic?)
         /// `index` is the node's place in its unit.
         case node(PathModel.Node, index: Int)
         case allDone
@@ -14,11 +19,29 @@ nonisolated struct PathRow: Identifiable, Hashable, Sendable {
     let id: String
     let kind: Kind
 
-    /// Every row in path order.
-    static func rows(for model: PathModel) -> [PathRow] {
-        var rows = model.units.flatMap { unit in
-            [PathRow(id: unit.id, kind: .unit(unit))]
-                + unit.nodes.enumerated().map { PathRow(id: $1.id, kind: .node($1, index: $0)) }
+    /// Every row in path order. Units outside the plan show only their header until the learner
+    /// opens them (`expandedUnitIds`), except the one with the current node.
+    static func rows(for model: PathModel, expandedUnitIds: Set<String> = []) -> [PathRow] {
+        var rows: [PathRow] = []
+        var hasMore = false
+        var lastTopic: PlanTopic?
+        for unit in model.units {
+            var isExpanded: Bool?
+            if !unit.isInPlan {
+                if !hasMore { rows.append(PathRow(id: "more", kind: .more)) }
+                if !hasMore || lastTopic != unit.topic {
+                    rows.append(PathRow(id: "topic-\(unit.topic?.rawValue ?? "other")", kind: .topic(unit.topic)))
+                }
+                hasMore = true
+                lastTopic = unit.topic
+                if !unit.nodes.contains(where: { $0.id == model.currentLessonId }) {
+                    isExpanded = expandedUnitIds.contains(unit.id)
+                }
+            }
+            rows.append(PathRow(id: unit.id, kind: .unit(unit, isExpanded: isExpanded)))
+            if isExpanded != false {
+                rows += unit.nodes.enumerated().map { PathRow(id: $1.id, kind: .node($1, index: $0)) }
+            }
         }
         if model.isEverythingComplete { rows.append(PathRow(id: "all-done", kind: .allDone)) }
         return rows
@@ -30,11 +53,19 @@ final class PathActions: Observable {
     let popoverNodeId: Binding<String?>
     let onSelect: (PathModel.Node) -> Void
     let onOpen: (PathModel.Node) -> Void
+    /// Shows or hides the lessons of a unit under "More to learn", by unit id.
+    let onToggleUnit: (String) -> Void
 
-    init(popoverNodeId: Binding<String?>, onSelect: @escaping (PathModel.Node) -> Void, onOpen: @escaping (PathModel.Node) -> Void) {
+    init(
+        popoverNodeId: Binding<String?>,
+        onSelect: @escaping (PathModel.Node) -> Void,
+        onOpen: @escaping (PathModel.Node) -> Void,
+        onToggleUnit: @escaping (String) -> Void = { _ in }
+    ) {
         self.popoverNodeId = popoverNodeId
         self.onSelect = onSelect
         self.onOpen = onOpen
+        self.onToggleUnit = onToggleUnit
     }
 }
 
@@ -52,8 +83,12 @@ struct PathRowView: View {
 
     var body: some View {
         switch row.kind {
-        case .unit(let unit):
-            PathUnitHeader(unit: unit)
+        case .unit(let unit, let isExpanded):
+            PathUnitHeader(unit: unit, isExpanded: isExpanded)
+        case .more:
+            PathMoreHeader()
+        case .topic(let topic):
+            PathTopicHeader(topic: topic)
         case .node(let node, let index):
             PathNodeRow(node: node, index: index)
         case .allDone:

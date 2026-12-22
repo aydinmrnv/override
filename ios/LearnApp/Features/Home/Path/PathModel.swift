@@ -22,6 +22,10 @@ import Models
 ///   playable as normal for paid learners (tagged "Early access"). For free learners every
 ///   node is locked, nothing in it is ever current or a test out, and it never blocks the
 ///   units after it; tapping one opens the paywall (trigger `early_access`).
+/// - With a plan (docs/04-curriculum.md, Tailored plans) its units come first, see `PathOrder`.
+///   Optional lessons in it are always open, never current, and never hold anything up. The units
+///   after the plan ("More to learn") are open too: each has its own next lesson, and testing out
+///   of one marks only that unit. When the plan is done, the first of them becomes current.
 nonisolated struct PathModel: Hashable {
     nonisolated struct UnitSection: Hashable, Identifiable {
         let id: String
@@ -30,13 +34,16 @@ nonisolated struct PathModel: Hashable {
         let title: String
         /// Completed lessons of this unit.
         let completed: Int
-        /// Lessons in this unit, coming soon ones included.
+        /// Lessons in this unit, coming soon ones included. Optional ones count once they are done.
         let total: Int
         let nodes: [Node]
         /// Set while the unit is early access.
         var earlyAccess: EarlyAccess?
         /// The published guides the unit is built on, for the header's Guides button.
         var guides: [BasedOn] = []
+        /// False for a unit under "More to learn".
+        var isInPlan = true
+        var topic: PlanTopic?
     }
 
     nonisolated enum EarlyAccess: Hashable {
@@ -55,7 +62,8 @@ nonisolated struct PathModel: Hashable {
         }
 
         nonisolated enum State: Hashable {
-            /// `available`: open but not next on the path (a boss level).
+            /// `available`: open but not next on the path (a boss level, an optional lesson, the
+            /// next lesson of a unit outside the plan).
             case locked, current, available, complete, comingSoon
         }
 
@@ -71,6 +79,10 @@ nonisolated struct PathModel: Hashable {
         var questionCount = 0
         /// In an early access unit the learner can't play yet (free): tapping opens the paywall.
         var isEarlyAccessLocked = false
+        /// A lesson the plan lets the learner skip.
+        var isOptional = false
+        /// Passing this locked checkpoint marks only its own unit (a unit outside the plan).
+        var testsOutOneUnit = false
 
         /// Whether tapping opens a lesson (Start or Replay), or a locked checkpoint (test out).
         var isPlayable: Bool {
@@ -104,6 +116,8 @@ nonisolated struct PathModel: Hashable {
     ///     questions, boss level steps).
     ///   - isPaid: Paid learners play early access units now.
     ///   - today: The learner's local day (`YYYY-MM-DD`), for early access. Nil: no unit is early.
+    ///   - plan: The learner's plan. Nil: every unit in its normal order.
+    ///   - topics: Topic by unit id, for the groups under "More to learn".
     init(
         units: [Models.Unit],
         lessons: [String: Lesson],
@@ -111,19 +125,33 @@ nonisolated struct PathModel: Hashable {
         completedLessonIds: Set<String>,
         questionCount: (Lesson) -> Int = { _ in 0 },
         isPaid: Bool = false,
-        today: String? = nil
+        today: String? = nil,
+        plan: LearningPlan? = nil,
+        topics: [String: PlanTopic] = [:]
     ) {
         var currentId: String?
         var sections: [UnitSection] = []
-        for (index, unit) in units.sorted(by: Models.Unit.comesBefore).enumerated() {
+        for (index, entry) in PathOrder(units: units, plan: plan, topics: topics).entries.enumerated() {
+            let unit = entry.unit
             let isEarly = today.map { unit.isEarlyAccess(today: $0) } ?? false
             if isEarly, !isPaid {
-                sections.append(Self.lockedEarlySection(unit, number: index + 1, lessons: lessons,
+                sections.append(Self.lockedEarlySection(entry, number: index + 1, lessons: lessons,
                                                         completedLessonIds: completedLessonIds))
                 continue
             }
+            // Whether the unit's own next node is found.
+            var hasNext = false
+            func stateOfNext(_ id: String) -> Node.State {
+                defer { hasNext = true }
+                if currentId == nil {
+                    currentId = id
+                    return .current
+                }
+                return entry.isInPlan || hasNext ? .locked : .available
+            }
             var nodes: [Node] = []
             for (lessonIndex, lessonId) in unit.lessonIds.enumerated() {
+                let isOptional = entry.optionalLessonIds.contains(lessonId)
                 let lesson = lessons[lessonId]
                 let playable = lesson.map(isPlayable) ?? false
                 let state: Node.State
@@ -131,11 +159,10 @@ nonisolated struct PathModel: Hashable {
                     state = .comingSoon
                 } else if completedLessonIds.contains(lessonId) {
                     state = .complete
-                } else if currentId == nil {
-                    state = .current
-                    currentId = lessonId
+                } else if isOptional {
+                    state = .available
                 } else {
-                    state = .locked
+                    state = stateOfNext(lessonId)
                 }
                 nodes.append(Node(
                     id: lessonId,
@@ -143,7 +170,8 @@ nonisolated struct PathModel: Hashable {
                     title: lesson?.title ?? "",
                     state: state,
                     lessonsInUnit: unit.lessonIds.count,
-                    estimatedMinutes: lesson?.estimatedMinutes
+                    estimatedMinutes: lesson?.estimatedMinutes,
+                    isOptional: isOptional
                 ))
             }
             if let checkpointId = unit.checkpointLessonId {
@@ -153,11 +181,8 @@ nonisolated struct PathModel: Hashable {
                     state = .comingSoon
                 } else if completedLessonIds.contains(checkpointId) {
                     state = .complete
-                } else if currentId == nil {
-                    state = .current
-                    currentId = checkpointId
                 } else {
-                    state = .locked
+                    state = stateOfNext(checkpointId)
                 }
                 nodes.append(Node(
                     id: checkpointId,
@@ -166,13 +191,14 @@ nonisolated struct PathModel: Hashable {
                     state: state,
                     lessonsInUnit: unit.lessonIds.count,
                     estimatedMinutes: checkpoint?.estimatedMinutes,
-                    questionCount: checkpoint.map(questionCount) ?? 0
+                    questionCount: checkpoint.map(questionCount) ?? 0,
+                    testsOutOneUnit: !entry.isInPlan
                 ))
             }
             if let bossId = unit.bossLessonId {
                 let boss = lessons[bossId]
-                // Lessons and checkpoint done (coming soon ones don't count).
-                let unitDone = nodes.allSatisfy { $0.state == .complete || $0.state == .comingSoon }
+                // Lessons and checkpoint done (coming soon and optional ones don't count).
+                let unitDone = nodes.allSatisfy { $0.state == .complete || $0.state == .comingSoon || $0.isOptional }
                 let state: Node.State = if !(boss.map(isPlayable) ?? false) {
                     .comingSoon
                 } else if completedLessonIds.contains(bossId) {
@@ -197,23 +223,30 @@ nonisolated struct PathModel: Hashable {
                 number: index + 1,
                 title: unit.title,
                 completed: unit.lessonIds.filter(completedLessonIds.contains).count,
-                total: unit.lessonIds.count,
+                total: Self.total(entry, completedLessonIds: completedLessonIds),
                 nodes: nodes,
                 earlyAccess: isEarly ? .open : nil,
-                guides: unit.basedOn
+                guides: unit.basedOn,
+                isInPlan: entry.isInPlan,
+                topic: entry.topic
             ))
         }
         self.units = sections
         self.currentLessonId = currentId
     }
 
+    private static func total(_ entry: PathOrder.Entry, completedLessonIds: Set<String>) -> Int {
+        entry.unit.lessonIds.count { !entry.optionalLessonIds.contains($0) || completedLessonIds.contains($0) }
+    }
+
     /// A free learner's early access unit: every node locked, none current.
     private static func lockedEarlySection(
-        _ unit: Models.Unit,
+        _ entry: PathOrder.Entry,
         number: Int,
         lessons: [String: Lesson],
         completedLessonIds: Set<String>
     ) -> UnitSection {
+        let unit = entry.unit
         var nodes: [Node] = []
         for (lessonIndex, lessonId) in unit.lessonIds.enumerated() {
             nodes.append(Node(
@@ -243,10 +276,12 @@ nonisolated struct PathModel: Hashable {
             number: number,
             title: unit.title,
             completed: unit.lessonIds.filter(completedLessonIds.contains).count,
-            total: unit.lessonIds.count,
+            total: total(entry, completedLessonIds: completedLessonIds),
             nodes: nodes,
             earlyAccess: .lockedUntil(unit.freeFrom ?? ""),
-            guides: unit.basedOn
+            guides: unit.basedOn,
+            isInPlan: entry.isInPlan,
+            topic: entry.topic
         )
     }
 }
@@ -257,7 +292,9 @@ extension PathModel {
         library: ContentLibrary,
         completedLessonIds: Set<String>,
         isPaid: Bool = false,
-        today: String? = nil
+        today: String? = nil,
+        plan: LearningPlan? = nil,
+        topics: [String: PlanTopic] = [:]
     ) {
         self.init(
             units: Array(library.units.values),
@@ -266,13 +303,16 @@ extension PathModel {
             completedLessonIds: completedLessonIds,
             questionCount: { library.playableExercises(in: $0).count },
             isPaid: isPaid,
-            today: today
+            today: today,
+            plan: plan,
+            topics: topics
         )
     }
 
     /// How a checkpoint node opens (S30). A locked checkpoint is a test out: a pass marks every
     /// lesson and earlier checkpoint up to it complete (coming soon ones too, so they show as
-    /// done once they ship). Boss levels are never marked. `nil` for other nodes.
+    /// done once they ship). Boss levels are never marked. In a unit outside the plan a pass marks
+    /// only that unit. `nil` for other nodes.
     nonisolated func checkpointLaunch(for node: Node) -> CheckpointLaunch? {
         guard node.kind == .checkpoint, node.isPlayable,
               let section = units.first(where: { $0.nodes.contains { $0.id == node.id } }) else { return nil }
@@ -280,7 +320,7 @@ extension PathModel {
         var marked: [String] = []
         var firstUnit = section.number
         if isTestOut {
-            for unit in units where unit.number <= section.number {
+            for unit in units where unit.id == section.id || (section.isInPlan && unit.number < section.number) {
                 let ids = unit.nodes
                     .filter { $0.kind != .boss && $0.state != .complete && $0.id != node.id }
                     .map(\.id)
