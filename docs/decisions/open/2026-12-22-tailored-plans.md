@@ -10,6 +10,7 @@ Issues #366 to #369 and #371. Aydin decided that onboarding answers must really 
 - **The chat proposes, the learner applies.** That keeps a misunderstanding from changing the plan.
 - **The chat is not kept.** Leaving the screen clears it, and only the newest proposal can be applied, because older ones were made for an older plan.
 - **Starting over asks first,** because it drops the learner's own edits. Other edits are saved at once and are easy to undo.
+- **Signing in to an account with progress brings its plan along,** and that plan replaces one just made in onboarding, like the daily goal does. If the plan can't be read, the progress is restored anyway.
 - **No Sparks for the plan AI.** It counts toward the AI rate limits (free learners: 20 live requests a day in total) and the daily spend caps. The chat keeps no history on the server.
 - **The old questions** ("How often do you code with AI?", "What do you want to build?") are replaced. Learners who answered them keep the normal path until they make a plan in Profile.
 - **In onboarding the AI only runs when the learner writes a note.** The answers alone already decide the plan, so nobody waits for the AI, and it works offline.
