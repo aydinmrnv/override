@@ -1,0 +1,85 @@
+{
+  "id": "drv_s29_0004",
+  "type": "driveAgent",
+  "unitId": "s29",
+  "concepts": [
+    "video-delivery"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "RFC 8216: HTTP Live Streaming",
+      "url": "https://www.rfc-editor.org/rfc/rfc8216"
+    },
+    {
+      "label": "MDN: Setting up adaptive streaming media sources",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery/Setting_up_adaptive_streaming_media_sources"
+    },
+    {
+      "label": "Apple Developer: HTTP Live Streaming",
+      "url": "https://developer.apple.com/streaming/"
+    },
+    {
+      "label": "BlazingCDN Blog: HLS segment length",
+      "url": "https://blog.blazingcdn.com/en-us/hls-encoding-segment-length-keyframes-and-renditions"
+    }
+  ],
+  "explanation": "The player can only change quality between segments. Short segments let it react quickly.",
+  "payload": {
+    "task": "Viewers in trains complain: a 10 minute lesson stops all the time.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "lesson.mp4: one file, 5 Mbit/s\ntrain: 3 Mbit/s"
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Make 3 qualities, cut into segments.",
+            "reply": "The player picks a quality that fits, piece by piece."
+          },
+          {
+            "text": "Load the whole lesson before it starts to play.",
+            "reply": "375 MB at 3 Mbit a second: the viewer waits about 17 minutes."
+          },
+          {
+            "text": "Store all lessons in low quality from now on.",
+            "reply": "The train is happy. People with a TV see a blurry teacher."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "transcode.js  segments of 60 seconds"
+          },
+          {
+            "kind": "says",
+            "text": "Done. But in a tunnel, the video still stops for minutes."
+          }
+        ],
+        "question": "Why, and what helps?",
+        "choices": [
+          {
+            "text": "The segments are too short. Use 5 minutes.",
+            "reply": "The player is stuck with one big file for even longer."
+          },
+          {
+            "text": "The CDN is too far away. Add copies in more cities.",
+            "reply": "In the tunnel, the weak signal to the phone is the problem, not the CDN."
+          },
+          {
+            "text": "The segments are too long. Use about 6 seconds.",
+            "reply": "The player can now change the quality after a few seconds, not after a minute."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

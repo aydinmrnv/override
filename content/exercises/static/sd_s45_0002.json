@@ -1,0 +1,152 @@
+{
+  "id": "sd_s45_0002",
+  "type": "systemDesign",
+  "unitId": "s45",
+  "concepts": [
+    "serverless-cost"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google Cloud Docs: Cost-optimized Cloud Run services",
+      "url": "https://docs.cloud.google.com/run/docs/tips/services-cost-optimization"
+    },
+    {
+      "label": "AWS Lambda pricing",
+      "url": "https://aws.amazon.com/lambda/pricing/"
+    }
+  ],
+  "explanation": "Rare work: $1.80 instead of $30. Steady work: $30 instead of $150.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A bus company has two jobs. Choose the cheaper home for each. Seconds cost $0.0001, a server costs $30 a month.",
+    "facts": [
+      "Night report: 30 runs a month, 600 seconds each",
+      "Live map: steady all day, 1,500,000 seconds a month",
+      "The map needs one whole server for itself"
+    ],
+    "nodes": [
+      {
+        "id": "n",
+        "kind": "tool",
+        "label": "Timer: every night"
+      },
+      {
+        "id": "s1",
+        "label": "Makes the report",
+        "accepted": [
+          "fn"
+        ],
+        "ifWrong": "Nothing makes the report.",
+        "ifWrongBy": [
+          {
+            "component": "srv",
+            "note": "$30 for a computer that works 5 hours in the whole month. Per use, it is $1.80."
+          },
+          {
+            "component": "cdn",
+            "note": "It sends files to visitors. It does not make reports."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "client",
+        "label": "Bus riders"
+      },
+      {
+        "id": "s2",
+        "label": "Answers map requests",
+        "accepted": [
+          "srv"
+        ],
+        "ifWrong": "Nothing answers the riders.",
+        "ifWrongBy": [
+          {
+            "component": "fn",
+            "note": "1,500,000 seconds cost $150 in a month. The server costs $30."
+          },
+          {
+            "component": "cdn",
+            "note": "It sends stored files. The live positions change all the time."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Bus data"
+      }
+    ],
+    "rows": [
+      [
+        "n",
+        "m"
+      ],
+      [
+        "s1",
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "n",
+        "to": "s1"
+      },
+      {
+        "from": "m",
+        "to": "s2"
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      },
+      {
+        "from": "s2",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN for files"
+      },
+      {
+        "id": "srv",
+        "kind": "server",
+        "label": "Always-on server"
+      },
+      {
+        "id": "fn",
+        "kind": "worker",
+        "label": "Function, pay per use"
+      }
+    ],
+    "path": [
+      {
+        "node": "n",
+        "note": "It is 02:00"
+      },
+      {
+        "node": "s1",
+        "note": "Works for 10 minutes, then stops"
+      },
+      {
+        "node": "d",
+        "note": "Gives it yesterday's trips"
+      },
+      {
+        "node": "s2",
+        "note": "Reads bus positions here, all day"
+      },
+      {
+        "node": "m",
+        "note": "See the live map"
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "sd_s31_0010",
+  "type": "systemDesign",
+  "unitId": "s31",
+  "concepts": [
+    "snapshots"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Event Sourcing pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing"
+    },
+    {
+      "label": "Figma: How multiplayer technology works",
+      "url": "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"
+    }
+  ],
+  "explanation": "Memory is empty after a restart. Save snapshots and new moves in the database, and a new server can go on.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The game server restarted, and all running games are gone. Player accounts are fine. Tap the box that had the only copy of the games.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Players",
+        "detail": "show a picture of the game"
+      },
+      {
+        "id": "g",
+        "kind": "server",
+        "label": "Game server",
+        "detail": "games only in memory"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "accounts, no games"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "g"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "g"
+      },
+      {
+        "from": "g",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "g"
+    ]
+  }
+}

@@ -40,8 +40,7 @@ struct SparkPackRow: View {
                 }
             }
         }
-        .padding(Spacing.card)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+        .learnCard()
     }
 
     private var amount: some View {
@@ -88,9 +87,9 @@ private struct BuyButton: ViewModifier {
 /// Loading placeholder with the same height as a pack row.
 struct SparkPackSkeletonRow: View {
     var body: some View {
-        RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-            .fill(LearnColor.surface)
+        Color.clear
             .frame(height: Size.minTouchTarget + Spacing.card * 2)
+            .cardSurface()
             .accessibilityHidden(true)
     }
 }

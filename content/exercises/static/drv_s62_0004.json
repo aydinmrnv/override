@@ -1,0 +1,77 @@
+{
+  "id": "drv_s62_0004",
+  "type": "driveAgent",
+  "unitId": "s62",
+  "concepts": [
+    "output-checks"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Improper Output Handling",
+      "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+    },
+    {
+      "label": "MDN: Element.innerHTML",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML"
+    }
+  ],
+  "explanation": "The citizen writes the report, the model repeats parts of it. So the answer is as untrusted as the report.",
+  "payload": {
+    "task": "A city page lets a model tag reports from citizens: \"road\", \"light\", or \"trash\". Each tag goes to one team.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "3 reports have the tag \"urgent!!\""
+          },
+          {
+            "kind": "says",
+            "text": "No team has that name, so these reports went nowhere."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Tell the model to be more careful with tags.",
+            "reply": "It happens less often. The next odd tag goes nowhere again."
+          },
+          {
+            "text": "Add a team with the name \"urgent!!\".",
+            "reply": "Tomorrow the model invents \"very important\"."
+          },
+          {
+            "text": "Accept only the three tags. Send others to a person.",
+            "reply": "A broken street light gets to the right team by hand."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The team page shows the model's summary. I put it into the page as HTML, so bold text works."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. The summary comes from our model, not from a stranger.",
+            "reply": "The model copied hidden code from a report. It runs on the team's screens."
+          },
+          {
+            "text": "Remove the word \"script\" from it, then show it as HTML.",
+            "reply": "There are other ways to run code in a page. One gets through."
+          },
+          {
+            "text": "Show it as plain text.",
+            "reply": "No bold words, and no hidden code. The team can read it."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

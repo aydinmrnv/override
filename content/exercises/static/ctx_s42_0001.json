@@ -1,0 +1,79 @@
+{
+  "id": "ctx_s42_0001",
+  "type": "packContext",
+  "unitId": "s42",
+  "concepts": [
+    "golden-signals"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    }
+  ],
+  "explanation": "Latency, traffic, errors, saturation. Four charts that one person can read in a minute.",
+  "payload": {
+    "prompt": "Ask an agent to build a first overview for the podcast app. Pack the request.",
+    "unit": "lines",
+    "budget": 8,
+    "items": [
+      {
+        "id": "i5",
+        "title": "Show the same day last week as a thin line",
+        "detail": "To compare",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Helps you see what is normal for this hour."
+      },
+      {
+        "id": "i6",
+        "title": "Show everything that can be measured",
+        "detail": "A wish",
+        "cost": 4,
+        "keep": "cut",
+        "why": "With 300 charts, it takes long to find the one that matters."
+      },
+      {
+        "id": "i7",
+        "title": "Total downloads since we started",
+        "detail": "A proud number",
+        "cost": 2,
+        "keep": "cut",
+        "why": "It goes up every day, also on the day when the app breaks."
+      },
+      {
+        "id": "i2",
+        "title": "Requests per minute",
+        "detail": "Traffic",
+        "cost": 1,
+        "keep": "must",
+        "why": "You see when listeners are missing."
+      },
+      {
+        "id": "i3",
+        "title": "Failed requests in %, and empty podcast lists",
+        "detail": "Errors",
+        "cost": 1,
+        "keep": "must",
+        "why": "It also counts failures that have no error code."
+      },
+      {
+        "id": "i4",
+        "title": "Database connections in use, of 100",
+        "detail": "Saturation",
+        "cost": 1,
+        "keep": "must",
+        "why": "This is the part closest to its limit."
+      },
+      {
+        "id": "i1",
+        "title": "Time per request: good and failed ones apart",
+        "detail": "Latency",
+        "cost": 1,
+        "keep": "must",
+        "why": "Quick failures cannot hide slow answers."
+      }
+    ]
+  }
+}

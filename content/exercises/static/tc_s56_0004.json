@@ -1,0 +1,164 @@
+{
+  "id": "tc_s56_0004",
+  "type": "teachCard",
+  "unitId": "s56",
+  "concepts": [
+    "enforced-rules"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Automate actions with hooks",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    },
+    {
+      "label": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "label": "OpenAI Docs: Hooks",
+      "url": "https://learn.chatgpt.com/docs/hooks"
+    },
+    {
+      "label": "GitHub Docs: About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    }
+  ],
+  "payload": {
+    "title": "A reminder can be missed",
+    "body": "Every team has rules, such as \"no real names in test data\". You can ask an agent to follow them. You can also have a machine check them.",
+    "steps": [
+      {
+        "text": "Instructions in a rules file guide the agent. It reads them, and often follows them, but nothing forces it to.",
+        "code": [
+          "# Rules for agents",
+          "- Run the formatter after each edit",
+          "- Do not edit files in old-data/"
+        ]
+      },
+      {
+        "text": "A hook is a command that the agent's tool runs at a fixed moment, for example before a file is changed. It runs whether the agent remembers the rule or not.",
+        "sequence": {
+          "actors": [
+            "Agent",
+            "Hook",
+            "Files"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Change old-data/2019.csv"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Blocked: this folder is closed",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Change report.js"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Allowed: change report.js"
+            }
+          ]
+        }
+      },
+      {
+        "text": "A linter is a program that reads code and reports broken rules. Run it for each pull request, and block the merge if it fails. Then it counts for people and for all agents.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "agent",
+              "label": "Agent 1",
+              "detail": "has the hook"
+            },
+            {
+              "id": "b",
+              "kind": "agent",
+              "label": "Agent 2",
+              "detail": "no hook"
+            },
+            {
+              "id": "p",
+              "kind": "user",
+              "label": "Person",
+              "detail": "no hook"
+            },
+            {
+              "id": "c",
+              "kind": "worker",
+              "label": "Pull request check"
+            },
+            {
+              "id": "m",
+              "kind": "file",
+              "label": "Main code"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "b",
+              "p"
+            ],
+            [
+              "c"
+            ],
+            [
+              "m"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "c"
+            },
+            {
+              "from": "b",
+              "to": "c"
+            },
+            {
+              "from": "p",
+              "to": "c"
+            },
+            {
+              "from": "c",
+              "to": "m"
+            }
+          ],
+          "active": [
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "So pick the place by the kind of rule.",
+        "table": {
+          "columns": [
+            "Rule",
+            "Good place"
+          ],
+          "rows": [
+            [
+              "Can a program decide it?",
+              "linter, test, or hook"
+            ],
+            [
+              "Does it need judgment?",
+              "rules file and review"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Hooks have gaps. For example, a hook that watches file edits may not see a command that changes the same file. Keep the check on the pull request too."
+      }
+    ]
+  }
+}

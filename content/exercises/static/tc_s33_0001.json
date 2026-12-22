@@ -1,0 +1,168 @@
+{
+  "id": "tc_s33_0001",
+  "type": "teachCard",
+  "unitId": "s33",
+  "concepts": [
+    "inverted-index"
+  ],
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Full Text Search, Introduction",
+      "url": "https://www.postgresql.org/docs/current/textsearch-intro.html"
+    },
+    {
+      "label": "PostgreSQL Docs: pg_trgm",
+      "url": "https://www.postgresql.org/docs/current/pgtrgm.html"
+    },
+    {
+      "label": "Azure AI Search: How full-text search works",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-lucene-query-architecture"
+    }
+  ],
+  "payload": {
+    "title": "Letters are not words",
+    "body": "In SQL, LIKE '%soup%' finds texts that contain the letters s-o-u-p. The % sign means \"any text here\". That is handy for small lists, but it is not real search.",
+    "steps": [
+      {
+        "text": "LIKE matches letters. A search for \"ham\" also finds champagne, because c-ham-pagne contains the same letters.",
+        "table": {
+          "columns": [
+            "Title",
+            "Found by LIKE '%ham%'"
+          ],
+          "rows": [
+            [
+              "ham sandwich",
+              "yes"
+            ],
+            [
+              "champagne sauce",
+              "yes"
+            ],
+            [
+              "green salad",
+              "no"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "It also takes time. With a normal index or none, LIKE '%ham%' has to check every title. The more titles, the longer it takes.",
+        "chart": {
+          "kind": "line",
+          "title": "Titles checked for one LIKE search",
+          "labels": [
+            "50,000",
+            "100,000",
+            "200,000"
+          ],
+          "xLabel": "Titles in the table",
+          "series": [
+            {
+              "values": [
+                50000,
+                100000,
+                200000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Every title is checked once"
+        }
+      },
+      {
+        "text": "An inverted index turns this around, like the pages at the back of a book. For each word, it lists where the word appears.",
+        "table": {
+          "name": "word_index",
+          "columns": [
+            "word",
+            "recipes"
+          ],
+          "rows": [
+            [
+              "soup",
+              "2, 5, 9"
+            ],
+            [
+              "tomato",
+              "5, 7, 9"
+            ],
+            [
+              "salad",
+              "1, 7"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Someone searches \"tomato soup\". The app takes both lists and keeps the numbers that are in both: 5 and 9. No recipe text is read.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "q",
+              "kind": "client",
+              "label": "tomato soup"
+            },
+            {
+              "id": "a",
+              "kind": "file",
+              "label": "tomato",
+              "detail": "5, 7, 9"
+            },
+            {
+              "id": "b",
+              "kind": "file",
+              "label": "soup",
+              "detail": "2, 5, 9"
+            },
+            {
+              "id": "r",
+              "kind": "item",
+              "label": "In both",
+              "detail": "5 and 9"
+            }
+          ],
+          "rows": [
+            [
+              "q"
+            ],
+            [
+              "a",
+              "b"
+            ],
+            [
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "q",
+              "to": "a"
+            },
+            {
+              "from": "q",
+              "to": "b"
+            },
+            {
+              "from": "a",
+              "to": "r"
+            },
+            {
+              "from": "b",
+              "to": "r"
+            }
+          ],
+          "active": [
+            "r"
+          ]
+        }
+      },
+      {
+        "text": "The price: the index takes space, and every new or changed recipe must update it. Many databases have this built in, under the name \"full-text search\"."
+      }
+    ]
+  }
+}

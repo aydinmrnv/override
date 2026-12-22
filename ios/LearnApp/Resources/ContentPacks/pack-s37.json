@@ -1,0 +1,3565 @@
+{
+  "formatVersion": 1,
+  "unitId": "s37",
+  "version": 1,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s37",
+      "order": 340,
+      "title": "API design in depth",
+      "concepts": [
+        "api-styles",
+        "pagination",
+        "api-versions",
+        "api-errors",
+        "api-speed"
+      ],
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Compare gRPC services with HTTP APIs",
+          "url": "https://learn.microsoft.com/en-us/aspnet/core/grpc/comparison"
+        },
+        {
+          "label": "AWS: GraphQL and REST compared",
+          "url": "https://aws.amazon.com/compare/the-difference-between-graphql-and-rest/"
+        },
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        },
+        {
+          "label": "GraphQL: Performance",
+          "url": "https://graphql.org/learn/performance/"
+        },
+        {
+          "label": "Use The Index, Luke: No Offset",
+          "url": "https://use-the-index-luke.com/no-offset"
+        },
+        {
+          "label": "Stripe Docs: Pagination",
+          "url": "https://docs.stripe.com/api/pagination"
+        },
+        {
+          "label": "Google AIP-158: Pagination",
+          "url": "https://google.aip.dev/158"
+        },
+        {
+          "label": "PostgreSQL Docs: LIMIT and OFFSET",
+          "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+        },
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        },
+        {
+          "label": "RFC 9457: Problem Details for HTTP APIs",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+        },
+        {
+          "label": "Stripe Docs: Errors",
+          "url": "https://docs.stripe.com/api/errors"
+        },
+        {
+          "label": "Stripe Docs: Request IDs",
+          "url": "https://docs.stripe.com/api/request_ids"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        },
+        {
+          "label": "Azure Architecture: Chatty I/O antipattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/"
+        },
+        {
+          "label": "Chrome DevTools: Network features reference",
+          "url": "https://developer.chrome.com/docs/devtools/network/reference"
+        },
+        {
+          "label": "MDN: Server-Timing header",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing"
+        },
+        {
+          "label": "GraphQL Docs: Queries",
+          "url": "https://graphql.org/learn/queries/"
+        },
+        {
+          "label": "Azure Architecture: Gateway Aggregation pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-aggregation"
+        },
+        {
+          "label": "Use The Index, Luke: Fetching the next page",
+          "url": "https://use-the-index-luke.com/sql/partial-results/fetch-next-page"
+        }
+      ],
+      "lessonIds": [
+        "s37-l01",
+        "s37-l02",
+        "s37-l03",
+        "s37-l04",
+        "s37-l05"
+      ],
+      "checkpointLessonId": "s37-cp",
+      "bossLessonId": "s37-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s37-boss",
+      "unitId": "s37",
+      "title": "A public API for a bike rental",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        },
+        {
+          "label": "Use The Index, Luke: No Offset",
+          "url": "https://use-the-index-luke.com/no-offset"
+        },
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        },
+        {
+          "label": "RFC 9457: Problem Details for HTTP APIs",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s37_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0008"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s37_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0009"
+        }
+      ]
+    },
+    {
+      "id": "s37-cp",
+      "unitId": "s37",
+      "title": "Checkpoint: API design in depth",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Compare gRPC services with HTTP APIs",
+          "url": "https://learn.microsoft.com/en-us/aspnet/core/grpc/comparison"
+        },
+        {
+          "label": "AWS: GraphQL and REST compared",
+          "url": "https://aws.amazon.com/compare/the-difference-between-graphql-and-rest/"
+        },
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        },
+        {
+          "label": "GraphQL: Performance",
+          "url": "https://graphql.org/learn/performance/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s37_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s37_0002"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s37_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s37_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s37_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0007"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s37_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0006"
+        }
+      ]
+    },
+    {
+      "id": "s37-l01",
+      "unitId": "s37",
+      "title": "REST, GraphQL, or gRPC",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Compare gRPC services with HTTP APIs",
+          "url": "https://learn.microsoft.com/en-us/aspnet/core/grpc/comparison"
+        },
+        {
+          "label": "AWS: GraphQL and REST compared",
+          "url": "https://aws.amazon.com/compare/the-difference-between-graphql-and-rest/"
+        },
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        },
+        {
+          "label": "GraphQL Docs: Queries",
+          "url": "https://graphql.org/learn/queries/"
+        },
+        {
+          "label": "GraphQL: Performance",
+          "url": "https://graphql.org/learn/performance/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s37_0001"
+        }
+      ]
+    },
+    {
+      "id": "s37-l02",
+      "unitId": "s37",
+      "title": "Long lists in pages",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Use The Index, Luke: No Offset",
+          "url": "https://use-the-index-luke.com/no-offset"
+        },
+        {
+          "label": "Stripe Docs: Pagination",
+          "url": "https://docs.stripe.com/api/pagination"
+        },
+        {
+          "label": "Google AIP-158: Pagination",
+          "url": "https://google.aip.dev/158"
+        },
+        {
+          "label": "Use The Index, Luke: Fetching the next page",
+          "url": "https://use-the-index-luke.com/sql/partial-results/fetch-next-page"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s37_0002"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "po_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s37_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s37_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s37_0001"
+        }
+      ]
+    },
+    {
+      "id": "s37-l03",
+      "unitId": "s37",
+      "title": "Change it without breaking it",
+      "step": "checkAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        },
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s37_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s37_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s37_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0004"
+        }
+      ]
+    },
+    {
+      "id": "s37-l04",
+      "unitId": "s37",
+      "title": "Errors people can act on",
+      "step": "checkAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "RFC 9457: Problem Details for HTTP APIs",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+        },
+        {
+          "label": "Stripe Docs: Errors",
+          "url": "https://docs.stripe.com/api/errors"
+        },
+        {
+          "label": "Stripe Docs: Request IDs",
+          "url": "https://docs.stripe.com/api/request_ids"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s37_0004"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s37_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s37_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s37_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s37_0002"
+        }
+      ]
+    },
+    {
+      "id": "s37-l05",
+      "unitId": "s37",
+      "title": "Why is this call slow?",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Chatty I/O antipattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/"
+        },
+        {
+          "label": "Chrome DevTools: Network features reference",
+          "url": "https://developer.chrome.com/docs/devtools/network/reference"
+        },
+        {
+          "label": "MDN: Server-Timing header",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing"
+        },
+        {
+          "label": "Azure Architecture: Gateway Aggregation pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-aggregation"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s37_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0006"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s37_0005"
+        },
+        {
+          "kind": "static",
+          "id": "po_s37_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s37_0007"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s37_0004"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ctx_s37_0001",
+      "type": "packContext",
+      "unitId": "s37",
+      "concepts": [
+        "pagination"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google AIP-158: Pagination",
+          "url": "https://google.aip.dev/158"
+        },
+        {
+          "label": "Stripe Docs: Pagination",
+          "url": "https://docs.stripe.com/api/pagination"
+        }
+      ],
+      "explanation": "Size, order, the way to the next page, and a test with moving data.",
+      "payload": {
+        "prompt": "Ask an agent to split GET /sightings into pages. Pack what it cannot guess.",
+        "unit": "lines",
+        "budget": 8,
+        "items": [
+          {
+            "id": "i4",
+            "title": "Test: add rows while reading the pages",
+            "detail": "The check",
+            "cost": 2,
+            "keep": "must",
+            "why": "This is the case that breaks simple solutions."
+          },
+          {
+            "id": "i1",
+            "title": "20 per page, never more than 100",
+            "detail": "Size",
+            "cost": 1,
+            "keep": "must",
+            "why": "Without a maximum, one client asks for a million."
+          },
+          {
+            "id": "i3",
+            "title": "Send \"next\"; it is empty on the last page",
+            "detail": "The answer",
+            "cost": 2,
+            "keep": "must",
+            "why": "The client knows how to go on and when to stop."
+          },
+          {
+            "id": "i2",
+            "title": "Sort by time, then id, newest first",
+            "detail": "Order",
+            "cost": 1,
+            "keep": "must",
+            "why": "A clear order, so that no row is lost or repeated."
+          },
+          {
+            "id": "i6",
+            "title": "Make it work for endless data",
+            "detail": "A wish",
+            "cost": 1,
+            "keep": "cut",
+            "why": "It gives no size, no order, and no test."
+          },
+          {
+            "id": "i7",
+            "title": "What a database is",
+            "detail": "Theory",
+            "cost": 5,
+            "keep": "cut",
+            "why": "It knows that."
+          },
+          {
+            "id": "i5",
+            "title": "How /photos does it already",
+            "detail": "A pattern",
+            "cost": 1,
+            "keep": "ok",
+            "why": "Two lists that work the same way are easier to use."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctx_s37_0002",
+      "type": "packContext",
+      "unitId": "s37",
+      "concepts": [
+        "api-errors"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "RFC 9457: Problem Details for HTTP APIs",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+        },
+        {
+          "label": "Stripe Docs: Errors",
+          "url": "https://docs.stripe.com/api/errors"
+        },
+        {
+          "label": "Stripe Docs: Request IDs",
+          "url": "https://docs.stripe.com/api/request_ids"
+        }
+      ],
+      "explanation": "A fixed format, stable codes, safe details, and your own list of cases.",
+      "payload": {
+        "prompt": "Ask an agent to give your API one error format. Pack the rules.",
+        "unit": "lines",
+        "budget": 8,
+        "items": [
+          {
+            "id": "i2",
+            "title": "Codes do not change, messages may",
+            "detail": "A promise",
+            "cost": 1,
+            "keep": "must",
+            "why": "Apps can safely decide by the code."
+          },
+          {
+            "id": "i6",
+            "title": "Send the full code path with each error",
+            "detail": "Inner details",
+            "cost": 1,
+            "keep": "cut",
+            "why": "This shows strangers how your system is built."
+          },
+          {
+            "id": "i1",
+            "title": "Status, code, message, request id",
+            "detail": "The format",
+            "cost": 2,
+            "keep": "must",
+            "why": "All clients can rely on the same four parts."
+          },
+          {
+            "id": "i7",
+            "title": "Errors should feel friendly",
+            "detail": "A wish",
+            "cost": 1,
+            "keep": "cut",
+            "why": "It does not say what the answer contains."
+          },
+          {
+            "id": "i3",
+            "title": "Details go to the log, with the id",
+            "detail": "Safety",
+            "cost": 1,
+            "keep": "must",
+            "why": "Strangers learn nothing, and you still find the cause."
+          },
+          {
+            "id": "i4",
+            "title": "List of our 9 cases, for example \"seat_taken\"",
+            "detail": "Cases",
+            "cost": 2,
+            "keep": "must",
+            "why": "It cannot know what can go wrong in your business."
+          },
+          {
+            "id": "i5",
+            "title": "One finished example",
+            "detail": "Example",
+            "cost": 1,
+            "keep": "ok",
+            "why": "It shows the style of the messages."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s37_0001",
+      "type": "driveAgent",
+      "unitId": "s37",
+      "concepts": [
+        "api-styles"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS: GraphQL and REST compared",
+          "url": "https://aws.amazon.com/compare/the-difference-between-graphql-and-rest/"
+        },
+        {
+          "label": "GraphQL: Performance",
+          "url": "https://graphql.org/learn/performance/"
+        }
+      ],
+      "explanation": "Letting clients choose the fields saves calls. It also means that you must set limits.",
+      "payload": {
+        "task": "A travel company has a phone app, a website, and a screen for airports. All use the same REST API.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "phone, start screen: 6 calls\n90 fields received, 11 shown"
+              },
+              {
+                "kind": "says",
+                "text": "Each of the three apps needs different fields."
+              }
+            ],
+            "question": "The start screen is slow on mobile networks. What do you try?",
+            "choices": [
+              {
+                "text": "Remove the 79 fields that the phone does not show.",
+                "reply": "The website and the airport screen used many of them. Both break."
+              },
+              {
+                "text": "Offer GraphQL for these three apps.",
+                "reply": "Each app asks once, and gets the fields it shows."
+              },
+              {
+                "text": "Let the website call plain gRPC directly from the page.",
+                "reply": "Browsers cannot do that without a helper. The website stops."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "one query asked for:\nhotels > reviews > authors > reviews ...\n2,000,000 rows read, server stopped"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Hide the address of the API from other people.",
+                "reply": "The apps contain the address. Anyone can read it there."
+              },
+              {
+                "text": "Limit how deep and how large a query may be.",
+                "reply": "The same query now gets a clear error. Normal screens still work."
+              },
+              {
+                "text": "Rent a server with twice the memory.",
+                "reply": "A query that goes one step deeper stops it again."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s37_0002",
+      "type": "driveAgent",
+      "unitId": "s37",
+      "concepts": [
+        "pagination"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Use The Index, Luke: No Offset",
+          "url": "https://use-the-index-luke.com/no-offset"
+        },
+        {
+          "label": "Use The Index, Luke: Fetching the next page",
+          "url": "https://use-the-index-luke.com/sql/partial-results/fetch-next-page"
+        }
+      ],
+      "explanation": "A cursor needs an order in which no two rows share a place.",
+      "payload": {
+        "task": "A partner downloads 1 million bird sightings from your API, 100 at a time.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "page 1: 20 ms\npage 5000: 2,400 ms\npage 9000: timeout"
+              },
+              {
+                "kind": "says",
+                "text": "The API uses OFFSET for each page."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Use a cursor: start after the last row.",
+                "reply": "With an index on the sort order, page 9000 takes about as long as page 1."
+              },
+              {
+                "text": "Allow more time for each request.",
+                "reply": "The late pages arrive after some seconds. Each one still walks through all the rows before it."
+              },
+              {
+                "text": "Send all the sightings in one answer.",
+                "reply": "400 MB in one answer. The first lost connection means starting again."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "sightings.js"
+              },
+              {
+                "kind": "says",
+                "text": "The cursor is the time of the last sighting. The list is sorted by time."
+              },
+              {
+                "kind": "output",
+                "text": "expected 1,000,000\nreceived 999,874"
+              }
+            ],
+            "question": "Many sightings have the same time. What is missing?",
+            "choices": [
+              {
+                "text": "Ask the partner to download everything a second time.",
+                "reply": "The same 126 rows are skipped again."
+              },
+              {
+                "text": "Sort by time and id, and use both.",
+                "reply": "Each row now has one exact place. All 1,000,000 arrive."
+              },
+              {
+                "text": "Use larger pages, so that there are fewer borders.",
+                "reply": "Fewer rows are lost, but some still are."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s37_0003",
+      "type": "driveAgent",
+      "unitId": "s37",
+      "concepts": [
+        "api-versions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        },
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        }
+      ],
+      "explanation": "Count who still uses the old version, and keep its promises until they have moved.",
+      "payload": {
+        "task": "Your library API has the versions v1 and v2. You want to stop v1.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "calls to v1 yesterday: 312\nall from one partner: City School"
+              },
+              {
+                "kind": "says",
+                "text": "That is under 1% of all calls. I will switch v1 off tonight."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Let v1 send the v2 format, so they move without any work.",
+                "reply": "Their program looks for the old fields and finds nothing."
+              },
+              {
+                "text": "Good. Nobody will notice such a small number of calls.",
+                "reply": "On Monday, the loan lists at the school are empty."
+              },
+              {
+                "text": "Contact City School and agree on a date.",
+                "reply": "They move to v2 in two weeks. Then the calls to v1 drop to 0."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Loans can be paused now. I added the status \"paused\" to v1 and v2."
+              },
+              {
+                "kind": "output",
+                "text": "City School app: unknown status, crashed"
+              }
+            ],
+            "question": "City School still uses v1 this week.",
+            "choices": [
+              {
+                "text": "Remove paused loans from both versions.",
+                "reply": "Loans disappear from the lists. People think they returned the book."
+              },
+              {
+                "text": "In v1, send \"open\" for paused loans.",
+                "reply": "Their program knows \"open\". In v2 they will see \"paused\"."
+              },
+              {
+                "text": "Tell them that their program should be written better.",
+                "reply": "You are partly right, and their lists still do not work."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s37_0004",
+      "type": "driveAgent",
+      "unitId": "s37",
+      "concepts": [
+        "api-errors"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "RFC 9457: Problem Details for HTTP APIs",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+        },
+        {
+          "label": "Stripe Docs: Errors",
+          "url": "https://docs.stripe.com/api/errors"
+        },
+        {
+          "label": "Stripe Docs: Request IDs",
+          "url": "https://docs.stripe.com/api/request_ids"
+        }
+      ],
+      "explanation": "Programs read codes, people read messages, and details belong in your own log.",
+      "payload": {
+        "task": "An agent looks after the API of a cinema and its phone app.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "runs",
+                "text": "grep \"taken\" app/booking.js"
+              },
+              {
+                "kind": "output",
+                "text": "if (err.message.includes(\"taken\"))\n  showFreeSeats();"
+              },
+              {
+                "kind": "says",
+                "text": "I changed the message to \"Seat already booked\". Since then, the app does not show the free seats."
+              }
+            ],
+            "question": "What is the lasting fix?",
+            "choices": [
+              {
+                "text": "Send a code \"seat_taken\" and let the app check it.",
+                "reply": "You can now change and translate the text as you like."
+              },
+              {
+                "text": "Let the app look for \"taken\" and for \"booked\".",
+                "reply": "It works until the next change of the text."
+              },
+              {
+                "text": "Change the message back, and do not touch it again.",
+                "reply": "It works until somebody translates the message."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "runs",
+                "text": "curl -i localhost/api/bookings/9"
+              },
+              {
+                "kind": "output",
+                "text": "HTTP/1.1 500 Internal Server Error\n{\"error\": \"table seats_2 is locked,\nhost db-3.internal, line 88\"}"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Leave it. The details help us to find the mistake quickly.",
+                "reply": "They also show strangers how your system is built."
+              },
+              {
+                "text": "Send only the word \"Error\", and store nothing.",
+                "reply": "A visitor calls. Nobody can find out what happened."
+              },
+              {
+                "text": "Log the details. Send a code and a request id.",
+                "reply": "The visitor sees \"Please try again, req_5c2\". You find the rest in the log."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s37_0005",
+      "type": "driveAgent",
+      "unitId": "s37",
+      "concepts": [
+        "api-speed"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Chatty I/O antipattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/"
+        }
+      ],
+      "explanation": "First too many calls, then too much data. Measure again after each change.",
+      "payload": {
+        "task": "The table of a chess league takes almost 5 seconds to open.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "GET /league: 80 ms\nGET /players/1: 90 ms\nGET /players/2: 90 ms\n... 50 player calls, one by one"
+              },
+              {
+                "kind": "says",
+                "text": "Each call takes less than 100 ms, so the API is fast."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Rent a faster server to make each call shorter.",
+                "reply": "70 ms instead of 90. That is still 3.5 seconds."
+              },
+              {
+                "text": "Get all 50 players in one call.",
+                "reply": "Two calls instead of 51."
+              },
+              {
+                "text": "Then the phones must be slow. We cannot change that.",
+                "reply": "4.5 of the seconds are the 50 calls."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "GET /league: 80 ms\nGET /players?league=4: 3,100 ms\nsize: 2.8 MB"
+              },
+              {
+                "kind": "says",
+                "text": "The answer contains all games each player ever played."
+              }
+            ],
+            "question": "The screen shows names, photos, and points.",
+            "choices": [
+              {
+                "text": "Send only name, photo address, and points.",
+                "reply": "12 KB. The table opens in under a quarter of a second."
+              },
+              {
+                "text": "Show a moving picture while people wait.",
+                "reply": "They wait 3 seconds and look at a moving picture."
+              },
+              {
+                "text": "Go back to 50 small calls, one per player.",
+                "reply": "Back to 4.5 seconds, with the same data in small parts."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s37_0006",
+      "type": "driveAgent",
+      "unitId": "s37",
+      "concepts": [
+        "api-styles"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "RFC 9457: Problem Details for HTTP APIs",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+        },
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        }
+      ],
+      "explanation": "Errors that say what to do, and changes that only add. Others can now build on your API.",
+      "payload": {
+        "task": "The agent shows its work before the launch.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "two riders rent bike 88 at once\nfirst: 201 Created\nsecond: 500, \"duplicate key in rentals_1\""
+              }
+            ],
+            "question": "The second rider needs a useful answer.",
+            "choices": [
+              {
+                "text": "Answer 201 to both, and sort it out later.",
+                "reply": "Two people stand in front of one bike."
+              },
+              {
+                "text": "Keep the 500, but translate the text.",
+                "reply": "Apps think your server is broken. They cannot tell what happened."
+              },
+              {
+                "text": "409, code \"bike_taken\", and a request id.",
+                "reply": "The app says \"Just taken\" and shows the next bike."
+              }
+            ],
+            "answerIndex": 2
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Three weeks after the launch, \"battery\" sounds wrong to me. I renamed the field to \"charge\"."
+              }
+            ],
+            "question": "60 apps already use the API.",
+            "choices": [
+              {
+                "text": "Send \"battery\" on even days and \"charge\" on odd days.",
+                "reply": "Each app now fails every second day."
+              },
+              {
+                "text": "Add \"charge\" and keep \"battery\" in v1.",
+                "reply": "Old apps go on working. New ones can use the new name."
+              },
+              {
+                "text": "Fine. The developers will see it in the news.",
+                "reply": "60 apps show an empty battery until each is updated."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_s37_0001",
+      "type": "fillBlank",
+      "unitId": "s37",
+      "concepts": [
+        "api-errors"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "RFC 9457: Problem Details for HTTP APIs",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        }
+      ],
+      "explanation": "409 says that the request conflicts with the current state. The code is for the app, and the message tells the person what to do.",
+      "payload": {
+        "prompt": "Complete the error for a gym class with no free places.",
+        "code": [
+          "res.status({{0}}).json({",
+          "  code: {{1}},",
+          "  message: {{2}},",
+          "  requestId: req.id",
+          "});"
+        ],
+        "blanks": [
+          {
+            "accepted": [
+              "409"
+            ]
+          },
+          {
+            "accepted": [
+              "\"class_full\""
+            ]
+          },
+          {
+            "accepted": [
+              "\"Full. Try 18:00.\""
+            ]
+          }
+        ],
+        "wordBank": [
+          "\"class_full\"",
+          "\"Full. Try 18:00.\"",
+          "409",
+          "\"Error 7\"",
+          "200"
+        ]
+      }
+    },
+    {
+      "id": "mc_s37_0001",
+      "type": "multipleChoice",
+      "unitId": "s37",
+      "concepts": [
+        "api-styles"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        }
+      ],
+      "explanation": "One small answer, the same for all. A plain address is the least work for them.",
+      "payload": {
+        "prompt": "Small shops want to show your museum's opening hours. They have simple scripts and no time. What do you offer?",
+        "options": [
+          "A gRPC contract that each shop must build in",
+          "GET /hours, with a short JSON answer",
+          "A GraphQL API with a guide for writing queries"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "mc_s37_0002",
+      "type": "multipleChoice",
+      "unitId": "s37",
+      "concepts": [
+        "api-errors"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "RFC 9457: Problem Details for HTTP APIs",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+        }
+      ],
+      "explanation": "The person can fix all three in one go. With one problem per answer, the form fails three times.",
+      "payload": {
+        "prompt": "A sign-up form arrives with a bad date, no email, and a name that is too long. What should the API answer?",
+        "options": [
+          "The first problem only, to keep it short",
+          "Status 200 and the text \"Please check\"",
+          "All three problems, each with its field"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "po_s37_0001",
+      "type": "predictOutput",
+      "unitId": "s37",
+      "concepts": [
+        "pagination"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Use The Index, Luke: No Offset",
+          "url": "https://use-the-index-luke.com/no-offset"
+        }
+      ],
+      "explanation": "The new post moved all others down by one. With \"skip 3\", the reader sees post 7 twice.",
+      "payload": {
+        "code": [
+          "const posts = [9, 8, 7, 6, 5, 4];",
+          "// page 1 was 9, 8, 7",
+          "posts.unshift(10); // new post on top",
+          "const page2 = posts.slice(3, 6);",
+          "console.log(page2.join(\" \"));"
+        ],
+        "options": [
+          "7 6 5",
+          "10 9 8",
+          "6 5 4"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "po_s37_0002",
+      "type": "predictOutput",
+      "unitId": "s37",
+      "concepts": [
+        "api-speed"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Chatty I/O antipattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/"
+        }
+      ],
+      "explanation": "One call for the list, then two for each of the 3 teams. With 50 teams it would be 101 calls.",
+      "payload": {
+        "code": [
+          "let calls = 0;",
+          "const get = (path) => { calls++; };",
+          "get(\"/teams\");",
+          "for (const id of [4, 7, 9]) {",
+          "  get(\"/teams/\" + id);",
+          "  get(\"/teams/\" + id + \"/photo\");",
+          "}",
+          "console.log(calls);"
+        ],
+        "options": [
+          "7",
+          "3",
+          "4"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "rq_s37_0001",
+      "type": "runQuery",
+      "unitId": "s37",
+      "concepts": [
+        "pagination"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Use The Index, Luke: No Offset",
+          "url": "https://use-the-index-luke.com/no-offset"
+        },
+        {
+          "label": "PostgreSQL Docs: LIMIT and OFFSET",
+          "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+        }
+      ],
+      "explanation": "Start after the last post the reader has seen and go on in the same order. Post 10 changes nothing.",
+      "payload": {
+        "prompt": "A reader has seen the posts 9, 8, and 7. Meanwhile post 10 was added. Get the next three posts for this reader.",
+        "tables": [
+          {
+            "name": "posts",
+            "columns": [
+              "id",
+              "title"
+            ],
+            "rows": [
+              [
+                "10",
+                "Snow today"
+              ],
+              [
+                "9",
+                "New ski map"
+              ],
+              [
+                "8",
+                "Lost glove"
+              ],
+              [
+                "7",
+                "Bus times"
+              ],
+              [
+                "6",
+                "Hut is open"
+              ],
+              [
+                "5",
+                "Trail closed"
+              ],
+              [
+                "4",
+                "Photo day"
+              ],
+              [
+                "3",
+                "First snow"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT id, title",
+          "FROM posts",
+          "{{0}}",
+          "ORDER BY id {{1}}",
+          "LIMIT 3;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "WHERE id <= 7",
+              "WHERE id < 7",
+              "WHERE id > 7"
+            ]
+          },
+          {
+            "options": [
+              "DESC",
+              "ASC"
+            ]
+          }
+        ],
+        "answer": [
+          1,
+          0
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "id",
+              "title"
+            ],
+            "rows": [
+              [
+                "7",
+                "Bus times"
+              ],
+              [
+                "6",
+                "Hut is open"
+              ],
+              [
+                "5",
+                "Trail closed"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "id",
+              "title"
+            ],
+            "rows": [
+              [
+                "3",
+                "First snow"
+              ],
+              [
+                "4",
+                "Photo day"
+              ],
+              [
+                "5",
+                "Trail closed"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "id",
+              "title"
+            ],
+            "rows": [
+              [
+                "6",
+                "Hut is open"
+              ],
+              [
+                "5",
+                "Trail closed"
+              ],
+              [
+                "4",
+                "Photo day"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "id",
+              "title"
+            ],
+            "rows": [
+              [
+                "3",
+                "First snow"
+              ],
+              [
+                "4",
+                "Photo day"
+              ],
+              [
+                "5",
+                "Trail closed"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              0
+            ],
+            "columns": [
+              "id",
+              "title"
+            ],
+            "rows": [
+              [
+                "10",
+                "Snow today"
+              ],
+              [
+                "9",
+                "New ski map"
+              ],
+              [
+                "8",
+                "Lost glove"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              1
+            ],
+            "columns": [
+              "id",
+              "title"
+            ],
+            "rows": [
+              [
+                "8",
+                "Lost glove"
+              ],
+              [
+                "9",
+                "New ski map"
+              ],
+              [
+                "10",
+                "Snow today"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s37_0001",
+      "type": "systemDesign",
+      "unitId": "s37",
+      "concepts": [
+        "api-styles"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Compare gRPC services with HTTP APIs",
+          "url": "https://learn.microsoft.com/en-us/aspnet/core/grpc/comparison"
+        },
+        {
+          "label": "AWS: GraphQL and REST compared",
+          "url": "https://aws.amazon.com/compare/the-difference-between-graphql-and-rest/"
+        },
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        }
+      ],
+      "explanation": "Easy to use for strangers, compact and strict between your own services.",
+      "payload": {
+        "mode": "build",
+        "prompt": "A weather company opens its forecast to other developers. Inside, two of its own services talk 5,000 times a second. Choose a style for each.",
+        "facts": [
+          "Outside developers use small scripts and any language",
+          "Inside: small messages with a strict contract"
+        ],
+        "nodes": [
+          {
+            "id": "o",
+            "kind": "client",
+            "label": "Outside developers"
+          },
+          {
+            "id": "s1",
+            "label": "For everyone outside",
+            "accepted": [
+              "rest"
+            ],
+            "ifWrong": "Outside developers have no way to ask for a forecast.",
+            "ifWrongBy": [
+              {
+                "component": "grpc",
+                "note": "Each small script now needs the contract file and special code. Many give up."
+              },
+              {
+                "component": "raw",
+                "note": "Strangers can run slow queries on your tables, and each table change breaks them."
+              },
+              {
+                "component": "mail",
+                "note": "The forecast changes each hour. The file is old by lunch."
+              }
+            ]
+          },
+          {
+            "id": "f",
+            "kind": "server",
+            "label": "Forecast service"
+          },
+          {
+            "id": "s2",
+            "label": "Between our services",
+            "accepted": [
+              "grpc"
+            ],
+            "ifWrong": "The two services have no way to talk.",
+            "ifWrongBy": [
+              {
+                "component": "rest",
+                "note": "It works, but with larger messages. You asked for small messages with a strict contract."
+              },
+              {
+                "component": "raw",
+                "note": "One service now depends on the inner tables of the other."
+              },
+              {
+                "component": "mail",
+                "note": "5,000 questions a second cannot wait for a daily file."
+              }
+            ]
+          },
+          {
+            "id": "m",
+            "kind": "server",
+            "label": "Measurement service"
+          }
+        ],
+        "rows": [
+          [
+            "o"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "f"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "m"
+          ]
+        ],
+        "links": [
+          {
+            "from": "o",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "f"
+          },
+          {
+            "from": "f",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "m"
+          }
+        ],
+        "components": [
+          {
+            "id": "raw",
+            "kind": "database",
+            "label": "Open database login"
+          },
+          {
+            "id": "grpc",
+            "kind": "gateway",
+            "label": "gRPC contract"
+          },
+          {
+            "id": "rest",
+            "kind": "gateway",
+            "label": "REST API"
+          },
+          {
+            "id": "mail",
+            "kind": "file",
+            "label": "Daily file by email"
+          }
+        ],
+        "path": [
+          {
+            "node": "o",
+            "note": "Calls GET /forecast/oslo"
+          },
+          {
+            "node": "s1",
+            "note": "Any HTTP tool can do this"
+          },
+          {
+            "node": "f",
+            "note": "Needs the newest wind data"
+          },
+          {
+            "node": "s2",
+            "note": "Asks with a small message"
+          },
+          {
+            "node": "m",
+            "note": "Returns 14 knots"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s37_0002",
+      "type": "systemDesign",
+      "unitId": "s37",
+      "concepts": [
+        "api-styles"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Compare gRPC services with HTTP APIs",
+          "url": "https://learn.microsoft.com/en-us/aspnet/core/grpc/comparison"
+        }
+      ],
+      "explanation": "Browsers do not give a page the control over HTTP that gRPC needs. A helper such as gRPC-Web translates.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A plain web page calls four services directly. Tap the one it cannot reach without a helper in between.",
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Web page in a browser"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Weather",
+            "detail": "REST"
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Search",
+            "detail": "GraphQL"
+          },
+          {
+            "id": "c",
+            "kind": "server",
+            "label": "Stock",
+            "detail": "gRPC"
+          },
+          {
+            "id": "d",
+            "kind": "server",
+            "label": "News",
+            "detail": "REST"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "a"
+          },
+          {
+            "from": "p",
+            "to": "b"
+          },
+          {
+            "from": "p",
+            "to": "c"
+          },
+          {
+            "from": "p",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "c"
+        ]
+      }
+    },
+    {
+      "id": "sd_s37_0003",
+      "type": "systemDesign",
+      "unitId": "s37",
+      "concepts": [
+        "api-versions"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        },
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        }
+      ],
+      "explanation": "One place for the rules and the data, and a thin layer that keeps the old promise.",
+      "payload": {
+        "mode": "build",
+        "prompt": "A dentist app has a new answer format. 20,000 old phone apps still expect the old one. Finish the design.",
+        "facts": [
+          "Old apps cannot be updated by you",
+          "All apps must see the same free times"
+        ],
+        "nodes": [
+          {
+            "id": "o",
+            "kind": "client",
+            "label": "Old apps"
+          },
+          {
+            "id": "n",
+            "kind": "client",
+            "label": "New apps"
+          },
+          {
+            "id": "s1",
+            "label": "What /v1 does now",
+            "accepted": [
+              "conv"
+            ],
+            "ifWrong": "Old apps get an answer they cannot read.",
+            "ifWrongBy": [
+              {
+                "component": "err",
+                "note": "20,000 people cannot book until they install a new app. Some phones cannot."
+              },
+              {
+                "component": "copy",
+                "note": "Two lists of free times drift apart. Two patients get the same hour."
+              },
+              {
+                "component": "cache",
+                "note": "Old answers show times that are already taken."
+              }
+            ]
+          },
+          {
+            "id": "v",
+            "kind": "gateway",
+            "label": "/v2",
+            "detail": "new format"
+          },
+          {
+            "id": "c",
+            "kind": "server",
+            "label": "Booking code"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Free times"
+          }
+        ],
+        "rows": [
+          [
+            "o",
+            "n"
+          ],
+          [
+            "s1",
+            "v"
+          ],
+          [
+            "c"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "o",
+            "to": "s1"
+          },
+          {
+            "from": "n",
+            "to": "v"
+          },
+          {
+            "from": "s1",
+            "to": "c"
+          },
+          {
+            "from": "v",
+            "to": "c"
+          },
+          {
+            "from": "c",
+            "to": "d"
+          }
+        ],
+        "components": [
+          {
+            "id": "err",
+            "kind": "gateway",
+            "label": "Always answer \"update!\""
+          },
+          {
+            "id": "conv",
+            "kind": "gateway",
+            "label": "Turn into old format"
+          },
+          {
+            "id": "copy",
+            "kind": "database",
+            "label": "Own copy of the data"
+          },
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache of old answers"
+          }
+        ],
+        "path": [
+          {
+            "node": "o",
+            "note": "Asks /v1 for free times"
+          },
+          {
+            "node": "s1",
+            "note": "Passes the question on"
+          },
+          {
+            "node": "c",
+            "note": "Same code for both versions"
+          },
+          {
+            "node": "d",
+            "note": "9:00 and 10:30 are free"
+          },
+          {
+            "node": "c",
+            "note": "Answers in the new format"
+          },
+          {
+            "node": "s1",
+            "note": "Changes it to the old format"
+          },
+          {
+            "node": "o",
+            "note": "Shows both times"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s37_0004",
+      "type": "systemDesign",
+      "unitId": "s37",
+      "concepts": [
+        "api-versions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        }
+      ],
+      "explanation": "The phone app reads \"size\". Until its users have a new version, the field has to stay.",
+      "payload": {
+        "mode": "find",
+        "prompt": "You want to remove the field \"size\" from the answer. Tap the client that would break.",
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Parcel API",
+            "detail": "sends id, name, size"
+          },
+          {
+            "id": "w",
+            "kind": "client",
+            "label": "Website",
+            "detail": "reads id, name"
+          },
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Phone app 2.1",
+            "detail": "reads id, size"
+          },
+          {
+            "id": "r",
+            "kind": "client",
+            "label": "Weekly report",
+            "detail": "reads id"
+          }
+        ],
+        "rows": [
+          [
+            "a"
+          ],
+          [
+            "w",
+            "p",
+            "r"
+          ]
+        ],
+        "links": [
+          {
+            "from": "w",
+            "to": "a"
+          },
+          {
+            "from": "p",
+            "to": "a"
+          },
+          {
+            "from": "r",
+            "to": "a"
+          }
+        ],
+        "answerNodeIds": [
+          "p"
+        ]
+      }
+    },
+    {
+      "id": "sd_s37_0005",
+      "type": "systemDesign",
+      "unitId": "s37",
+      "concepts": [
+        "api-errors"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: Request IDs",
+          "url": "https://docs.stripe.com/api/request_ids"
+        }
+      ],
+      "explanation": "One id, passed along to each service, leads from the complaint to the cause.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "A buyer writes: \"Payment failed, req_5c2\". The support person follows this id. Tap the order.",
+        "facts": [
+          "The ticket API sends the id on to the card service"
+        ],
+        "nodes": [
+          {
+            "id": "b",
+            "kind": "client",
+            "label": "Buyer"
+          },
+          {
+            "id": "h",
+            "kind": "user",
+            "label": "Support person"
+          },
+          {
+            "id": "l",
+            "kind": "file",
+            "label": "Log of the ticket API",
+            "detail": "has req_5c2"
+          },
+          {
+            "id": "p",
+            "kind": "file",
+            "label": "Log of the card service",
+            "detail": "has req_5c2"
+          },
+          {
+            "id": "x",
+            "kind": "file",
+            "label": "Log of the website",
+            "detail": "no entry"
+          }
+        ],
+        "rows": [
+          [
+            "b"
+          ],
+          [
+            "h"
+          ],
+          [
+            "l",
+            "x"
+          ],
+          [
+            "p"
+          ]
+        ],
+        "links": [
+          {
+            "from": "b",
+            "to": "h"
+          },
+          {
+            "from": "h",
+            "to": "l"
+          },
+          {
+            "from": "h",
+            "to": "x",
+            "dashed": true
+          },
+          {
+            "from": "l",
+            "to": "p"
+          }
+        ],
+        "path": [
+          {
+            "node": "b",
+            "note": "Sends the request id"
+          },
+          {
+            "node": "h",
+            "note": "Searches for req_5c2"
+          },
+          {
+            "node": "l",
+            "note": "Card service gave no answer"
+          },
+          {
+            "node": "p",
+            "note": "Same id: stopped at 14:02"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s37_0006",
+      "type": "systemDesign",
+      "unitId": "s37",
+      "concepts": [
+        "api-speed"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Chrome DevTools: Network features reference",
+          "url": "https://developer.chrome.com/docs/devtools/network/reference"
+        }
+      ],
+      "explanation": "The answer is huge, so send fewer or smaller fields first. Faster server code would save at most 110 ms.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A train app shows a map of stations. It opens slowly. These are the parts of its one call. Tap the part to work on.",
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "client",
+            "label": "App",
+            "detail": "tapped at 0 ms"
+          },
+          {
+            "id": "c",
+            "kind": "gateway",
+            "label": "Connect",
+            "detail": "50 ms"
+          },
+          {
+            "id": "w",
+            "kind": "server",
+            "label": "Wait for the server",
+            "detail": "110 ms"
+          },
+          {
+            "id": "d",
+            "kind": "file",
+            "label": "Download",
+            "detail": "2,900 ms, 3.1 MB"
+          }
+        ],
+        "rows": [
+          [
+            "a"
+          ],
+          [
+            "c"
+          ],
+          [
+            "w"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "c"
+          },
+          {
+            "from": "c",
+            "to": "w"
+          },
+          {
+            "from": "w",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "d"
+        ]
+      }
+    },
+    {
+      "id": "sd_s37_0007",
+      "type": "systemDesign",
+      "unitId": "s37",
+      "concepts": [
+        "api-speed"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Chatty I/O antipattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/"
+        },
+        {
+          "label": "Azure Architecture: Gateway Aggregation pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-aggregation"
+        }
+      ],
+      "explanation": "One slow trip instead of three. The small calls still happen, but between machines that are close together.",
+      "payload": {
+        "mode": "build",
+        "prompt": "The start screen of a sports app needs data from three services. On a phone, each trip takes 200 ms, and the calls run one after another. Finish it.",
+        "facts": [
+          "Phone to server: 200 ms a trip",
+          "Between the servers: 2 ms a trip"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Phone"
+          },
+          {
+            "id": "s1",
+            "label": "One call for the screen",
+            "accepted": [
+              "agg"
+            ],
+            "ifWrong": "The phone makes three trips of 200 ms.",
+            "ifWrongBy": [
+              {
+                "component": "q",
+                "note": "A queue is for work that can wait. The person is looking at the screen now."
+              },
+              {
+                "component": "lb",
+                "note": "It spreads calls over equal servers. The phone still makes three trips."
+              },
+              {
+                "component": "back",
+                "note": "A copy for emergencies does not answer the phone."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Profile"
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Next game"
+          },
+          {
+            "id": "c",
+            "kind": "server",
+            "label": "Messages"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "a"
+          },
+          {
+            "from": "s1",
+            "to": "b"
+          },
+          {
+            "from": "s1",
+            "to": "c"
+          }
+        ],
+        "components": [
+          {
+            "id": "agg",
+            "kind": "server",
+            "label": "Screen API: asks all 3"
+          },
+          {
+            "id": "back",
+            "kind": "storage",
+            "label": "Backup copy"
+          },
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Asks once: GET /start"
+          },
+          {
+            "node": "s1",
+            "note": "Asks three services nearby"
+          },
+          {
+            "node": "c",
+            "note": "2 new messages"
+          },
+          {
+            "node": "s1",
+            "note": "Puts all three into one answer"
+          },
+          {
+            "node": "p",
+            "note": "Shows the screen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s37_0008",
+      "type": "systemDesign",
+      "unitId": "s37",
+      "concepts": [
+        "api-styles"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        },
+        {
+          "label": "Use The Index, Luke: No Offset",
+          "url": "https://use-the-index-luke.com/no-offset"
+        }
+      ],
+      "explanation": "A plain address that anyone can use, a version from day one, and lists in stable pages.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Finish the first version. Developers use it to show free bikes and rent them.",
+        "facts": [
+          "Hundreds of unknown developers, any language",
+          "30,000 bikes, changing all the time. A screen shows about 10."
+        ],
+        "nodes": [
+          {
+            "id": "o",
+            "kind": "client",
+            "label": "Outside apps"
+          },
+          {
+            "id": "s1",
+            "label": "The public door",
+            "accepted": [
+              "rest"
+            ],
+            "ifWrong": "Outside apps have no way in.",
+            "ifWrongBy": [
+              {
+                "component": "raw",
+                "note": "Strangers see all tables, also the names of the riders."
+              },
+              {
+                "component": "cur",
+                "note": "It says how lists are sent. The apps first need an address to call."
+              },
+              {
+                "component": "all",
+                "note": "It says how lists are sent. The apps first need an address to call."
+              }
+            ]
+          },
+          {
+            "id": "r",
+            "kind": "server",
+            "label": "Rental code"
+          },
+          {
+            "id": "s2",
+            "label": "How lists are sent",
+            "accepted": [
+              "cur"
+            ],
+            "ifWrong": "The way to send long lists is not decided.",
+            "ifWrongBy": [
+              {
+                "component": "all",
+                "note": "Each app loads 30,000 bikes to show 10."
+              },
+              {
+                "component": "raw",
+                "note": "The rental code should answer, not hand out a login."
+              },
+              {
+                "component": "rest",
+                "note": "This is the door outside. The question here is how lists are sent."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Bikes"
+          }
+        ],
+        "rows": [
+          [
+            "o"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "r"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "o",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "r"
+          },
+          {
+            "from": "r",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "d"
+          }
+        ],
+        "components": [
+          {
+            "id": "raw",
+            "kind": "database",
+            "label": "Open database login"
+          },
+          {
+            "id": "rest",
+            "kind": "gateway",
+            "label": "REST API, /v1"
+          },
+          {
+            "id": "cur",
+            "kind": "item",
+            "label": "50 bikes and a cursor"
+          },
+          {
+            "id": "all",
+            "kind": "item",
+            "label": "All bikes in one answer"
+          }
+        ],
+        "path": [
+          {
+            "node": "o",
+            "note": "Calls GET /v1/bikes"
+          },
+          {
+            "node": "s1",
+            "note": "A simple address, with a version"
+          },
+          {
+            "node": "r",
+            "note": "Checks the request"
+          },
+          {
+            "node": "s2",
+            "note": "Reads 50, starting at the bookmark"
+          },
+          {
+            "node": "d",
+            "note": "Returns 50 bikes"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s37_0009",
+      "type": "systemDesign",
+      "unitId": "s37",
+      "concepts": [
+        "api-styles"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Chatty I/O antipattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/"
+        }
+      ],
+      "explanation": "60 calls of 90 ms are 5.4 seconds. Send the station names with the list, and these calls are not needed.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A travel app says your API is slow. It shows 60 stations on a map. Tap the part that costs the most time.",
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "client",
+            "label": "Travel app"
+          },
+          {
+            "id": "l",
+            "kind": "server",
+            "label": "GET /stations",
+            "detail": "1 call, 90 ms"
+          },
+          {
+            "id": "n",
+            "kind": "server",
+            "label": "GET /stations/ID",
+            "detail": "60 calls in a row, 90 ms each"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Stations",
+            "detail": "4 ms a query"
+          }
+        ],
+        "rows": [
+          [
+            "t"
+          ],
+          [
+            "l",
+            "n"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "t",
+            "to": "l"
+          },
+          {
+            "from": "t",
+            "to": "n"
+          },
+          {
+            "from": "l",
+            "to": "d"
+          },
+          {
+            "from": "n",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "n"
+        ]
+      }
+    },
+    {
+      "id": "tc_s37_0001",
+      "type": "teachCard",
+      "unitId": "s37",
+      "concepts": [
+        "api-styles"
+      ],
+      "basedOn": [
+        {
+          "label": "Microsoft Learn: Compare gRPC services with HTTP APIs",
+          "url": "https://learn.microsoft.com/en-us/aspnet/core/grpc/comparison"
+        },
+        {
+          "label": "AWS: GraphQL and REST compared",
+          "url": "https://aws.amazon.com/compare/the-difference-between-graphql-and-rest/"
+        },
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        },
+        {
+          "label": "GraphQL Docs: Queries",
+          "url": "https://graphql.org/learn/queries/"
+        },
+        {
+          "label": "GraphQL: Performance",
+          "url": "https://graphql.org/learn/performance/"
+        }
+      ],
+      "payload": {
+        "title": "Three styles of API",
+        "body": "An API is how one program asks another for data or work. REST, GraphQL, and gRPC are three common styles. Each fits a different job.",
+        "steps": [
+          {
+            "text": "REST: each thing has its own address, and the server decides what the answer contains. Nearly any tool that speaks HTTP can use it.",
+            "sequence": {
+              "actors": [
+                "App",
+                "REST API"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "GET /trips/7"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "title, price, photos, reviews",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "GraphQL: usually one address. The app lists the fields it wants and gets only those.",
+            "code": [
+              "query { trip(id: 7) { title price } }",
+              "",
+              "{ \"data\": { \"trip\": {",
+              "  \"title\": \"Fjord tour\",",
+              "  \"price\": 90 } } }"
+            ],
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "gRPC: a program calls a function in another program. Both use the same contract, a file that describes each function. The messages are small.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "o",
+                  "kind": "server",
+                  "label": "Order service"
+                },
+                {
+                  "id": "c",
+                  "kind": "file",
+                  "label": "Contract",
+                  "detail": "Reserve(item, count)"
+                },
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Stock service"
+                }
+              ],
+              "rows": [
+                [
+                  "o"
+                ],
+                [
+                  "c"
+                ],
+                [
+                  "s"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "o",
+                  "to": "c"
+                },
+                {
+                  "from": "c",
+                  "to": "s"
+                }
+              ],
+              "active": [
+                "c"
+              ]
+            }
+          },
+          {
+            "text": "A starting point for choosing. It is not a law, and one company can use all three.",
+            "table": {
+              "columns": [
+                "Situation",
+                "Often a good fit"
+              ],
+              "rows": [
+                [
+                  "Outside developers, simple needs",
+                  "REST"
+                ],
+                [
+                  "Many screens, each needs other fields",
+                  "GraphQL"
+                ],
+                [
+                  "Your own services, many quick calls",
+                  "gRPC"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Each has a price. A GraphQL server must limit very large queries. A web page cannot call plain gRPC directly and needs a helper in between."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s37_0002",
+      "type": "teachCard",
+      "unitId": "s37",
+      "concepts": [
+        "pagination"
+      ],
+      "basedOn": [
+        {
+          "label": "Use The Index, Luke: No Offset",
+          "url": "https://use-the-index-luke.com/no-offset"
+        },
+        {
+          "label": "Stripe Docs: Pagination",
+          "url": "https://docs.stripe.com/api/pagination"
+        },
+        {
+          "label": "Google AIP-158: Pagination",
+          "url": "https://google.aip.dev/158"
+        },
+        {
+          "label": "Use The Index, Luke: Fetching the next page",
+          "url": "https://use-the-index-luke.com/sql/partial-results/fetch-next-page"
+        }
+      ],
+      "payload": {
+        "title": "Offset or cursor",
+        "body": "A list with 40,000 entries is too long for one answer. So the API sends it in pages, for example 20 entries at a time.",
+        "steps": [
+          {
+            "text": "Offset means \"skip this many, then give me some\". It is simple. But the database usually still walks through all the rows it skips.",
+            "chart": {
+              "kind": "bar",
+              "title": "Rows walked through to return 10",
+              "unit": "rows",
+              "labels": [
+                "Skip 0",
+                "Skip 1,000",
+                "Skip 5,000"
+              ],
+              "series": [
+                {
+                  "values": [
+                    10,
+                    1010,
+                    5010
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "Skipped rows plus the 10 returned rows"
+            }
+          },
+          {
+            "text": "You read posts 9, 8, 7. Then post 10 is added, and all others move down. \"Skip 3\" now starts at post 7 again.",
+            "table": {
+              "columns": [
+                "Place",
+                "Before",
+                "After"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "post 9",
+                  "post 10"
+                ],
+                [
+                  "2",
+                  "post 8",
+                  "post 9"
+                ],
+                [
+                  "3",
+                  "post 7",
+                  "post 8"
+                ],
+                [
+                  "4",
+                  "post 6",
+                  "post 7"
+                ]
+              ]
+            },
+            "highlight": [
+              3
+            ]
+          },
+          {
+            "text": "A cursor is a bookmark. The API says where you stopped, and you send that back. New posts on top do not matter.",
+            "sequence": {
+              "actors": [
+                "App",
+                "API"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "GET /posts?limit=3"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "9, 8, 7 and next = 7",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "GET /posts?limit=3&after=7"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "6, 5, 4 and next = 4",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "The bookmark must name one exact place. If two posts can have the same time, sort by time and then by id, and put both in the cursor.",
+            "code": [
+              "ORDER BY created_at DESC, id DESC"
+            ]
+          },
+          {
+            "text": "Offset is still fine for short lists with page numbers. A cursor cannot jump straight to page 12."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s37_0003",
+      "type": "teachCard",
+      "unitId": "s37",
+      "concepts": [
+        "api-versions"
+      ],
+      "basedOn": [
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        },
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        }
+      ],
+      "payload": {
+        "title": "Old clients stay",
+        "body": "A client is a program that uses your API. You can change your server today. But old phone apps and other companies' programs may stay as they are for years.",
+        "steps": [
+          {
+            "text": "So before each change, ask: what will a client see that knows nothing about it?",
+            "table": {
+              "columns": [
+                "Change",
+                "Old client"
+              ],
+              "rows": [
+                [
+                  "new optional field in the answer",
+                  "usually fine"
+                ],
+                [
+                  "extra address, old ones stay",
+                  "fine"
+                ],
+                [
+                  "field removed or renamed",
+                  "breaks"
+                ],
+                [
+                  "number becomes text",
+                  "breaks"
+                ],
+                [
+                  "optional input becomes required",
+                  "breaks"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Even a new value can surprise. If a client only knows \"open\" and \"closed\", the new status \"paused\" may crash it.",
+            "code": [
+              "if (status === \"open\") showGreen();",
+              "else if (status === \"closed\") showRed();",
+              "else crash();"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          {
+            "text": "If you must break something, make a new version. Old clients keep /v1, new ones use /v2. Both can share the same code behind them.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "o",
+                  "kind": "client",
+                  "label": "Old apps"
+                },
+                {
+                  "id": "n",
+                  "kind": "client",
+                  "label": "New apps"
+                },
+                {
+                  "id": "a",
+                  "kind": "gateway",
+                  "label": "/v1",
+                  "detail": "old format"
+                },
+                {
+                  "id": "b",
+                  "kind": "gateway",
+                  "label": "/v2",
+                  "detail": "new format"
+                },
+                {
+                  "id": "c",
+                  "kind": "server",
+                  "label": "Booking code"
+                }
+              ],
+              "rows": [
+                [
+                  "o",
+                  "n"
+                ],
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "o",
+                  "to": "a"
+                },
+                {
+                  "from": "n",
+                  "to": "b"
+                },
+                {
+                  "from": "a",
+                  "to": "c"
+                },
+                {
+                  "from": "b",
+                  "to": "c"
+                }
+              ],
+              "active": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          {
+            "text": "Later you can end the old version. Tell people a date, count who still uses it, and help the last ones to move.",
+            "chart": {
+              "kind": "line",
+              "title": "Calls to /v1 per day",
+              "unit": "calls",
+              "labels": [
+                "Jan",
+                "Feb",
+                "Mar",
+                "Apr",
+                "May",
+                "Jun"
+              ],
+              "xLabel": "Month",
+              "series": [
+                {
+                  "values": [
+                    9000,
+                    7000,
+                    4000,
+                    1500,
+                    300,
+                    0
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "Two versions cost work: each fix may be needed twice. So prefer changes that only add something."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s37_0004",
+      "type": "teachCard",
+      "unitId": "s37",
+      "concepts": [
+        "api-errors"
+      ],
+      "basedOn": [
+        {
+          "label": "RFC 9457: Problem Details for HTTP APIs",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+        },
+        {
+          "label": "Stripe Docs: Errors",
+          "url": "https://docs.stripe.com/api/errors"
+        },
+        {
+          "label": "Stripe Docs: Request IDs",
+          "url": "https://docs.stripe.com/api/request_ids"
+        }
+      ],
+      "payload": {
+        "title": "Four parts of a good error",
+        "body": "When something fails, three readers need help: the program, the person in front of it, and the one who has to fix it.",
+        "steps": [
+          {
+            "text": "The status is a number for the kind of problem, and the code names the exact case. The message is for people. The request id belongs to this one request.",
+            "code": [
+              "409 Conflict",
+              "{ \"code\": \"seat_taken\",",
+              "  \"message\": \"Seat 14 is taken.\",",
+              "  \"requestId\": \"req_81f\" }"
+            ]
+          },
+          {
+            "text": "The program decides by the code, not by the message. You may improve or translate the message later. The code stays the same.",
+            "table": {
+              "columns": [
+                "Code",
+                "The app does"
+              ],
+              "rows": [
+                [
+                  "seat taken",
+                  "show the free seats"
+                ],
+                [
+                  "login expired",
+                  "open the login page"
+                ],
+                [
+                  "too many requests",
+                  "wait, then try again"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "If a form has several mistakes, report all of them at once, and name the fields.",
+            "code": [
+              "date:  in_past",
+              "email: missing"
+            ]
+          },
+          {
+            "text": "Inner details, such as table names and file paths, help an attacker. Write them to your log, a private record of events. The request id connects the answer with the log.",
+            "sequence": {
+              "actors": [
+                "App",
+                "API",
+                "Log"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "POST /bookings"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "req_93c: table seats is locked"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "500, server_error, req_93c",
+                  "dashed": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s37_0005",
+      "type": "teachCard",
+      "unitId": "s37",
+      "concepts": [
+        "api-speed"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Chatty I/O antipattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/"
+        },
+        {
+          "label": "Chrome DevTools: Network features reference",
+          "url": "https://developer.chrome.com/docs/devtools/network/reference"
+        },
+        {
+          "label": "MDN: Server-Timing header",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing"
+        }
+      ],
+      "payload": {
+        "title": "Find where the time goes",
+        "body": "\"The app is slow\" is not enough to fix it. Look at the number of calls, the parts of each call, and the size of the answer.",
+        "steps": [
+          {
+            "text": "A call has parts: connect, wait for the server, and download the answer. Browser tools show the time for each.",
+            "chart": {
+              "kind": "parts",
+              "title": "One slow call",
+              "unit": "ms",
+              "labels": [
+                "Connect",
+                "Wait for the server",
+                "Download"
+              ],
+              "series": [
+                {
+                  "values": [
+                    60,
+                    900,
+                    40
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "Each part points to another fix.",
+            "table": {
+              "columns": [
+                "Slow part",
+                "Look at"
+              ],
+              "rows": [
+                [
+                  "connect",
+                  "distance, new connections"
+                ],
+                [
+                  "waiting",
+                  "code and database on the server"
+                ],
+                [
+                  "download",
+                  "size of the answer"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Many small calls add up. A screen loads a list of 50 players, then asks for each player, one after another.",
+            "chart": {
+              "kind": "bar",
+              "title": "Time for 50 players",
+              "unit": "ms",
+              "labels": [
+                "50 calls in a row",
+                "1 call for all"
+              ],
+              "series": [
+                {
+                  "values": [
+                    4000,
+                    120
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "50 times 80 ms. One larger call is assumed to take 120 ms."
+            }
+          },
+          {
+            "text": "Size costs time too. On a connection of 1 MB a second, 3 MB takes 3 seconds. Send what the screen shows, not all you have.",
+            "chart": {
+              "kind": "bar",
+              "title": "Download time at 1 MB a second",
+              "unit": "ms",
+              "labels": [
+                "3 MB",
+                "0.1 MB"
+              ],
+              "series": [
+                {
+                  "values": [
+                    3000,
+                    100
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "Size divided by speed"
+            }
+          },
+          {
+            "text": "A server can report its own times in a header, a line sent along with the answer. \"dur\" is the duration in ms.",
+            "code": [
+              "Server-Timing: login;dur=8,",
+              " db;dur=840, page;dur=30"
+            ],
+            "highlight": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s37_0006",
+      "type": "teachCard",
+      "unitId": "s37",
+      "concepts": [
+        "api-styles"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        },
+        {
+          "label": "Use The Index, Luke: No Offset",
+          "url": "https://use-the-index-luke.com/no-offset"
+        },
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        },
+        {
+          "label": "RFC 9457: Problem Details for HTTP APIs",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+        }
+      ],
+      "payload": {
+        "title": "The city opens its bikes",
+        "body": "A city rents out 30,000 bikes. Now outside developers may build apps with the data. You design the API, and an agent writes it."
+      }
+    },
+    {
+      "id": "ttl_s37_0001",
+      "type": "tapTheLine",
+      "unitId": "s37",
+      "concepts": [
+        "api-versions"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        },
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        }
+      ],
+      "explanation": "The price was a number and is now text. Old clients that calculate with it fail, so send the currency in a new field.",
+      "payload": {
+        "prompt": "The old answer was { id: 7, price: 12.5, open: true }. Tap the line in the new answer that breaks old clients.",
+        "code": [
+          "const answer = {",
+          "  id: 7,",
+          "  price: \"12.50 USD\",",
+          "  open: true,",
+          "  rating: 4.8",
+          "};"
+        ],
+        "answerLines": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "ttp_s37_0001",
+      "type": "tapThePart",
+      "unitId": "s37",
+      "concepts": [
+        "api-styles"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS: GraphQL and REST compared",
+          "url": "https://aws.amazon.com/compare/the-difference-between-graphql-and-rest/"
+        },
+        {
+          "label": "GraphQL Docs: Queries",
+          "url": "https://graphql.org/learn/queries/"
+        }
+      ],
+      "explanation": "With GraphQL, the client picks the fields. Each extra field costs work and time for data nobody sees.",
+      "payload": {
+        "prompt": "This screen shows only the title and the price of a trip. Tap the fields the app should not ask for.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "query { trip(id: 7) {",
+            "role": "source"
+          },
+          {
+            "id": "s2",
+            "text": "  title",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "  price",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "  photos { url }",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "s5",
+            "text": "  reviews { text author }",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "s6",
+            "text": "} }",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s4",
+          "s5"
+        ],
+        "allowsMultiple": true
+      }
+    },
+    {
+      "id": "ttp_s37_0002",
+      "type": "tapThePart",
+      "unitId": "s37",
+      "concepts": [
+        "pagination"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Use The Index, Luke: No Offset",
+          "url": "https://use-the-index-luke.com/no-offset"
+        }
+      ],
+      "explanation": "80 rows are quick to walk through and rarely change. The others are long, or move while people read.",
+      "payload": {
+        "prompt": "Tap the list where simple page numbers with offset are good enough.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "A news feed with new posts each second",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "A table of 80 club members for the office",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "An export of 5 million measurements",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_s37_0003",
+      "type": "tapThePart",
+      "unitId": "s37",
+      "concepts": [
+        "api-versions"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
+        },
+        {
+          "label": "Azure Architecture: Web API design best practices",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+        }
+      ],
+      "explanation": "Old programs still read \"email\" and do not send a phone number. The other two only add something.",
+      "payload": {
+        "prompt": "Other companies use your booking API. Tap the changes that can break their programs.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Add an optional field \"note\"",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Remove the field \"email\" from the answer",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Add a new address, /v1/reviews",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Require a phone number for each booking",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2",
+          "s4"
+        ],
+        "allowsMultiple": true
+      }
+    },
+    {
+      "id": "ttp_s37_0004",
+      "type": "tapThePart",
+      "unitId": "s37",
+      "concepts": [
+        "api-speed"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: Server-Timing header",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing"
+        }
+      ],
+      "explanation": "The database step takes 1,450 of about 1,530 ms. Work on the other steps would hardly be noticed.",
+      "payload": {
+        "prompt": "The server sent these times for a slow call. Tap the step to work on first.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "login;dur=12",
+            "role": "source"
+          },
+          {
+            "id": "s2",
+            "text": "db;dur=1450",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "translate;dur=40",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "page;dur=25",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    }
+  ]
+}

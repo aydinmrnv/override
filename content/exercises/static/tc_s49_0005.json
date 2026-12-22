@@ -1,0 +1,187 @@
+{
+  "id": "tc_s49_0005",
+  "type": "teachCard",
+  "unitId": "s49",
+  "concepts": [
+    "moderation"
+  ],
+  "basedOn": [
+    {
+      "label": "The Santa Clara Principles on content moderation",
+      "url": "https://santaclaraprinciples.org/"
+    },
+    {
+      "label": "Google Docs: reCAPTCHA v3",
+      "url": "https://developers.google.com/recaptcha/docs/v3"
+    },
+    {
+      "label": "OWASP: Bot Management and Anti-Automation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet"
+    },
+    {
+      "label": "arXiv: Users flagging social media content",
+      "url": "https://arxiv.org/html/2309.06688v3"
+    }
+  ],
+  "payload": {
+    "title": "When people have to decide",
+    "body": "Moderation means deciding which posts may stay. Programs are fast but miss jokes and context, and people understand more but are slow. So use both.",
+    "steps": [
+      {
+        "text": "A dog forum gets 2,000 posts a day. A program sorts them, and only the unclear ones wait for a person.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "New post"
+            },
+            {
+              "id": "c",
+              "kind": "gateway",
+              "label": "Automatic check"
+            },
+            {
+              "id": "o",
+              "kind": "server",
+              "label": "Forum",
+              "detail": "clearly fine"
+            },
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "Review queue",
+              "detail": "unclear"
+            },
+            {
+              "id": "h",
+              "kind": "item",
+              "label": "Hidden",
+              "detail": "clearly spam"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "c"
+            ],
+            [
+              "o",
+              "q",
+              "h"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "c"
+            },
+            {
+              "from": "c",
+              "to": "o"
+            },
+            {
+              "from": "c",
+              "to": "q"
+            },
+            {
+              "from": "c",
+              "to": "h"
+            }
+          ],
+          "active": [
+            "q"
+          ]
+        }
+      },
+      {
+        "text": "Reports from users go into the queue too. Sort it by possible harm, not only by time.",
+        "table": {
+          "columns": [
+            "Report",
+            "Waiting",
+            "First?"
+          ],
+          "rows": [
+            [
+              "A threat with an address",
+              "2 min",
+              "yes"
+            ],
+            [
+              "Link to a fake shop",
+              "3 hours",
+              "second"
+            ],
+            [
+              "A rude word",
+              "9 hours",
+              "third"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Many reports are a signal, not proof. A group can report someone just to silence them. Let many reports move a post up in the queue, and let a person decide.",
+        "chart": {
+          "kind": "bar",
+          "title": "Reports for one post",
+          "labels": [
+            "Fake shop link",
+            "Dog photo, angry group",
+            "Rude word"
+          ],
+          "series": [
+            {
+              "values": [
+                14,
+                40,
+                2
+              ]
+            }
+          ],
+          "basis": "example"
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Tell the writer which post, which rule, and how to object. An objection is called an appeal. Someone who did not make the first decision looks at it.",
+        "sequence": {
+          "actors": [
+            "Writer",
+            "Forum"
+          ],
+          "messages": [
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Post 88 hidden: rule 3, no ads",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Appeal: it is a lost dog poster"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "You are right, it is back",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Appeals also test your rules. If one rule loses many appeals, fix the rule or the check behind it."
+      }
+    ]
+  }
+}

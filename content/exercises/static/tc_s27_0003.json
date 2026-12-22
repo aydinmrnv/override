@@ -1,0 +1,126 @@
+{
+  "id": "tc_s27_0003",
+  "type": "teachCard",
+  "unitId": "s27",
+  "concepts": [
+    "holds"
+  ],
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    },
+    {
+      "label": "Stripe Docs: Manage limited inventory",
+      "url": "https://docs.stripe.com/payments/checkout/managing-limited-inventory"
+    }
+  ],
+  "payload": {
+    "title": "Design a seat sale",
+    "body": "A boat tour has 40 seats, and 900 people want one. Two rules: no seat is sold twice, and a seat that nobody pays for goes back on sale after 10 minutes.",
+    "steps": [
+      {
+        "text": "The classic mistake: look first, save later. Both people see \"free\", because the other one has not saved yet.",
+        "sequence": {
+          "actors": [
+            "Ana",
+            "Database",
+            "Ben"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "is seat 12 free?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "yes",
+              "dashed": true
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "is seat 12 free?"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "yes",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "save: Ana"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "save: Ben"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Check and take in one command. The database lets one person change the row first. For the second, the check is made again and fails.",
+        "code": [
+          "UPDATE seats",
+          "SET state = 'held', holder = 'Ana'",
+          "WHERE id = 12 AND state = 'free';",
+          "-- 1 row changed: it is yours",
+          "-- 0 rows changed: somebody was faster"
+        ],
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "A hold keeps the seat while the person pays. It has an end time. Without one, people who leave would block seats for good.",
+        "flow": {
+          "items": [
+            "Free",
+            "Held until 10:10",
+            "Sold"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "No payment by 10:10? Then the seat counts as free again. Let the condition in the command also accept a hold whose time is over, so no clean-up has to run first.",
+        "table": {
+          "name": "seats",
+          "columns": [
+            "id",
+            "state",
+            "held_until"
+          ],
+          "rows": [
+            [
+              "11",
+              "sold",
+              "NULL"
+            ],
+            [
+              "12",
+              "held",
+              "10:10"
+            ],
+            [
+              "13",
+              "held",
+              "10:20"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "One gap is left: a payment can arrive after the hold has ended. If the seat is gone by then, the system has to give the money back."
+      }
+    ]
+  }
+}

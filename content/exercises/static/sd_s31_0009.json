@@ -1,0 +1,158 @@
+{
+  "id": "sd_s31_0009",
+  "type": "systemDesign",
+  "unitId": "s31",
+  "concepts": [
+    "snapshots"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Event Sourcing pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing"
+    },
+    {
+      "label": "Figma: How multiplayer technology works",
+      "url": "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"
+    }
+  ],
+  "explanation": "The snapshot saves time, and the events after it save the last moves.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A game server crashes in the middle of a long game. After the restart, the game must go on. Finish the design.",
+    "facts": [
+      "Loading must be fast, also after 9,000 events",
+      "No move may be lost"
+    ],
+    "nodes": [
+      {
+        "id": "g",
+        "kind": "server",
+        "label": "New game server"
+      },
+      {
+        "id": "s1",
+        "label": "Load this first",
+        "accepted": [
+          "snap"
+        ],
+        "ifWrong": "The new server knows nothing about the game.",
+        "ifWrongBy": [
+          {
+            "component": "ev",
+            "note": "These events build on a state. Without it, they make no sense."
+          },
+          {
+            "component": "all",
+            "note": "It would work, but it takes long. Loading must be fast."
+          },
+          {
+            "component": "ph",
+            "note": "A player could change the state on the phone and win."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Then apply this",
+        "accepted": [
+          "ev"
+        ],
+        "ifWrong": "The moves after the snapshot are missing.",
+        "ifWrongBy": [
+          {
+            "component": "snap",
+            "note": "That comes first. It does not know the newest moves."
+          },
+          {
+            "component": "all",
+            "note": "Most of them are already in the snapshot. They would count twice."
+          },
+          {
+            "component": "ph",
+            "note": "One phone can be behind, or its state can be changed by the player."
+          }
+        ]
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Four players"
+      }
+    ],
+    "rows": [
+      [
+        "g"
+      ],
+      [
+        "s1",
+        "s2"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "g",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "g",
+        "to": "s2"
+      },
+      {
+        "from": "g",
+        "to": "p"
+      }
+    ],
+    "components": [
+      {
+        "id": "all",
+        "kind": "queue",
+        "label": "All 9,000 events"
+      },
+      {
+        "id": "ev",
+        "kind": "queue",
+        "label": "Saved events after it"
+      },
+      {
+        "id": "snap",
+        "kind": "storage",
+        "label": "Newest saved snapshot"
+      },
+      {
+        "id": "ph",
+        "kind": "client",
+        "label": "State from one phone"
+      }
+    ],
+    "path": [
+      {
+        "node": "g",
+        "note": "Starts with an empty memory"
+      },
+      {
+        "node": "s1",
+        "note": "Snapshot after event 8,900"
+      },
+      {
+        "node": "s2",
+        "note": "100 newer events"
+      },
+      {
+        "node": "g",
+        "note": "Knows the whole game again"
+      },
+      {
+        "node": "p",
+        "note": "Go on playing"
+      }
+    ]
+  }
+}

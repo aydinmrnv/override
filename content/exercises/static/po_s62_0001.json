@@ -1,0 +1,40 @@
+{
+  "id": "po_s62_0001",
+  "type": "predictOutput",
+  "unitId": "s62",
+  "concepts": [
+    "output-checks"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP: Improper Output Handling",
+      "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+    },
+    {
+      "label": "OWASP: LLM Prompt Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Room C is not on the list, and 25 people do not fit in B. Plain code checks both, without asking the model.",
+  "payload": {
+    "code": [
+      "const rooms = { A: 30, B: 20 };",
+      "function ok(t) {",
+      "  const max = rooms[t.room];",
+      "  if (max === undefined) return \"no room\";",
+      "  return t.people <= max ? \"ok\" : \"full\";",
+      "}",
+      "console.log(ok({room:\"C\", people:5}),",
+      "  ok({room:\"B\", people:25}));"
+    ],
+    "options": [
+      "full no room",
+      "no room ok",
+      "no room full",
+      "ok full"
+    ],
+    "answerIndex": 2
+  }
+}

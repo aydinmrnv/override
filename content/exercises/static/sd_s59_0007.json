@@ -1,0 +1,127 @@
+{
+  "id": "sd_s59_0007",
+  "type": "systemDesign",
+  "unitId": "s59",
+  "concepts": [
+    "citations"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+    },
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "explanation": "Your code knows which passages it sent. So it can refuse any other id.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A made-up source \"p99\" was shown to a traveler. Finish the design.",
+    "facts": [
+      "Only passages that were really sent may be shown as a source"
+    ],
+    "nodes": [
+      {
+        "id": "i",
+        "kind": "database",
+        "label": "Search",
+        "detail": "4 passages"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "answer with ids"
+      },
+      {
+        "id": "s1",
+        "label": "Before the page",
+        "accepted": [
+          "chk"
+        ],
+        "ifWrong": "The traveler sees whatever the model wrote.",
+        "ifWrongBy": [
+          {
+            "component": "ask",
+            "note": "It may help. Nothing notices when the model does it anyway."
+          },
+          {
+            "component": "more",
+            "note": "More passages, and still nobody looks at \"p99\"."
+          }
+        ]
+      },
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Traveler"
+      }
+    ],
+    "rows": [
+      [
+        "i"
+      ],
+      [
+        "m"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "u"
+      ]
+    ],
+    "links": [
+      {
+        "from": "i",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "u"
+      }
+    ],
+    "components": [
+      {
+        "id": "ask",
+        "kind": "file",
+        "label": "\"Do not invent sources\""
+      },
+      {
+        "id": "chk",
+        "kind": "tool",
+        "label": "Compare ids and quotes"
+      },
+      {
+        "id": "more",
+        "kind": "database",
+        "label": "Second search"
+      }
+    ],
+    "path": [
+      {
+        "node": "i",
+        "note": "Sends p12, p31, p40, p44"
+      },
+      {
+        "node": "m",
+        "note": "\"Up to 800 euros [p12]\""
+      },
+      {
+        "node": "s1",
+        "note": "p12 was sent, and the quote is in it"
+      },
+      {
+        "node": "u",
+        "note": "Sees the answer and a link"
+      }
+    ]
+  }
+}

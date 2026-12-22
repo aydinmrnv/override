@@ -1,0 +1,170 @@
+{
+  "id": "tc_s28_0004",
+  "type": "teachCard",
+  "unitId": "s28",
+  "concepts": [
+    "notifications"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+    },
+    {
+      "label": "Apple Docs: Sending notification requests to APNs",
+      "url": "https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns"
+    }
+  ],
+  "payload": {
+    "title": "Design notifications",
+    "body": "A parcel app tells people when a parcel arrives. It sends 2 million notifications a day. Rules: respect what people turned off, do not send twice, and never slow down the parcel system.",
+    "steps": [
+      {
+        "text": "When the app is closed, your server cannot reach the phone directly. It gives the notification to a push provider, run by the maker of the phone system. The provider delivers it.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "server",
+              "label": "Parcel system"
+            },
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "Queue"
+            },
+            {
+              "id": "w",
+              "kind": "worker",
+              "label": "Notification worker"
+            },
+            {
+              "id": "g",
+              "kind": "service",
+              "label": "Push provider"
+            },
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Ben's phone"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "q"
+            ],
+            [
+              "w"
+            ],
+            [
+              "g"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "q"
+            },
+            {
+              "from": "q",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "g"
+            },
+            {
+              "from": "g",
+              "to": "b"
+            }
+          ],
+          "active": [
+            "g"
+          ]
+        }
+      },
+      {
+        "text": "Check the settings before sending: is this kind turned on, and is it night for this person? Check late, in the worker. The setting may have changed while the job was waiting.",
+        "table": {
+          "name": "settings",
+          "columns": [
+            "user",
+            "parcels",
+            "ads",
+            "quiet_hours"
+          ],
+          "rows": [
+            [
+              "Ben",
+              "on",
+              "off",
+              "22 to 7"
+            ],
+            [
+              "Cleo",
+              "off",
+              "off",
+              "none"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "A queue can hand out the same job twice, for example after a crash. So each notification gets an id, and the worker looks the id up before it sends.",
+        "sequence": {
+          "actors": [
+            "Worker",
+            "Sent list",
+            "Push provider"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "was n51 sent?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "no",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "send n51"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "note: n51 sent"
+            }
+          ]
+        }
+      },
+      {
+        "text": "A small gap stays: a crash between the last two steps. For this case, give the provider a \"replace\" id. The phone then shows the newer notification in place of the older one.",
+        "note": {
+          "label": "Same replace id",
+          "text": "\"Parcel 7: arrives at 14:00\" is replaced by \"Parcel 7: is here\""
+        }
+      },
+      {
+        "text": "\"Accepted by the provider\" does not mean \"seen\". The phone can be off for days. With an end time, the provider stops trying, so \"The driver is at your door\" does not usually arrive tomorrow."
+      }
+    ]
+  }
+}

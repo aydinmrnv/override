@@ -1,0 +1,105 @@
+{
+  "id": "sd_s37_0005",
+  "type": "systemDesign",
+  "unitId": "s37",
+  "concepts": [
+    "api-errors"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Request IDs",
+      "url": "https://docs.stripe.com/api/request_ids"
+    }
+  ],
+  "explanation": "One id, passed along to each service, leads from the complaint to the cause.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A buyer writes: \"Payment failed, req_5c2\". The support person follows this id. Tap the order.",
+    "facts": [
+      "The ticket API sends the id on to the card service"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Buyer"
+      },
+      {
+        "id": "h",
+        "kind": "user",
+        "label": "Support person"
+      },
+      {
+        "id": "l",
+        "kind": "file",
+        "label": "Log of the ticket API",
+        "detail": "has req_5c2"
+      },
+      {
+        "id": "p",
+        "kind": "file",
+        "label": "Log of the card service",
+        "detail": "has req_5c2"
+      },
+      {
+        "id": "x",
+        "kind": "file",
+        "label": "Log of the website",
+        "detail": "no entry"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "h"
+      ],
+      [
+        "l",
+        "x"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "h"
+      },
+      {
+        "from": "h",
+        "to": "l"
+      },
+      {
+        "from": "h",
+        "to": "x",
+        "dashed": true
+      },
+      {
+        "from": "l",
+        "to": "p"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Sends the request id"
+      },
+      {
+        "node": "h",
+        "note": "Searches for req_5c2"
+      },
+      {
+        "node": "l",
+        "note": "Card service gave no answer"
+      },
+      {
+        "node": "p",
+        "note": "Same id: stopped at 14:02"
+      }
+    ]
+  }
+}

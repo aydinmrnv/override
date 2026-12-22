@@ -1,0 +1,94 @@
+{
+  "id": "sd_s42_0006",
+  "type": "systemDesign",
+  "unitId": "s42",
+  "concepts": [
+    "tracing"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "label": "OpenTelemetry Docs: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    },
+    {
+      "label": "W3C: Trace Context",
+      "url": "https://www.w3.org/TR/trace-context/"
+    }
+  ],
+  "explanation": "offers waits for reviews, and reviews waits for its data. Going down the slow path, 2,600 of the 3,000 ms are spent there.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A page with hotel offers takes 3,000 ms. Tap the box where most of the time is really spent.",
+    "nodes": [
+      {
+        "id": "o",
+        "kind": "server",
+        "label": "offers",
+        "detail": "3,000 ms in total"
+      },
+      {
+        "id": "r",
+        "kind": "server",
+        "label": "rooms",
+        "detail": "200 ms"
+      },
+      {
+        "id": "v",
+        "kind": "server",
+        "label": "reviews",
+        "detail": "2,700 ms in total"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "review data",
+        "detail": "2,600 ms"
+      },
+      {
+        "id": "u",
+        "kind": "service",
+        "label": "user photos",
+        "detail": "50 ms"
+      }
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "r",
+        "v"
+      ],
+      [
+        "d",
+        "u"
+      ]
+    ],
+    "links": [
+      {
+        "from": "o",
+        "to": "r"
+      },
+      {
+        "from": "o",
+        "to": "v"
+      },
+      {
+        "from": "v",
+        "to": "d"
+      },
+      {
+        "from": "v",
+        "to": "u"
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

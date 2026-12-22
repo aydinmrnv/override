@@ -1,0 +1,131 @@
+{
+  "id": "tc_s36_0002",
+  "type": "teachCard",
+  "unitId": "s36",
+  "concepts": [
+    "sse-or-websocket"
+  ],
+  "basedOn": [
+    {
+      "label": "MDN: Using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    },
+    {
+      "label": "MDN: The WebSocket API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+    }
+  ],
+  "payload": {
+    "title": "A line that stays open",
+    "body": "Asking again and again costs work. There are two common ways to keep one line open, so that the server can speak whenever it has news.",
+    "steps": [
+      {
+        "text": "Server-sent events (SSE): the browser sends one normal request, and the server keeps adding to its answer. News flows one way, from server to browser.",
+        "sequence": {
+          "actors": [
+            "Browser",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET /results"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Oslo: 41% counted",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Oslo: 58% counted",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Oslo: 73% counted",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "In the browser, a few lines are enough. If the line breaks, the browser normally connects again by itself.",
+        "code": [
+          "const news = new EventSource(\"/results\");",
+          "news.onmessage = (e) => show(e.data);"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "WebSocket: it starts as a web request, then both sides switch to a two-way line. Now each side can send at any time. Your code, or a library, must handle connecting again.",
+        "sequence": {
+          "actors": [
+            "Browser",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "please switch to WebSocket"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "switched",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "telescope: turn left"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "position: 14 degrees"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "telescope: stop"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Choose by who needs to speak. A rare message to the server, such as a button, can be a normal request next to SSE.",
+        "table": {
+          "columns": [
+            "Who speaks?",
+            "Good start"
+          ],
+          "rows": [
+            [
+              "Only the server",
+              "SSE"
+            ],
+            [
+              "Server, and a button",
+              "SSE + normal request"
+            ],
+            [
+              "Both, all the time",
+              "WebSocket"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Watch out: with the older HTTP/1.1, a browser opens about 6 connections to one site, counted over all its tabs. Each SSE line uses one. HTTP/2 allows many more."
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "ttl_s62_0002",
+  "type": "tapTheLine",
+  "unitId": "s62",
+  "concepts": [
+    "output-checks"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP: Improper Output Handling",
+      "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+    },
+    {
+      "label": "MDN: Element.innerHTML",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML"
+    }
+  ],
+  "explanation": "innerHTML reads the text as page code. textContent shows the same poem, and any code in it is only shown, not run.",
+  "payload": {
+    "prompt": "A page shows a poem that a model wrote for a visitor. Tap the line that could run hidden code.",
+    "code": [
+      "const poem = await askModel(topic);",
+      "title.textContent = topic;",
+      "box.innerHTML = poem;",
+      "button.disabled = false;"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

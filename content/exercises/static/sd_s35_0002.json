@@ -1,0 +1,97 @@
+{
+  "id": "sd_s35_0002",
+  "type": "systemDesign",
+  "unitId": "s35",
+  "concepts": [
+    "dns-records"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Cloud Docs: DNS records overview",
+      "url": "https://docs.cloud.google.com/dns/docs/records-overview"
+    }
+  ],
+  "explanation": "Mail servers look for the MX record first, to learn where to deliver. The A record here only leads to the web server.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A museum moved its website to a new host. The website works. Since then, all emails to the museum come back. Tap the record to fix.",
+    "nodes": [
+      {
+        "id": "n",
+        "kind": "dns",
+        "label": "Name server"
+      },
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "A",
+        "detail": "198.51.100.4"
+      },
+      {
+        "id": "m",
+        "kind": "item",
+        "label": "MX",
+        "detail": "no record found"
+      },
+      {
+        "id": "t",
+        "kind": "item",
+        "label": "TXT",
+        "detail": "owner check: OK"
+      },
+      {
+        "id": "w",
+        "kind": "server",
+        "label": "New web server",
+        "detail": "running"
+      },
+      {
+        "id": "e",
+        "kind": "service",
+        "label": "Mail server",
+        "detail": "running, no new mail"
+      }
+    ],
+    "rows": [
+      [
+        "n"
+      ],
+      [
+        "a",
+        "m",
+        "t"
+      ],
+      [
+        "w",
+        "e"
+      ]
+    ],
+    "links": [
+      {
+        "from": "n",
+        "to": "a"
+      },
+      {
+        "from": "n",
+        "to": "m"
+      },
+      {
+        "from": "n",
+        "to": "t"
+      },
+      {
+        "from": "a",
+        "to": "w"
+      },
+      {
+        "from": "m",
+        "to": "e",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "m"
+    ]
+  }
+}

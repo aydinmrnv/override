@@ -1,0 +1,157 @@
+{
+  "id": "rq_s49_0001",
+  "type": "runQuery",
+  "unitId": "s49",
+  "concepts": [
+    "bot-signals"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Cloudflare Docs: Bot scores",
+      "url": "https://developers.cloudflare.com/bots/concepts/bot-score/"
+    },
+    {
+      "label": "OWASP: Bot Management and Anti-Automation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet"
+    }
+  ],
+  "explanation": "v2 has 80 points from two signals. v3 has two signals too, but only 30 points: perhaps a person with a special browser.",
+  "payload": {
+    "prompt": "A ticket site writes down signals. List the visitors whose points add up to more than 50.",
+    "tables": [
+      {
+        "name": "signals",
+        "columns": [
+          "visitor",
+          "signal",
+          "points"
+        ],
+        "rows": [
+          [
+            "v1",
+            "no mouse",
+            "10"
+          ],
+          [
+            "v2",
+            "trap field",
+            "50"
+          ],
+          [
+            "v2",
+            "40 pages a minute",
+            "30"
+          ],
+          [
+            "v3",
+            "no mouse",
+            "10"
+          ],
+          [
+            "v3",
+            "odd browser",
+            "20"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT visitor, SUM(points) AS score",
+      "FROM signals",
+      "GROUP BY {{0}}",
+      "HAVING SUM(points) {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "signal",
+          "visitor"
+        ]
+      },
+      {
+        "options": [
+          "< 50",
+          "> 50"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "visitor",
+          "score"
+        ],
+        "rows": [
+          [
+            "v2",
+            "30"
+          ],
+          [
+            "v1",
+            "20"
+          ],
+          [
+            "v3",
+            "20"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "visitor",
+          "score"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "visitor",
+          "score"
+        ],
+        "rows": [
+          [
+            "v1",
+            "10"
+          ],
+          [
+            "v3",
+            "30"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "visitor",
+          "score"
+        ],
+        "rows": [
+          [
+            "v2",
+            "80"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "sd_s45_0003",
+  "type": "systemDesign",
+  "unitId": "s45",
+  "concepts": [
+    "serverless-cost"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Cloud Docs: Cost-optimized Cloud Run services",
+      "url": "https://docs.cloud.google.com/run/docs/tips/services-cost-optimization"
+    },
+    {
+      "label": "AWS Lambda pricing",
+      "url": "https://aws.amazon.com/lambda/pricing/"
+    }
+  ],
+  "explanation": "The PDF server works 4 of 1,440 minutes a day. As a function, you would pay for those 4 minutes.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Four things run for a small bakery. Tap the one that is paid by the hour and mostly waits.",
+    "nodes": [
+      {
+        "id": "o",
+        "kind": "worker",
+        "label": "Order function",
+        "detail": "paid per run"
+      },
+      {
+        "id": "p",
+        "kind": "server",
+        "label": "PDF server",
+        "detail": "$30, works 4 minutes a day"
+      },
+      {
+        "id": "w",
+        "kind": "server",
+        "label": "Web server",
+        "detail": "$30, busy all day"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "busy all day"
+      }
+    ],
+    "rows": [
+      [
+        "o",
+        "p",
+        "w"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "o",
+        "to": "d"
+      },
+      {
+        "from": "p",
+        "to": "d"
+      },
+      {
+        "from": "w",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "p"
+    ]
+  }
+}

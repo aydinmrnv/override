@@ -1,0 +1,101 @@
+{
+  "id": "sd_s35_0009",
+  "type": "systemDesign",
+  "unitId": "s35",
+  "concepts": [
+    "proxies-vpn"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Proxy servers and tunneling",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling"
+    },
+    {
+      "label": "nginx: Beginner's guide",
+      "url": "https://nginx.org/en/docs/beginners_guide.html"
+    }
+  ],
+  "explanation": "Mia talks to one address. The proxy chooses the app by the path and also carries the answer back.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A hiking club has two apps behind one address. Mia opens /tours. Tap the path there and back.",
+    "facts": [
+      "Visitors never connect to the apps directly"
+    ],
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "client",
+        "label": "Mia"
+      },
+      {
+        "id": "r",
+        "kind": "gateway",
+        "label": "Reverse proxy",
+        "detail": "club.example"
+      },
+      {
+        "id": "t",
+        "kind": "server",
+        "label": "Tours app",
+        "detail": "/tours"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Shop app",
+        "detail": "/shop"
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "r"
+      ],
+      [
+        "t",
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "r"
+      },
+      {
+        "from": "r",
+        "to": "t"
+      },
+      {
+        "from": "r",
+        "to": "s",
+        "dashed": true
+      }
+    ],
+    "path": [
+      {
+        "node": "m",
+        "note": "Opens club.example/tours"
+      },
+      {
+        "node": "r",
+        "note": "Handles HTTPS, reads /tours"
+      },
+      {
+        "node": "t",
+        "note": "Builds the list of tours"
+      },
+      {
+        "node": "r",
+        "note": "Passes the page on"
+      },
+      {
+        "node": "m",
+        "note": "Sees 8 tours"
+      }
+    ]
+  }
+}

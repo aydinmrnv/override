@@ -1,0 +1,157 @@
+{
+  "id": "rq_s49_0003",
+  "type": "runQuery",
+  "unitId": "s49",
+  "concepts": [
+    "server-authority"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Session Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "kit has 4 active devices. ros has used 4 devices in total, but only 2 of them are active now.",
+  "payload": {
+    "prompt": "A course site allows 3 devices at a time. Find the accounts that are over the limit now.",
+    "tables": [
+      {
+        "name": "sessions",
+        "columns": [
+          "account",
+          "device",
+          "active"
+        ],
+        "rows": [
+          [
+            "ros",
+            "phone",
+            "yes"
+          ],
+          [
+            "ros",
+            "tablet",
+            "yes"
+          ],
+          [
+            "kit",
+            "d1",
+            "yes"
+          ],
+          [
+            "kit",
+            "d2",
+            "yes"
+          ],
+          [
+            "kit",
+            "d3",
+            "yes"
+          ],
+          [
+            "kit",
+            "d4",
+            "yes"
+          ],
+          [
+            "ros",
+            "laptop",
+            "no"
+          ],
+          [
+            "ros",
+            "tv",
+            "no"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT account, COUNT(*) AS devices",
+      "FROM sessions",
+      "WHERE active = {{0}}",
+      "GROUP BY account",
+      "HAVING COUNT(*) {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "'yes'",
+          "'no'"
+        ]
+      },
+      {
+        "options": [
+          "<= 3",
+          "> 3"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "account",
+          "devices"
+        ],
+        "rows": [
+          [
+            "ros",
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "account",
+          "devices"
+        ],
+        "rows": [
+          [
+            "kit",
+            "4"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "account",
+          "devices"
+        ],
+        "rows": [
+          [
+            "ros",
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "account",
+          "devices"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

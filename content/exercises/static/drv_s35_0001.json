@@ -1,0 +1,77 @@
+{
+  "id": "drv_s35_0001",
+  "type": "driveAgent",
+  "unitId": "s35",
+  "concepts": [
+    "dns-records"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Cloudflare Docs: Time to Live (TTL)",
+      "url": "https://developers.cloudflare.com/dns/manage-dns-records/reference/ttl/"
+    }
+  ],
+  "explanation": "Shorten the TTL early, then change the address, and keep the old server for the late visitors.",
+  "payload": {
+    "task": "The museum moves to a new server on Saturday. Its A record has a TTL of 86400 seconds, which is 24 hours.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I will change the address on Saturday at 09:00. All visitors see the new server at 09:01."
+          }
+        ],
+        "question": "It is Wednesday. What do you answer?",
+        "choices": [
+          {
+            "text": "Lower the TTL to 300 today.",
+            "reply": "By Saturday the 24-hour copies are gone. New copies last 5 minutes."
+          },
+          {
+            "text": "Good plan. Changing one record only takes a moment.",
+            "reply": "The record changes at once. Some visitors get the old address until Sunday morning."
+          },
+          {
+            "text": "Lower the TTL to 300 on Saturday, together with the address.",
+            "reply": "Copies saved on Friday still have the 24-hour limit."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "lookup museum.example"
+          },
+          {
+            "kind": "output",
+            "text": "198.51.100.4 (new), TTL 300"
+          },
+          {
+            "kind": "says",
+            "text": "It works. I will switch off the old server now."
+          }
+        ],
+        "question": "It is Saturday, 09:01.",
+        "choices": [
+          {
+            "text": "Yes. The lookup proves that everyone has the new address.",
+            "reply": "It proves it for one resolver. Others hand out the old address for some minutes."
+          },
+          {
+            "text": "Keep it on until no visitors use it.",
+            "reply": "Its log shows a few visits until the afternoon. Then you switch it off."
+          },
+          {
+            "text": "Switch it off, and set the TTL back to 86400 seconds.",
+            "reply": "The last visitors with the old address see an error."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

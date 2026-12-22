@@ -1,0 +1,73 @@
+{
+  "id": "drv_s49_0005",
+  "type": "driveAgent",
+  "unitId": "s49",
+  "concepts": [
+    "moderation"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "The Santa Clara Principles on content moderation",
+      "url": "https://santaclaraprinciples.org/"
+    },
+    {
+      "label": "arXiv: Users flagging social media content",
+      "url": "https://arxiv.org/html/2309.06688v3"
+    }
+  ],
+  "explanation": "Counting reports finds posts to look at. Counting won appeals finds rules to fix.",
+  "payload": {
+    "task": "A post on the dog forum got 40 reports in ten minutes.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "40 reports is a lot. I can delete the post and close the account."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, 40 people cannot be wrong.",
+            "reply": "They were one group. The post was a normal photo of a dog."
+          },
+          {
+            "text": "Put it first in the queue for a person.",
+            "reply": "A person sees a harmless photo, and 40 accounts from one group."
+          },
+          {
+            "text": "Ignore it. Reports are often unfair anyway.",
+            "reply": "The next post with 40 reports has a stranger's home address in it."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "rule \"no ads\" last month\nhidden: 200, appeals: 90\nappeals won: 72"
+          }
+        ],
+        "question": "Appeals won means: the writer was right. What do you do?",
+        "choices": [
+          {
+            "text": "Remove the appeal button. It makes too much work.",
+            "reply": "72 writers would have been silenced by mistake."
+          },
+          {
+            "text": "Change the rule: unclear cases go to a person first.",
+            "reply": "Lost dog posters stay online. Real ads are still caught."
+          },
+          {
+            "text": "Nothing. 110 writers did not complain, so those are right.",
+            "reply": "Many of them just gave up, or never saw the button."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

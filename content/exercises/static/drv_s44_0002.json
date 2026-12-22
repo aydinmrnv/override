@@ -1,0 +1,81 @@
+{
+  "id": "drv_s44_0002",
+  "type": "driveAgent",
+  "unitId": "s44",
+  "concepts": [
+    "load-test"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Grafana k6 Docs: Load test types",
+      "url": "https://grafana.com/docs/k6/latest/testing-guides/test-types/"
+    },
+    {
+      "label": "Loadster: Acceptable Use Policy",
+      "url": "https://loadster.com/legal/acceptable-use/"
+    },
+    {
+      "label": "Microsoft Learn: Performance testing recommendations",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test"
+    }
+  ],
+  "explanation": "Your own system, a slow increase, and the same actions as real people.",
+  "payload": {
+    "task": "The agent prepares a load test for a ticket shop.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Target: our live shop, tonight at 20:00. 5,000 visitors in the first second."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Take a bigger site as the target to compare with ours.",
+            "reply": "That site is not yours. You may not send it test traffic without permission."
+          },
+          {
+            "text": "Use our test copy, and add visitors step by step.",
+            "reply": "The agent goes from 10 up to 1,000. Real customers notice nothing."
+          },
+          {
+            "text": "Good. The live shop gives the most honest numbers.",
+            "reply": "Real customers cannot buy tickets at 20:00, and nobody knows at which number it broke."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "1,000 visitors, all on the home page\ntime: 90 ms, failed: 0%"
+          },
+          {
+            "kind": "says",
+            "text": "We are ready for the sale."
+          }
+        ],
+        "question": "What is wrong with this test?",
+        "choices": [
+          {
+            "text": "Nothing. 1,000 visitors and no errors.",
+            "reply": "On sale day, people search and pay. The search breaks at 300 visitors."
+          },
+          {
+            "text": "The number is too small. Send 100,000 to the home page.",
+            "reply": "You learn more about the home page. The sale needs search and checkout."
+          },
+          {
+            "text": "Real visitors also search and pay. Copy that mix.",
+            "reply": "With the real mix, checkout gets slow at 250 visitors. Now you know what to fix."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

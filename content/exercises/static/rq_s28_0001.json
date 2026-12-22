@@ -1,0 +1,247 @@
+{
+  "id": "rq_s28_0001",
+  "type": "runQuery",
+  "unitId": "s28",
+  "concepts": [
+    "feed-fan-out"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    },
+    {
+      "label": "High Scalability: The architecture Twitter uses to deal with 150M active users",
+      "url": "https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/"
+    }
+  ],
+  "explanation": "Ben is the follower, and the highest ids are the newest runs. This query has to run each time Ben opens the app.",
+  "payload": {
+    "prompt": "A small app builds the feed when it is opened. Complete the query for Ben's feed: newest runs of the people he follows. Newer runs have higher ids.",
+    "tables": [
+      {
+        "name": "follows",
+        "columns": [
+          "follower",
+          "author"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "Ana"
+          ],
+          [
+            "Ben",
+            "Dan"
+          ],
+          [
+            "Cleo",
+            "Eva"
+          ]
+        ]
+      },
+      {
+        "name": "runs",
+        "columns": [
+          "id",
+          "author",
+          "km"
+        ],
+        "rows": [
+          [
+            "81",
+            "Ana",
+            "5"
+          ],
+          [
+            "82",
+            "Eva",
+            "12"
+          ],
+          [
+            "83",
+            "Dan",
+            "8"
+          ],
+          [
+            "84",
+            "Ana",
+            "6"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT runs.id, runs.author, runs.km",
+      "FROM runs",
+      "JOIN follows ON follows.author = runs.author",
+      "WHERE {{0}}",
+      "ORDER BY {{1}}",
+      "LIMIT 2;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "runs.author = 'Ben'",
+          "follows.author = 'Ben'",
+          "follows.follower = 'Ben'"
+        ]
+      },
+      {
+        "options": [
+          "runs.km DESC",
+          "runs.id",
+          "runs.id DESC"
+        ]
+      }
+    ],
+    "answer": [
+      2,
+      2
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "id",
+          "author",
+          "km"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "id",
+          "author",
+          "km"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          0,
+          2
+        ],
+        "columns": [
+          "id",
+          "author",
+          "km"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "id",
+          "author",
+          "km"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "id",
+          "author",
+          "km"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          2
+        ],
+        "columns": [
+          "id",
+          "author",
+          "km"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "id",
+          "author",
+          "km"
+        ],
+        "rows": [
+          [
+            "83",
+            "Dan",
+            "8"
+          ],
+          [
+            "84",
+            "Ana",
+            "6"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "id",
+          "author",
+          "km"
+        ],
+        "rows": [
+          [
+            "81",
+            "Ana",
+            "5"
+          ],
+          [
+            "83",
+            "Dan",
+            "8"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          2
+        ],
+        "columns": [
+          "id",
+          "author",
+          "km"
+        ],
+        "rows": [
+          [
+            "84",
+            "Ana",
+            "6"
+          ],
+          [
+            "83",
+            "Dan",
+            "8"
+          ]
+        ]
+      }
+    ]
+  }
+}

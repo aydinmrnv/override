@@ -1,0 +1,116 @@
+{
+  "id": "tc_s62_0004",
+  "type": "teachCard",
+  "unitId": "s62",
+  "concepts": [
+    "output-checks"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Improper Output Handling",
+      "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+    },
+    {
+      "label": "OWASP: LLM Prompt Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "MDN: Element.innerHTML",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML"
+    }
+  ],
+  "payload": {
+    "title": "Treat the answer like a stranger's text",
+    "body": "The answer of a model can contain anything, also text that somebody tricked it into writing. So check it before a page, a database, or a program uses it.",
+    "steps": [
+      {
+        "text": "A museum shows AI answers on its page. If the page reads the text as page code, code hidden in it can run in the visitor's browser. Show it as plain text.",
+        "code": [
+          "// can run code",
+          "box.innerHTML = answer;",
+          "// plain text",
+          "box.textContent = answer;"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "What to check depends on where the answer goes.",
+        "table": {
+          "columns": [
+            "It goes to",
+            "Do this"
+          ],
+          "rows": [
+            [
+              "A web page",
+              "Show it as plain text"
+            ],
+            [
+              "A database",
+              "Put values into a fixed query"
+            ],
+            [
+              "A decision",
+              "Accept only known values"
+            ],
+            [
+              "A command line",
+              "Do not run it"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Example: a model picks a room for a tour. Your code knows which rooms exist, and how many people fit. It checks both.",
+        "sequence": {
+          "actors": [
+            "Model",
+            "Your code",
+            "Tour list"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "room \"Z9\", 500 people"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "No such room, choose A, B, or C",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "room \"B\", 20 people"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Save: B, 20 people"
+            }
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "A right shape is not enough. \"500 people\" is a real number in the right place, and still wrong for a small room.",
+        "flow": {
+          "items": [
+            "Right shape?",
+            "Known value?",
+            "Makes sense?",
+            "Use it"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "If a check fails, do not repair the answer by guessing. Ask the model again once or twice, then show an honest message or ask a person."
+      }
+    ]
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "id": "sd_s38_0001",
+  "type": "systemDesign",
+  "unitId": "s38",
+  "concepts": [
+    "rendering-choice"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "web.dev: Rendering on the Web",
+      "url": "https://web.dev/articles/rendering-on-the-web"
+    }
+  ],
+  "explanation": "The same for everyone: make it once. Personal and needed at once: make it on the server.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A swimming pool gets a new website. Choose how to build each page.",
+    "facts": [
+      "Opening hours: same for everyone, change twice a year",
+      "My bookings: personal, must show on the first view"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "s1",
+        "label": "Opening hours",
+        "accepted": [
+          "stat"
+        ],
+        "ifWrong": "This page is the same for everyone, all day.",
+        "ifWrongBy": [
+          {
+            "component": "serv",
+            "note": "It works, but the server builds the same page again for every visitor."
+          },
+          {
+            "component": "empty",
+            "note": "Visitors wait for a script and data to read one line of text."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "My bookings",
+        "accepted": [
+          "serv"
+        ],
+        "ifWrong": "Each visitor has other bookings.",
+        "ifWrongBy": [
+          {
+            "component": "stat",
+            "note": "One file for everyone cannot hold Ana's bookings and Ben's bookings."
+          },
+          {
+            "component": "empty",
+            "note": "The first view is empty. The bookings appear after the script and the data."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Bookings"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s1",
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s1"
+      },
+      {
+        "from": "v",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "stat",
+        "kind": "file",
+        "label": "Finished file"
+      },
+      {
+        "id": "empty",
+        "kind": "client",
+        "label": "Empty page + script"
+      },
+      {
+        "id": "serv",
+        "kind": "server",
+        "label": "Built per request"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Checks when the pool opens"
+      },
+      {
+        "node": "s1",
+        "note": "Is ready, no work needed"
+      },
+      {
+        "node": "v",
+        "note": "Opens \"My bookings\""
+      },
+      {
+        "node": "s2",
+        "note": "Knows it is Ana"
+      },
+      {
+        "node": "d",
+        "note": "Returns her 2 bookings"
+      },
+      {
+        "node": "s2",
+        "note": "Sends the finished page"
+      }
+    ]
+  }
+}

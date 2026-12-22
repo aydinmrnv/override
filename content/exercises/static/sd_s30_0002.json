@@ -1,0 +1,107 @@
+{
+  "id": "sd_s30_0002",
+  "type": "systemDesign",
+  "unitId": "s30",
+  "concepts": [
+    "nearby-search"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Wikipedia: Geohash",
+      "url": "https://en.wikipedia.org/wiki/Geohash"
+    },
+    {
+      "label": "Redis Docs: GEOSEARCH",
+      "url": "https://redis.io/docs/latest/commands/geosearch/"
+    },
+    {
+      "label": "Redis Docs: Geospatial indexes",
+      "url": "https://redis.io/docs/latest/develop/data-types/geospatial/"
+    },
+    {
+      "label": "Movable Type Scripts: Geohash",
+      "url": "https://www.movable-type.co.uk/scripts/geohash.html"
+    }
+  ],
+  "explanation": "Ben stands near the border to B3. If the app looks only in his own cell, it sends him 300 m instead of 40 m.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Ben stands in cell B2 and the app looks only there. Tap the cell with the bike that is really the nearest.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "A1",
+        "detail": "no bikes"
+      },
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "A2",
+        "detail": "no bikes"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "A3",
+        "detail": "no bikes"
+      },
+      {
+        "id": "d",
+        "kind": "item",
+        "label": "B1",
+        "detail": "1 bike, 480 m away"
+      },
+      {
+        "id": "e",
+        "kind": "user",
+        "label": "B2",
+        "detail": "Ben. 1 bike, 300 m away"
+      },
+      {
+        "id": "f",
+        "kind": "item",
+        "label": "B3",
+        "detail": "1 bike, 40 m away"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      [
+        "d",
+        "e",
+        "f"
+      ]
+    ],
+    "links": [
+      {
+        "from": "e",
+        "to": "a"
+      },
+      {
+        "from": "e",
+        "to": "b"
+      },
+      {
+        "from": "e",
+        "to": "c"
+      },
+      {
+        "from": "e",
+        "to": "d"
+      },
+      {
+        "from": "e",
+        "to": "f"
+      }
+    ],
+    "answerNodeIds": [
+      "f"
+    ]
+  }
+}

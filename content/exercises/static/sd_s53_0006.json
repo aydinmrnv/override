@@ -1,0 +1,77 @@
+{
+  "id": "sd_s53_0006",
+  "type": "systemDesign",
+  "unitId": "s53",
+  "concepts": [
+    "refactor-separately"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Engineering Practices: Small CLs",
+      "url": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+    }
+  ],
+  "explanation": "It mixes tidying up with new results. A reviewer has to find the new rounding among 220 lines.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Four commits are waiting for review. Tap the one that should have been two.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "commit",
+        "label": "Rename calc2",
+        "detail": "14 lines"
+      },
+      {
+        "id": "b",
+        "kind": "commit",
+        "label": "Split receipt.js",
+        "detail": "300 lines moved"
+      },
+      {
+        "id": "c",
+        "kind": "commit",
+        "label": "Tidy up, new rounding",
+        "detail": "220 lines"
+      },
+      {
+        "id": "d",
+        "kind": "commit",
+        "label": "Add tax number",
+        "detail": "9 lines"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "b"
+      ],
+      [
+        "c"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

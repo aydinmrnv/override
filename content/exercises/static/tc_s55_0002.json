@@ -1,0 +1,112 @@
+{
+  "id": "tc_s55_0002",
+  "type": "teachCard",
+  "unitId": "s55",
+  "concepts": [
+    "ai-defaults"
+  ],
+  "basedOn": [
+    {
+      "label": "arXiv: LLMs' Preferences for Libraries and Programming Languages",
+      "url": "https://arxiv.org/html/2503.17181v2"
+    }
+  ],
+  "payload": {
+    "title": "Popular is its habit",
+    "body": "Ask an AI for a tool and you will often hear the same few names. That can be fine. But the AI may have picked them out of habit, and not because of your facts.",
+    "steps": [
+      {
+        "text": "In a 2025 study, eight AI models got project tasks for which Python is not the best fit. In 58% of the cases, they still mostly chose Python.",
+        "chart": {
+          "kind": "parts",
+          "title": "Language used for tasks that do not suit Python",
+          "unit": "%",
+          "labels": [
+            "Mostly Python",
+            "Another choice"
+          ],
+          "series": [
+            {
+              "values": [
+                58,
+                42
+              ]
+            }
+          ],
+          "basis": "source",
+          "source": {
+            "label": "arXiv: LLMs' Preferences for Libraries and Programming Languages",
+            "url": "https://arxiv.org/html/2503.17181v2"
+          }
+        }
+      },
+      {
+        "text": "One likely reason: a model learns from existing code. A tool that appears there very often comes to mind first.",
+        "flow": {
+          "items": [
+            "Lots of code with tool A",
+            "The model sees A often",
+            "It suggests A"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "In the same study, models often recommended one language and then used another. So do not trust the first pick. Ask for the reasons.",
+        "sequence": {
+          "actors": [
+            "You",
+            "Agent"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Which tool, and why?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Tool A, it is popular"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Why for our facts?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Tool B: it works offline"
+            }
+          ]
+        }
+      },
+      {
+        "text": "A good reason names a fact about your project. If you change the project and the reason still fits, it says little.",
+        "table": {
+          "columns": [
+            "Reason",
+            "Fits"
+          ],
+          "rows": [
+            [
+              "\"It is popular\"",
+              "any project"
+            ],
+            [
+              "\"It works offline, and your barn has no signal\"",
+              "your project"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Give your facts first, ask for two or three options, and ask when each would be the wrong choice."
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "sd_s29_0003",
+  "type": "systemDesign",
+  "unitId": "s29",
+  "concepts": [
+    "chunked-upload"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: Multipart upload overview",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+    }
+  ],
+  "explanation": "The app has e17, and the storage has e71. The bytes of part 3 changed on the way.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The app compares the checksums after an upload. Tap the part that has to be sent again.",
+    "nodes": [
+      {
+        "id": "f",
+        "kind": "file",
+        "label": "film.mp4"
+      },
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "Part 1",
+        "detail": "app 3b2, storage 3b2"
+      },
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "Part 2",
+        "detail": "app 90d, storage 90d"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "Part 3",
+        "detail": "app e17, storage e71"
+      }
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "f",
+        "to": "a"
+      },
+      {
+        "from": "f",
+        "to": "b"
+      },
+      {
+        "from": "f",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

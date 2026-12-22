@@ -36,7 +36,7 @@ struct StatTile<Value: View, Detail: View>: View {
             if dynamicTypeSize.isAccessibilitySize { row } else { tile }
         }
         .padding(Spacing.card)
-        .statTileSurface()
+        .cardSurface()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
     }
@@ -102,16 +102,5 @@ struct StatTile<Value: View, Detail: View>: View {
         detail
             .font(LearnFont.caption)
             .foregroundStyle(LearnColor.textSecondary)
-    }
-}
-
-extension View {
-    /// The card behind a stat.
-    func statTileSurface() -> some View {
-        background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                    .strokeBorder(LearnColor.border, lineWidth: Size.borderWidth)
-            )
     }
 }

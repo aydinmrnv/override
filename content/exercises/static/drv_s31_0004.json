@@ -1,0 +1,81 @@
+{
+  "id": "drv_s31_0004",
+  "type": "driveAgent",
+  "unitId": "s31",
+  "concepts": [
+    "calls-and-relays"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "freeCodeCamp: How WebRTC scales",
+      "url": "https://www.freecodecamp.org/news/how-webrtc-scales-signaling-nat-traversal-and-the-mesh-sfu-mcu-tradeoff/"
+    },
+    {
+      "label": "MDN: Live streaming web audio and video",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery/Live_streaming_web_audio_and_video"
+    },
+    {
+      "label": "Apple Developer: HTTP Live Streaming",
+      "url": "https://developer.apple.com/streaming/"
+    }
+  ],
+  "explanation": "A talk between people needs a short delay. An audience can wait a few seconds, and that makes it much cheaper.",
+  "payload": {
+    "task": "A language school offers video lessons.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "2 people: good\n12 people: phones hot, video stops"
+          },
+          {
+            "kind": "says",
+            "text": "Each phone sends its video directly to all the others."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Send the videos with TCP, so nothing gets lost.",
+            "reply": "Each phone still sends 11 videos. And now lost pieces make the video stop."
+          },
+          {
+            "text": "Use a media server that passes the videos on.",
+            "reply": "Each phone sends 1 video instead of 11."
+          },
+          {
+            "text": "Ask the students to buy faster phones.",
+            "reply": "11 videos at once are also too much for many home networks."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "It works. Next month, 50,000 people want to watch a talk. They only watch and write questions."
+          }
+        ],
+        "question": "A delay of 5 seconds is fine.",
+        "choices": [
+          {
+            "text": "Let each viewer send the video to the next one.",
+            "reply": "If one viewer leaves, everyone after them sees nothing."
+          },
+          {
+            "text": "Cut the video into small files for a CDN.",
+            "reply": "Servers near the viewers send the files. That is a normal job for them."
+          },
+          {
+            "text": "Let all 50,000 join the call.",
+            "reply": "A call is built for a very short delay. You pay for something that nobody needs here."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

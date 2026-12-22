@@ -1,0 +1,109 @@
+{
+  "id": "drv_s49_0006",
+  "type": "driveAgent",
+  "unitId": "s49",
+  "concepts": [
+    "graded-response"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Bot Management and Anti-Automation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet"
+    },
+    {
+      "label": "Google Docs: reCAPTCHA v3",
+      "url": "https://developers.google.com/recaptcha/docs/v3"
+    },
+    {
+      "label": "The Santa Clara Principles on content moderation",
+      "url": "https://santaclaraprinciples.org/"
+    }
+  ],
+  "explanation": "Stop the clear cases, check on the server, and give the unclear ones to people.",
+  "payload": {
+    "task": "Three accounts posted 1,200 links. You talk to the agent.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can lock the chat room for all new members, for good."
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Ask the members to ignore the links until Monday.",
+            "reply": "Two members order shoes that never arrive."
+          },
+          {
+            "text": "Yes. That is simple, and it certainly stops the spam.",
+            "reply": "40 new runners join today for the race. None of them can ask where to meet."
+          },
+          {
+            "text": "Stop these three now. New accounts: no links on day one.",
+            "reply": "The spam stops. Tom can still ask about the start time."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "ChatPage.js  +5 -0"
+          },
+          {
+            "kind": "says",
+            "text": "Done. The page hides the \"add link\" button for new accounts."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. Without the button, nobody can post a link.",
+            "reply": "The spam account sends its messages without your page."
+          },
+          {
+            "text": "Refuse it on the server, then test that.",
+            "reply": "A new account sends a link without the page: refused."
+          },
+          {
+            "text": "Also hide the text field for all new accounts.",
+            "reply": "Tom cannot write anymore. The bot still can."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "also stopped: \"ria\", new today\nlink: map of the race route"
+          },
+          {
+            "kind": "says",
+            "text": "Ria is new, so the \"no links on day one\" rule held her post."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Leave it. One mistake in 1,200 is very good.",
+            "reply": "Ria knows the way to the start. Now nobody else does."
+          },
+          {
+            "text": "Switch the whole filter off, it hits real people.",
+            "reply": "The next wave of fake shop links comes at 07:40."
+          },
+          {
+            "text": "Restore the post, and send unclear links to a person.",
+            "reply": "The map is back. Two helpers look at unclear links."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

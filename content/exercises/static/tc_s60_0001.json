@@ -1,0 +1,123 @@
+{
+  "id": "tc_s60_0001",
+  "type": "teachCard",
+  "unitId": "s60",
+  "concepts": [
+    "eval-sets"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "Claude Docs: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "label": "Hamel Husain: Your AI product needs evals",
+      "url": "https://hamel.dev/blog/posts/evals/"
+    }
+  ],
+  "payload": {
+    "title": "From one test to many cases",
+    "body": "A normal test calls your code and expects one exact result. A model can give a different answer each time, and it can be right for one question and wrong for the next.",
+    "steps": [
+      {
+        "text": "A school app rewrites letters in simple words. Here is one letter, sent twice. Both answers are fine, and they are not equal.",
+        "sequence": {
+          "actors": [
+            "School app",
+            "Model"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Rewrite letter 7"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Bring $5 on May 3.",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Rewrite letter 7"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "On May 3, please bring $5.",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "So do not compare the exact text. Write down what must be true for each letter. A letter with its rule is a case.",
+        "table": {
+          "columns": [
+            "Case",
+            "Must be true"
+          ],
+          "rows": [
+            [
+              "Trip letter",
+              "has \"May 3\" and \"$5\""
+            ],
+            [
+              "Lice letter",
+              "names no child"
+            ],
+            [
+              "Empty letter",
+              "says that the text is missing"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "One good answer proves little, so collect many cases and run them all. This is called an eval, short for evaluation. The result is a share of all cases.",
+        "chart": {
+          "kind": "parts",
+          "title": "Result for 50 letters",
+          "unit": "letters",
+          "labels": [
+            "Passed",
+            "Failed"
+          ],
+          "series": [
+            {
+              "values": [
+                44,
+                6
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Here 44 of 50 pass: 88%. Now you can change something, run the same cases again, and see if the number moves.",
+        "flow": {
+          "items": [
+            "Change the prompt",
+            "Run all cases",
+            "Read the failures"
+          ],
+          "loop": true
+        }
+      },
+      {
+        "text": "Keep normal tests for the code around the model, such as loading the letter or saving the result. That code should do the same thing each time."
+      }
+    ]
+  }
+}

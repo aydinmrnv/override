@@ -89,7 +89,7 @@ struct SystemDiagram: View {
         }
         .animation(reduceMotion ? nil : .spring(duration: Motion.quick * 2), value: requestAt)
         .padding(Spacing.sm)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
+        .cardSurface()
     }
 
     private var isStacked: Bool { dynamicTypeSize.isAccessibilitySize }
@@ -101,7 +101,7 @@ struct SystemDiagram: View {
             VStack(spacing: Spacing.sm) { boxes(row) }
                 .padding(Spacing.xs)
                 .overlay {
-                    RoundedRectangle(cornerRadius: Radius.large, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
                         .strokeBorder(LearnColor.border, lineWidth: OptionCardMetrics.emphasisBorderWidth)
                 }
         } else {

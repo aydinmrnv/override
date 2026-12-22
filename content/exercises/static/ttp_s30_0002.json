@@ -1,0 +1,49 @@
+{
+  "id": "ttp_s30_0002",
+  "type": "tapThePart",
+  "unitId": "s30",
+  "concepts": [
+    "polite-crawler"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "RFC 9309: Robots Exclusion Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc9309.html"
+    }
+  ],
+  "explanation": "Each rule covers every path that starts with it. /hours and /branches/north start with neither rule.",
+  "payload": {
+    "prompt": "robots.txt says: User-agent: *, Disallow: /search, Disallow: /account. Tap the pages your crawler may collect.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "/hours",
+        "role": "user"
+      },
+      {
+        "id": "s2",
+        "text": "/search?q=maps",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "/branches/north",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "/account/login",
+        "role": "user",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s1",
+      "s3"
+    ],
+    "allowsMultiple": true
+  }
+}

@@ -88,14 +88,17 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
         )
     }
 
-    /// The number of the unit that `lessonId` finishes: every lesson of its unit is now
-    /// complete, and this one was not before. `nil` otherwise. Units count in path order
-    /// (`Unit.order`, like `PathModel`).
-    static func unitCompleted(by lessonId: String, completedBefore: Set<String>, units: [Models.Unit]) -> Int? {
-        let sorted = units.sorted(by: Models.Unit.comesBefore)
+    /// The number of the unit that `lessonId` finishes: every lesson the unit needs is now
+    /// complete, and this one was the last. `nil` otherwise. Units count in path order
+    /// (`PathOrder`, like `PathModel`).
+    static func unitCompleted(
+        by lessonId: String, completedBefore: Set<String>, units: [Models.Unit], plan: LearningPlan? = nil,
+        topics: [String: PlanTopic] = [:]
+    ) -> Int? {
+        let entries = PathOrder(units: units, plan: plan, topics: topics).entries
         guard !completedBefore.contains(lessonId),
-              let index = sorted.firstIndex(where: { $0.lessonIds.contains(lessonId) }),
-              completedBefore.union([lessonId]).isSuperset(of: sorted[index].lessonIds)
+              let index = entries.firstIndex(where: { $0.requiredLessonIds.contains(lessonId) }),
+              completedBefore.union([lessonId]).isSuperset(of: entries[index].requiredLessonIds)
         else { return nil }
         return index + 1
     }

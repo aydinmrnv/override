@@ -1,0 +1,73 @@
+{
+  "id": "drv_s60_0003",
+  "type": "driveAgent",
+  "unitId": "s60",
+  "concepts": [
+    "grading"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Zheng et al.: Judging LLM-as-a-Judge",
+      "url": "https://arxiv.org/abs/2306.05685"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    }
+  ],
+  "explanation": "Ask small, clear questions, and test the judge before you trust it.",
+  "payload": {
+    "task": "The AI judge gives the notes a score from 1 to 10.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "judge: average 9.1 of 10\nquestion: \"Is this a good note?\""
+          }
+        ],
+        "question": "The nurse reads 20 notes. 7 do not say how to take the medicine. What do you change?",
+        "choices": [
+          {
+            "text": "Ask the judge to use a scale from 1 to 100, which is more exact.",
+            "reply": "Now it says 91. It still does not say what is missing."
+          },
+          {
+            "text": "Nothing. 9.1 is an average over many notes, and the nurse read only 20.",
+            "reply": "Patients call because they do not know how to take their medicine."
+          },
+          {
+            "text": "Ask a yes or no question: \"Does it say how to take the medicine?\"",
+            "reply": "Now it marks 6 of the 7. The seventh shows how to improve the question."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "judge compares note A and note B\nA read first: A wins in 34 of 50\nB read first: A wins in 19 of 50"
+          }
+        ],
+        "question": "What does that tell you?",
+        "choices": [
+          {
+            "text": "The judge is useless. Go back to reading all of the 2,000 notes by hand.",
+            "reply": "Then you can check 50 notes and not 2,000."
+          },
+          {
+            "text": "The order changes the result. Count a win only if it holds both ways.",
+            "reply": "What is left is a fairer result. The unclear pairs go to the nurse."
+          },
+          {
+            "text": "A is better, because it wins 53 of 100.",
+            "reply": "53 of 100 is close to a coin toss. And the order alone moves A from 34 wins to 19."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

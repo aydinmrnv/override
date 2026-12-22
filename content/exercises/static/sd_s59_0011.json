@@ -1,0 +1,187 @@
+{
+  "id": "sd_s59_0011",
+  "type": "systemDesign",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Document-level access control in Azure AI Search",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview"
+    },
+    {
+      "label": "Claude Docs: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+    },
+    {
+      "label": "Azure Architecture: RAG information retrieval",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    }
+  ],
+  "explanation": "Rights before the search, and a check after the answer.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the design before the first test.",
+    "facts": [
+      "Chapter 9 is only for managers",
+      "Employees must be able to check each answer"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Employee"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server",
+        "detail": "knows the login"
+      },
+      {
+        "id": "s1",
+        "label": "Finds passages",
+        "accepted": [
+          "flt"
+        ],
+        "ifWrong": "The model has not read the handbook, so it guesses.",
+        "ifWrongBy": [
+          {
+            "component": "chk",
+            "note": "There is no answer to check yet. First the passages have to be found."
+          },
+          {
+            "component": "all",
+            "note": "Everyone can ask about chapter 9 and get an answer."
+          },
+          {
+            "component": "big",
+            "note": "A larger model has not read the handbook either."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "s2",
+        "label": "Before it is shown",
+        "accepted": [
+          "chk"
+        ],
+        "ifWrong": "An invented page number is shown as a source.",
+        "ifWrongBy": [
+          {
+            "component": "flt",
+            "note": "The search is done. Now somebody has to look at the answer."
+          },
+          {
+            "component": "all",
+            "note": "Another search does not check the page numbers in the answer."
+          },
+          {
+            "component": "big",
+            "note": "Nobody compares its sources with the pages that you sent."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "m"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "u"
+      }
+    ],
+    "components": [
+      {
+        "id": "all",
+        "kind": "database",
+        "label": "Search in all chapters"
+      },
+      {
+        "id": "chk",
+        "kind": "tool",
+        "label": "Check the sources"
+      },
+      {
+        "id": "flt",
+        "kind": "database",
+        "label": "Search with user rights"
+      },
+      {
+        "id": "big",
+        "kind": "service",
+        "label": "Larger model"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "\"How many days off do I get?\""
+      },
+      {
+        "node": "s",
+        "note": "Employee, not a manager"
+      },
+      {
+        "node": "s1",
+        "note": "Chapter 4, page 61"
+      },
+      {
+        "node": "s",
+        "note": "Sends the question and the passage"
+      },
+      {
+        "node": "m",
+        "note": "\"28 days [page 61]\""
+      },
+      {
+        "node": "s2",
+        "note": "Page 61 was sent, the quote is in it"
+      },
+      {
+        "node": "u",
+        "note": "Sees the answer and the link"
+      }
+    ]
+  }
+}

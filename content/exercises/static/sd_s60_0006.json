@@ -1,0 +1,118 @@
+{
+  "id": "sd_s60_0006",
+  "type": "systemDesign",
+  "unitId": "s60",
+  "concepts": [
+    "live-quality"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "FDA: Lovely lilies and curious cats",
+      "url": "https://www.fda.gov/animal-veterinary/animal-health-literacy/lovely-lilies-and-curious-cats-dangerous-combination"
+    }
+  ],
+  "explanation": "Nobody pressed a button here, because the user did not know that it was wrong. The random sample found it.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A plant app gets a new version of its helper. Follow a bad answer until it protects the next version. Tap the path.",
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "User",
+        "detail": "in the 5% group"
+      },
+      {
+        "id": "n",
+        "kind": "service",
+        "label": "New version"
+      },
+      {
+        "id": "l",
+        "kind": "storage",
+        "label": "Saved answers"
+      },
+      {
+        "id": "p",
+        "kind": "user",
+        "label": "Person",
+        "detail": "reads 20 random ones a day"
+      },
+      {
+        "id": "c",
+        "kind": "database",
+        "label": "Set of cases"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "n"
+      ],
+      [
+        "l"
+      ],
+      [
+        "p"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "n"
+      },
+      {
+        "from": "n",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "c"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "\"Can my cat eat this lily?\""
+      },
+      {
+        "node": "n",
+        "note": "\"Yes, no problem\""
+      },
+      {
+        "node": "l",
+        "note": "The answer is saved"
+      },
+      {
+        "node": "p",
+        "note": "Lilies are dangerous for cats!"
+      },
+      {
+        "node": "c",
+        "note": "A new case: lily and cat"
+      }
+    ]
+  }
+}

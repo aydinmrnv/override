@@ -1,0 +1,3613 @@
+{
+  "formatVersion": 1,
+  "unitId": "s27",
+  "version": 2,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s27",
+      "order": 240,
+      "title": "Designs: money and limits",
+      "concepts": [
+        "token-bucket",
+        "payment-states",
+        "holds",
+        "waiting-room",
+        "ledger"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN: 429 Too Many Requests",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "Stripe Docs: How Payment Intents work",
+          "url": "https://docs.stripe.com/payments/paymentintents/lifecycle"
+        },
+        {
+          "label": "Stripe Docs: Payment status updates",
+          "url": "https://docs.stripe.com/payments/payment-intents/verifying-status"
+        },
+        {
+          "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+          "url": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        },
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        },
+        {
+          "label": "Stripe Docs: Refund and cancel payments",
+          "url": "https://docs.stripe.com/refunds"
+        },
+        {
+          "label": "AWS Architecture Blog: Build a virtual waiting room",
+          "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+        },
+        {
+          "label": "Cloudflare Blog: Waiting Room random queueing",
+          "url": "https://blog.cloudflare.com/waiting-room-random-queueing-and-custom-web-mobile-apps/"
+        },
+        {
+          "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+          "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+        },
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        },
+        {
+          "label": "Stripe Docs: Process undelivered events",
+          "url": "https://docs.stripe.com/webhooks/process-undelivered-events"
+        },
+        {
+          "label": "AWS Docs: API Gateway request throttling",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+        },
+        {
+          "label": "Redis Docs: Token bucket rate limiter",
+          "url": "https://redis.io/docs/latest/develop/use-cases/rate-limiter/nodejs/"
+        },
+        {
+          "label": "Stripe Docs: Manage limited inventory",
+          "url": "https://docs.stripe.com/payments/checkout/managing-limited-inventory"
+        },
+        {
+          "label": "AWS Compute Blog: Introducing AWS Virtual Waiting Room",
+          "url": "https://aws.amazon.com/blogs/compute/introducing-aws-virtual-waiting-room/"
+        }
+      ],
+      "lessonIds": [
+        "s27-l01",
+        "s27-l02",
+        "s27-l03",
+        "s27-l04",
+        "s27-l05"
+      ],
+      "checkpointLessonId": "s27-cp",
+      "bossLessonId": "s27-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s27-boss",
+      "unitId": "s27",
+      "title": "One concert, one bad day",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        },
+        {
+          "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+          "url": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "label": "AWS Architecture Blog: Build a virtual waiting room",
+          "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+        },
+        {
+          "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+          "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s27_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0008"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s27_0006"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s27_0004"
+        }
+      ]
+    },
+    {
+      "id": "s27-cp",
+      "unitId": "s27",
+      "title": "Checkpoint: Designs: money and limits",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "MDN: 429 Too Many Requests",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "AWS Docs: API Gateway request throttling",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s27_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s27_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s27_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s27_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s27_0003"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s27_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0006"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s27_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0007"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s27_0005"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s27_0003"
+        }
+      ]
+    },
+    {
+      "id": "s27-l01",
+      "unitId": "s27",
+      "title": "A bucket of tokens",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "MDN: 429 Too Many Requests",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "AWS Docs: API Gateway request throttling",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+        },
+        {
+          "label": "Redis Docs: Token bucket rate limiter",
+          "url": "https://redis.io/docs/latest/develop/use-cases/rate-limiter/nodejs/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s27_0001"
+        },
+        {
+          "kind": "static",
+          "id": "po_s27_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s27_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s27_0001"
+        }
+      ]
+    },
+    {
+      "id": "s27-l02",
+      "unitId": "s27",
+      "title": "Take a payment",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: How Payment Intents work",
+          "url": "https://docs.stripe.com/payments/paymentintents/lifecycle"
+        },
+        {
+          "label": "Stripe Docs: Payment status updates",
+          "url": "https://docs.stripe.com/payments/payment-intents/verifying-status"
+        },
+        {
+          "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+          "url": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        },
+        {
+          "label": "Stripe Docs: Process undelivered events",
+          "url": "https://docs.stripe.com/webhooks/process-undelivered-events"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s27_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0003"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s27_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s27_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s27_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s27_0002"
+        }
+      ]
+    },
+    {
+      "id": "s27-l03",
+      "unitId": "s27",
+      "title": "Sell the last seat",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        },
+        {
+          "label": "Stripe Docs: Manage limited inventory",
+          "url": "https://docs.stripe.com/payments/checkout/managing-limited-inventory"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s27_0003"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s27_0002"
+        },
+        {
+          "kind": "static",
+          "id": "po_s27_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s27_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s27_0003"
+        }
+      ]
+    },
+    {
+      "id": "s27-l04",
+      "unitId": "s27",
+      "title": "Open a waiting room",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "AWS Architecture Blog: Build a virtual waiting room",
+          "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+        },
+        {
+          "label": "Cloudflare Blog: Waiting Room random queueing",
+          "url": "https://blog.cloudflare.com/waiting-room-random-queueing-and-custom-web-mobile-apps/"
+        },
+        {
+          "label": "AWS Compute Blog: Introducing AWS Virtual Waiting Room",
+          "url": "https://aws.amazon.com/blogs/compute/introducing-aws-virtual-waiting-room/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s27_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0005"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s27_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0006"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s27_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s27_0004"
+        }
+      ]
+    },
+    {
+      "id": "s27-l05",
+      "unitId": "s27",
+      "title": "Give money back",
+      "step": "checkAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+          "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+        },
+        {
+          "label": "Stripe Docs: Refund and cancel payments",
+          "url": "https://docs.stripe.com/refunds"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s27_0005"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s27_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s27_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s27_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s27_0007"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s27_0005"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "drv_s27_0001",
+      "type": "driveAgent",
+      "unitId": "s27",
+      "concepts": [
+        "token-bucket"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: 429 Too Many Requests",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "AWS Docs: API Gateway request throttling",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+        },
+        {
+          "label": "Redis Docs: Token bucket rate limiter",
+          "url": "https://redis.io/docs/latest/develop/use-cases/rate-limiter/nodejs/"
+        }
+      ],
+      "explanation": "The bucket size allows the burst, the refill rate limits the average. Check and take must be one step.",
+      "payload": {
+        "task": "An agent builds the limiter. Customers may send 5 a second on average, and apps send 15 at once when they open.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I allow 5 requests in each second and reject the rest."
+              },
+              {
+                "kind": "output",
+                "text": "app opened: 15 sent, 5 ok, 10 rejected"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Raise the limit to 20 in each second for all.",
+                "reply": "Apps open fine. A script can now send 20 a second all day, 4 times too much."
+              },
+              {
+                "text": "Use a token bucket: size 20, 5 new tokens a second.",
+                "reply": "All 15 pass. Over a longer time, the average is still limited to 5 a second."
+              },
+              {
+                "text": "Leave it. The apps should send less when they open.",
+                "reply": "Your paying customers see half-empty screens each time they open the app."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "n = store.get(id)\nif (n > 0) store.set(id, n - 1)"
+              },
+              {
+                "kind": "output",
+                "text": "test: 1 token, 2 requests at once\nresult: both allowed"
+              }
+            ],
+            "question": "What is wrong?",
+            "choices": [
+              {
+                "text": "The store is too slow. Move the tokens into each server.",
+                "reply": "Fast, but now each server has its own limit, and customers get more than you planned."
+              },
+              {
+                "text": "The bucket is too small. Give it more tokens.",
+                "reply": "With 40 tokens, two requests can still take the same last one."
+              },
+              {
+                "text": "Reading and writing are two steps. Make them one.",
+                "reply": "Now the store checks and takes in one step. One request passes, the other gets 429."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s27_0002",
+      "type": "driveAgent",
+      "unitId": "s27",
+      "concepts": [
+        "payment-states"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        },
+        {
+          "label": "Stripe Docs: Payment status updates",
+          "url": "https://docs.stripe.com/payments/payment-intents/verifying-status"
+        }
+      ],
+      "explanation": "Your server, not the browser, decides that something is paid. A missing answer means \"ask again with the same key\".",
+      "payload": {
+        "task": "The agent connects the swim school to the payment provider.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "charge payment 502, $120\nno answer after 10 seconds"
+              }
+            ],
+            "question": "What should the code do?",
+            "choices": [
+              {
+                "text": "Mark it as failed and ask the customer to pay again.",
+                "reply": "The first charge had worked. The customer pays $240 for one course."
+              },
+              {
+                "text": "Ask again with a new key, in case the old one is broken.",
+                "reply": "For the provider, a new key is a new payment. The customer is charged twice."
+              },
+              {
+                "text": "Keep \"processing\" and ask again with the same key.",
+                "reply": "The provider knows the key and returns the first result. One charge."
+              }
+            ],
+            "answerIndex": 2
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The customer gets the place when the browser opens our \"Thank you\" page."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Open the page a few seconds after the payment, to be sure.",
+                "reply": "The browser still decides. A closed page still means no place."
+              },
+              {
+                "text": "Give the place when a checked webhook says \"paid\".",
+                "reply": "It works with a closed browser, and nobody can fake it by opening a page."
+              },
+              {
+                "text": "Good. That page opens after the payment.",
+                "reply": "Some customers close the page and get no place. Others open its address without paying."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s27_0003",
+      "type": "driveAgent",
+      "unitId": "s27",
+      "concepts": [
+        "holds"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        },
+        {
+          "label": "Stripe Docs: Manage limited inventory",
+          "url": "https://docs.stripe.com/payments/checkout/managing-limited-inventory"
+        }
+      ],
+      "explanation": "One command decides who gets the seat. An end time gives forgotten seats back.",
+      "payload": {
+        "task": "An agent builds the seat sale for the boat tour.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "SELECT state ... WHERE id = 12\nif free: UPDATE ... WHERE id = 12"
+              },
+              {
+                "kind": "output",
+                "text": "test: 50 buyers at once\nseat 12: 3 people got \"yours\""
+              }
+            ],
+            "choices": [
+              {
+                "text": "Wait one second between looking at the seat and saving it.",
+                "reply": "A longer gap gives more people time to see \"free\"."
+              },
+              {
+                "text": "Put \"AND state = 'free'\" in the UPDATE, count the rows.",
+                "reply": "One buyer changes 1 row. The other 49 change 0 rows and are told to pick another seat."
+              },
+              {
+                "text": "Look twice before saving, to be safe.",
+                "reply": "All looks can happen before the first save. Fewer double sales, but not zero."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "40 seats\n31 held, oldest hold: yesterday\n0 for sale"
+              },
+              {
+                "kind": "says",
+                "text": "Many people hold a seat and then leave."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Give each hold 24 hours, so nobody has to hurry.",
+                "reply": "Forgotten seats stay blocked for a whole day, and other buyers see a full boat."
+              },
+              {
+                "text": "End each hold after 10 minutes.",
+                "reply": "People have time to pay, and forgotten seats come back."
+              },
+              {
+                "text": "Remove holds. The first person who pays gets the seat.",
+                "reply": "Several people can pay for seat 12 at the same time. All but one then need a refund."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s27_0004",
+      "type": "driveAgent",
+      "unitId": "s27",
+      "concepts": [
+        "waiting-room"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Architecture Blog: Build a virtual waiting room",
+          "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+        }
+      ],
+      "explanation": "A closed door behind the line, and one number per account. Without both, the line is easy to cheat.",
+      "payload": {
+        "task": "A test of the waiting room with real people.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "inside: 4,300 people\nfrom the waiting room: 500\nfrom a shared link: 3,800"
+              }
+            ],
+            "question": "What do you ask the agent to change?",
+            "choices": [
+              {
+                "text": "Let the waiting room send in fewer people.",
+                "reply": "The 3,800 from the link are still inside. Now honest people wait longer."
+              },
+              {
+                "text": "Refuse booking requests that have no valid pass.",
+                "reply": "The shared link now leads back to the waiting room."
+              },
+              {
+                "text": "Change the address of the booking page each hour.",
+                "reply": "The new address is shared in a parents' chat after two minutes."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The room opens at 8:00. One script has joined 10,000 times already."
+              }
+            ],
+            "choices": [
+              {
+                "text": "One number per account, then a random order at 9:00.",
+                "reply": "This account now has 1 number, like each parent. Fake accounts need a check of their own."
+              },
+              {
+                "text": "First come, first served. The script was early.",
+                "reply": "The script gets the first 10,000 numbers. There are 3,000 places."
+              },
+              {
+                "text": "Open the waiting room at 6:00, so parents can be early too.",
+                "reply": "Parents get up at 6:00, and the script is still faster."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s27_0005",
+      "type": "driveAgent",
+      "unitId": "s27",
+      "concepts": [
+        "ledger"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: Refund and cancel payments",
+          "url": "https://docs.stripe.com/refunds"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        },
+        {
+          "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+          "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+        }
+      ],
+      "explanation": "Use one key for each refund, however often it is sent, and one new row for each thing that happens, including a failure.",
+      "payload": {
+        "task": "The agent adds a refund button for the staff of the music school.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "refund $30, 14:02:11\nrefund $30, 14:02:12\npayment was $90"
+              },
+              {
+                "kind": "says",
+                "text": "Somebody clicked twice. Both refunds went through."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Reject refunds that are higher than the payment.",
+                "reply": "A good rule, but 30 + 30 is less than 90. Both still go through."
+              },
+              {
+                "text": "Block the button for one full second after each click.",
+                "reply": "That stops fast clicks. A retry after a lost answer still pays twice."
+              },
+              {
+                "text": "Make one key per refund form. Each click sends it.",
+                "reply": "The second click sends the same key, so the provider returns the first result. One refund."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "4 days later: refund R7 failed\nreason: account closed\nledger: row 2, -30"
+              }
+            ],
+            "question": "The money came back to the school. What now?",
+            "choices": [
+              {
+                "text": "Leave it. The school has done its part.",
+                "reply": "The customer has no money, and the ledger says they do."
+              },
+              {
+                "text": "Delete row 2, because the refund never happened.",
+                "reply": "The balance is right, but nobody can see that a refund was tried."
+              },
+              {
+                "text": "Add a row with +30 and pay back another way.",
+                "reply": "The ledger tells the whole story, and the customer still gets the money."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s27_0006",
+      "type": "driveAgent",
+      "unitId": "s27",
+      "concepts": [
+        "holds"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        },
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        },
+        {
+          "label": "Stripe Docs: Refund and cancel payments",
+          "url": "https://docs.stripe.com/refunds"
+        }
+      ],
+      "explanation": "Late and unknown payments are normal on a busy day. Decide in advance what the system does with them.",
+      "payload": {
+        "task": "10:12. The sale is running.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "seat 340: hold ended at 10:10\nresold to Mia at 10:11\npayment by Jon arrived at 10:12"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Refund Jon, with a key, and offer another seat.",
+                "reply": "One owner per seat. Jon gets his money back and has a new choice."
+              },
+              {
+                "text": "Keep the money and wait until Jon writes to you.",
+                "reply": "Jon paid and has nothing. He asks his bank to take the money back."
+              },
+              {
+                "text": "Give Jon the seat. He was first.",
+                "reply": "Mia has a valid ticket for the same seat. Two people meet at seat 340."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "payment 7781: no answer\nlast state: processing\nhold ends in 4 minutes"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Mark it as sold, because most payments work.",
+                "reply": "Some do not. Then a seat is given away for free."
+              },
+              {
+                "text": "Set it to failed and charge again with a new key.",
+                "reply": "The first charge had worked. The fan pays twice."
+              },
+              {
+                "text": "Ask again with the same key and keep the state.",
+                "reply": "The provider returns \"paid\". One charge, one ticket."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_s27_0001",
+      "type": "multipleChoice",
+      "unitId": "s27",
+      "concepts": [
+        "token-bucket"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "MDN: 429 Too Many Requests",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "AWS Docs: API Gateway request throttling",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+        }
+      ],
+      "explanation": "10 tokens / 5 a second = 2 seconds. After 4 seconds the bucket would be full.",
+      "payload": {
+        "prompt": "A bucket holds 20 tokens and gets 5 new ones each second. It is empty now. How soon can a customer send 10 requests at once?",
+        "options": [
+          "After 2 seconds",
+          "After 10 seconds",
+          "After 4 seconds"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s27_0002",
+      "type": "multipleChoice",
+      "unitId": "s27",
+      "concepts": [
+        "payment-states"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: How Payment Intents work",
+          "url": "https://docs.stripe.com/payments/paymentintents/lifecycle"
+        }
+      ],
+      "explanation": "Some bank payments take days. It has not failed, but the money is not certain yet.",
+      "payload": {
+        "prompt": "A customer paid by bank debit. The state has been \"processing\" since yesterday. What should the app show?",
+        "options": [
+          "\"We are waiting for your bank and will write to you.\"",
+          "\"You have paid. Your place is confirmed. See you soon!\"",
+          "\"Your payment has failed. Please pay again now.\""
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s27_0003",
+      "type": "multipleChoice",
+      "unitId": "s27",
+      "concepts": [
+        "holds"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: Refund and cancel payments",
+          "url": "https://docs.stripe.com/refunds"
+        }
+      ],
+      "explanation": "Cleo has a valid ticket. A late payment needs a planned answer, and the system can start the refund by itself.",
+      "payload": {
+        "prompt": "Ben's hold ended at 10:10. Cleo bought the seat at 10:11. Ben's payment arrives at 10:12. What should the system do?",
+        "options": [
+          "Give Ben his money back and offer another seat",
+          "Give Ben the seat, because he chose it before Cleo",
+          "Confirm both, and let the crew sort it out on the boat"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s27_0004",
+      "type": "multipleChoice",
+      "unitId": "s27",
+      "concepts": [
+        "waiting-room"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "AWS Compute Blog: Introducing AWS Virtual Waiting Room",
+          "url": "https://aws.amazon.com/blogs/compute/introducing-aws-virtual-waiting-room/"
+        },
+        {
+          "label": "AWS Architecture Blog: A virtual waiting room at SeatGeek",
+          "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+        }
+      ],
+      "explanation": "2,500 - 700 = 1,800 people are in front of you. 1,800 / 100 = 18 minutes.",
+      "payload": {
+        "prompt": "100 people may enter per minute. The screen says \"now calling 700\". Your number is 2,500. About how long do you wait?",
+        "options": [
+          "25 minutes",
+          "7 minutes",
+          "18 minutes"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "mc_s27_0005",
+      "type": "multipleChoice",
+      "unitId": "s27",
+      "concepts": [
+        "ledger"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: Refund and cancel payments",
+          "url": "https://docs.stripe.com/refunds"
+        }
+      ],
+      "explanation": "120 - 50 - 30 = 40. The limit is for all refunds of a payment together.",
+      "payload": {
+        "prompt": "A customer paid $120. You have refunded $50 and then $30. What is the most you can still refund?",
+        "options": [
+          "$40",
+          "$120",
+          "$70"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "ord_s27_0001",
+      "type": "orderSteps",
+      "unitId": "s27",
+      "concepts": [
+        "payment-states"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        },
+        {
+          "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+          "url": "https://docs.stripe.com/webhooks"
+        }
+      ],
+      "explanation": "Save the key before you send the charge. Then you can ask again even if your server crashes in between.",
+      "payload": {
+        "prompt": "Put the life of one payment in order.",
+        "items": [
+          "Send the charge with that key",
+          "Mark it as \"paid\"",
+          "Give the place",
+          "Save it as \"created\", with a key",
+          "Receive the webhook",
+          "Check the signature"
+        ],
+        "correctOrder": [
+          3,
+          0,
+          4,
+          5,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "ord_s27_0002",
+      "type": "orderSteps",
+      "unitId": "s27",
+      "concepts": [
+        "waiting-room"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Architecture Blog: Build a virtual waiting room",
+          "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+        }
+      ],
+      "explanation": "The pass comes at the end of the wait. When a person leaves, or a pass runs out, there is room for the next one.",
+      "payload": {
+        "prompt": "Put the way of one parent in order.",
+        "items": [
+          "Open the page and get a number",
+          "Leave, so the next person can enter",
+          "Book a place with the pass",
+          "Wait until the number is called",
+          "Get a pass"
+        ],
+        "correctOrder": [
+          0,
+          3,
+          4,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "po_s27_0001",
+      "type": "predictOutput",
+      "unitId": "s27",
+      "concepts": [
+        "token-bucket"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "MDN: 429 Too Many Requests",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "AWS Docs: API Gateway request throttling",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+        }
+      ],
+      "explanation": "Three tokens allow three requests, and the fourth gets 429. After 2 seconds there are tokens again.",
+      "payload": {
+        "code": [
+          "let tokens = 3; // the bucket holds 3",
+          "function ask() {",
+          "  if (tokens === 0) return 429;",
+          "  tokens = tokens - 1;",
+          "  return 200;",
+          "}",
+          "const out = [ask(), ask(), ask(), ask()];",
+          "tokens = tokens + 2; // 2 seconds pass",
+          "out.push(ask());",
+          "console.log(out.join(\" \"));"
+        ],
+        "options": [
+          "200 200 200 200 200",
+          "200 200 200 429 429",
+          "200 200 200 429 200"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "po_s27_0002",
+      "type": "predictOutput",
+      "unitId": "s27",
+      "concepts": [
+        "holds"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        }
+      ],
+      "explanation": "Checking and taking happen in one uninterrupted step here, so Ben sees Ana's hold. In a database, one UPDATE with the check inside does the same.",
+      "payload": {
+        "code": [
+          "const seat = { state: \"free\" };",
+          "function take(name) {",
+          "  if (seat.state !== \"free\") return \"taken\";",
+          "  seat.state = \"held\";",
+          "  seat.holder = name;",
+          "  return \"yours\";",
+          "}",
+          "console.log(take(\"Ana\"), take(\"Ben\"));"
+        ],
+        "options": [
+          "yours taken",
+          "yours yours",
+          "taken yours"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "rq_s27_0001",
+      "type": "runQuery",
+      "unitId": "s27",
+      "concepts": [
+        "payment-states"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: Process undelivered events",
+          "url": "https://docs.stripe.com/webhooks/process-undelivered-events"
+        }
+      ],
+      "explanation": "<> means \"is different from\". 502 was paid without the school knowing, and 504 has a place without money.",
+      "payload": {
+        "prompt": "It is night. Complete the query that finds payments where the school and the provider disagree.",
+        "tables": [
+          {
+            "name": "school",
+            "columns": [
+              "id",
+              "state"
+            ],
+            "rows": [
+              [
+                "501",
+                "paid"
+              ],
+              [
+                "502",
+                "processing"
+              ],
+              [
+                "503",
+                "failed"
+              ],
+              [
+                "504",
+                "paid"
+              ]
+            ]
+          },
+          {
+            "name": "provider",
+            "columns": [
+              "id",
+              "state"
+            ],
+            "rows": [
+              [
+                "501",
+                "paid"
+              ],
+              [
+                "502",
+                "paid"
+              ],
+              [
+                "503",
+                "failed"
+              ],
+              [
+                "504",
+                "failed"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT school.id, school.state AS school,",
+          "  provider.state AS provider",
+          "FROM school",
+          "JOIN provider ON provider.id = school.id",
+          "WHERE {{0}}",
+          "ORDER BY school.id;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "school.state = 'processing'",
+              "school.state <> provider.state",
+              "school.state = provider.state"
+            ]
+          }
+        ],
+        "answer": [
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0
+            ],
+            "columns": [
+              "id",
+              "school",
+              "provider"
+            ],
+            "rows": [
+              [
+                "502",
+                "processing",
+                "paid"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1
+            ],
+            "columns": [
+              "id",
+              "school",
+              "provider"
+            ],
+            "rows": [
+              [
+                "502",
+                "processing",
+                "paid"
+              ],
+              [
+                "504",
+                "paid",
+                "failed"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2
+            ],
+            "columns": [
+              "id",
+              "school",
+              "provider"
+            ],
+            "rows": [
+              [
+                "501",
+                "paid",
+                "paid"
+              ],
+              [
+                "503",
+                "failed",
+                "failed"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s27_0002",
+      "type": "runQuery",
+      "unitId": "s27",
+      "concepts": [
+        "holds"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        },
+        {
+          "label": "Stripe Docs: Manage limited inventory",
+          "url": "https://docs.stripe.com/payments/checkout/managing-limited-inventory"
+        }
+      ],
+      "explanation": "Seat 14 is free, and the hold on seat 12 ended at 10:10. The hold on seat 13 is good for 5 more minutes.",
+      "payload": {
+        "prompt": "It is 10:15. Complete the query that lists the seats that can be sold now.",
+        "tables": [
+          {
+            "name": "seats",
+            "columns": [
+              "id",
+              "state",
+              "held_until"
+            ],
+            "rows": [
+              [
+                "11",
+                "sold",
+                "NULL"
+              ],
+              [
+                "12",
+                "held",
+                "10:10"
+              ],
+              [
+                "13",
+                "held",
+                "10:20"
+              ],
+              [
+                "14",
+                "free",
+                "NULL"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT id, state, held_until",
+          "FROM seats",
+          "WHERE state = 'free'",
+          "  OR (state = 'held' AND {{0}})",
+          "ORDER BY id;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "held_until IS NULL",
+              "held_until < '10:15'",
+              "held_until > '10:15'"
+            ]
+          }
+        ],
+        "answer": [
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0
+            ],
+            "columns": [
+              "id",
+              "state",
+              "held_until"
+            ],
+            "rows": [
+              [
+                "14",
+                "free",
+                "NULL"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1
+            ],
+            "columns": [
+              "id",
+              "state",
+              "held_until"
+            ],
+            "rows": [
+              [
+                "12",
+                "held",
+                "10:10"
+              ],
+              [
+                "14",
+                "free",
+                "NULL"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2
+            ],
+            "columns": [
+              "id",
+              "state",
+              "held_until"
+            ],
+            "rows": [
+              [
+                "13",
+                "held",
+                "10:20"
+              ],
+              [
+                "14",
+                "free",
+                "NULL"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s27_0003",
+      "type": "runQuery",
+      "unitId": "s27",
+      "concepts": [
+        "ledger"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+          "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+        },
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        }
+      ],
+      "explanation": "The sum includes the minus rows: 60 for booking 40, and 90 for booking 41. The history stays in the table.",
+      "payload": {
+        "prompt": "The school wants to know how much money is left from each booking. Complete the query.",
+        "tables": [
+          {
+            "name": "ledger",
+            "columns": [
+              "id",
+              "booking",
+              "amount",
+              "why"
+            ],
+            "rows": [
+              [
+                "1",
+                "40",
+                "90",
+                "paid"
+              ],
+              [
+                "2",
+                "40",
+                "-30",
+                "refund"
+              ],
+              [
+                "3",
+                "41",
+                "900",
+                "paid"
+              ],
+              [
+                "4",
+                "41",
+                "-900",
+                "mistake"
+              ],
+              [
+                "5",
+                "41",
+                "90",
+                "paid"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT booking, {{0}} AS balance",
+          "FROM ledger",
+          "GROUP BY booking",
+          "ORDER BY booking;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "COUNT(amount)",
+              "SUM(amount)",
+              "MAX(amount)"
+            ]
+          }
+        ],
+        "answer": [
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0
+            ],
+            "columns": [
+              "booking",
+              "balance"
+            ],
+            "rows": [
+              [
+                "40",
+                "2"
+              ],
+              [
+                "41",
+                "3"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1
+            ],
+            "columns": [
+              "booking",
+              "balance"
+            ],
+            "rows": [
+              [
+                "40",
+                "60"
+              ],
+              [
+                "41",
+                "90"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2
+            ],
+            "columns": [
+              "booking",
+              "balance"
+            ],
+            "rows": [
+              [
+                "40",
+                "90"
+              ],
+              [
+                "41",
+                "900"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s27_0004",
+      "type": "runQuery",
+      "unitId": "s27",
+      "concepts": [
+        "holds"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+          "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+        },
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        }
+      ],
+      "explanation": "HAVING keeps the fans with money left: Mia gets 80 and Eva gets 50. For Jon the sum is 0, because he already has his money.",
+      "payload": {
+        "prompt": "18:00. The singer is ill, and the concert is canceled. Complete the query: who still gets money back, and how much?",
+        "tables": [
+          {
+            "name": "ledger",
+            "columns": [
+              "id",
+              "fan",
+              "amount",
+              "why"
+            ],
+            "rows": [
+              [
+                "1",
+                "Mia",
+                "80",
+                "paid"
+              ],
+              [
+                "2",
+                "Jon",
+                "80",
+                "paid"
+              ],
+              [
+                "3",
+                "Jon",
+                "-80",
+                "late_payment"
+              ],
+              [
+                "4",
+                "Eva",
+                "80",
+                "paid"
+              ],
+              [
+                "5",
+                "Eva",
+                "-30",
+                "worse_view"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT fan, SUM(amount) AS owed",
+          "FROM ledger",
+          "GROUP BY fan",
+          "HAVING {{0}}",
+          "ORDER BY fan;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "COUNT(*) > 1",
+              "SUM(amount) = 0",
+              "SUM(amount) > 0"
+            ]
+          }
+        ],
+        "answer": [
+          2
+        ],
+        "results": [
+          {
+            "picks": [
+              0
+            ],
+            "columns": [
+              "fan",
+              "owed"
+            ],
+            "rows": [
+              [
+                "Eva",
+                "50"
+              ],
+              [
+                "Jon",
+                "0"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1
+            ],
+            "columns": [
+              "fan",
+              "owed"
+            ],
+            "rows": [
+              [
+                "Jon",
+                "0"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2
+            ],
+            "columns": [
+              "fan",
+              "owed"
+            ],
+            "rows": [
+              [
+                "Eva",
+                "50"
+              ],
+              [
+                "Mia",
+                "80"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s27_0001",
+      "type": "systemDesign",
+      "unitId": "s27",
+      "concepts": [
+        "token-bucket"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "MDN: 429 Too Many Requests",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "AWS Docs: API Gateway request throttling",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+        },
+        {
+          "label": "Redis Docs: Token bucket rate limiter",
+          "url": "https://redis.io/docs/latest/develop/use-cases/rate-limiter/nodejs/"
+        }
+      ],
+      "explanation": "All servers take tokens from the same bucket, so it does not matter which server gets the request.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Each customer may send 5 requests a second. Choose where the 4 servers keep the tokens.",
+        "facts": [
+          "4 servers share the traffic",
+          "The limit is for all servers together"
+        ],
+        "nodes": [
+          {
+            "id": "c",
+            "kind": "client",
+            "label": "Customers"
+          },
+          {
+            "id": "l",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "4 servers"
+          },
+          {
+            "id": "s1",
+            "label": "Tokens of each customer",
+            "accepted": [
+              "sh"
+            ],
+            "ifWrong": "The servers have no tokens to check, so there is no limit.",
+            "ifWrongBy": [
+              {
+                "component": "own",
+                "note": "Each server counts alone. A customer can get up to 4 x 5 = 20 a second."
+              },
+              {
+                "component": "q",
+                "note": "A queue keeps the requests for later. It does not say who has used up the limit."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Weather data"
+          }
+        ],
+        "rows": [
+          [
+            "c"
+          ],
+          [
+            "l"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1",
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "c",
+            "to": "l"
+          },
+          {
+            "from": "l",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s",
+            "to": "d"
+          }
+        ],
+        "components": [
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue"
+          },
+          {
+            "id": "sh",
+            "kind": "cache",
+            "label": "Shared store"
+          },
+          {
+            "id": "own",
+            "kind": "file",
+            "label": "Memory of each server"
+          }
+        ],
+        "path": [
+          {
+            "node": "c",
+            "note": "Sends request 6 in this second"
+          },
+          {
+            "node": "l",
+            "note": "Picks any server"
+          },
+          {
+            "node": "s",
+            "note": "Asks for a token"
+          },
+          {
+            "node": "s1",
+            "note": "This bucket is empty"
+          },
+          {
+            "node": "s",
+            "note": "Answers 429, Retry-After: 1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s27_0002",
+      "type": "systemDesign",
+      "unitId": "s27",
+      "concepts": [
+        "token-bucket"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: 429 Too Many Requests",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+        },
+        {
+          "label": "AWS Docs: API Gateway request throttling",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+        }
+      ],
+      "explanation": "App B ignores Retry-After and sends 10 times the limit, so most of its requests get 429. It has to wait as told and send fewer.",
+      "payload": {
+        "mode": "find",
+        "prompt": "One customer gets 429 all day long. Tap the box that has to change.",
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "client",
+            "label": "App A",
+            "detail": "2 requests a second"
+          },
+          {
+            "id": "b",
+            "kind": "client",
+            "label": "App B",
+            "detail": "50 a second, retries at once after 429"
+          },
+          {
+            "id": "l",
+            "kind": "gateway",
+            "label": "Rate limiter",
+            "detail": "5 a second for each app"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Weather API",
+            "detail": "30% busy"
+          }
+        ],
+        "rows": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "l"
+          ],
+          [
+            "s"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "l"
+          },
+          {
+            "from": "b",
+            "to": "l"
+          },
+          {
+            "from": "l",
+            "to": "s"
+          }
+        ],
+        "answerNodeIds": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "sd_s27_0003",
+      "type": "systemDesign",
+      "unitId": "s27",
+      "concepts": [
+        "payment-states"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+          "url": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "label": "Stripe Docs: Process undelivered events",
+          "url": "https://docs.stripe.com/webhooks/process-undelivered-events"
+        }
+      ],
+      "explanation": "The signature check blocks fake messages. The comparison finds real messages that never arrived.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Finish the part that learns about payments. It must not believe fake messages, and it must notice lost ones.",
+        "facts": [
+          "Anybody can send a request to your webhook address",
+          "Some webhooks never reached you last night"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Payment provider"
+          },
+          {
+            "id": "s1",
+            "label": "For each webhook",
+            "accepted": [
+              "sig"
+            ],
+            "ifWrong": "A stranger sends \"payment 504 is paid\" and gets a free course.",
+            "ifWrongBy": [
+              {
+                "component": "rec",
+                "note": "It finds differences at night. The fake message is believed until then."
+              },
+              {
+                "component": "lim",
+                "note": "It limits how many messages arrive. One fake message is enough."
+              },
+              {
+                "component": "cch",
+                "note": "It keeps copies. It cannot tell who sent a message."
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "Once each night",
+            "accepted": [
+              "rec"
+            ],
+            "ifWrong": "Payments with a lost webhook stay on \"processing\".",
+            "ifWrongBy": [
+              {
+                "component": "sig",
+                "note": "It checks messages that arrive. It cannot see the ones that got lost."
+              },
+              {
+                "component": "lim",
+                "note": "It counts requests. It does not know which payments are missing."
+              },
+              {
+                "component": "cch",
+                "note": "It keeps copies of what you know. The missing payments are not in it."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Payments"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s1",
+            "s2"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "d"
+          },
+          {
+            "from": "p",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "d"
+          }
+        ],
+        "components": [
+          {
+            "id": "rec",
+            "kind": "worker",
+            "label": "List comparison"
+          },
+          {
+            "id": "cch",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "lim",
+            "kind": "gateway",
+            "label": "Rate limiter"
+          },
+          {
+            "id": "sig",
+            "kind": "key",
+            "label": "Signature check"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Webhook: payment 501 is paid"
+          },
+          {
+            "node": "s1",
+            "note": "The signature is right"
+          },
+          {
+            "node": "d",
+            "note": "501 is now \"paid\""
+          },
+          {
+            "node": "s2",
+            "note": "At night: compares both lists"
+          },
+          {
+            "node": "p",
+            "note": "Its list says 502 was paid too"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s27_0004",
+      "type": "systemDesign",
+      "unitId": "s27",
+      "concepts": [
+        "holds"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        }
+      ],
+      "explanation": "The map is a copy, and it may be a little old. That is acceptable, because the database decides when somebody takes a seat.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The seat map shows seat 12 as free. Each person who taps it reads \"Sorry, taken\". Tap the box with the old information.",
+        "nodes": [
+          {
+            "id": "b",
+            "kind": "client",
+            "label": "Buyers"
+          },
+          {
+            "id": "m",
+            "kind": "cache",
+            "label": "Seat map",
+            "detail": "copy, 20 seconds old"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Tour server"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Seats",
+            "detail": "seat 12: held"
+          }
+        ],
+        "rows": [
+          [
+            "b"
+          ],
+          [
+            "m",
+            "s"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "b",
+            "to": "m"
+          },
+          {
+            "from": "b",
+            "to": "s"
+          },
+          {
+            "from": "m",
+            "to": "d",
+            "dashed": true
+          },
+          {
+            "from": "s",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "m"
+        ]
+      }
+    },
+    {
+      "id": "sd_s27_0005",
+      "type": "systemDesign",
+      "unitId": "s27",
+      "concepts": [
+        "waiting-room"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "AWS Architecture Blog: Build a virtual waiting room",
+          "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+        }
+      ],
+      "explanation": "The waiting room controls how many people enter. The pass check makes sure that the line cannot be skipped.",
+      "payload": {
+        "mode": "build",
+        "prompt": "60,000 parents come at 9:00. Protect the booking site, and make sure that nobody can skip the line.",
+        "facts": [
+          "The site can handle 500 people at once",
+          "The address of the booking page is known"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Parents"
+          },
+          {
+            "id": "s1",
+            "label": "Catches the rush",
+            "accepted": [
+              "room"
+            ],
+            "ifWrong": "All 60,000 reach the site in the first minute.",
+            "ifWrongBy": [
+              {
+                "component": "pass",
+                "note": "Nobody has a pass yet, because nothing hands them out in order."
+              },
+              {
+                "component": "srv",
+                "note": "Now there is room for 1,000. But 60,000 are coming."
+              },
+              {
+                "component": "rep",
+                "note": "It takes over some database reads. The site still gets all 60,000."
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "For each request",
+            "accepted": [
+              "pass"
+            ],
+            "ifWrong": "People share the direct link and walk past the line.",
+            "ifWrongBy": [
+              {
+                "component": "room",
+                "note": "A line only works if the door behind it is closed for everybody else."
+              },
+              {
+                "component": "srv",
+                "note": "It answers people who skipped the line, too."
+              },
+              {
+                "component": "rep",
+                "note": "It copies the database. It does not check who may enter."
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Booking site",
+            "detail": "500 at once"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Places"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "s"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "d"
+          }
+        ],
+        "components": [
+          {
+            "id": "pass",
+            "kind": "key",
+            "label": "Pass check"
+          },
+          {
+            "id": "srv",
+            "kind": "server",
+            "label": "One more server"
+          },
+          {
+            "id": "room",
+            "kind": "queue",
+            "label": "Waiting room"
+          },
+          {
+            "id": "rep",
+            "kind": "replica",
+            "label": "Read replica"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Open the page at 9:00"
+          },
+          {
+            "node": "s1",
+            "note": "Gives numbers, lets in 100 a minute"
+          },
+          {
+            "node": "s2",
+            "note": "This pass is valid until 9:20"
+          },
+          {
+            "node": "s",
+            "note": "Shows the free places"
+          },
+          {
+            "node": "d",
+            "note": "One place is booked"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s27_0006",
+      "type": "systemDesign",
+      "unitId": "s27",
+      "concepts": [
+        "waiting-room"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Compute Blog: Introducing AWS Virtual Waiting Room",
+          "url": "https://aws.amazon.com/blogs/compute/introducing-aws-virtual-waiting-room/"
+        },
+        {
+          "label": "AWS Architecture Blog: A virtual waiting room at SeatGeek",
+          "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+        }
+      ],
+      "explanation": "About 100 people leave each minute, but 300 enter. The number inside keeps growing until the entry rate goes down.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The booking site gets slower each minute. About 100 people a minute finish and leave. Tap the box with the wrong setting.",
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Parents",
+            "detail": "40,000 waiting"
+          },
+          {
+            "id": "w",
+            "kind": "queue",
+            "label": "Waiting room",
+            "detail": "lets in 300 a minute"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Booking site",
+            "detail": "made for 500, 1,100 inside"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Places",
+            "detail": "90% busy"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "w"
+          ],
+          [
+            "s"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "w"
+          },
+          {
+            "from": "w",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "w"
+        ]
+      }
+    },
+    {
+      "id": "sd_s27_0007",
+      "type": "systemDesign",
+      "unitId": "s27",
+      "concepts": [
+        "ledger"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+          "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+        },
+        {
+          "label": "Stripe Docs: Refund and cancel payments",
+          "url": "https://docs.stripe.com/refunds"
+        }
+      ],
+      "explanation": "The report only adds up what the ledger contains. Comparing the ledger with the provider's list finds such gaps.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A customer has received a refund of $30, but the balance in the school's report is $30 too high. Tap the box where a row is missing.",
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "client",
+            "label": "Staff app",
+            "detail": "refund R9 requested"
+          },
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Payment provider",
+            "detail": "refund R9 done"
+          },
+          {
+            "id": "l",
+            "kind": "database",
+            "label": "Ledger",
+            "detail": "no row for R9"
+          },
+          {
+            "id": "r",
+            "kind": "file",
+            "label": "Report",
+            "detail": "adds up the ledger"
+          }
+        ],
+        "rows": [
+          [
+            "a"
+          ],
+          [
+            "p",
+            "l"
+          ],
+          [
+            "r"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "p"
+          },
+          {
+            "from": "p",
+            "to": "l"
+          },
+          {
+            "from": "l",
+            "to": "r"
+          }
+        ],
+        "answerNodeIds": [
+          "l"
+        ]
+      }
+    },
+    {
+      "id": "sd_s27_0008",
+      "type": "systemDesign",
+      "unitId": "s27",
+      "concepts": [
+        "holds"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        },
+        {
+          "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+          "url": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "label": "AWS Architecture Blog: Build a virtual waiting room",
+          "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+        },
+        {
+          "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+          "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+        }
+      ],
+      "explanation": "A line for the crowd, one row that decides about each seat, and a checked message that the money is there.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Design the sale. Fill the three empty places.",
+        "facts": [
+          "The ticket server can handle 800 people at once",
+          "Each seat is sold once",
+          "Fans may close the page after paying"
+        ],
+        "nodes": [
+          {
+            "id": "f",
+            "kind": "client",
+            "label": "80,000 fans"
+          },
+          {
+            "id": "s1",
+            "label": "Before the server",
+            "accepted": [
+              "room"
+            ],
+            "ifWrong": "80,000 fans reach a server that can handle 800.",
+            "ifWrongBy": [
+              {
+                "component": "hold",
+                "note": "The rows decide about seats. The crowd still arrives all at once."
+              },
+              {
+                "component": "hook",
+                "note": "It reports payments. It does not slow down a crowd."
+              },
+              {
+                "component": "map",
+                "note": "The map loads fast. Then 80,000 fans still try to book."
+              },
+              {
+                "component": "thx",
+                "note": "It comes after the sale. The rush comes before it."
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Ticket server"
+          },
+          {
+            "id": "s2",
+            "label": "Who gets seat 12?",
+            "accepted": [
+              "hold"
+            ],
+            "ifWrong": "Two fans buy seat 12, and both have a receipt.",
+            "ifWrongBy": [
+              {
+                "component": "room",
+                "note": "It decides who enters, not who gets which seat."
+              },
+              {
+                "component": "hook",
+                "note": "It says that somebody paid. Two fans could still have the same seat."
+              },
+              {
+                "component": "map",
+                "note": "The copy can be old. It says \"free\" to two fans."
+              },
+              {
+                "component": "thx",
+                "note": "A page on a phone cannot decide who owns a seat."
+              }
+            ]
+          },
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Payment provider"
+          },
+          {
+            "id": "s3",
+            "label": "Is it paid?",
+            "accepted": [
+              "hook"
+            ],
+            "ifWrong": "You do not learn that a fan has paid.",
+            "ifWrongBy": [
+              {
+                "component": "room",
+                "note": "It is in front of the sale. It does not see the money."
+              },
+              {
+                "component": "hold",
+                "note": "It knows who has the seat, not whether the bank has paid."
+              },
+              {
+                "component": "map",
+                "note": "It shows seats. It knows nothing about money."
+              },
+              {
+                "component": "thx",
+                "note": "Fans who close the page would lose their paid seat."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "f"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s2",
+            "p"
+          ],
+          [
+            "s3"
+          ]
+        ],
+        "links": [
+          {
+            "from": "f",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s2"
+          },
+          {
+            "from": "s",
+            "to": "p"
+          },
+          {
+            "from": "p",
+            "to": "s3"
+          },
+          {
+            "from": "s3",
+            "to": "s2"
+          }
+        ],
+        "components": [
+          {
+            "id": "room",
+            "kind": "queue",
+            "label": "Waiting room"
+          },
+          {
+            "id": "hook",
+            "kind": "key",
+            "label": "Checked webhook"
+          },
+          {
+            "id": "map",
+            "kind": "cache",
+            "label": "Copy of the seat map"
+          },
+          {
+            "id": "thx",
+            "kind": "client",
+            "label": "Thank you page"
+          },
+          {
+            "id": "hold",
+            "kind": "database",
+            "label": "Seat rows with holds"
+          }
+        ],
+        "path": [
+          {
+            "node": "f",
+            "note": "10:00, everybody clicks"
+          },
+          {
+            "node": "s1",
+            "note": "Lets in as many as leave"
+          },
+          {
+            "node": "s",
+            "note": "A fan wants seat 12"
+          },
+          {
+            "node": "s2",
+            "note": "One command: held until 10:10"
+          },
+          {
+            "node": "s",
+            "note": "Starts the payment with a key"
+          },
+          {
+            "node": "p",
+            "note": "Charges the card"
+          },
+          {
+            "node": "s3",
+            "note": "The signature is right: it is paid"
+          },
+          {
+            "node": "s2",
+            "note": "Seat 12 is sold"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s27_0001",
+      "type": "teachCard",
+      "unitId": "s27",
+      "concepts": [
+        "token-bucket"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN: 429 Too Many Requests",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+        },
+        {
+          "label": "Azure Architecture: Throttling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+        },
+        {
+          "label": "AWS Docs: API Gateway request throttling",
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+        },
+        {
+          "label": "Redis Docs: Token bucket rate limiter",
+          "url": "https://redis.io/docs/latest/develop/use-cases/rate-limiter/nodejs/"
+        }
+      ],
+      "payload": {
+        "title": "Design a rate limiter",
+        "body": "You sell weather data to other apps. A rate limiter decides how many requests each customer may send. Start with what it must do.",
+        "steps": [
+          {
+            "text": "Write down the numbers first. A normal app needs short bursts, but one script must not take everything.",
+            "table": {
+              "columns": [
+                "Customer",
+                "Sends"
+              ],
+              "rows": [
+                [
+                  "Normal app",
+                  "1 or 2 a second"
+                ],
+                [
+                  "App just opened",
+                  "15 at once"
+                ],
+                [
+                  "Broken script",
+                  "500 a second"
+                ]
+              ]
+            },
+            "highlight": [
+              2
+            ]
+          },
+          {
+            "text": "Token bucket: each customer has a bucket with up to 20 tokens. A request takes 1 token, and 5 new tokens arrive each second. Here an app sends 15 requests at once, then stops.",
+            "chart": {
+              "kind": "line",
+              "title": "Tokens left after a burst of 15",
+              "labels": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "xLabel": "Seconds after the burst",
+              "series": [
+                {
+                  "values": [
+                    5,
+                    10,
+                    15,
+                    20,
+                    20
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "20 - 15 = 5, then 5 more each second, up to 20"
+            }
+          },
+          {
+            "text": "An empty bucket means: too many requests. Answer with status 429. The header Retry-After says how many seconds to wait.",
+            "sequence": {
+              "actors": [
+                "Script",
+                "Weather API"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "request 21"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "429, Retry-After: 1",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "one second later: request"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "200, the weather",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "You run 4 servers. If each has its own bucket, a customer can get 4 times the limit. So keep the buckets in one shared store.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "c",
+                  "kind": "client",
+                  "label": "Customer"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "Server A"
+                },
+                {
+                  "id": "b",
+                  "kind": "server",
+                  "label": "Server B"
+                },
+                {
+                  "id": "k",
+                  "kind": "cache",
+                  "label": "Shared store",
+                  "detail": "one bucket per customer"
+                }
+              ],
+              "rows": [
+                [
+                  "c"
+                ],
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "k"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "c",
+                  "to": "a"
+                },
+                {
+                  "from": "c",
+                  "to": "b"
+                },
+                {
+                  "from": "a",
+                  "to": "k"
+                },
+                {
+                  "from": "b",
+                  "to": "k"
+                }
+              ],
+              "active": [
+                "k"
+              ]
+            }
+          },
+          {
+            "text": "Two servers can ask for the last token at the same moment. So the store must check and take the token in one single step."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s27_0002",
+      "type": "teachCard",
+      "unitId": "s27",
+      "concepts": [
+        "payment-states"
+      ],
+      "basedOn": [
+        {
+          "label": "Stripe Docs: How Payment Intents work",
+          "url": "https://docs.stripe.com/payments/paymentintents/lifecycle"
+        },
+        {
+          "label": "Stripe Docs: Payment status updates",
+          "url": "https://docs.stripe.com/payments/payment-intents/verifying-status"
+        },
+        {
+          "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+          "url": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        },
+        {
+          "label": "Stripe Docs: Process undelivered events",
+          "url": "https://docs.stripe.com/webhooks/process-undelivered-events"
+        }
+      ],
+      "payload": {
+        "title": "Design a payment",
+        "body": "A swim school sells courses for $120. Two rules: charge each customer once, and give a place only when the money is there. A company called a payment provider talks to the banks.",
+        "steps": [
+          {
+            "text": "A payment moves through states. \"Processing\" can take days for some bank payments. Not knowing is not the same as failed.",
+            "table": {
+              "columns": [
+                "State",
+                "What you do"
+              ],
+              "rows": [
+                [
+                  "Created",
+                  "wait for the customer"
+                ],
+                [
+                  "Processing",
+                  "wait for the bank"
+                ],
+                [
+                  "Paid",
+                  "give the place"
+                ],
+                [
+                  "Failed",
+                  "offer another try"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "The answer can get lost. So your server sends an idempotency key, a unique name for this payment. If it soon asks again with the same key, the provider returns the first result.",
+            "sequence": {
+              "actors": [
+                "School",
+                "Provider"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "charge $120, key k71"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "answer gets lost",
+                  "lost": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "charge $120, key k71"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "paid (still one charge)",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "A customer can close the page after paying. So the provider also calls your server: a webhook. Check its signature, or anybody could send you a fake \"paid\".",
+            "sequence": {
+              "actors": [
+                "Phone",
+                "School",
+                "Provider"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "pays, then closes the page"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "webhook: payment 501 is paid"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "200, received",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "Providers often send a missed webhook again, but one can still get lost. So compare your list with the list of the provider, for example each night. This is called reconciling.",
+            "table": {
+              "columns": [
+                "Payment",
+                "School",
+                "Provider"
+              ],
+              "rows": [
+                [
+                  "501",
+                  "paid",
+                  "paid"
+                ],
+                [
+                  "502",
+                  "processing",
+                  "paid"
+                ],
+                [
+                  "503",
+                  "failed",
+                  "failed"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "So there are three layers. The key stops double charges, the webhook brings the result, and the comparison finds what was missed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s27_0003",
+      "type": "teachCard",
+      "unitId": "s27",
+      "concepts": [
+        "holds"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        },
+        {
+          "label": "Stripe Docs: Manage limited inventory",
+          "url": "https://docs.stripe.com/payments/checkout/managing-limited-inventory"
+        }
+      ],
+      "payload": {
+        "title": "Design a seat sale",
+        "body": "A boat tour has 40 seats, and 900 people want one. Two rules: no seat is sold twice, and a seat that nobody pays for goes back on sale after 10 minutes.",
+        "steps": [
+          {
+            "text": "The classic mistake: look first, save later. Both people see \"free\", because the other one has not saved yet.",
+            "sequence": {
+              "actors": [
+                "Ana",
+                "Database",
+                "Ben"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "is seat 12 free?"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "yes",
+                  "dashed": true
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "is seat 12 free?"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "yes",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "save: Ana"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "save: Ben"
+                }
+              ]
+            }
+          },
+          {
+            "text": "Check and take in one command. The database lets one person change the row first. For the second, the check is made again and fails.",
+            "code": [
+              "UPDATE seats",
+              "SET state = 'held', holder = 'Ana'",
+              "WHERE id = 12 AND state = 'free';",
+              "-- 1 row changed: it is yours",
+              "-- 0 rows changed: somebody was faster"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          {
+            "text": "A hold keeps the seat while the person pays. It has an end time. Without one, people who leave would block seats for good.",
+            "flow": {
+              "items": [
+                "Free",
+                "Held until 10:10",
+                "Sold"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "No payment by 10:10? Then the seat counts as free again. Let the condition in the command also accept a hold whose time is over, so no clean-up has to run first.",
+            "table": {
+              "name": "seats",
+              "columns": [
+                "id",
+                "state",
+                "held_until"
+              ],
+              "rows": [
+                [
+                  "11",
+                  "sold",
+                  "NULL"
+                ],
+                [
+                  "12",
+                  "held",
+                  "10:10"
+                ],
+                [
+                  "13",
+                  "held",
+                  "10:20"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "One gap is left: a payment can arrive after the hold has ended. If the seat is gone by then, the system has to give the money back."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s27_0004",
+      "type": "teachCard",
+      "unitId": "s27",
+      "concepts": [
+        "waiting-room"
+      ],
+      "basedOn": [
+        {
+          "label": "AWS Architecture Blog: Build a virtual waiting room",
+          "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+        },
+        {
+          "label": "Cloudflare Blog: Waiting Room random queueing",
+          "url": "https://blog.cloudflare.com/waiting-room-random-queueing-and-custom-web-mobile-apps/"
+        },
+        {
+          "label": "AWS Compute Blog: Introducing AWS Virtual Waiting Room",
+          "url": "https://aws.amazon.com/blogs/compute/introducing-aws-virtual-waiting-room/"
+        }
+      ],
+      "payload": {
+        "title": "Design a waiting room",
+        "body": "A city offers 3,000 places in summer camps. Booking opens at 9:00, and 60,000 parents are ready to click. The booking site can handle 500 people at once.",
+        "steps": [
+          {
+            "text": "Compare the two numbers first. A few more servers will not close this gap, and the rush is over in an hour.",
+            "chart": {
+              "kind": "bar",
+              "title": "People at 9:00",
+              "labels": [
+                "Want to book",
+                "The site can handle"
+              ],
+              "series": [
+                {
+                  "values": [
+                    60000,
+                    500
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "Let people wait in front of the site, on a very simple page. It gives each person a number and shows the progress.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "p",
+                  "kind": "client",
+                  "label": "60,000 parents"
+                },
+                {
+                  "id": "w",
+                  "kind": "queue",
+                  "label": "Waiting room",
+                  "detail": "simple page, gives numbers"
+                },
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Booking site",
+                  "detail": "500 people inside"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Places"
+                }
+              ],
+              "rows": [
+                [
+                  "p"
+                ],
+                [
+                  "w"
+                ],
+                [
+                  "s"
+                ],
+                [
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "p",
+                  "to": "w"
+                },
+                {
+                  "from": "w",
+                  "to": "s"
+                },
+                {
+                  "from": "s",
+                  "to": "d"
+                }
+              ],
+              "active": [
+                "w"
+              ]
+            }
+          },
+          {
+            "text": "Let in as many people as leave. With 500 inside, and 5 minutes each, 100 people leave per minute. So 100 new people may enter per minute.",
+            "code": [
+              "500 people / 5 minutes",
+              "= 100 people a minute"
+            ]
+          },
+          {
+            "text": "Whoever is let in gets a pass: a signed token that ends after, say, 15 minutes. The site refuses requests without a valid pass. If not, people could use a direct link to skip the line.",
+            "flow": {
+              "items": [
+                "Number",
+                "Wait",
+                "Pass",
+                "Book"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "Which order is fair? After 9:00: first come, first served. For all who are already there at 9:00, a random order gives each the same chance, however fast their connection is."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s27_0005",
+      "type": "teachCard",
+      "unitId": "s27",
+      "concepts": [
+        "ledger"
+      ],
+      "basedOn": [
+        {
+          "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+          "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+        },
+        {
+          "label": "Stripe Docs: Refund and cancel payments",
+          "url": "https://docs.stripe.com/refunds"
+        }
+      ],
+      "payload": {
+        "title": "Design refunds",
+        "body": "A music school gives money back when a lesson is canceled. Later, somebody will ask: \"Why did we get only $60 from this booking?\" Your data has to answer that.",
+        "steps": [
+          {
+            "text": "If you change 90 to 60, the answer is gone. Nobody can see what was paid, what was returned, or when.",
+            "table": {
+              "name": "bookings",
+              "columns": [
+                "id",
+                "amount"
+              ],
+              "rows": [
+                [
+                  "40",
+                  "60"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "A ledger is a list of money movements where you only add rows. A refund is a new row with a minus. The balance is the sum: 90 - 30 = 60.",
+            "table": {
+              "name": "ledger",
+              "columns": [
+                "id",
+                "booking",
+                "amount",
+                "why"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "40",
+                  "90",
+                  "paid"
+                ],
+                [
+                  "2",
+                  "40",
+                  "-30",
+                  "lesson_canceled"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "A mistake is not erased either. Add a row that takes it back, then the right one. Here somebody typed 900 instead of 90.",
+            "table": {
+              "name": "ledger",
+              "columns": [
+                "id",
+                "booking",
+                "amount",
+                "why"
+              ],
+              "rows": [
+                [
+                  "3",
+                  "41",
+                  "900",
+                  "paid"
+                ],
+                [
+                  "4",
+                  "41",
+                  "-900",
+                  "typing_mistake"
+                ],
+                [
+                  "5",
+                  "41",
+                  "90",
+                  "paid"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "You can refund a part, and more than once. All refunds together must not be more than the payment.",
+            "chart": {
+              "kind": "parts",
+              "title": "A payment of $90",
+              "labels": [
+                "Refunded",
+                "Can still be refunded"
+              ],
+              "series": [
+                {
+                  "values": [
+                    30,
+                    60
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "90 - 30 = 60"
+            }
+          },
+          {
+            "text": "A refund has states, like a payment. It can take days, and in rare cases it fails, for example when a bank account is closed. A refund request needs its own key too, so that asking twice pays once."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s27_0006",
+      "type": "teachCard",
+      "unitId": "s27",
+      "concepts": [
+        "holds"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+        },
+        {
+          "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+          "url": "https://docs.stripe.com/webhooks"
+        },
+        {
+          "label": "AWS Architecture Blog: Build a virtual waiting room",
+          "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+        },
+        {
+          "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+          "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+        }
+      ],
+      "payload": {
+        "title": "Tickets at 10:00",
+        "body": "A hall has 2,000 seats, and 80,000 fans are waiting. You design the sale from the first click. By the evening, you will also need the refunds."
+      }
+    },
+    {
+      "id": "ttl_s27_0001",
+      "type": "tapTheLine",
+      "unitId": "s27",
+      "concepts": [
+        "ledger"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+          "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+        }
+      ],
+      "explanation": "It overwrites the 90. Add a new row with -30 instead, and the balance is 60 as well.",
+      "payload": {
+        "prompt": "A customer gets $30 back. Tap the line that destroys the history.",
+        "code": [
+          "const key = \"refund-\" + request.id;",
+          "await bank.refund(payment, 30, key);",
+          "await ledger.change(row1, { amount: 60 });",
+          "await mail.send(\"Your refund is coming\");"
+        ],
+        "answerLines": [
+          2
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "po_s36_0001",
+  "type": "predictOutput",
+  "unitId": "s36",
+  "concepts": [
+    "reconnect"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+    }
+  ],
+  "explanation": "The wait doubles each time. Math.min takes the smaller number, so it stops growing at 10.",
+  "payload": {
+    "code": [
+      "let wait = 1;",
+      "const waits = [];",
+      "for (let i = 0; i < 5; i++) {",
+      "  waits.push(wait);",
+      "  wait = Math.min(wait * 2, 10);",
+      "}",
+      "console.log(waits.join(\" \"));"
+    ],
+    "options": [
+      "1 2 4 8 10",
+      "1 2 4 8 16",
+      "2 4 8 10 10"
+    ],
+    "answerIndex": 0
+  }
+}

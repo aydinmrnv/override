@@ -1,0 +1,168 @@
+{
+  "id": "tc_s37_0003",
+  "type": "teachCard",
+  "unitId": "s37",
+  "concepts": [
+    "api-versions"
+  ],
+  "basedOn": [
+    {
+      "label": "Google AIP-180: Backwards compatibility",
+      "url": "https://google.aip.dev/180"
+    },
+    {
+      "label": "Azure Architecture: Web API design best practices",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+    }
+  ],
+  "payload": {
+    "title": "Old clients stay",
+    "body": "A client is a program that uses your API. You can change your server today. But old phone apps and other companies' programs may stay as they are for years.",
+    "steps": [
+      {
+        "text": "So before each change, ask: what will a client see that knows nothing about it?",
+        "table": {
+          "columns": [
+            "Change",
+            "Old client"
+          ],
+          "rows": [
+            [
+              "new optional field in the answer",
+              "usually fine"
+            ],
+            [
+              "extra address, old ones stay",
+              "fine"
+            ],
+            [
+              "field removed or renamed",
+              "breaks"
+            ],
+            [
+              "number becomes text",
+              "breaks"
+            ],
+            [
+              "optional input becomes required",
+              "breaks"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Even a new value can surprise. If a client only knows \"open\" and \"closed\", the new status \"paused\" may crash it.",
+        "code": [
+          "if (status === \"open\") showGreen();",
+          "else if (status === \"closed\") showRed();",
+          "else crash();"
+        ],
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "If you must break something, make a new version. Old clients keep /v1, new ones use /v2. Both can share the same code behind them.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "o",
+              "kind": "client",
+              "label": "Old apps"
+            },
+            {
+              "id": "n",
+              "kind": "client",
+              "label": "New apps"
+            },
+            {
+              "id": "a",
+              "kind": "gateway",
+              "label": "/v1",
+              "detail": "old format"
+            },
+            {
+              "id": "b",
+              "kind": "gateway",
+              "label": "/v2",
+              "detail": "new format"
+            },
+            {
+              "id": "c",
+              "kind": "server",
+              "label": "Booking code"
+            }
+          ],
+          "rows": [
+            [
+              "o",
+              "n"
+            ],
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "o",
+              "to": "a"
+            },
+            {
+              "from": "n",
+              "to": "b"
+            },
+            {
+              "from": "a",
+              "to": "c"
+            },
+            {
+              "from": "b",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "Later you can end the old version. Tell people a date, count who still uses it, and help the last ones to move.",
+        "chart": {
+          "kind": "line",
+          "title": "Calls to /v1 per day",
+          "unit": "calls",
+          "labels": [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun"
+          ],
+          "xLabel": "Month",
+          "series": [
+            {
+              "values": [
+                9000,
+                7000,
+                4000,
+                1500,
+                300,
+                0
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Two versions cost work: each fix may be needed twice. So prefer changes that only add something."
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "sd_s53_0002",
+  "type": "systemDesign",
+  "unitId": "s53",
+  "concepts": [
+    "trace-feature"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "label": "Claude Code Docs: Monorepos and large codebases",
+      "url": "https://code.claude.com/docs/en/large-codebases"
+    }
+  ],
+  "explanation": "booking.js does the coordination. It first asks places.js, then it saves.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A member books a class. Follow it through the code. Tap the parts in the order they are used. One part is used twice.",
+    "facts": [
+      "The app checks for a free place before it saves"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "file",
+        "label": "bookButton.js"
+      },
+      {
+        "id": "h",
+        "kind": "file",
+        "label": "booking.js"
+      },
+      {
+        "id": "r",
+        "kind": "file",
+        "label": "places.js",
+        "detail": "counts free places"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Bookings"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "h"
+      ],
+      [
+        "r",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "h"
+      },
+      {
+        "from": "h",
+        "to": "r"
+      },
+      {
+        "from": "h",
+        "to": "d"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "The member taps \"Book\""
+      },
+      {
+        "node": "h",
+        "note": "Receives the request"
+      },
+      {
+        "node": "r",
+        "note": "Two places are free"
+      },
+      {
+        "node": "h",
+        "note": "May go on"
+      },
+      {
+        "node": "d",
+        "note": "The booking is saved"
+      }
+    ]
+  }
+}

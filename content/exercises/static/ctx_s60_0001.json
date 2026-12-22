@@ -1,0 +1,87 @@
+{
+  "id": "ctx_s60_0001",
+  "type": "packContext",
+  "unitId": "s60",
+  "concepts": [
+    "test-cases"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "label": "Claude Docs: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "explanation": "Normal use, known failures, limits, and edge cases. A small, mixed set beats a large one that repeats itself.",
+  "payload": {
+    "prompt": "Build a first set for the help chat. Each case is one line. Pick the groups.",
+    "unit": "lines",
+    "budget": 40,
+    "items": [
+      {
+        "id": "i6",
+        "title": "300 ways to ask \"Where is my order?\"",
+        "detail": "More of the same",
+        "cost": 300,
+        "keep": "cut",
+        "why": "They all test the same thing, and they hide the other results."
+      },
+      {
+        "id": "i3",
+        "title": "6 questions where the answer is \"no\"",
+        "detail": "Limits",
+        "cost": 6,
+        "keep": "must",
+        "why": "They catch a bot that promises too much."
+      },
+      {
+        "id": "i2",
+        "title": "8 questions that got a bad answer",
+        "detail": "Known failures",
+        "cost": 8,
+        "keep": "must",
+        "why": "You see if a mistake is really gone, and if it returns."
+      },
+      {
+        "id": "i4",
+        "title": "6 odd ones: empty, very long, two wishes",
+        "detail": "Edge cases",
+        "cost": 6,
+        "keep": "must",
+        "why": "Many mistakes hide here."
+      },
+      {
+        "id": "i7",
+        "title": "25 questions from the user manual of a car",
+        "detail": "Another topic",
+        "cost": 25,
+        "keep": "cut",
+        "why": "Your customers buy phones. A good result here tells you nothing."
+      },
+      {
+        "id": "i1",
+        "title": "15 common questions from the log",
+        "detail": "Normal use",
+        "cost": 15,
+        "keep": "must",
+        "why": "Most people ask these. They have to work."
+      },
+      {
+        "id": "i5",
+        "title": "4 questions in Spanish",
+        "detail": "Other languages",
+        "cost": 4,
+        "keep": "ok",
+        "why": "Good if some of your customers write in Spanish."
+      }
+    ]
+  }
+}

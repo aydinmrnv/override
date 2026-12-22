@@ -1,0 +1,49 @@
+{
+  "id": "drv_s56_0002",
+  "type": "driveAgent",
+  "unitId": "s56",
+  "concepts": [
+    "change-descriptions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Engineering Practices: Writing good CL descriptions",
+      "url": "https://google.github.io/eng-practices/review/developer/cl-descriptions.html"
+    },
+    {
+      "label": "GitHub Docs: Helping others review your changes",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/getting-started/helping-others-review-your-changes"
+    }
+  ],
+  "explanation": "A description is a set of claims. Check them like the code, because the reviewer will rely on them.",
+  "payload": {
+    "task": "The agent wrote a description for its own pull request.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Title: Update seat logic\nBody: Improves seat handling.\nAll cases are tested."
+          }
+        ],
+        "question": "You look at the tests. There is one, for a single seat. What do you say?",
+        "choices": [
+          {
+            "text": "List the tests that exist, and say which problem this solves.",
+            "reply": "\"One test: a single seat. Group booking not tested.\" Now everyone can see the gap."
+          },
+          {
+            "text": "Remove the line about the tests, and send the rest to the reviewer.",
+            "reply": "No false claim now. But the reviewer still does not know what it is for."
+          },
+          {
+            "text": "It reads well. Send it to the reviewer.",
+            "reply": "The reviewer trusts \"all cases\" and skips the group booking. It is broken."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

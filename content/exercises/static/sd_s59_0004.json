@@ -1,0 +1,81 @@
+{
+  "id": "sd_s59_0004",
+  "type": "systemDesign",
+  "unitId": "s59",
+  "concepts": [
+    "chunking"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Chunk large documents for RAG",
+      "url": "https://learn.microsoft.com/azure/search/vector-search-how-to-chunk-documents"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    }
+  ],
+  "explanation": "The cutter split the sentence. The search then found one half, and the model never saw the other.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Members hear: \"You can cancel any month.\" The exception is in the PDF, but never in an answer. Tap the step that split the rule from its exception.",
+    "nodes": [
+      {
+        "id": "f",
+        "kind": "file",
+        "label": "Terms (PDF)",
+        "detail": "rule and exception"
+      },
+      {
+        "id": "c",
+        "kind": "tool",
+        "label": "Cutter",
+        "detail": "a new chunk every 500 letters"
+      },
+      {
+        "id": "i",
+        "kind": "database",
+        "label": "Index",
+        "detail": "rule: chunk 7, exception: 8"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "gets chunk 7"
+      }
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "c"
+      ],
+      [
+        "i"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "f",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "i"
+      },
+      {
+        "from": "i",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

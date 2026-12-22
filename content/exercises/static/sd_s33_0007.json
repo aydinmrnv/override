@@ -1,0 +1,166 @@
+{
+  "id": "sd_s33_0007",
+  "type": "systemDesign",
+  "unitId": "s33",
+  "concepts": [
+    "search-sync"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Materialized View pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view"
+    }
+  ],
+  "explanation": "The owner waits only for the database. If search is down, the worker tries again later.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Owners change prices, but search still shows the old ones. Finish the design.",
+    "facts": [
+      "The database holds the truth",
+      "Search may be a few seconds behind",
+      "If search is down, owners must still be able to save"
+    ],
+    "nodes": [
+      {
+        "id": "o",
+        "kind": "client",
+        "label": "Owner"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Homes site"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Homes"
+      },
+      {
+        "id": "s1",
+        "label": "Passes changes on",
+        "accepted": [
+          "work"
+        ],
+        "ifWrong": "Nobody tells search about the new price.",
+        "ifWrongBy": [
+          {
+            "component": "lb",
+            "note": "It spreads requests over servers. It does not pass changes on to search."
+          },
+          {
+            "component": "mail",
+            "note": "An email informs a person. It does not update the index."
+          },
+          {
+            "component": "idx",
+            "note": "The index can hold the new price, but something has to bring it there."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "What visitors search",
+        "accepted": [
+          "idx"
+        ],
+        "ifWrong": "Visitors have nothing to search in.",
+        "ifWrongBy": [
+          {
+            "component": "lb",
+            "note": "It has no list of words or homes."
+          },
+          {
+            "component": "mail",
+            "note": "It sends messages. Visitors cannot search homes in it."
+          },
+          {
+            "component": "work",
+            "note": "It carries changes. It does not answer searches."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "o",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "s1",
+        "dashed": true
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "mail",
+        "kind": "service",
+        "label": "Email service"
+      },
+      {
+        "id": "idx",
+        "kind": "folder",
+        "label": "Search index"
+      },
+      {
+        "id": "work",
+        "kind": "worker",
+        "label": "Update worker"
+      }
+    ],
+    "path": [
+      {
+        "node": "o",
+        "note": "Sets the price to 90"
+      },
+      {
+        "node": "a",
+        "note": "Saves it in the database"
+      },
+      {
+        "node": "d",
+        "note": "Now holds 90"
+      },
+      {
+        "node": "s1",
+        "note": "Picks up the change"
+      },
+      {
+        "node": "s2",
+        "note": "Shows 90 a moment later"
+      }
+    ]
+  }
+}

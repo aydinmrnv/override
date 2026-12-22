@@ -1,0 +1,172 @@
+{
+  "id": "tc_s28_0003",
+  "type": "teachCard",
+  "unitId": "s28",
+  "concepts": [
+    "typing-signals"
+  ],
+  "basedOn": [
+    {
+      "label": "Stream Docs: Typing indicators",
+      "url": "https://getstream.io/chat/docs/javascript/typing-indicators/"
+    },
+    {
+      "label": "Redis Docs: Pub/Sub",
+      "url": "https://redis.io/docs/latest/develop/pubsub/"
+    }
+  ],
+  "payload": {
+    "title": "Design \"Ana is typing\"",
+    "body": "In a chat app, Ben sees \"Ana is typing...\" while she writes. It must appear within a second and go away by itself. If one signal gets lost, nothing bad happens.",
+    "steps": [
+      {
+        "text": "So this is not a message. A message must survive a crash. This signal is worthless after a few seconds.",
+        "table": {
+          "columns": [
+            "Question",
+            "Message",
+            "Typing signal"
+          ],
+          "rows": [
+            [
+              "Must it arrive?",
+              "yes",
+              "no"
+            ],
+            [
+              "Is it needed later?",
+              "yes",
+              "no"
+            ],
+            [
+              "Save it?",
+              "yes",
+              "no"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "The signal goes from phone to phone through the servers and a channel between them. It never touches the database. Whoever is not connected simply misses it.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "client",
+              "label": "Ana"
+            },
+            {
+              "id": "x",
+              "kind": "server",
+              "label": "Server 1"
+            },
+            {
+              "id": "k",
+              "kind": "queue",
+              "label": "Channel",
+              "detail": "passes on, keeps nothing"
+            },
+            {
+              "id": "y",
+              "kind": "server",
+              "label": "Server 2"
+            },
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Ben"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Messages",
+              "detail": "for messages, not for signals"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "x",
+              "d"
+            ],
+            [
+              "k"
+            ],
+            [
+              "y"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "x"
+            },
+            {
+              "from": "x",
+              "to": "k"
+            },
+            {
+              "from": "k",
+              "to": "y"
+            },
+            {
+              "from": "y",
+              "to": "b"
+            },
+            {
+              "from": "x",
+              "to": "d",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "k"
+          ]
+        }
+      },
+      {
+        "text": "Do not send a signal for each key. Ana types 5 keys a second. One signal each 3 seconds is enough.",
+        "chart": {
+          "kind": "bar",
+          "title": "Signals during 1 minute of typing",
+          "labels": [
+            "One per key",
+            "One each 3 seconds"
+          ],
+          "series": [
+            {
+              "values": [
+                300,
+                20
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "60 x 5 = 300, and 60 / 3 = 20"
+        }
+      },
+      {
+        "text": "Ana's phone can send \"stopped\" at the end, but her battery can die first. So Ben's phone hides the line if no new signal comes for 7 seconds.",
+        "flow": {
+          "items": [
+            "Last signal from Ana",
+            "7 seconds of silence",
+            "Ben's phone hides the line"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Seven seconds is a little more than twice the sending time. So one lost signal does not make the line flicker."
+      }
+    ]
+  }
+}

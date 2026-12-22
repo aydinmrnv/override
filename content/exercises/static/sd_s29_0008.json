@@ -1,0 +1,178 @@
+{
+  "id": "sd_s29_0008",
+  "type": "systemDesign",
+  "unitId": "s29",
+  "concepts": [
+    "video-delivery"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "RFC 8216: HTTP Live Streaming",
+      "url": "https://www.rfc-editor.org/rfc/rfc8216"
+    },
+    {
+      "label": "MDN: Setting up adaptive streaming media sources",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery/Setting_up_adaptive_streaming_media_sources"
+    },
+    {
+      "label": "Apple Developer: HTTP Live Streaming",
+      "url": "https://developer.apple.com/streaming/"
+    }
+  ],
+  "explanation": "Prepare the qualities once, store them as small files, and let the CDN deliver them.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A teacher uploads a dance lesson. Viewers live in 12 countries. Finish the design.",
+    "facts": [
+      "Viewers have fast and slow connections",
+      "Making the qualities takes minutes"
+    ],
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Teacher"
+      },
+      {
+        "id": "o",
+        "kind": "storage",
+        "label": "Video storage"
+      },
+      {
+        "id": "s1",
+        "label": "Makes 3 qualities",
+        "accepted": [
+          "w"
+        ],
+        "ifWrong": "There is only the original. It stops on slow connections.",
+        "ifWrongBy": [
+          {
+            "component": "cdn",
+            "note": "A CDN delivers copies of files. In this design, nothing makes the smaller qualities."
+          },
+          {
+            "component": "db",
+            "note": "It stores rows. It does not turn one video into three."
+          },
+          {
+            "component": "lb",
+            "note": "It spreads requests. It does not change a video."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Close to the viewers",
+        "accepted": [
+          "cdn"
+        ],
+        "ifWrong": "Every segment comes from one place, far away for many viewers.",
+        "ifWrongBy": [
+          {
+            "component": "w",
+            "note": "It prepares the video. It does not stand close to the viewers."
+          },
+          {
+            "component": "db",
+            "note": "It would sit in one place too, and it is not made for video files."
+          },
+          {
+            "component": "lb",
+            "note": "It spreads requests over your servers. The distance stays the same."
+          }
+        ]
+      },
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Viewers"
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "o",
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "v"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "o"
+      },
+      {
+        "from": "o",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "o"
+      },
+      {
+        "from": "o",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "v"
+      }
+    ],
+    "components": [
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Second database"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Transcoding worker"
+      }
+    ],
+    "path": [
+      {
+        "node": "t",
+        "note": "Uploads the lesson"
+      },
+      {
+        "node": "o",
+        "note": "Keeps the original"
+      },
+      {
+        "node": "s1",
+        "note": "Makes high, medium, and low"
+      },
+      {
+        "node": "o",
+        "note": "Keeps all the segments"
+      },
+      {
+        "node": "s2",
+        "note": "Copies segments near the viewers"
+      },
+      {
+        "node": "v",
+        "note": "Watch without waiting"
+      }
+    ]
+  }
+}

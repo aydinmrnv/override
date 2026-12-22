@@ -1,0 +1,81 @@
+{
+  "id": "drv_s33_0001",
+  "type": "driveAgent",
+  "unitId": "s33",
+  "concepts": [
+    "inverted-index"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Full Text Search, Introduction",
+      "url": "https://www.postgresql.org/docs/current/textsearch-intro.html"
+    },
+    {
+      "label": "PostgreSQL Docs: pg_trgm",
+      "url": "https://www.postgresql.org/docs/current/pgtrgm.html"
+    }
+  ],
+  "explanation": "Full-text search looks up whole words in a prepared list. LIKE looks for letters in every text.",
+  "payload": {
+    "task": "A cooking site has 200,000 recipes. Its search box is slow.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "SELECT * FROM recipes\nWHERE body LIKE '%rice%'\n\nrows read: 200,000\ntime: 1.9 s"
+          },
+          {
+            "kind": "says",
+            "text": "I can put a normal index on body."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes. A normal index makes any search on that column fast.",
+            "reply": "That index is sorted by how a text begins. \"rice\" can be anywhere in it, so all rows are still read."
+          },
+          {
+            "text": "Search only the first 1,000 recipes to save time.",
+            "reply": "It is quick now. The other 199,000 recipes can never be found."
+          },
+          {
+            "text": "Use a full-text index instead. It lists words.",
+            "reply": "The list for \"rice\" is found at once. The search takes 12 ms."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "search: rice\nresult: \"licorice cake\" is gone"
+          },
+          {
+            "kind": "says",
+            "text": "Fewer results than before. Is that a mistake?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. \"Licorice\" contains the letters, not the word.",
+            "reply": "People who want rice no longer see candy cakes."
+          },
+          {
+            "text": "Yes. Add the word rice to that recipe.",
+            "reply": "Now the recipe claims to contain rice. It does not."
+          },
+          {
+            "text": "Yes. Go back to LIKE, more results are better.",
+            "reply": "The search is slow again, and licorice cake is back in the list for rice."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

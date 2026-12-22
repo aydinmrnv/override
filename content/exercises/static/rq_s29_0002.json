@@ -1,0 +1,220 @@
+{
+  "id": "rq_s29_0002",
+  "type": "runQuery",
+  "unitId": "s29",
+  "concepts": [
+    "file-sync"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Dropbox Engineering: Streaming file synchronization",
+      "url": "https://dropbox.tech/infrastructure/streaming-file-synchronization"
+    },
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    }
+  ],
+  "explanation": "Number 41 is already known, so ask for numbers above it. Oldest first repeats the changes in the order they happened.",
+  "payload": {
+    "prompt": "The office PC has seen all changes up to number 41. Get the changes it has missed, oldest first.",
+    "tables": [
+      {
+        "name": "changes",
+        "columns": [
+          "id",
+          "file",
+          "version"
+        ],
+        "rows": [
+          [
+            "40",
+            "roof.cad",
+            "3"
+          ],
+          [
+            "41",
+            "drawing.cad",
+            "7"
+          ],
+          [
+            "42",
+            "drawing.cad",
+            "8"
+          ],
+          [
+            "43",
+            "stairs.cad",
+            "1"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, file, version",
+      "FROM changes",
+      "WHERE {{0}}",
+      "ORDER BY id {{1}}"
+    ],
+    "slots": [
+      {
+        "options": [
+          "id > 41",
+          "id >= 41",
+          "version > 7"
+        ]
+      },
+      {
+        "options": [
+          "ASC",
+          "DESC"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "id",
+          "file",
+          "version"
+        ],
+        "rows": [
+          [
+            "42",
+            "drawing.cad",
+            "8"
+          ],
+          [
+            "43",
+            "stairs.cad",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "id",
+          "file",
+          "version"
+        ],
+        "rows": [
+          [
+            "43",
+            "stairs.cad",
+            "1"
+          ],
+          [
+            "42",
+            "drawing.cad",
+            "8"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "id",
+          "file",
+          "version"
+        ],
+        "rows": [
+          [
+            "41",
+            "drawing.cad",
+            "7"
+          ],
+          [
+            "42",
+            "drawing.cad",
+            "8"
+          ],
+          [
+            "43",
+            "stairs.cad",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "id",
+          "file",
+          "version"
+        ],
+        "rows": [
+          [
+            "43",
+            "stairs.cad",
+            "1"
+          ],
+          [
+            "42",
+            "drawing.cad",
+            "8"
+          ],
+          [
+            "41",
+            "drawing.cad",
+            "7"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "id",
+          "file",
+          "version"
+        ],
+        "rows": [
+          [
+            "42",
+            "drawing.cad",
+            "8"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "id",
+          "file",
+          "version"
+        ],
+        "rows": [
+          [
+            "42",
+            "drawing.cad",
+            "8"
+          ]
+        ]
+      }
+    ]
+  }
+}

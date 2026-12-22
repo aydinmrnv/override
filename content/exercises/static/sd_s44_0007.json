@@ -1,0 +1,88 @@
+{
+  "id": "sd_s44_0007",
+  "type": "systemDesign",
+  "unitId": "s44",
+  "concepts": [
+    "prove-it"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/"
+    }
+  ],
+  "explanation": "At least half of the visitors wait less. But 5 of 100 now wait 1.9 seconds or longer, which is worse than before.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A change made the p50 of a ticket page better, but some people complain. Tap the number that explains it.",
+    "facts": [
+      "p95: 95 of 100 requests stay within this time"
+    ],
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "service",
+        "label": "Ticket page, after"
+      },
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "p50",
+        "detail": "230 ms, now 110 ms"
+      },
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "p95",
+        "detail": "900 ms, now 1,900 ms"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "Failed",
+        "detail": "0.1%, now 0.1%"
+      },
+      {
+        "id": "d",
+        "kind": "item",
+        "label": "Visitors",
+        "detail": "200, now 200"
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "c",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "a"
+      },
+      {
+        "from": "t",
+        "to": "b"
+      },
+      {
+        "from": "t",
+        "to": "c"
+      },
+      {
+        "from": "t",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "drv_s44_0005",
+  "type": "driveAgent",
+  "unitId": "s44",
+  "concepts": [
+    "prove-it"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Performance testing recommendations",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test"
+    },
+    {
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+    }
+  ],
+  "explanation": "A fair comparison changes one thing: the code you want to judge.",
+  "payload": {
+    "task": "The agent changed the search of a museum site.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "before: 900 ms (test server, 40,000 rows)\nafter: 90 ms (my laptop, 200 rows)"
+          },
+          {
+            "kind": "says",
+            "text": "10 times faster!"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Run it on the laptop again, to be sure.",
+            "reply": "Still 90 ms, and still with 200 rows."
+          },
+          {
+            "text": "Great. Put it online.",
+            "reply": "Online it takes 880 ms. The small data was fast, not the new code."
+          },
+          {
+            "text": "Run it on the test server with 40,000 rows.",
+            "reply": "870 ms. The change did almost nothing, and now you know."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "index added, photos smaller, new sort"
+          },
+          {
+            "kind": "output",
+            "text": "900 ms, now 500 ms"
+          },
+          {
+            "kind": "says",
+            "text": "One of the three made it faster."
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Test each change by itself, against the baseline.",
+            "reply": "The index alone gives 490 ms. The other two did nothing and can go."
+          },
+          {
+            "text": "Keep all three. Together they work.",
+            "reply": "You look after two changes that do nothing, or that even slow it down."
+          },
+          {
+            "text": "Undo all three and look for something better.",
+            "reply": "You throw away the one that worked."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

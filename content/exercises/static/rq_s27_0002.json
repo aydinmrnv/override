@@ -1,0 +1,137 @@
+{
+  "id": "rq_s27_0002",
+  "type": "runQuery",
+  "unitId": "s27",
+  "concepts": [
+    "holds"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    },
+    {
+      "label": "Stripe Docs: Manage limited inventory",
+      "url": "https://docs.stripe.com/payments/checkout/managing-limited-inventory"
+    }
+  ],
+  "explanation": "Seat 14 is free, and the hold on seat 12 ended at 10:10. The hold on seat 13 is good for 5 more minutes.",
+  "payload": {
+    "prompt": "It is 10:15. Complete the query that lists the seats that can be sold now.",
+    "tables": [
+      {
+        "name": "seats",
+        "columns": [
+          "id",
+          "state",
+          "held_until"
+        ],
+        "rows": [
+          [
+            "11",
+            "sold",
+            "NULL"
+          ],
+          [
+            "12",
+            "held",
+            "10:10"
+          ],
+          [
+            "13",
+            "held",
+            "10:20"
+          ],
+          [
+            "14",
+            "free",
+            "NULL"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, state, held_until",
+      "FROM seats",
+      "WHERE state = 'free'",
+      "  OR (state = 'held' AND {{0}})",
+      "ORDER BY id;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "held_until IS NULL",
+          "held_until < '10:15'",
+          "held_until > '10:15'"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "id",
+          "state",
+          "held_until"
+        ],
+        "rows": [
+          [
+            "14",
+            "free",
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "id",
+          "state",
+          "held_until"
+        ],
+        "rows": [
+          [
+            "12",
+            "held",
+            "10:10"
+          ],
+          [
+            "14",
+            "free",
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "id",
+          "state",
+          "held_until"
+        ],
+        "rows": [
+          [
+            "13",
+            "held",
+            "10:20"
+          ],
+          [
+            "14",
+            "free",
+            "NULL"
+          ]
+        ]
+      }
+    ]
+  }
+}

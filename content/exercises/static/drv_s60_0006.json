@@ -1,0 +1,109 @@
+{
+  "id": "drv_s60_0006",
+  "type": "driveAgent",
+  "unitId": "s60",
+  "concepts": [
+    "compare-versions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    },
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "Zheng et al.: Judging LLM-as-a-Judge",
+      "url": "https://arxiv.org/abs/2306.05685"
+    },
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    }
+  ],
+  "explanation": "Same set, simple scores, and a look at what broke.",
+  "payload": {
+    "task": "Prepare the change.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "new model, episode 88:\n\"Two bakers talk about sourdough.\""
+          },
+          {
+            "kind": "says",
+            "text": "I tried the new model. The summary looks great. Switch?"
+          }
+        ],
+        "question": "What do you want to see first?",
+        "choices": [
+          {
+            "text": "Nothing. Newer models are better at everything.",
+            "reply": "The new one writes twice as much. The text no longer fits on the screen."
+          },
+          {
+            "text": "Both models on the same set of real episodes, with clear rules.",
+            "reply": "You collect 100: short, long, news, two languages, and 8 old complaints."
+          },
+          {
+            "text": "Two more episodes. If they look good too, we switch.",
+            "reply": "All three are short talks. News shows with six topics get a very bad summary."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Our rules: at most 300 characters, has the guest's name from our database, gives away no ending. How do I score them?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "An AI judge gets all three rules and answers with \"good\" or \"bad\".",
+            "reply": "It says \"good\" for 340 characters. Code would have counted them."
+          },
+          {
+            "text": "Code checks length and guest. An AI judge checks the ending.",
+            "reply": "You compare the judge with your own opinion on 30 summaries: 28 match."
+          },
+          {
+            "text": "A person reads all 200 summaries and gives points from 1 to 10.",
+            "reply": "It takes days, and a 7 on Monday is a 6 on Friday."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "old: 87 of 100\nnew: 91 of 100\nrepaired: 11   broken: 7"
+          }
+        ],
+        "question": "What do you do with this result?",
+        "choices": [
+          {
+            "text": "Stay with the old model until the last day.",
+            "reply": "On that day you have to switch, with the same 7 problems."
+          },
+          {
+            "text": "Read the 7 broken ones before you decide.",
+            "reply": "6 of the 7 are crime stories. The new model tells who did it."
+          },
+          {
+            "text": "Switch. 91 is more than 87.",
+            "reply": "Crime fans learn the ending before they press play."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

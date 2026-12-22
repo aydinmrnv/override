@@ -1,0 +1,85 @@
+{
+  "id": "sd_s37_0002",
+  "type": "systemDesign",
+  "unitId": "s37",
+  "concepts": [
+    "api-styles"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Compare gRPC services with HTTP APIs",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/grpc/comparison"
+    }
+  ],
+  "explanation": "Browsers do not give a page the control over HTTP that gRPC needs. A helper such as gRPC-Web translates.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A plain web page calls four services directly. Tap the one it cannot reach without a helper in between.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Web page in a browser"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Weather",
+        "detail": "REST"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Search",
+        "detail": "GraphQL"
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Stock",
+        "detail": "gRPC"
+      },
+      {
+        "id": "d",
+        "kind": "server",
+        "label": "News",
+        "detail": "REST"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "c",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "a"
+      },
+      {
+        "from": "p",
+        "to": "b"
+      },
+      {
+        "from": "p",
+        "to": "c"
+      },
+      {
+        "from": "p",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

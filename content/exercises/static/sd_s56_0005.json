@@ -1,0 +1,77 @@
+{
+  "id": "sd_s56_0005",
+  "type": "systemDesign",
+  "unitId": "s56",
+  "concepts": [
+    "enforced-rules"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Docs: About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    }
+  ],
+  "explanation": "Every change passes this box, whoever wrote it. Add the format check there, and block the merge if it fails.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Your own agent has a hook that formats code. Unformatted code still gets into the main code. Tap the box to improve.",
+    "facts": [
+      "New people and agents join often"
+    ],
+    "nodes": [
+      {
+        "id": "y",
+        "kind": "agent",
+        "label": "Your agent",
+        "detail": "hook formats code"
+      },
+      {
+        "id": "k",
+        "kind": "agent",
+        "label": "Kim's agent",
+        "detail": "no hook"
+      },
+      {
+        "id": "c",
+        "kind": "worker",
+        "label": "Pull request check",
+        "detail": "tests only"
+      },
+      {
+        "id": "m",
+        "kind": "file",
+        "label": "Main code"
+      }
+    ],
+    "rows": [
+      [
+        "y",
+        "k"
+      ],
+      [
+        "c"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "y",
+        "to": "c"
+      },
+      {
+        "from": "k",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

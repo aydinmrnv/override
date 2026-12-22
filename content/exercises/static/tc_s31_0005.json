@@ -1,0 +1,102 @@
+{
+  "id": "tc_s31_0005",
+  "type": "teachCard",
+  "unitId": "s31",
+  "concepts": [
+    "snapshots"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Event Sourcing pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing"
+    },
+    {
+      "label": "Figma: How multiplayer technology works",
+      "url": "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"
+    },
+    {
+      "label": "Colyseus Docs: Reconnection",
+      "url": "https://docs.colyseus.io/room/reconnection"
+    }
+  ],
+  "payload": {
+    "title": "Back in the game",
+    "body": "Four friends play a board game online. Ana's train goes into a tunnel for 40 seconds. When she is back, the game should go on as if nothing had happened.",
+    "steps": [
+      {
+        "text": "The game lives on the server, not on Ana's phone. The server keeps her seat for a while, for example 2 minutes. Her phone has a secret code, and with it she gets her seat back.",
+        "sequence": {
+          "actors": [
+            "Ana's phone",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "(the line breaks)",
+              "lost": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "40 s later: game 88, my secret code"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "welcome back, here is the game",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "One way to catch up: send every event that she missed. That is fine after 5 seconds, but slow after an hour.",
+        "chart": {
+          "kind": "bar",
+          "title": "Missed events, 2 per second",
+          "labels": [
+            "5 seconds",
+            "10 minutes",
+            "1 hour"
+          ],
+          "series": [
+            {
+              "values": [
+                10,
+                1200,
+                7200
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "2 events a second x the seconds away"
+        }
+      },
+      {
+        "text": "Another way: send a snapshot. That is the full state of the game at one moment: board, points, whose turn it is. Its size does not depend on how long she was away.",
+        "code": [
+          "snapshot after event 300",
+          "points: Ana 40, Ben 35",
+          "turn: Chen"
+        ]
+      },
+      {
+        "text": "Both together: save a snapshot now and then, plus the events after it. Load the newest snapshot, then apply only the newer events.",
+        "flow": {
+          "items": [
+            "Snapshot 300",
+            "Event 301",
+            "Event 302",
+            "Up to date"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "What is only in the server's memory is lost when it restarts. So save snapshots and events in a database. And number each move that a phone sends, so that a repeated move counts once."
+      }
+    ]
+  }
+}

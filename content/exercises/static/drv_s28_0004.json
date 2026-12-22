@@ -1,0 +1,81 @@
+{
+  "id": "drv_s28_0004",
+  "type": "driveAgent",
+  "unitId": "s28",
+  "concepts": [
+    "notifications"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+    },
+    {
+      "label": "Apple Docs: Sending notification requests to APNs",
+      "url": "https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns"
+    },
+    {
+      "label": "Apple Docs: Handling notification responses from APNs",
+      "url": "https://developer.apple.com/documentation/usernotifications/handling-notification-responses-from-apns"
+    }
+  ],
+  "explanation": "Expect repeats and make them harmless. Listen when the provider says that a device is gone.",
+  "payload": {
+    "task": "Some people complain about the notifications.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "n51 sent 09:00:01\nworker crashed 09:00:01\nn51 sent 09:00:31"
+          },
+          {
+            "kind": "says",
+            "text": "The job came back after the crash, and Ben got it twice."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Note each sent id, and use a replace id for each parcel.",
+            "reply": "Most repeats are skipped. If one gets through, it replaces the first on the screen."
+          },
+          {
+            "text": "Wait 10 minutes before a job is repeated after a crash.",
+            "reply": "Ben still gets it twice, now with 10 minutes in between."
+          },
+          {
+            "text": "Do not repeat jobs after a crash.",
+            "reply": "Now a crash means that some people hear nothing about their parcel."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "provider: ben-old-phone: not registered\n(300 times this month)"
+          }
+        ],
+        "question": "Ben sold his old phone.",
+        "choices": [
+          {
+            "text": "Turn off all notifications for Ben.",
+            "reply": "Ben's new phone is silent, too."
+          },
+          {
+            "text": "Delete this device from our list.",
+            "reply": "This address no longer reaches a phone. If the app registers again, you get a new entry."
+          },
+          {
+            "text": "Try again more often. It may only be turned off.",
+            "reply": "A phone that is off is a different case. \"Not registered\" does not get better."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

@@ -18,7 +18,9 @@ struct CheckpointStartCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Group {
-                    if node.state == .locked {
+                    if node.state == .locked, node.testsOutOneUnit {
+                        Text("Already know this? Pass and this unit will be marked complete.")
+                    } else if node.state == .locked {
                         Text("Already know this? Pass to skip ahead. Every unit up to here will be marked complete.")
                     } else {
                         Text("\(node.questionCount) questions from the whole unit. Get 80% right to pass.")

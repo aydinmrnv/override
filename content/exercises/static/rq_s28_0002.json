@@ -1,0 +1,192 @@
+{
+  "id": "rq_s28_0002",
+  "type": "runQuery",
+  "unitId": "s28",
+  "concepts": [
+    "notifications"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    }
+  ],
+  "explanation": "Ben has two devices and Dan has one. Cleo turned parcel notifications off, so her phone stays silent.",
+  "payload": {
+    "prompt": "Parcels for Ben, Cleo, and Dan have arrived. Complete the query: which devices get a notification? Each user can have several devices.",
+    "tables": [
+      {
+        "name": "settings",
+        "columns": [
+          "user_id",
+          "name",
+          "parcels"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ben",
+            "on"
+          ],
+          [
+            "2",
+            "Cleo",
+            "off"
+          ],
+          [
+            "3",
+            "Dan",
+            "on"
+          ]
+        ]
+      },
+      {
+        "name": "devices",
+        "columns": [
+          "token",
+          "user_id"
+        ],
+        "rows": [
+          [
+            "ben-phone",
+            "1"
+          ],
+          [
+            "ben-tablet",
+            "1"
+          ],
+          [
+            "cleo-phone",
+            "2"
+          ],
+          [
+            "dan-phone",
+            "3"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name, token",
+      "FROM devices",
+      "JOIN settings ON {{0}}",
+      "WHERE {{1}}",
+      "ORDER BY token;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "settings.user_id = devices.user_id",
+          "settings.name = devices.token"
+        ]
+      },
+      {
+        "options": [
+          "parcels = 'on'",
+          "parcels = 'off'",
+          "name = 'Ben'"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "name",
+          "token"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "ben-phone"
+          ],
+          [
+            "Ben",
+            "ben-tablet"
+          ],
+          [
+            "Dan",
+            "dan-phone"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "name",
+          "token"
+        ],
+        "rows": [
+          [
+            "Cleo",
+            "cleo-phone"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          2
+        ],
+        "columns": [
+          "name",
+          "token"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "ben-phone"
+          ],
+          [
+            "Ben",
+            "ben-tablet"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "name",
+          "token"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "name",
+          "token"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          2
+        ],
+        "columns": [
+          "name",
+          "token"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

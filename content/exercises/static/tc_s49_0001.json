@@ -1,0 +1,153 @@
+{
+  "id": "tc_s49_0001",
+  "type": "teachCard",
+  "unitId": "s49",
+  "concepts": [
+    "bot-signals"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Bot Management and Anti-Automation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet"
+    },
+    {
+      "label": "Cloudflare Docs: Bot scores",
+      "url": "https://developers.cloudflare.com/bots/concepts/bot-score/"
+    },
+    {
+      "label": "Google Docs: reCAPTCHA v3",
+      "url": "https://developers.google.com/recaptcha/docs/v3"
+    },
+    {
+      "label": "Cloudflare Blog: Many users behind one IP address",
+      "url": "https://blog.cloudflare.com/detecting-cgn-to-reduce-collateral-damage/"
+    },
+    {
+      "label": "Google for Developers: Verify requests from Google crawlers",
+      "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests"
+    }
+  ],
+  "payload": {
+    "title": "Is this a person or a program?",
+    "body": "A bot is a program that uses your site by itself. You cannot see who sits on the other side. You only see signals: hints that something may be a bot.",
+    "steps": [
+      {
+        "text": "Each signal also fits some real people. So one signal alone is a weak reason to lock someone out.",
+        "table": {
+          "columns": [
+            "Signal",
+            "Also fits"
+          ],
+          "rows": [
+            [
+              "No mouse movement",
+              "A person using only the keyboard"
+            ],
+            [
+              "300 visits, one address",
+              "A school that shares one address"
+            ],
+            [
+              "Unusual browser",
+              "A person who protects their privacy"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "So give each signal some points and add them up. The sum is a score: how much this looks like a bot. It is still a guess, and in some tools a low score means a bot.",
+        "chart": {
+          "kind": "bar",
+          "title": "Bot points per visitor",
+          "labels": [
+            "Ana, keyboard only",
+            "School network",
+            "Copy script"
+          ],
+          "series": [
+            {
+              "values": [
+                10,
+                30,
+                85
+              ]
+            }
+          ],
+          "basis": "example"
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "One useful signal is a trap field: a form field that people cannot see. Many simple bots fill it in anyway. Tell screen readers and autofill to skip it.",
+        "code": [
+          "name:    Rob Bott",
+          "email:   rob@mail.example",
+          "# hidden",
+          "website: buy-now.example"
+        ]
+      },
+      {
+        "text": "Not every bot is bad. If you block search engines, people may stop finding your site. But check that it is the real one: a bot can lie about its name.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "Search engine bot",
+              "detail": "welcome"
+            },
+            {
+              "id": "m",
+              "kind": "tool",
+              "label": "Your uptime monitor",
+              "detail": "welcome"
+            },
+            {
+              "id": "c",
+              "kind": "worker",
+              "label": "Copy script",
+              "detail": "takes all texts"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Your site"
+            }
+          ],
+          "rows": [
+            [
+              "s",
+              "m",
+              "c"
+            ],
+            [
+              "a"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "a"
+            },
+            {
+              "from": "m",
+              "to": "a"
+            },
+            {
+              "from": "c",
+              "to": "a"
+            }
+          ],
+          "active": [
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "Start by only writing the score down. Look at which visitors get many points, and only then decide what to do with a high score."
+      }
+    ]
+  }
+}

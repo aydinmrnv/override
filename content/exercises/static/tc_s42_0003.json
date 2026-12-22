@@ -1,0 +1,148 @@
+{
+  "id": "tc_s42_0003",
+  "type": "teachCard",
+  "unitId": "s42",
+  "concepts": [
+    "golden-signals"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    }
+  ],
+  "payload": {
+    "title": "Four numbers for a first look",
+    "body": "You could measure hundreds of things. Engineers at Google suggest four numbers to start with for a service that people use.",
+    "steps": [
+      {
+        "text": "Here they are, for a podcast app. The word \"saturation\" means how full the fullest part of your system is.",
+        "table": {
+          "columns": [
+            "Number",
+            "Question",
+            "Now"
+          ],
+          "rows": [
+            [
+              "Latency",
+              "How long does an answer take?",
+              "240 ms"
+            ],
+            [
+              "Traffic",
+              "How much is asked of us?",
+              "900 a minute"
+            ],
+            [
+              "Errors",
+              "How many requests fail?",
+              "0.2%"
+            ],
+            [
+              "Saturation",
+              "How full is it?",
+              "60%"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Look at errors as a share of traffic. 20 failures can be normal on a busy day and bad on a quiet one.",
+        "chart": {
+          "kind": "bar",
+          "title": "Share of requests that fail",
+          "unit": "%",
+          "labels": [
+            "10 of 1,000",
+            "20 of 2,000",
+            "20 of 400"
+          ],
+          "series": [
+            {
+              "values": [
+                1,
+                1,
+                5
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Failed requests / all requests x 100"
+        }
+      },
+      {
+        "text": "Measure the time of failed requests separately. Failing can be very quick, and then the average looks better on a bad day.",
+        "chart": {
+          "kind": "bar",
+          "title": "Average time of all requests",
+          "unit": "ms",
+          "labels": [
+            "None fail",
+            "Half of them fail"
+          ],
+          "series": [
+            {
+              "values": [
+                400,
+                205
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Good answers take 400 ms, failed ones 10 ms. (400 + 10) / 2 = 205"
+        }
+      },
+      {
+        "text": "For saturation, watch the part that is closest to its limit. Many systems get slow before they reach 100%.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "App server",
+              "detail": "CPU 35%"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database",
+              "detail": "60 of 100 connections"
+            },
+            {
+              "id": "s",
+              "kind": "storage",
+              "label": "Audio files",
+              "detail": "40% full"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "d",
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "d"
+            },
+            {
+              "from": "a",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "Not every error has an error code. A podcast list that is empty by mistake, sent with code 200 (OK), is a failure for the listener. Your app has to notice and count such cases itself."
+      }
+    ]
+  }
+}

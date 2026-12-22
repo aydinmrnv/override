@@ -1,0 +1,37 @@
+{
+  "id": "ord_s34_0002",
+  "type": "orderSteps",
+  "unitId": "s34",
+  "concepts": [
+    "online-migration"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: ALTER TABLE",
+      "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+    },
+    {
+      "label": "Martin Fowler: Parallel Change",
+      "url": "https://martinfowler.com/bliki/ParallelChange.html"
+    }
+  ],
+  "explanation": "If you make it required too early, old code cannot save parcels, and if you fill too early, new gaps appear. The last step can read the whole table under a lock, so ask the agent for a way that does not block.",
+  "payload": {
+    "prompt": "Every parcel needs a new column \"country\". Old code is still running. Put the steps in the safe order.",
+    "items": [
+      "Add the column, empty",
+      "New code writes country for new parcels",
+      "Check that no parcel is empty",
+      "Make the column required",
+      "Fill the old parcels in small batches"
+    ],
+    "correctOrder": [
+      0,
+      1,
+      4,
+      2,
+      3
+    ]
+  }
+}

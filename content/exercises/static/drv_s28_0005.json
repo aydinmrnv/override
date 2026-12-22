@@ -1,0 +1,73 @@
+{
+  "id": "drv_s28_0005",
+  "type": "driveAgent",
+  "unitId": "s28",
+  "concepts": [
+    "delete-everywhere"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Cloud: Data deletion",
+      "url": "https://docs.cloud.google.com/docs/security/deletion"
+    }
+  ],
+  "explanation": "Hide at once, erase later, and remember what was deleted. A backup does not know about yesterday.",
+  "payload": {
+    "task": "The agent is responsible for deleted posts.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I erase the row at once when somebody deletes a post. It is simple and clean."
+          }
+        ],
+        "question": "Yesterday a stolen account deleted 400 photos.",
+        "choices": [
+          {
+            "text": "Mark first, and erase after 30 days.",
+            "reply": "The owner gets the 400 photos back. After 30 days, deleted posts are erased."
+          },
+          {
+            "text": "Mark only, and never erase anything.",
+            "reply": "Undo works. But people were promised that their photos are deleted."
+          },
+          {
+            "text": "Good. Deleted is deleted.",
+            "reply": "The owner gets the account back. The 400 photos are gone."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. An old backup had to be loaded today."
+          },
+          {
+            "kind": "output",
+            "text": "212 deleted posts are visible again"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Do not use backups anymore.",
+            "reply": "The next disk failure takes all posts with it."
+          },
+          {
+            "text": "Keep a list of deleted ids outside the backup. Apply it now.",
+            "reply": "The 212 posts are marked again. Next time, do this before people can see the app."
+          },
+          {
+            "text": "Ask the 212 people to delete their posts again.",
+            "reply": "They trusted you once. Some of the posts were deleted for a serious reason."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

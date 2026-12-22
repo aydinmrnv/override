@@ -1,0 +1,75 @@
+{
+  "id": "sd_s56_0006",
+  "type": "systemDesign",
+  "unitId": "s56",
+  "concepts": [
+    "ownership"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Docs: About code owners",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"
+    }
+  ],
+  "explanation": "Without Lena, nobody can explain the battery control. Let a second person learn it while she is still there.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Lena knows the solar panel app best. She leaves next month. Tap the part that needs attention first.",
+    "facts": [
+      "The names are the people who can explain the part"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Solar app"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Alarm service",
+        "detail": "Lena, Tom, Aya"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Panel readings",
+        "detail": "Tom, Aya"
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Battery control",
+        "detail": "Lena"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "a"
+      },
+      {
+        "from": "p",
+        "to": "b"
+      },
+      {
+        "from": "p",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

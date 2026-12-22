@@ -1,0 +1,158 @@
+{
+  "id": "tc_s59_0003",
+  "type": "teachCard",
+  "unitId": "s59",
+  "concepts": [
+    "hybrid-search"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Retrieval",
+      "url": "https://developers.openai.com/api/docs/guides/retrieval"
+    },
+    {
+      "label": "Azure Architecture: RAG information retrieval",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    },
+    {
+      "label": "InfoQ: Vector search and hybrid retrieval",
+      "url": "https://infoq.com/articles/vector-search-hybrid-retrieval-rag"
+    }
+  ],
+  "payload": {
+    "title": "Two ways to search",
+    "body": "A shop for bathroom parts has 20,000 passages. Some people type a part number, and others describe a problem. Each needs a different kind of search.",
+    "steps": [
+      {
+        "text": "Keyword search looks for the same words. Meaning search looks for similar meaning, even if the words differ.",
+        "table": {
+          "columns": [
+            "Customer types",
+            "Works well"
+          ],
+          "rows": [
+            [
+              "\"KX-204\"",
+              "keyword search"
+            ],
+            [
+              "\"my tap keeps dripping\"",
+              "meaning search"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "For meaning search, a model turns each text into a list of numbers, called an embedding. Texts with similar meaning get similar numbers. (Short, made-up example.)",
+        "code": [
+          "\"tap keeps dripping\"  [0.81, 0.12]",
+          "\"faucet is leaking\"   [0.79, 0.15]",
+          "\"white bath towel\"    [0.10, 0.92]"
+        ],
+        "highlight": [
+          0,
+          1
+        ]
+      },
+      {
+        "text": "Many systems run both searches and merge the two lists. This is called hybrid search.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "q",
+              "kind": "client",
+              "label": "Question"
+            },
+            {
+              "id": "k",
+              "kind": "database",
+              "label": "Keyword search"
+            },
+            {
+              "id": "v",
+              "kind": "database",
+              "label": "Meaning search"
+            },
+            {
+              "id": "r",
+              "kind": "tool",
+              "label": "One merged list"
+            }
+          ],
+          "rows": [
+            [
+              "q"
+            ],
+            [
+              "k",
+              "v"
+            ],
+            [
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "q",
+              "to": "k"
+            },
+            {
+              "from": "q",
+              "to": "v"
+            },
+            {
+              "from": "k",
+              "to": "r"
+            },
+            {
+              "from": "v",
+              "to": "r"
+            }
+          ],
+          "active": [
+            "r"
+          ]
+        }
+      },
+      {
+        "text": "A reranker is a second, slower model. It compares the question with each passage found and puts the best first. Your server sends only the top few.",
+        "flow": {
+          "items": [
+            "Both searches",
+            "50 passages",
+            "Reranker",
+            "Best 5"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "To see if a change helps, collect real questions and note the right passage for each. Count how often it is among the results.",
+        "chart": {
+          "kind": "bar",
+          "title": "Example: right passage in the top 5",
+          "unit": "of 100",
+          "labels": [
+            "Meaning",
+            "Both",
+            "Both + reranker"
+          ],
+          "series": [
+            {
+              "values": [
+                70,
+                82,
+                90
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      }
+    ]
+  }
+}

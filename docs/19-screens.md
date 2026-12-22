@@ -235,6 +235,10 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
      - `PathUnitHeader`: "Unit {n}", unit title, one-line description, progress ("4 of 8"), and a "Guides" button that opens `UnitGuidesView`: a sheet listing the unit's `basedOn` guides, each opening in Safari.
      - Lesson nodes in a gentle zigzag, then the checkpoint node, then the boss node.
   6. Early access units at the end (see states).
+- **With a plan** (`04-curriculum.md`, Tailored plans), the plan's units come first, in plan order. Everything else follows under the heading "More to learn", grouped by topic:
+  - `PathUnitHeader` has a "Show lessons" button there, and the unit's nodes show only after a tap. So a pool of hundreds of lessons stays short to scroll.
+  - Each of these units is open: its first unfinished lesson can start at any time.
+  - When the plan is done, the first of these units opens and its next lesson is the current one.
 - **Node states (`PathNode`):**
 
 | State | Look | Tap |
@@ -242,6 +246,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 | Locked | Muted, lock glyph | Small popover "Finish the lesson before this one." |
 | Current | Accent, larger, pulsing ring (static under Reduce Motion) | `LessonStartCard` with Start |
 | Complete | Check glyph | `LessonStartCard` with Replay (half XP) |
+| Optional (a lesson the plan lets the learner skip) | Play glyph in the normal size, "Optional" under the title. Never current, never holds up the next lesson, and counts in the unit's progress only when done | `LessonStartCard` with "Optional. Your plan works without it." and Start |
 | Checkpoint | Flag glyph. Tappable even when locked (test out) | `CheckpointIntroView` |
 | Boss | Distinct shape, crown-free (use a "flag.checkered" style glyph), lock for free | `BossIntroView` |
 | Early access (paid) | Normal states + "Early access" tag on the unit header | As normal |
@@ -540,7 +545,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 - **Layout:**
   1. Flag glyph, title "Unit {n} checkpoint".
   2. Body (normal): "{count} questions from the whole unit. Get 80% right to pass."
-  3. Body (test out, node is ahead of the learner): "Already know this? Pass to skip ahead. Every unit up to here will be marked complete."
+  3. Body (test out, node is ahead of the learner): "Already know this? Pass to skip ahead. Every unit up to here will be marked complete." In a unit outside the plan only that unit counts: "Already know this? Pass and this unit will be marked complete."
   4. Facts row: "About {m} min", "No hearts needed", "Retry any time".
   5. `PrimaryButton` "Start checkpoint"; `SecondaryButton` "Not now".
 - **States:** early access unit (free): never reached (paywall first). Pack not downloaded: Start downloads first (progress in the button).

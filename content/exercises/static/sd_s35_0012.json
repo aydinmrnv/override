@@ -1,0 +1,188 @@
+{
+  "id": "sd_s35_0012",
+  "type": "systemDesign",
+  "unitId": "s35",
+  "concepts": [
+    "dns-records"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: What is a domain name?",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
+    },
+    {
+      "label": "Cloudflare Docs: Time to Live (TTL)",
+      "url": "https://developers.cloudflare.com/dns/manage-dns-records/reference/ttl/"
+    },
+    {
+      "label": "MDN Glossary: TLS",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/TLS"
+    },
+    {
+      "label": "MDN: Port",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Port"
+    },
+    {
+      "label": "MDN: Proxy servers and tunneling",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling"
+    },
+    {
+      "label": "nginx: Beginner's guide",
+      "url": "https://nginx.org/en/docs/beginners_guide.html"
+    }
+  ],
+  "explanation": "The record finds the machine, the open port lets the phone in, and the proxy handles HTTPS for the app.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the path from the name to the app.",
+    "facts": [
+      "Phones must find 203.0.113.20",
+      "Browsers use HTTPS on port 443, the app plain HTTP on port 3000"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Parent's phone"
+      },
+      {
+        "id": "s1",
+        "label": "Name to address",
+        "accepted": [
+          "a"
+        ],
+        "ifWrong": "The phone does not know where swim.example is.",
+        "ifWrongBy": [
+          {
+            "component": "mx",
+            "note": "It says where email goes. Browsers do not use it to find the site."
+          },
+          {
+            "component": "rp",
+            "note": "It waits on the server. The phone first needs the address to get there."
+          },
+          {
+            "component": "fwd",
+            "note": "It sends out requests of a group of users. It does not store your address."
+          }
+        ]
+      },
+      {
+        "id": "f",
+        "kind": "gateway",
+        "label": "Firewall",
+        "detail": "443 open"
+      },
+      {
+        "id": "s2",
+        "label": "Holds the certificate",
+        "accepted": [
+          "rp"
+        ],
+        "ifWrong": "No program listens on port 443.",
+        "ifWrongBy": [
+          {
+            "component": "a",
+            "note": "The record leads to the server. It does not answer the browser there."
+          },
+          {
+            "component": "mx",
+            "note": "It is a note about email. It cannot answer a browser."
+          },
+          {
+            "component": "fwd",
+            "note": "It works for users on their way out, not for your app."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App",
+        "detail": "127.0.0.1:3000"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1",
+        "f"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "p",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "a"
+      }
+    ],
+    "components": [
+      {
+        "id": "fwd",
+        "kind": "gateway",
+        "label": "Forward proxy"
+      },
+      {
+        "id": "rp",
+        "kind": "gateway",
+        "label": "Reverse proxy"
+      },
+      {
+        "id": "a",
+        "kind": "dns",
+        "label": "A record"
+      },
+      {
+        "id": "mx",
+        "kind": "dns",
+        "label": "MX record"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Types swim.example"
+      },
+      {
+        "node": "s1",
+        "note": "203.0.113.20"
+      },
+      {
+        "node": "p",
+        "note": "Connects to port 443"
+      },
+      {
+        "node": "f",
+        "note": "443 is allowed"
+      },
+      {
+        "node": "s2",
+        "note": "Shows the certificate, decrypts"
+      },
+      {
+        "node": "a",
+        "note": "Builds the course list"
+      }
+    ]
+  }
+}

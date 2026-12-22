@@ -1,0 +1,77 @@
+{
+  "id": "drv_s35_0004",
+  "type": "driveAgent",
+  "unitId": "s35",
+  "concepts": [
+    "ports-firewall"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Node.js Docs: Net",
+      "url": "https://nodejs.org/api/net.html"
+    },
+    {
+      "label": "MDN: Port",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Port"
+    },
+    {
+      "label": "Debian Manpages: ufw",
+      "url": "https://manpages.debian.org/trixie/ufw/ufw.8.en.html"
+    }
+  ],
+  "explanation": "Read what the error says, and open only the doors that strangers should use.",
+  "payload": {
+    "task": "An agent sets up a server for a small library.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Error: listen EADDRINUSE\naddress already in use: port 3000"
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Find out which program uses port 3000.",
+            "reply": "It is an old copy of the same app. You stop it, and the new one starts."
+          },
+          {
+            "text": "Open port 3000 in the firewall.",
+            "reply": "The firewall was not the problem. The same error again."
+          },
+          {
+            "text": "Install the app again from the beginning.",
+            "reply": "It is installed twice now, and the old copy still has the port."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Your report tool at home cannot reach the database. I will open port 5432 to the internet."
+          }
+        ],
+        "question": "The database holds the names of all readers.",
+        "choices": [
+          {
+            "text": "Keep it closed. Let the tool ask our app.",
+            "reply": "The app checks the login and sends the report. The database stays inside."
+          },
+          {
+            "text": "Open it. The database has a password, so it is safe.",
+            "reply": "Programs that scan the internet find it and try passwords all night."
+          },
+          {
+            "text": "Open it, but on port 5999, where nobody looks.",
+            "reply": "Scanners try many ports. They find it there too."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

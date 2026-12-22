@@ -1,0 +1,129 @@
+{
+  "id": "tc_s34_0002",
+  "type": "teachCard",
+  "unitId": "s34",
+  "concepts": [
+    "restore-test"
+  ],
+  "basedOn": [
+    {
+      "label": "AWS Well-Architected: Disaster recovery objectives",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html"
+    },
+    {
+      "label": "Google SRE Book: Data integrity",
+      "url": "https://sre.google/sre-book/data-integrity/"
+    },
+    {
+      "label": "PostgreSQL Docs: Continuous archiving and point-in-time recovery",
+      "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"
+    },
+    {
+      "label": "AWS Well-Architected: Secure your backups",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_backing_up_data_secured_backups_data.html"
+    }
+  ],
+  "payload": {
+    "title": "Two questions about the bad day",
+    "body": "A dentist keeps all patient records in one database, and saves a copy every night at 02:00. On Tuesday at 15:00, the disk breaks. Two questions matter now.",
+    "steps": [
+      {
+        "text": "Question 1: how much is lost? Everything since the last copy: 13 hours. The most you are willing to lose is called the recovery point objective, RPO.",
+        "flow": {
+          "items": [
+            "02:00 backup",
+            "13 hours of work",
+            "15:00 disk breaks"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Question 2: how long until it works again? The longest time you accept is called the recovery time objective, RTO. Copying the data back is only one part of it.",
+        "chart": {
+          "kind": "bar",
+          "title": "Minutes until the dentist can work",
+          "unit": "min",
+          "labels": [
+            "Notice it",
+            "New server",
+            "Copy data back",
+            "Check it"
+          ],
+          "series": [
+            {
+              "values": [
+                20,
+                40,
+                150,
+                30
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "To lose less, also save the log: a list of every change, sent away minute by minute. Restore the nightly copy, then repeat the changes up to the moment you choose.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "storage",
+              "label": "Copy",
+              "detail": "02:00"
+            },
+            {
+              "id": "l",
+              "kind": "file",
+              "label": "Log of changes",
+              "detail": "02:00 to 14:59"
+            },
+            {
+              "id": "n",
+              "kind": "database",
+              "label": "New database",
+              "detail": "as of 14:59"
+            }
+          ],
+          "rows": [
+            [
+              "b",
+              "l"
+            ],
+            [
+              "n"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "n"
+            },
+            {
+              "from": "l",
+              "to": "n"
+            }
+          ],
+          "active": [
+            "n"
+          ]
+        }
+      },
+      {
+        "text": "A backup can fail without anyone seeing it: an empty file, a missing table, a lost password. A restore test finds this before the bad day.",
+        "flow": {
+          "items": [
+            "Restore on a test server",
+            "Count the rows",
+            "Open the app",
+            "Write down the time"
+          ]
+        }
+      },
+      {
+        "text": "Keep a copy where a mistake or a thief cannot reach it together with the database, for example under another account."
+      }
+    ]
+  }
+}

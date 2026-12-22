@@ -1,0 +1,72 @@
+{
+  "id": "sd_s30_0006",
+  "type": "systemDesign",
+  "unitId": "s30",
+  "concepts": [
+    "bloom-filter"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Redis Docs: Bloom filter",
+      "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+    }
+  ],
+  "explanation": "Adding eva would have set all three positions to 1. Position 5 is 0, so eva was never added.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The name \"eva\" has the positions 2, 5, and 6. Tap the position that proves that eva was never added.",
+    "nodes": [
+      {
+        "id": "n",
+        "kind": "key",
+        "label": "eva"
+      },
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "Position 2",
+        "detail": "value 1"
+      },
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "Position 5",
+        "detail": "value 0"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "Position 6",
+        "detail": "value 1"
+      }
+    ],
+    "rows": [
+      [
+        "n"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "n",
+        "to": "a"
+      },
+      {
+        "from": "n",
+        "to": "b"
+      },
+      {
+        "from": "n",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

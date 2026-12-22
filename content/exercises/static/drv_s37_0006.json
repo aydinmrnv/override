@@ -1,0 +1,73 @@
+{
+  "id": "drv_s37_0006",
+  "type": "driveAgent",
+  "unitId": "s37",
+  "concepts": [
+    "api-styles"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "RFC 9457: Problem Details for HTTP APIs",
+      "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+    },
+    {
+      "label": "Google AIP-180: Backwards compatibility",
+      "url": "https://google.aip.dev/180"
+    }
+  ],
+  "explanation": "Errors that say what to do, and changes that only add. Others can now build on your API.",
+  "payload": {
+    "task": "The agent shows its work before the launch.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "two riders rent bike 88 at once\nfirst: 201 Created\nsecond: 500, \"duplicate key in rentals_1\""
+          }
+        ],
+        "question": "The second rider needs a useful answer.",
+        "choices": [
+          {
+            "text": "Answer 201 to both, and sort it out later.",
+            "reply": "Two people stand in front of one bike."
+          },
+          {
+            "text": "Keep the 500, but translate the text.",
+            "reply": "Apps think your server is broken. They cannot tell what happened."
+          },
+          {
+            "text": "409, code \"bike_taken\", and a request id.",
+            "reply": "The app says \"Just taken\" and shows the next bike."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Three weeks after the launch, \"battery\" sounds wrong to me. I renamed the field to \"charge\"."
+          }
+        ],
+        "question": "60 apps already use the API.",
+        "choices": [
+          {
+            "text": "Send \"battery\" on even days and \"charge\" on odd days.",
+            "reply": "Each app now fails every second day."
+          },
+          {
+            "text": "Add \"charge\" and keep \"battery\" in v1.",
+            "reply": "Old apps go on working. New ones can use the new name."
+          },
+          {
+            "text": "Fine. The developers will see it in the news.",
+            "reply": "60 apps show an empty battery until each is updated."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

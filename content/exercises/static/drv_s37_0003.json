@@ -1,0 +1,81 @@
+{
+  "id": "drv_s37_0003",
+  "type": "driveAgent",
+  "unitId": "s37",
+  "concepts": [
+    "api-versions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google AIP-180: Backwards compatibility",
+      "url": "https://google.aip.dev/180"
+    },
+    {
+      "label": "Azure Architecture: Web API design best practices",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+    }
+  ],
+  "explanation": "Count who still uses the old version, and keep its promises until they have moved.",
+  "payload": {
+    "task": "Your library API has the versions v1 and v2. You want to stop v1.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "calls to v1 yesterday: 312\nall from one partner: City School"
+          },
+          {
+            "kind": "says",
+            "text": "That is under 1% of all calls. I will switch v1 off tonight."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Let v1 send the v2 format, so they move without any work.",
+            "reply": "Their program looks for the old fields and finds nothing."
+          },
+          {
+            "text": "Good. Nobody will notice such a small number of calls.",
+            "reply": "On Monday, the loan lists at the school are empty."
+          },
+          {
+            "text": "Contact City School and agree on a date.",
+            "reply": "They move to v2 in two weeks. Then the calls to v1 drop to 0."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Loans can be paused now. I added the status \"paused\" to v1 and v2."
+          },
+          {
+            "kind": "output",
+            "text": "City School app: unknown status, crashed"
+          }
+        ],
+        "question": "City School still uses v1 this week.",
+        "choices": [
+          {
+            "text": "Remove paused loans from both versions.",
+            "reply": "Loans disappear from the lists. People think they returned the book."
+          },
+          {
+            "text": "In v1, send \"open\" for paused loans.",
+            "reply": "Their program knows \"open\". In v2 they will see \"paused\"."
+          },
+          {
+            "text": "Tell them that their program should be written better.",
+            "reply": "You are partly right, and their lists still do not work."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

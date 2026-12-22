@@ -1,0 +1,34 @@
+{
+  "id": "ttl_s42_0001",
+  "type": "tapTheLine",
+  "unitId": "s42",
+  "concepts": [
+    "structured-logs"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP: Logging",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+    },
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    }
+  ],
+  "explanation": "Logging a whole form is an easy way to leak data. Pick the fields you need, by name.",
+  "payload": {
+    "prompt": "body holds everything the customer typed, with the card number. Tap the line that puts it in the log.",
+    "code": [
+      "log({ event: \"pay_start\", id });",
+      "const body = await req.json();",
+      "log({ event: \"pay_form\", body });",
+      "const ok = await charge(body);",
+      "log({ event: \"pay_done\", id, ok });"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

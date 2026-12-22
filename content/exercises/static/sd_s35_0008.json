@@ -1,0 +1,174 @@
+{
+  "id": "sd_s35_0008",
+  "type": "systemDesign",
+  "unitId": "s35",
+  "concepts": [
+    "ports-firewall"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Node.js Docs: Net",
+      "url": "https://nodejs.org/api/net.html"
+    },
+    {
+      "label": "Docker Docs: Port publishing",
+      "url": "https://docs.docker.com/engine/network/port-publishing/"
+    },
+    {
+      "label": "MDN: Port",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Port"
+    }
+  ],
+  "explanation": "Two layers: the firewall blocks the port, and the database does not listen to other machines anyway.",
+  "payload": {
+    "mode": "build",
+    "prompt": "App and database run on one rented server. Finish it so that strangers reach only the app.",
+    "facts": [
+      "Visitors use HTTPS, port 443",
+      "Only the app on the same server needs the database"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "s1",
+        "label": "Only 443 is open",
+        "accepted": [
+          "fw"
+        ],
+        "ifWrong": "Every port of the server can be tried by strangers.",
+        "ifWrongBy": [
+          {
+            "component": "loc",
+            "note": "Set here, it would shut out the visitors too."
+          },
+          {
+            "component": "all",
+            "note": "It opens a program to other machines. It blocks nothing."
+          },
+          {
+            "component": "cdn",
+            "note": "It keeps copies of files. Strangers can still try the other ports of the server."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App",
+        "detail": "listens on 0.0.0.0:443"
+      },
+      {
+        "id": "s2",
+        "label": "Setting for the database",
+        "accepted": [
+          "loc"
+        ],
+        "ifWrong": "It is not decided who can connect to the database.",
+        "ifWrongBy": [
+          {
+            "component": "all",
+            "note": "One wrong firewall rule, and strangers can reach the database."
+          },
+          {
+            "component": "fw",
+            "note": "It stands at the edge. This setting belongs to the database itself."
+          },
+          {
+            "component": "cdn",
+            "note": "It is for public files, not for a database."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "port 5432"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "all",
+        "kind": "key",
+        "label": "Listen on 0.0.0.0"
+      },
+      {
+        "id": "loc",
+        "kind": "key",
+        "label": "Listen on 127.0.0.1"
+      },
+      {
+        "id": "fw",
+        "kind": "gateway",
+        "label": "Firewall"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Connects to port 443"
+      },
+      {
+        "node": "s1",
+        "note": "443 is on the list"
+      },
+      {
+        "node": "a",
+        "note": "Needs the opening hours"
+      },
+      {
+        "node": "s2",
+        "note": "The app is on the same machine: allowed"
+      },
+      {
+        "node": "d",
+        "note": "Returns the hours"
+      }
+    ]
+  }
+}

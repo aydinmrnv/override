@@ -1,0 +1,140 @@
+{
+  "id": "sd_s42_0003",
+  "type": "systemDesign",
+  "unitId": "s42",
+  "concepts": [
+    "structured-logs"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: Logging",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+    },
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "label": "W3C: Trace Context",
+      "url": "https://www.w3.org/TR/trace-context/"
+    }
+  ],
+  "explanation": "One id, made at the entrance and sent along, ties the lines of all servers together.",
+  "payload": {
+    "mode": "build",
+    "prompt": "One booking passes three servers. Their log lines cannot be matched. Finish the design.",
+    "facts": [
+      "Each server writes its own log",
+      "Thousands of bookings happen at the same time"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Phone"
+      },
+      {
+        "id": "s1",
+        "label": "At the entrance",
+        "accepted": [
+          "rid"
+        ],
+        "ifWrong": "Three logs, and no way to tell which lines belong together.",
+        "ifWrongBy": [
+          {
+            "component": "clk",
+            "note": "Hundreds of bookings share the same second. The time alone does not tell them apart."
+          },
+          {
+            "component": "ca",
+            "note": "It answers repeated questions faster. It does not connect log lines."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App server"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Payments"
+      },
+      {
+        "id": "v",
+        "kind": "service",
+        "label": "Video rooms"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a"
+      ],
+      [
+        "p",
+        "v"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "p"
+      },
+      {
+        "from": "a",
+        "to": "v"
+      }
+    ],
+    "components": [
+      {
+        "id": "clk",
+        "kind": "tool",
+        "label": "Exact clock"
+      },
+      {
+        "id": "ca",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "rid",
+        "kind": "gateway",
+        "label": "Adds a request id"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "Books lesson 512"
+      },
+      {
+        "node": "s1",
+        "note": "Gives the request the id r7f3"
+      },
+      {
+        "node": "a",
+        "note": "Logs r7f3 and sends it along"
+      },
+      {
+        "node": "p",
+        "note": "Logs r7f3: payment ok"
+      }
+    ]
+  }
+}

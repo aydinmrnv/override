@@ -1,0 +1,83 @@
+{
+  "id": "ctx_s56_0002",
+  "type": "packContext",
+  "unitId": "s56",
+  "concepts": [
+    "change-descriptions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Engineering Practices: Writing good CL descriptions",
+      "url": "https://google.github.io/eng-practices/review/developer/cl-descriptions.html"
+    },
+    {
+      "label": "GitHub Docs: Helping others review your changes",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/getting-started/helping-others-review-your-changes"
+    }
+  ],
+  "explanation": "What, why, how you checked it, and what you are unsure about.",
+  "payload": {
+    "prompt": "An agent changed how refunds are rounded. Pack the description for the reviewer.",
+    "unit": "lines",
+    "budget": 8,
+    "items": [
+      {
+        "id": "i5",
+        "title": "Start with refund.js, the rest is tests",
+        "detail": "Where to look",
+        "cost": 1,
+        "keep": "ok",
+        "why": "It saves the reviewer some searching."
+      },
+      {
+        "id": "i2",
+        "title": "Why: 212 customers got 1 cent less than they paid",
+        "detail": "The problem",
+        "cost": 1,
+        "keep": "must",
+        "why": "Now the reviewer can judge if rounding up solves it."
+      },
+      {
+        "id": "i3",
+        "title": "Checked: refunds of $0.01, $9.99, and three part refunds",
+        "detail": "The proof",
+        "cost": 2,
+        "keep": "must",
+        "why": "They can see which cases are covered, and which are not."
+      },
+      {
+        "id": "i1",
+        "title": "Round refunds up to the next cent",
+        "detail": "What it does",
+        "cost": 1,
+        "keep": "must",
+        "why": "The reviewer knows what to compare the code with."
+      },
+      {
+        "id": "i7",
+        "title": "This is a safe and clean improvement",
+        "detail": "Praise",
+        "cost": 1,
+        "keep": "cut",
+        "why": "It gives no fact that a reviewer could check."
+      },
+      {
+        "id": "i6",
+        "title": "Every line that changed, in words",
+        "detail": "Repeating the code",
+        "cost": 14,
+        "keep": "cut",
+        "why": "The reviewer sees the lines anyway."
+      },
+      {
+        "id": "i4",
+        "title": "Not sure: is rounding up right for tax?",
+        "detail": "An open question",
+        "cost": 1,
+        "keep": "must",
+        "why": "The reviewer looks where you need help."
+      }
+    ]
+  }
+}

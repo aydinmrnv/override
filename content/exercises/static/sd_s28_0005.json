@@ -1,0 +1,89 @@
+{
+  "id": "sd_s28_0005",
+  "type": "systemDesign",
+  "unitId": "s28",
+  "concepts": [
+    "typing-signals"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Redis Docs: Pub/Sub",
+      "url": "https://redis.io/docs/latest/develop/pubsub/"
+    }
+  ],
+  "explanation": "Each phone says \"I am online\" once a second, and each time it is saved. Like \"typing\", this belongs in the channel or in memory.",
+  "payload": {
+    "mode": "find",
+    "prompt": "This chat app also shows who is online. The database is almost full of work. Tap the box that saves something it should not save.",
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "20,000 people online"
+      },
+      {
+        "id": "m",
+        "kind": "server",
+        "label": "Message service",
+        "detail": "300 saves a second"
+      },
+      {
+        "id": "o",
+        "kind": "server",
+        "label": "Online service",
+        "detail": "20,000 saves a second"
+      },
+      {
+        "id": "k",
+        "kind": "queue",
+        "label": "Channel",
+        "detail": "5% busy"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "96% busy"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "m",
+        "o"
+      ],
+      [
+        "k",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "m"
+      },
+      {
+        "from": "c",
+        "to": "o"
+      },
+      {
+        "from": "m",
+        "to": "d"
+      },
+      {
+        "from": "o",
+        "to": "d"
+      },
+      {
+        "from": "o",
+        "to": "k"
+      }
+    ],
+    "answerNodeIds": [
+      "o"
+    ]
+  }
+}
