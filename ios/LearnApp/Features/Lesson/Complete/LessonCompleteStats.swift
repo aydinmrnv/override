@@ -52,7 +52,7 @@ struct LessonCompleteStats: View {
         .padding(.horizontal, Spacing.card)
         .padding(.vertical, Spacing.xs)
         .frame(maxWidth: .infinity)
-        .statTileSurface()
+        .cardSurface()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(summary.xp.total) XP earned\(bonusSpeech)"))
     }

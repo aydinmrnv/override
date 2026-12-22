@@ -65,9 +65,7 @@ struct RubricResultCard: View {
                     .buttonStyle(.learnText(alignment: .leading))
             }
         }
-        .padding(Spacing.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LearnColor.surfaceElevated, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+        .learnCard(LearnColor.surfaceElevated)
         .overlay(alignment: .top) {
             UnevenRoundedRectangle(topLeadingRadius: Radius.medium, topTrailingRadius: Radius.medium, style: .continuous)
                 .fill(tint)
