@@ -68,14 +68,21 @@ Changing a color value means the check must still pass. Adding a token that carr
 - **Highlight states:** bug line (error tint + icon), fixed line (success tint), current execution line in Code X-ray (full-row accent tint).
 - AI-written code carries the AI output header (`AIOutputHeader(.code)`: badge plus "AI wrote this").
 
+## Charts and diagrams
+
+- One accent: the marked bar, line, box, or message is `accent`, everything else is `textTertiary` or `border`. No rainbow palettes. Two lines also differ by dash, with a legend.
+- Values are written next to the bars, so color and length are never the only label.
+- One scale per chart, starting at zero. Bars are thin with a rounded end.
+- Where the numbers come from is always shown under the chart.
+
 ## Key components (design system)
 
 - `PrimaryButton` (Check / Continue), `SecondaryButton`. Disabled: `surfaceElevated` fill, `border` hairline, `textTertiary` label (never faded with opacity). `Button(role: .destructive)` with the primary style: `error` fill, for actions that can't be undone.
 - `.learnText` button style: text-only actions with a real 44pt tap area
 - `TextBlock` (prompt, AI answer, and source styles; read-only, tappable spans, and highlight modes for Tap the Part and Spot the Hallucination; shares selection rules with `CodeBlock`)
 - `CodeBlock` (modes described in `10-ios-app.md`)
-- `OptionCard` (multiple choice, diagnosis, verdicts)
-- `TokenChip` (fill the blank, prompt builder)
+- `OptionCard` (multiple choice, diagnosis, verdicts). Shakes once when it turns wrong; other views use `.shake(whenWrong:)`
+- `TokenChip` (fill the blank, prompt builder). Used: `textTertiary` text in a dashed outline, in the same place, so the bank never moves
 - `ResultBanner` (correct/incorrect sheet from bottom)
 - `PathNode` (locked, available, current, complete, checkpoint)
 - `StatPill` (streak, Sparks, hearts)

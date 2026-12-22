@@ -299,6 +299,18 @@ struct OnboardingStoreTests {
         #expect(!store.accountWasDeleted)
     }
 
+    @Test func firstLessonOpensOnceAfterOnboarding() {
+        let defaults = freshDefaults()
+        let store = OnboardingStore(defaults: defaults)
+        #expect(!store.opensFirstLesson)
+        store.complete(opensFirstLesson: true)
+        #expect(store.opensFirstLesson)
+        #expect(!OnboardingStore(defaults: defaults).opensFirstLesson)
+        store.didOpenFirstLesson()
+        #expect(!store.opensFirstLesson)
+        #expect(store.hasOnboarded)
+    }
+
     @Test func dailyGoalMinutes() {
         #expect(DailyGoal.allCases.map(\.minutes) == [5, 10, 15])
     }

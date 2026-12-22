@@ -74,7 +74,7 @@ Milestones are ordered so a playable vertical slice exists early (M5), live AI i
 - Paid perks: unlimited hearts, monthly Sparks, streak freezes, Daily Catch archive, early access, full boss levels.
 
 **M11. Onboarding and analytics**
-- Onboarding flow with the first prompting puzzle in under 60 seconds, 2 or 3 quick questions about how often and what for the learner uses AI (they personalize copy and analytics, not the path), notification permission, Sign in with Apple, skippable paywall.
+- Onboarding flow with the first prompting puzzle in under 60 seconds, quick questions that build the learner's plan (tailored plans, 2026-12-22), notification permission, Sign in with Apple, skippable paywall.
 - PostHog events and funnels (see `17-operations.md`).
 
 ## Phase 5: Launch content + polish (weeks 21 to 26)

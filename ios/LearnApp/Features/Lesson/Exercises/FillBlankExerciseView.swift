@@ -60,8 +60,10 @@ struct FillBlankExerciseView: ExerciseView {
                         }
                     }
                 }
+                // Not `disabled`, which would fade the used chips below readable contrast.
+                .allowsHitTesting(result == nil)
+                .accessibilityHidden(result != nil)
             }
-            .disabled(result != nil)
         }
         .haptic(.selection, trigger: placed)
         .haptic(.success, trigger: result?.isCorrect == true)

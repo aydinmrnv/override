@@ -10,6 +10,7 @@ struct HomeView: View {
     @Environment(ProgressStore.self) private var progressStore: ProgressStore?
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @State private var launch: LessonLaunch?
     @State private var showsOutOfHearts = false
     /// Opened once `OutOfHeartsSheet` is gone, so a cover never opens over a sheet.
@@ -40,11 +41,15 @@ struct HomeView: View {
                             } else {
                                 open(node.id, mode: node.state == .complete ? .replay : .lesson)
                             }
-                        }, onEarlyAccess: { showsEarlyAccessPaywall = true })
+                        }, onEarlyAccess: { showsEarlyAccessPaywall = true },
+                        opensCurrentCard: onboarding?.opensFirstLesson == true,
+                        onOpenedCurrentCard: { onboarding?.didOpenFirstLesson() })
                     }
                     .padding(.horizontal, Spacing.screen)
                     .padding(.vertical, Spacing.sm)
                 }
+                // Path text would show, half readable, behind the tab bar.
+                .scrollEdgeEffectStyle(.hard, for: .bottom)
                 // Scroll to the current lesson once, not on every tab switch (S8).
                 .onAppear {
                     guard !hasScrolledToCurrent, let current = path.currentLessonId else { return }
