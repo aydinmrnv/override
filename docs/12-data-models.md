@@ -140,6 +140,19 @@ A node with `accepted` is an empty slot (build only). `rows` place every node on
 ```
 Event kinds: `says`, `runs`, `edits`, `output`. Every choice has a `reply`, shown when it is picked.
 
+**runQuery** (hands-on, 2026-12-21)
+```json
+{
+  "prompt": "Show the names of customers in Oslo.",
+  "tables": [{ "name": "customers", "columns": ["id", "name", "city"], "rows": [["1", "Ana", "Oslo"], ["2", "Ben", "Rome"]] }],
+  "query": ["SELECT name", "FROM customers", "WHERE {{0}};"],
+  "slots": [{ "options": ["city = 'Oslo'", "city = 'Rome'"] }],
+  "answer": [0],
+  "results": [{ "picks": [0], "columns": ["name"], "rows": [["Ana"]] }, { "picks": [1], "columns": ["name"], "rows": [["Ben"]] }]
+}
+```
+`results` has one entry per combination, with `columns` and `rows`, or `error`. At most one slot per query line. A `NULL` cell is a null.
+
 **multipleChoice**
 ```json
 { "prompt": "...", "options": ["...", "..."], "answerIndex": 0 }
@@ -241,6 +254,7 @@ Added 2026-12-17 for the pivot (issue #108). Grading tiers and verification meth
 | `sd` | System Design (`systemDesign`) | A | No | 0 |
 | `ctx` | Pack the Context (`packContext`) | A | No | 0 |
 | `drv` | Drive the Agent (`driveAgent`) | A | No | 0 |
+| `rq` | Run the Query (`runQuery`) | A | No | 0 |
 | `ttp` | Tap the Part (`tapThePart`) | A | No | 0 |
 | `pbp` | Pick the Better Prompt (`pickBetterPrompt`), with optional follow-up mode | A | No | 0 |
 | `btp` | Build the Prompt (`buildThePrompt`) | A | No | 0 |

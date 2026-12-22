@@ -20,6 +20,7 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
     case systemDesign(SystemDesign)
     case packContext(PackContext)
     case driveAgent(DriveAgent)
+    case runQuery(RunQuery)
 
     public var id: String { item.id }
     public var type: ExerciseType { item.type }
@@ -41,6 +42,7 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .systemDesign(let item): item
         case .packContext(let item): item
         case .driveAgent(let item): item
+        case .runQuery(let item): item
         }
     }
 
@@ -69,6 +71,7 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .systemDesign: self = .systemDesign(try SystemDesign(from: decoder))
         case .packContext: self = .packContext(try PackContext(from: decoder))
         case .driveAgent: self = .driveAgent(try DriveAgent(from: decoder))
+        case .runQuery: self = .runQuery(try RunQuery(from: decoder))
         default: throw ContentError.unsupportedExerciseType(id: probe.id, type: type)
         }
     }
@@ -89,6 +92,7 @@ public enum Exercise: Codable, Hashable, Sendable, Identifiable {
         case .systemDesign(let item): try item.encode(to: encoder)
         case .packContext(let item): try item.encode(to: encoder)
         case .driveAgent(let item): try item.encode(to: encoder)
+        case .runQuery(let item): try item.encode(to: encoder)
         }
     }
 }

@@ -38,6 +38,8 @@ struct StaticExerciseView: View {
             PackContextExerciseView(item: item, onAnswer: onAnswer)
         case .driveAgent(let item):
             DriveAgentExerciseView(item: item, onAnswer: onAnswer)
+        case .runQuery(let item):
+            RunQueryExerciseView(item: item, onAnswer: onAnswer)
         }
     }
 }

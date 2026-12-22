@@ -41,6 +41,7 @@ Every exercise also passes 100% owner review in the review tool.
 | System Design | authored | No | 0 | A | Cited fact |
 | Pack the Context | authored | No | 0 | A | Cited fact |
 | Drive the Agent | authored | No | 0 | A | Cited fact |
+| Run the Query | authored | No | 0 | A | Every combination run on a real database |
 | Pick the Better Prompt | authored / pool | No | 0 | A | Recorded runs |
 | Build the Prompt | authored | No | 0 | A | Recorded runs |
 | Predict What the AI Will Say | generated pool | No | 0 | A | Recorded runs |
@@ -87,6 +88,13 @@ One architecture diagram (3 to 9 boxes joined by arrows) with three ways to play
 - It is labeled "Practice session", because the agent's lines are written by us, not recorded from a model.
 - **Grading:** the best move at every step on the first try.
 - **Verified by:** cited fact. The best move must follow from the cited guide, and claims about models stay out of the script.
+
+### Run the Query
+Added 2026-12-21 for the data units.
+- One to three small tables, and a SQL query with 1 to 3 parts to choose. As soon as every part has a choice, the rows it returns appear below. Trying is free, only Check is graded.
+- A combination that the database refuses shows the database's error.
+- **Grading:** the right option in every part.
+- **Verified by:** the pipeline runs every combination on SQLite, compares the stored rows, and fails the item if another combination returns the same rows as the answer. Items use only SQL that works the same way in PostgreSQL.
 
 ## Static types
 

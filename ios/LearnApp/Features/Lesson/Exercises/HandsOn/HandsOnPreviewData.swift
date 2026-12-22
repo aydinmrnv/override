@@ -159,6 +159,24 @@ enum HandsOnPreviewData {
         )
     )
 
+    static let query: RunQuery = envelope(
+        "rq_preview",
+        "WHERE keeps the rows that match. Here that is only Ana.",
+        RunQueryPayload(
+            prompt: "Show the names of customers in Oslo.",
+            tables: [DataTable(name: "customers", columns: ["id", "name", "city"], rows: [["1", "Ana", "Oslo"], ["2", "Ben", "Rome"]])],
+            query: ["SELECT {{0}}", "FROM customers", "WHERE {{1}};"],
+            slots: [.init(options: ["name", "city"]), .init(options: ["city = 'Oslo'", "city = 'Rome'"])],
+            answer: [0, 0],
+            results: [
+                .init(picks: [0, 0], columns: ["name"], rows: [["Ana"]]),
+                .init(picks: [0, 1], columns: ["name"], rows: [["Ben"]]),
+                .init(picks: [1, 0], columns: ["city"], rows: [["Oslo"]]),
+                .init(picks: [1, 1], columns: ["city"], rows: [["Rome"]]),
+            ]
+        )
+    )
+
     /// Items the UI tests open on their own with `-UITestExercise <name>`.
     static func exercise(named name: String) -> Exercise? {
         switch name {
@@ -168,6 +186,7 @@ enum HandsOnPreviewData {
         case "pack": .packContext(pack)
         case "memory": .packContext(memory)
         case "drive": .driveAgent(drive)
+        case "query": .runQuery(query)
         default: nil
         }
     }

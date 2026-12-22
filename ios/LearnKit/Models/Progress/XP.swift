@@ -51,7 +51,7 @@ public enum XPRules {
         case .predictOutput, .tapTheLine, .fillBlank, .orderSteps, .multipleChoice,
              .pickBetterPrompt, .promptDuel, .buildChallenge, .teachItBack,
              .tapThePart, .buildThePrompt, .predictAISays,
-             .systemDesign, .packContext, .driveAgent:
+             .systemDesign, .packContext, .driveAgent, .runQuery:
             return staticCorrect
         }
     }

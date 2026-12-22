@@ -15,7 +15,7 @@
 
 Every lesson follows this. A test in the app checks points 1 to 3.
 
-1. At least two of its exercises are hands-on: System Design, Pack the Context, or Drive the Agent. Aim for half the lesson.
+1. At least two of its exercises are hands-on: System Design, Pack the Context, Drive the Agent, or Run the Query. Aim for half the lesson.
 2. At most two multiple choice questions.
 3. It opens with a teach card that has a worked example of 3 to 5 steps. The card explains every idea and technical term the lesson asks about. More cards may follow later in the lesson. Boss levels open with a short story instead.
 4. No sorting things into groups.

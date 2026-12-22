@@ -34,7 +34,6 @@ struct DeleteAccountView: View {
                     }
                 }
                 .buttonStyle(.learnPrimary)
-                .tint(LearnColor.error)
                 .accessibilityHint(
                     isSignedIn
                         ? Text("Deletes your account permanently", comment: "VoiceOver hint for Delete my account.")

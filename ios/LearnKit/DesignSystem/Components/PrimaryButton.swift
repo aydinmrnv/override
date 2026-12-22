@@ -21,6 +21,7 @@ public struct PrimaryButton: View {
     VStack(spacing: Spacing.sm) {
         PrimaryButton("Check") {}
         PrimaryButton("Continue") {}.disabled(true)
+        Button(role: .destructive) {} label: { Text(verbatim: "Delete") }.buttonStyle(.learnPrimary)
     }
     .padding(Spacing.screen)
     .background(LearnColor.background)
@@ -30,6 +31,7 @@ public struct PrimaryButton: View {
     VStack(spacing: Spacing.sm) {
         PrimaryButton("Check") {}
         PrimaryButton("Continue") {}.disabled(true)
+        Button(role: .destructive) {} label: { Text(verbatim: "Delete") }.buttonStyle(.learnPrimary)
     }
     .padding(Spacing.screen)
     .background(LearnColor.background)
