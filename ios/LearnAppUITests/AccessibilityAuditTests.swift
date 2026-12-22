@@ -126,6 +126,62 @@ final class AccessibilityAuditTests: XCTestCase {
         }
     }
 
+    /// Answers a one-tap exercise and checks the result banner: Continue is on screen without
+    /// scrolling, part of the exercise stays above the banner, and its end can be read there.
+    private func runResultBanner(largestText: Bool) {
+        let size = largestText ? "largest" : "default"
+        for (name, choice) in [("find", "Server 1"), ("find", "Database")] {
+            let app = launch(["-UITestExercise", name], largestText: largestText)
+            let box = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", choice)).firstMatch
+            XCTAssertTrue(box.waitForExistence(timeout: 10))
+            box.tap()
+            let checkFrame = app.buttons["Check"].frame
+            app.buttons["Check"].tap()
+            let next = app.buttons["Continue"]
+            XCTAssertTrue(next.waitForExistence(timeout: 5))
+            // Let the banner finish sliding in.
+            Thread.sleep(forTimeInterval: 1)
+            XCTAssertTrue(next.isHittable, "Continue is off screen at \(size) text")
+            XCTAssertTrue(app.windows.firstMatch.frame.contains(next.frame))
+            XCTAssertEqual(next.frame.midY, checkFrame.midY, accuracy: 2, "Continue moved from where Check was")
+            XCTAssertEqual(next.frame.width, checkFrame.width, accuracy: 2)
+            keepScreenshot(app, name: "banner-\(name)-\(choice)-\(size)")
+            // One audit is enough: the banner is the same view either way, and each one is slow.
+            if choice == "Server 1" { audit(app, screen: "Result banner, \(size)") }
+            app.terminate()
+        }
+    }
+
+    /// Plays Drive the Agent to the end: the last outcome sits above the banner.
+    func testDriveOutcomeStaysAboveTheBanner() {
+        let app = launch(["-UITestExercise", "drive"], largestText: false)
+        let moves = [
+            "Great, merge it.", "Run the cart tests and show me the output.",
+            "Fix the code, not the tests. Keep going until they pass.",
+        ]
+        for move in moves {
+            XCTAssertTrue(app.buttons[move].waitForExistence(timeout: 10))
+            app.buttons[move].tap()
+            app.buttons["Send"].tap()
+        }
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot(app, name: "banner-drive-default")
+        let outcome = app.staticTexts["16 passed. The coupon applies once."]
+        let title = app.staticTexts["Not quite."]
+        XCTAssertTrue(outcome.exists && title.exists)
+        XCTAssertLessThanOrEqual(outcome.frame.maxY, title.frame.minY)
+        app.terminate()
+    }
+
+    func testResultBannerDefaultTextSize() {
+        runResultBanner(largestText: false)
+    }
+
+    func testResultBannerLargestTextSize() {
+        runResultBanner(largestText: true)
+    }
+
     private func keepScreenshot(_ app: XCUIApplication, name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name

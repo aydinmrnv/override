@@ -329,11 +329,11 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 - **A11y:** title is a header. A highlighted part reads "Highlighted: ...".
 
 ### S15. Result banner (state of every graded exercise)
-- **View:** `ResultBanner` (component), slides up from the bottom over the answer area. The content being judged stays visible above it.
+- **View:** `ResultBanner` (component), slides up from the bottom and pushes the exercise up (a safe area inset, never an overlay), so everything being judged can be scrolled above it. It takes at most 70% of the step area: longer text scrolls inside the banner, and Continue stays fixed below it, in the same place as Check.
 - **Layout:**
   1. Icon (checkmark or xmark) + title.
   2. Explanation (max 2 short sentences). Wrong answers also highlight the relevant part (claim, span, slot, or line) in the exercise above.
-  3. Row of text buttons: "Explain differently" (always; on-device model if available, else `altExplanation`), "Based on {source}" (if `basedOn` exists; opens in Safari).
+  3. Row of text buttons: "Explain differently" (always; on-device model if available, else `altExplanation`) and "Review the idea" (if a teach card came before). They stack at large text sizes. Below them, "Based on {source}" in `.footnote` (if `basedOn` exists; opens in Safari).
   4. AI reaction line with `AIBadge` on AI exercise types ("Ok fine. I made that up.").
   5. `PrimaryButton` "Continue".
 - **Copy (rotate, keep short):** correct titles: "Nice. You caught it.", "Correct.", "Exactly."; wrong titles: "Not quite.", "Close, but no."; XP chip: "+10 XP" (replay: "+5 XP").

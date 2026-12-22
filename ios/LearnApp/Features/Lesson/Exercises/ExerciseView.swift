@@ -22,7 +22,11 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
     @ViewBuilder let content: Content
     @ViewBuilder let answer: Answer
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AccessibilityFocusState private var promptFocused: Bool
+    @State private var position = ScrollPosition(idType: Never.self)
+    /// The answer was scrolled above the result banner once.
+    @State private var revealedAnswer = false
 
     var body: some View {
         ScrollView {
@@ -38,6 +42,14 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
             }
             .padding(.horizontal, Spacing.screen)
             .padding(.vertical, Spacing.sm)
+        }
+        .scrollPosition($position)
+        // The result banner takes space from the bottom. Scroll up by as much, so the answer it
+        // judges is right above it. After that the learner's own scrolling wins.
+        .onScrollGeometryChange(for: CGFloat.self) { $0.contentInsets.bottom } action: { old, new in
+            guard isAnswered, new > old, !revealedAnswer || !position.isPositionedByUser else { return }
+            revealedAnswer = true
+            withAnimation(reduceMotion ? nil : .spring(duration: Motion.quick)) { position.scrollTo(edge: .bottom) }
         }
         .background(LearnColor.background)
         // VoiceOver focus moves to the prompt on each new step (docs/19-screens.md, S13).
