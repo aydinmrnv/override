@@ -32,14 +32,16 @@ struct DailyCatchBoard: View {
             .accessibilityAddTraits(.isHeader)
         TextPanel(kind: .prompt, text: payload.task, title: Text("You asked"))
         TextPanel(kind: .source, text: payload.source.joinedText)
-        Text("The AI's answer, one claim per card:")
-            .font(LearnFont.callout)
-            .foregroundStyle(LearnColor.textSecondary)
         triesLeft
-        ForEach(payload.answer) { claim in
-            OptionCard(claim.text, status: status(of: claim.id)) { onTap(claim.id) }
-                .disabled(isOver || round.wrongTaps.contains(claim.id))
-                .modifier(WrongTapShake(isWrong: round.wrongTaps.contains(claim.id)))
+        // The same badge and dashed outline as in lessons: all the claims came from the AI.
+        AIOutputCard(.text) {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                ForEach(payload.answer) { claim in
+                    OptionCard(claim.text, status: status(of: claim.id)) { onTap(claim.id) }
+                        .disabled(isOver || round.wrongTaps.contains(claim.id))
+                        .modifier(WrongTapShake(isWrong: round.wrongTaps.contains(claim.id)))
+                }
+            }
         }
     }
 
