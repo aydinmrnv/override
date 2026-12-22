@@ -18,18 +18,13 @@ struct PathEarlierHeader: View {
 /// "More to learn" between the plan and the units outside it (docs/19-screens.md, S8).
 struct PathMoreHeader: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text("More to learn")
-                .font(LearnFont.title)
-                .foregroundStyle(LearnColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            Text("Not in your plan. Open any unit whenever you like.")
-                .font(LearnFont.callout)
-                .foregroundStyle(LearnColor.textSecondary)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, Spacing.xl)
+        Text("More to learn")
+            .font(LearnFont.title)
+            .foregroundStyle(LearnColor.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, Spacing.xl)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

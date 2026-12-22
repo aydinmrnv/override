@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// One lesson, checkpoint or boss level on the path (docs/19-screens.md, S8, node states): its
-/// mark, its title and a short line, with a line down to the next one. The parent decides what a
+/// mark, its title and a short line where one is needed, with a line down to the next one. The parent decides what a
 /// tap does; this view only draws the state and reads it to VoiceOver.
 struct PathNodeView: View {
     let node: PathModel.Node
@@ -24,7 +24,7 @@ struct PathNodeView: View {
                     if let detail {
                         detail
                             .font(LearnFont.footnote)
-                            .foregroundStyle(node.state == .current ? LearnColor.accent : LearnColor.textSecondary)
+                            .foregroundStyle(LearnColor.textSecondary)
                     }
                 }
                 .multilineTextAlignment(.leading)
@@ -62,20 +62,13 @@ struct PathNodeView: View {
         }
     }
 
+    /// Only what the mark doesn't show already.
     private var detail: Text? {
-        if node.isEarlyAccessLocked { return minutes }
-        switch node.state {
-        case .complete: return Text("Done")
-        case .current: return Text("You are here")
-        case .comingSoon: return Text("Coming soon.")
-        case .available, .locked:
-            if node.kind == .checkpoint { return Text("Already know this? Test out") }
-            if node.isOptional || node.kind == .boss { return Text("Optional") }
-            return minutes
-        }
+        if node.state == .comingSoon { return Text("Coming soon.") }
+        guard !node.isEarlyAccessLocked, node.state != .complete else { return nil }
+        if node.kind == .checkpoint, node.state == .locked { return Text("Test out") }
+        return node.isOptional || node.kind == .boss ? Text("Optional") : nil
     }
-
-    private var minutes: Text? { node.estimatedMinutes.map { Text("\($0) min") } }
 
     private var accessibilityLabel: Text {
         let state: Text = switch node.state {

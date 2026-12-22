@@ -2,7 +2,7 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// "Unit 3", the unit title, and progress ("2 of 6 lessons" and a ring) above the unit's nodes
+/// "Unit 3", the unit title, and a ring with its progress above the unit's nodes
 /// (S8). A header for VoiceOver, so the rotor can move unit by unit. "Guides" lists the
 /// published guides the unit is built on. A unit under "More to learn" also has a button that
 /// shows its lessons.
@@ -12,7 +12,6 @@ struct PathUnitHeader: View {
     var isExpanded: Bool?
 
     @Environment(PathActions.self) private var actions: PathActions?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsGuides = false
 
     var body: some View {
@@ -25,10 +24,6 @@ struct PathUnitHeader: View {
                     Text(verbatim: unit.title)
                         .font(LearnFont.title)
                         .foregroundStyle(LearnColor.textPrimary)
-                    Text("\(unit.completed) of \(unit.total) lessons")
-                        .font(LearnFont.footnote)
-                        .foregroundStyle(LearnColor.textSecondary)
-                        .contentTransition(reduceMotion ? .identity : .numericText(value: Double(unit.completed)))
                     if let tag = unit.earlyAccessTag {
                         tag
                             .font(LearnFont.footnote)

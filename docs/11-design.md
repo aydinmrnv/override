@@ -86,6 +86,7 @@ Aydin picked this direction from pictures, after finding that every element was 
 
 - **One area leads.** Each main screen has one full-width field of color with the thing to do in it. Lists below it sit on the page itself, without a card around each part.
 - **The ring is ours.** The ring with a dot from the app icon marks progress everywhere: `ProgressRing` has one part per lesson and the dot where the learner is. No padlocks.
+- **No text the screen already shows** (Aydin, 2026-12-22). No helper lines, hints or subtitles that repeat a symbol, a title or a button. VoiceOver still gets the full words.
 - **Size shows importance.** One display title, readable row titles, quiet details.
 
 ## Key components (design system)

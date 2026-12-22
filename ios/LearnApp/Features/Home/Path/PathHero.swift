@@ -108,8 +108,7 @@ struct PathHero: View {
 
     private func startDetail(_ node: PathModel.Node) -> Text {
         guard case .lesson = node.kind else { return Text("\(node.questionCount) questions") }
-        guard let minutes = node.estimatedMinutes else { return Text(verbatim: node.title) }
-        return Text("\(node.title), about \(minutes) min")
+        return Text(verbatim: node.title)
     }
 
     private var allDone: some View {

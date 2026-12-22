@@ -244,10 +244,10 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   2. `OfflineBanner` (when offline).
   3. `StreakStatusCard` (only when relevant, dismissible): streak lost or freeze used (copy below).
   4. The daily goal is the navigation bar's title: "Today: 1 of 2 lessons", then "Goal done. Streak safe." (At accessibility text sizes it is also written out at the top of the page.)
-  5. `PathHero`, the blue header: "Unit {n}", the unit's title in the wide display type, a "Guides" button that opens `UnitGuidesView` (a sheet listing the unit's `basedOn` guides, each opening in Safari), and `ProgressRing` with one part per lesson. Below it one white button starts the next lesson at once: "Start lesson 2" over "{title}, about 5 min". When a checkpoint is next, the button opens its card (S30).
+  5. `PathHero`, the blue header: "Unit {n}", the unit's title in the wide display type, a "Guides" button that opens `UnitGuidesView` (a sheet listing the unit's `basedOn` guides, each opening in Safari), and `ProgressRing` with one part per lesson. Below it one white button starts the next lesson at once: "Start lesson 2" over the lesson's title. When a checkpoint is next, the button opens its card (S30).
   6. The list, under the header:
      - The current unit's lessons, then its checkpoint and boss level, joined by a line. The unit has no header of its own, because `PathHero` is it.
-     - Each unit after it: `PathUnitHeader` ("Unit {n}", title, "4 of 8 lessons", a small ring or a check mark, "Guides"), then its nodes.
+     - Each unit after it: `PathUnitHeader` ("Unit {n}", title, a small ring or a check mark, "Guides"), then its nodes.
      - "Earlier units": the plan's units before the current one, folded, each with "Show lessons". So the next lesson is always at the top and the path never has to scroll to it.
   7. Early access units at the end (see states).
 - **With a plan** (`04-curriculum.md`, Tailored plans), the plan's units come first, in plan order. Everything else follows under the heading "More to learn", grouped by topic:
@@ -258,11 +258,11 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 
 | State | Look | Tap |
 |---|---|---|
-| Locked | Empty gray ring, minutes under the title | Small popover "Finish the lesson before this one." |
-| Current | The ring with a dot from the app icon, breathing (static under Reduce Motion), "You are here" | `LessonStartCard` with Start |
-| Complete | Blue circle with a check mark, "Done" | `LessonStartCard` with Replay (half XP) |
+| Locked | Empty gray ring | Small popover "Finish the lesson before this one." |
+| Current | The ring with a dot from the app icon, breathing (static under Reduce Motion) | `LessonStartCard` with Start |
+| Complete | Blue circle with a check mark | `LessonStartCard` with Replay (half XP) |
 | Optional (a lesson the plan lets the learner skip) | Empty blue ring, "Optional". Never current, never holds up the next lesson, and counts in the unit's progress only when done | `LessonStartCard` with "Optional. Your plan works without it." and Start |
-| Checkpoint | Tile with a flag. Tappable even when locked: "Already know this? Test out" | `CheckpointIntroView` |
+| Checkpoint | Tile with a flag. Tappable even when locked: "Test out" | `CheckpointIntroView` |
 | Boss | Tile with a checkered flag, "Optional" | `BossIntroView` |
 | Early access (paid) | Normal states + "Early access" tag on the unit header | As normal |
 | Early access (free) | Locked with "Free on {date}" on the unit header | `PaywallView` (trigger `early_access`) |
