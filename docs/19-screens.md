@@ -245,7 +245,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   3. `StreakStatusCard` (only when relevant, dismissible): streak lost or freeze used (copy below).
   4. Daily goal strip: "Today: 1 of 2 lessons" with a small progress ring. Done: "Goal done. Streak safe."
   5. Scrolling path. For each unit:
-     - `PathUnitHeader`: "Unit {n}", unit title, one-line description, progress ("4 of 8"), and a "Guides" button that opens `UnitGuidesView`: a sheet listing the unit's `basedOn` guides, each opening in Safari.
+     - `PathUnitHeader`: "Unit {n}", unit title, one-line description, progress ("4 of 8 lessons" and a thin bar, with a check mark when done), and a "Guides" button that opens `UnitGuidesView`: a sheet listing the unit's `basedOn` guides, each opening in Safari.
      - Lesson nodes in a gentle zigzag, then the checkpoint node, then the boss node.
   6. Early access units at the end (see states).
 - **With a plan** (`04-curriculum.md`, Tailored plans), the plan's units come first, in plan order. Everything else follows under the heading "More to learn", grouped by topic:

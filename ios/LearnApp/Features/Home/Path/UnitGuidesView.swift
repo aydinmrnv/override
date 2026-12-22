@@ -9,6 +9,7 @@ struct UnitGuidesView: View {
     let guides: [BasedOn]
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         NavigationStack {
@@ -30,12 +31,15 @@ struct UnitGuidesView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    CloseButton { dismiss() }
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        // Medium height shows only part of one guide at the largest sizes.
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
         .presentationDragIndicator(.visible)
+        // Solid, so the path never shows through.
+        .presentationBackground(LearnColor.background)
     }
 
     private func row(_ guide: BasedOn) -> some View {

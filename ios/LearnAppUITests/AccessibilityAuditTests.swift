@@ -480,6 +480,13 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
 
         keepScreenshot(app, name: "path-\(suffix)")
+        let guides = app.buttons["Guides for unit 1"]
+        XCTAssertTrue(guides.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !guides.isHittable { app.swipeDown() }
+        guides.tap()
+        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "path-guides-\(suffix)")
+        app.buttons["Close"].tap()
         XCTAssertTrue(tapPathNode(app, label: "current"))
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         audit(app, screen: "Lesson card, \(size)")

@@ -67,6 +67,7 @@ struct HomeView: View {
                 )
             }
             .background(LearnColor.background)
+            .announcesOffline(PathStatsBar.offlineMessage)
             .navigationTitle("Learn")
             .navigationBarTitleDisplayMode(.inline)
             // A light tap when a lesson opens, and a buzz when hearts run out.

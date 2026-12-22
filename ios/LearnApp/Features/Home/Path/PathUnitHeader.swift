@@ -2,9 +2,10 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// "Unit 3", the unit title, and progress ("2 of 6") above the unit's nodes (S8). A header
-/// for VoiceOver, so the rotor can move unit by unit. "Guides" lists the published guides the
-/// unit is built on. A unit under "More to learn" also has a button that shows its lessons.
+/// "Unit 3", the unit title, and progress ("2 of 6 lessons" and a bar) above the unit's nodes
+/// (S8). A header for VoiceOver, so the rotor can move unit by unit. "Guides" lists the
+/// published guides the unit is built on. A unit under "More to learn" also has a button that
+/// shows its lessons.
 struct PathUnitHeader: View {
     let unit: PathModel.UnitSection
     /// Whether the unit's lessons show, or nil when they always do.
@@ -22,9 +23,7 @@ struct PathUnitHeader: View {
                 Text(verbatim: unit.title)
                     .font(LearnFont.title)
                     .foregroundStyle(LearnColor.textPrimary)
-                Text("\(unit.completed) of \(unit.total)")
-                    .font(LearnFont.footnote)
-                    .foregroundStyle(LearnColor.textSecondary)
+                progress
                 if let tag = earlyAccessTag {
                     tag
                         .font(LearnFont.caption)
@@ -39,9 +38,7 @@ struct PathUnitHeader: View {
                 guidesButton
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Spacing.card)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+        .learnCard()
         .sheet(isPresented: $showsGuides) {
             UnitGuidesView(title: unit.title, guides: unit.guides)
         }
@@ -63,6 +60,26 @@ struct PathUnitHeader: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isExpanded ? Text("Hide lessons of unit \(unit.number)") : Text("Show lessons of unit \(unit.number)"))
+    }
+
+    private var isComplete: Bool { unit.total > 0 && unit.completed >= unit.total }
+
+    /// "2 of 6 lessons" over a thin bar. A finished unit also gets a check mark, so it never
+    /// relies on color alone.
+    private var progress: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(spacing: Spacing.xxs) {
+                if isComplete {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(LearnColor.success)
+                }
+                Text("\(unit.completed) of \(unit.total) lessons")
+                    .foregroundStyle(LearnColor.textSecondary)
+            }
+            .font(LearnFont.footnote)
+            ProgressView(value: Double(min(unit.completed, unit.total)), total: Double(max(unit.total, 1)))
+                .tint(isComplete ? LearnColor.success : LearnColor.accent)
+        }
     }
 
     private var guidesButton: some View {

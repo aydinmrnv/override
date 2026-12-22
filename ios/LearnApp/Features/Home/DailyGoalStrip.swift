@@ -18,12 +18,7 @@ struct DailyGoalStrip: View {
                 .foregroundStyle(LearnColor.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(Spacing.sm)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium))
-        .overlay(
-            RoundedRectangle(cornerRadius: Radius.medium)
-                .strokeBorder(LearnColor.border, lineWidth: Size.borderWidth)
-        )
+        .learnCard(padding: Spacing.sm)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
     }
