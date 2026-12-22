@@ -94,6 +94,40 @@ final class ProfilePresentationTests: XCTestCase {
         assertStays(app.staticTexts["Sign out?"], "The sign out dialog", in: app, screenshot: "profile-sign-out")
     }
 
+    /// Issue #312: what the delete screen says about purchases, per plan.
+    func testDeleteAccountExplainsPurchases() {
+        let billing = "Deleting your account doesn't cancel your subscription. Cancel it first in Manage subscription."
+        let lifetime = "Your lifetime purchase stays with your Apple ID. Use Restore purchases on a new account to get it back."
+        for (plan, note) in [("-UITestSubscriber", billing), ("-UITestLifetime", lifetime), ("", nil)] as [(String, String?)] {
+            let app = openProfile(account: "-UITestSignedIn", plan)
+            tapRow("Delete account", in: app)
+            XCTAssertTrue(app.buttons["Delete my account"].waitForExistence(timeout: 5))
+            XCTAssertEqual(app.staticTexts[billing].exists, note == billing)
+            XCTAssertEqual(app.staticTexts[lifetime].exists, note == lifetime)
+            XCTAssertEqual(app.buttons["Manage subscription"].exists, note == billing)
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "delete-account\(plan)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            app.terminate()
+        }
+    }
+
+    func testGuestResetSaysReset() {
+        let app = openProfile(account: "-UITestGuest")
+        tapRow("Reset progress", in: app)
+        // The row on Profile has the same label, so wait for the pushed screen.
+        XCTAssertTrue(app.navigationBars["Reset progress"].waitForExistence(timeout: 5))
+        let buttons = app.buttons.matching(identifier: "Reset progress").allElementsBoundByIndex
+        guard let reset = buttons.first(where: \.isHittable) else {
+            print(app.debugDescription)
+            return XCTFail("No Reset progress button to tap")
+        }
+        reset.tap()
+        XCTAssertTrue(app.alerts.buttons["Reset"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.alerts.buttons["Delete"].exists)
+    }
+
     /// Issue #315: when queued progress can't upload, signing out asks again before losing it.
     func testSignOutWarnsAboutProgressThatCannotUpload() {
         let app = openProfile(account: "-UITestSignedIn", "-UITestUnsynced")
