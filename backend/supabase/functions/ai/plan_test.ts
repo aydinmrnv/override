@@ -129,7 +129,7 @@ Deno.test("POST /ai/plan in chat answers and proposes, with 0 Sparks and no char
   });
   assertEquals(res.status, 200);
   const body = await res.json();
-  assertEquals([body.reply, body.changes.addUnitIds, body.promptVersion], ["Add SQL first.", ["s07"], "plan.v1"]);
+  assertEquals([body.reply, body.changes.addUnitIds, body.promptVersion], ["Add SQL first.", ["s07"], "plan.v2"]);
   assertEquals(spent(), 0);
   assertStringIncludes(requests[0].system, "s07 [data] Ask questions with SQL");
   assertStringIncludes(requests[0].user, "1. s05 (optional: s05-l01)");

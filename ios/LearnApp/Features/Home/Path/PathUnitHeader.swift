@@ -12,6 +12,7 @@ struct PathUnitHeader: View {
     var isExpanded: Bool?
 
     @Environment(PathActions.self) private var actions: PathActions?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsGuides = false
 
     var body: some View {
@@ -75,6 +76,7 @@ struct PathUnitHeader: View {
                 }
                 Text("\(unit.completed) of \(unit.total) lessons")
                     .foregroundStyle(LearnColor.textSecondary)
+                    .contentTransition(reduceMotion ? .identity : .numericText(value: Double(unit.completed)))
             }
             .font(LearnFont.footnote)
             ProgressView(value: Double(min(unit.completed, unit.total)), total: Double(max(unit.total, 1)))

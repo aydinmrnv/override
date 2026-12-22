@@ -7,7 +7,7 @@ import type { JSONSchema } from "./types.ts";
 import { PROMPT_DUEL_V2 } from "./prompts/prompt-duel.v2.ts";
 import { PROMPT_SCORE_V1 } from "./prompts/prompt-score.v1.ts";
 import { TEACH_BACK_V2 } from "./prompts/teach-back.v2.ts";
-import { PLAN_V1_RULES } from "./prompts/plan.v1.ts";
+import { PLAN_V2_RULES } from "./prompts/plan.v2.ts";
 import { bundledPlanCatalog, catalogText } from "../plan-catalog.ts";
 import { MAX_PLAN_MESSAGE_CHARS, PlanChangesSchema, type PlanRequest } from "../schemas/plan.ts";
 
@@ -222,7 +222,7 @@ const PLAN_LISTS = ["addUnitIds", "removeUnitIds", "firstUnitIds", "optionalLess
 
 export const PLAN: UseCase<PlanRequest, PlanOutput> = {
   id: "plan",
-  prompt: { id: "plan", version: "plan.v1", system: PLAN_V1_RULES + catalogText(bundledPlanCatalog()) },
+  prompt: { id: "plan", version: "plan.v2", system: PLAN_V2_RULES + catalogText(bundledPlanCatalog()) },
   modelEnv: "PLAN_MODEL",
   // Room for the most changes the chat may propose plus the reply.
   maxTokens: 400,
