@@ -46,6 +46,7 @@ struct TeachScenePartView: View {
             Text(verbatim: SoftBreaks.adding(to: address))
                 .font(LearnFont.footnote)
                 .foregroundStyle(LearnColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Spacing.xs)
                 .padding(.vertical, Spacing.xxs)
@@ -58,6 +59,7 @@ struct TeachScenePartView: View {
                     Text(verbatim: button)
                         .font(LearnFont.footnote.weight(.semibold))
                         .foregroundStyle(LearnColor.textOnAccent)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, Spacing.xs)
                         .padding(.vertical, Spacing.xxs)
                         .background(LearnColor.accent, in: RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
@@ -76,12 +78,11 @@ struct TeachScenePartView: View {
 
     private var box: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Label {
-                Text(verbatim: SoftBreaks.adding(to: part.label))
-                    .fixedSize(horizontal: false, vertical: true)
-            } icon: {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xxs) {
                 Image(systemName: Optional(part.kind).systemImage)
                     .foregroundStyle(LearnColor.textSecondary)
+                Text(verbatim: SoftBreaks.adding(to: part.label))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .font(LearnFont.footnote.weight(.semibold))
             .foregroundStyle(emphasis == .quiet ? LearnColor.textSecondary : LearnColor.textPrimary)
@@ -118,18 +119,16 @@ struct TeachScenePartView: View {
 
     /// The name and its value on one line where they fit, below each other where they don't.
     private func item(_ item: TeachScene.Item, isMarked: Bool) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Spacing.xs) {
-                Text(verbatim: item.label)
-                Spacer(minLength: 0)
-                value(item, isMarked: isMarked)
+        SceneItemLayout {
+            Text(verbatim: SoftBreaks.adding(to: item.label))
+                .fixedSize(horizontal: false, vertical: true)
+            if let value = item.value {
+                Text(verbatim: SoftBreaks.adding(to: value))
+                    .font(LearnFont.caption)
+                    .fontDesign(.monospaced)
+                    .foregroundStyle(isMarked ? LearnColor.stage : LearnColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .lineLimit(1)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: SoftBreaks.adding(to: item.label))
-                value(item, isMarked: isMarked)
-            }
-            .fixedSize(horizontal: false, vertical: true)
         }
         .font(LearnFont.footnote)
         .foregroundStyle(isMarked ? LearnColor.stage : emphasis == .quiet ? LearnColor.textSecondary : LearnColor.textPrimary)
@@ -137,15 +136,6 @@ struct TeachScenePartView: View {
         .padding(.vertical, Spacing.xxs / 2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(isMarked ? LearnColor.stageMark : .clear, in: RoundedRectangle(cornerRadius: Radius.small / 2, style: .continuous))
-    }
-
-    @ViewBuilder private func value(_ item: TeachScene.Item, isMarked: Bool) -> some View {
-        if let value = item.value {
-            Text(verbatim: SoftBreaks.adding(to: value))
-                .font(LearnFont.caption)
-                .fontDesign(.monospaced)
-                .foregroundStyle(isMarked ? LearnColor.stage : LearnColor.textSecondary)
-        }
     }
 
     // MARK: VoiceOver
@@ -161,5 +151,39 @@ struct TeachScenePartView: View {
             .compactMap(\.self)
             .joined(separator: ", ")
         return emphasis == .active && part.marked == nil ? Text("Highlighted: \(line)") : Text(verbatim: line)
+    }
+}
+
+/// A name with its value at the other end of the line, or below it when they don't both fit.
+/// One layout instead of two in a `ViewThatFits`, so the texts stay the same views while the
+/// text size changes.
+private nonisolated struct SceneItemLayout: Layout {
+    private func fits(_ sizes: [CGSize], in width: CGFloat) -> Bool {
+        sizes.map(\.width).reduce(0, +) + Spacing.xs * CGFloat(sizes.count - 1) <= width
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
+        let width = proposal.width ?? ideal.map(\.width).reduce(0, +) + Spacing.xs * CGFloat(max(ideal.count - 1, 0))
+        if fits(ideal, in: width) { return CGSize(width: width, height: ideal.map(\.height).max() ?? 0) }
+        let wrapped = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+        return CGSize(width: width, height: wrapped.reduce(0, +))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
+        if fits(ideal, in: bounds.width) {
+            for (index, subview) in subviews.enumerated() {
+                let x = index == 0 ? bounds.minX : bounds.maxX - ideal[index].width
+                subview.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: .unspecified)
+            }
+            return
+        }
+        var y = bounds.minY
+        for subview in subviews {
+            let offer = ProposedViewSize(width: bounds.width, height: nil)
+            subview.place(at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading, proposal: offer)
+            y += subview.sizeThatFits(offer).height
+        }
     }
 }

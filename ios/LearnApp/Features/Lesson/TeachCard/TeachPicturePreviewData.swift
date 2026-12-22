@@ -90,7 +90,7 @@ nonisolated enum TeachPicturePreviewData {
     static let waiting = TeachScene(
         parts: [
             .init(id: "browser", kind: NodeKind(rawValue: "client"), label: "Browser", address: "shop.com", text: "Your order", button: "Cancel order 5"),
-            .init(id: "server", kind: NodeKind(rawValue: "server"), label: "api.com"),
+            .init(id: "server", kind: NodeKind(rawValue: "server"), label: "Order server"),
         ],
         rows: [["browser"], ["server"]],
         messages: [
