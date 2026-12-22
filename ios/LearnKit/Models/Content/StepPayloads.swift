@@ -63,6 +63,34 @@ public enum FillBlankSegment: Hashable, Sendable {
         if !rest.isEmpty { segments.append(.text(String(rest))) }
         return segments
     }
+
+    /// Words and blanks in reading order, for laying out a sentence. Pieces with no space between
+    /// them share a unit, so a comma stays with the blank before it: `[[.blank(0), .text(",")]]`.
+    public static func units(_ segments: [FillBlankSegment]) -> [[FillBlankSegment]] {
+        var units: [[FillBlankSegment]] = []
+        var startsNewUnit = true
+        func add(_ piece: FillBlankSegment) {
+            if startsNewUnit || units.isEmpty {
+                units.append([piece])
+            } else {
+                units[units.count - 1].append(piece)
+            }
+            startsNewUnit = false
+        }
+        for segment in segments {
+            guard case .text(let text) = segment else {
+                add(segment)
+                continue
+            }
+            if text.first?.isWhitespace == true { startsNewUnit = true }
+            for (index, word) in text.split(whereSeparator: \.isWhitespace).enumerated() {
+                if index > 0 { startsNewUnit = true }
+                add(.text(String(word)))
+            }
+            if text.last?.isWhitespace == true { startsNewUnit = true }
+        }
+        return units
+    }
 }
 
 /// `orderSteps` payload. `items` are shown in the stored order (the pool); `correctOrder` lists

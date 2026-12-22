@@ -120,7 +120,7 @@ final class AccessibilityAuditTests: XCTestCase {
     /// each screen in the test results (CI uploads them, so a change can be looked at).
     private func runHandsOn(largestText: Bool) {
         let size = largestText ? "largest text" : "default text"
-        for name in ["build", "trace", "find", "pack", "memory", "drive", "query", "hallucination", "buildPrompt", "pickPrompt", "codeReview"] {
+        for name in ["build", "trace", "find", "pack", "memory", "drive", "query", "hallucination", "buildPrompt", "pickPrompt", "codeReview", "fill", "fillCode"] {
             let app = launch(["-UITestExercise", name], largestText: largestText)
             XCTAssertTrue(app.scrollViews.firstMatch.waitForExistence(timeout: 10))
             audit(app, screen: "Exercise \(name), \(size)")
@@ -156,6 +156,16 @@ final class AccessibilityAuditTests: XCTestCase {
                 XCTAssertTrue(missed.firstMatch.waitForExistence(timeout: 5))
                 keepScreenshot(app, name: "pack-wrong-\(largestText ? "largest" : "default")")
             }
+            if name == "fill" {
+                fillBothBlanks(in: app)
+                keepScreenshot(app, name: "fill-filled-\(largestText ? "largest" : "default")")
+                app.buttons["Check"].tap()
+                let graded = app.descendants(matching: .any).matching(NSPredicate(
+                    format: "label CONTAINS %@", "Blank 1, filled with in 3 bullets, Correct, Blank 2, filled with make it good, Incorrect."
+                ))
+                XCTAssertTrue(graded.firstMatch.waitForExistence(timeout: 5))
+                keepScreenshot(app, name: "fill-graded-\(largestText ? "largest" : "default")")
+            }
             if name == "drive", !largestText {
                 app.buttons["Great, merge it."].tap()
                 app.buttons["Send"].tap()
@@ -168,6 +178,15 @@ final class AccessibilityAuditTests: XCTestCase {
                 keepScreenshot(app, name: "drive-move-2")
             }
             app.terminate()
+        }
+    }
+
+    /// Fills "Summarize this report for my team [ ], [ ]." with a right and a wrong chip.
+    private func fillBothBlanks(in app: XCUIApplication) {
+        for token in ["in 3 bullets", "make it good"] {
+            let chip = app.buttons["Insert \(token)"]
+            for _ in 0..<6 where !chip.isHittable { app.swipeUp(velocity: .slow) }
+            chip.tap()
         }
     }
 

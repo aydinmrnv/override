@@ -14,8 +14,9 @@ public struct CodeBlock: View {
         /// Full-row tint plus an icon (never color alone) on the given lines.
         case highlight([LineHighlight])
         /// Inline slots for `{{n}}` placeholders, filled from the binding (blank index to token).
-        /// Tapping a filled slot clears it.
-        case blanks(Binding<[Int: String]>)
+        /// Tapping a filled slot clears it. `results` marks graded blanks right or wrong, and
+        /// then taps do nothing.
+        case blanks(Binding<[Int: String]>, results: [Int: Bool] = [:])
     }
 
     private let language: CodeLanguage
@@ -125,17 +126,19 @@ public struct CodeBlock: View {
             .accessibilityLabel(label(index, lineTokens))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
 
-        case .blanks(let fills):
-            let filled = blankIndices(in: lineTokens).filter { !(fills.wrappedValue[$0] ?? "").isEmpty }
+        case .blanks(let fills, let results):
+            let blanks = blankIndices(in: lineTokens)
+            let clearable = results.isEmpty ? blanks.filter { !(fills.wrappedValue[$0] ?? "").isEmpty } : []
             CodeLineRow(
                 number: index + 1, numberWidth: numberWidth, segments: segments,
-                minHeight: Size.minTouchTarget, fills: fills.wrappedValue,
+                minHeight: Size.minTouchTarget, fills: fills.wrappedValue, results: results,
                 onClearBlank: { fills.wrappedValue[$0] = nil }
             )
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label(index, lineTokens, fills: fills.wrappedValue))
+            .accessibilityValue(CodeSpeech.blankResults(blanks, results: results))
             .accessibilityActions {
-                ForEach(filled, id: \.self) { blank in
+                ForEach(clearable, id: \.self) { blank in
                     Button(String(localized: "Clear blank \(blank + 1)", bundle: .module, comment: "VoiceOver action that empties a Fill the Blank slot.")) {
                         fills.wrappedValue[blank] = nil
                     }

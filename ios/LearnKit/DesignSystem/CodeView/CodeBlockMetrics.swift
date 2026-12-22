@@ -14,8 +14,6 @@ public enum CodeBlockMetrics {
     public static let selectionBorderWidth: CGFloat = 2
     /// Fill opacity for selected and highlighted rows.
     public static let rowTintOpacity: Double = 0.14
-    /// Dash pattern for an empty blank slot.
-    public static let emptyBlankDash: [CGFloat] = [Spacing.xxs, Spacing.xxs / 2]
     /// Minimum horizontal overflow (points) before the fade hint shows.
     public static let overflowThreshold: CGFloat = 1
 }
