@@ -93,14 +93,13 @@ struct CodeReviewExerciseView: ExerciseView {
             if let fileName = payload.fileName {
                 Label {
                     Text(verbatim: fileName)
+                        .accessibilityLabel(Text("File: \(fileName)", comment: "VoiceOver: the name of the file the AI changed."))
                 } icon: {
                     Image(systemName: "doc.text")
                         .accessibilityHidden(true)
                 }
                 .font(LearnFont.codeLineNumber)
                 .foregroundStyle(LearnColor.textSecondary)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("File: \(fileName)", comment: "VoiceOver: the name of the file the AI changed."))
             }
         }
         .padding(Spacing.card)
