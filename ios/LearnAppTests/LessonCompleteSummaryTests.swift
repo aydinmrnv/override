@@ -131,6 +131,28 @@ struct LessonCompleteStreakTests {
     }
 }
 
+struct LessonCompleteGoalTests {
+    private func summary(done: Int, target: Int) -> LessonCompleteSummary {
+        LessonCompleteSummary(
+            xp: LessonXP(exercises: 10, completionBonus: 10, perfectBonus: 0), correctCount: 1, answerCount: 1,
+            duration: 0, heartsLeft: nil, isReplay: false,
+            goal: DailyGoal(lessonsPerDay: target).progress(lessonsDone: done)
+        )
+    }
+
+    @Test func theRingFillsFromTheLessonBefore() {
+        #expect(summary(done: 1, target: 2).goalFractionBefore == 0)
+        #expect(summary(done: 2, target: 2).goalFractionBefore == 0.5)
+        #expect(summary(done: 2, target: 2).goal?.isMet == true)
+    }
+
+    @Test func aGoalAlreadyMetStaysFull() {
+        let extra = summary(done: 4, target: 2)
+        #expect(extra.goalFractionBefore == 1)
+        #expect(extra.goal?.fraction == 1)
+    }
+}
+
 @MainActor
 struct LessonCompleteFromSessionTests {
     @Test func perfectLessonShowsBonusesAndHearts() {

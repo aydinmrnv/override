@@ -36,6 +36,8 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
     let isReplay: Bool
     /// Only set when this lesson grew the streak.
     let streak: StreakChange?
+    /// Today's lessons toward the daily goal, this one included. `nil` hides the goal strip.
+    let goal: DailyGoal.DayProgress?
     /// A boss level: the title reads "Boss level beaten" (S29, `.boss` variant).
     var isBoss = false
 
@@ -47,6 +49,7 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
         heartsLeft: Int?,
         isReplay: Bool,
         streak: StreakChange? = nil,
+        goal: DailyGoal.DayProgress? = nil,
         isBoss: Bool = false
     ) {
         self.xp = xp
@@ -56,12 +59,13 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
         self.heartsLeft = heartsLeft
         self.isReplay = isReplay
         self.streak = streak.flatMap { $0.to > $0.from ? $0 : nil }
+        self.goal = goal
         self.isBoss = isBoss
     }
 
     /// Reads the numbers of a lesson that just finished.
     @MainActor
-    init(session: LessonSession, duration: TimeInterval, streak: StreakChange? = nil) {
+    init(session: LessonSession, duration: TimeInterval, streak: StreakChange? = nil, goal: DailyGoal.DayProgress? = nil) {
         self.init(
             xp: session.lessonXP,
             correctCount: session.correctCount,
@@ -70,6 +74,7 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
             heartsLeft: session.hearts,
             isReplay: session.mode != .lesson,
             streak: streak,
+            goal: goal,
             isBoss: session.isBoss
         )
     }
@@ -80,6 +85,12 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
     /// as 100%. A lesson with no graded answer counts as 100%.
     var accuracyPercent: Int {
         answerCount == 0 ? 100 : correctCount * 100 / answerCount
+    }
+
+    /// How full the goal ring was before this lesson, 0 to 1. The ring fills from here.
+    var goalFractionBefore: Double {
+        guard let goal, goal.target > 0 else { return 0 }
+        return min(1, max(0, Double(goal.done - 1) / Double(goal.target)))
     }
 
     var reaction: Reaction {

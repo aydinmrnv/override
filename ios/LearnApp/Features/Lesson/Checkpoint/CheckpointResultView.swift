@@ -13,7 +13,6 @@ struct CheckpointResultView: View {
     let onReplay: (String) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var hasAppeared = false
     @State private var displayedXP: Double = 0
     @State private var isCelebrating = false
@@ -81,10 +80,7 @@ struct CheckpointResultView: View {
     }
 
     private var tiles: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: Spacing.xs))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.xs))
-        return layout {
+        StatTileRow {
             StatTile(
                 systemImage: "target",
                 tint: LearnColor.success,
