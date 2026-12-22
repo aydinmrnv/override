@@ -1,0 +1,255 @@
+{
+  "id": "rq_s45_0001",
+  "type": "runQuery",
+  "unitId": "s45",
+  "concepts": [
+    "cost-drivers"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    },
+    {
+      "label": "AWS Whitepaper: How AWS Pricing Works",
+      "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/how-aws-pricing-works/how-aws-pricing-works.pdf"
+    }
+  ],
+  "explanation": "Data out is $90, compute is $30, storage is $7. Start with the $90.",
+  "payload": {
+    "prompt": "This is a bill with single lines. Add up the cost for each kind, with the most expensive kind first.",
+    "tables": [
+      {
+        "name": "bill",
+        "columns": [
+          "item",
+          "kind",
+          "cost"
+        ],
+        "rows": [
+          [
+            "web server",
+            "compute",
+            "15"
+          ],
+          [
+            "old server",
+            "compute",
+            "15"
+          ],
+          [
+            "audio files",
+            "storage",
+            "4"
+          ],
+          [
+            "backups",
+            "storage",
+            "3"
+          ],
+          [
+            "episodes sent",
+            "data out",
+            "90"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT kind, {{0}} AS total",
+      "FROM bill",
+      "GROUP BY {{1}}",
+      "ORDER BY total DESC;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "SUM(cost)",
+          "MAX(cost)",
+          "COUNT(*)"
+        ]
+      },
+      {
+        "options": [
+          "kind",
+          "kind, item"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "kind",
+          "total"
+        ],
+        "rows": [
+          [
+            "data out",
+            "90"
+          ],
+          [
+            "compute",
+            "30"
+          ],
+          [
+            "storage",
+            "7"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "kind",
+          "total"
+        ],
+        "rows": [
+          [
+            "data out",
+            "90"
+          ],
+          [
+            "compute",
+            "15"
+          ],
+          [
+            "compute",
+            "15"
+          ],
+          [
+            "storage",
+            "4"
+          ],
+          [
+            "storage",
+            "3"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "kind",
+          "total"
+        ],
+        "rows": [
+          [
+            "data out",
+            "90"
+          ],
+          [
+            "compute",
+            "15"
+          ],
+          [
+            "storage",
+            "4"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "kind",
+          "total"
+        ],
+        "rows": [
+          [
+            "data out",
+            "90"
+          ],
+          [
+            "compute",
+            "15"
+          ],
+          [
+            "compute",
+            "15"
+          ],
+          [
+            "storage",
+            "4"
+          ],
+          [
+            "storage",
+            "3"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "kind",
+          "total"
+        ],
+        "rows": [
+          [
+            "storage",
+            "2"
+          ],
+          [
+            "compute",
+            "2"
+          ],
+          [
+            "data out",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "kind",
+          "total"
+        ],
+        "rows": [
+          [
+            "compute",
+            "1"
+          ],
+          [
+            "compute",
+            "1"
+          ],
+          [
+            "data out",
+            "1"
+          ],
+          [
+            "storage",
+            "1"
+          ],
+          [
+            "storage",
+            "1"
+          ]
+        ]
+      }
+    ]
+  }
+}

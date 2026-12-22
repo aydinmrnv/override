@@ -1,0 +1,80 @@
+{
+  "id": "sd_s36_0006",
+  "type": "systemDesign",
+  "unitId": "s36",
+  "concepts": [
+    "open-connections"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Socket.IO Docs: Using multiple nodes",
+      "url": "https://socket.io/docs/v4/using-multiple-nodes"
+    },
+    {
+      "label": "Socket.IO Docs: Redis adapter",
+      "url": "https://socket.io/docs/v4/redis-adapter/"
+    },
+    {
+      "label": "nginx Docs: HTTP load balancing",
+      "url": "https://nginx.org/en/docs/http/load_balancing.html"
+    }
+  ],
+  "explanation": "The old lines stay on A and B until they close. New lines should go to C, which has the most room.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Server C was added 5 minutes ago. Tap the server that should get the next new lines.",
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A",
+        "detail": "50,000 of 50,000 lines"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B",
+        "detail": "49,900 of 50,000 lines"
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Server C",
+        "detail": "2,000 of 50,000 lines"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "l",
+        "to": "b"
+      },
+      {
+        "from": "l",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

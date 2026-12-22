@@ -1,0 +1,158 @@
+{
+  "id": "sd_s45_0005",
+  "type": "systemDesign",
+  "unitId": "s45",
+  "concepts": [
+    "cost-guardrails"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+      "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+    },
+    {
+      "label": "Google Cloud Docs: Set maximum instances for services",
+      "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+    },
+    {
+      "label": "Google Cloud Docs: Instance autoscaling",
+      "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling"
+    }
+  ],
+  "explanation": "The second folder ends this loop. The limit keeps the next mistake cheap.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Repair the photo loop, and make sure that the next mistake stays small.",
+    "facts": [
+      "New files in \"photos\" start the function",
+      "A mistake must not start 1,000 copies at once",
+      "Runs above a limit wait their turn"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "folder",
+        "label": "Folder \"photos\""
+      },
+      {
+        "id": "s1",
+        "label": "Before the function",
+        "accepted": [
+          "lim"
+        ],
+        "ifWrong": "Nothing holds back a rush of runs.",
+        "ifWrongBy": [
+          {
+            "component": "other",
+            "note": "A folder does not limit how many runs start."
+          },
+          {
+            "component": "mail",
+            "note": "It tells you, perhaps hours later. It holds nothing back."
+          },
+          {
+            "component": "sub",
+            "note": "A folder does not limit how many runs start."
+          }
+        ]
+      },
+      {
+        "id": "f",
+        "kind": "worker",
+        "label": "Function",
+        "detail": "makes a small copy"
+      },
+      {
+        "id": "s2",
+        "label": "Where the copy goes",
+        "accepted": [
+          "other"
+        ],
+        "ifWrong": "The copy has no place.",
+        "ifWrongBy": [
+          {
+            "component": "lim",
+            "note": "A limit holds no files."
+          },
+          {
+            "component": "mail",
+            "note": "It sends messages. It does not store photos."
+          },
+          {
+            "component": "sub",
+            "note": "A new name is still a new file in \"photos\". The loop goes on."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "f"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "sub",
+        "kind": "folder",
+        "label": "Same folder, new name"
+      },
+      {
+        "id": "mail",
+        "kind": "service",
+        "label": "Budget alert"
+      },
+      {
+        "id": "other",
+        "kind": "folder",
+        "label": "Another folder: \"small\""
+      },
+      {
+        "id": "lim",
+        "kind": "gateway",
+        "label": "At most 5 at once"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Gets a new photo"
+      },
+      {
+        "node": "s1",
+        "note": "Lets 5 run, the rest wait"
+      },
+      {
+        "node": "f",
+        "note": "Makes one small copy"
+      },
+      {
+        "node": "s2",
+        "note": "Starts nothing. The loop is gone."
+      }
+    ]
+  }
+}

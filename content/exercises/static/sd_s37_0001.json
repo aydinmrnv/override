@@ -1,0 +1,172 @@
+{
+  "id": "sd_s37_0001",
+  "type": "systemDesign",
+  "unitId": "s37",
+  "concepts": [
+    "api-styles"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Compare gRPC services with HTTP APIs",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/grpc/comparison"
+    },
+    {
+      "label": "AWS: GraphQL and REST compared",
+      "url": "https://aws.amazon.com/compare/the-difference-between-graphql-and-rest/"
+    },
+    {
+      "label": "Azure Architecture: Web API design best practices",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+    }
+  ],
+  "explanation": "Easy to use for strangers, compact and strict between your own services.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A weather company opens its forecast to other developers. Inside, two of its own services talk 5,000 times a second. Choose a style for each.",
+    "facts": [
+      "Outside developers use small scripts and any language",
+      "Inside: small messages with a strict contract"
+    ],
+    "nodes": [
+      {
+        "id": "o",
+        "kind": "client",
+        "label": "Outside developers"
+      },
+      {
+        "id": "s1",
+        "label": "For everyone outside",
+        "accepted": [
+          "rest"
+        ],
+        "ifWrong": "Outside developers have no way to ask for a forecast.",
+        "ifWrongBy": [
+          {
+            "component": "grpc",
+            "note": "Each small script now needs the contract file and special code. Many give up."
+          },
+          {
+            "component": "raw",
+            "note": "Strangers can run slow queries on your tables, and each table change breaks them."
+          },
+          {
+            "component": "mail",
+            "note": "The forecast changes each hour. The file is old by lunch."
+          }
+        ]
+      },
+      {
+        "id": "f",
+        "kind": "server",
+        "label": "Forecast service"
+      },
+      {
+        "id": "s2",
+        "label": "Between our services",
+        "accepted": [
+          "grpc"
+        ],
+        "ifWrong": "The two services have no way to talk.",
+        "ifWrongBy": [
+          {
+            "component": "rest",
+            "note": "It works, but with larger messages. You asked for small messages with a strict contract."
+          },
+          {
+            "component": "raw",
+            "note": "One service now depends on the inner tables of the other."
+          },
+          {
+            "component": "mail",
+            "note": "5,000 questions a second cannot wait for a daily file."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "server",
+        "label": "Measurement service"
+      }
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "f"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "o",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "raw",
+        "kind": "database",
+        "label": "Open database login"
+      },
+      {
+        "id": "grpc",
+        "kind": "gateway",
+        "label": "gRPC contract"
+      },
+      {
+        "id": "rest",
+        "kind": "gateway",
+        "label": "REST API"
+      },
+      {
+        "id": "mail",
+        "kind": "file",
+        "label": "Daily file by email"
+      }
+    ],
+    "path": [
+      {
+        "node": "o",
+        "note": "Calls GET /forecast/oslo"
+      },
+      {
+        "node": "s1",
+        "note": "Any HTTP tool can do this"
+      },
+      {
+        "node": "f",
+        "note": "Needs the newest wind data"
+      },
+      {
+        "node": "s2",
+        "note": "Asks with a small message"
+      },
+      {
+        "node": "m",
+        "note": "Returns 14 knots"
+      }
+    ]
+  }
+}

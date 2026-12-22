@@ -1,0 +1,200 @@
+{
+  "id": "rq_s60_0001",
+  "type": "runQuery",
+  "unitId": "s60",
+  "concepts": [
+    "test-cases"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "label": "Claude Docs: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "explanation": "Two bad ratings, two candidates for your set. Read each one first, because a bad rating can also mean \"I do not like the rule\".",
+  "payload": {
+    "prompt": "Find real cases in the chat log: show the questions that were rated \"bad\".",
+    "tables": [
+      {
+        "name": "chats",
+        "columns": [
+          "id",
+          "question",
+          "rating"
+        ],
+        "rows": [
+          [
+            "1",
+            "Where is my order?",
+            "good"
+          ],
+          [
+            "2",
+            "Can I return a used case?",
+            "bad"
+          ],
+          [
+            "3",
+            "Opening hours?",
+            "NULL"
+          ],
+          [
+            "4",
+            "Cancel it and refund me",
+            "bad"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, question",
+      "FROM chats",
+      "WHERE {{0}}",
+      "  = {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "question",
+          "rating",
+          "id"
+        ]
+      },
+      {
+        "options": [
+          "'good'",
+          "'bad'",
+          "'NULL'"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "id",
+          "question"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "id",
+          "question"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          0,
+          2
+        ],
+        "columns": [
+          "id",
+          "question"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "id",
+          "question"
+        ],
+        "rows": [
+          [
+            "1",
+            "Where is my order?"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "id",
+          "question"
+        ],
+        "rows": [
+          [
+            "2",
+            "Can I return a used case?"
+          ],
+          [
+            "4",
+            "Cancel it and refund me"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          2
+        ],
+        "columns": [
+          "id",
+          "question"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "id",
+          "question"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "id",
+          "question"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2,
+          2
+        ],
+        "columns": [
+          "id",
+          "question"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

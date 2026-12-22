@@ -1,0 +1,184 @@
+{
+  "id": "rq_s30_0002",
+  "type": "runQuery",
+  "unitId": "s30",
+  "concepts": [
+    "nearby-search"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+    },
+    {
+      "label": "Redis Docs: Geospatial indexes",
+      "url": "https://redis.io/docs/latest/develop/data-types/geospatial/"
+    },
+    {
+      "label": "PostgreSQL Docs: Pattern Matching",
+      "url": "https://www.postgresql.org/docs/current/functions-matching.html"
+    }
+  ],
+  "explanation": "IN takes a list of cells. LIKE 'B%' would also find B7, which is far away.",
+  "payload": {
+    "prompt": "Ben stands in cell B2, near the border to B3. Get the free bikes in both cells.",
+    "tables": [
+      {
+        "name": "bikes",
+        "columns": [
+          "bike",
+          "cell",
+          "free"
+        ],
+        "rows": [
+          [
+            "11",
+            "B2",
+            "yes"
+          ],
+          [
+            "12",
+            "B2",
+            "no"
+          ],
+          [
+            "13",
+            "B3",
+            "yes"
+          ],
+          [
+            "14",
+            "B7",
+            "yes"
+          ],
+          [
+            "15",
+            "C5",
+            "yes"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT bike FROM bikes",
+      "WHERE cell {{0}}",
+      "AND free = {{1}}",
+      "ORDER BY bike"
+    ],
+    "slots": [
+      {
+        "options": [
+          "IN ('B2', 'B3')",
+          "= 'B2'",
+          "LIKE 'B%'"
+        ]
+      },
+      {
+        "options": [
+          "'yes'",
+          "'no'"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "bike"
+        ],
+        "rows": [
+          [
+            "11"
+          ],
+          [
+            "13"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "bike"
+        ],
+        "rows": [
+          [
+            "12"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "bike"
+        ],
+        "rows": [
+          [
+            "11"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "bike"
+        ],
+        "rows": [
+          [
+            "12"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "bike"
+        ],
+        "rows": [
+          [
+            "11"
+          ],
+          [
+            "13"
+          ],
+          [
+            "14"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "bike"
+        ],
+        "rows": [
+          [
+            "12"
+          ]
+        ]
+      }
+    ]
+  }
+}

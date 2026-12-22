@@ -1,0 +1,77 @@
+{
+  "id": "drv_s36_0004",
+  "type": "driveAgent",
+  "unitId": "s36",
+  "concepts": [
+    "webhooks"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
+    },
+    {
+      "label": "GitHub Docs: Best practices for using webhooks",
+      "url": "https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks"
+    }
+  ],
+  "explanation": "A fast answer makes repeats rare. Saved ids make them harmless.",
+  "payload": {
+    "task": "Tenants complain: some get the same welcome letter three times.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "POST /signed  event 901  took 40 s\nPOST /signed  event 901  took 40 s\nPOST /signed  event 901  took 40 s\nsignatures: all valid"
+          }
+        ],
+        "question": "Why does event 901 come again?",
+        "choices": [
+          {
+            "text": "A stranger is sending forged events.",
+            "reply": "The signatures are valid. These calls come from the service."
+          },
+          {
+            "text": "We answer too late, so the service sends it again.",
+            "reply": "Right. The service stops waiting long before 40 seconds and tries again."
+          },
+          {
+            "text": "Three different tenants signed at the same time.",
+            "reply": "Then there would be three different event ids. This is 901 each time."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "signed.js: save to queue, answer 200\noutput: POST /signed  event 901  took 0.02 s"
+          },
+          {
+            "kind": "says",
+            "text": "Now we answer in time. Is the problem solved?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Also save each event id, and skip known ones.",
+            "reply": "A second 901 changes nothing. One contract, one letter."
+          },
+          {
+            "text": "Yes, a fast answer means that no event can come twice.",
+            "reply": "One answer gets lost on the way. The event comes again, and so does the letter."
+          },
+          {
+            "text": "Send letters only once a day.",
+            "reply": "The tenant gets three letters on the same day."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "drv_s44_0001",
+  "type": "driveAgent",
+  "unitId": "s44",
+  "concepts": [
+    "baseline-profile"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Node.js Docs: Profiling applications",
+      "url": "https://nodejs.org/en/learn/getting-started/profiling"
+    },
+    {
+      "label": "Microsoft Learn: Performance testing recommendations",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test"
+    },
+    {
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+    }
+  ],
+  "explanation": "Measure from the outside in: first the steps, then the code inside the slowest step.",
+  "payload": {
+    "task": "The report page of a gym is slow. You ask the agent for help.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I think the network is slow. I will compress all files."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Compress the files and also buy a faster server.",
+            "reply": "Two guesses at once. If it helps, you still will not know why."
+          },
+          {
+            "text": "Good idea. Smaller files are always useful.",
+            "reply": "The network took 0.1 of 5 seconds. The page still takes almost 5."
+          },
+          {
+            "text": "First measure each step of one request.",
+            "reply": "Database 0.2 s, network 0.1 s, building the PDF 4.7 s."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "total: 5.0 s\nbuild PDF: 4.7 s\ndatabase: 0.2 s\nnetwork: 0.1 s"
+          }
+        ],
+        "question": "What is the next step?",
+        "choices": [
+          {
+            "text": "Rewrite the PDF code in another language.",
+            "reply": "Weeks of work, and the logo may still be loaded 90 times."
+          },
+          {
+            "text": "Profile the PDF code to see what keeps it busy.",
+            "reply": "Most samples are in one function: it loads the same logo for each of 90 pages."
+          },
+          {
+            "text": "Make the database query twice as fast.",
+            "reply": "You save 0.1 of 5.0 seconds."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

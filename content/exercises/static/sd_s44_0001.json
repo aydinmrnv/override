@@ -1,0 +1,84 @@
+{
+  "id": "sd_s44_0001",
+  "type": "systemDesign",
+  "unitId": "s44",
+  "concepts": [
+    "baseline-profile"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Node.js Docs: Profiling applications",
+      "url": "https://nodejs.org/en/learn/getting-started/profiling"
+    },
+    {
+      "label": "Microsoft Learn: Performance testing recommendations",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test"
+    },
+    {
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+    }
+  ],
+  "explanation": "If you removed the network time and the page building completely, you would still wait 1,900 ms.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A timetable page takes 2.4 seconds. Tap the part to work on first.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Browser"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Build the page",
+        "detail": "300 ms"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "1,900 ms"
+      },
+      {
+        "id": "n",
+        "kind": "item",
+        "label": "Network",
+        "detail": "200 ms"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "n"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "n"
+      },
+      {
+        "from": "n",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

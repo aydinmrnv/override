@@ -1,0 +1,73 @@
+{
+  "id": "drv_s27_0002",
+  "type": "driveAgent",
+  "unitId": "s27",
+  "concepts": [
+    "payment-states"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "label": "Stripe Docs: Payment status updates",
+      "url": "https://docs.stripe.com/payments/payment-intents/verifying-status"
+    }
+  ],
+  "explanation": "Your server, not the browser, decides that something is paid. A missing answer means \"ask again with the same key\".",
+  "payload": {
+    "task": "The agent connects the swim school to the payment provider.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "charge payment 502, $120\nno answer after 10 seconds"
+          }
+        ],
+        "question": "What should the code do?",
+        "choices": [
+          {
+            "text": "Mark it as failed and ask the customer to pay again.",
+            "reply": "The first charge had worked. The customer pays $240 for one course."
+          },
+          {
+            "text": "Ask again with a new key, in case the old one is broken.",
+            "reply": "For the provider, a new key is a new payment. The customer is charged twice."
+          },
+          {
+            "text": "Keep \"processing\" and ask again with the same key.",
+            "reply": "The provider knows the key and returns the first result. One charge."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The customer gets the place when the browser opens our \"Thank you\" page."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Open the page a few seconds after the payment, to be sure.",
+            "reply": "The browser still decides. A closed page still means no place."
+          },
+          {
+            "text": "Give the place when a checked webhook says \"paid\".",
+            "reply": "It works with a closed browser, and nobody can fake it by opening a page."
+          },
+          {
+            "text": "Good. That page opens after the payment.",
+            "reply": "Some customers close the page and get no place. Others open its address without paying."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

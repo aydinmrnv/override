@@ -1,0 +1,132 @@
+{
+  "id": "tc_s45_0005",
+  "type": "teachCard",
+  "unitId": "s45",
+  "concepts": [
+    "false-savings"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+    },
+    {
+      "label": "AWS Well-Architected: Cost Optimization Pillar",
+      "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.pdf"
+    },
+    {
+      "label": "NCSC: Offline backups in an online world",
+      "url": "https://www.ncsc.gov.uk/blog-post/offline-backups-in-an-online-world"
+    }
+  ],
+  "payload": {
+    "title": "Some costs are protection",
+    "body": "Backups, a spare server, and alerts look useless on a good day. You pay a little for them so that a bad day stays small.",
+    "steps": [
+      {
+        "text": "Compare the yearly price with the likely damage: hours offline, times loss per hour, times how often per year.",
+        "code": [
+          "spare server: $30 x 12 = $360",
+          "one failure a year:",
+          "5 hours x $200 an hour = $1,000"
+        ],
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "For this ticket shop, the spare is worth it. For a hobby page that loses nothing in 5 hours, it is not.",
+        "chart": {
+          "kind": "bar",
+          "title": "Ticket shop, one year",
+          "unit": "$",
+          "labels": [
+            "Spare server",
+            "Failure without it"
+          ],
+          "series": [
+            {
+              "values": [
+                360,
+                1000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "$30 x 12, and one failure of 5 hours at $200 an hour"
+        }
+      },
+      {
+        "text": "A backup in the same place as the original is cheap, but both can get lost together. Keep one copy somewhere else.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Orders"
+            },
+            {
+              "id": "a",
+              "kind": "storage",
+              "label": "Copy, same server",
+              "detail": "lost together"
+            },
+            {
+              "id": "b",
+              "kind": "storage",
+              "label": "Copy, other place",
+              "detail": "still there"
+            }
+          ],
+          "rows": [
+            [
+              "d"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "d",
+              "to": "a"
+            },
+            {
+              "from": "d",
+              "to": "b"
+            }
+          ],
+          "active": [
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "A discount for a long contract is a bet. It saves money if you still need the same thing in a year.",
+        "table": {
+          "columns": [
+            "Your app",
+            "Long contract?"
+          ],
+          "rows": [
+            [
+              "Same load for a year",
+              "worth a look"
+            ],
+            [
+              "Launched two weeks ago",
+              "too early"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "You can often make protection cheaper without losing it: keep fewer old copies, or keep detailed logs for 7 days and errors for 90."
+      }
+    ]
+  }
+}

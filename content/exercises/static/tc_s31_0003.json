@@ -1,0 +1,117 @@
+{
+  "id": "tc_s31_0003",
+  "type": "teachCard",
+  "unitId": "s31",
+  "concepts": [
+    "tick-and-delta"
+  ],
+  "basedOn": [
+    {
+      "label": "Gabriel Gambetta: Entity Interpolation",
+      "url": "https://gabrielgambetta.com/entity-interpolation.html"
+    },
+    {
+      "label": "Gaffer On Games: Snapshot Compression",
+      "url": "https://gafferongames.com/post/snapshot_compression/"
+    },
+    {
+      "label": "Unreal Engine Docs: Actor relevancy",
+      "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/actor-relevancy-in-unreal-engine"
+    }
+  ],
+  "payload": {
+    "title": "100 players, one map",
+    "body": "In a snow park game, 100 players move all the time. Each phone wants to show all the others. How much does the server have to send?",
+    "steps": [
+      {
+        "text": "The server works in steps, called ticks. In each tick, it reads what the players did, moves the world, and sends the result. 20 ticks a second leave 50 ms for each.",
+        "flow": {
+          "items": [
+            "Read inputs",
+            "Move the world",
+            "Send updates"
+          ],
+          "loop": true
+        }
+      },
+      {
+        "text": "Each phone gets the position of every player in every tick. Twice the players means four times the data.",
+        "chart": {
+          "kind": "bar",
+          "title": "Positions sent per second, 20 ticks",
+          "labels": [
+            "25 players",
+            "50 players",
+            "100 players"
+          ],
+          "series": [
+            {
+              "values": [
+                12500,
+                50000,
+                200000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "players x players x 20 ticks"
+        }
+      },
+      {
+        "text": "First saving: send only what changed since the last state that the phone has. A player who stands still costs almost nothing.",
+        "table": {
+          "columns": [
+            "Player",
+            "Tick 7",
+            "Tick 8",
+            "Send?"
+          ],
+          "rows": [
+            [
+              "Aiko",
+              "x 40",
+              "x 42",
+              "yes"
+            ],
+            [
+              "Bruno",
+              "x 90",
+              "x 90",
+              "no"
+            ],
+            [
+              "Chen",
+              "x 15",
+              "x 14",
+              "yes"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Second saving: send only what is near. A phone does not need players on the other side of the map.",
+        "chart": {
+          "kind": "bar",
+          "title": "100 players: positions sent per second",
+          "labels": [
+            "Everyone",
+            "10 nearest"
+          ],
+          "series": [
+            {
+              "values": [
+                200000,
+                20000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "100 phones x 100 or 10 players x 20 ticks"
+        }
+      },
+      {
+        "text": "Between two updates, the phone draws a smooth movement from one known position to the next. The other players appear a tiny moment late, but 20 updates a second can look smooth."
+      }
+    ]
+  }
+}

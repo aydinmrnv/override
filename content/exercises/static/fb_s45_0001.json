@@ -1,0 +1,44 @@
+{
+  "id": "fb_s45_0001",
+  "type": "fillBlank",
+  "unitId": "s45",
+  "concepts": [
+    "cost-guardrails"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Retry pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+    }
+  ],
+  "explanation": "\"n <= 3\" allows three tries, and \"return\" ends the work after a success. \"n > 0\" would stay true as n grows.",
+  "payload": {
+    "prompt": "Finish the loop: try at most three times, and stop after the first success.",
+    "code": [
+      "for (let n = 1; {{0}}; n++) {",
+      "  if (await save(photo)) {{1}};",
+      "  await wait(n * 1000);",
+      "}"
+    ],
+    "blanks": [
+      {
+        "accepted": [
+          "n <= 3"
+        ]
+      },
+      {
+        "accepted": [
+          "return"
+        ]
+      }
+    ],
+    "wordBank": [
+      "return",
+      "continue",
+      "n <= 3",
+      "n > 0"
+    ]
+  }
+}

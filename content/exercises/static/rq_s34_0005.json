@@ -1,0 +1,125 @@
+{
+  "id": "rq_s34_0005",
+  "type": "runQuery",
+  "unitId": "s34",
+  "concepts": [
+    "db-diagnosis"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Monitoring statistics",
+      "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+    }
+  ],
+  "explanation": "The import tool opened a transaction 15 minutes ago and never finished it. Bookings have been waiting since then.",
+  "payload": {
+    "prompt": "First look at what is going on right now. Find the connection that is open but does nothing.",
+    "tables": [
+      {
+        "name": "activity",
+        "columns": [
+          "id",
+          "program",
+          "state",
+          "minutes"
+        ],
+        "rows": [
+          [
+            "11",
+            "booking",
+            "waiting for lock",
+            "14"
+          ],
+          [
+            "12",
+            "booking",
+            "waiting for lock",
+            "13"
+          ],
+          [
+            "19",
+            "import tool",
+            "idle in transaction",
+            "15"
+          ],
+          [
+            "23",
+            "reports",
+            "working",
+            "2"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, program",
+      "FROM activity",
+      "WHERE state {{0}}",
+      "ORDER BY minutes DESC;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "= 'working'",
+          "= 'idle in transaction'",
+          "LIKE 'waiting%'"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "id",
+          "program"
+        ],
+        "rows": [
+          [
+            "23",
+            "reports"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "id",
+          "program"
+        ],
+        "rows": [
+          [
+            "19",
+            "import tool"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "id",
+          "program"
+        ],
+        "rows": [
+          [
+            "11",
+            "booking"
+          ],
+          [
+            "12",
+            "booking"
+          ]
+        ]
+      }
+    ]
+  }
+}

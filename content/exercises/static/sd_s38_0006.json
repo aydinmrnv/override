@@ -1,0 +1,120 @@
+{
+  "id": "sd_s38_0006",
+  "type": "systemDesign",
+  "unitId": "s38",
+  "concepts": [
+    "perceived-speed"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "web.dev: Optimize Largest Contentful Paint",
+      "url": "https://web.dev/articles/optimize-lcp"
+    }
+  ],
+  "explanation": "The page is useful as soon as the first part is there. The map may take its time.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A bus page asks for the bus times and the map at the same moment, and both are slow. Choose a loading order.",
+    "facts": [
+      "People open the page to see the next bus",
+      "Most of them never look at the map"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phone"
+      },
+      {
+        "id": "s1",
+        "label": "Load first",
+        "accepted": [
+          "bus"
+        ],
+        "ifWrong": "The first thing on the page should be what people came for.",
+        "ifWrongBy": [
+          {
+            "component": "map",
+            "note": "The big map takes the connection, and the bus times arrive last."
+          },
+          {
+            "component": "both",
+            "note": "That is how it works today: everything competes, and the times are late."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Load after that",
+        "accepted": [
+          "map"
+        ],
+        "ifWrong": "One thing is still missing on the page.",
+        "ifWrongBy": [
+          {
+            "component": "bus",
+            "note": "The times are what people came for. They should not wait."
+          },
+          {
+            "component": "both",
+            "note": "The bus times would be loaded a second time."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "bus",
+        "kind": "item",
+        "label": "Next bus times"
+      },
+      {
+        "id": "map",
+        "kind": "item",
+        "label": "Map of the route"
+      },
+      {
+        "id": "both",
+        "kind": "item",
+        "label": "Everything at once"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Opens the page at the bus stop"
+      },
+      {
+        "node": "s1",
+        "note": "\"Line 4 in 3 minutes\""
+      },
+      {
+        "node": "s2",
+        "note": "The map appears below"
+      }
+    ]
+  }
+}

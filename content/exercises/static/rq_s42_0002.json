@@ -1,0 +1,191 @@
+{
+  "id": "rq_s42_0002",
+  "type": "runQuery",
+  "unitId": "s42",
+  "concepts": [
+    "tracing"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "label": "OpenTelemetry Docs: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    },
+    {
+      "label": "W3C: Trace Context",
+      "url": "https://www.w3.org/TR/trace-context/"
+    }
+  ],
+  "explanation": "currency takes 1,600 of the 1,700 ms in prices. Discounts and rounding are not worth your time today.",
+  "payload": {
+    "prompt": "These are the spans of one search. Show the steps inside \"prices\", slowest first. DESC sorts from high to low.",
+    "tables": [
+      {
+        "name": "spans",
+        "columns": [
+          "name",
+          "inside",
+          "ms"
+        ],
+        "rows": [
+          [
+            "login",
+            "search",
+            "100"
+          ],
+          [
+            "trains",
+            "search",
+            "500"
+          ],
+          [
+            "prices",
+            "search",
+            "1700"
+          ],
+          [
+            "currency",
+            "prices",
+            "1600"
+          ],
+          [
+            "discounts",
+            "prices",
+            "60"
+          ],
+          [
+            "rounding",
+            "prices",
+            "10"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name, ms",
+      "FROM spans",
+      "WHERE inside = {{0}}",
+      "ORDER BY ms {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "'search'",
+          "'prices'"
+        ]
+      },
+      {
+        "options": [
+          "DESC",
+          "ASC"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "name",
+          "ms"
+        ],
+        "rows": [
+          [
+            "prices",
+            "1700"
+          ],
+          [
+            "trains",
+            "500"
+          ],
+          [
+            "login",
+            "100"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "name",
+          "ms"
+        ],
+        "rows": [
+          [
+            "login",
+            "100"
+          ],
+          [
+            "trains",
+            "500"
+          ],
+          [
+            "prices",
+            "1700"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "name",
+          "ms"
+        ],
+        "rows": [
+          [
+            "currency",
+            "1600"
+          ],
+          [
+            "discounts",
+            "60"
+          ],
+          [
+            "rounding",
+            "10"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "name",
+          "ms"
+        ],
+        "rows": [
+          [
+            "rounding",
+            "10"
+          ],
+          [
+            "discounts",
+            "60"
+          ],
+          [
+            "currency",
+            "1600"
+          ]
+        ]
+      }
+    ]
+  }
+}

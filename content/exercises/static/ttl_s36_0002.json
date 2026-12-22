@@ -1,0 +1,30 @@
+{
+  "id": "ttl_s36_0002",
+  "type": "tapTheLine",
+  "unitId": "s36",
+  "concepts": [
+    "webhooks"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
+    }
+  ],
+  "explanation": "A new JSON text can have other spaces than the original, so the code no longer matches. Check the raw text as it arrived.",
+  "payload": {
+    "prompt": "Every real webhook is rejected. Tap the line that can change the text before the check.",
+    "code": [
+      "const raw = await readBody(req);",
+      "const event = JSON.parse(raw);",
+      "const text = JSON.stringify(event);",
+      "if (!valid(text, sig)) return no();",
+      "queue.add(event);"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

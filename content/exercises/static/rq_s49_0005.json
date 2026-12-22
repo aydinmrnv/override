@@ -1,0 +1,149 @@
+{
+  "id": "rq_s49_0005",
+  "type": "runQuery",
+  "unitId": "s49",
+  "concepts": [
+    "graded-response"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Bot Management and Anti-Automation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet"
+    }
+  ],
+  "explanation": "Two signals together: Mia posts a lot but is an old member, and Tom is new but quiet. Both can go on chatting.",
+  "payload": {
+    "prompt": "First, find the accounts to look at: 100 posts or more, and younger than one day.",
+    "tables": [
+      {
+        "name": "accounts",
+        "columns": [
+          "name",
+          "age_days",
+          "posts"
+        ],
+        "rows": [
+          [
+            "mia",
+            "400",
+            "310"
+          ],
+          [
+            "zx1",
+            "0",
+            "420"
+          ],
+          [
+            "zx2",
+            "0",
+            "390"
+          ],
+          [
+            "tom",
+            "0",
+            "3"
+          ],
+          [
+            "zx3",
+            "0",
+            "390"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name, posts",
+      "FROM accounts",
+      "WHERE age_days {{0}}",
+      "  AND posts {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          ">= 1",
+          "< 1"
+        ]
+      },
+      {
+        "options": [
+          ">= 100",
+          "< 100"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "name",
+          "posts"
+        ],
+        "rows": [
+          [
+            "mia",
+            "310"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "name",
+          "posts"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "name",
+          "posts"
+        ],
+        "rows": [
+          [
+            "zx1",
+            "420"
+          ],
+          [
+            "zx2",
+            "390"
+          ],
+          [
+            "zx3",
+            "390"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "name",
+          "posts"
+        ],
+        "rows": [
+          [
+            "tom",
+            "3"
+          ]
+        ]
+      }
+    ]
+  }
+}

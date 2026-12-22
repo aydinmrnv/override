@@ -1,0 +1,176 @@
+{
+  "id": "sd_s56_0002",
+  "type": "systemDesign",
+  "unitId": "s56",
+  "concepts": [
+    "layered-review"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Code Review",
+      "url": "https://code.claude.com/docs/en/code-review"
+    },
+    {
+      "label": "GitHub Docs: Responsible use of Copilot code review",
+      "url": "https://docs.github.com/en/copilot/responsible-use/code-review"
+    },
+    {
+      "label": "OpenAI Docs: Building an AI-native engineering team",
+      "url": "https://learn.chatgpt.com/guides/build-ai-native-engineering-team"
+    },
+    {
+      "label": "Google Engineering Practices: What to look for in a code review",
+      "url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html"
+    }
+  ],
+  "explanation": "The AI reviewer found a crash. The person knew something about the clinic that was not in the code.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A clinic lets patients book visits online. Agents write most of the code. Finish the review steps.",
+    "facts": [
+      "The person has one hour a day for reviews",
+      "Easy mistakes should be gone before that hour"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent's change"
+      },
+      {
+        "id": "t",
+        "kind": "worker",
+        "label": "Automatic tests"
+      },
+      {
+        "id": "s1",
+        "label": "Before the person",
+        "accepted": [
+          "ai"
+        ],
+        "ifWrong": "Simple mistakes fill up the hour of the person.",
+        "ifWrongBy": [
+          {
+            "component": "per",
+            "note": "The person spends the hour on simple mistakes that a machine could find first."
+          },
+          {
+            "component": "ca",
+            "note": "It keeps copies of answers. It does not look for mistakes."
+          },
+          {
+            "component": "bk",
+            "note": "It helps if data is lost. The mistake still gets in."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Has the last word",
+        "accepted": [
+          "per"
+        ],
+        "ifWrong": "Nobody asks whether this is what the clinic needs.",
+        "ifWrongBy": [
+          {
+            "component": "ai",
+            "note": "It reads code well. It was not there when the nurses explained the rule."
+          },
+          {
+            "component": "ca",
+            "note": "It cannot say whether the change is right."
+          },
+          {
+            "component": "bk",
+            "note": "You can go back later. Patients have seen the mistake by then."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "file",
+        "label": "Main code"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "t"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "t"
+      },
+      {
+        "from": "t",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "per",
+        "kind": "user",
+        "label": "Nurse team's developer"
+      },
+      {
+        "id": "ai",
+        "kind": "agent",
+        "label": "AI reviewer"
+      },
+      {
+        "id": "bk",
+        "kind": "storage",
+        "label": "Backup"
+      },
+      {
+        "id": "ca",
+        "kind": "cache",
+        "label": "Cache"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Adds \"cancel a visit\""
+      },
+      {
+        "node": "t",
+        "note": "86 tests pass"
+      },
+      {
+        "node": "s1",
+        "note": "\"Fails if there is no visit\". Gets fixed"
+      },
+      {
+        "node": "s2",
+        "note": "\"Cancel must also free the room\""
+      },
+      {
+        "node": "m",
+        "note": "Both problems are gone"
+      }
+    ]
+  }
+}

@@ -182,9 +182,7 @@ struct LiveSkeletonCard: View {
                 .font(LearnFont.body)
         }
         .redacted(reason: .placeholder)
-        .padding(Spacing.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LearnColor.surfaceElevated, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+        .learnCard(LearnColor.surfaceElevated)
         .accessibilityHidden(true)
     }
 }

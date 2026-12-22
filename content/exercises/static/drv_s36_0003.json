@@ -1,0 +1,81 @@
+{
+  "id": "drv_s36_0003",
+  "type": "driveAgent",
+  "unitId": "s36",
+  "concepts": [
+    "open-connections"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Socket.IO Docs: Using multiple nodes",
+      "url": "https://socket.io/docs/v4/using-multiple-nodes"
+    },
+    {
+      "label": "Socket.IO Docs: Redis adapter",
+      "url": "https://socket.io/docs/v4/redis-adapter/"
+    },
+    {
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+    }
+  ],
+  "explanation": "A restart breaks every line on that server. Do it in small steps and spread the return.",
+  "payload": {
+    "task": "You need to release a new version of the server program. 1,000,000 phones are connected to 25 servers.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I will restart all 25 servers now. It takes 10 seconds."
+          }
+        ],
+        "choices": [
+          {
+            "text": "OK. 10 seconds is short enough for everyone.",
+            "reply": "A million phones lose their line and all connect again. For a moment, no warning gets through."
+          },
+          {
+            "text": "Restart one server at a time.",
+            "reply": "40,000 phones move at a time. The other 960,000 keep their line."
+          },
+          {
+            "text": "Never restart. Keep the old version.",
+            "reply": "The bugs in the old version stay for good."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "server 1 restarted\n40,000 new connections in 1 second\nserver 2: too busy to answer"
+          },
+          {
+            "kind": "says",
+            "text": "The phones of server 1 all come back in the same second."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Let each phone wait a random 0 to 60 seconds.",
+            "reply": "About 670 new lines a second instead of 40,000."
+          },
+          {
+            "text": "Let each phone try again 10 times a second.",
+            "reply": "Now the servers get 400,000 tries a second."
+          },
+          {
+            "text": "Let each phone wait exactly 60 seconds.",
+            "reply": "The same rush, one minute later."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "id": "sd_s28_0004",
+  "type": "systemDesign",
+  "unitId": "s28",
+  "concepts": [
+    "typing-signals"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stream Docs: Typing indicators",
+      "url": "https://getstream.io/chat/docs/javascript/typing-indicators/"
+    },
+    {
+      "label": "Redis Docs: Pub/Sub",
+      "url": "https://redis.io/docs/latest/develop/pubsub/"
+    }
+  ],
+  "explanation": "The signal skips the database. When Ana presses \"send\", the message does go there.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Ana starts typing, and Ben has the chat open. Tap the way of the signal.",
+    "facts": [
+      "Ana is connected to server 1, Ben to server 2",
+      "Nobody needs this signal in 10 seconds"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Ana"
+      },
+      {
+        "id": "x",
+        "kind": "server",
+        "label": "Server 1"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Messages"
+      },
+      {
+        "id": "k",
+        "kind": "queue",
+        "label": "Channel"
+      },
+      {
+        "id": "y",
+        "kind": "server",
+        "label": "Server 2"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ben"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "x"
+      ],
+      [
+        "d",
+        "k"
+      ],
+      [
+        "y"
+      ],
+      [
+        "b"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "x"
+      },
+      {
+        "from": "x",
+        "to": "d",
+        "dashed": true
+      },
+      {
+        "from": "x",
+        "to": "k"
+      },
+      {
+        "from": "k",
+        "to": "y"
+      },
+      {
+        "from": "y",
+        "to": "b"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Presses the first key"
+      },
+      {
+        "node": "x",
+        "note": "Checks that Ana is in this chat"
+      },
+      {
+        "node": "k",
+        "note": "Passes it on, keeps nothing"
+      },
+      {
+        "node": "y",
+        "note": "Ben is connected here"
+      },
+      {
+        "node": "b",
+        "note": "Sees \"Ana is typing...\""
+      }
+    ]
+  }
+}

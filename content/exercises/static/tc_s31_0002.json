@@ -1,0 +1,105 @@
+{
+  "id": "tc_s31_0002",
+  "type": "teachCard",
+  "unitId": "s31",
+  "concepts": [
+    "merge-edits"
+  ],
+  "basedOn": [
+    {
+      "label": "Figma: How multiplayer technology works",
+      "url": "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"
+    },
+    {
+      "label": "Notion: Concurrent editing with CRDTs",
+      "url": "https://www.notion.com/blog/how-notion-handles-concurrent-editing-with-crdts"
+    },
+    {
+      "label": "ProseMirror Guide: Collaborative editing",
+      "url": "https://prosemirror.net/docs/guide/"
+    }
+  ],
+  "payload": {
+    "title": "Whose text survives?",
+    "body": "Ana and Ben write the plan for a school trip in one shared document. They type at the same moment. The server has to combine both changes.",
+    "steps": [
+      {
+        "text": "Simple idea: each browser sends the whole text, and the newest one replaces the old one. This is \"last write wins\". Here, Ana's sentence is gone.",
+        "sequence": {
+          "actors": [
+            "Ana",
+            "Server",
+            "Ben"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "whole text + \"Bring water.\""
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "whole text + \"Bus at 8.\""
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "the plan, without \"Bring water.\"",
+              "dashed": true
+            }
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Better: send small edits, also called operations. An operation says what changes and where. Positions count from 0.",
+        "code": [
+          "text: red car",
+          "Ana: insert \"old \" at 0",
+          "Ben: insert \" park\" at 7"
+        ]
+      },
+      {
+        "text": "Ana's edit arrives first and makes the text 4 characters longer. So Ben's position must move by 4, too. This is called operational transformation.",
+        "code": [
+          "old red car",
+          "Ben: at 7 becomes at 11",
+          "old red car park"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Another way: give each character its own id. \"After character r9\" stays right, whatever others type before it. Data built to merge like this is called a CRDT.",
+        "table": {
+          "columns": [
+            "Character",
+            "Id"
+          ],
+          "rows": [
+            [
+              "c",
+              "r7"
+            ],
+            [
+              "a",
+              "r8"
+            ],
+            [
+              "r",
+              "r9"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "For one small value, such as the color of a box, last write wins is often fine. One color wins, and people see it and choose again."
+      }
+    ]
+  }
+}

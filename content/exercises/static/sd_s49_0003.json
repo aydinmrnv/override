@@ -1,0 +1,122 @@
+{
+  "id": "sd_s49_0003",
+  "type": "systemDesign",
+  "unitId": "s49",
+  "concepts": [
+    "server-authority"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Gabriel Gambetta: Client-Server Game Architecture",
+      "url": "https://www.gabrielgambetta.com/client-server-game-architecture.html"
+    }
+  ],
+  "explanation": "The app sends the word, the server gives the points. A changed app can send a word, but not a score.",
+  "payload": {
+    "mode": "build",
+    "prompt": "In a word game, some players report impossible scores. Finish the design.",
+    "facts": [
+      "Players can change the app",
+      "The list of winners must be right"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Player's app"
+      },
+      {
+        "id": "s1",
+        "label": "Counts the points",
+        "accepted": [
+          "rules"
+        ],
+        "ifWrong": "Nobody counts, so nobody wins.",
+        "ifWrongBy": [
+          {
+            "component": "save",
+            "note": "It saves what the app says, also 999,999."
+          },
+          {
+            "component": "hide",
+            "note": "It takes longer to change the app. A changed app is still believed."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Scores"
+      },
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "List of winners"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "d"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "t"
+      }
+    ],
+    "components": [
+      {
+        "id": "hide",
+        "kind": "file",
+        "label": "Scrambled app code"
+      },
+      {
+        "id": "rules",
+        "kind": "server",
+        "label": "Game rules on server"
+      },
+      {
+        "id": "save",
+        "kind": "server",
+        "label": "Server that saves scores"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Sends the word \"planet\""
+      },
+      {
+        "node": "s1",
+        "note": "A real word, 6 letters: 6 points"
+      },
+      {
+        "node": "d",
+        "note": "6 points added"
+      },
+      {
+        "node": "t",
+        "note": "The list is right"
+      }
+    ]
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "id": "sd_s59_0005",
+  "type": "systemDesign",
+  "unitId": "s59",
+  "concepts": [
+    "hybrid-search"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Retrieval",
+      "url": "https://developers.openai.com/api/docs/guides/retrieval"
+    },
+    {
+      "label": "Azure Architecture: RAG information retrieval",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    },
+    {
+      "label": "InfoQ: Vector search and hybrid retrieval",
+      "url": "https://infoq.com/articles/vector-search-hybrid-retrieval-rag"
+    }
+  ],
+  "explanation": "Meaning search handles descriptions, keyword search handles exact codes. Together they cover both.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The search for \"my tap keeps dripping\" works. The search for \"KX-204\" returns the similar part KX-240. Finish the design.",
+    "facts": [
+      "Customers type codes and descriptions"
+    ],
+    "nodes": [
+      {
+        "id": "q",
+        "kind": "client",
+        "label": "Customer"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server"
+      },
+      {
+        "id": "v",
+        "kind": "database",
+        "label": "Meaning search"
+      },
+      {
+        "id": "s1",
+        "label": "Runs next to it",
+        "accepted": [
+          "kw"
+        ],
+        "ifWrong": "Codes that look alike are still mixed up.",
+        "ifWrongBy": [
+          {
+            "component": "v2",
+            "note": "It works in the same way, so it mixes up the same codes."
+          },
+          {
+            "component": "cdn",
+            "note": "It delivers copies of files. It does not search in them."
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "kind": "tool",
+        "label": "Merged list"
+      }
+    ],
+    "rows": [
+      [
+        "q"
+      ],
+      [
+        "s"
+      ],
+      [
+        "v",
+        "s1"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "q",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "v"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "v",
+        "to": "r"
+      },
+      {
+        "from": "s1",
+        "to": "r"
+      }
+    ],
+    "components": [
+      {
+        "id": "kw",
+        "kind": "database",
+        "label": "Keyword search"
+      },
+      {
+        "id": "v2",
+        "kind": "database",
+        "label": "Second meaning search"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "q",
+        "note": "\"KX-204\""
+      },
+      {
+        "node": "s",
+        "note": "Starts both searches"
+      },
+      {
+        "node": "v",
+        "note": "Finds KX-240 and KX-204"
+      },
+      {
+        "node": "s",
+        "note": "Also asks the keyword search"
+      },
+      {
+        "node": "s1",
+        "note": "Finds the exact code KX-204"
+      },
+      {
+        "node": "r",
+        "note": "KX-204 is in both lists, so it is first"
+      }
+    ]
+  }
+}

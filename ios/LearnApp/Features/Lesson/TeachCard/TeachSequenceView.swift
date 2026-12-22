@@ -18,9 +18,7 @@ struct TeachSequenceView: View {
                 columns
             }
         }
-        .padding(Spacing.sm)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
+        .learnCard()
     }
 
     // MARK: Columns

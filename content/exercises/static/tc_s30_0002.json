@@ -1,0 +1,195 @@
+{
+  "id": "tc_s30_0002",
+  "type": "teachCard",
+  "unitId": "s30",
+  "concepts": [
+    "nearby-search"
+  ],
+  "basedOn": [
+    {
+      "label": "Wikipedia: Geohash",
+      "url": "https://en.wikipedia.org/wiki/Geohash"
+    },
+    {
+      "label": "Redis Docs: GEOSEARCH",
+      "url": "https://redis.io/docs/latest/commands/geosearch/"
+    },
+    {
+      "label": "Redis Docs: Geospatial indexes",
+      "url": "https://redis.io/docs/latest/develop/data-types/geospatial/"
+    },
+    {
+      "label": "Movable Type Scripts: Geohash",
+      "url": "https://www.movable-type.co.uk/scripts/geohash.html"
+    }
+  ],
+  "payload": {
+    "title": "Look in the right squares",
+    "body": "A bike rental app has 100,000 bikes in one city. Ben wants a bike within 500 m. Calculating the distance to all 100,000 bikes for every person is a waste.",
+    "steps": [
+      {
+        "text": "Divide the city into squares of 500 m, called cells. Store for each bike in which cell it stands. Then look only at the cells around Ben.",
+        "chart": {
+          "kind": "bar",
+          "title": "Bikes to check for one search",
+          "labels": [
+            "All bikes",
+            "9 cells"
+          ],
+          "series": [
+            {
+              "values": [
+                100000,
+                360
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "100,000 bikes spread evenly over 2,500 cells are 40 per cell. 9 x 40 = 360."
+        }
+      },
+      {
+        "text": "Ben's own cell is not enough. He may stand at its edge, with the nearest bike just across the border. A cell is as wide as the search distance, so his cell and the 8 around it are enough.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "item",
+              "label": "A1"
+            },
+            {
+              "id": "b",
+              "kind": "item",
+              "label": "A2"
+            },
+            {
+              "id": "c",
+              "kind": "item",
+              "label": "A3"
+            },
+            {
+              "id": "d",
+              "kind": "item",
+              "label": "B1"
+            },
+            {
+              "id": "e",
+              "kind": "user",
+              "label": "B2",
+              "detail": "Ben is here"
+            },
+            {
+              "id": "f",
+              "kind": "item",
+              "label": "B3"
+            },
+            {
+              "id": "g",
+              "kind": "item",
+              "label": "C1"
+            },
+            {
+              "id": "h",
+              "kind": "item",
+              "label": "C2"
+            },
+            {
+              "id": "i",
+              "kind": "item",
+              "label": "C3"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            [
+              "d",
+              "e",
+              "f"
+            ],
+            [
+              "g",
+              "h",
+              "i"
+            ]
+          ],
+          "links": [
+            {
+              "from": "e",
+              "to": "a"
+            },
+            {
+              "from": "e",
+              "to": "b"
+            },
+            {
+              "from": "e",
+              "to": "c"
+            },
+            {
+              "from": "e",
+              "to": "d"
+            },
+            {
+              "from": "e",
+              "to": "f"
+            },
+            {
+              "from": "e",
+              "to": "g"
+            },
+            {
+              "from": "e",
+              "to": "h"
+            },
+            {
+              "from": "e",
+              "to": "i"
+            }
+          ]
+        }
+      },
+      {
+        "text": "The cells are only a rough first step. Next, calculate the exact distance for the bikes found, remove those too far away, and sort the rest.",
+        "flow": {
+          "items": [
+            "9 cells",
+            "360 bikes",
+            "Exact distance",
+            "Nearest first"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "A geohash is a common way to name cells with a short text. A longer text means a smaller cell. Places with the same long beginning are close together.",
+        "table": {
+          "columns": [
+            "Geohash length",
+            "Error up to about"
+          ],
+          "rows": [
+            [
+              "5",
+              "2.4 km"
+            ],
+            [
+              "6",
+              "0.6 km"
+            ],
+            [
+              "7",
+              "76 m"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "The reverse is not true: two places on both sides of a cell border can be close and still have different beginnings. That is why the neighbour cells matter for geohashes too."
+      }
+    ]
+  }
+}

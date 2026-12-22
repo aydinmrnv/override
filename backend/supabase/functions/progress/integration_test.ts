@@ -1,7 +1,7 @@
 // End-to-end check of /progress/sync against the local stack (`supabase start`).
 // Runs only when SUPABASE_LOCAL_URL and SUPABASE_LOCAL_ANON_KEY are set, see backend/README.md.
 import { assertEquals } from "jsr:@std/assert@1";
-import { SyncResponseSchema } from "../_shared/schemas/progress.ts";
+import { RestoreResponseSchema, SyncResponseSchema } from "../_shared/schemas/progress.ts";
 
 const baseUrl = Deno.env.get("SUPABASE_LOCAL_URL");
 const anonKey = Deno.env.get("SUPABASE_LOCAL_ANON_KEY");
@@ -46,6 +46,12 @@ Deno.test({
       assertEquals(body.streak.current, 1);
       assertEquals(body.streak.longest, 1);
     }
+
+    const restored = await (await fetch(`${baseUrl}/functions/v1/progress`, { headers })).json();
+    assertEquals(RestoreResponseSchema.safeParse(restored).success, true, JSON.stringify(restored));
+    assertEquals(restored.lessons.map((l: { lessonId: string }) => l.lessonId), ["u1-l1"]);
+    assertEquals(restored.xp, { total: 60 });
+    assertEquals(restored.streak.current, 1);
 
     const me = await (await fetch(`${baseUrl}/functions/v1/me`, { headers })).json();
     assertEquals(me.xp, { total: 60 });

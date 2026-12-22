@@ -150,9 +150,7 @@ struct PromptDuelView: View {
                 TextPanel(kind: .prompt, text: better, title: Text("A clearer prompt:"))
             }
         }
-        .padding(Spacing.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LearnColor.surfaceElevated, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+        .learnCard(LearnColor.surfaceElevated)
         .onAppear {
             AccessibilityNotification.Announcement(String(localized: "\(passedCount) of \(results.count) checks passed")).post()
         }

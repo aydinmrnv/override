@@ -1,0 +1,156 @@
+{
+  "id": "sd_s53_0005",
+  "type": "systemDesign",
+  "unitId": "s53",
+  "concepts": [
+    "refactor-separately"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Definition of Refactoring",
+      "url": "https://martinfowler.com/bliki/DefinitionOfRefactoring.html"
+    },
+    {
+      "label": "Google Engineering Practices: Small CLs",
+      "url": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+    },
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    }
+  ],
+  "explanation": "One small change, a test run, a commit. If a test fails, you go back one small step.",
+  "payload": {
+    "mode": "build",
+    "prompt": "You refactor code that has tests. Finish the work cycle.",
+    "facts": [
+      "Each step must be easy to undo",
+      "The results must stay the same"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "Tests pass"
+      },
+      {
+        "id": "s1",
+        "label": "Next change",
+        "accepted": [
+          "one"
+        ],
+        "ifWrong": "Pick a change to make.",
+        "ifWrongBy": [
+          {
+            "component": "big",
+            "note": "Three changes at once, and the new fee changes the results."
+          },
+          {
+            "component": "run",
+            "note": "The tests just passed. There is nothing new to test yet."
+          },
+          {
+            "component": "ask",
+            "note": "Nothing has changed yet, so there is nothing to ask about."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Then",
+        "accepted": [
+          "run"
+        ],
+        "ifWrong": "The commit would save something nobody has tested.",
+        "ifWrongBy": [
+          {
+            "component": "one",
+            "note": "Now two changes are untested. If something fails, you have to find out which one."
+          },
+          {
+            "component": "big",
+            "note": "Even more untested changes on top of the first one."
+          },
+          {
+            "component": "ask",
+            "note": "The agent can be wrong about it. A test compares the real results."
+          }
+        ]
+      },
+      {
+        "id": "c",
+        "kind": "commit",
+        "label": "Commit"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "c"
+      }
+    ],
+    "components": [
+      {
+        "id": "one",
+        "kind": "file",
+        "label": "Rename one function"
+      },
+      {
+        "id": "big",
+        "kind": "folder",
+        "label": "Rename, move, new fee"
+      },
+      {
+        "id": "run",
+        "kind": "tool",
+        "label": "Run the tests"
+      },
+      {
+        "id": "ask",
+        "kind": "agent",
+        "label": "Ask \"is it still OK?\""
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "You start from a good state"
+      },
+      {
+        "node": "s1",
+        "note": "One small step"
+      },
+      {
+        "node": "s2",
+        "note": "Same results as before"
+      },
+      {
+        "node": "c",
+        "note": "Saved, and easy to undo"
+      }
+    ]
+  }
+}

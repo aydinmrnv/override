@@ -1,0 +1,73 @@
+{
+  "id": "sd_s38_0008",
+  "type": "systemDesign",
+  "unitId": "s38",
+  "concepts": [
+    "page-state"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "React Docs: Choosing the State Structure",
+      "url": "https://react.dev/learn/choosing-the-state-structure"
+    }
+  ],
+  "explanation": "The count is a second copy of something the list already tells you. Work it out from the list, and the two cannot disagree.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The badge says \"3 saved homes\", but the list shows 4. Tap the box that should not exist.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Page"
+      },
+      {
+        "id": "l",
+        "kind": "item",
+        "label": "List: 4 homes"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "Stored count: 3"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "4 homes"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "l",
+        "c"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "l"
+      },
+      {
+        "from": "p",
+        "to": "c"
+      },
+      {
+        "from": "l",
+        "to": "s",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "id": "sd_s34_0001",
+  "type": "systemDesign",
+  "unitId": "s34",
+  "concepts": [
+    "connection-pool"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Connection settings",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+    },
+    {
+      "label": "PgBouncer: Features",
+      "url": "https://www.pgbouncer.org/features.html"
+    }
+  ],
+  "explanation": "A pool inside each copy cannot help when there are hundreds of copies. One shared pool in front of the database can.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A photo app runs as many tiny copies that start and stop all day. Finish the design.",
+    "facts": [
+      "Up to 400 copies at the same time",
+      "Each copy opens at least 1 connection",
+      "The database allows 100 connections"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Phones"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "400 small copies"
+      },
+      {
+        "id": "s1",
+        "label": "Between app and database",
+        "accepted": [
+          "pooler"
+        ],
+        "ifWrong": "400 copies ask for 400 connections. 300 of them get an error.",
+        "ifWrongBy": [
+          {
+            "component": "own",
+            "note": "A pool inside each copy is not shared. 400 pools need at least 400 connections."
+          },
+          {
+            "component": "rep",
+            "note": "A backup keeps data safe. It does not share connections."
+          },
+          {
+            "component": "cdn",
+            "note": "It keeps copies of files near users. It does not lend database connections."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Photo data",
+        "detail": "limit: 100"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "own",
+        "kind": "server",
+        "label": "Bigger pool in each copy"
+      },
+      {
+        "id": "pooler",
+        "kind": "gateway",
+        "label": "Shared pool"
+      },
+      {
+        "id": "rep",
+        "kind": "storage",
+        "label": "Nightly backup"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "400 people open the app"
+      },
+      {
+        "node": "a",
+        "note": "400 copies are running"
+      },
+      {
+        "node": "s1",
+        "note": "Lends out 80 connections in turn"
+      },
+      {
+        "node": "d",
+        "note": "Sees 80 connections, not 400"
+      }
+    ]
+  }
+}

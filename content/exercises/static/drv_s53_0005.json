@@ -1,0 +1,73 @@
+{
+  "id": "drv_s53_0005",
+  "type": "driveAgent",
+  "unitId": "s53",
+  "concepts": [
+    "bulk-changes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Blog: Large code migrations with AI",
+      "url": "https://claude.com/blog/ai-code-migration"
+    }
+  ],
+  "explanation": "If the same mistake comes back, repair the rule. Then the later files come out right.",
+  "payload": {
+    "task": "A museum shop has 300 product pages with an old price format. An agent will update them.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I understand the new format. I will change all 300 pages now."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Change three different pages first and show me.",
+            "reply": "The page with a sale price looks wrong. You add a rule for it, and 297 pages are still untouched."
+          },
+          {
+            "text": "Change one page, and do the rest if it works.",
+            "reply": "It works. But that page had no sale price, so the problem shows up 40 times later."
+          },
+          {
+            "text": "OK. If something looks wrong, we can fix it at the end.",
+            "reply": "40 pages with a sale price are broken. You find them one by one."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "batch 1 to 4: checks pass"
+          },
+          {
+            "kind": "output",
+            "text": "batch 5: 3 of 20 pages fail. All 3 are gift cards."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Go on. 17 of 20 is a good result.",
+            "reply": "The number of broken pages grows with every batch."
+          },
+          {
+            "text": "Stop. Add a rule for gift cards, then redo batch 5.",
+            "reply": "Batch 5 passes. The other gift cards in later batches are now right too."
+          },
+          {
+            "text": "Fix these three pages by hand and go on.",
+            "reply": "Batch 9 has five more gift cards. They fail in the same way."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

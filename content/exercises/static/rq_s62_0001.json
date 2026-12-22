@@ -1,0 +1,135 @@
+{
+  "id": "rq_s62_0001",
+  "type": "runQuery",
+  "unitId": "s62",
+  "concepts": [
+    "risky-combination"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Simon Willison: The lethal trifecta for AI agents",
+      "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+    }
+  ],
+  "explanation": "Check the mail assistant first. The calendar helper needs just one new ability to join it, so look again at each change.",
+  "payload": {
+    "prompt": "A list of your AI features: does it read private data, does it read text from outsiders, can it send things out? Find those with all three.",
+    "tables": [
+      {
+        "name": "features",
+        "columns": [
+          "name",
+          "private_data",
+          "outside_text",
+          "way_out"
+        ],
+        "rows": [
+          [
+            "review summary",
+            "no",
+            "yes",
+            "no"
+          ],
+          [
+            "file search",
+            "yes",
+            "no",
+            "no"
+          ],
+          [
+            "mail assistant",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          [
+            "calendar helper",
+            "yes",
+            "yes",
+            "no"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name",
+      "FROM features",
+      "WHERE private_data = 'yes'",
+      "  AND outside_text = {{0}}",
+      "  AND way_out = {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "'yes'",
+          "'no'"
+        ]
+      },
+      {
+        "options": [
+          "'yes'",
+          "'no'"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "mail assistant"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "calendar helper"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "file search"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "sd_s38_0003",
+  "type": "systemDesign",
+  "unitId": "s38",
+  "concepts": [
+    "rendering-choice"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "web.dev: Rendering on the Web",
+      "url": "https://web.dev/articles/rendering-on-the-web"
+    }
+  ],
+  "explanation": "Finding the article takes only 0.02 seconds, but nothing asks for it until the script runs. Put the article into the HTML that the server sends.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A reader opens a news article and sees a white page for 4 seconds. Tap the part that keeps the text waiting.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Reader's phone"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "sends an empty page in 0.1 s"
+      },
+      {
+        "id": "j",
+        "kind": "file",
+        "label": "Script",
+        "detail": "builds the text after 4 s"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Article",
+        "detail": "found in 0.02 s"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s",
+        "j"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "b",
+        "to": "j"
+      },
+      {
+        "from": "j",
+        "to": "d",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "j"
+    ]
+  }
+}

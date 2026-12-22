@@ -1,0 +1,77 @@
+{
+  "id": "drv_s56_0005",
+  "type": "driveAgent",
+  "unitId": "s56",
+  "concepts": [
+    "enforced-rules"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "label": "Claude Code Docs: Automate actions with hooks",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    }
+  ],
+  "explanation": "If you have to repeat a rule, turn it into a check. Start with new code, then clean up the old.",
+  "payload": {
+    "task": "Your team writes dates as 2031-05-09. The rule is in the rules file.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "3 pull requests this week\nall three: dates like 5/9/31"
+          },
+          {
+            "kind": "says",
+            "text": "Sorry! I will remember it from now on."
+          }
+        ],
+        "question": "What do you do?",
+        "choices": [
+          {
+            "text": "Accept the apology. It has understood the rule now.",
+            "reply": "On Friday it is 5/9/31 again. Nothing stops a wrong date."
+          },
+          {
+            "text": "Have it write a check that fails on other date formats.",
+            "reply": "The check runs on each pull request. A wrong date now shows up in a minute."
+          },
+          {
+            "text": "Write the rule into the file three more times, in bold.",
+            "reply": "The file gets longer, and the rule is still only a request."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The check found 212 old dates in the project. I can switch it off until someone has time."
+          }
+        ],
+        "question": "And now?",
+        "choices": [
+          {
+            "text": "Switch it off for now. 212 errors would stop everybody's work.",
+            "reply": "Nobody finds the time. In June there are 260."
+          },
+          {
+            "text": "Check only changed lines now. Fix the old dates separately.",
+            "reply": "New code is clean from today. The old dates get their own pull request."
+          },
+          {
+            "text": "Let the agent fix all 212 in the pull request that is open now.",
+            "reply": "That one was about rain charts. Now nobody can find the rain charts in it."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

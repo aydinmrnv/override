@@ -1,0 +1,73 @@
+{
+  "id": "drv_s28_0001",
+  "type": "driveAgent",
+  "unitId": "s28",
+  "concepts": [
+    "feed-fan-out"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "High Scalability: The architecture Twitter uses to deal with 150M active users",
+      "url": "https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/"
+    }
+  ],
+  "explanation": "Keep lists small: ids instead of copies, and only for people who look at them.",
+  "payload": {
+    "task": "An agent builds the feed lists for the running club.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I copy the whole run, with title and photo link, into the list of each follower."
+          }
+        ],
+        "question": "Members often correct the title of a run.",
+        "choices": [
+          {
+            "text": "Good, then the feed needs no other data.",
+            "reply": "One corrected title means changing 100 lists. Some still show the old one."
+          },
+          {
+            "text": "Put only the id of the run into the lists.",
+            "reply": "The feed reads the ids, then loads the runs. A corrected title is right everywhere."
+          },
+          {
+            "text": "Forbid changes after a run has been posted.",
+            "reply": "The problem is gone, and members are angry about each typing mistake."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "200,000 lists\n120,000 members: not here for 60 days"
+          },
+          {
+            "kind": "says",
+            "text": "Shall I fill all lists for each new run?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Delete the accounts of members who are not active.",
+            "reply": "The members come back after an injury, and their history is gone."
+          },
+          {
+            "text": "Only for active members, others when they return.",
+            "reply": "More than half of the work is gone. A returning member waits a moment, once."
+          },
+          {
+            "text": "Yes. All members should be treated in the same way.",
+            "reply": "More than half of the work goes into lists that nobody opens."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

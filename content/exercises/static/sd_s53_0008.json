@@ -1,0 +1,155 @@
+{
+  "id": "sd_s53_0008",
+  "type": "systemDesign",
+  "unitId": "s53",
+  "concepts": [
+    "bulk-changes"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "freeCodeCamp: Characterization tests before refactoring legacy code",
+      "url": "https://www.freecodecamp.org/news/characterization-tests-before-refactoring-legacy-code/"
+    },
+    {
+      "label": "Software Engineering at Google: Large-Scale Changes",
+      "url": "https://abseil.io/resources/swe-book/html/ch22.html"
+    }
+  ],
+  "explanation": "One file knows the library, and the recorded results check it. The other 60 files do not notice the swap.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the design, so that the swap happens in one place.",
+    "facts": [
+      "60 files need dates",
+      "The results must stay the same"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "folder",
+        "label": "60 files"
+      },
+      {
+        "id": "s1",
+        "label": "All dates go here",
+        "accepted": [
+          "one"
+        ],
+        "ifWrong": "Each of the 60 files would have to know the new library.",
+        "ifWrongBy": [
+          {
+            "component": "copy",
+            "note": "The next swap means 60 edits again."
+          },
+          {
+            "component": "rec",
+            "note": "Recorded results check the dates. They do not calculate them."
+          },
+          {
+            "component": "docs",
+            "note": "A website explains the library. Your files cannot call it."
+          }
+        ]
+      },
+      {
+        "id": "n",
+        "kind": "tool",
+        "label": "New date library"
+      },
+      {
+        "id": "s2",
+        "label": "Compares the results",
+        "accepted": [
+          "rec"
+        ],
+        "ifWrong": "If a month is wrong, nobody notices before the guests do.",
+        "ifWrongBy": [
+          {
+            "component": "one",
+            "note": "That is the code that needs the check."
+          },
+          {
+            "component": "copy",
+            "note": "60 copies compare nothing."
+          },
+          {
+            "component": "docs",
+            "note": "It describes the new library, not what your site did until today."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "n",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "n"
+      },
+      {
+        "from": "s2",
+        "to": "s1",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "copy",
+        "kind": "folder",
+        "label": "A copy in each file"
+      },
+      {
+        "id": "docs",
+        "kind": "file",
+        "label": "The library's website"
+      },
+      {
+        "id": "rec",
+        "kind": "file",
+        "label": "Recorded results"
+      },
+      {
+        "id": "one",
+        "kind": "file",
+        "label": "dates.js, five functions"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Ask for a date"
+      },
+      {
+        "node": "s1",
+        "note": "The one place that knows the library"
+      },
+      {
+        "node": "n",
+        "note": "Calculates it"
+      },
+      {
+        "node": "s1",
+        "note": "Turns month 1 to 12 into 0 to 11, as before"
+      },
+      {
+        "node": "s2",
+        "note": "Same result as before the swap"
+      }
+    ]
+  }
+}

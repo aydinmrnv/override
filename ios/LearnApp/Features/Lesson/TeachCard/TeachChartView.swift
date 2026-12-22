@@ -29,9 +29,7 @@ struct TeachChartView: View {
             }
             basis
         }
-        .padding(Spacing.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
+        .learnCard()
     }
 
     // MARK: Bars and parts
@@ -122,14 +120,7 @@ struct TeachChartView: View {
         switch chart.basis {
         case .source:
             if let source = chart.source {
-                Link(destination: source.url) {
-                    Text("Source: \(source.label)", comment: "Link under a chart to where its numbers were published.")
-                        .font(LearnFont.footnote)
-                        .foregroundStyle(LearnColor.accent)
-                        .multilineTextAlignment(.leading)
-                        .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
+                SourceLink(Text("Source: \(source.label)", comment: "Link under a chart to where its numbers were published."), url: source.url)
             }
         case .calculated:
             caption(Text("Calculated: \(chart.note ?? "")", comment: "Under a chart whose numbers follow from a rule. The value is the rule."))

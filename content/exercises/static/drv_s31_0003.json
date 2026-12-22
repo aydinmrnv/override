@@ -1,0 +1,77 @@
+{
+  "id": "drv_s31_0003",
+  "type": "driveAgent",
+  "unitId": "s31",
+  "concepts": [
+    "tick-and-delta"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Gaffer On Games: Snapshot Compression",
+      "url": "https://gafferongames.com/post/snapshot_compression/"
+    },
+    {
+      "label": "Gabriel Gambetta: Entity Interpolation",
+      "url": "https://gabrielgambetta.com/entity-interpolation.html"
+    }
+  ],
+  "explanation": "Changes only help if the phone has the state they build on. So the phone confirms what it received.",
+  "payload": {
+    "task": "Players say that the game does not look smooth.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "20 updates a second\nserver: 45% busy\nnetwork: 80% of the limit"
+          },
+          {
+            "kind": "says",
+            "text": "I will send 60 updates a second."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. More updates look smoother.",
+            "reply": "It needs about three times the network, and you are at 80% already."
+          },
+          {
+            "text": "Draw smooth steps between two updates first.",
+            "reply": "The movement looks smooth, and the network load stays the same."
+          },
+          {
+            "text": "Go down to 5 updates a second.",
+            "reply": "The network has room, and players see where others were a moment ago."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Smooth now. But a player lost one update on a bad network, and Bruno stands in the wrong place since then."
+          }
+        ],
+        "question": "You only send changes.",
+        "choices": [
+          {
+            "text": "Wait until Bruno moves again.",
+            "reply": "If Bruno takes a break, he stands in the wrong place for ten minutes."
+          },
+          {
+            "text": "Send changes since the last state the phone confirmed.",
+            "reply": "The phone says \"I have tick 7\". The server sends what changed after it."
+          },
+          {
+            "text": "Send all data of all 100 players to all phones in every tick.",
+            "reply": "The mistake is gone, and the network is overloaded."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

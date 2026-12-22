@@ -1,0 +1,90 @@
+{
+  "id": "tc_s53_0003",
+  "type": "teachCard",
+  "unitId": "s53",
+  "concepts": [
+    "characterization-tests"
+  ],
+  "basedOn": [
+    {
+      "label": "freeCodeCamp: Characterization tests before refactoring legacy code",
+      "url": "https://www.freecodecamp.org/news/characterization-tests-before-refactoring-legacy-code/"
+    },
+    {
+      "label": "Michael Feathers: Characterization Testing",
+      "url": "https://michaelfeathers.silvrback.com/characterization-testing"
+    },
+    {
+      "label": "Martin Fowler: Eradicating Non-Determinism in Tests",
+      "url": "https://martinfowler.com/articles/nonDeterminism.html"
+    }
+  ],
+  "payload": {
+    "title": "Tests that describe the present",
+    "body": "Old code often has rules that nobody remembers. Before you change it, record what it does now. Then you notice if your change breaks something.",
+    "steps": [
+      {
+        "text": "A heating company charges a fee for late payment. This function is old, and it has no tests.",
+        "code": [
+          "function fee(daysLate) {",
+          "  if (daysLate > 30) return 25;",
+          "  if (daysLate > 10) return 10;",
+          "  return 0;",
+          "}"
+        ]
+      },
+      {
+        "text": "Run the old code with chosen inputs and write down each result. Those pairs become tests. They are called characterization tests.",
+        "flow": {
+          "items": [
+            "Choose inputs",
+            "Run the old code",
+            "Write down the results",
+            "Turn them into tests"
+          ]
+        }
+      },
+      {
+        "text": "Choose values on both sides of each limit. That is where small mistakes show up.",
+        "table": {
+          "columns": [
+            "Days late",
+            "Fee today"
+          ],
+          "rows": [
+            [
+              "10",
+              "0"
+            ],
+            [
+              "11",
+              "10"
+            ],
+            [
+              "30",
+              "10"
+            ],
+            [
+              "31",
+              "25"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "The contract says the fee starts on day 10, but the code charges 0 on that day. The test still records 0. Report the difference, and fix it as a separate change.",
+        "code": [
+          "// What it does today.",
+          "// Contract says 10. Reported.",
+          "test(fee(10), 0);"
+        ],
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Some values are different on every run, such as the current time. Use a fixed time in the test, or leave that value out of the comparison."
+      }
+    ]
+  }
+}

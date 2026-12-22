@@ -1,0 +1,73 @@
+{
+  "id": "drv_s29_0003",
+  "type": "driveAgent",
+  "unitId": "s29",
+  "concepts": [
+    "file-sync"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Dropbox Engineering: Streaming file synchronization",
+      "url": "https://dropbox.tech/infrastructure/streaming-file-synchronization"
+    },
+    {
+      "label": "Dropbox Help: Conflicted copies",
+      "url": "https://help.dropbox.com/organize/conflicted-copy"
+    }
+  ],
+  "explanation": "A base version shows that two edits did not know about each other. Then keep both.",
+  "payload": {
+    "task": "Two people changed the same drawing on a train without internet.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Both edits are based on version 7. I keep the one that arrives last and delete the other one."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Keep neither, and go back to version 7 for both of them.",
+            "reply": "Now two people have lost their work instead of one."
+          },
+          {
+            "text": "Keep both. Name the second one \"drawing (Sam's copy)\".",
+            "reply": "Both people find their work. They decide together what to use."
+          },
+          {
+            "text": "Good. The one that arrives last is the best one.",
+            "reply": "Sam added a staircase for two hours. It is gone, and nobody was told."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. To notice a conflict, I compare the clock times of the two laptops."
+          }
+        ],
+        "question": "What is better?",
+        "choices": [
+          {
+            "text": "Ask both laptops to set their clocks again.",
+            "reply": "A clock can be right and still not say which version an edit started from."
+          },
+          {
+            "text": "Compare the size of the two files.",
+            "reply": "Two different edits can have the same size."
+          },
+          {
+            "text": "Compare which version each edit is based on.",
+            "reply": "Based on 7, and the newest is 8: this is a conflict, whatever the clocks say."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "id": "tc_s36_0004",
+  "type": "teachCard",
+  "unitId": "s36",
+  "concepts": [
+    "webhooks"
+  ],
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
+    },
+    {
+      "label": "GitHub Docs: Best practices for using webhooks",
+      "url": "https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks"
+    }
+  ],
+  "payload": {
+    "title": "What is a webhook?",
+    "body": "You run a site for renting flats. Tenants sign the contract at another company, a signing service. How does your server learn that a contract is signed?",
+    "steps": [
+      {
+        "text": "You give the service an address on your server. When something happens, it sends a request there. This is a webhook: their server calls yours.",
+        "sequence": {
+          "actors": [
+            "Signing service",
+            "Your server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "POST /signed, contract 52"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "200, got it",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Anyone on the internet can send a request to that address. So the service adds a signature: a code made from the message and a secret that only you two know.",
+        "code": [
+          "// body: the text exactly as it arrived",
+          "const code = hmac(secret, body);",
+          "if (!safeEqual(code, sig)) reject();"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Answer fast. Check the signature, put the event into a queue, and answer 200. The slow work comes after that.",
+        "sequence": {
+          "actors": [
+            "Signing service",
+            "Your server",
+            "Queue"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "contract 52 is signed"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "save the event"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "200, got it",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "If your answer comes too late, the service may send the event again. So the same event can arrive twice. Save the id of each event, and skip an id you already have.",
+        "sequence": {
+          "actors": [
+            "Signing service",
+            "Your server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "event 901"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "answer too late",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "event 901 again"
+            }
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Events can also arrive in the wrong order. If the order matters, ask the service for the current state."
+      }
+    ]
+  }
+}

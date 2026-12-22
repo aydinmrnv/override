@@ -1,0 +1,92 @@
+{
+  "id": "sd_s34_0006",
+  "type": "systemDesign",
+  "unitId": "s34",
+  "concepts": [
+    "online-migration"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    },
+    {
+      "label": "PostgreSQL Docs: ALTER TABLE",
+      "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Client connection defaults",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-client.html"
+    },
+    {
+      "label": "Xata: Migrations and exclusive locks",
+      "url": "https://xata.io/blog/migrations-and-exclusive-locks"
+    }
+  ],
+  "explanation": "The change waits for the report, and everyone else lines up behind the change. A waiting limit of 2 seconds would have let the website go on.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The agent adds an empty column. That takes a moment, but now the whole website hangs. Tap the box that everyone else is waiting for in the end.",
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitors",
+        "detail": "wait for the website"
+      },
+      {
+        "id": "w",
+        "kind": "server",
+        "label": "Website",
+        "detail": "waits for the change"
+      },
+      {
+        "id": "a",
+        "kind": "worker",
+        "label": "Add column",
+        "detail": "waits for the report"
+      },
+      {
+        "id": "r",
+        "kind": "service",
+        "label": "Report",
+        "detail": "reading for 12 minutes"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "w"
+      ],
+      [
+        "a"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "w",
+        "dashed": true
+      },
+      {
+        "from": "w",
+        "to": "a",
+        "dashed": true
+      },
+      {
+        "from": "a",
+        "to": "r",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "r"
+    ]
+  }
+}

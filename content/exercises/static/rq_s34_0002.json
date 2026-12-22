@@ -1,0 +1,136 @@
+{
+  "id": "rq_s34_0002",
+  "type": "runQuery",
+  "unitId": "s34",
+  "concepts": [
+    "db-diagnosis"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Monitoring statistics",
+      "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+    }
+  ],
+  "explanation": "The admin tool opened a transaction 39 minutes ago. One minute later, the first query began to wait.",
+  "payload": {
+    "prompt": "Many queries wait for a lock. Find the connection that holds it: it does nothing, but its transaction is still open.",
+    "tables": [
+      {
+        "name": "activity",
+        "columns": [
+          "id",
+          "program",
+          "state",
+          "minutes"
+        ],
+        "rows": [
+          [
+            "41",
+            "website",
+            "working",
+            "0"
+          ],
+          [
+            "42",
+            "website",
+            "waiting for lock",
+            "38"
+          ],
+          [
+            "43",
+            "website",
+            "waiting for lock",
+            "21"
+          ],
+          [
+            "57",
+            "admin tool",
+            "idle in transaction",
+            "39"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, program, minutes",
+      "FROM activity",
+      "WHERE state = {{0}}",
+      "ORDER BY minutes DESC;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "'working'",
+          "'idle in transaction'",
+          "'waiting for lock'"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "id",
+          "program",
+          "minutes"
+        ],
+        "rows": [
+          [
+            "41",
+            "website",
+            "0"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "id",
+          "program",
+          "minutes"
+        ],
+        "rows": [
+          [
+            "57",
+            "admin tool",
+            "39"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "id",
+          "program",
+          "minutes"
+        ],
+        "rows": [
+          [
+            "42",
+            "website",
+            "38"
+          ],
+          [
+            "43",
+            "website",
+            "21"
+          ]
+        ]
+      }
+    ]
+  }
+}

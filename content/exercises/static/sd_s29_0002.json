@@ -1,0 +1,107 @@
+{
+  "id": "sd_s29_0002",
+  "type": "systemDesign",
+  "unitId": "s29",
+  "concepts": [
+    "object-storage"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Amazon S3?",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "label": "Azure Architecture: Claim Check pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/claim-check"
+    },
+    {
+      "label": "AWS Docs: Sharing objects with presigned URLs",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"
+    }
+  ],
+  "explanation": "The server only handles small facts. The app loads the big file directly from the storage.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A vet opens the X-ray of Luna. Tap the path the request takes.",
+    "facts": [
+      "The server looks up the key and returns a link",
+      "The app uses the link to load the file"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Clinic app"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database"
+      },
+      {
+        "id": "o",
+        "kind": "storage",
+        "label": "Object storage"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s",
+        "o"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "a",
+        "to": "o",
+        "dashed": true
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "\"Show Luna, May 3\""
+      },
+      {
+        "node": "s",
+        "note": "Checks that the vet may see it"
+      },
+      {
+        "node": "d",
+        "note": "Finds the key x/81f.png"
+      },
+      {
+        "node": "s",
+        "note": "Makes a link that works for 5 minutes"
+      },
+      {
+        "node": "a",
+        "note": "Gets the link"
+      },
+      {
+        "node": "o",
+        "note": "Sends the 25 MB file"
+      }
+    ]
+  }
+}

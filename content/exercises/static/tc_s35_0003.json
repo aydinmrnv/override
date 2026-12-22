@@ -1,0 +1,146 @@
+{
+  "id": "tc_s35_0003",
+  "type": "teachCard",
+  "unitId": "s35",
+  "concepts": [
+    "tcp-udp"
+  ],
+  "basedOn": [
+    {
+      "label": "MDN Glossary: UDP",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/UDP"
+    },
+    {
+      "label": "MDN Glossary: TCP",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/TCP"
+    },
+    {
+      "label": "RFC 9293: Transmission Control Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293.html"
+    }
+  ],
+  "payload": {
+    "title": "Two ways to send data",
+    "body": "Networks cut data into small pieces, called packets. A packet can get lost, or arrive after a later one. TCP and UDP are two sets of rules for dealing with that.",
+    "steps": [
+      {
+        "text": "TCP is careful. Both sides first agree to talk. The receiver confirms what arrived, and lost packets are sent again.",
+        "sequence": {
+          "actors": [
+            "Phone",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Can we talk?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Yes",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Packet 1"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Packet 2 (lost)",
+              "lost": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "I have packet 1",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Packet 2 again"
+            }
+          ]
+        }
+      },
+      {
+        "text": "UDP is quick. It just starts sending. It does not notice a lost packet, and does not put packets in order.",
+        "sequence": {
+          "actors": [
+            "Caller",
+            "Listener"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Sound 1"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Sound 2 (lost)",
+              "lost": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Sound 3"
+            }
+          ]
+        }
+      },
+      {
+        "text": "The greeting of TCP costs a trip to the other side and back, before any data leaves.",
+        "chart": {
+          "kind": "bar",
+          "title": "Wait before the first data is sent",
+          "unit": "ms",
+          "labels": [
+            "TCP",
+            "UDP"
+          ],
+          "series": [
+            {
+              "values": [
+                80,
+                0
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "One trip there and back takes 80 ms in this example"
+        }
+      },
+      {
+        "text": "So ask: is a late packet still useful? In a file, each part is needed. In a live call, a sound that comes a second late is useless.",
+        "table": {
+          "columns": [
+            "Data",
+            "Late packet",
+            "Good fit"
+          ],
+          "rows": [
+            [
+              "File, email",
+              "still needed",
+              "TCP"
+            ],
+            [
+              "Live voice",
+              "too late",
+              "UDP"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "UDP is a base, not a full solution. A program that uses it must handle losses itself, for example by skipping a sound or asking again."
+      }
+    ]
+  }
+}

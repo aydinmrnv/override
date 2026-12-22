@@ -1,0 +1,89 @@
+{
+  "id": "sd_s45_0004",
+  "type": "systemDesign",
+  "unitId": "s45",
+  "concepts": [
+    "cost-guardrails"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+      "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+    }
+  ],
+  "explanation": "The function reacts to its own result. Nothing in this circle ever says stop.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "One uploaded photo starts an endless loop. Tap the way around, until the function starts a second time.",
+    "facts": [
+      "Each new file in \"photos\" starts the function"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "p",
+        "kind": "folder",
+        "label": "Folder \"photos\"",
+        "detail": "each new file starts it"
+      },
+      {
+        "id": "f",
+        "kind": "worker",
+        "label": "Function",
+        "detail": "saves the copy in \"photos\""
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "p"
+      ],
+      [
+        "f"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "p"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Uploads one photo"
+      },
+      {
+        "node": "p",
+        "note": "New file: start the function"
+      },
+      {
+        "node": "f",
+        "note": "Makes a small copy, saves it"
+      },
+      {
+        "node": "p",
+        "note": "New file: start the function"
+      },
+      {
+        "node": "f",
+        "note": "Runs again, for its own copy"
+      }
+    ]
+  }
+}

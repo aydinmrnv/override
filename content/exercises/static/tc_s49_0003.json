@@ -1,0 +1,117 @@
+{
+  "id": "tc_s49_0003",
+  "type": "teachCard",
+  "unitId": "s49",
+  "concepts": [
+    "server-authority"
+  ],
+  "basedOn": [
+    {
+      "label": "Gabriel Gambetta: Client-Server Game Architecture",
+      "url": "https://www.gabrielgambetta.com/client-server-game-architecture.html"
+    },
+    {
+      "label": "OWASP: Session Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    }
+  ],
+  "payload": {
+    "title": "Do not let the player keep the score",
+    "body": "The app runs on the player's device, and the player can change it. So the server should work out what counts: points, prizes, access.",
+    "steps": [
+      {
+        "text": "In this quiz game, the app adds up the points and reports them. The server believes any number.",
+        "sequence": {
+          "actors": [
+            "Player's app",
+            "Game server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "My score is 999,999"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "You are number 1!",
+              "dashed": true
+            }
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "Better: the app sends only what the player did. The server checks the answer and adds the points itself.",
+        "sequence": {
+          "actors": [
+            "Player's app",
+            "Game server"
+          ],
+          "messages": [
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Question 7: capital of Peru?",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "My answer: Lima"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Right, you have 70 points",
+              "dashed": true
+            }
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "The server can also check what is possible. Twenty answers in less than five seconds are too fast for a person. Mark this game for a closer look.",
+        "code": [
+          "if (answers >= 20 && seconds < 5) {",
+          "  markForReview(game);",
+          "}"
+        ]
+      },
+      {
+        "text": "Shared accounts are a similar question: the server counts the sessions. A session is one login, usually on one device.",
+        "table": {
+          "columns": [
+            "Account",
+            "Active now",
+            "Looks like"
+          ],
+          "rows": [
+            [
+              "family ros",
+              "2",
+              "a family"
+            ],
+            [
+              "nina",
+              "1",
+              "one person"
+            ],
+            [
+              "learn4all",
+              "38",
+              "a sold password"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Be gentle at the limit. A person with a phone, a tablet, and a new laptop is not a thief. Let them choose which device to log out."
+      }
+    ]
+  }
+}

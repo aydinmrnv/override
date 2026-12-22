@@ -1,0 +1,145 @@
+{
+  "id": "tc_s29_0003",
+  "type": "teachCard",
+  "unitId": "s29",
+  "concepts": [
+    "file-sync"
+  ],
+  "basedOn": [
+    {
+      "label": "Dropbox Engineering: Streaming file synchronization",
+      "url": "https://dropbox.tech/infrastructure/streaming-file-synchronization"
+    },
+    {
+      "label": "Dropbox Help: Conflicted copies",
+      "url": "https://help.dropbox.com/organize/conflicted-copy"
+    }
+  ],
+  "payload": {
+    "title": "Send only what changed",
+    "body": "An architect edits one drawing on a laptop and on an office PC. The file has 80 MB. After a small change to one wall, the PC should have it quickly.",
+    "steps": [
+      {
+        "text": "Cut the file into blocks of 4 MB. That makes 20 blocks. If the new wall changes one block, only that block has to travel.",
+        "chart": {
+          "kind": "bar",
+          "title": "MB to send for one small change",
+          "unit": "MB",
+          "labels": [
+            "Whole file",
+            "Changed block"
+          ],
+          "series": [
+            {
+              "values": [
+                80,
+                4
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "80 MB / 4 MB = 20 blocks, and 1 of them changed."
+        }
+      },
+      {
+        "text": "Each block gets a fingerprint, called a hash, made from its content. A version of the file is a list of hashes. Compare two lists, and you see what changed.",
+        "table": {
+          "columns": [
+            "Version",
+            "Block 1",
+            "Block 2",
+            "Block 3"
+          ],
+          "rows": [
+            [
+              "7",
+              "a1",
+              "b2",
+              "c3"
+            ],
+            [
+              "8",
+              "a1",
+              "x9",
+              "c3"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "The server keeps a numbered list of changes. Each device remembers the last number it has seen, and asks for everything after it.",
+        "sequence": {
+          "actors": [
+            "Office PC",
+            "Server",
+            "Block storage"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "what is new after 41?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "42: drawing, version 8",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "block x9, please"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "4 MB",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "A conflict: both devices change version 7 before they hear from each other. The laptop is first. The PC then says \"based on 7\", but the server already has 8.",
+        "sequence": {
+          "actors": [
+            "Laptop",
+            "Server",
+            "Office PC"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "new version, based on 7"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "saved as version 8",
+              "dashed": true
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "new version, based on 7"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "conflict: the newest is 8",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "If the app cannot combine the two, keep both files. The second one gets a clear name, such as \"drawing (office copy)\". A person decides, and no work is lost."
+      }
+    ]
+  }
+}

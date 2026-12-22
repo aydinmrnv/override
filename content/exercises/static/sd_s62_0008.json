@@ -1,0 +1,92 @@
+{
+  "id": "sd_s62_0008",
+  "type": "systemDesign",
+  "unitId": "s62",
+  "concepts": [
+    "confirm-log-undo"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The question was the model's own text. Let your code build it from the real action: \"Delete 900 photos?\"",
+  "payload": {
+    "mode": "find",
+    "prompt": "The screen says \"Delete 1 old photo?\". The user taps yes, and 900 photos are gone. Tap the box where the wrong text came from.",
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "writes the question"
+      },
+      {
+        "id": "a",
+        "kind": "file",
+        "label": "Real action",
+        "detail": "delete 900 photos"
+      },
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Confirm screen",
+        "detail": "shows the question"
+      },
+      {
+        "id": "u",
+        "kind": "user",
+        "label": "User",
+        "detail": "taps yes"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Photo server",
+        "detail": "runs the action"
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "c",
+        "a"
+      ],
+      [
+        "u"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "c"
+      },
+      {
+        "from": "m",
+        "to": "a"
+      },
+      {
+        "from": "c",
+        "to": "u"
+      },
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "a",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "m"
+    ]
+  }
+}

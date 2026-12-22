@@ -1,0 +1,125 @@
+{
+  "id": "sd_s36_0001",
+  "type": "systemDesign",
+  "unitId": "s36",
+  "concepts": [
+    "polling"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "RFC 6202: Long polling and streaming in HTTP",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6202"
+    }
+  ],
+  "explanation": "6,000 pages / 300 seconds = 20 requests a second. The allowed delay tells you how rarely you may ask.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A weather page shows a rain map. Choose how often it asks for a new one.",
+    "facts": [
+      "The map changes about every 10 minutes",
+      "Being 5 minutes late is fine",
+      "6,000 pages are open, limit: 100 requests a second"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "6,000 open pages"
+      },
+      {
+        "id": "s1",
+        "label": "The page asks",
+        "accepted": [
+          "five"
+        ],
+        "ifWrong": "The page has no rule for when to ask.",
+        "ifWrongBy": [
+          {
+            "component": "one",
+            "note": "6,000 requests a second. The limit is 100, and nearly all answers would be \"no change\"."
+          },
+          {
+            "component": "once",
+            "note": "The page never hears about the next map."
+          },
+          {
+            "component": "hour",
+            "note": "The map can be almost an hour late. 5 minutes are allowed."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Weather server",
+        "detail": "limit: 100 a second"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s"
+      }
+    ],
+    "components": [
+      {
+        "id": "one",
+        "kind": "item",
+        "label": "Every second"
+      },
+      {
+        "id": "hour",
+        "kind": "item",
+        "label": "Every hour"
+      },
+      {
+        "id": "five",
+        "kind": "item",
+        "label": "Every 5 minutes"
+      },
+      {
+        "id": "once",
+        "kind": "item",
+        "label": "Once, when opened"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Open the rain map"
+      },
+      {
+        "node": "s1",
+        "note": "5 minutes are over"
+      },
+      {
+        "node": "s",
+        "note": "Gets 20 requests a second"
+      },
+      {
+        "node": "s1",
+        "note": "Brings the new map"
+      },
+      {
+        "node": "v",
+        "note": "See a rain map that is 5 minutes late at most"
+      }
+    ]
+  }
+}

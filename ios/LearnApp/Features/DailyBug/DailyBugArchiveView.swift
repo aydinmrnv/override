@@ -40,7 +40,7 @@ struct DailyBugPastSection: View {
                         .foregroundStyle(LearnColor.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget, alignment: .leading)
                         .padding(.horizontal, Spacing.card)
-                        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+                        .cardSurface()
                 }
                 .buttonStyle(.plain)
             }
@@ -80,7 +80,7 @@ struct DailyBugArchiveRow: View {
             .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
             .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.xs : 0)
             .padding(.horizontal, Spacing.card)
-            .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+            .cardSurface()
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

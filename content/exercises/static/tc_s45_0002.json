@@ -1,0 +1,122 @@
+{
+  "id": "tc_s45_0002",
+  "type": "teachCard",
+  "unitId": "s45",
+  "concepts": [
+    "serverless-cost"
+  ],
+  "basedOn": [
+    {
+      "label": "Google Cloud Docs: Cost-optimized Cloud Run services",
+      "url": "https://docs.cloud.google.com/run/docs/tips/services-cost-optimization"
+    },
+    {
+      "label": "AWS Lambda pricing",
+      "url": "https://aws.amazon.com/lambda/pricing/"
+    }
+  ],
+  "payload": {
+    "title": "A taxi or your own car",
+    "body": "Serverless means: the provider runs your code when a request comes, and you often pay only for the time it works. An always-on server costs the same each hour, busy or not. It is like a taxi against your own car.",
+    "steps": [
+      {
+        "text": "A photo tool works 20 minutes a day. With a server, you pay for all 24 hours.",
+        "chart": {
+          "kind": "parts",
+          "title": "One day of an always-on server",
+          "unit": "min",
+          "labels": [
+            "Working",
+            "Waiting"
+          ],
+          "series": [
+            {
+              "values": [
+                20,
+                1420
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "24 hours are 1,440 minutes. 20 of them are work."
+        }
+      },
+      {
+        "text": "Compare with the same unit: seconds of work in a month. Runs times seconds per run.",
+        "code": [
+          "90,000 runs x 2 s = 180,000 s",
+          "180,000 s x $0.0001 = $18"
+        ]
+      },
+      {
+        "text": "In this example a server costs $30 a month. Below 300,000 seconds of work, pay per use is cheaper. Above it, the server is.",
+        "chart": {
+          "kind": "line",
+          "title": "Cost in a month",
+          "unit": "$",
+          "labels": [
+            "0",
+            "100",
+            "200",
+            "300",
+            "400",
+            "500"
+          ],
+          "xLabel": "Thousand seconds of work",
+          "series": [
+            {
+              "name": "Pay per use",
+              "values": [
+                0,
+                10,
+                20,
+                30,
+                40,
+                50
+              ]
+            },
+            {
+              "name": "Server",
+              "values": [
+                30,
+                30,
+                30,
+                30,
+                30,
+                30
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Made-up prices: $0.0001 per second, or $30 a month"
+        }
+      },
+      {
+        "text": "A few busy hours and long quiet times fit pay per use. Steady work, day and night, fits a server.",
+        "table": {
+          "columns": [
+            "Work",
+            "Often fits"
+          ],
+          "rows": [
+            [
+              "Report once a night",
+              "pay per use"
+            ],
+            [
+              "Rush after a TV show",
+              "pay per use"
+            ],
+            [
+              "Same load all day",
+              "server"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Real price pages often add a fee per run, and charge more if the code needs more memory. Also check: code that was asleep can answer the first request more slowly."
+      }
+    ]
+  }
+}

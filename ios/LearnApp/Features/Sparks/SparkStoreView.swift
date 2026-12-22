@@ -48,7 +48,7 @@ struct SparkStoreView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    CloseButton { dismiss() }
                 }
             }
         }

@@ -1,0 +1,123 @@
+{
+  "id": "tc_s38_0001",
+  "type": "teachCard",
+  "unitId": "s38",
+  "concepts": [
+    "rendering-choice"
+  ],
+  "basedOn": [
+    {
+      "label": "web.dev: Rendering on the Web",
+      "url": "https://web.dev/articles/rendering-on-the-web"
+    }
+  ],
+  "payload": {
+    "title": "Three places to build a page",
+    "body": "A browser shows HTML: text that describes the page. Something has to fill that HTML with content. This is called rendering, and it can happen at three moments.",
+    "steps": [
+      {
+        "text": "Static: the HTML is made once, before anyone visits. Every visitor gets the same finished file. Good for the opening hours of a swimming pool.",
+        "flow": {
+          "items": [
+            "Build once",
+            "Finished file",
+            "Same page for everyone"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "On the server: the server makes the HTML for each request. The first view has the content, and it can be personal. The server needs some time for each page.",
+        "sequence": {
+          "actors": [
+            "Browser",
+            "Server",
+            "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET /my-bookings"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "bookings of Ana?"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "2 bookings",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "finished page for Ana",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "In the browser: the server sends a nearly empty page and a script, which is JavaScript code. The script loads the data and builds the page.",
+        "sequence": {
+          "actors": [
+            "Browser",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET /planner"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "nearly empty page, link to script",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET script"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "script",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET data"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "data: now build the page",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "A page from the server may still need a script before its buttons react. Until the script has run, you see a button that does nothing.",
+        "flow": {
+          "items": [
+            "Page visible",
+            "Script loads",
+            "Buttons react"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "The same for everyone: static fits. Personal, and needed on the first view: the server fits. A tool that people work in for a long time: the browser fits well."
+      }
+    ]
+  }
+}

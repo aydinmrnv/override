@@ -1,0 +1,78 @@
+{
+  "id": "sd_s31_0002",
+  "type": "systemDesign",
+  "unitId": "s31",
+  "concepts": [
+    "authoritative-server"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Gabriel Gambetta: Client-Server Game Architecture",
+      "url": "https://www.gabrielgambetta.com/client-server-game-architecture.html"
+    },
+    {
+      "label": "Gabriel Gambetta: Client-Side Prediction",
+      "url": "https://gabrielgambetta.com/client-side-prediction-server-reconciliation.html"
+    }
+  ],
+  "explanation": "Hiding cards on the screen is not enough. Data that never reaches the phone cannot be read there.",
+  "payload": {
+    "mode": "find",
+    "prompt": "In a card game, a player with a changed app sees the cards of all the others. Tap the box that you must repair.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Game server",
+        "detail": "sends all hands to everyone"
+      },
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Ana's phone",
+        "detail": "shows only Ana's cards"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ben's phone",
+        "detail": "changed app, shows all"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Card deck"
+      }
+    ],
+    "rows": [
+      [
+        "d"
+      ],
+      [
+        "s"
+      ],
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "links": [
+      {
+        "from": "d",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "a"
+      },
+      {
+        "from": "s",
+        "to": "b"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

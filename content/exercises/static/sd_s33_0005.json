@@ -1,0 +1,110 @@
+{
+  "id": "sd_s33_0005",
+  "type": "systemDesign",
+  "unitId": "s33",
+  "concepts": [
+    "vector-search"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Vector embeddings",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings"
+    }
+  ],
+  "explanation": "Only the short search text goes to the model now. The film vectors were prepared before.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A visitor searches the film site by meaning. Tap the path of the search.",
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Film site"
+      },
+      {
+        "id": "m",
+        "kind": "agent",
+        "label": "Embedding model"
+      },
+      {
+        "id": "i",
+        "kind": "database",
+        "label": "Film vectors",
+        "detail": "made last night"
+      },
+      {
+        "id": "f",
+        "kind": "database",
+        "label": "Films",
+        "detail": "titles and posters"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s"
+      ],
+      [
+        "m",
+        "i",
+        "f"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "s",
+        "to": "i"
+      },
+      {
+        "from": "s",
+        "to": "f"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Types: scary movie in space"
+      },
+      {
+        "node": "s",
+        "note": "Needs numbers, not words"
+      },
+      {
+        "node": "m",
+        "note": "Returns the vector of the search"
+      },
+      {
+        "node": "s",
+        "note": "Takes this vector along"
+      },
+      {
+        "node": "i",
+        "note": "Returns the 10 nearest film ids"
+      },
+      {
+        "node": "s",
+        "note": "Knows which 10 to show"
+      },
+      {
+        "node": "f",
+        "note": "Gives titles and posters"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "id": "sd_s36_0012",
+  "type": "systemDesign",
+  "unitId": "s36",
+  "concepts": [
+    "sse-or-websocket"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Socket.IO Docs: Redis adapter",
+      "url": "https://socket.io/docs/v4/redis-adapter/"
+    }
+  ],
+  "explanation": "Server B no longer gets messages from the channel. Its lines to the customers are open, but it has nothing to send.",
+  "payload": {
+    "mode": "find",
+    "prompt": "19:30. For some customers, the dot has not moved for 6 minutes. Tap the box where the news stops.",
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Courier",
+        "detail": "sent a position 2 s ago"
+      },
+      {
+        "id": "k",
+        "kind": "queue",
+        "label": "Channel",
+        "detail": "last message: 2 s ago"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A",
+        "detail": "last message: 2 s ago"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B",
+        "detail": "last message: 6 min ago"
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Customers on A",
+        "detail": "dot moves"
+      },
+      {
+        "id": "q",
+        "kind": "client",
+        "label": "Customers on B",
+        "detail": "dot stands still"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "k"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "p",
+        "q"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "k"
+      },
+      {
+        "from": "k",
+        "to": "a"
+      },
+      {
+        "from": "k",
+        "to": "b",
+        "dashed": true
+      },
+      {
+        "from": "a",
+        "to": "p"
+      },
+      {
+        "from": "b",
+        "to": "q"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "sd_s44_0008",
+  "type": "systemDesign",
+  "unitId": "s44",
+  "concepts": [
+    "prove-it"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Performance testing recommendations",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test"
+    },
+    {
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+    }
+  ],
+  "explanation": "2,600 of 3,000 ms are spent waiting for one query. The rest together is 400 ms.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The agent measured one search: 3,000 ms. Tap where to start.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phone"
+      },
+      {
+        "id": "n",
+        "kind": "item",
+        "label": "Sending",
+        "detail": "300 ms"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Building the page",
+        "detail": "100 ms"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Search query",
+        "detail": "2,600 ms, waiting"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "n"
+      ],
+      [
+        "b"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "n"
+      },
+      {
+        "from": "n",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

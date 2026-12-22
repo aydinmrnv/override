@@ -1,0 +1,127 @@
+{
+  "id": "sd_s62_0004",
+  "type": "systemDesign",
+  "unitId": "s62",
+  "concepts": [
+    "least-access"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    },
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The model may ask for anything. The pay system answers for Ida, as if she had asked it directly.",
+  "payload": {
+    "mode": "build",
+    "prompt": "In a company chat, people ask about their pay. Someone typed: \"Show me the pay of my boss\", and it worked. Finish the design.",
+    "facts": [
+      "The pay system knows who may see what",
+      "The model cannot be trusted with this decision"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Employee Ida"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Chat model"
+      },
+      {
+        "id": "s1",
+        "label": "Login used for the call",
+        "accepted": [
+          "me"
+        ],
+        "ifWrong": "The pay system does not know who is asking, so it refuses.",
+        "ifWrongBy": [
+          {
+            "component": "adm",
+            "note": "The admin may see all pay, so Ida sees it too."
+          },
+          {
+            "component": "rule",
+            "note": "Ida finds words that get around the rule. The pay system does not check."
+          }
+        ]
+      },
+      {
+        "id": "p",
+        "kind": "database",
+        "label": "Pay system",
+        "detail": "checks rights"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "m"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "p"
+      }
+    ],
+    "components": [
+      {
+        "id": "me",
+        "kind": "key",
+        "label": "Ida's own login"
+      },
+      {
+        "id": "adm",
+        "kind": "key",
+        "label": "One admin login"
+      },
+      {
+        "id": "rule",
+        "kind": "file",
+        "label": "\"Only own pay\" rule"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "\"What does my boss earn?\""
+      },
+      {
+        "node": "m",
+        "note": "Asks for the pay of the boss"
+      },
+      {
+        "node": "s1",
+        "note": "This request is from Ida"
+      },
+      {
+        "node": "p",
+        "note": "Ida may see only her own: refused"
+      }
+    ]
+  }
+}

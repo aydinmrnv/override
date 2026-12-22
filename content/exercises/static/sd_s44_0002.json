@@ -1,0 +1,152 @@
+{
+  "id": "sd_s44_0002",
+  "type": "systemDesign",
+  "unitId": "s44",
+  "concepts": [
+    "load-test"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Grafana k6 Docs: Load test types",
+      "url": "https://grafana.com/docs/k6/latest/testing-guides/test-types/"
+    },
+    {
+      "label": "Microsoft Learn: Performance testing recommendations",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test"
+    },
+    {
+      "label": "OWASP: Denial of Service",
+      "url": "https://community.owasp.org/attacks/Denial_of_Service"
+    },
+    {
+      "label": "AWS: Amazon EC2 testing policy",
+      "url": "https://aws.amazon.com/ec2/testing/"
+    }
+  ],
+  "explanation": "Your own copy, with as much data as the real one. Nobody else notices the test, and the result means something.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A cinema wants to know if its site survives a premiere. Set up the test.",
+    "facts": [
+      "The test must not disturb real visitors",
+      "The live database has 2 million bookings"
+    ],
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "tool",
+        "label": "Load test tool"
+      },
+      {
+        "id": "s1",
+        "label": "The target",
+        "accepted": [
+          "copy"
+        ],
+        "ifWrong": "The test needs an app to send its visitors to.",
+        "ifWrongBy": [
+          {
+            "component": "rival",
+            "note": "It is not yours. You could stop their ticket sales, and you learn nothing about your own site."
+          },
+          {
+            "component": "full",
+            "note": "That is data. The pretend visitors need an app that answers them."
+          },
+          {
+            "component": "tiny",
+            "note": "That is data. The pretend visitors need an app that answers them."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Its data",
+        "accepted": [
+          "full"
+        ],
+        "ifWrong": "The copy needs data to search in.",
+        "ifWrongBy": [
+          {
+            "component": "tiny",
+            "note": "Searching 5 rows is quick. The live site has to search 2 million."
+          },
+          {
+            "component": "copy",
+            "note": "That is the app. It still needs data."
+          },
+          {
+            "component": "rival",
+            "note": "Another cinema's site has nothing to do with your test."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "tiny",
+        "kind": "database",
+        "label": "5 test bookings"
+      },
+      {
+        "id": "full",
+        "kind": "database",
+        "label": "2 million test bookings"
+      },
+      {
+        "id": "rival",
+        "kind": "server",
+        "label": "Another cinema's site"
+      },
+      {
+        "id": "copy",
+        "kind": "server",
+        "label": "Our own test copy"
+      }
+    ],
+    "path": [
+      {
+        "node": "t",
+        "note": "Starts with 5 pretend visitors"
+      },
+      {
+        "node": "s1",
+        "note": "Answers them like the real app"
+      },
+      {
+        "node": "s2",
+        "note": "Has as many rows as the live one"
+      },
+      {
+        "node": "s1",
+        "note": "Shows where it gets slow"
+      },
+      {
+        "node": "t",
+        "note": "Goes up step by step"
+      }
+    ]
+  }
+}

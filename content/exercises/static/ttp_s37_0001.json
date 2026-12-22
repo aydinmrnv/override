@@ -1,0 +1,65 @@
+{
+  "id": "ttp_s37_0001",
+  "type": "tapThePart",
+  "unitId": "s37",
+  "concepts": [
+    "api-styles"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS: GraphQL and REST compared",
+      "url": "https://aws.amazon.com/compare/the-difference-between-graphql-and-rest/"
+    },
+    {
+      "label": "GraphQL Docs: Queries",
+      "url": "https://graphql.org/learn/queries/"
+    }
+  ],
+  "explanation": "With GraphQL, the client picks the fields. Each extra field costs work and time for data nobody sees.",
+  "payload": {
+    "prompt": "This screen shows only the title and the price of a trip. Tap the fields the app should not ask for.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "query { trip(id: 7) {",
+        "role": "source"
+      },
+      {
+        "id": "s2",
+        "text": "  title",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "  price",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "  photos { url }",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s5",
+        "text": "  reviews { text author }",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s6",
+        "text": "} }",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s4",
+      "s5"
+    ],
+    "allowsMultiple": true
+  }
+}

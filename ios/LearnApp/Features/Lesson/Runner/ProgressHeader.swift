@@ -18,7 +18,8 @@ struct ProgressHeader: View {
             Button(action: onClose) {
                 Image(systemName: "xmark")
                     .font(LearnFont.headline)
-                    .foregroundStyle(LearnColor.textSecondary)
+                    // The same color as `CloseButton` on other screens.
+                    .foregroundStyle(LearnColor.textPrimary)
                     .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget)
                     .contentShape(Rectangle())
             }

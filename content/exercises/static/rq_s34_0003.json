@@ -1,0 +1,147 @@
+{
+  "id": "rq_s34_0003",
+  "type": "runQuery",
+  "unitId": "s34",
+  "concepts": [
+    "online-migration"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Comparison Functions and Operators",
+      "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+    },
+    {
+      "label": "PostgreSQL Docs: LIMIT and OFFSET",
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+    }
+  ],
+  "explanation": "NULL means \"no value\", and it is tested with IS NULL. \"= NULL\" is not true for any row, so the job would think it is finished.",
+  "payload": {
+    "prompt": "Write the query that finds the next batch of 3 parcels to fill, in the order of their ids.",
+    "tables": [
+      {
+        "name": "parcels",
+        "columns": [
+          "id",
+          "city",
+          "country"
+        ],
+        "rows": [
+          [
+            "1",
+            "Rome",
+            "IT"
+          ],
+          [
+            "2",
+            "Oslo",
+            "NO"
+          ],
+          [
+            "3",
+            "Paris",
+            "NULL"
+          ],
+          [
+            "4",
+            "Bonn",
+            "NULL"
+          ],
+          [
+            "5",
+            "Lima",
+            "PE"
+          ],
+          [
+            "6",
+            "Bern",
+            "NULL"
+          ],
+          [
+            "7",
+            "Kyiv",
+            "NULL"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, city",
+      "FROM parcels",
+      "WHERE country {{0}}",
+      "ORDER BY id",
+      "LIMIT 3;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "IS NULL",
+          "= NULL",
+          "IS NOT NULL"
+        ]
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "id",
+          "city"
+        ],
+        "rows": [
+          [
+            "3",
+            "Paris"
+          ],
+          [
+            "4",
+            "Bonn"
+          ],
+          [
+            "6",
+            "Bern"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "id",
+          "city"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "id",
+          "city"
+        ],
+        "rows": [
+          [
+            "1",
+            "Rome"
+          ],
+          [
+            "2",
+            "Oslo"
+          ],
+          [
+            "5",
+            "Lima"
+          ]
+        ]
+      }
+    ]
+  }
+}

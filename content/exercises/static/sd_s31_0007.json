@@ -1,0 +1,136 @@
+{
+  "id": "sd_s31_0007",
+  "type": "systemDesign",
+  "unitId": "s31",
+  "concepts": [
+    "calls-and-relays"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: Introduction to WebRTC protocols",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Protocols"
+    }
+  ],
+  "explanation": "Both can reach the relay, so it can pass the voice on. It costs you network traffic, so use it when the direct way fails.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Ana calls from an office. The call rings, but nobody hears anything. Finish the design.",
+    "facts": [
+      "The office network blocks the direct way",
+      "The meeting server only connects the two"
+    ],
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Meeting server",
+        "detail": "they find each other"
+      },
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Ana",
+        "detail": "office"
+      },
+      {
+        "id": "s1",
+        "label": "Between the two",
+        "accepted": [
+          "relay"
+        ],
+        "ifWrong": "The direct way is blocked, so no voice gets through.",
+        "ifWrongBy": [
+          {
+            "component": "cdn",
+            "note": "It sends files to many people. A live voice between two people is not a file."
+          },
+          {
+            "component": "db",
+            "note": "Saving and loading each piece of voice is a slow detour."
+          },
+          {
+            "component": "q",
+            "note": "Voice that is heard later is a voice message, not a call."
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ben",
+        "detail": "at home"
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "a",
+        "s1",
+        "b"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "a",
+        "dashed": true
+      },
+      {
+        "from": "m",
+        "to": "b",
+        "dashed": true
+      },
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      }
+    ],
+    "components": [
+      {
+        "id": "relay",
+        "kind": "server",
+        "label": "Relay server"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue for later"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "m",
+        "note": "\"Ben wants to talk to you\""
+      },
+      {
+        "node": "a",
+        "note": "Sends her voice to the relay"
+      },
+      {
+        "node": "s1",
+        "note": "Passes it on at once"
+      },
+      {
+        "node": "b",
+        "note": "Hears Ana"
+      }
+    ]
+  }
+}

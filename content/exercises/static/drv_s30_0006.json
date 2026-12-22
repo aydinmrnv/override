@@ -1,0 +1,81 @@
+{
+  "id": "drv_s30_0006",
+  "type": "driveAgent",
+  "unitId": "s30",
+  "concepts": [
+    "nearby-search"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Wikipedia: Geohash",
+      "url": "https://en.wikipedia.org/wiki/Geohash"
+    },
+    {
+      "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+    },
+    {
+      "label": "Movable Type Scripts: Geohash",
+      "url": "https://www.movable-type.co.uk/scripts/geohash.html"
+    }
+  ],
+  "explanation": "Look across cell borders for near places. Use similarity plus a hard fact to find copies.",
+  "payload": {
+    "task": "Testers report two problems.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Lina stands at a cell border\nnearest place found: 450 m\nreal nearest place: 60 m, across the border"
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Sort the list of found places again.",
+            "reply": "The place at 60 m is not in the list, so sorting can't show it."
+          },
+          {
+            "text": "Also search the 8 neighbour cells.",
+            "reply": "The place across the border is found and comes first."
+          },
+          {
+            "text": "Use a longer geohash, so the cells are smaller.",
+            "reply": "Smaller cells have more borders. The place is still across one of them."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "\"Cafe Roma, Main Street 5\"\n\"Caffe Roma, Main Street 5\""
+          },
+          {
+            "kind": "says",
+            "text": "The exact hashes differ, so I keep both."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Delete each place that has \"Roma\" in its name.",
+            "reply": "Trattoria Roma in another street is gone too."
+          },
+          {
+            "text": "Good. Different hashes mean different places.",
+            "reply": "People see the same cafe twice in the list."
+          },
+          {
+            "text": "Compare similar names, then check the address.",
+            "reply": "The names are almost the same, and the address is equal: one cafe."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

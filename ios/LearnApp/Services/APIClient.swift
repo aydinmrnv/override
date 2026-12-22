@@ -73,6 +73,11 @@ actor APIClient {
         try await send("progress/sync", method: "POST", body: ProgressSyncRequest(events: events), accessToken: accessToken)
     }
 
+    /// `GET /progress`: the account's completed lessons, streak, and XP, for a new device.
+    func getProgress(accessToken: String) async throws -> ProgressSnapshot {
+        try await send("progress", method: "GET", body: Optional<EmptyRequest>.none, accessToken: accessToken)
+    }
+
     /// `GET /daily-bug`: today's Daily Catch and the learner's result.
     func getDailyBug(accessToken: String) async throws -> DailyBugToday {
         try await send("daily-bug", method: "GET", body: Optional<EmptyRequest>.none, accessToken: accessToken)

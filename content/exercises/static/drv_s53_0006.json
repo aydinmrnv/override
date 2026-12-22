@@ -1,0 +1,105 @@
+{
+  "id": "drv_s53_0006",
+  "type": "driveAgent",
+  "unitId": "s53",
+  "concepts": [
+    "bulk-changes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Software Engineering at Google: Large-Scale Changes",
+      "url": "https://abseil.io/resources/swe-book/html/ch22.html"
+    },
+    {
+      "label": "freeCodeCamp: Characterization tests before refactoring legacy code",
+      "url": "https://www.freecodecamp.org/news/characterization-tests-before-refactoring-legacy-code/"
+    },
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "label": "Claude Blog: Large code migrations with AI",
+      "url": "https://claude.com/blog/ai-code-migration"
+    }
+  ],
+  "explanation": "Map the uses, record the results, then tidy up. Now the swap itself is a small change.",
+  "payload": {
+    "task": "You have an agent, 60 files, and no tests for dates.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Shall I swap the library now? Both have a function called month()."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes. The same name means it works the same way.",
+            "reply": "The old one counts January as 0, the new one as 1. Guests arrive in the wrong month."
+          },
+          {
+            "text": "Yes, but swap it in only 30 of the 60 files today.",
+            "reply": "Now two libraries disagree about what month 3 is."
+          },
+          {
+            "text": "Not yet. First show me where and how we use dates.",
+            "reply": "60 files, but only five kinds of use: read, show, compare, add days, get the month."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "There are no tests for these five uses."
+          }
+        ],
+        "question": "What do you want first?",
+        "choices": [
+          {
+            "text": "Tests that record what our code returns today.",
+            "reply": "You also record the end of a month, New Year, and February 29."
+          },
+          {
+            "text": "Tests with the results that the new library gives.",
+            "reply": "They pass with the new library, right or wrong. They do not protect your guests."
+          },
+          {
+            "text": "No tests. Dates work the same in every library.",
+            "reply": "A stay over New Year now has a negative number of nights."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Tests are ready and pass. 60 files call the old library directly."
+          }
+        ],
+        "question": "What is a good next step?",
+        "choices": [
+          {
+            "text": "Delete the old library and repair whatever breaks.",
+            "reply": "60 files break at once, and the site cannot start."
+          },
+          {
+            "text": "Put the five uses in one file, with the same results.",
+            "reply": "That is a refactoring. The tests still pass, and the old library is used in one place."
+          },
+          {
+            "text": "Replace the library and redesign the calendar together.",
+            "reply": "The calendar looks wrong. Is it the library or the design?"
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "id": "sd_s28_0006",
+  "type": "systemDesign",
+  "unitId": "s28",
+  "concepts": [
+    "notifications"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    }
+  ],
+  "explanation": "The queue protects the parcel system from a slow provider. The settings are checked at the last moment.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the design. 90,000 parcels arrive at 9:00, and the scanning of parcels must not wait.",
+    "facts": [
+      "The push provider is sometimes slow",
+      "People can turn off each kind of notification"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "server",
+        "label": "Parcel system"
+      },
+      {
+        "id": "s1",
+        "label": "Holds the jobs",
+        "accepted": [
+          "q"
+        ],
+        "ifWrong": "The scanner waits until the provider has answered.",
+        "ifWrongBy": [
+          {
+            "component": "set",
+            "note": "It knows what people want. It does not hold 90,000 jobs."
+          },
+          {
+            "component": "cdn",
+            "note": "It delivers files. It cannot keep a list of jobs."
+          },
+          {
+            "component": "lb",
+            "note": "It passes requests on at once. The parcel system still waits."
+          }
+        ]
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Notification worker"
+      },
+      {
+        "id": "s2",
+        "label": "Asked before sending",
+        "accepted": [
+          "set"
+        ],
+        "ifWrong": "Cleo has turned them off and gets one anyway. She deletes the app.",
+        "ifWrongBy": [
+          {
+            "component": "q",
+            "note": "It holds jobs. It does not know what Cleo has turned off."
+          },
+          {
+            "component": "cdn",
+            "note": "It delivers files that are the same for all. Settings are personal."
+          },
+          {
+            "component": "lb",
+            "note": "It spreads work. It does not know what people want."
+          }
+        ]
+      },
+      {
+        "id": "g",
+        "kind": "service",
+        "label": "Push provider"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "w"
+      ],
+      [
+        "s2",
+        "g"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "s2"
+      },
+      {
+        "from": "w",
+        "to": "g"
+      }
+    ],
+    "components": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "set",
+        "kind": "database",
+        "label": "User settings"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Parcel 7 has arrived"
+      },
+      {
+        "node": "s1",
+        "note": "Keeps the job, the scan goes on"
+      },
+      {
+        "node": "w",
+        "note": "Takes the job"
+      },
+      {
+        "node": "s2",
+        "note": "Ben: parcels on, it is 9:00"
+      },
+      {
+        "node": "w",
+        "note": "Allowed, so go on"
+      },
+      {
+        "node": "g",
+        "note": "Delivers it to Ben's phone"
+      }
+    ]
+  }
+}
