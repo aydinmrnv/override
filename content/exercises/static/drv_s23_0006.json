@@ -1,0 +1,73 @@
+{
+  "id": "drv_s23_0006",
+  "type": "driveAgent",
+  "unitId": "s23",
+  "concepts": [
+    "cache-stampede"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Cache-Control header",
+      "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+    },
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    }
+  ],
+  "explanation": "Short limits for what changes, and no shared copies of personal pages.",
+  "payload": {
+    "task": "20:40. Goal! Some fans still see 0:0 after five minutes.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "database: 1:0\nshared cache: 1:0\nCDN: 1:0\nbrowser: 0:0, max-age=3600"
+          }
+        ],
+        "question": "Where is the problem?",
+        "choices": [
+          {
+            "text": "In the CDN. Clear it again.",
+            "reply": "The CDN already says 1:0."
+          },
+          {
+            "text": "In the database. The goal was saved too late.",
+            "reply": "The database already says 1:0."
+          },
+          {
+            "text": "In the browsers. They may keep the page for an hour.",
+            "reply": "Right. Those fans will see 0:0 until their copy expires or they reload the page."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I set the page to max-age=2. I set the same public rule on \"My team\", to make it fast too."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, both pages are fast now.",
+            "reply": "Ben opens \"My team\" and sees the team of Ana, from the CDN."
+          },
+          {
+            "text": "Use max-age=3600 for both, to protect the servers.",
+            "reply": "Fans can see an old score for an hour, and \"My team\" is still shared."
+          },
+          {
+            "text": "Yes for the score. \"My team\" has to be private.",
+            "reply": "The score is shared by all. \"My team\" stays in each fan's own browser."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

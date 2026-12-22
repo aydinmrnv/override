@@ -1,0 +1,73 @@
+{
+  "id": "drv_s61_0003",
+  "type": "driveAgent",
+  "unitId": "s61",
+  "concepts": [
+    "model-routing"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "explanation": "Let your own test cases decide, not the price and not the announcement.",
+  "payload": {
+    "task": "You want to answer refund questions with the small model.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "test, 100 cases\nsmall: 61 right, 1 cent each\nlarge: 92 right, 10 cents each"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Keep the large model for refunds.",
+            "reply": "Refunds are few, and a wrong refund costs much more than 9 cents."
+          },
+          {
+            "text": "Use the small one and add \"be careful\" to the prompt.",
+            "reply": "You run the test again: 63 right. Still far too few."
+          },
+          {
+            "text": "Use the small one. It is ten times cheaper.",
+            "reply": "39 of 100 people get a wrong answer about their money."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "A new small model is out. The provider says that it is much better."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Switch refunds to it today, to start saving.",
+            "reply": "It may be fine, or not. You find out from angry customers."
+          },
+          {
+            "text": "Ignore it. Small models cannot do refunds.",
+            "reply": "The new one might be good enough. You would never know."
+          },
+          {
+            "text": "Run the same 100 refund cases on it first.",
+            "reply": "It gets 91 right. Now you can talk about switching."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

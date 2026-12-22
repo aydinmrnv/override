@@ -1,0 +1,136 @@
+{
+  "id": "rq_s32_0001",
+  "type": "runQuery",
+  "unitId": "s32",
+  "concepts": [
+    "relational-default"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    }
+  ],
+  "explanation": "Nobody planned this question when the tables were made. One new query answers it.",
+  "payload": {
+    "prompt": "The school asks something new: who teaches Ana? Use the tables you already have.",
+    "tables": [
+      {
+        "name": "teachers",
+        "columns": [
+          "id",
+          "name"
+        ],
+        "rows": [
+          [
+            "4",
+            "Mia"
+          ],
+          [
+            "5",
+            "Omar"
+          ],
+          [
+            "6",
+            "Lena"
+          ]
+        ]
+      },
+      {
+        "name": "lessons",
+        "columns": [
+          "student",
+          "teacher_id"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "4"
+          ],
+          [
+            "Ben",
+            "5"
+          ],
+          [
+            "Ana",
+            "6"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT teachers.name",
+      "FROM lessons",
+      "JOIN teachers ON {{0}}",
+      "WHERE {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "teachers.id = teacher_id",
+          "teachers.name = student"
+        ]
+      },
+      {
+        "options": [
+          "teachers.name = 'Ana'",
+          "student = 'Ana'"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Mia"
+          ],
+          [
+            "Lena"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

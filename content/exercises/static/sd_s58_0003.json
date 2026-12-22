@@ -1,0 +1,78 @@
+{
+  "id": "sd_s58_0003",
+  "type": "systemDesign",
+  "unitId": "s58",
+  "concepts": [
+    "tool-design"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Function calling",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling"
+    },
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Your code knows who is logged in, so it sets the id. The model could pick a wrong one, and a user could talk it into that.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Ana asks for \"my appointments\" and sees those of Ben. Tap the part that must set the patient id.",
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Ana",
+        "detail": "logged in"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your code",
+        "detail": "knows who is logged in"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "fills in patient_id"
+      },
+      {
+        "id": "t",
+        "kind": "tool",
+        "label": "list_appointments"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "m",
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "s",
+        "to": "t"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "po_s23_0001",
+  "type": "predictOutput",
+  "unitId": "s23",
+  "concepts": [
+    "cache-stampede"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Go Docs: singleflight",
+      "url": "https://pkg.go.dev/golang.org/x/sync/singleflight"
+    }
+  ],
+  "explanation": "The first call stores its work. The second and third call find it and do not start a new query.",
+  "payload": {
+    "code": [
+      "let queries = 0;",
+      "let work = null;",
+      "function load() {",
+      "  queries++;",
+      "  return Promise.resolve(\"rain\");",
+      "}",
+      "function get() {",
+      "  if (!work) work = load();",
+      "  return work;",
+      "}",
+      "get(); get(); get();",
+      "console.log(queries);"
+    ],
+    "options": [
+      "1",
+      "0",
+      "3"
+    ],
+    "answerIndex": 0
+  }
+}

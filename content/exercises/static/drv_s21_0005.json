@@ -1,0 +1,81 @@
+{
+  "id": "drv_s21_0005",
+  "type": "driveAgent",
+  "unitId": "s21",
+  "concepts": [
+    "vertical-horizontal"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Well-Architected: Reliable scaling",
+      "url": "https://learn.microsoft.com/azure/well-architected/reliability/scaling"
+    },
+    {
+      "label": "AWS Docs: Change the instance type",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/change-instance-type-of-ebs-backed-instance.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Backup and Restore",
+      "url": "https://www.postgresql.org/docs/16/backup.html"
+    }
+  ],
+  "explanation": "A bigger machine is often the simple step for a database. Plan the short stop for a quiet hour.",
+  "payload": {
+    "task": "The one trail database is running out of memory.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "memory 85%, growing 3% a month\nmachine: size 2 of 10"
+          },
+          {
+            "kind": "says",
+            "text": "I can split the data over 6 databases, or move to size 3 with twice the memory."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Split it over 6. Then we never have to think about it again.",
+            "reply": "Weeks of work, and many searches now have to ask all six."
+          },
+          {
+            "text": "Do nothing until it is full, then we will see.",
+            "reply": "It fills up on the first sunny Saturday, with everyone watching."
+          },
+          {
+            "text": "Move to size 3. Splitting can wait.",
+            "reply": "Memory falls to 43%. You have a long time before the next step."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The change stops the database for about 5 minutes. Can I start now? It is Saturday, 11:00."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, 5 minutes is short.",
+            "reply": "Thousands of hikers are on the trails without a map."
+          },
+          {
+            "text": "Tuesday at 04:00, with a fresh backup and a notice.",
+            "reply": "Four people see \"back in 5 minutes\". Nobody else notices."
+          },
+          {
+            "text": "Yes, but do not tell anyone, or people will complain.",
+            "reply": "They complain anyway, and now they also have no explanation."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

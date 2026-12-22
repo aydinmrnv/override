@@ -1,0 +1,75 @@
+{
+  "id": "ctx_s40_0001",
+  "type": "packContext",
+  "unitId": "s40",
+  "concepts": [
+    "build-cache"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Docker Docs: Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    },
+    {
+      "label": "Docker Docs: Multi-stage builds",
+      "url": "https://docs.docker.com/build/building/multi-stage/"
+    }
+  ],
+  "explanation": "The recipe, a number to reach, the tool it must keep, and a test that the app still runs.",
+  "payload": {
+    "prompt": "Ask an agent to make your image smaller. Pack what it needs.",
+    "unit": "lines",
+    "budget": 8,
+    "items": [
+      {
+        "id": "i3",
+        "title": "Check: the app starts, its first page loads",
+        "detail": "The test",
+        "cost": 1,
+        "keep": "must",
+        "why": "An image that is small and does not start is no use."
+      },
+      {
+        "id": "i1",
+        "title": "The Dockerfile",
+        "detail": "The recipe",
+        "cost": 3,
+        "keep": "must",
+        "why": "It shows the base, the order, and what is copied."
+      },
+      {
+        "id": "i4",
+        "title": "We need ffmpeg while the app runs",
+        "detail": "A special need",
+        "cost": 1,
+        "keep": "must",
+        "why": "Otherwise it may leave out this video tool."
+      },
+      {
+        "id": "i6",
+        "title": "Make it as tiny as you can",
+        "detail": "A wish",
+        "cost": 1,
+        "keep": "cut",
+        "why": "No number to reach, and it invites cutting too much."
+      },
+      {
+        "id": "i5",
+        "title": "The full build log of last month",
+        "detail": "Old output",
+        "cost": 6,
+        "keep": "cut",
+        "why": "The recipe says more, in fewer lines."
+      },
+      {
+        "id": "i2",
+        "title": "Now 1.1 GB. Goal: under 300 MB",
+        "detail": "Size",
+        "cost": 1,
+        "keep": "must",
+        "why": "It can stop when the goal is reached."
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "sd_s24_0008",
+  "type": "systemDesign",
+  "unitId": "s24",
+  "concepts": [
+    "dead-letters"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+    }
+  ],
+  "explanation": "An empty main queue does not mean that all is done. Failed messages need their own alert.",
+  "payload": {
+    "mode": "find",
+    "prompt": "All dashboards are green, but a doctor misses 12 results. Tap the box where they are.",
+    "nodes": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue",
+        "detail": "0 waiting"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Worker",
+        "detail": "running, no error now"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Patient files"
+      },
+      {
+        "id": "d",
+        "kind": "queue",
+        "label": "Dead letter queue",
+        "detail": "12, no alert set"
+      }
+    ],
+    "rows": [
+      [
+        "q"
+      ],
+      [
+        "w"
+      ],
+      [
+        "p",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "q",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "p"
+      },
+      {
+        "from": "w",
+        "to": "d",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

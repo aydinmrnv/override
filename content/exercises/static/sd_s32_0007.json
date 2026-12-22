@@ -1,0 +1,169 @@
+{
+  "id": "sd_s32_0007",
+  "type": "systemDesign",
+  "unitId": "s32",
+  "concepts": [
+    "polyglot"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "ClickHouse: OLTP vs OLAP",
+      "url": "https://clickhouse.com/resources/engineering/oltp-vs-olap"
+    },
+    {
+      "label": "Azure Architecture Center: Materialized View pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/materialized-view"
+    }
+  ],
+  "explanation": "Two very different jobs, and the report may be an hour old: a good case for a second database.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Every time the boss opens a report, the ticket shop gets slow. Finish the design.",
+    "facts": [
+      "A report reads 40 million rows, and asks for new totals",
+      "The numbers in it may be 1 hour old",
+      "Buying a ticket must stay fast"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Buyers"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Main database"
+      },
+      {
+        "id": "s1",
+        "label": "Moves new data",
+        "accepted": [
+          "job"
+        ],
+        "ifWrong": "No new data reaches the reports.",
+        "ifWrongBy": [
+          {
+            "component": "lb",
+            "note": "It shares requests between servers. It does not copy rows."
+          },
+          {
+            "component": "ca",
+            "note": "It keeps answers for a while. It does not bring over all new sales."
+          },
+          {
+            "component": "an",
+            "note": "It can store the data, but something has to bring it there."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Answers the reports",
+        "accepted": [
+          "an"
+        ],
+        "ifWrong": "The reports still have no good place to run.",
+        "ifWrongBy": [
+          {
+            "component": "ca",
+            "note": "Each report asks for new totals, so the answer is rarely in the cache."
+          },
+          {
+            "component": "lb",
+            "note": "It passes requests on. It cannot add up 40 million rows."
+          },
+          {
+            "component": "job",
+            "note": "It moves the data. It does not answer questions."
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Boss"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "d"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "r",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "job",
+        "kind": "worker",
+        "label": "Hourly copy job"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "an",
+        "kind": "database",
+        "label": "Analytics database"
+      },
+      {
+        "id": "ca",
+        "kind": "cache",
+        "label": "Cache"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "Buys a ticket, saved at once"
+      },
+      {
+        "node": "d",
+        "note": "Holds the truth"
+      },
+      {
+        "node": "s1",
+        "note": "Copies new sales every hour"
+      },
+      {
+        "node": "s2",
+        "note": "Adds up 40 million rows"
+      },
+      {
+        "node": "r",
+        "note": "Sees the report, buyers notice nothing"
+      }
+    ]
+  }
+}

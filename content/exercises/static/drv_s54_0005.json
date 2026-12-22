@@ -1,0 +1,81 @@
+{
+  "id": "drv_s54_0005",
+  "type": "driveAgent",
+  "unitId": "s54",
+  "concepts": [
+    "logs-limits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    },
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "explanation": "A limit stops the cost. A rule for failures keeps one hard item from using up the whole night.",
+  "payload": {
+    "task": "An agent worked overnight on 40 pages of a travel guide.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The pages are translated."
+          },
+          {
+            "kind": "output",
+            "text": "stopped: limit of $10 reached\npages changed: 26"
+          }
+        ],
+        "choices": [
+          {
+            "text": "It hit the limit. Which 14 pages are missing?",
+            "reply": "It lists them. You can plan the rest."
+          },
+          {
+            "text": "Good, publish the travel guide.",
+            "reply": "14 pages are still in the old language."
+          },
+          {
+            "text": "Remove the limit, so that this does not happen again.",
+            "reply": "Next time it may stop at $200, or not at all."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "page 27: failed, trying again\npage 27: failed, trying again\n... 90 more times"
+          },
+          {
+            "kind": "says",
+            "text": "Page 27 was difficult."
+          }
+        ],
+        "question": "$6 of the $10 went to page 27. What do you add for tonight?",
+        "choices": [
+          {
+            "text": "After 3 failures, note the reason and go on.",
+            "reply": "It notes: \"Page 27 is an image, no text.\" The other 13 pages get done."
+          },
+          {
+            "text": "A message that it should try harder on page 27.",
+            "reply": "It is an image. Trying harder does not turn it into text."
+          },
+          {
+            "text": "A limit of $100 instead of $10.",
+            "reply": "Now page 27 can fail hundreds of times more."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

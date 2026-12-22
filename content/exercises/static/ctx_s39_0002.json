@@ -1,0 +1,79 @@
+{
+  "id": "ctx_s39_0002",
+  "type": "packContext",
+  "unitId": "s39",
+  "concepts": [
+    "environments"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "The Twelve-Factor App: Dev/prod parity",
+      "url": "https://12factor.net/dev-prod-parity"
+    },
+    {
+      "label": "Stripe Docs: API keys",
+      "url": "https://docs.stripe.com/keys"
+    },
+    {
+      "label": "Thoughtworks Radar: Production data in test environments",
+      "url": "https://www.thoughtworks.com/en-us/radar/techniques/production-data-in-test-environments"
+    }
+  ],
+  "explanation": "Similar parts, separate data and keys. That is what makes a test site safe to break.",
+  "payload": {
+    "prompt": "Ask an agent to set up a test site for the club. Pack the right rules.",
+    "unit": "lines",
+    "budget": 7,
+    "items": [
+      {
+        "id": "i1",
+        "title": "Its own database, with made-up runners",
+        "detail": "Data",
+        "cost": 1,
+        "keep": "must",
+        "why": "Tests can delete anything without harm."
+      },
+      {
+        "id": "i6",
+        "title": "Use the live payment key, to be realistic",
+        "detail": "Money",
+        "cost": 1,
+        "keep": "cut",
+        "why": "Each test payment takes real money from a card."
+      },
+      {
+        "id": "i2",
+        "title": "The test key of the payment service",
+        "detail": "Money",
+        "cost": 1,
+        "keep": "must",
+        "why": "You can try a payment and nobody pays."
+      },
+      {
+        "id": "i3",
+        "title": "All emails go to one test inbox",
+        "detail": "Messages",
+        "cost": 1,
+        "keep": "must",
+        "why": "Real runners get no strange emails."
+      },
+      {
+        "id": "i4",
+        "title": "A \"TEST SITE\" bar at the top",
+        "detail": "Looks",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Helps people notice where they are."
+      },
+      {
+        "id": "i5",
+        "title": "Copy all real runners into the test data",
+        "detail": "Real data",
+        "cost": 4,
+        "keep": "cut",
+        "why": "Names and health notes in a place with weaker locks."
+      }
+    ]
+  }
+}

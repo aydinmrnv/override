@@ -1,0 +1,173 @@
+{
+  "id": "tc_s22_0004",
+  "type": "teachCard",
+  "unitId": "s22",
+  "concepts": [
+    "server-count"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Addressing Cascading Failures",
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+    },
+    {
+      "label": "Grafana Labs: Breakpoint testing",
+      "url": "https://grafana.com/blog/breakpoint-testing/"
+    },
+    {
+      "label": "Google SRE Book: Best Practices for Production Services",
+      "url": "https://sre.google/sre-book/service-best-practices/"
+    },
+    {
+      "label": "Marc Brooker: Latency Sneaks Up On You",
+      "url": "https://brooker.co.za/blog/2021/08/05/utilization/"
+    }
+  ],
+  "payload": {
+    "title": "Measure, leave room, add one",
+    "body": "You know the peak. Now you need to know how much one server can do. Measure it, because it depends on your code and your machine.",
+    "steps": [
+      {
+        "text": "A load test sends more and more requests to a test copy. For this quiz app, the answers get far too slow above 200 a second.",
+        "chart": {
+          "kind": "line",
+          "title": "Answer time in a load test",
+          "unit": "ms",
+          "labels": [
+            "50",
+            "100",
+            "150",
+            "200",
+            "250"
+          ],
+          "xLabel": "Requests per second",
+          "series": [
+            {
+              "values": [
+                80,
+                85,
+                100,
+                160,
+                900
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Do not plan with all 200. A server that is almost full gets slow. Keep free room, called headroom: here you use 70%, which is 140 a second.",
+        "chart": {
+          "kind": "bar",
+          "title": "One server, requests per second",
+          "labels": [
+            "Measured limit",
+            "What you plan with"
+          ],
+          "series": [
+            {
+              "values": [
+                200,
+                140
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "200 x 0.7 = 140. The 70% is a choice, not a law."
+        }
+      },
+      {
+        "text": "Divide the peak by that number and round up. You cannot buy 0.57 of a server.",
+        "code": [
+          "peak: 500 a second",
+          "500 / 140 = 3.57",
+          "round up  = 4 servers"
+        ],
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Then add a spare. A load balancer shares the requests between the servers. If 1 of 5 stops, the other 4 get 125 a second each, still below 140.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "l",
+              "kind": "loadBalancer",
+              "label": "Load balancer",
+              "detail": "shares 500 a second"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Server 1",
+              "detail": "125"
+            },
+            {
+              "id": "b",
+              "kind": "server",
+              "label": "Server 2",
+              "detail": "125"
+            },
+            {
+              "id": "c",
+              "kind": "server",
+              "label": "Server 3",
+              "detail": "125"
+            },
+            {
+              "id": "d",
+              "kind": "server",
+              "label": "Server 4",
+              "detail": "125"
+            },
+            {
+              "id": "e",
+              "kind": "server",
+              "label": "Server 5",
+              "detail": "stopped"
+            }
+          ],
+          "rows": [
+            [
+              "l"
+            ],
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            [
+              "d",
+              "e"
+            ]
+          ],
+          "links": [
+            {
+              "from": "l",
+              "to": "a"
+            },
+            {
+              "from": "l",
+              "to": "b"
+            },
+            {
+              "from": "l",
+              "to": "c"
+            },
+            {
+              "from": "l",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "e"
+          ]
+        }
+      },
+      {
+        "text": "Check the other parts as well. Five app servers do not help if the database behind them can handle just 300 a second."
+      }
+    ]
+  }
+}

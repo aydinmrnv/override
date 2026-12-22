@@ -1,0 +1,146 @@
+{
+  "id": "tc_s39_0005",
+  "type": "teachCard",
+  "unitId": "s39",
+  "concepts": [
+    "launch-check"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Launch Coordination Checklist",
+      "url": "https://sre.google/sre-book/launch-checklist/"
+    },
+    {
+      "label": "Google SRE Book: Data Integrity",
+      "url": "https://sre.google/sre-book/data-integrity/"
+    },
+    {
+      "label": "Google SRE Book: Production Services Best Practices",
+      "url": "https://sre.google/sre-book/service-best-practices/"
+    }
+  ],
+  "payload": {
+    "title": "Check it, do not hope",
+    "body": "\"It works\" on your screen is a start. Before real people come, try the things that go wrong on launch day.",
+    "steps": [
+      {
+        "text": "Each check ends with something you saw, not something you believe.",
+        "flow": {
+          "items": [
+            "Try it as a stranger",
+            "Restore a backup",
+            "Undo a version",
+            "Get an alert"
+          ]
+        }
+      },
+      {
+        "text": "Use a phone on mobile data and a new account. This finds links to localhost, emails that never arrive, and pages only you can open.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "Phone",
+              "detail": "mobile data, new account"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Live site"
+            },
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "Email service"
+            },
+            {
+              "id": "i",
+              "kind": "file",
+              "label": "Inbox",
+              "detail": "does the link work?"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "s"
+            ],
+            [
+              "m"
+            ],
+            [
+              "i"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "m"
+            },
+            {
+              "from": "m",
+              "to": "i"
+            }
+          ],
+          "active": [
+            "p",
+            "i"
+          ]
+        }
+      },
+      {
+        "text": "A backup is a copy of your data. Restore it into a separate, empty database, locked like the live one, and compare. In SQL, MAX(day) gives the highest day, so here the newest booking.",
+        "code": [
+          "SELECT MAX(day) FROM restored;",
+          "-- 14, same as the live table"
+        ]
+      },
+      {
+        "text": "Practise going back to the version before. Changes to the database may not go back with it, so check that the old version still works with the data.",
+        "flow": {
+          "items": [
+            "Version 41",
+            "Version 42 fails",
+            "Back to 41"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Let a monitor, a small outside service, ask for an important page every minute. It sends you a message when the answer is wrong.",
+        "sequence": {
+          "actors": [
+            "Monitor",
+            "Live site",
+            "You"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET /book"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "500, error",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "Alert: booking page fails"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

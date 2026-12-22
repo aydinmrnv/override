@@ -1,0 +1,109 @@
+{
+  "id": "drv_s39_0006",
+  "type": "driveAgent",
+  "unitId": "s39",
+  "concepts": [
+    "launch-check"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Cloud: PaaS vs. IaaS vs. SaaS",
+      "url": "https://cloud.google.com/learn/paas-vs-iaas-vs-saas"
+    },
+    {
+      "label": "AWS: Choosing between Lambda data storage options",
+      "url": "https://aws.amazon.com/blogs/compute/choosing-between-aws-lambda-data-storage-options-in-web-apps"
+    },
+    {
+      "label": "The Twelve-Factor App: Config",
+      "url": "https://12factor.net/config"
+    },
+    {
+      "label": "Thoughtworks Radar: Production data in test environments",
+      "url": "https://www.thoughtworks.com/en-us/radar/techniques/production-data-in-test-environments"
+    }
+  ],
+  "explanation": "Pick a home you can look after, keep files in storage that stays, and keep tests away from real data.",
+  "payload": {
+    "task": "Friday: you plan with the agent.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I would rent a virtual server. We install the updates ourselves."
+          }
+        ],
+        "question": "You have 2 hours a month for the site.",
+        "choices": [
+          {
+            "text": "A managed platform fits us better.",
+            "reply": "The host does updates and restarts."
+          },
+          {
+            "text": "No host. My laptop can stay on during the weekends.",
+            "reply": "On Monday the site is gone."
+          },
+          {
+            "text": "Yes. The updates can wait until summer, when I have more time.",
+            "reply": "Known holes stay open for months."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Uploaded route photos go into a folder next to the app."
+          },
+          {
+            "kind": "output",
+            "text": "Host notice: app folders are\nreset with every deploy"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Ask members to keep a copy and upload it again each time.",
+            "reply": "120 people upload again. Some photos never come back."
+          },
+          {
+            "text": "Then we deploy less often, only once every few months.",
+            "reply": "At the next deploy, months of photos are gone."
+          },
+          {
+            "text": "Put the photos in separate file storage.",
+            "reply": "You deploy three times on Saturday. All photos stay."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "To save money, the test site can use the live database."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Fine, as long as we are careful when we test new things.",
+            "reply": "A test \"delete member\" removes a real member."
+          },
+          {
+            "text": "Skip the test site and try new things on the live one.",
+            "reply": "Members see every half-finished change."
+          },
+          {
+            "text": "No. Give it its own, with made-up members.",
+            "reply": "You delete everyone on the test site. Nobody notices."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

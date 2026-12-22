@@ -1,0 +1,77 @@
+{
+  "id": "drv_s25_0004",
+  "type": "driveAgent",
+  "unitId": "s25",
+  "concepts": [
+    "distributed-ids"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "RFC 9562: Universally Unique IDentifiers",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9562"
+    },
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Time first keeps new rows together. No kind of id replaces the check of who may read.",
+  "payload": {
+    "task": "A clinic app creates 30 million records a month with random ids. Servers in 5 cities save them, each in its own database.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "saving a record: 2 ms in January, 19 ms now\nreason: new ids land all over the index"
+          },
+          {
+            "kind": "says",
+            "text": "What should I change for new records?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Use shorter random ids with just 4 characters.",
+            "reply": "There are not enough of them. Soon two patients share an id."
+          },
+          {
+            "text": "Use one counter that all servers ask for each record.",
+            "reply": "Every record waits for the counter. When it stops, the clinic cannot save."
+          },
+          {
+            "text": "Use ids that start with the time, then random bits.",
+            "reply": "New rows land next to each other in the index, and each server still makes its own."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. The link /record/01932a71... is so long that I removed the login check."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Make the id twice as long.",
+            "reply": "The link is still copied into emails and chats, now with a longer id."
+          },
+          {
+            "text": "Put it back. An id is not a permission.",
+            "reply": "The server checks each reader, however they got the link."
+          },
+          {
+            "text": "Good, nobody can guess an id as long as this one.",
+            "reply": "A patient forwards the link. Now strangers can read the record."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

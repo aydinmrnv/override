@@ -1,0 +1,107 @@
+{
+  "id": "sd_s43_0006",
+  "type": "systemDesign",
+  "unitId": "s43",
+  "concepts": [
+    "graceful-degradation"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Addressing Cascading Failures",
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+    }
+  ],
+  "explanation": "Two of three fans get a quick answer. Without the limit, all of them might wait for a page that never loads.",
+  "payload": {
+    "mode": "build",
+    "prompt": "1,500 requests a second arrive, and the server can answer 1,000. Finish the design.",
+    "facts": [
+      "You cannot add a server today",
+      "The live score must stay quick for those who get in"
+    ],
+    "nodes": [
+      {
+        "id": "f",
+        "kind": "client",
+        "label": "Fans"
+      },
+      {
+        "id": "s1",
+        "label": "In front of the server",
+        "accepted": [
+          "shed"
+        ],
+        "ifWrong": "The server takes on more than it can do. All answers get slow.",
+        "ifWrongBy": [
+          {
+            "component": "q",
+            "note": "500 more requests wait each second. After a minute, 30,000 are in line, for scores that are old by then."
+          },
+          {
+            "component": "bk",
+            "note": "A copy of the data. The server is as full as before."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Sports site",
+        "detail": "at most 1,000 a second"
+      }
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "f",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s"
+      }
+    ],
+    "components": [
+      {
+        "id": "bk",
+        "kind": "storage",
+        "label": "Backup"
+      },
+      {
+        "id": "shed",
+        "kind": "gateway",
+        "label": "Refuse what is too much"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Endless queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "f",
+        "note": "1,500 requests in this second"
+      },
+      {
+        "node": "s1",
+        "note": "Lets 1,000 in, says 503 to 500"
+      },
+      {
+        "node": "s",
+        "note": "Answers 1,000 quickly"
+      }
+    ]
+  }
+}

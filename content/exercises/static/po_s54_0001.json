@@ -1,0 +1,34 @@
+{
+  "id": "po_s54_0001",
+  "type": "predictOutput",
+  "unitId": "s54",
+  "concepts": [
+    "separate-environments"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "GitLab: Postmortem of database outage",
+      "url": "https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/"
+    }
+  ],
+  "explanation": "The name is not the practice one, so the function returns before the delete. A small check, right where the damage would happen.",
+  "payload": {
+    "code": [
+      "const db = \"live-db\";",
+      "function reset(name) {",
+      "  if (name !== \"practice\") return \"stop\";",
+      "  return \"deleted\";",
+      "}",
+      "console.log(reset(db));"
+    ],
+    "options": [
+      "live-db",
+      "stop",
+      "undefined",
+      "deleted"
+    ],
+    "answerIndex": 1
+  }
+}

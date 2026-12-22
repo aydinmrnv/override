@@ -1,0 +1,77 @@
+{
+  "id": "drv_s47_0003",
+  "type": "driveAgent",
+  "unitId": "s47",
+  "concepts": [
+    "second-factor"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Authentication",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: Multifactor Authentication",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html"
+    },
+    {
+      "label": "Okta: Uncloaking VoidProxy",
+      "url": "https://sec.okta.com/articles/uncloakingvoidproxy/"
+    }
+  ],
+  "explanation": "The way around the lock must be as strong as the lock. Otherwise people will attack the way around.",
+  "payload": {
+    "task": "An accounting app has 40 users. Admins can export all invoices.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The admins log in with a password. One of them uses the same password on a forum that was hacked."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Send all admins an email that asks for better passwords.",
+            "reply": "Two of five change it. The admin with the forum password is on vacation."
+          },
+          {
+            "text": "Make everybody choose a new password each month.",
+            "reply": "People add a number at the end. \"Sunshine7\" becomes \"Sunshine8\"."
+          },
+          {
+            "text": "Require a second proof for admins, best a passkey.",
+            "reply": "The forum password alone opens nothing now."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. What happens when an admin loses the phone?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Nothing. Losing a phone does not happen very often.",
+            "reply": "It happens in week three. Nobody can export the invoices for the tax office."
+          },
+          {
+            "text": "Whoever writes to support gets the second proof switched off.",
+            "reply": "A stranger writes to support. A friendly helper opens the door."
+          },
+          {
+            "text": "Give out recovery codes that work once each.",
+            "reply": "The admin takes a code from the drawer and sets up the new phone."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "id": "tc_s64_0004",
+  "type": "teachCard",
+  "unitId": "s64",
+  "concepts": [
+    "packages"
+  ],
+  "basedOn": [
+    {
+      "label": "npm Docs: About packages and modules",
+      "url": "https://docs.npmjs.com/about-packages-and-modules/"
+    },
+    {
+      "label": "npm Docs: npm install",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-install/"
+    },
+    {
+      "label": "npm Docs: package.json",
+      "url": "https://docs.npmjs.com/cli/v11/configuring-npm/package-json/"
+    },
+    {
+      "label": "npm Docs: package-lock.json",
+      "url": "https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/"
+    }
+  ],
+  "payload": {
+    "title": "You do not build everything",
+    "body": "A package is code that someone else wrote and shares, for example to work with dates or to draw a map. Your project can use it, like a cook who buys bread instead of baking it.",
+    "steps": [
+      {
+        "text": "Many packages are kept in an online store called a registry. To install a package means to copy it from there into your project.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "r",
+              "kind": "storage",
+              "label": "Registry",
+              "detail": "online, many packages"
+            },
+            {
+              "id": "n",
+              "kind": "folder",
+              "label": "node_modules",
+              "detail": "packages you installed"
+            },
+            {
+              "id": "c",
+              "kind": "file",
+              "label": "Your code",
+              "detail": "uses the packages"
+            }
+          ],
+          "rows": [
+            [
+              "r"
+            ],
+            [
+              "n"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "r",
+              "to": "n"
+            },
+            {
+              "from": "n",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "n"
+          ]
+        }
+      },
+      {
+        "text": "Your project has a list of the packages it needs. In JavaScript projects, the list is in the file package.json. The name date-tool and its version are just examples here.",
+        "code": [
+          "\"dependencies\": {",
+          "  \"date-tool\": \"^2.1.0\"",
+          "}"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "npm is a program that installs packages. The command \"npm install\" reads the list, gets the packages, and puts them in the folder node_modules.",
+        "sequence": {
+          "actors": [
+            "You",
+            "npm",
+            "Registry"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "npm install"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "date-tool, please"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "Here is the code",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Done, it is in node_modules",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "The ^ in the list allows newer versions that should still fit. So a second file, the lock file, records the exact versions. With it, everyone can get the same ones.",
+        "table": {
+          "columns": [
+            "Name",
+            "What is in it"
+          ],
+          "rows": [
+            [
+              "package.json",
+              "the packages we need"
+            ],
+            [
+              "package-lock.json",
+              "the exact versions"
+            ],
+            [
+              "node_modules",
+              "the packages themselves"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "If a package is on the list but not installed, the program stops with an error like this one. Installing usually solves it.",
+        "code": [
+          "Error: Cannot find module 'date-tool'"
+        ]
+      }
+    ]
+  }
+}

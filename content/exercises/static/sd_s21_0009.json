@@ -1,0 +1,148 @@
+{
+  "id": "sd_s21_0009",
+  "type": "systemDesign",
+  "unitId": "s21",
+  "concepts": [
+    "vertical-horizontal"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Autoscaling",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+    },
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    }
+  ],
+  "explanation": "Extra machines can come and go with the crowd. That is the strength of horizontal scaling.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A trail map app is quiet on weekdays and full on weekends. Finish the design.",
+    "facts": [
+      "5 quiet days, 2 busy days",
+      "Pay for the extra power on busy days only"
+    ],
+    "nodes": [
+      {
+        "id": "h",
+        "kind": "client",
+        "label": "Hikers"
+      },
+      {
+        "id": "s1",
+        "label": "Shares the hikers",
+        "accepted": [
+          "lb"
+        ],
+        "ifWrong": "All hikers go to server A, and the extra power stays unused.",
+        "ifWrongBy": [
+          {
+            "component": "q",
+            "note": "Hikers wait in a line for a map they need now."
+          },
+          {
+            "component": "big",
+            "note": "One big server cannot send hikers to the others."
+          },
+          {
+            "component": "extra",
+            "note": "This server does not share requests between machines."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A",
+        "detail": "always on"
+      },
+      {
+        "id": "s2",
+        "label": "Power for the weekend",
+        "accepted": [
+          "extra"
+        ],
+        "ifWrong": "On Saturday, server A is alone and full.",
+        "ifWrongBy": [
+          {
+            "component": "big",
+            "note": "It is strong enough, but you also pay for it on five quiet days."
+          },
+          {
+            "component": "q",
+            "note": "A queue adds no power. The maps still have to be sent."
+          },
+          {
+            "component": "lb",
+            "note": "It shares work, but there is no second server to share with."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "h"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "h",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "s2",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "extra",
+        "kind": "server",
+        "label": "Same server, Sat and Sun"
+      },
+      {
+        "id": "big",
+        "kind": "server",
+        "label": "Bigger server, all week"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "h",
+        "note": "Open the map on Saturday"
+      },
+      {
+        "node": "s1",
+        "note": "Two servers are on: picks one"
+      },
+      {
+        "node": "s2",
+        "note": "Sends the map"
+      }
+    ]
+  }
+}

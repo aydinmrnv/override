@@ -1,0 +1,73 @@
+{
+  "id": "drv_s47_0002",
+  "type": "driveAgent",
+  "unitId": "s47",
+  "concepts": [
+    "sign-in-provider"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google for Developers: OpenID Connect",
+      "url": "https://developers.google.com/identity/openid-connect/openid-connect"
+    }
+  ],
+  "explanation": "Ask for little, and keep the secret on the server.",
+  "payload": {
+    "task": "The agent adds \"Sign in with ...\" to the running club.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I ask the provider for name, email, contacts, and calendar. We may need them later."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Fine. It is easier to ask for everything at once.",
+            "reply": "People see \"wants to read your contacts\" and close the page."
+          },
+          {
+            "text": "Fine, but do not mention the contacts on our own page.",
+            "reply": "The provider lists them anyway. Now it looks as if you hide something."
+          },
+          {
+            "text": "Ask only for the name and email.",
+            "reply": "The provider's page now shows a short, normal request."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "login.html  +6 -0"
+          },
+          {
+            "kind": "says",
+            "text": "The page swaps the code itself. I put the app secret in the page for that."
+          }
+        ],
+        "choices": [
+          {
+            "text": "OK. The secret is only used for a moment, so nobody will see it.",
+            "reply": "It is in the page code, for each visitor to read."
+          },
+          {
+            "text": "Swap it on our server, and make a new secret.",
+            "reply": "The old secret was already in the page, so it is replaced too."
+          },
+          {
+            "text": "OK, but give the secret a harmless name in the code.",
+            "reply": "The name changed. The value still works for anyone who copies it."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

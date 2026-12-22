@@ -1,0 +1,126 @@
+{
+  "id": "sd_s32_0004",
+  "type": "systemDesign",
+  "unitId": "s32",
+  "concepts": [
+    "access-patterns"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Apache Cassandra Docs: Introduction to data modeling",
+      "url": "https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/intro.html"
+    },
+    {
+      "label": "Apache Cassandra Docs: RDBMS design",
+      "url": "https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/data-modeling_rdbms.html"
+    }
+  ],
+  "explanation": "The group key comes from the question. Here the question is always about one chat.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A chat app stores its messages in a wide-row database. Choose how to group them.",
+    "facts": [
+      "The app asks: the newest 50 messages of one chat",
+      "3,000 new messages a second, in many different chats"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Phone"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Chat app"
+      },
+      {
+        "id": "s1",
+        "label": "How rows are grouped",
+        "accepted": [
+          "chat"
+        ],
+        "ifWrong": "One chat is spread over many groups.",
+        "ifWrongBy": [
+          {
+            "component": "msg",
+            "note": "Each message is its own group. To open a chat, you search all of them."
+          },
+          {
+            "component": "day",
+            "note": "All 3,000 writes a second go to today's group. A chat is spread over many days."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "database",
+        "label": "Many machines"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "chat",
+        "kind": "folder",
+        "label": "By chat, newest first"
+      },
+      {
+        "id": "msg",
+        "kind": "folder",
+        "label": "By message id"
+      },
+      {
+        "id": "day",
+        "kind": "folder",
+        "label": "By day"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Opens the chat \"Family\""
+      },
+      {
+        "node": "a",
+        "note": "Asks for its newest 50 messages"
+      },
+      {
+        "node": "s1",
+        "note": "Finds the group \"Family\""
+      },
+      {
+        "node": "m",
+        "note": "One read, already sorted"
+      }
+    ]
+  }
+}

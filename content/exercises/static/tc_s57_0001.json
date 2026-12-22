@@ -1,0 +1,103 @@
+{
+  "id": "tc_s57_0001",
+  "type": "teachCard",
+  "unitId": "s57",
+  "concepts": [
+    "tokens"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Docs: Glossary (tokens, temperature, context window)",
+      "url": "https://platform.claude.com/docs/en/glossary"
+    },
+    {
+      "label": "Claude Docs: Stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    },
+    {
+      "label": "Gemini API Docs: Understand and count tokens",
+      "url": "https://ai.google.dev/gemini-api/docs/tokens"
+    }
+  ],
+  "payload": {
+    "title": "How a model writes",
+    "body": "Your backend sends text to a language model and gets text back. The model builds its answer in small pieces, called tokens.",
+    "steps": [
+      {
+        "text": "A token is a short word or a piece of a longer one. In English, 100 tokens are often 60 to 80 words, depending on the model. This is one possible split of \"The keycard failed\".",
+        "flow": {
+          "items": [
+            "The",
+            "key",
+            "card",
+            "fail",
+            "ed"
+          ]
+        }
+      },
+      {
+        "text": "To write, the model reads all the text so far and picks one next token. It adds that token and starts again.",
+        "flow": {
+          "items": [
+            "Read the text",
+            "Pick a token",
+            "Add it"
+          ],
+          "loop": true
+        }
+      },
+      {
+        "text": "A model can only handle a limited number of tokens per request. This limit is the context window. On many models, your text and the answer share it.",
+        "chart": {
+          "kind": "parts",
+          "title": "A window of 10,000 tokens",
+          "unit": "tokens",
+          "labels": [
+            "Instructions",
+            "Hotel reviews",
+            "Room for the answer"
+          ],
+          "series": [
+            {
+              "values": [
+                500,
+                8000,
+                1500
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "You can also set a limit for the answer. The reply gives a stop reason. For example, the model was finished, or it hit a limit and the text is cut off.",
+        "sequence": {
+          "actors": [
+            "Your server",
+            "Model"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Summarize. Limit: 60 tokens"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "\"Guests loved the pool, but the\"",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Stop reason: limit",
+              "dashed": true
+            }
+          ],
+          "active": 2
+        }
+      }
+    ]
+  }
+}

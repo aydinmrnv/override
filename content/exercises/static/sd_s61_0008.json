@@ -1,0 +1,122 @@
+{
+  "id": "sd_s61_0008",
+  "type": "systemDesign",
+  "unitId": "s61",
+  "concepts": [
+    "batch-and-limits"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    }
+  ],
+  "explanation": "Request 21 stops at the limit, before the model is called. A clear message says when the reader can go on.",
+  "payload": {
+    "mode": "build",
+    "prompt": "One reader used up a third of the monthly budget. Finish the design.",
+    "facts": [
+      "20 requests per reader and day",
+      "A blocked request must cost nothing"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Reader"
+      },
+      {
+        "id": "s1",
+        "label": "Your server",
+        "accepted": [
+          "lim"
+        ],
+        "ifWrong": "Every request goes through, and you pay for all of them.",
+        "ifWrongBy": [
+          {
+            "component": "aft",
+            "note": "Request 21 is refused after it was paid for."
+          },
+          {
+            "component": "bat",
+            "note": "Each request gets cheaper, but there is still no end to them."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "l",
+        "kind": "database",
+        "label": "Usage log"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "m"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "l"
+      }
+    ],
+    "components": [
+      {
+        "id": "aft",
+        "kind": "gateway",
+        "label": "Call, then count"
+      },
+      {
+        "id": "lim",
+        "kind": "gateway",
+        "label": "Count, then call"
+      },
+      {
+        "id": "bat",
+        "kind": "queue",
+        "label": "Collect in a batch"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Request 20 today"
+      },
+      {
+        "node": "s1",
+        "note": "20 of 20: allowed"
+      },
+      {
+        "node": "m",
+        "note": "Answers"
+      },
+      {
+        "node": "l",
+        "note": "Saves the tokens used"
+      }
+    ]
+  }
+}

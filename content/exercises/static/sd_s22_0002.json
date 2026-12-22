@@ -1,0 +1,80 @@
+{
+  "id": "sd_s22_0002",
+  "type": "systemDesign",
+  "unitId": "s22",
+  "concepts": [
+    "peak-load"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Managing Load",
+      "url": "https://sre.google/workbook/managing-load/"
+    },
+    {
+      "label": "Firebase Docs: Send messages at scale",
+      "url": "https://firebase.google.com/docs/cloud-messaging/scale-fcm"
+    }
+  ],
+  "explanation": "Your own sender makes this peak. Spread over 10 minutes, it is 60,000 / 600 = 100 messages a second.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Every day at 12:00:00, all 60,000 phones get \"Lunch is ready!\" and open the app at once. Tap the part to change first.",
+    "nodes": [
+      {
+        "id": "k",
+        "kind": "worker",
+        "label": "Message sender",
+        "detail": "60,000 at 12:00:00"
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phones"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "App server",
+        "detail": "8% busy at 11:59"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Orders",
+        "detail": "5% busy at 11:59"
+      }
+    ],
+    "rows": [
+      [
+        "k"
+      ],
+      [
+        "p"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "k",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "k"
+    ]
+  }
+}

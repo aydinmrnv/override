@@ -1,0 +1,131 @@
+{
+  "id": "sd_s57_0006",
+  "type": "systemDesign",
+  "unitId": "s57",
+  "concepts": [
+    "structured-output"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Structured outputs",
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs"
+    },
+    {
+      "label": "Claude Docs: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    },
+    {
+      "label": "Gemini API Docs: Structured outputs",
+      "url": "https://ai.google.dev/gemini-api/docs/structured-output"
+    }
+  ],
+  "explanation": "The schema asks for the right shape. Your own checks take care of what makes sense in this house.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A model turns tenant messages into repair jobs. Finish the design.",
+    "facts": [
+      "The house has floors 0 to 8",
+      "A wrong floor sends a worker to the wrong door"
+    ],
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Tenant message"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "returns the fields"
+      },
+      {
+        "id": "s1",
+        "label": "Before saving",
+        "accepted": [
+          "chk"
+        ],
+        "ifWrong": "The answer \"floor 14\" goes straight into the job list.",
+        "ifWrongBy": [
+          {
+            "component": "cdn",
+            "note": "It delivers copies of files. It does not look at the floor."
+          },
+          {
+            "component": "q",
+            "note": "\"Floor 14\" waits in line, and is then saved all the same."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Repair jobs"
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "m"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Job queue"
+      },
+      {
+        "id": "chk",
+        "kind": "tool",
+        "label": "Checks in your code"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "t",
+        "note": "\"Washer on floor 3 is leaking\""
+      },
+      {
+        "node": "m",
+        "note": "device: washer, floor: 3"
+      },
+      {
+        "node": "s1",
+        "note": "On the list, between 0 and 8"
+      },
+      {
+        "node": "d",
+        "note": "Saves the job"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "ttl_s57_0002",
+  "type": "tapTheLine",
+  "unitId": "s57",
+  "concepts": [
+    "stateless-calls"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Claude Docs: Working with the Messages API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    },
+    {
+      "label": "OpenAI Docs: Conversation state",
+      "url": "https://developers.openai.com/api/docs/guides/conversation-state"
+    }
+  ],
+  "explanation": "The old messages are loaded but not sent. It should be: model.ask([...old, question]).",
+  "payload": {
+    "prompt": "The model answers each question as if it were the first. Tap the line to change.",
+    "code": [
+      "const old = await loadChat(chat.id);",
+      "const r = await model.ask([question]);",
+      "await save(chat.id, question, r.text);",
+      "return r.text;"
+    ],
+    "answerLines": [
+      1
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "id": "tc_s41_0004",
+  "type": "teachCard",
+  "unitId": "s41",
+  "concepts": [
+    "compatible-changes"
+  ],
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+      "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+    },
+    {
+      "label": "Google Cloud: Reliable releases and rollbacks",
+      "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+    },
+    {
+      "label": "Martin Fowler: Parallel Change",
+      "url": "https://martinfowler.com/bliki/ParallelChange.html"
+    }
+  ],
+  "payload": {
+    "title": "Old and new code share the data",
+    "body": "During a release, old and new servers run side by side. Both use the same database. So every change to the data has to work for both.",
+    "steps": [
+      {
+        "text": "Whatever the new version does to the database, the old version sees at once.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "o",
+              "kind": "server",
+              "label": "Old version"
+            },
+            {
+              "id": "n",
+              "kind": "server",
+              "label": "New version"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "One database"
+            }
+          ],
+          "rows": [
+            [
+              "o",
+              "n"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "o",
+              "to": "d"
+            },
+            {
+              "from": "n",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "An extra column that may stay empty is usually safe. A required one with no default value is not: the old code does not fill it, so its saves fail.",
+        "code": [
+          "-- old code still sends only this",
+          "INSERT INTO members (name)",
+          "VALUES ('Ana');"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "New kinds of values are a trap too. The new code writes \"paused\". The old code only knows \"active\" and \"ended\".",
+        "table": {
+          "name": "members",
+          "columns": [
+            "name",
+            "status"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "active"
+            ],
+            [
+              "Ben",
+              "paused"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "So use two releases. The first can read the new value, but does not write it yet. The second starts to write it.",
+        "flow": {
+          "items": [
+            "Release 1: can read it",
+            "Wait",
+            "Release 2: writes it"
+          ]
+        }
+      },
+      {
+        "text": "Wait in between, until release 1 runs everywhere and looks healthy. If release 2 then fails, you go back to release 1, and it can read everything."
+      }
+    ]
+  }
+}

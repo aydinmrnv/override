@@ -1,0 +1,75 @@
+{
+  "id": "sd_s26_0012",
+  "type": "systemDesign",
+  "unitId": "s26",
+  "concepts": [
+    "strangler-fig"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenTelemetry Docs: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    }
+  ],
+  "explanation": "The trace shows each step of the one request. The payment service mostly waits for the fraud check.",
+  "payload": {
+    "mode": "find",
+    "prompt": "\"Pay\" takes 6 seconds. These are the steps of one request with the trace id \"k19\". Tap the box where the time is lost.",
+    "nodes": [
+      {
+        "id": "g",
+        "kind": "gateway",
+        "label": "Gateway",
+        "detail": "own work: 10 ms"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Payments",
+        "detail": "own work: 40 ms"
+      },
+      {
+        "id": "f",
+        "kind": "service",
+        "label": "Fraud check",
+        "detail": "own work: 5,800 ms"
+      },
+      {
+        "id": "b",
+        "kind": "service",
+        "label": "Bank",
+        "detail": "own work: 150 ms"
+      }
+    ],
+    "rows": [
+      [
+        "g"
+      ],
+      [
+        "p"
+      ],
+      [
+        "f",
+        "b"
+      ]
+    ],
+    "links": [
+      {
+        "from": "g",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "f"
+      },
+      {
+        "from": "p",
+        "to": "b"
+      }
+    ],
+    "answerNodeIds": [
+      "f"
+    ]
+  }
+}

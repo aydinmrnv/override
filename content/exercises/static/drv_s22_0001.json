@@ -1,0 +1,73 @@
+{
+  "id": "drv_s22_0001",
+  "type": "driveAgent",
+  "unitId": "s22",
+  "concepts": [
+    "requests-per-second"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AlgoMaster: Estimation cheatsheet",
+      "url": "https://algomaster.io/learn/system-design-interviews/estimation-cheatsheet"
+    }
+  ],
+  "explanation": "Start with people per day, and keep an eye on the unit of time. An hour has 3,600 seconds, a day 86,400.",
+  "payload": {
+    "task": "The agent plans the servers for the water app.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "You have 1,000,000 downloads, so I plan for 1,000,000 requests a second."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Use half of that, because not everyone is awake.",
+            "reply": "Still a guess, and still far too high."
+          },
+          {
+            "text": "Good, it is better to be too big than too small.",
+            "reply": "It plans thousands of servers. You would need a handful at most."
+          },
+          {
+            "text": "Use daily users, and the requests each makes in a day.",
+            "reply": "100,000 people open it on a normal day, and each makes 10 requests."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "100,000 x 10 = 1,000,000 a day\n1,000,000 / 3,600 = 278 a second"
+          },
+          {
+            "kind": "says",
+            "text": "So the average is 278 a second."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Multiply by 24 as well, because a day has 24 hours.",
+            "reply": "Now it says 6,667 a second. It moved in the wrong direction."
+          },
+          {
+            "text": "Right. Now find a server that can handle 278.",
+            "reply": "You plan for 24 times the real average."
+          },
+          {
+            "text": "Divide by the seconds in a day, not in an hour.",
+            "reply": "1,000,000 / 86,400 is about 12 a second."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

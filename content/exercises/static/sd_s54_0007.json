@@ -1,0 +1,171 @@
+{
+  "id": "sd_s54_0007",
+  "type": "systemDesign",
+  "unitId": "s54",
+  "concepts": [
+    "separate-environments"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    },
+    {
+      "label": "Google SRE Book: Data Integrity",
+      "url": "https://sre.google/sre-book/data-integrity/"
+    }
+  ],
+  "explanation": "Two layers: access that cannot reach the live data, and a tested backup for the day when something else goes wrong.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the new setup, so that the next mistake is a small one.",
+    "facts": [
+      "The agent works on practice data only",
+      "A wrong delete on live must be repairable"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "s1",
+        "label": "What it can use",
+        "accepted": [
+          "pk"
+        ],
+        "ifWrong": "Without its own access, the agent cannot work at all.",
+        "ifWrongBy": [
+          {
+            "component": "ow",
+            "note": "One wrong address, and the live library is empty."
+          },
+          {
+            "component": "bk",
+            "note": "Backups help after a mistake. They do not give the agent access."
+          },
+          {
+            "component": "rep",
+            "note": "A copy of the live data. The agent needs access to practice."
+          }
+        ]
+      },
+      {
+        "id": "p",
+        "kind": "database",
+        "label": "Practice library"
+      },
+      {
+        "id": "l",
+        "kind": "database",
+        "label": "Live library"
+      },
+      {
+        "id": "s2",
+        "label": "If live data is lost",
+        "accepted": [
+          "bk"
+        ],
+        "ifWrong": "If live data is deleted, nothing brings it back.",
+        "ifWrongBy": [
+          {
+            "component": "rep",
+            "note": "It copies the delete within moments. Both are empty."
+          },
+          {
+            "component": "ow",
+            "note": "More access does not bring back deleted loans."
+          },
+          {
+            "component": "pk",
+            "note": "This belongs to the agent. It cannot restore anything."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "p",
+        "l"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "p"
+      },
+      {
+        "from": "s1",
+        "to": "l",
+        "dashed": true
+      },
+      {
+        "from": "l",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Live replica"
+      },
+      {
+        "id": "pk",
+        "kind": "key",
+        "label": "Practice-only access"
+      },
+      {
+        "id": "ow",
+        "kind": "key",
+        "label": "Owner access to all"
+      },
+      {
+        "id": "bk",
+        "kind": "storage",
+        "label": "Tested backups"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Wants to delete all books"
+      },
+      {
+        "node": "s1",
+        "note": "Opens practice only"
+      },
+      {
+        "node": "p",
+        "note": "500 test books gone: add them again"
+      },
+      {
+        "node": "s1",
+        "note": "Tries live by mistake"
+      },
+      {
+        "node": "l",
+        "note": "Refused. All loans are safe."
+      },
+      {
+        "node": "s2",
+        "note": "And there is a copy, just in case"
+      }
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "id": "sd_s23_0009",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "cache-stampede"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Caching challenges and strategies",
+      "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+    },
+    {
+      "label": "AWS: Caching best practices",
+      "url": "https://aws.amazon.com/caching/best-practices/"
+    },
+    {
+      "label": "Go Docs: singleflight",
+      "url": "https://pkg.go.dev/golang.org/x/sync/singleflight"
+    }
+  ],
+  "explanation": "One request does the work. The others wait for its result and never reach the database.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A sales report is cached. When the copy expires, the database is overloaded. Finish the design.",
+    "facts": [
+      "100 people a second open the report",
+      "The query takes 5 seconds"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "People"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Servers"
+      },
+      {
+        "id": "s1",
+        "label": "Before the database",
+        "accepted": [
+          "one"
+        ],
+        "ifWrong": "About 500 requests start the same query.",
+        "ifWrongBy": [
+          {
+            "component": "lb",
+            "note": "It spreads requests over servers. All of them still ask for the same report."
+          },
+          {
+            "component": "rep",
+            "note": "The same 500 queries now run on the replica and overload that one."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Read replica"
+      },
+      {
+        "id": "one",
+        "kind": "key",
+        "label": "Lock: one rebuilds"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "100 a second open the report"
+      },
+      {
+        "node": "s",
+        "note": "Finds no copy"
+      },
+      {
+        "node": "s1",
+        "note": "The first gets the lock, the rest wait"
+      },
+      {
+        "node": "d",
+        "note": "Runs one query"
+      },
+      {
+        "node": "s1",
+        "note": "Gets the result, saves the copy"
+      },
+      {
+        "node": "s",
+        "note": "Gives it to everyone who waits"
+      }
+    ]
+  }
+}

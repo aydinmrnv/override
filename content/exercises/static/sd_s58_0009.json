@@ -1,0 +1,78 @@
+{
+  "id": "sd_s58_0009",
+  "type": "systemDesign",
+  "unitId": "s58",
+  "concepts": [
+    "durable-agents"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Temporal: Idempotency and durable execution",
+      "url": "https://temporal.io/blog/idempotency-and-durable-execution"
+    },
+    {
+      "label": "Temporal Docs: Activity Definition",
+      "url": "https://docs.temporal.io/activity-definition"
+    }
+  ],
+  "explanation": "With a random value on each try, the company sees a new order each time. Build the key from the run and the step.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Sometimes the agent crashes after the order, but before the save. The restart then orders a second van. Tap the part to fix.",
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Agent loop"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Saved steps",
+        "detail": "saved after each step"
+      },
+      {
+        "id": "k",
+        "kind": "key",
+        "label": "Order key",
+        "detail": "new random value each try"
+      },
+      {
+        "id": "v",
+        "kind": "service",
+        "label": "Van company",
+        "detail": "one order per key"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "d",
+        "k"
+      ],
+      [
+        "v"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "d"
+      },
+      {
+        "from": "w",
+        "to": "k"
+      },
+      {
+        "from": "k",
+        "to": "v"
+      }
+    ],
+    "answerNodeIds": [
+      "k"
+    ]
+  }
+}

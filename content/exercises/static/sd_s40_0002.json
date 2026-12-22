@@ -1,0 +1,152 @@
+{
+  "id": "sd_s40_0002",
+  "type": "systemDesign",
+  "unitId": "s40",
+  "concepts": [
+    "container-basics"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Docker Docs: What is a container?",
+      "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+    }
+  ],
+  "explanation": "Two containers on one server can hold two versions of the same runtime without a conflict.",
+  "payload": {
+    "mode": "build",
+    "prompt": "One server must run two apps that need different runtimes. Give each app its own place.",
+    "facts": [
+      "Members page needs runtime 18",
+      "Map page needs runtime 22",
+      "There is money for one server"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitors"
+      },
+      {
+        "id": "p",
+        "kind": "gateway",
+        "label": "Reverse proxy",
+        "detail": "passes requests on"
+      },
+      {
+        "id": "s1",
+        "label": "For the members page",
+        "accepted": [
+          "old"
+        ],
+        "ifWrong": "The members page has no place to run.",
+        "ifWrongBy": [
+          {
+            "component": "new",
+            "note": "This one brings runtime 22. The members page needs 18."
+          },
+          {
+            "component": "db",
+            "note": "It stores data. It does not run the page."
+          },
+          {
+            "component": "q",
+            "note": "It lets jobs wait. It does not run the page."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "For the map page",
+        "accepted": [
+          "new"
+        ],
+        "ifWrong": "The map page has no place to run.",
+        "ifWrongBy": [
+          {
+            "component": "old",
+            "note": "This one brings runtime 18. The map page needs 22."
+          },
+          {
+            "component": "db",
+            "note": "It stores data. It does not run the page."
+          },
+          {
+            "component": "q",
+            "note": "It lets jobs wait. It does not run the page."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "p"
+      ],
+      [
+        "s1",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "p",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "old",
+        "kind": "item",
+        "label": "Container, runtime 18"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "new",
+        "kind": "item",
+        "label": "Container, runtime 22"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Ask for the members page"
+      },
+      {
+        "node": "p",
+        "note": "Passes it on"
+      },
+      {
+        "node": "s1",
+        "note": "Answers, using runtime 18"
+      },
+      {
+        "node": "p",
+        "note": "Next request: the map"
+      },
+      {
+        "node": "s2",
+        "note": "Answers, using runtime 22"
+      }
+    ]
+  }
+}

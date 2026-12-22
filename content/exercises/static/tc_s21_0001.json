@@ -1,0 +1,182 @@
+{
+  "id": "tc_s21_0001",
+  "type": "teachCard",
+  "unitId": "s21",
+  "concepts": [
+    "single-server"
+  ],
+  "basedOn": [
+    {
+      "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+      "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+    },
+    {
+      "label": "Martin Fowler: Monolith First",
+      "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Backup and Restore",
+      "url": "https://www.postgresql.org/docs/16/backup.html"
+    },
+    {
+      "label": "CISA: Back Up Business Data",
+      "url": "https://www.cisa.gov/back-business-data"
+    }
+  ],
+  "payload": {
+    "title": "Start with one server",
+    "body": "A server is a computer that answers requests from phones and browsers. For a new, small app, one server is often enough, and it can run every part of the app.",
+    "steps": [
+      {
+        "text": "Neighbors use an app to borrow tools. One server runs three programs: the web server takes requests, the app code applies your rules, the database keeps the data.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "Phone"
+            },
+            {
+              "id": "w",
+              "kind": "gateway",
+              "label": "Web server",
+              "detail": "on the one machine"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "App code",
+              "detail": "on the one machine"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database",
+              "detail": "on the one machine"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "w"
+            ],
+            [
+              "a"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "a"
+            },
+            {
+              "from": "a",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "w",
+            "a",
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "The programs share the CPU, which does the work, and the memory, which is their working space. If one takes most of it, the others get slow.",
+        "chart": {
+          "kind": "parts",
+          "title": "Memory on one server",
+          "unit": "GB",
+          "labels": [
+            "Database",
+            "App code",
+            "Web server",
+            "Free"
+          ],
+          "series": [
+            {
+              "values": [
+                3,
+                2,
+                1,
+                2
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Why start here? There is one machine to set up, pay for, and check. You learn what people want before you build more."
+      },
+      {
+        "text": "The weak spot: if this machine breaks, the app stops and its data may be lost. Keep a backup, a saved copy of the data, on another machine.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "The one server"
+            },
+            {
+              "id": "b",
+              "kind": "storage",
+              "label": "Backup elsewhere",
+              "detail": "new copy every night"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "b",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "Check the busiest hour each week. Add machines when a number says you are close to a limit, not because of the app's age.",
+        "chart": {
+          "kind": "bar",
+          "title": "How full at the busiest hour",
+          "unit": "%",
+          "labels": [
+            "CPU",
+            "Memory",
+            "Disk"
+          ],
+          "series": [
+            {
+              "values": [
+                12,
+                45,
+                20
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      }
+    ]
+  }
+}

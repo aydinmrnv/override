@@ -1,0 +1,161 @@
+{
+  "id": "tc_s24_0001",
+  "type": "teachCard",
+  "unitId": "s24",
+  "concepts": [
+    "publish-subscribe"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Publisher-Subscriber pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+    },
+    {
+      "label": "Apache Kafka: Introduction",
+      "url": "https://kafka.apache.org/40/getting-started/introduction/"
+    }
+  ],
+  "payload": {
+    "title": "Publish and subscribe",
+    "body": "A rider returns a rental bike. Now billing, email, and the city map all need to know. How do you tell them?",
+    "steps": [
+      {
+        "text": "One way: the ride service calls each of them. It has to know all three, wait for all three, and handle each failure.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "r",
+              "kind": "server",
+              "label": "Ride service"
+            },
+            {
+              "id": "b",
+              "kind": "service",
+              "label": "Billing"
+            },
+            {
+              "id": "e",
+              "kind": "service",
+              "label": "Email",
+              "detail": "down"
+            },
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "City map"
+            }
+          ],
+          "rows": [
+            [
+              "r"
+            ],
+            [
+              "b",
+              "e",
+              "m"
+            ]
+          ],
+          "links": [
+            {
+              "from": "r",
+              "to": "b"
+            },
+            {
+              "from": "r",
+              "to": "e"
+            },
+            {
+              "from": "r",
+              "to": "m"
+            }
+          ],
+          "active": [
+            "e"
+          ]
+        }
+      },
+      {
+        "text": "The other way: it announces one event, \"RideEnded\". An event is a short message about something that has happened.",
+        "code": [
+          "RideEnded",
+          "ride: 5512",
+          "minutes: 18"
+        ]
+      },
+      {
+        "text": "A broker is a program that receives events and hands them on. Each part that signed up, called a subscriber, gets its own copy.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "r",
+              "kind": "server",
+              "label": "Ride service"
+            },
+            {
+              "id": "k",
+              "kind": "queue",
+              "label": "Broker"
+            },
+            {
+              "id": "b",
+              "kind": "service",
+              "label": "Billing"
+            },
+            {
+              "id": "e",
+              "kind": "service",
+              "label": "Email",
+              "detail": "down, gets its copy later"
+            },
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "City map"
+            }
+          ],
+          "rows": [
+            [
+              "r"
+            ],
+            [
+              "k"
+            ],
+            [
+              "b",
+              "e",
+              "m"
+            ]
+          ],
+          "links": [
+            {
+              "from": "r",
+              "to": "k"
+            },
+            {
+              "from": "k",
+              "to": "b"
+            },
+            {
+              "from": "k",
+              "to": "e",
+              "dashed": true
+            },
+            {
+              "from": "k",
+              "to": "m"
+            }
+          ],
+          "active": [
+            "k"
+          ]
+        }
+      },
+      {
+        "text": "Sending an event is called publishing. The ride service does not know who listens, so you can add a subscriber without changing the ride service."
+      },
+      {
+        "text": "The price: the sender gets no answer. If you need a reply before you go on, such as \"is this card valid?\", make a direct call."
+      }
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "id": "sd_s25_0005",
+  "type": "systemDesign",
+  "unitId": "s25",
+  "concepts": [
+    "hot-shards"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Sharding pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+    },
+    {
+      "label": "AWS Docs: Using write sharding to distribute workloads evenly",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+    }
+  ],
+  "explanation": "Every station sends at the same speed, so 3,000 stations spread the work. The page of one station asks one shard.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Fix the weather data. New rows must spread over all shards.",
+    "facts": [
+      "3,000 stations send at the same speed",
+      "Most pages show one station"
+    ],
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "client",
+        "label": "Weather stations"
+      },
+      {
+        "id": "s1",
+        "label": "Decides the shard",
+        "accepted": [
+          "sta"
+        ],
+        "ifWrong": "Without a key, a row has no fixed place.",
+        "ifWrongBy": [
+          {
+            "component": "day",
+            "note": "All rows of today still go to one shard. Tomorrow it is another one."
+          },
+          {
+            "component": "typ",
+            "note": "There are three values. On a rainy day, most rows go to one shard."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "database",
+        "label": "Shard 1"
+      },
+      {
+        "id": "b",
+        "kind": "database",
+        "label": "Shard 2"
+      },
+      {
+        "id": "c",
+        "kind": "database",
+        "label": "Shard 3"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "s1",
+        "to": "c"
+      }
+    ],
+    "components": [
+      {
+        "id": "typ",
+        "kind": "key",
+        "label": "Key: sun, rain, or snow"
+      },
+      {
+        "id": "sta",
+        "kind": "key",
+        "label": "Key: station"
+      },
+      {
+        "id": "day",
+        "kind": "key",
+        "label": "Key: day"
+      }
+    ],
+    "path": [
+      {
+        "node": "w",
+        "note": "Station 88 sends a value"
+      },
+      {
+        "node": "s1",
+        "note": "Station 88 belongs to shard 1"
+      },
+      {
+        "node": "a",
+        "note": "Saves it"
+      },
+      {
+        "node": "s1",
+        "note": "Next is station 91: shard 3"
+      },
+      {
+        "node": "c",
+        "note": "Saves it"
+      }
+    ]
+  }
+}

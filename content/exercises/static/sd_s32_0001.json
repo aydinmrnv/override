@@ -1,0 +1,119 @@
+{
+  "id": "sd_s32_0001",
+  "type": "systemDesign",
+  "unitId": "s32",
+  "concepts": [
+    "relational-default"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    },
+    {
+      "label": "Microsoft Learn: Relational vs. NoSQL data",
+      "url": "https://learn.microsoft.com/dotnet/architecture/cloud-native/relational-vs-nosql-data"
+    }
+  ],
+  "explanation": "Changes that belong together, and questions that keep changing: both facts point to a relational database.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The music school needs a place for its data. Finish the design.",
+    "facts": [
+      "A booking and its credit are saved together or not at all",
+      "The owner asks new questions about the data every week",
+      "40 bookings a day"
+    ],
+    "nodes": [
+      {
+        "id": "o",
+        "kind": "client",
+        "label": "Students and owner"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "School app"
+      },
+      {
+        "id": "s1",
+        "label": "Keeps all school data",
+        "accepted": [
+          "rel"
+        ],
+        "ifWrong": "The bookings have no safe home, and the owner gets no answers.",
+        "ifWrongBy": [
+          {
+            "component": "q",
+            "note": "A queue hands over jobs. It cannot tell the owner who teaches on Friday."
+          },
+          {
+            "component": "c",
+            "note": "A CDN keeps copies of files near users. It does not book lessons."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ]
+    ],
+    "links": [
+      {
+        "from": "o",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "s1"
+      }
+    ],
+    "components": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "rel",
+        "kind": "database",
+        "label": "Relational database"
+      },
+      {
+        "id": "c",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "o",
+        "note": "Ana books a lesson"
+      },
+      {
+        "node": "a",
+        "note": "Asks for lesson and credit together"
+      },
+      {
+        "node": "s1",
+        "note": "Saves both in one transaction"
+      },
+      {
+        "node": "a",
+        "note": "Tells Ana it worked"
+      },
+      {
+        "node": "o",
+        "note": "The owner asks for Friday's lessons"
+      }
+    ]
+  }
+}

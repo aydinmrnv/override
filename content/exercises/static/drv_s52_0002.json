@@ -1,0 +1,89 @@
+{
+  "id": "drv_s52_0002",
+  "type": "driveAgent",
+  "unitId": "s52",
+  "concepts": [
+    "reproduce"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    },
+    {
+      "label": "web.dev: How to file a good browser bug",
+      "url": "https://web.dev/articles/how-to-file-a-good-bug"
+    }
+  ],
+  "explanation": "Use the real file, then make it as small as you can. One row shows more than 800.",
+  "payload": {
+    "task": "Ana imports a contact list into your app, and it crashes. It is a file with 800 rows.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "node import.js sample.csv"
+          },
+          {
+            "kind": "output",
+            "text": "5 contacts imported"
+          },
+          {
+            "kind": "says",
+            "text": "The import works for me."
+          }
+        ],
+        "question": "What now?",
+        "choices": [
+          {
+            "text": "Tell Ana that the import works and close the report.",
+            "reply": "It still crashes for Ana. Nothing has changed for her."
+          },
+          {
+            "text": "Get a copy of Ana's file and run the import with it.",
+            "reply": "It crashes on the first try. Now you both see the bug."
+          },
+          {
+            "text": "Ask the agent to make the import code safer in general.",
+            "reply": "It adds 60 lines. Nobody knows if they touch this bug."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "node import.js ana.csv"
+          },
+          {
+            "kind": "output",
+            "text": "CRASH"
+          },
+          {
+            "kind": "says",
+            "text": "I see it. I will go through all 800 rows with the code."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, read all 800 rows and list anything that looks unusual.",
+            "reply": "You get 37 unusual things. One of them matters."
+          },
+          {
+            "text": "Delete the rows that crash and import the rest for Ana.",
+            "reply": "Ana is missing contacts, and the next customer hits the same crash."
+          },
+          {
+            "text": "Remove rows until only the ones needed for the crash are left.",
+            "reply": "After a few tries one row is left: \"Smith, Ana\",42"
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

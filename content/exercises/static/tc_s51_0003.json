@@ -1,0 +1,152 @@
+{
+  "id": "tc_s51_0003",
+  "type": "teachCard",
+  "unitId": "s51",
+  "concepts": [
+    "diagrams"
+  ],
+  "basedOn": [
+    {
+      "label": "Mermaid Docs: Flowcharts",
+      "url": "https://mermaid.js.org/syntax/flowchart.html"
+    },
+    {
+      "label": "C4 model: Notation",
+      "url": "https://c4model.com/diagrams/notation"
+    },
+    {
+      "label": "GitHub Docs: Creating diagrams",
+      "url": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams"
+    },
+    {
+      "label": "Claude Docs: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "label": "Google documentation guide: Best practices",
+      "url": "https://google.github.io/styleguide/docguide/best_practices.html"
+    }
+  ],
+  "payload": {
+    "title": "A diagram that you can check",
+    "body": "Many tools can turn a few lines of text into a diagram. An agent can write that text, and you can keep it in a file next to the code.",
+    "steps": [
+      {
+        "text": "This is Mermaid, a common text format for diagrams. Each arrow is one line, and the words between the bars are the label of the arrow.",
+        "code": [
+          "flowchart TD",
+          "  A[Website] -->|sign-up| B[Server]",
+          "  B -->|saves reader| C[Database]",
+          "  B -->|adds email job| D[Queue]",
+          "  D -->|next job| E[Mail worker]"
+        ]
+      },
+      {
+        "text": "Drawn as boxes, it looks like this. In the text above, the label on each arrow also says what moves along it.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "client",
+              "label": "Website"
+            },
+            {
+              "id": "b",
+              "kind": "server",
+              "label": "Server"
+            },
+            {
+              "id": "c",
+              "kind": "database",
+              "label": "Database"
+            },
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "Queue"
+            },
+            {
+              "id": "e",
+              "kind": "worker",
+              "label": "Mail worker"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "b"
+            ],
+            [
+              "c",
+              "q"
+            ],
+            [
+              "e"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "b"
+            },
+            {
+              "from": "b",
+              "to": "c"
+            },
+            {
+              "from": "b",
+              "to": "q"
+            },
+            {
+              "from": "q",
+              "to": "e"
+            }
+          ]
+        }
+      },
+      {
+        "text": "A diagram can be neat and still be wrong. Maybe the agent drew what the README describes, and nobody ever built it. So ask for proof of each box.",
+        "table": {
+          "columns": [
+            "Box",
+            "Where in the code"
+          ],
+          "rows": [
+            [
+              "Server",
+              "src/server.js"
+            ],
+            [
+              "Queue",
+              "src/jobs/queue.js"
+            ],
+            [
+              "Mail worker",
+              "not found"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "\"Not found\" can mean three things: the box does not exist, it runs outside this code, or the search missed it. Look yourself before you decide.",
+        "flow": {
+          "items": [
+            "Agent draws",
+            "Proof for each box",
+            "You check the gaps",
+            "Fix the diagram"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "When a change adds or removes a box, update the diagram in the same change. Otherwise the picture soon shows an old system."
+      }
+    ]
+  }
+}

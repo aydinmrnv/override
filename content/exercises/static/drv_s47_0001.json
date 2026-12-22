@@ -1,0 +1,73 @@
+{
+  "id": "drv_s47_0001",
+  "type": "driveAgent",
+  "unitId": "s47",
+  "concepts": [
+    "session-or-token"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Session Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: JSON Web Token",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "If you must be able to end a login at once, keep a list on your side. End times catch what nobody notices.",
+  "payload": {
+    "task": "A clinic wants to remove access at once when somebody leaves.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I use signed tokens that are valid for 30 days. The server keeps no list, so it is simple."
+          }
+        ],
+        "question": "What do you answer?",
+        "choices": [
+          {
+            "text": "Use sessions on the server, so that we can end them.",
+            "reply": "Somebody leaves at noon. At 12:01 their next request is refused."
+          },
+          {
+            "text": "Good. When somebody leaves, we delete the token in their browser.",
+            "reply": "They made a copy last week. It works for 23 more days."
+          },
+          {
+            "text": "Good. But hide the logout button, because it does nothing.",
+            "reply": "The button was not the problem. Access still lasts for 30 days."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Sessions are in. They have no end time yet. Shall I add one?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, two: 30 minutes idle, and 8 hours in total.",
+            "reply": "Forgotten sessions end by themselves, and busy ones end after a shift."
+          },
+          {
+            "text": "One end time is enough: 30 minutes without activity.",
+            "reply": "A copied session that sends a request every 5 minutes lives on and on."
+          },
+          {
+            "text": "No. We can delete a session by hand whenever we need to.",
+            "reply": "A session copied in March still works in December. Nobody knew about it."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

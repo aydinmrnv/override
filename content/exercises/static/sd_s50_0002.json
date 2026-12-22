@@ -1,0 +1,101 @@
+{
+  "id": "sd_s50_0002",
+  "type": "systemDesign",
+  "unitId": "s50",
+  "concepts": [
+    "acceptance-checks"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GOV.UK Service Manual: Writing user stories",
+      "url": "https://www.gov.uk/service-manual/agile/writing-user-stories"
+    },
+    {
+      "label": "OpenAI Cookbook: Using PLANS.md for multi-hour problem solving",
+      "url": "https://developers.openai.com/cookbook/articles/codex_exec_plans"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "One check covers the whole way, from one screen to the other. If any part is broken, it fails.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Run this check through the system: \"A parent signs, and the teacher sees it.\" Tap the path.",
+    "facts": [
+      "The server saves it before it tells the teacher"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Parent's phone"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "School server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Signed forms"
+      },
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Teacher's screen"
+      }
+    ],
+    "rows": [
+      [
+        "p",
+        "t"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "s",
+        "to": "t"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Taps \"Sign\" for Mia"
+      },
+      {
+        "node": "s",
+        "note": "Receives the signature"
+      },
+      {
+        "node": "d",
+        "note": "Saves it"
+      },
+      {
+        "node": "s",
+        "note": "Knows that it is saved"
+      },
+      {
+        "node": "t",
+        "note": "Shows \"Mia: signed\""
+      }
+    ]
+  }
+}

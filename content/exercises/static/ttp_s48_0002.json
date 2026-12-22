@@ -1,0 +1,56 @@
+{
+  "id": "ttp_s48_0002",
+  "type": "tapThePart",
+  "unitId": "s48",
+  "concepts": [
+    "ssrf"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Server-Side Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The three lead to the server itself, the private network, and the cloud's information service. A visitor has no business there.",
+  "payload": {
+    "prompt": "A chat app shows previews of links. Tap the addresses that the server must refuse to open.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "https://news.example/today",
+        "role": "source"
+      },
+      {
+        "id": "s2",
+        "text": "http://localhost:8080/admin",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "http://192.168.1.20/",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "http://169.254.169.254/",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s5",
+        "text": "https://cats.example/tom.jpg",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "allowsMultiple": true
+  }
+}

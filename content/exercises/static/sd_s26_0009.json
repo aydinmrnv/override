@@ -1,0 +1,115 @@
+{
+  "id": "sd_s26_0009",
+  "type": "systemDesign",
+  "unitId": "s26",
+  "concepts": [
+    "strangler-fig"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Strangler Fig pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+    }
+  ],
+  "explanation": "The reader notices nothing of the move. The router knows which pieces have moved.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "The search has moved. Loans have not. A reader extends a loan. Tap the path of the request.",
+    "facts": [
+      "The answer goes back the same way"
+    ],
+    "nodes": [
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Reader"
+      },
+      {
+        "id": "g",
+        "kind": "gateway",
+        "label": "Router"
+      },
+      {
+        "id": "n",
+        "kind": "service",
+        "label": "New search",
+        "detail": "/search"
+      },
+      {
+        "id": "o",
+        "kind": "server",
+        "label": "Old program",
+        "detail": "everything else"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Loans"
+      }
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "g"
+      ],
+      [
+        "n",
+        "o"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "r",
+        "to": "g"
+      },
+      {
+        "from": "g",
+        "to": "n"
+      },
+      {
+        "from": "g",
+        "to": "o"
+      },
+      {
+        "from": "o",
+        "to": "d"
+      }
+    ],
+    "path": [
+      {
+        "node": "r",
+        "note": "Sends POST /loans/88/extend"
+      },
+      {
+        "node": "g",
+        "note": "/loans still goes to the old program"
+      },
+      {
+        "node": "o",
+        "note": "Extends the loan"
+      },
+      {
+        "node": "d",
+        "note": "Saves the new date"
+      },
+      {
+        "node": "o",
+        "note": "Builds the answer"
+      },
+      {
+        "node": "g",
+        "note": "Passes it on"
+      },
+      {
+        "node": "r",
+        "note": "Sees \"until 14 May\""
+      }
+    ]
+  }
+}

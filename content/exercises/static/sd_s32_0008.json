@@ -1,0 +1,99 @@
+{
+  "id": "sd_s32_0008",
+  "type": "systemDesign",
+  "unitId": "s32",
+  "concepts": [
+    "polyglot"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    },
+    {
+      "label": "ClickHouse: OLTP vs OLAP",
+      "url": "https://clickhouse.com/resources/engineering/oltp-vs-olap"
+    },
+    {
+      "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+    },
+    {
+      "label": "Azure Architecture Center: Materialized View pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/materialized-view"
+    }
+  ],
+  "explanation": "The others are copies and can be filled again from the main database. If the main one is lost, the truth is lost.",
+  "payload": {
+    "mode": "find",
+    "prompt": "These systems hold data about your products. Tap the one that must have a backup, because nothing else can rebuild it.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Shop"
+      },
+      {
+        "id": "m",
+        "kind": "database",
+        "label": "Main database"
+      },
+      {
+        "id": "s",
+        "kind": "database",
+        "label": "Search",
+        "detail": "filled from main"
+      },
+      {
+        "id": "r",
+        "kind": "database",
+        "label": "Reports",
+        "detail": "filled from main"
+      },
+      {
+        "id": "k",
+        "kind": "cache",
+        "label": "Cache",
+        "detail": "filled from main"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "m"
+      ],
+      [
+        "s",
+        "r",
+        "k"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "s",
+        "dashed": true
+      },
+      {
+        "from": "m",
+        "to": "r",
+        "dashed": true
+      },
+      {
+        "from": "m",
+        "to": "k",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "m"
+    ]
+  }
+}

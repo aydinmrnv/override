@@ -1,0 +1,111 @@
+{
+  "id": "sd_s21_0001",
+  "type": "systemDesign",
+  "unitId": "s21",
+  "concepts": [
+    "single-server"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+      "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+    },
+    {
+      "label": "Martin Fowler: Monolith First",
+      "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Backup and Restore",
+      "url": "https://www.postgresql.org/docs/16/backup.html"
+    }
+  ],
+  "explanation": "Three programs work together on one machine. The phone talks to the web server, not to the database.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Mia borrows a drill. Tap the path of her request to the database and back.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Mia's phone"
+      },
+      {
+        "id": "w",
+        "kind": "gateway",
+        "label": "Web server",
+        "detail": "on the one machine"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App code",
+        "detail": "on the one machine"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "on the one machine"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "w"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Sends \"borrow the drill\""
+      },
+      {
+        "node": "w",
+        "note": "Takes the request"
+      },
+      {
+        "node": "a",
+        "note": "Checks that Mia may borrow"
+      },
+      {
+        "node": "d",
+        "note": "The drill is free: saves the loan"
+      },
+      {
+        "node": "a",
+        "note": "Gets \"saved\", writes the reply"
+      },
+      {
+        "node": "w",
+        "note": "Sends the reply"
+      },
+      {
+        "node": "p",
+        "note": "Shows \"The drill is yours\""
+      }
+    ]
+  }
+}

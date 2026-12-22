@@ -1,0 +1,113 @@
+{
+  "id": "rq_s25_0003",
+  "type": "runQuery",
+  "unitId": "s25",
+  "concepts": [
+    "hot-shards"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: Using write sharding to distribute workloads evenly",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    }
+  ],
+  "explanation": "The total is the sum of all three parts: 410 + 395 + 402 = 1,207. That is the extra work when you read.",
+  "payload": {
+    "prompt": "Votes for Mia are split into parts. SUM adds up a column. Complete the query that gives her total.",
+    "tables": [
+      {
+        "name": "votes",
+        "columns": [
+          "singer",
+          "part",
+          "votes"
+        ],
+        "rows": [
+          [
+            "mia",
+            "1",
+            "410"
+          ],
+          [
+            "mia",
+            "2",
+            "395"
+          ],
+          [
+            "mia",
+            "3",
+            "402"
+          ],
+          [
+            "ben",
+            "1",
+            "120"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT SUM(votes) AS total",
+      "FROM votes",
+      "WHERE {{0}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "part = 1",
+          "singer = 'mia'",
+          "singer = 'ben'"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "total"
+        ],
+        "rows": [
+          [
+            "530"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "total"
+        ],
+        "rows": [
+          [
+            "1207"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "total"
+        ],
+        "rows": [
+          [
+            "120"
+          ]
+        ]
+      }
+    ]
+  }
+}

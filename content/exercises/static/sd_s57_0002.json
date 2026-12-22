@@ -1,0 +1,130 @@
+{
+  "id": "sd_s57_0002",
+  "type": "systemDesign",
+  "unitId": "s57",
+  "concepts": [
+    "sampling"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Glossary (tokens, temperature, context window)",
+      "url": "https://platform.claude.com/docs/en/glossary"
+    },
+    {
+      "label": "OpenAI Docs: Prompt engineering",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering"
+    }
+  ],
+  "explanation": "Ask once, save the answer, and show the saved one. It is also faster and cheaper than asking on every visit.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Every visitor sees a different name for the same recipe. Finish the design.",
+    "facts": [
+      "All visitors should see the same name",
+      "A recipe rarely changes"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Recipe server"
+      },
+      {
+        "id": "s1",
+        "label": "Holds the name",
+        "accepted": [
+          "db"
+        ],
+        "ifWrong": "The model makes a new name for every visit.",
+        "ifWrongBy": [
+          {
+            "component": "lb",
+            "note": "It spreads visitors over servers. Each server still asks for a new name."
+          },
+          {
+            "component": "q",
+            "note": "The names are made later, one per visit. They still differ."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "names a new recipe once"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "m",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Saved names"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Job queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Opens recipe 31"
+      },
+      {
+        "node": "s",
+        "note": "Looks for a saved name"
+      },
+      {
+        "node": "s1",
+        "note": "\"Smoky Tomato Soup\""
+      },
+      {
+        "node": "s",
+        "note": "Shows the saved name"
+      },
+      {
+        "node": "v",
+        "note": "Sees the same name as everyone"
+      }
+    ]
+  }
+}

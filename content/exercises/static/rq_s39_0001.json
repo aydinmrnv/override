@@ -1,0 +1,172 @@
+{
+  "id": "rq_s39_0001",
+  "type": "runQuery",
+  "unitId": "s39",
+  "concepts": [
+    "launch-check"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Data Integrity",
+      "url": "https://sre.google/sre-book/data-integrity/"
+    }
+  ],
+  "explanation": "The newest booking in the backup is from day 9, but the live table has day 14. This \"nightly\" backup stopped days ago.",
+  "payload": {
+    "prompt": "You restored last night's backup into the table \"restored\". Find the day of its newest booking.",
+    "tables": [
+      {
+        "name": "live",
+        "columns": [
+          "id",
+          "day"
+        ],
+        "rows": [
+          [
+            "1",
+            "3"
+          ],
+          [
+            "2",
+            "9"
+          ],
+          [
+            "3",
+            "12"
+          ],
+          [
+            "4",
+            "14"
+          ]
+        ]
+      },
+      {
+        "name": "restored",
+        "columns": [
+          "id",
+          "day"
+        ],
+        "rows": [
+          [
+            "1",
+            "3"
+          ],
+          [
+            "2",
+            "9"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT {{0}}",
+      "FROM {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "COUNT(*)",
+          "MIN(day)",
+          "MAX(day)"
+        ]
+      },
+      {
+        "options": [
+          "restored",
+          "live"
+        ]
+      }
+    ],
+    "answer": [
+      2,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "COUNT(*)"
+        ],
+        "rows": [
+          [
+            "4"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "MIN(day)"
+        ],
+        "rows": [
+          [
+            "3"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "MIN(day)"
+        ],
+        "rows": [
+          [
+            "3"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "MAX(day)"
+        ],
+        "rows": [
+          [
+            "9"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "MAX(day)"
+        ],
+        "rows": [
+          [
+            "14"
+          ]
+        ]
+      }
+    ]
+  }
+}

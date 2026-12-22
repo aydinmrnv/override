@@ -1,0 +1,82 @@
+{
+  "id": "sd_s51_0001",
+  "type": "systemDesign",
+  "unitId": "s51",
+  "concepts": [
+    "requirements"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Blog: Spec-driven development with AI",
+      "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/"
+    },
+    {
+      "label": "Azure Well-Architected: Identify and rate flows",
+      "url": "https://learn.microsoft.com/azure/well-architected/reliability/identify-flows"
+    },
+    {
+      "label": "Google SRE Book: Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives"
+    }
+  ],
+  "explanation": "While the line is down, nothing after it can be reached. The tablet keeps the donations and sends them later.",
+  "payload": {
+    "mode": "find",
+    "prompt": "\"Donations must not get lost while a site has no internet.\" Tap the part that has to store them during that time.",
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Tablet at the site"
+      },
+      {
+        "id": "n",
+        "kind": "service",
+        "label": "Site internet",
+        "detail": "down for 2 hours"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Food bank server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Stock"
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "n"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "n"
+      },
+      {
+        "from": "n",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "t"
+    ]
+  }
+}

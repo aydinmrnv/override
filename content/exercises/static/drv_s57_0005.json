@@ -1,0 +1,77 @@
+{
+  "id": "drv_s57_0005",
+  "type": "driveAgent",
+  "unitId": "s57",
+  "concepts": [
+    "structured-output"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Structured outputs",
+      "url": "https://code.claude.com/docs/en/agent-sdk/structured-outputs"
+    },
+    {
+      "label": "Gemini API Docs: Structured outputs",
+      "url": "https://ai.google.dev/gemini-api/docs/structured-output"
+    }
+  ],
+  "explanation": "A second try helps when the model can fix its mistake. It cannot help when the facts are missing.",
+  "payload": {
+    "task": "A tenant writes: \"Top floor, flat 14, the oven is dead.\"",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "{ \"device\": \"oven\", \"floor\": 14 }\ncheck failed: floor must be 0 to 8"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Save it. The worker will find the right door.",
+            "reply": "The worker looks for floor 14 in a house that ends at floor 8."
+          },
+          {
+            "text": "Ask again, and include the error: \"floor must be 0 to 8\".",
+            "reply": "Now the model knows what was wrong. It answers: floor 8."
+          },
+          {
+            "text": "Send the same request again and again until the check passes.",
+            "reply": "It may read \"14\" the same way each time, and you pay for every try."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Another message failed the check twice."
+          },
+          {
+            "kind": "output",
+            "text": "\"It is broken again!!\""
+          }
+        ],
+        "question": "There is no device and no floor in it. What now?",
+        "choices": [
+          {
+            "text": "Save it as \"oven, floor 0\", so that it is not lost.",
+            "reply": "A worker goes to a flat where nothing is broken."
+          },
+          {
+            "text": "Stop, and give the message to a person.",
+            "reply": "A person calls the tenant. It takes two minutes."
+          },
+          {
+            "text": "Ask the model 20 more times.",
+            "reply": "The message still does not say what is broken."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

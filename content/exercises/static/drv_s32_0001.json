@@ -1,0 +1,81 @@
+{
+  "id": "drv_s32_0001",
+  "type": "driveAgent",
+  "unitId": "s32",
+  "concepts": [
+    "relational-default"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    },
+    {
+      "label": "PostgreSQL Docs: JSON Types",
+      "url": "https://www.postgresql.org/docs/current/datatype-json.html"
+    },
+    {
+      "label": "18F Engineering Guide: Datastore selection",
+      "url": "https://guides.18f.org/engineering/tools/datastore-selection/"
+    }
+  ],
+  "explanation": "A few flexible fields are no reason for a new system. Start with one, and grow when you see a need.",
+  "payload": {
+    "task": "You plan an app for a vet with 3 clinics.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I suggest four different databases, so that we are ready for millions of users."
+          },
+          {
+            "kind": "output",
+            "text": "today: 90 visits a day"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No database yet. Keep the visits in the memory of the server.",
+            "reply": "The server restarts at night. All visits are gone."
+          },
+          {
+            "text": "Good idea. It is easier to add them now than later.",
+            "reply": "Four systems to back up, update, and learn, for 90 visits a day."
+          },
+          {
+            "text": "One relational database. We add another when a need shows up.",
+            "reply": "One system to look after. It handles 90 visits a day with ease."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Some pets have extra facts, such as a chip number or a special diet."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Use a JSON column for the extras that vary.",
+            "reply": "Name and owner stay normal columns. The extras sit beside them."
+          },
+          {
+            "text": "Refuse the extra facts, a table cannot hold them.",
+            "reply": "The vet needs to know that Rex must not eat chicken."
+          },
+          {
+            "text": "Then add a second database only for these extra facts.",
+            "reply": "Every pet page now reads two systems for two small facts."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "id": "rq_s61_0002",
+  "type": "runQuery",
+  "unitId": "s61",
+  "concepts": [
+    "model-routing"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "label": "OpenAI Docs: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "label": "OpenAI Docs: Latency optimization",
+      "url": "https://developers.openai.com/api/docs/guides/latency-optimization"
+    }
+  ],
+  "explanation": "Timetable and lost item pass. For refunds and complaints the cheap answers would be wrong too often.",
+  "payload": {
+    "prompt": "Test results: right answers out of 100. A kind of message may go to the small model if it gets at least 95 right. Complete the query.",
+    "tables": [
+      {
+        "name": "tests",
+        "columns": [
+          "kind",
+          "small",
+          "large"
+        ],
+        "rows": [
+          [
+            "timetable",
+            "96",
+            "97"
+          ],
+          [
+            "lost item",
+            "98",
+            "98"
+          ],
+          [
+            "refund",
+            "61",
+            "92"
+          ],
+          [
+            "complaint",
+            "74",
+            "90"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT kind FROM tests",
+      "WHERE {{0}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "large >= 90",
+          "small >= 95",
+          "small < 95",
+          "small < large"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "kind"
+        ],
+        "rows": [
+          [
+            "timetable"
+          ],
+          [
+            "lost item"
+          ],
+          [
+            "refund"
+          ],
+          [
+            "complaint"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "kind"
+        ],
+        "rows": [
+          [
+            "timetable"
+          ],
+          [
+            "lost item"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "kind"
+        ],
+        "rows": [
+          [
+            "refund"
+          ],
+          [
+            "complaint"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          3
+        ],
+        "columns": [
+          "kind"
+        ],
+        "rows": [
+          [
+            "timetable"
+          ],
+          [
+            "refund"
+          ],
+          [
+            "complaint"
+          ]
+        ]
+      }
+    ]
+  }
+}

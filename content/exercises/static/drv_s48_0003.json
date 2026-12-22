@@ -1,0 +1,81 @@
+{
+  "id": "drv_s48_0003",
+  "type": "driveAgent",
+  "unitId": "s48",
+  "concepts": [
+    "csrf"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Cross-site request forgery (CSRF)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF"
+    },
+    {
+      "label": "OWASP: Cross-Site Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "PortSwigger: Bypassing SameSite cookie restrictions",
+      "url": "https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions"
+    }
+  ],
+  "explanation": "Test it like an attacker would: from another site, with a logged-in browser. Then use two layers.",
+  "payload": {
+    "task": "You test the bike-sharing app with a small page on another site. The page sends a hidden form.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "form from other site\n  POST /account/email\n  -> 200, email changed"
+          },
+          {
+            "kind": "says",
+            "text": "But the server checks the login!"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Switch on the framework's CSRF token check.",
+            "reply": "The same test now gives 403. Our own form still works."
+          },
+          {
+            "text": "Ask for a longer password.",
+            "reply": "The attack never needed the password."
+          },
+          {
+            "text": "Then it is fine. The member is logged in.",
+            "reply": "That is the problem. The login came along by itself."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. I could also set the session cookie to SameSite=Lax. Do we need both?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Remove the token, and use only Lax.",
+            "reply": "Lax helps a lot, but it has gaps, such as GET addresses that change data."
+          },
+          {
+            "text": "No. Two protections could get in each other's way.",
+            "reply": "They work at different places. One is in the browser, one is on the server."
+          },
+          {
+            "text": "Yes, set it. Then one layer can fail.",
+            "reply": "A new form forgets the token. The cookie setting still stops the attack."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

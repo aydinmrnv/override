@@ -1,0 +1,3967 @@
+{
+  "formatVersion": 1,
+  "unitId": "s21",
+  "version": 1,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s21",
+      "order": 42,
+      "title": "Grow a system step by step",
+      "concepts": [
+        "single-server",
+        "separate-database",
+        "bottleneck",
+        "match-part-to-symptom",
+        "vertical-horizontal"
+      ],
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Backup and Restore",
+          "url": "https://www.postgresql.org/docs/16/backup.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Managing Kernel Resources",
+          "url": "https://www.postgresql.org/docs/current/kernel-resources.html"
+        },
+        {
+          "label": "OWASP: Database Security",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Connections and Authentication",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        },
+        {
+          "label": "Django Docs: Database access optimization",
+          "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        },
+        {
+          "label": "Brendan Gregg: The USE Method",
+          "url": "https://www.brendangregg.com/usemethod.html"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Azure Architecture: Design to scale out",
+          "url": "https://learn.microsoft.com/en-us/Azure/architecture/guide/design-principles/scale-out"
+        },
+        {
+          "label": "PostgreSQL Docs: Querying a Table",
+          "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Sorting Rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        },
+        {
+          "label": "PostgreSQL Docs: LIMIT and OFFSET",
+          "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Using EXPLAIN",
+          "url": "https://www.postgresql.org/docs/current/using-explain.html"
+        },
+        {
+          "label": "AWS Docs: What is Elastic Load Balancing?",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Azure Architecture: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        },
+        {
+          "label": "Azure Well-Architected: Reliable scaling",
+          "url": "https://learn.microsoft.com/azure/well-architected/reliability/scaling"
+        },
+        {
+          "label": "AWS Docs: Change the instance type",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/change-instance-type-of-ebs-backed-instance.html"
+        }
+      ],
+      "lessonIds": [
+        "s21-l01",
+        "s21-l02",
+        "s21-l03",
+        "s21-l04",
+        "s21-l05"
+      ],
+      "checkpointLessonId": "s21-cp",
+      "bossLessonId": "s21-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s21-boss",
+      "unitId": "s21",
+      "title": "A recipe goes on TV",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "AWS Docs: What is Elastic Load Balancing?",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+        },
+        {
+          "label": "Azure Architecture: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s21_0007"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0011"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0012"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s21_0006"
+        }
+      ]
+    },
+    {
+      "id": "s21-cp",
+      "unitId": "s21",
+      "title": "Checkpoint: Grow a system step by step",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Backup and Restore",
+          "url": "https://www.postgresql.org/docs/16/backup.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Managing Kernel Resources",
+          "url": "https://www.postgresql.org/docs/current/kernel-resources.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s21_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s21_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s21_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s21_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s21_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0006"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s21_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s21_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0007"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0010"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s21_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0009"
+        }
+      ]
+    },
+    {
+      "id": "s21-l01",
+      "unitId": "s21",
+      "title": "One machine does it all",
+      "step": "learnIdea",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Backup and Restore",
+          "url": "https://www.postgresql.org/docs/16/backup.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s21_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s21_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s21_0001"
+        }
+      ]
+    },
+    {
+      "id": "s21-l02",
+      "unitId": "s21",
+      "title": "Give the database its own machine",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "PostgreSQL Docs: Managing Kernel Resources",
+          "url": "https://www.postgresql.org/docs/current/kernel-resources.html"
+        },
+        {
+          "label": "OWASP: Database Security",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s21_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s21_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s21_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s21_0002"
+        }
+      ]
+    },
+    {
+      "id": "s21-l03",
+      "unitId": "s21",
+      "title": "Find the part that is full",
+      "step": "checkAI",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "Brendan Gregg: The USE Method",
+          "url": "https://www.brendangregg.com/usemethod.html"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Azure Architecture: Design to scale out",
+          "url": "https://learn.microsoft.com/en-us/Azure/architecture/guide/design-principles/scale-out"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s21_0003"
+        },
+        {
+          "kind": "teachCard",
+          "id": "tc_s21_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0006"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s21_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s21_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s21_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s21_0001"
+        }
+      ]
+    },
+    {
+      "id": "s21-l04",
+      "unitId": "s21",
+      "title": "Add the next part, not every part",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "AWS Docs: What is Elastic Load Balancing?",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s21_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0007"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0008"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s21_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s21_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s21_0003"
+        }
+      ]
+    },
+    {
+      "id": "s21-l05",
+      "unitId": "s21",
+      "title": "Bigger box or more boxes",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        },
+        {
+          "label": "Azure Well-Architected: Reliable scaling",
+          "url": "https://learn.microsoft.com/azure/well-architected/reliability/scaling"
+        },
+        {
+          "label": "AWS Docs: Change the instance type",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/change-instance-type-of-ebs-backed-instance.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s21_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0009"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s21_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s21_0010"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s21_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s21_0003"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ctx_s21_0001",
+      "type": "packContext",
+      "unitId": "s21",
+      "concepts": [
+        "bottleneck"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Brendan Gregg: The USE Method",
+          "url": "https://www.brendangregg.com/usemethod.html"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Azure Architecture: Design to scale out",
+          "url": "https://learn.microsoft.com/en-us/Azure/architecture/guide/design-principles/scale-out"
+        }
+      ],
+      "explanation": "Numbers per part, at the time of the problem, and what changed. That narrows it down quickly.",
+      "payload": {
+        "prompt": "Ask the agent to find the bottleneck. Pack the facts it needs.",
+        "unit": "lines",
+        "budget": 9,
+        "items": [
+          {
+            "id": "i6",
+            "title": "Every log line since January",
+            "detail": "Raw data",
+            "cost": 40,
+            "keep": "cut",
+            "why": "Far too much. Send the lines from 8:00 on Monday."
+          },
+          {
+            "id": "i3",
+            "title": "Fine until Monday, slow since then",
+            "detail": "When it began",
+            "cost": 1,
+            "keep": "must",
+            "why": "Points to what changed on Monday."
+          },
+          {
+            "id": "i5",
+            "title": "The app feels slow lately",
+            "detail": "A feeling",
+            "cost": 1,
+            "keep": "cut",
+            "why": "No part, no time, and no number to check."
+          },
+          {
+            "id": "i2",
+            "title": "Database: 100 of 100 connections used",
+            "detail": "Now",
+            "cost": 1,
+            "keep": "must",
+            "why": "A limit that the CPU number does not show."
+          },
+          {
+            "id": "i1",
+            "title": "CPU and memory of each part at 8:00",
+            "detail": "Now",
+            "cost": 3,
+            "keep": "must",
+            "why": "Shows which part is close to its limit."
+          },
+          {
+            "id": "i4",
+            "title": "Pages took 0.3 s, now they take 4 s",
+            "detail": "Before and after",
+            "cost": 1,
+            "keep": "ok",
+            "why": "Tells you later if the fix worked."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s21_0001",
+      "type": "driveAgent",
+      "unitId": "s21",
+      "concepts": [
+        "single-server"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Backup and Restore",
+          "url": "https://www.postgresql.org/docs/16/backup.html"
+        },
+        {
+          "label": "CISA: Back Up Business Data",
+          "url": "https://www.cisa.gov/back-business-data"
+        }
+      ],
+      "explanation": "Forty loans a day is little work for a computer. The real risk is losing the data, so put the backup somewhere else.",
+      "payload": {
+        "task": "The tool app opens to 300 neighbors next week. The agent asks how to run it.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I expect about 40 loans a day. Which setup should I prepare?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Five servers, so that we are ready if the whole city joins us.",
+                "reply": "You pay for five machines and look after them. Four do almost nothing."
+              },
+              {
+                "text": "One server. Send a backup to another machine every night.",
+                "reply": "Set up in an afternoon. If the disk breaks, you lose one day at most."
+              },
+              {
+                "text": "One server. Save the backup in a folder on that same server.",
+                "reply": "The disk breaks in May. The data and the backup are gone together."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s21_0002",
+      "type": "driveAgent",
+      "unitId": "s21",
+      "concepts": [
+        "separate-database"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OWASP: Database Security",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Backup and Restore",
+          "url": "https://www.postgresql.org/docs/16/backup.html"
+        }
+      ],
+      "explanation": "Close the door first. Delete the old copy when the numbers match and a backup exists.",
+      "payload": {
+        "task": "The agent moves the gym database.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The new database server has a public address, so the app can reach it from anywhere."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Good. A long password is enough protection for the data in it.",
+                "reply": "Strangers can now knock all day. One leaked password opens everything."
+              },
+              {
+                "text": "Keep it public, but use an unusual port number.",
+                "reply": "Programs that scan the internet try all the ports. They find it."
+              },
+              {
+                "text": "Use a private address, and let just the app server connect.",
+                "reply": "The app works as before. The internet cannot reach the database."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "old database: 48,210 bookings\nnew database: 48,196 bookings"
+              },
+              {
+                "kind": "says",
+                "text": "The app uses the new one. Can I delete the old one?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes, and ask members to book again if something is missing.",
+                "reply": "You had the data and threw it away."
+              },
+              {
+                "text": "No. Find the 14 missing bookings, and keep a backup.",
+                "reply": "They came in during the copy. You add them, check again, then delete."
+              },
+              {
+                "text": "Yes. 14 of 48,210 is a tiny part, and two databases cost more.",
+                "reply": "14 members arrive at a class and are not on the list."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s21_0003",
+      "type": "driveAgent",
+      "unitId": "s21",
+      "concepts": [
+        "bottleneck"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Design to scale out",
+          "url": "https://learn.microsoft.com/en-us/Azure/architecture/guide/design-principles/scale-out"
+        },
+        {
+          "label": "Brendan Gregg: The USE Method",
+          "url": "https://www.brendangregg.com/usemethod.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Using EXPLAIN",
+          "url": "https://www.postgresql.org/docs/current/using-explain.html"
+        }
+      ],
+      "explanation": "The numbers say where to look. Then look at the work itself, because wasted work is cheaper to remove than to feed.",
+      "payload": {
+        "task": "The agent wants to fix the slow bus app.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "app server  CPU 20%\ndatabase    CPU 97%"
+              },
+              {
+                "kind": "says",
+                "text": "I will add two more app servers."
+              }
+            ],
+            "choices": [
+              {
+                "text": "No. The database is full. Find what keeps it busy.",
+                "reply": "One query runs 900 times a minute and reads the whole table."
+              },
+              {
+                "text": "Good. Three app servers can do three times the work.",
+                "reply": "They wait for the same database. It is still at 97%, and pages are just as slow."
+              },
+              {
+                "text": "Restart both machines and see if the numbers go down.",
+                "reply": "Fast for two minutes. At 8:10 the database is at 97% again."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "That query reads 2,000,000 rows to find 12 bus stops."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Add three more machines tonight, each with a different job.",
+                "reply": "Something helped. You do not know what, and you have three more machines to run."
+              },
+              {
+                "text": "Make it read fewer rows. Then measure again.",
+                "reply": "It now reads 12 rows. The database drops to 20%, for no extra money."
+              },
+              {
+                "text": "Move the database to a machine that is four times as big.",
+                "reply": "It helps, and you pay four times as much for reading rows nobody needs."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s21_0004",
+      "type": "driveAgent",
+      "unitId": "s21",
+      "concepts": [
+        "match-part-to-symptom"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        }
+      ],
+      "explanation": "The same question all day fits a cache. After it helped, the next part can wait for the next symptom.",
+      "payload": {
+        "task": "The lesson app is slow.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "database  CPU 92%\ntop query: \"lesson of the day\"\n           3,000 times a minute"
+              },
+              {
+                "kind": "says",
+                "text": "I can add a cache, a replica, and a CDN tonight."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Just the cache for that query. Then we measure.",
+                "reply": "The answer is made once and used 3,000 times. The database is at 30%."
+              },
+              {
+                "text": "Just the CDN. It makes every kind of app faster.",
+                "reply": "The audio starts a bit sooner. The database is still at 92%."
+              },
+              {
+                "text": "Yes, all three. Then we are safe for a long time.",
+                "reply": "It is faster. You run three new parts and do not know which one helped."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "database  CPU 30%\nslowest page: 200 ms"
+              },
+              {
+                "kind": "says",
+                "text": "Shall I add the replica now?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes. We will need it one day anyway.",
+                "reply": "One more machine to pay for and watch, for a problem you do not have."
+              },
+              {
+                "text": "Not now. Warn me when the database passes 70%.",
+                "reply": "The numbers are fine. You get a message long before it is full."
+              },
+              {
+                "text": "No. And we can stop measuring, the problem is solved.",
+                "reply": "In spring the database fills up again. Your users tell you first."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s21_0005",
+      "type": "driveAgent",
+      "unitId": "s21",
+      "concepts": [
+        "vertical-horizontal"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Reliable scaling",
+          "url": "https://learn.microsoft.com/azure/well-architected/reliability/scaling"
+        },
+        {
+          "label": "AWS Docs: Change the instance type",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/change-instance-type-of-ebs-backed-instance.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Backup and Restore",
+          "url": "https://www.postgresql.org/docs/16/backup.html"
+        }
+      ],
+      "explanation": "A bigger machine is often the simple step for a database. Plan the short stop for a quiet hour.",
+      "payload": {
+        "task": "The one trail database is running out of memory.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "memory 85%, growing 3% a month\nmachine: size 2 of 10"
+              },
+              {
+                "kind": "says",
+                "text": "I can split the data over 6 databases, or move to size 3 with twice the memory."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Split it over 6. Then we never have to think about it again.",
+                "reply": "Weeks of work, and many searches now have to ask all six."
+              },
+              {
+                "text": "Do nothing until it is full, then we will see.",
+                "reply": "It fills up on the first sunny Saturday, with everyone watching."
+              },
+              {
+                "text": "Move to size 3. Splitting can wait.",
+                "reply": "Memory falls to 43%. You have a long time before the next step."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The change stops the database for about 5 minutes. Can I start now? It is Saturday, 11:00."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes, 5 minutes is short.",
+                "reply": "Thousands of hikers are on the trails without a map."
+              },
+              {
+                "text": "Tuesday at 04:00, with a fresh backup and a notice.",
+                "reply": "Four people see \"back in 5 minutes\". Nobody else notices."
+              },
+              {
+                "text": "Yes, but do not tell anyone, or people will complain.",
+                "reply": "They complain anyway, and now they also have no explanation."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s21_0006",
+      "type": "driveAgent",
+      "unitId": "s21",
+      "concepts": [
+        "match-part-to-symptom"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Docs: What is Elastic Load Balancing?",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+        },
+        {
+          "label": "Azure Architecture: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        }
+      ],
+      "explanation": "The full part has moved from the database to the app server. When the crowd leaves, check what is still worth paying for.",
+      "payload": {
+        "task": "Stage 3. The show is over, but people stay.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "database    CPU 25%\napp server  CPU 96%\npages: 5 seconds"
+              }
+            ],
+            "question": "What do you add?",
+            "choices": [
+              {
+                "text": "A bigger database machine, to be safe tonight.",
+                "reply": "It goes from 25% to 12%. The pages still take 5 seconds."
+              },
+              {
+                "text": "A second cache next to the first one.",
+                "reply": "The database has even less to do. The app server is still full."
+              },
+              {
+                "text": "A load balancer and a second app server.",
+                "reply": "Each app server is at 48%. Pages take 0.4 seconds."
+              }
+            ],
+            "answerIndex": 2
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "one week later, busiest hour\n2 app servers  CPU 6% each"
+              },
+              {
+                "kind": "says",
+                "text": "Everything is quiet. Should I change anything?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Add two more servers, in case the show is repeated.",
+                "reply": "You pay for four servers, and each one is 3% busy."
+              },
+              {
+                "text": "Move everything back to one machine, database too.",
+                "reply": "A risky move that saves little. App and database share one memory again."
+              },
+              {
+                "text": "Ask if we still need two. If we keep both, it is as a spare.",
+                "reply": "Now it is a decision: a second server costs money and covers for the first."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_s21_0001",
+      "type": "fillBlank",
+      "unitId": "s21",
+      "concepts": [
+        "vertical-horizontal"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        },
+        {
+          "label": "Azure Well-Architected: Reliable scaling",
+          "url": "https://learn.microsoft.com/azure/well-architected/reliability/scaling"
+        },
+        {
+          "label": "AWS Docs: Change the instance type",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/change-instance-type-of-ebs-backed-instance.html"
+        }
+      ],
+      "explanation": "Bigger is simple but ends at the biggest size. More can also survive the loss of one machine, if the rest have room.",
+      "payload": {
+        "prompt": "Complete the summary.",
+        "text": "Vertical scaling uses {{0}}. Horizontal scaling uses {{1}}, and {{2}} shares the requests between them.",
+        "blanks": [
+          {
+            "accepted": [
+              "a bigger machine"
+            ]
+          },
+          {
+            "accepted": [
+              "more machines"
+            ]
+          },
+          {
+            "accepted": [
+              "a load balancer"
+            ]
+          }
+        ],
+        "wordBank": [
+          "more machines",
+          "a longer queue",
+          "a load balancer",
+          "a bigger machine",
+          "a backup"
+        ]
+      }
+    },
+    {
+      "id": "mc_s21_0001",
+      "type": "multipleChoice",
+      "unitId": "s21",
+      "concepts": [
+        "single-server"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Backup and Restore",
+          "url": "https://www.postgresql.org/docs/16/backup.html"
+        }
+      ],
+      "explanation": "A full resource and slow pages show a real limit. Age and what others do say nothing about your load.",
+      "payload": {
+        "prompt": "Which is a good reason to add a second machine?",
+        "options": [
+          "Memory is 95% full at the busiest hour, and pages get slow",
+          "The app has been running on one server for a whole year now",
+          "Large companies run their apps on many servers"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s21_0002",
+      "type": "multipleChoice",
+      "unitId": "s21",
+      "concepts": [
+        "separate-database"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "explanation": "Each machine has its own job, so neither is a spare for the other. A spare would be a second database that is ready to take over.",
+      "payload": {
+        "prompt": "The gym now has two machines. The database machine stops. What happens?",
+        "options": [
+          "The app server takes over the database by itself",
+          "Nothing, because the other machine is still running",
+          "Bookings stop until it is back"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "mc_s21_0003",
+      "type": "multipleChoice",
+      "unitId": "s21",
+      "concepts": [
+        "match-part-to-symptom"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "AWS Docs: What is Elastic Load Balancing?",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+        }
+      ],
+      "explanation": "The app server is the full part, so share its work. The database has room, and listeners need their page now.",
+      "payload": {
+        "prompt": "The app server is at 95%. It builds a different page for each listener. The database is at 20%. What do you add?",
+        "options": [
+          "A read replica of the database",
+          "A queue in front of the pages",
+          "A load balancer and a second app server"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "rq_s21_0001",
+      "type": "runQuery",
+      "unitId": "s21",
+      "concepts": [
+        "bottleneck"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Querying a Table",
+          "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Sorting Rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        },
+        {
+          "label": "PostgreSQL Docs: LIMIT and OFFSET",
+          "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+        }
+      ],
+      "explanation": "At 8:00 the database is at 96%. The 99% at 3:00 is from the night, when no rider was waiting.",
+      "payload": {
+        "prompt": "The bus app is slow at 8:00. Find the part with the highest CPU at that hour.",
+        "tables": [
+          {
+            "name": "load_log",
+            "columns": [
+              "part",
+              "hour",
+              "cpu"
+            ],
+            "rows": [
+              [
+                "app",
+                "8",
+                "35"
+              ],
+              [
+                "database",
+                "8",
+                "96"
+              ],
+              [
+                "alerts",
+                "8",
+                "40"
+              ],
+              [
+                "app",
+                "3",
+                "5"
+              ],
+              [
+                "database",
+                "3",
+                "99"
+              ],
+              [
+                "alerts",
+                "3",
+                "10"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT part, cpu",
+          "FROM load_log",
+          "WHERE {{0}}",
+          "ORDER BY cpu {{1}}",
+          "LIMIT 1;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "cpu = 8",
+              "hour = 8",
+              "hour = 3"
+            ]
+          },
+          {
+            "options": [
+              "ASC",
+              "DESC"
+            ]
+          }
+        ],
+        "answer": [
+          1,
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "part",
+              "cpu"
+            ],
+            "rows": []
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "part",
+              "cpu"
+            ],
+            "rows": []
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "part",
+              "cpu"
+            ],
+            "rows": [
+              [
+                "app",
+                "35"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "part",
+              "cpu"
+            ],
+            "rows": [
+              [
+                "database",
+                "96"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              0
+            ],
+            "columns": [
+              "part",
+              "cpu"
+            ],
+            "rows": [
+              [
+                "app",
+                "5"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              1
+            ],
+            "columns": [
+              "part",
+              "cpu"
+            ],
+            "rows": [
+              [
+                "database",
+                "99"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s21_0001",
+      "type": "systemDesign",
+      "unitId": "s21",
+      "concepts": [
+        "single-server"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Backup and Restore",
+          "url": "https://www.postgresql.org/docs/16/backup.html"
+        }
+      ],
+      "explanation": "Three programs work together on one machine. The phone talks to the web server, not to the database.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "Mia borrows a drill. Tap the path of her request to the database and back.",
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Mia's phone"
+          },
+          {
+            "id": "w",
+            "kind": "gateway",
+            "label": "Web server",
+            "detail": "on the one machine"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "App code",
+            "detail": "on the one machine"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "on the one machine"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "w"
+          ],
+          [
+            "a"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "w"
+          },
+          {
+            "from": "w",
+            "to": "a"
+          },
+          {
+            "from": "a",
+            "to": "d"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Sends \"borrow the drill\""
+          },
+          {
+            "node": "w",
+            "note": "Takes the request"
+          },
+          {
+            "node": "a",
+            "note": "Checks that Mia may borrow"
+          },
+          {
+            "node": "d",
+            "note": "The drill is free: saves the loan"
+          },
+          {
+            "node": "a",
+            "note": "Gets \"saved\", writes the reply"
+          },
+          {
+            "node": "w",
+            "note": "Sends the reply"
+          },
+          {
+            "node": "p",
+            "note": "Shows \"The drill is yours\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s21_0002",
+      "type": "systemDesign",
+      "unitId": "s21",
+      "concepts": [
+        "single-server"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Backup and Restore",
+          "url": "https://www.postgresql.org/docs/16/backup.html"
+        }
+      ],
+      "explanation": "The programs share one CPU. Run the report at night, or move it to another machine.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Every evening at 18:00 all pages get slow. Tap the program that takes the CPU from the others.",
+        "facts": [
+          "All four programs run on one server"
+        ],
+        "nodes": [
+          {
+            "id": "w",
+            "kind": "gateway",
+            "label": "Web server",
+            "detail": "3% of the CPU"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "App code",
+            "detail": "6% of the CPU"
+          },
+          {
+            "id": "r",
+            "kind": "worker",
+            "label": "Daily report",
+            "detail": "88% of the CPU"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "3% of the CPU"
+          }
+        ],
+        "rows": [
+          [
+            "w"
+          ],
+          [
+            "a",
+            "r"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "w",
+            "to": "a"
+          },
+          {
+            "from": "a",
+            "to": "d"
+          },
+          {
+            "from": "r",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "sd_s21_0003",
+      "type": "systemDesign",
+      "unitId": "s21",
+      "concepts": [
+        "single-server"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Backup and Restore",
+          "url": "https://www.postgresql.org/docs/16/backup.html"
+        },
+        {
+          "label": "CISA: Back Up Business Data",
+          "url": "https://www.cisa.gov/back-business-data"
+        }
+      ],
+      "explanation": "A backup helps when it does not break together with the original. Test sometimes that you can restore it.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Tonight the disk of the server could break. Finish the design so that the loans survive.",
+        "facts": [
+          "The disk holds the app and the database",
+          "Losing one day of loans is acceptable"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Neighbors"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "The one server",
+            "detail": "app and database"
+          },
+          {
+            "id": "s1",
+            "label": "Where the copy goes",
+            "accepted": [
+              "away"
+            ],
+            "ifWrong": "There is no copy. When the disk breaks, every loan is gone.",
+            "ifWrongBy": [
+              {
+                "component": "same",
+                "note": "The copy sits on the disk that breaks. Both are lost."
+              },
+              {
+                "component": "mem",
+                "note": "Memory is emptied when the machine stops. The copy is gone too."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "mem",
+            "kind": "cache",
+            "label": "Memory of this server"
+          },
+          {
+            "id": "same",
+            "kind": "folder",
+            "label": "Folder on this server"
+          },
+          {
+            "id": "away",
+            "kind": "storage",
+            "label": "Storage elsewhere"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Borrow and return tools all day"
+          },
+          {
+            "node": "s",
+            "note": "Makes a copy at 02:00"
+          },
+          {
+            "node": "s1",
+            "note": "Keeps it on a different machine"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s21_0004",
+      "type": "systemDesign",
+      "unitId": "s21",
+      "concepts": [
+        "separate-database"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "OWASP: Database Security",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+        },
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        }
+      ],
+      "explanation": "Each program has its own machine now, and one narrow door leads to the data.",
+      "payload": {
+        "mode": "build",
+        "prompt": "The gym database moves to its own machine. Finish the design.",
+        "facts": [
+          "App and database must not share memory",
+          "The internet must not reach the database"
+        ],
+        "nodes": [
+          {
+            "id": "m",
+            "kind": "client",
+            "label": "Members"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "App server"
+          },
+          {
+            "id": "s1",
+            "label": "Who may connect",
+            "accepted": [
+              "fw"
+            ],
+            "ifWrong": "There is no rule, so nothing protects the database.",
+            "ifWrongBy": [
+              {
+                "component": "open",
+                "note": "Now strangers can reach the database and try passwords all night."
+              },
+              {
+                "component": "db",
+                "note": "The rule comes first. The database belongs behind it."
+              },
+              {
+                "component": "app",
+                "note": "A second app server does not decide who may connect."
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "Where the bookings live",
+            "accepted": [
+              "db"
+            ],
+            "ifWrong": "The bookings have no home.",
+            "ifWrongBy": [
+              {
+                "component": "app",
+                "note": "It runs app code. The bookings still have no home."
+              },
+              {
+                "component": "fw",
+                "note": "A firewall rule stores no bookings."
+              },
+              {
+                "component": "open",
+                "note": "A firewall rule stores no bookings."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "m"
+          ],
+          [
+            "a"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s2"
+          ]
+        ],
+        "links": [
+          {
+            "from": "m",
+            "to": "a"
+          },
+          {
+            "from": "a",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s2"
+          }
+        ],
+        "components": [
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Database server"
+          },
+          {
+            "id": "fw",
+            "kind": "gateway",
+            "label": "Allow the app server"
+          },
+          {
+            "id": "app",
+            "kind": "server",
+            "label": "Second app server"
+          },
+          {
+            "id": "open",
+            "kind": "gateway",
+            "label": "Allow everyone"
+          }
+        ],
+        "path": [
+          {
+            "node": "m",
+            "note": "Books the 18:00 class"
+          },
+          {
+            "node": "a",
+            "note": "Asks for the free places"
+          },
+          {
+            "node": "s1",
+            "note": "It is the app server: allowed"
+          },
+          {
+            "node": "s2",
+            "note": "Saves the booking"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s21_0005",
+      "type": "systemDesign",
+      "unitId": "s21",
+      "concepts": [
+        "separate-database"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "Django Docs: Database access optimization",
+          "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+        }
+      ],
+      "explanation": "400 trips of 1 ms are 400 ms. Let the app ask one question that returns the whole list.",
+      "payload": {
+        "mode": "find",
+        "prompt": "After the move, the class list takes 0.4 seconds longer. Tap the box to change.",
+        "facts": [
+          "One trip to the database takes 1 ms",
+          "The questions go one after another"
+        ],
+        "nodes": [
+          {
+            "id": "m",
+            "kind": "client",
+            "label": "Members"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "App server",
+            "detail": "asks 400 questions per page"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database server",
+            "detail": "10% busy, answers fast"
+          }
+        ],
+        "rows": [
+          [
+            "m"
+          ],
+          [
+            "a"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "m",
+            "to": "a"
+          },
+          {
+            "from": "a",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "sd_s21_0006",
+      "type": "systemDesign",
+      "unitId": "s21",
+      "concepts": [
+        "bottleneck"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Connections and Authentication",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        },
+        {
+          "label": "Brendan Gregg: The USE Method",
+          "url": "https://www.brendangregg.com/usemethod.html"
+        }
+      ],
+      "explanation": "The CPU looks fine, but every connection is taken. Find out who holds them open before you raise the limit.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Some riders get errors at 8:00. Tap the part that has reached a limit.",
+        "nodes": [
+          {
+            "id": "r",
+            "kind": "client",
+            "label": "Riders"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "App server",
+            "detail": "CPU 25%, memory 40%"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "CPU 20%, 100 of 100 lines"
+          },
+          {
+            "id": "m",
+            "kind": "service",
+            "label": "Map service",
+            "detail": "answers in 50 ms"
+          }
+        ],
+        "rows": [
+          [
+            "r"
+          ],
+          [
+            "a"
+          ],
+          [
+            "d",
+            "m"
+          ]
+        ],
+        "links": [
+          {
+            "from": "r",
+            "to": "a"
+          },
+          {
+            "from": "a",
+            "to": "d"
+          },
+          {
+            "from": "a",
+            "to": "m"
+          }
+        ],
+        "answerNodeIds": [
+          "d"
+        ]
+      }
+    },
+    {
+      "id": "sd_s21_0007",
+      "type": "systemDesign",
+      "unitId": "s21",
+      "concepts": [
+        "match-part-to-symptom"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        }
+      ],
+      "explanation": "The servers are not busy. The distance is the problem, so bring the files closer.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Listeners far away wait 6 seconds for the audio to start. Finish the design.",
+        "facts": [
+          "The audio is the same for every listener",
+          "App server and database are 20% busy"
+        ],
+        "nodes": [
+          {
+            "id": "l",
+            "kind": "client",
+            "label": "Listeners far away"
+          },
+          {
+            "id": "s1",
+            "label": "Close to the listeners",
+            "accepted": [
+              "cdn"
+            ],
+            "ifWrong": "Every file still travels around the world.",
+            "ifWrongBy": [
+              {
+                "component": "rep",
+                "note": "It copies database rows. The audio is not in the database."
+              },
+              {
+                "component": "lb",
+                "note": "It shares requests between servers. The files are still far away."
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "kind": "storage",
+            "label": "Audio files",
+            "detail": "in one country"
+          }
+        ],
+        "rows": [
+          [
+            "l"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s"
+          ]
+        ],
+        "links": [
+          {
+            "from": "l",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "rep",
+            "kind": "replica",
+            "label": "Read replica"
+          },
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN"
+          }
+        ],
+        "path": [
+          {
+            "node": "l",
+            "note": "Presses play"
+          },
+          {
+            "node": "s1",
+            "note": "Has a copy nearby"
+          },
+          {
+            "node": "l",
+            "note": "Hears the lesson at once"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s21_0008",
+      "type": "systemDesign",
+      "unitId": "s21",
+      "concepts": [
+        "match-part-to-symptom"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ],
+      "explanation": "Many different questions, and slightly old is fine: that fits a copy of the database.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Teachers search the lessons, and each search is different. The database CPU is at 97%. Finish the design.",
+        "facts": [
+          "95% of the work is reading",
+          "Results may be a few seconds old",
+          "Hardly any search is repeated"
+        ],
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "client",
+            "label": "Teachers"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "App server"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Main database",
+            "detail": "all changes"
+          },
+          {
+            "id": "s1",
+            "label": "Answers the searches",
+            "accepted": [
+              "rep"
+            ],
+            "ifWrong": "The main database still does every search.",
+            "ifWrongBy": [
+              {
+                "component": "cache",
+                "note": "Hardly any search is repeated, so the answer is rarely there."
+              },
+              {
+                "component": "queue",
+                "note": "The teacher is waiting for the results now, not later."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "t"
+          ],
+          [
+            "s"
+          ],
+          [
+            "d",
+            "s1"
+          ]
+        ],
+        "links": [
+          {
+            "from": "t",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "d"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "d",
+            "to": "s1",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "rep",
+            "kind": "replica",
+            "label": "Read replica"
+          },
+          {
+            "id": "queue",
+            "kind": "queue",
+            "label": "Queue"
+          }
+        ],
+        "path": [
+          {
+            "node": "t",
+            "note": "Searches \"past tense, level 2\""
+          },
+          {
+            "node": "s",
+            "note": "This one just reads"
+          },
+          {
+            "node": "s1",
+            "note": "Finds 14 lessons"
+          },
+          {
+            "node": "s",
+            "note": "Builds the page"
+          },
+          {
+            "node": "t",
+            "note": "Sees the list"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s21_0009",
+      "type": "systemDesign",
+      "unitId": "s21",
+      "concepts": [
+        "vertical-horizontal"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        },
+        {
+          "label": "AWS Docs: What is Elastic Load Balancing?",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+        }
+      ],
+      "explanation": "Extra machines can come and go with the crowd. That is the strength of horizontal scaling.",
+      "payload": {
+        "mode": "build",
+        "prompt": "A trail map app is quiet on weekdays and full on weekends. Finish the design.",
+        "facts": [
+          "5 quiet days, 2 busy days",
+          "Pay for the extra power on busy days only"
+        ],
+        "nodes": [
+          {
+            "id": "h",
+            "kind": "client",
+            "label": "Hikers"
+          },
+          {
+            "id": "s1",
+            "label": "Shares the hikers",
+            "accepted": [
+              "lb"
+            ],
+            "ifWrong": "All hikers go to server A, and the extra power stays unused.",
+            "ifWrongBy": [
+              {
+                "component": "q",
+                "note": "Hikers wait in a line for a map they need now."
+              },
+              {
+                "component": "big",
+                "note": "One big server cannot send hikers to the others."
+              },
+              {
+                "component": "extra",
+                "note": "This server does not share requests between machines."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Server A",
+            "detail": "always on"
+          },
+          {
+            "id": "s2",
+            "label": "Power for the weekend",
+            "accepted": [
+              "extra"
+            ],
+            "ifWrong": "On Saturday, server A is alone and full.",
+            "ifWrongBy": [
+              {
+                "component": "big",
+                "note": "It is strong enough, but you also pay for it on five quiet days."
+              },
+              {
+                "component": "q",
+                "note": "A queue adds no power. The maps still have to be sent."
+              },
+              {
+                "component": "lb",
+                "note": "It shares work, but there is no second server to share with."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "h"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "a",
+            "s2"
+          ]
+        ],
+        "links": [
+          {
+            "from": "h",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "a"
+          },
+          {
+            "from": "s1",
+            "to": "s2",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "extra",
+            "kind": "server",
+            "label": "Same server, Sat and Sun"
+          },
+          {
+            "id": "big",
+            "kind": "server",
+            "label": "Bigger server, all week"
+          },
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue"
+          }
+        ],
+        "path": [
+          {
+            "node": "h",
+            "note": "Open the map on Saturday"
+          },
+          {
+            "node": "s1",
+            "note": "Two servers are on: picks one"
+          },
+          {
+            "node": "s2",
+            "note": "Sends the map"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s21_0010",
+      "type": "systemDesign",
+      "unitId": "s21",
+      "concepts": [
+        "vertical-horizontal"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Design to scale out",
+          "url": "https://learn.microsoft.com/en-us/Azure/architecture/guide/design-principles/scale-out"
+        }
+      ],
+      "explanation": "Twice the hikers means about twice the questions: 65% would become 130%. The app servers stay near 60%.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Twice as many hikers will come, and you double the app servers. Nothing else changes. Tap the part that will be too small.",
+        "facts": [
+          "Twice the hikers makes twice the work for each part"
+        ],
+        "nodes": [
+          {
+            "id": "l",
+            "kind": "loadBalancer",
+            "label": "Load balancer",
+            "detail": "10% busy"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "App servers",
+            "detail": "60% busy, will be doubled"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "65% busy"
+          },
+          {
+            "id": "s",
+            "kind": "storage",
+            "label": "Map pictures",
+            "detail": "15% busy"
+          }
+        ],
+        "rows": [
+          [
+            "l"
+          ],
+          [
+            "a"
+          ],
+          [
+            "d",
+            "s"
+          ]
+        ],
+        "links": [
+          {
+            "from": "l",
+            "to": "a"
+          },
+          {
+            "from": "a",
+            "to": "d"
+          },
+          {
+            "from": "a",
+            "to": "s"
+          }
+        ],
+        "answerNodeIds": [
+          "d"
+        ]
+      }
+    },
+    {
+      "id": "sd_s21_0011",
+      "type": "systemDesign",
+      "unitId": "s21",
+      "concepts": [
+        "match-part-to-symptom"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "PostgreSQL Docs: Managing Kernel Resources",
+          "url": "https://www.postgresql.org/docs/current/kernel-resources.html"
+        }
+      ],
+      "explanation": "The database takes 6 of the 8 GB. On its own machine it can grow, and the app code gets room.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Stage 1, this afternoon. The one server has no free memory. Tap the program that should get its own machine.",
+        "facts": [
+          "All three programs share one machine"
+        ],
+        "nodes": [
+          {
+            "id": "w",
+            "kind": "gateway",
+            "label": "Web server",
+            "detail": "0.3 of 8 GB memory"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "App code",
+            "detail": "1.5 of 8 GB memory"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "6 of 8 GB memory"
+          }
+        ],
+        "rows": [
+          [
+            "w"
+          ],
+          [
+            "a"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "w",
+            "to": "a"
+          },
+          {
+            "from": "a",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "d"
+        ]
+      }
+    },
+    {
+      "id": "sd_s21_0012",
+      "type": "systemDesign",
+      "unitId": "s21",
+      "concepts": [
+        "match-part-to-symptom"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        }
+      ],
+      "explanation": "Two symptoms, two parts: files go to the CDN, the repeated question to the cache.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Stage 2, 20:20. Everyone opens the same recipe. Finish the design.",
+        "facts": [
+          "The recipe photos fill the app server's network",
+          "The database gets one question 5,000 times a minute"
+        ],
+        "nodes": [
+          {
+            "id": "v",
+            "kind": "client",
+            "label": "TV viewers"
+          },
+          {
+            "id": "s1",
+            "label": "For the photos",
+            "accepted": [
+              "cdn"
+            ],
+            "ifWrong": "The app server sends every photo itself, and its network stays full.",
+            "ifWrongBy": [
+              {
+                "component": "cache",
+                "note": "It saves database work. The app server still sends every photo."
+              },
+              {
+                "component": "queue",
+                "note": "Viewers want to see the photos now, not in ten minutes."
+              },
+              {
+                "component": "more",
+                "note": "It holds no photos, and nobody asked it anything."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "App server"
+          },
+          {
+            "id": "s2",
+            "label": "For the same question",
+            "accepted": [
+              "cache"
+            ],
+            "ifWrong": "The database answers the same question 5,000 times a minute.",
+            "ifWrongBy": [
+              {
+                "component": "cdn",
+                "note": "It delivers files near the viewers. This question is asked by the app server."
+              },
+              {
+                "component": "queue",
+                "note": "A line makes viewers wait and does not remove any question."
+              },
+              {
+                "component": "more",
+                "note": "It is empty, so it cannot answer."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "97% busy"
+          }
+        ],
+        "rows": [
+          [
+            "v"
+          ],
+          [
+            "s1",
+            "a"
+          ],
+          [
+            "s2",
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "v",
+            "to": "s1"
+          },
+          {
+            "from": "v",
+            "to": "a"
+          },
+          {
+            "from": "s1",
+            "to": "a",
+            "dashed": true
+          },
+          {
+            "from": "a",
+            "to": "s2"
+          },
+          {
+            "from": "a",
+            "to": "d",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "queue",
+            "kind": "queue",
+            "label": "Queue"
+          },
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN"
+          },
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "more",
+            "kind": "server",
+            "label": "Second database, empty"
+          }
+        ],
+        "path": [
+          {
+            "node": "v",
+            "note": "Opens the recipe"
+          },
+          {
+            "node": "a",
+            "note": "Needs the recipe text"
+          },
+          {
+            "node": "s2",
+            "note": "Has it ready from a moment ago"
+          },
+          {
+            "node": "a",
+            "note": "Sends the page"
+          },
+          {
+            "node": "v",
+            "note": "Now loads the photos"
+          },
+          {
+            "node": "s1",
+            "note": "Sends copies from nearby"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s21_0001",
+      "type": "teachCard",
+      "unitId": "s21",
+      "concepts": [
+        "single-server"
+      ],
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "Martin Fowler: Monolith First",
+          "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Backup and Restore",
+          "url": "https://www.postgresql.org/docs/16/backup.html"
+        },
+        {
+          "label": "CISA: Back Up Business Data",
+          "url": "https://www.cisa.gov/back-business-data"
+        }
+      ],
+      "payload": {
+        "title": "Start with one server",
+        "body": "A server is a computer that answers requests from phones and browsers. For a new, small app, one server is often enough, and it can run every part of the app.",
+        "steps": [
+          {
+            "text": "Neighbors use an app to borrow tools. One server runs three programs: the web server takes requests, the app code applies your rules, the database keeps the data.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "p",
+                  "kind": "client",
+                  "label": "Phone"
+                },
+                {
+                  "id": "w",
+                  "kind": "gateway",
+                  "label": "Web server",
+                  "detail": "on the one machine"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "App code",
+                  "detail": "on the one machine"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Database",
+                  "detail": "on the one machine"
+                }
+              ],
+              "rows": [
+                [
+                  "p"
+                ],
+                [
+                  "w"
+                ],
+                [
+                  "a"
+                ],
+                [
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "p",
+                  "to": "w"
+                },
+                {
+                  "from": "w",
+                  "to": "a"
+                },
+                {
+                  "from": "a",
+                  "to": "d"
+                }
+              ],
+              "active": [
+                "w",
+                "a",
+                "d"
+              ]
+            }
+          },
+          {
+            "text": "The programs share the CPU, which does the work, and the memory, which is their working space. If one takes most of it, the others get slow.",
+            "chart": {
+              "kind": "parts",
+              "title": "Memory on one server",
+              "unit": "GB",
+              "labels": [
+                "Database",
+                "App code",
+                "Web server",
+                "Free"
+              ],
+              "series": [
+                {
+                  "values": [
+                    3,
+                    2,
+                    1,
+                    2
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "Why start here? There is one machine to set up, pay for, and check. You learn what people want before you build more."
+          },
+          {
+            "text": "The weak spot: if this machine breaks, the app stops and its data may be lost. Keep a backup, a saved copy of the data, on another machine.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "The one server"
+                },
+                {
+                  "id": "b",
+                  "kind": "storage",
+                  "label": "Backup elsewhere",
+                  "detail": "new copy every night"
+                }
+              ],
+              "rows": [
+                [
+                  "s"
+                ],
+                [
+                  "b"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "s",
+                  "to": "b",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "b"
+              ]
+            }
+          },
+          {
+            "text": "Check the busiest hour each week. Add machines when a number says you are close to a limit, not because of the app's age.",
+            "chart": {
+              "kind": "bar",
+              "title": "How full at the busiest hour",
+              "unit": "%",
+              "labels": [
+                "CPU",
+                "Memory",
+                "Disk"
+              ],
+              "series": [
+                {
+                  "values": [
+                    12,
+                    45,
+                    20
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s21_0002",
+      "type": "teachCard",
+      "unitId": "s21",
+      "concepts": [
+        "separate-database"
+      ],
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "PostgreSQL Docs: Managing Kernel Resources",
+          "url": "https://www.postgresql.org/docs/current/kernel-resources.html"
+        },
+        {
+          "label": "OWASP: Database Security",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+        }
+      ],
+      "payload": {
+        "title": "Two programs, two machines",
+        "body": "When app and database fight for one machine, giving the database its own is a common next step. The app still needs both machines: if the database machine stops, bookings stop.",
+        "steps": [
+          {
+            "text": "A gym app runs on one server with 8 GB of memory. Nothing is free. When memory runs out, the machine gets very slow, or the system stops a program.",
+            "chart": {
+              "kind": "parts",
+              "title": "Memory on the shared server",
+              "unit": "GB",
+              "labels": [
+                "Database",
+                "App code",
+                "System"
+              ],
+              "series": [
+                {
+                  "values": [
+                    5,
+                    2.5,
+                    0.5
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "Now the database moves out. Each program has its own CPU and memory, and you can make just one of the two machines bigger.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "m",
+                  "kind": "client",
+                  "label": "Members"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "App server"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Database server"
+                }
+              ],
+              "rows": [
+                [
+                  "m"
+                ],
+                [
+                  "a"
+                ],
+                [
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "m",
+                  "to": "a"
+                },
+                {
+                  "from": "a",
+                  "to": "d"
+                }
+              ],
+              "active": [
+                "d"
+              ]
+            }
+          },
+          {
+            "text": "The app must know the new place. \"localhost\" means \"this same machine\", so that setting has to change.",
+            "code": [
+              "// before",
+              "connect(\"localhost\");",
+              "// after",
+              "connect(\"db.internal\");"
+            ],
+            "highlight": [
+              3
+            ]
+          },
+          {
+            "text": "Put the database on a private network, which the internet cannot reach. A firewall decides who may connect: here, just the app server.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "i",
+                  "kind": "client",
+                  "label": "Internet"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "App server"
+                },
+                {
+                  "id": "f",
+                  "kind": "gateway",
+                  "label": "Firewall",
+                  "detail": "lets in the app server"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Database server",
+                  "detail": "private network"
+                }
+              ],
+              "rows": [
+                [
+                  "i"
+                ],
+                [
+                  "a"
+                ],
+                [
+                  "f"
+                ],
+                [
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "i",
+                  "to": "a"
+                },
+                {
+                  "from": "a",
+                  "to": "f"
+                },
+                {
+                  "from": "f",
+                  "to": "d"
+                }
+              ],
+              "active": [
+                "f"
+              ]
+            }
+          },
+          {
+            "text": "The cost: each question to the database now travels over the network. One trip is short, but hundreds of small ones add up.",
+            "chart": {
+              "kind": "bar",
+              "title": "Travel time per page",
+              "unit": "ms",
+              "labels": [
+                "5 questions",
+                "400 questions"
+              ],
+              "series": [
+                {
+                  "values": [
+                    5,
+                    400
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "Questions x 1 ms per trip, one after another. The 1 ms is an example."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s21_0003",
+      "type": "teachCard",
+      "unitId": "s21",
+      "concepts": [
+        "bottleneck"
+      ],
+      "basedOn": [
+        {
+          "label": "Brendan Gregg: The USE Method",
+          "url": "https://www.brendangregg.com/usemethod.html"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Azure Architecture: Design to scale out",
+          "url": "https://learn.microsoft.com/en-us/Azure/architecture/guide/design-principles/scale-out"
+        },
+        {
+          "label": "PostgreSQL Docs: Connections and Authentication",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        }
+      ],
+      "payload": {
+        "title": "Find the bottleneck first",
+        "body": "The bottleneck is the part that reaches its limit first and holds back the rest. Making a different part bigger does not help.",
+        "steps": [
+          {
+            "text": "A bus app is slow at 8:00. The app server has room, the database has none. More app servers would just send it more work.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "r",
+                  "kind": "client",
+                  "label": "Riders"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "App server",
+                  "detail": "CPU 30%"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Database",
+                  "detail": "CPU 98%"
+                }
+              ],
+              "rows": [
+                [
+                  "r"
+                ],
+                [
+                  "a"
+                ],
+                [
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "r",
+                  "to": "a"
+                },
+                {
+                  "from": "a",
+                  "to": "d"
+                }
+              ],
+              "active": [
+                "d"
+              ]
+            }
+          },
+          {
+            "text": "Look at these four numbers first. Disk and network can fill up too.",
+            "table": {
+              "columns": [
+                "Number",
+                "What it tells you"
+              ],
+              "rows": [
+                [
+                  "CPU",
+                  "How busy the machine is"
+                ],
+                [
+                  "Memory",
+                  "How much working space is used"
+                ],
+                [
+                  "Connections",
+                  "How many open lines are taken"
+                ],
+                [
+                  "Queue length",
+                  "How many jobs are waiting"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "A queue is a line of waiting jobs. A short line is fine. A line that keeps growing means that work arrives faster than it is done.",
+            "chart": {
+              "kind": "line",
+              "title": "Jobs waiting",
+              "labels": [
+                "8:00",
+                "9:00",
+                "10:00",
+                "11:00"
+              ],
+              "xLabel": "Time",
+              "series": [
+                {
+                  "name": "Healthy",
+                  "values": [
+                    20,
+                    30,
+                    15,
+                    25
+                  ]
+                },
+                {
+                  "name": "Too slow",
+                  "values": [
+                    20,
+                    150,
+                    400,
+                    900
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "A database accepts a limited number of open connections. When all are taken, new requests wait or fail, even if the CPU is almost idle.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "App server"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Database",
+                  "detail": "CPU 15%, 100 of 100 lines"
+                }
+              ],
+              "rows": [
+                [
+                  "a"
+                ],
+                [
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "d"
+                }
+              ],
+              "active": [
+                "d"
+              ]
+            }
+          },
+          {
+            "text": "Change one thing, then measure again. Often a different part is now the first to fill up. Many systems get slow before they reach 100%.",
+            "flow": {
+              "items": [
+                "Read the numbers",
+                "Pick the full part",
+                "Change one thing",
+                "Measure again"
+              ],
+              "active": 1,
+              "loop": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s21_0004",
+      "type": "teachCard",
+      "unitId": "s21",
+      "concepts": [
+        "bottleneck"
+      ],
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Querying a Table",
+          "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Sorting Rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        },
+        {
+          "label": "PostgreSQL Docs: LIMIT and OFFSET",
+          "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+        }
+      ],
+      "payload": {
+        "title": "Ask the numbers with SQL",
+        "body": "Monitoring numbers are often kept in a table. WHERE keeps the rows you want, ORDER BY with DESC puts the highest first, and LIMIT 1 keeps one row.",
+        "code": [
+          "SELECT part, memory",
+          "FROM load_log",
+          "WHERE hour = 17",
+          "ORDER BY memory DESC",
+          "LIMIT 1;"
+        ]
+      }
+    },
+    {
+      "id": "tc_s21_0005",
+      "type": "teachCard",
+      "unitId": "s21",
+      "concepts": [
+        "match-part-to-symptom"
+      ],
+      "basedOn": [
+        {
+          "label": "AWS Docs: What is Elastic Load Balancing?",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "payload": {
+        "title": "One symptom, one part",
+        "body": "Each part solves a certain problem. It also costs money and can break, so add one, then measure again.",
+        "steps": [
+          {
+            "text": "A language school has an app with audio lessons. These are the parts it could add, and the symptom each one fits.",
+            "table": {
+              "columns": [
+                "Symptom",
+                "Part"
+              ],
+              "rows": [
+                [
+                  "App server is full",
+                  "Load balancer, 2nd server"
+                ],
+                [
+                  "Same question all day",
+                  "Cache"
+                ],
+                [
+                  "Files slow far away",
+                  "CDN"
+                ],
+                [
+                  "User waits for slow work",
+                  "Queue and worker"
+                ],
+                [
+                  "Many different reads",
+                  "Read replica"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "A cache keeps an answer ready to use again. A CDN keeps copies of files, such as audio, on servers near the listeners.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "l",
+                  "kind": "client",
+                  "label": "Listener in Chile"
+                },
+                {
+                  "id": "c",
+                  "kind": "cdn",
+                  "label": "CDN in Chile",
+                  "detail": "has a copy of the audio"
+                },
+                {
+                  "id": "s",
+                  "kind": "storage",
+                  "label": "Audio files in Spain"
+                }
+              ],
+              "rows": [
+                [
+                  "l"
+                ],
+                [
+                  "c"
+                ],
+                [
+                  "s"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "l",
+                  "to": "c"
+                },
+                {
+                  "from": "c",
+                  "to": "s",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "c"
+              ]
+            }
+          },
+          {
+            "text": "A load balancer shares the requests between app servers that all do the same job.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "l",
+                  "kind": "client",
+                  "label": "Listeners"
+                },
+                {
+                  "id": "b",
+                  "kind": "loadBalancer",
+                  "label": "Load balancer"
+                },
+                {
+                  "id": "x",
+                  "kind": "server",
+                  "label": "App server 1"
+                },
+                {
+                  "id": "y",
+                  "kind": "server",
+                  "label": "App server 2"
+                }
+              ],
+              "rows": [
+                [
+                  "l"
+                ],
+                [
+                  "b"
+                ],
+                [
+                  "x",
+                  "y"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "l",
+                  "to": "b"
+                },
+                {
+                  "from": "b",
+                  "to": "x"
+                },
+                {
+                  "from": "b",
+                  "to": "y"
+                }
+              ],
+              "active": [
+                "b"
+              ]
+            }
+          },
+          {
+            "text": "A queue holds slow jobs. The user gets an answer now, and a worker, a program in the background, does the job later.",
+            "sequence": {
+              "actors": [
+                "Teacher",
+                "App",
+                "Worker"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Upload a lesson"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "Job for the transcript, via the queue"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "Saved",
+                  "dashed": true
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "Done, 40 s later",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "A read replica is a copy of the database that answers questions. New data goes to the main database, and the copy is often slightly behind.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "App server"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Main database",
+                  "detail": "all changes"
+                },
+                {
+                  "id": "r",
+                  "kind": "replica",
+                  "label": "Read replica",
+                  "detail": "questions"
+                }
+              ],
+              "rows": [
+                [
+                  "s"
+                ],
+                [
+                  "d",
+                  "r"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "s",
+                  "to": "d"
+                },
+                {
+                  "from": "s",
+                  "to": "r"
+                },
+                {
+                  "from": "d",
+                  "to": "r",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "r"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s21_0006",
+      "type": "teachCard",
+      "unitId": "s21",
+      "concepts": [
+        "vertical-horizontal"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        },
+        {
+          "label": "Azure Well-Architected: Reliable scaling",
+          "url": "https://learn.microsoft.com/azure/well-architected/reliability/scaling"
+        },
+        {
+          "label": "AWS Docs: Change the instance type",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/change-instance-type-of-ebs-backed-instance.html"
+        },
+        {
+          "label": "AWS Docs: What is Elastic Load Balancing?",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+        }
+      ],
+      "payload": {
+        "title": "Two ways to add power",
+        "body": "When a machine is full, you can move to a bigger one or add more of them. Both are normal, and many systems use both.",
+        "steps": [
+          {
+            "text": "Vertical scaling: a bigger machine. The code can usually stay the same. But a biggest size exists, and it is still one machine that can fail.",
+            "flow": {
+              "items": [
+                "4 CPU cores",
+                "8 CPU cores",
+                "16 CPU cores",
+                "Biggest size on offer"
+              ],
+              "active": 3
+            }
+          },
+          {
+            "text": "The change often needs a short stop. Many databases grow this way first, because one database that takes all changes is hard to split.",
+            "sequence": {
+              "actors": [
+                "You",
+                "Machine"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Stop"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Change to the bigger size"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Start"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "Back after a few minutes",
+                  "dashed": true
+                }
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Horizontal scaling: more machines, and a load balancer that shares the requests between them. If one stops, the others go on, if they have room for its share.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "h",
+                  "kind": "client",
+                  "label": "Hikers"
+                },
+                {
+                  "id": "l",
+                  "kind": "loadBalancer",
+                  "label": "Load balancer"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "Server A"
+                },
+                {
+                  "id": "b",
+                  "kind": "server",
+                  "label": "Server B"
+                },
+                {
+                  "id": "c",
+                  "kind": "server",
+                  "label": "Server C"
+                }
+              ],
+              "rows": [
+                [
+                  "h"
+                ],
+                [
+                  "l"
+                ],
+                [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "h",
+                  "to": "l"
+                },
+                {
+                  "from": "l",
+                  "to": "a"
+                },
+                {
+                  "from": "l",
+                  "to": "b"
+                },
+                {
+                  "from": "l",
+                  "to": "c"
+                }
+              ],
+              "active": [
+                "a",
+                "b",
+                "c"
+              ]
+            }
+          },
+          {
+            "text": "More machines can follow the crowd. A trail map app needs 2 servers on quiet days and 6 on the weekend.",
+            "chart": {
+              "kind": "bar",
+              "title": "Server days to pay for in one week",
+              "labels": [
+                "6 servers all week",
+                "Follow the crowd"
+              ],
+              "series": [
+                {
+                  "values": [
+                    42,
+                    22
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "6 x 7 = 42. And 2 x 5 quiet days + 6 x 2 weekend days = 22."
+            }
+          },
+          {
+            "text": "More app servers can send more questions to the database. So check the next part before you add them.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "l",
+                  "kind": "loadBalancer",
+                  "label": "Load balancer"
+                },
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "App servers",
+                  "detail": "now twice as many"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Database",
+                  "detail": "up to twice the work"
+                }
+              ],
+              "rows": [
+                [
+                  "l"
+                ],
+                [
+                  "a"
+                ],
+                [
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "l",
+                  "to": "a"
+                },
+                {
+                  "from": "a",
+                  "to": "d"
+                }
+              ],
+              "active": [
+                "d"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s21_0007",
+      "type": "teachCard",
+      "unitId": "s21",
+      "concepts": [
+        "match-part-to-symptom"
+      ],
+      "basedOn": [
+        {
+          "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+          "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+        },
+        {
+          "label": "MDN: CDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+        },
+        {
+          "label": "Azure Architecture: Cache-Aside pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+        },
+        {
+          "label": "AWS Docs: What is Elastic Load Balancing?",
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+        },
+        {
+          "label": "Azure Architecture: Autoscaling",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+        }
+      ],
+      "payload": {
+        "title": "Tonight at 20:15",
+        "body": "A cooking show will present your recipe app. Today it runs on one server. You grow it in three stages, and each time you read the numbers first."
+      }
+    },
+    {
+      "id": "ttl_s21_0001",
+      "type": "tapTheLine",
+      "unitId": "s21",
+      "concepts": [
+        "separate-database"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Connections and Authentication",
+          "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+        }
+      ],
+      "explanation": "\"localhost\" means this same machine. Use the private address of the database server instead.",
+      "payload": {
+        "prompt": "The database has moved to another machine. Tap the line that still looks for it on this one.",
+        "code": [
+          "const port = 8080;",
+          "const name = \"gym\";",
+          "const host = \"localhost\";",
+          "connect(host, name);"
+        ],
+        "answerLines": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "ttp_s21_0001",
+      "type": "tapThePart",
+      "unitId": "s21",
+      "concepts": [
+        "bottleneck"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Brendan Gregg: The USE Method",
+          "url": "https://www.brendangregg.com/usemethod.html"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Azure Architecture: Design to scale out",
+          "url": "https://learn.microsoft.com/en-us/Azure/architecture/guide/design-principles/scale-out"
+        }
+      ],
+      "explanation": "The line of waiting alerts keeps growing, so work arrives faster than it is done. The others are steady and have room.",
+      "payload": {
+        "prompt": "Tap the number that shows a part falling behind.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "App server: CPU 35%, same as last week",
+            "role": "source"
+          },
+          {
+            "id": "s2",
+            "text": "Database: memory 60%, not growing",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Alerts waiting: 40 at 8:00, 9,000 at 10:00",
+            "role": "source",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Disk: 30% full",
+            "role": "source",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s3"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_s21_0002",
+      "type": "tapThePart",
+      "unitId": "s21",
+      "concepts": [
+        "match-part-to-symptom"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        }
+      ],
+      "explanation": "Nobody needs the transcript in that second. Save the upload, answer, and let a worker write it.",
+      "payload": {
+        "prompt": "Tap the symptom that a queue and a worker solve.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Listeners far away wait for the audio",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Upload waits 40 seconds for a transcript",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "The database gets the same question all day",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Both app servers are at 95%, building pages",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_s21_0003",
+      "type": "tapThePart",
+      "unitId": "s21",
+      "concepts": [
+        "vertical-horizontal"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Reliable scaling",
+          "url": "https://learn.microsoft.com/azure/well-architected/reliability/scaling"
+        },
+        {
+          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+        }
+      ],
+      "explanation": "The other jobs do not depend on each other, so any machine can take one. Changes to the same data have to agree.",
+      "payload": {
+        "prompt": "Tap the job that is hardest to spread over more machines.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Making small previews of trail photos",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Building the page of a trail",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "One database that takes every change",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Sending map pictures to phones",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s3"
+        ],
+        "allowsMultiple": false
+      }
+    }
+  ]
+}

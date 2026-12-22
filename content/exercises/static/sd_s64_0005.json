@@ -1,0 +1,78 @@
+{
+  "id": "sd_s64_0005",
+  "type": "systemDesign",
+  "unitId": "s64",
+  "concepts": [
+    "error-messages"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "V8 Docs: Stack trace API",
+      "url": "https://v8.dev/docs/stack-trace-api"
+    },
+    {
+      "label": "MDN: What went wrong? Troubleshooting JavaScript",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/What_went_wrong"
+    }
+  ],
+  "explanation": "The top \"at\" line names prices.js, line 2. The line below it shows how the program got there: from shop.js.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Tap the file where the program stopped.",
+    "facts": [
+      "TypeError: Cannot read properties of undefined (reading 'toFixed')",
+      "at addTax (prices.js:2:16)",
+      "at shop.js:3:15"
+    ],
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "folder",
+        "label": "my-shop"
+      },
+      {
+        "id": "s",
+        "kind": "file",
+        "label": "shop.js"
+      },
+      {
+        "id": "p",
+        "kind": "file",
+        "label": "prices.js"
+      },
+      {
+        "id": "r",
+        "kind": "file",
+        "label": "page.html"
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "s",
+        "p",
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "s"
+      },
+      {
+        "from": "m",
+        "to": "p"
+      },
+      {
+        "from": "m",
+        "to": "r"
+      }
+    ],
+    "answerNodeIds": [
+      "p"
+    ]
+  }
+}

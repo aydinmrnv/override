@@ -1,0 +1,130 @@
+{
+  "id": "tc_s47_0002",
+  "type": "teachCard",
+  "unitId": "s47",
+  "concepts": [
+    "sign-in-provider"
+  ],
+  "basedOn": [
+    {
+      "label": "Google for Developers: OpenID Connect",
+      "url": "https://developers.google.com/identity/openid-connect/openid-connect"
+    },
+    {
+      "label": "OWASP: Authentication",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+    }
+  ],
+  "payload": {
+    "title": "Borrow a login",
+    "body": "\"Sign in with ...\" lets people use an account they already have. The company behind that account is the provider. It checks the person, and your app never sees that password.",
+    "steps": [
+      {
+        "text": "First your server sends the browser to the provider. The person logs in there and agrees. The browser comes back with a code that is useful for a short time.",
+        "sequence": {
+          "actors": [
+            "Browser",
+            "Your server",
+            "Provider"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Sign in, please"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Go to the provider",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "Password, \"I agree\""
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "Go back, with code K9",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Then your server swaps the code for the person's details. It adds a secret that only your server and the provider know. So the code alone is not enough.",
+        "sequence": {
+          "actors": [
+            "Browser",
+            "Your server",
+            "Provider"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "I am back, code K9"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "K9 and our app secret"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "It is person 10982",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Welcome, here is your session",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Before the trip, your server saves a random value, called state, and sends it along. The same value must come back. If not, this browser may not have started the login.",
+        "flow": {
+          "items": [
+            "Save state x81",
+            "Trip to the provider",
+            "Comes back with x81?",
+            "Go on"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "You get a few facts about the person. Recognize them by provider and id together. An email address can change.",
+        "table": {
+          "columns": [
+            "You get",
+            "Example"
+          ],
+          "rows": [
+            [
+              "provider",
+              "accounts.example"
+            ],
+            [
+              "id",
+              "10982"
+            ],
+            [
+              "email",
+              "mia@mail.example"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "The names behind this: OAuth lets an app act with someone's permission, and OpenID Connect adds who the person is. Use a well-tested library for both."
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "sd_s22_0004",
+  "type": "systemDesign",
+  "unitId": "s22",
+  "concepts": [
+    "server-count"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Addressing Cascading Failures",
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+    }
+  ],
+  "explanation": "The database can do 500, and 600 will come. The whole chain is as fast as its smallest part.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The peak is 600 requests a second, and each request visits all three parts. Tap the part that is too small.",
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer",
+        "detail": "up to 10,000 a second"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "6 app servers",
+        "detail": "together 840 a second"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "up to 500 a second"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

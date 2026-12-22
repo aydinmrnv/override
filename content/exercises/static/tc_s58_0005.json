@@ -1,0 +1,108 @@
+{
+  "id": "tc_s58_0005",
+  "type": "teachCard",
+  "unitId": "s58",
+  "concepts": [
+    "durable-agents"
+  ],
+  "basedOn": [
+    {
+      "label": "Temporal Docs: Activity Definition",
+      "url": "https://docs.temporal.io/activity-definition"
+    },
+    {
+      "label": "Temporal: Idempotency and durable execution",
+      "url": "https://temporal.io/blog/idempotency-and-durable-execution"
+    },
+    {
+      "label": "OpenAI Agents SDK: Running agents",
+      "url": "https://openai.github.io/openai-agents-python/running_agents"
+    },
+    {
+      "label": "Stripe Docs: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    }
+  ],
+  "payload": {
+    "title": "Continue after a restart",
+    "body": "An agent run can take minutes or hours. In that time, a server may restart. Then everything that was only in memory is gone.",
+    "steps": [
+      {
+        "text": "So save each finished step with its result. This agent helps someone move house.",
+        "table": {
+          "name": "run_12",
+          "columns": [
+            "step",
+            "result"
+          ],
+          "rows": [
+            [
+              "plan",
+              "ok"
+            ],
+            [
+              "order_van",
+              "van 88, May 3"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "After a restart, load the saved steps and go on with the first one that is missing.",
+        "flow": {
+          "items": [
+            "Load saved steps",
+            "Skip finished ones",
+            "Continue"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "One gap remains. If the crash comes after the order but before the save, the step runs again.",
+        "sequence": {
+          "actors": [
+            "Agent",
+            "Van company",
+            "Saved steps"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Order a van"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "OK, van 88",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "(after the crash) Order a van"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "OK, van 89",
+              "dashed": true
+            }
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Send a key with the order that stays the same on every try. A service that supports such keys returns the first order and does not make a second one.",
+        "code": [
+          "key = runId + \":order_van\"",
+          "// run_12:order_van"
+        ]
+      },
+      {
+        "text": "Some services forget a key after a day or so, and some have no keys. Then look first: is the order already there? If you cannot tell, ask a person."
+      }
+    ]
+  }
+}

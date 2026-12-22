@@ -1,0 +1,121 @@
+{
+  "id": "tc_s41_0005",
+  "type": "teachCard",
+  "unitId": "s41",
+  "concepts": [
+    "rollback"
+  ],
+  "basedOn": [
+    {
+      "label": "Google Cloud: Reliable releases and rollbacks",
+      "url": "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+    },
+    {
+      "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+      "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+    },
+    {
+      "label": "AWS Well-Architected: Identify key performance indicators",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/ops_observability_identify_kpis.html"
+    }
+  ],
+  "payload": {
+    "title": "Decide before you are nervous",
+    "body": "After a release, somebody has to say: this is fine, or we go back. It is easier if the limits were written down before.",
+    "steps": [
+      {
+        "text": "Pick a few signals and a limit for each. If a limit is crossed, you go back without a discussion.",
+        "table": {
+          "columns": [
+            "Signal",
+            "Go back if"
+          ],
+          "rows": [
+            [
+              "Failed requests",
+              "over 1% for 5 min"
+            ],
+            [
+              "Page time",
+              "twice as slow"
+            ],
+            [
+              "Bookings",
+              "down by a third"
+            ]
+          ]
+        },
+        "highlight": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "text": "Watch what users achieve, not just errors. If a button disappears, nothing fails, and nobody books.",
+        "chart": {
+          "kind": "line",
+          "title": "After a release at 10:00",
+          "labels": [
+            "09:50",
+            "09:55",
+            "10:00",
+            "10:05",
+            "10:10"
+          ],
+          "xLabel": "Time",
+          "series": [
+            {
+              "name": "Bookings",
+              "values": [
+                40,
+                41,
+                40,
+                12,
+                5
+              ]
+            },
+            {
+              "name": "Errors",
+              "values": [
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Rollback means putting the last good version back. You know that it worked, so it is usually the first choice.",
+        "flow": {
+          "items": [
+            "Limit crossed",
+            "Old version back",
+            "Check",
+            "Find the cause"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Fix forward means releasing a repair on top. It is for cases where going back is impossible or does more harm, for example when the old version cannot read data that was saved since.",
+        "flow": {
+          "items": [
+            "Can we go back safely?",
+            "No",
+            "Small repair",
+            "Same checks"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "A machine can do the first part. It watches the signals and brings the old version back, even when nobody is looking."
+      }
+    ]
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "id": "tc_s23_0005",
+  "type": "teachCard",
+  "unitId": "s23",
+  "concepts": [
+    "hot-keys"
+  ],
+  "basedOn": [
+    {
+      "label": "Alibaba Cloud Docs: Large keys and hotkeys",
+      "url": "https://www.alibabacloud.com/help/en/redis/user-guide/identify-and-handle-large-keys-and-hotkeys/"
+    },
+    {
+      "label": "Redis Docs: Client-side caching",
+      "url": "https://redis.io/docs/latest/develop/reference/client-side-caching/"
+    },
+    {
+      "label": "MDN: Cache-Control header",
+      "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+    }
+  ],
+  "payload": {
+    "title": "Hot keys and private data",
+    "body": "A cache finds each copy by its key, a name such as \"score:final\". Big caches use several machines, called nodes. Each key is stored on one of them.",
+    "steps": [
+      {
+        "text": "If millions want the same key, one node gets all the work. That is a hot key.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "50 servers"
+            },
+            {
+              "id": "a",
+              "kind": "cache",
+              "label": "Node A",
+              "detail": "4% busy"
+            },
+            {
+              "id": "b",
+              "kind": "cache",
+              "label": "Node B: score:final",
+              "detail": "100% busy"
+            },
+            {
+              "id": "c",
+              "kind": "cache",
+              "label": "Node C",
+              "detail": "5% busy"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "a",
+              "b",
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "a"
+            },
+            {
+              "from": "s",
+              "to": "b"
+            },
+            {
+              "from": "s",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "Adding a node does not split one key. One fix: each server keeps its own copy for a second.",
+        "chart": {
+          "kind": "bar",
+          "title": "Reads of the hot key per second",
+          "labels": [
+            "Every request",
+            "1 s copy per server"
+          ],
+          "series": [
+            {
+              "values": [
+                100000,
+                50
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "100,000 requests a second. 50 servers, each reading once a second."
+        }
+      },
+      {
+        "text": "A wrong key is dangerous. If the key does not say whose data it is, the next visitor gets the first visitor's copy.",
+        "code": [
+          "\"my-seats\"        same for everyone!",
+          "\"my-seats:user17\" only for user 17"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "For browsers and CDNs, the header Cache-Control says who may keep a copy.",
+        "table": {
+          "columns": [
+            "Rule",
+            "Who may keep it"
+          ],
+          "rows": [
+            [
+              "public",
+              "a CDN too"
+            ],
+            [
+              "private",
+              "only the visitor's browser"
+            ],
+            [
+              "no-store",
+              "no cache at all"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "So never let a CDN share a page that was made for one person. Mark such pages \"private\", or \"no-store\" if no copy should be kept."
+      }
+    ]
+  }
+}

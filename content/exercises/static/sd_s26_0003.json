@@ -1,0 +1,163 @@
+{
+  "id": "sd_s26_0003",
+  "type": "systemDesign",
+  "unitId": "s26",
+  "concepts": [
+    "cost-of-split"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OpenTelemetry Docs: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    }
+  ],
+  "explanation": "The id connects the steps, and the collection shows them in one place.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Users say \"the page was slow at 8:14\". Each service writes its logs on its own machine. Add the missing parts.",
+    "facts": [
+      "You want to see all steps of one single request"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Traveler"
+      },
+      {
+        "id": "s1",
+        "label": "At the first server",
+        "accepted": [
+          "id"
+        ],
+        "ifWrong": "Nobody can tell which log lines belong to this request.",
+        "ifWrongBy": [
+          {
+            "component": "col",
+            "note": "You need that too, at the end. First, the request needs an id."
+          },
+          {
+            "component": "big",
+            "note": "More power does not show which step was slow."
+          },
+          {
+            "component": "cache",
+            "note": "It may save some calls. It does not show which step was slow."
+          }
+        ]
+      },
+      {
+        "id": "f",
+        "kind": "service",
+        "label": "Flights"
+      },
+      {
+        "id": "h",
+        "kind": "service",
+        "label": "Hotels"
+      },
+      {
+        "id": "s2",
+        "label": "Shows one request",
+        "accepted": [
+          "col"
+        ],
+        "ifWrong": "The steps stay on separate machines, and you search each one by hand.",
+        "ifWrongBy": [
+          {
+            "component": "id",
+            "note": "The id exists. Now you need one place where the steps come together."
+          },
+          {
+            "component": "big",
+            "note": "More power does not bring the steps together."
+          },
+          {
+            "component": "cache",
+            "note": "It keeps answers for later requests, not the steps of this one."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "f",
+        "h"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "f"
+      },
+      {
+        "from": "s1",
+        "to": "h"
+      },
+      {
+        "from": "f",
+        "to": "s2",
+        "dashed": true
+      },
+      {
+        "from": "h",
+        "to": "s2",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "id",
+        "kind": "key",
+        "label": "Give it a trace id"
+      },
+      {
+        "id": "big",
+        "kind": "server",
+        "label": "A bigger server"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "col",
+        "kind": "storage",
+        "label": "Collected steps"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Opens the page at 8:14"
+      },
+      {
+        "node": "s1",
+        "note": "This request gets the id a81"
+      },
+      {
+        "node": "h",
+        "note": "Works, and writes \"a81: 2900 ms\""
+      },
+      {
+        "node": "s2",
+        "note": "Shows all steps of a81 together"
+      }
+    ]
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "id": "drv_s40_0002",
+  "type": "driveAgent",
+  "unitId": "s40",
+  "concepts": [
+    "images-layers"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Docker Docs: How image layers and the build cache work",
+      "url": "https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/"
+    },
+    {
+      "label": "Docker Docs: What is a container?",
+      "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+    },
+    {
+      "label": "Docker Docs: Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    },
+    {
+      "label": "Docker Docs: docker container run",
+      "url": "https://docs.docker.com/reference/cli/docker/container/run/"
+    }
+  ],
+  "explanation": "A container keeps using the image it was started from. New image, new container.",
+  "payload": {
+    "task": "A quiz site runs in a container. A word on the start page is wrong.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "open a terminal in the container"
+          },
+          {
+            "kind": "edits",
+            "text": "/app/start.html  +1 -1"
+          },
+          {
+            "kind": "says",
+            "text": "Fixed it directly in the running container."
+          }
+        ],
+        "question": "The page looks right now. What do you say?",
+        "choices": [
+          {
+            "text": "Fix it in the project, then build a new image.",
+            "reply": "Every container you start from now on has the right word."
+          },
+          {
+            "text": "Do the same in all other containers too.",
+            "reply": "All look right today. New ones still start with the wrong word."
+          },
+          {
+            "text": "Good. It is fixed, and we saved a build.",
+            "reply": "Next week a new container is started. The wrong word is back."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "build image quiz:19"
+          },
+          {
+            "kind": "output",
+            "text": "quiz:19 pushed to the registry"
+          },
+          {
+            "kind": "says",
+            "text": "Another container still shows the old word."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Start a new container from quiz:19.",
+            "reply": "The new container has the right word, and the old one can go."
+          },
+          {
+            "text": "Restart the old container.",
+            "reply": "It starts again from quiz:18, with the old word."
+          },
+          {
+            "text": "Build the image again, maybe it went wrong.",
+            "reply": "quiz:20 has the right word too. The page still does not change."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

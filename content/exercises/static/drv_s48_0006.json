@@ -1,0 +1,117 @@
+{
+  "id": "drv_s48_0006",
+  "type": "driveAgent",
+  "unitId": "s48",
+  "concepts": [
+    "xss"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Cross-Site Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "MDN: Cross-site request forgery (CSRF)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF"
+    },
+    {
+      "label": "OWASP: Server-Side Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: Cross Site Scripting Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "MDN: Element innerHTML",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML"
+    }
+  ],
+  "explanation": "Comments are text from strangers. Look at each place where that text goes: the page, the server, and the network.",
+  "payload": {
+    "task": "You go through the feature.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "comment \"<b>Nice</b> trail\""
+          },
+          {
+            "kind": "output",
+            "text": "the page shows Nice in bold"
+          }
+        ],
+        "question": "Comments should be plain text.",
+        "choices": [
+          {
+            "text": "Nice, bold text works without extra code.",
+            "reply": "Other HTML works too, including code that runs for each reader."
+          },
+          {
+            "text": "Insert comments as text, not as HTML.",
+            "reply": "The page now shows <b>Nice</b> trail, just as it was typed."
+          },
+          {
+            "text": "Remove <b> from comments before saving them.",
+            "reply": "One mark is gone. HTML has many more."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "DELETE button calls\nGET /comments/52/delete"
+          },
+          {
+            "kind": "says",
+            "text": "The server checks that the comment is yours. The cookie is set to Lax."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Use POST with a CSRF token.",
+            "reply": "A link on another site can no longer delete Ben's comment."
+          },
+          {
+            "text": "Good, but ask \"Are you sure?\" on our page first.",
+            "reply": "The link goes straight to the server. Our page never opens."
+          },
+          {
+            "text": "Good. Only the owner can delete it, so nothing can happen.",
+            "reply": "Ben follows a link on another site. His own browser deletes his comment."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "For the preview, the server opens each link in a comment. It is fast!"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Refuse internal addresses, also after a redirect.",
+            "reply": "The preview for 10.0.0.5 stays empty."
+          },
+          {
+            "text": "Good. Limit the preview to 200 letters.",
+            "reply": "200 letters of an internal page are still a leak."
+          },
+          {
+            "text": "Good. Only show previews to logged-in people.",
+            "reply": "An account is free. The attacker makes one."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "id": "sd_s23_0004",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "invalidation"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+  ],
+  "explanation": "Save first, then delete the copy. The next visitor finds no copy, and 20:00 is read from the database.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "The museum changes its closing time. Tap the safer order for the server's work.",
+    "facts": [
+      "Save the new value before you touch the copy"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Museum staff"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Opening hours"
+      },
+      {
+        "id": "k",
+        "kind": "cache",
+        "label": "Cache",
+        "detail": "says 18:00"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d",
+        "k"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "s",
+        "to": "k"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Enters 20:00"
+      },
+      {
+        "node": "s",
+        "note": "Checks the login"
+      },
+      {
+        "node": "d",
+        "note": "Saves 20:00 first"
+      },
+      {
+        "node": "s",
+        "note": "The save worked"
+      },
+      {
+        "node": "k",
+        "note": "Old copy deleted"
+      }
+    ]
+  }
+}

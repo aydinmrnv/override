@@ -1,0 +1,90 @@
+{
+  "id": "sd_s52_0005",
+  "type": "systemDesign",
+  "unitId": "s52",
+  "concepts": [
+    "regression-test"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Blog: Three rules of bug fixing",
+      "url": "https://github.blog/open-source/three-rules-bug-fixing-better-oss-security/"
+    },
+    {
+      "label": "MDN: Date.prototype.setMonth()",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setMonth"
+    }
+  ],
+  "explanation": "Any number of months has the problem: 31 August plus 6 months is not a real date. Adding 14 days is safe.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The bug: adding one month as setMonth(m + 1). Tap the two files with the same mistake.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "tool",
+        "label": "Search results"
+      },
+      {
+        "id": "a",
+        "kind": "file",
+        "label": "invoice.js",
+        "detail": "setMonth(m + 1)"
+      },
+      {
+        "id": "b",
+        "kind": "file",
+        "label": "trial.js",
+        "detail": "setDate(day + 14)"
+      },
+      {
+        "id": "c",
+        "kind": "file",
+        "label": "gift.js",
+        "detail": "setMonth(m + 6)"
+      },
+      {
+        "id": "d",
+        "kind": "file",
+        "label": "report.js",
+        "detail": "only reads dates"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "c",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "a"
+      },
+      {
+        "from": "s",
+        "to": "b"
+      },
+      {
+        "from": "s",
+        "to": "c"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "a",
+      "c"
+    ]
+  }
+}

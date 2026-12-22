@@ -1,0 +1,124 @@
+{
+  "id": "tc_s47_0005",
+  "type": "teachCard",
+  "unitId": "s47",
+  "concepts": [
+    "roles-permissions"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "payload": {
+    "title": "From \"who\" to \"may\"",
+    "body": "A login tells you who someone is. The next question is what this person may do. That needs its own rules.",
+    "steps": [
+      {
+        "text": "A role is a name for a set of permissions, such as \"editor\". A small table makes the rules easy to read and to test.",
+        "table": {
+          "columns": [
+            "Action",
+            "Viewer",
+            "Editor",
+            "Owner"
+          ],
+          "rows": [
+            [
+              "Read plans",
+              "yes",
+              "yes",
+              "yes"
+            ],
+            [
+              "Change plans",
+              "no",
+              "yes",
+              "yes"
+            ],
+            [
+              "Invite people",
+              "no",
+              "no",
+              "yes"
+            ],
+            [
+              "Delete the team",
+              "no",
+              "no",
+              "yes"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "People often have different roles in different teams. So save the role together with the team, not on the person.",
+        "table": {
+          "name": "members",
+          "columns": [
+            "person",
+            "team",
+            "role"
+          ],
+          "rows": [
+            [
+              "Ana",
+              "garden",
+              "owner"
+            ],
+            [
+              "Ana",
+              "kitchen",
+              "viewer"
+            ],
+            [
+              "Ben",
+              "kitchen",
+              "owner"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "For each action, the server asks three things. If no rule says yes, the answer is no.",
+        "flow": {
+          "items": [
+            "Who is it?",
+            "Role in THIS team?",
+            "May this role do it?"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Look up the role when the request arrives. If the role is written inside a token, it can be out of date.",
+        "sequence": {
+          "actors": [
+            "Omar",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "10:20 Delete plan 4, my token: owner"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Refused: you left the team at 10:00",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Giving someone a role is an action too, and a powerful one. Decide who may do it. Give people the smallest role that lets them do their work."
+      }
+    ]
+  }
+}

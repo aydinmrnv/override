@@ -1,0 +1,79 @@
+{
+  "id": "sd_s25_0011",
+  "type": "systemDesign",
+  "unitId": "s25",
+  "concepts": [
+    "sharding"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Failover",
+      "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+    },
+    {
+      "label": "etcd Docs: FAQ (why a majority)",
+      "url": "https://etcd.io/docs/next/faq"
+    }
+  ],
+  "explanation": "Two leaders save different messages. Shut off the one without the majority, then check what it saved on its own.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Shard 1 had a failover. Since then, some messages appear for half of the people only. Tap the box that must stop taking messages.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phones",
+        "detail": "half use each leader"
+      },
+      {
+        "id": "x",
+        "kind": "database",
+        "label": "Old leader",
+        "detail": "lost the vote, still saves"
+      },
+      {
+        "id": "y",
+        "kind": "database",
+        "label": "New leader",
+        "detail": "2 of 3 votes"
+      },
+      {
+        "id": "r",
+        "kind": "replica",
+        "label": "Copy of the new leader"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "x",
+        "y"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "x"
+      },
+      {
+        "from": "p",
+        "to": "y"
+      },
+      {
+        "from": "y",
+        "to": "r",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "x"
+    ]
+  }
+}

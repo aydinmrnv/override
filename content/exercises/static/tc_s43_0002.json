@@ -1,0 +1,129 @@
+{
+  "id": "tc_s43_0002",
+  "type": "teachCard",
+  "unitId": "s43",
+  "concepts": [
+    "incident-roles"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Managing Incidents",
+      "url": "https://sre.google/sre-book/managing-incidents/"
+    },
+    {
+      "label": "Google SRE Workbook: Incident Response",
+      "url": "https://sre.google/workbook/incident-response/"
+    },
+    {
+      "label": "Atlassian Incident Management Handbook: Incident Response",
+      "url": "https://www.atlassian.com/incident-management/handbook/incident-response"
+    },
+    {
+      "label": "PagerDuty: Different roles in incident response",
+      "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/different-roles"
+    }
+  ],
+  "payload": {
+    "title": "One person leads",
+    "body": "When five people try to help at once, they can get in each other's way. So split the work: one leads, some repair, and one writes to the users.",
+    "steps": [
+      {
+        "text": "A school portal is down on report day. Three jobs. The lead decides and keeps the overview, and does not have to repair anything.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "l",
+              "kind": "user",
+              "label": "Lead",
+              "detail": "decides, keeps the overview"
+            },
+            {
+              "id": "f",
+              "kind": "user",
+              "label": "Fixer",
+              "detail": "changes the system"
+            },
+            {
+              "id": "w",
+              "kind": "user",
+              "label": "Writer",
+              "detail": "informs the parents"
+            }
+          ],
+          "rows": [
+            [
+              "l"
+            ],
+            [
+              "f",
+              "w"
+            ]
+          ],
+          "links": [
+            {
+              "from": "l",
+              "to": "f"
+            },
+            {
+              "from": "l",
+              "to": "w"
+            }
+          ],
+          "active": [
+            "l"
+          ]
+        }
+      },
+      {
+        "text": "News goes through the lead. That way everyone works with the same facts.",
+        "sequence": {
+          "actors": [
+            "Fixer",
+            "Lead",
+            "Writer"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Reports fail, the rest works"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Please post an update"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "I want to restart the server"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Yes, go ahead"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Only the fixers change the system. They say what they do, then do it, and write it down with the time. Otherwise nobody knows which change helped.",
+        "code": [
+          "09:14 Tom: restart report server",
+          "09:16 no change",
+          "09:21 Tom: undo release 88"
+        ]
+      },
+      {
+        "text": "A good update to users says what does not work, what still works, and when you will write again.",
+        "note": {
+          "label": "Status page, 09:20",
+          "text": "Parents cannot open school reports since 09:05. Timetable and messages work. We are working on it. Next update: 09:50."
+        }
+      },
+      {
+        "text": "In a small team, one person can have two jobs. Just say aloud who leads. If the lead has to go, they ask someone: \"You lead now, OK?\" and wait for the \"Yes\"."
+      }
+    ]
+  }
+}

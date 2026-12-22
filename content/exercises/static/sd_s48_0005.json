@@ -1,0 +1,76 @@
+{
+  "id": "sd_s48_0005",
+  "type": "systemDesign",
+  "unitId": "s48",
+  "concepts": [
+    "csrf"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Cross-site request forgery (CSRF)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF"
+    },
+    {
+      "label": "OWASP: Cross-Site Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The club did not make this form, so the token is missing. Opening the photo list changes nothing, so it can go through.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Three requests reach a photo club. All carry Nora's valid cookie. Tap the one that the server should refuse.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Club page",
+        "detail": "form with token"
+      },
+      {
+        "id": "b",
+        "kind": "service",
+        "label": "Quiz site",
+        "detail": "form without token"
+      },
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Link in an email",
+        "detail": "opens the photo list"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Club server"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "c",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

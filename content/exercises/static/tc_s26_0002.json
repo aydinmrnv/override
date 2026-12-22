@@ -1,0 +1,149 @@
+{
+  "id": "tc_s26_0002",
+  "type": "teachCard",
+  "unitId": "s26",
+  "concepts": [
+    "cost-of-split"
+  ],
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Microservice Trade-Offs",
+      "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+    },
+    {
+      "label": "OpenTelemetry Docs: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    },
+    {
+      "label": "Microservices.io: Database per service",
+      "url": "https://microservices.io/patterns/data/database-per-service"
+    },
+    {
+      "label": "Martin Fowler: Parallel Change",
+      "url": "https://www.martinfowler.com/bliki/ParallelChange.html"
+    }
+  ],
+  "payload": {
+    "title": "What changes after a split?",
+    "body": "A travel page shows flights, hotels, weather, and reviews. In one program, these are four function calls. After a split, they are four services on four machines.",
+    "steps": [
+      {
+        "text": "A call inside a program takes almost no time. A call over the network is much slower, and it can fail or get no answer.",
+        "sequence": {
+          "actors": [
+            "Travel page",
+            "Hotel service"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "free rooms in Lisbon?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "no answer after 2 seconds",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Small risks add up. If each service answers 99 of 100 times, and a page needs all of them, the page fails more often than each single service.",
+        "chart": {
+          "kind": "bar",
+          "title": "Pages that work",
+          "unit": "%",
+          "labels": [
+            "1 service",
+            "4 services",
+            "10 services"
+          ],
+          "series": [
+            {
+              "values": [
+                99,
+                96.1,
+                90.4
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "0.99 x 0.99 and so on, if the services fail independently of each other."
+        }
+      },
+      {
+        "text": "Often one part is down while the rest works: a partial failure. A change in two services can then be saved in just one of them. For each call, decide what to do without an answer.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "t",
+              "kind": "server",
+              "label": "Travel page"
+            },
+            {
+              "id": "f",
+              "kind": "service",
+              "label": "Flights",
+              "detail": "needed"
+            },
+            {
+              "id": "w",
+              "kind": "service",
+              "label": "Weather",
+              "detail": "down: leave it out"
+            },
+            {
+              "id": "r",
+              "kind": "service",
+              "label": "Reviews",
+              "detail": "fine"
+            }
+          ],
+          "rows": [
+            [
+              "t"
+            ],
+            [
+              "f",
+              "w",
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "t",
+              "to": "f"
+            },
+            {
+              "from": "t",
+              "to": "r"
+            }
+          ],
+          "active": [
+            "w"
+          ]
+        }
+      },
+      {
+        "text": "Services are released at different times, so an old and a new version meet. A new version has to keep working for callers that still use the old form.",
+        "code": [
+          "// for some time, send both",
+          "{",
+          "  price: 90,",
+          "  priceEuro: 90",
+          "}"
+        ],
+        "highlight": [
+          2,
+          3
+        ]
+      },
+      {
+        "text": "One click now leaves its log lines on many machines. A trace id helps: each request gets an id, every service passes it on, and you can collect all steps of that one click."
+      }
+    ]
+  }
+}

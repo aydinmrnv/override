@@ -1,0 +1,152 @@
+{
+  "id": "sd_s21_0004",
+  "type": "systemDesign",
+  "unitId": "s21",
+  "concepts": [
+    "separate-database"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: Database Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+    },
+    {
+      "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+      "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+    }
+  ],
+  "explanation": "Each program has its own machine now, and one narrow door leads to the data.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The gym database moves to its own machine. Finish the design.",
+    "facts": [
+      "App and database must not share memory",
+      "The internet must not reach the database"
+    ],
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "client",
+        "label": "Members"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App server"
+      },
+      {
+        "id": "s1",
+        "label": "Who may connect",
+        "accepted": [
+          "fw"
+        ],
+        "ifWrong": "There is no rule, so nothing protects the database.",
+        "ifWrongBy": [
+          {
+            "component": "open",
+            "note": "Now strangers can reach the database and try passwords all night."
+          },
+          {
+            "component": "db",
+            "note": "The rule comes first. The database belongs behind it."
+          },
+          {
+            "component": "app",
+            "note": "A second app server does not decide who may connect."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Where the bookings live",
+        "accepted": [
+          "db"
+        ],
+        "ifWrong": "The bookings have no home.",
+        "ifWrongBy": [
+          {
+            "component": "app",
+            "note": "It runs app code. The bookings still have no home."
+          },
+          {
+            "component": "fw",
+            "note": "A firewall rule stores no bookings."
+          },
+          {
+            "component": "open",
+            "note": "A firewall rule stores no bookings."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database server"
+      },
+      {
+        "id": "fw",
+        "kind": "gateway",
+        "label": "Allow the app server"
+      },
+      {
+        "id": "app",
+        "kind": "server",
+        "label": "Second app server"
+      },
+      {
+        "id": "open",
+        "kind": "gateway",
+        "label": "Allow everyone"
+      }
+    ],
+    "path": [
+      {
+        "node": "m",
+        "note": "Books the 18:00 class"
+      },
+      {
+        "node": "a",
+        "note": "Asks for the free places"
+      },
+      {
+        "node": "s1",
+        "note": "It is the app server: allowed"
+      },
+      {
+        "node": "s2",
+        "note": "Saves the booking"
+      }
+    ]
+  }
+}

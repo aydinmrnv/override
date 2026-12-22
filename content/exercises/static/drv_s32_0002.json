@@ -1,0 +1,49 @@
+{
+  "id": "drv_s32_0002",
+  "type": "driveAgent",
+  "unitId": "s32",
+  "concepts": [
+    "key-value"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Redis Docs: Persistence",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/"
+    }
+  ],
+  "explanation": "Ask what happens if the last minutes are lost. For a session it is a small annoyance, for an order it is money.",
+  "payload": {
+    "task": "The agent likes the new key-value store.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "runs in memory\ncopies itself to disk every 5 minutes"
+          },
+          {
+            "kind": "says",
+            "text": "It is fast, so I will move the paid orders there as well."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. A copy every 5 minutes is close enough for orders.",
+            "reply": "A power cut. Eleven people paid, and their orders do not exist."
+          },
+          {
+            "text": "Keep the orders in the main database. Sessions can stay here.",
+            "reply": "After a power cut, some visitors log in again. Every order is still there."
+          },
+          {
+            "text": "Fine, but let the orders expire later than the sessions.",
+            "reply": "A crash does not wait for the time limit. The last minutes are gone."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "sd_s57_0007",
+  "type": "systemDesign",
+  "unitId": "s57",
+  "concepts": [
+    "structured-output"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Structured outputs",
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs"
+    },
+    {
+      "label": "Claude Docs: Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    },
+    {
+      "label": "Claude Code Docs: Structured outputs",
+      "url": "https://code.claude.com/docs/en/agent-sdk/structured-outputs"
+    },
+    {
+      "label": "Gemini API Docs: Structured outputs",
+      "url": "https://ai.google.dev/gemini-api/docs/structured-output"
+    }
+  ],
+  "explanation": "The schema asks for a number even when there is none. Allow \"unknown\", and then ask the tenant.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Tenants who name no floor get jobs for floor 0. Tap the part to change.",
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Tenant",
+        "detail": "\"My oven is broken\""
+      },
+      {
+        "id": "f",
+        "kind": "file",
+        "label": "Schema",
+        "detail": "floor: must be a number"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "c",
+        "kind": "tool",
+        "label": "Check",
+        "detail": "floor 0 to 8"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Repair jobs"
+      }
+    ],
+    "rows": [
+      [
+        "t",
+        "f"
+      ],
+      [
+        "m"
+      ],
+      [
+        "c"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "m"
+      },
+      {
+        "from": "f",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "f"
+    ]
+  }
+}

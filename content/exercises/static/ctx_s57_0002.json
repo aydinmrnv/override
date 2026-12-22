@@ -1,0 +1,71 @@
+{
+  "id": "ctx_s57_0002",
+  "type": "packContext",
+  "unitId": "s57",
+  "concepts": [
+    "stateless-calls"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Working with the Messages API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    },
+    {
+      "label": "OpenAI Docs: Conversation state",
+      "url": "https://developers.openai.com/api/docs/guides/conversation-state"
+    }
+  ],
+  "explanation": "Facts, recent messages, and the question. Old small talk can go.",
+  "payload": {
+    "prompt": "After 80 messages the user asks: \"Can it go on the balcony in January?\" Pack the request.",
+    "unit": "tokens",
+    "budget": 3000,
+    "items": [
+      {
+        "id": "i3",
+        "title": "The last 6 messages",
+        "detail": "The current topic",
+        "cost": 900,
+        "keep": "must",
+        "why": "They show what the user is talking about now."
+      },
+      {
+        "id": "i4",
+        "title": "A short summary of the older messages",
+        "cost": 300,
+        "keep": "ok",
+        "why": "Helpful, and small enough."
+      },
+      {
+        "id": "i2",
+        "title": "Key facts: a fern, the user lives in Oslo",
+        "detail": "Saved from the chat",
+        "cost": 60,
+        "keep": "must",
+        "why": "\"It\" and \"January\" mean little without them."
+      },
+      {
+        "id": "i6",
+        "title": "A chat of another user with a fern",
+        "cost": 1500,
+        "keep": "cut",
+        "why": "It is private, and it is about another plant."
+      },
+      {
+        "id": "i5",
+        "title": "All 80 messages, word for word",
+        "cost": 12000,
+        "keep": "cut",
+        "why": "Too big. Most of it has nothing to do with the balcony."
+      },
+      {
+        "id": "i1",
+        "title": "The new question",
+        "cost": 20,
+        "keep": "must",
+        "why": "Without it there is nothing to answer."
+      }
+    ]
+  }
+}

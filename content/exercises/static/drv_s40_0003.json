@@ -1,0 +1,77 @@
+{
+  "id": "drv_s40_0003",
+  "type": "driveAgent",
+  "unitId": "s40",
+  "concepts": [
+    "build-cache"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Docker Docs: How image layers and the build cache work",
+      "url": "https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/"
+    },
+    {
+      "label": "Docker Docs: Multi-stage builds",
+      "url": "https://docs.docker.com/build/building/multi-stage/"
+    },
+    {
+      "label": "Docker Docs: Storage drivers",
+      "url": "https://docs.docker.com/engine/storage/drivers/"
+    }
+  ],
+  "explanation": "Order decides what is repeated. Stages decide what is shipped.",
+  "payload": {
+    "task": "Every small change to a cooking blog takes almost two minutes to build.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "COPY . .          2 s\nRUN npm ci        95 s\nRUN npm run build  8 s"
+          }
+        ],
+        "question": "You changed one recipe text. What do you ask for?",
+        "choices": [
+          {
+            "text": "Leave out npm ci, the libraries were there before.",
+            "reply": "The image has no libraries, and the blog does not start."
+          },
+          {
+            "text": "Use a faster computer for the build.",
+            "reply": "The install takes 60 s instead of 95 s, and still runs every time."
+          },
+          {
+            "text": "Install the libraries before copying the code.",
+            "reply": "The next small change takes about 10 seconds."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. The image is still 1.1 GB. I can add a last step that deletes the build tools."
+          }
+        ],
+        "question": "Finished layers do not change. What do you say?",
+        "choices": [
+          {
+            "text": "Yes. After that step, the image is small.",
+            "reply": "Still 1.1 GB. The tools are in an older layer."
+          },
+          {
+            "text": "Build in one stage, copy the result into a small one.",
+            "reply": "The new image is 180 MB. The tools were never in it."
+          },
+          {
+            "text": "No. Size does not matter for an image.",
+            "reply": "Every new server first downloads 1.1 GB before it can help."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

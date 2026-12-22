@@ -1,0 +1,3722 @@
+{
+  "formatVersion": 1,
+  "unitId": "s24",
+  "version": 2,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s24",
+      "order": 210,
+      "title": "Events and queues in depth",
+      "concepts": [
+        "publish-subscribe",
+        "event-log",
+        "partition-order",
+        "dead-letters",
+        "outbox"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        },
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        },
+        {
+          "label": "Confluent: Kafka partitions",
+          "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+        },
+        {
+          "label": "Cloudera Docs: Record order and assignment",
+          "url": "https://docs.cloudera.com/runtime/7.3.4/kafka-overview/topics/kafka-overview-record-order-assignment.html"
+        },
+        {
+          "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        },
+        {
+          "label": "Azure Docs: Service Bus dead-letter queues",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues"
+        },
+        {
+          "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+        },
+        {
+          "label": "Microservices.io: Transactional outbox",
+          "url": "https://microservices.io/patterns/data/transactional-outbox"
+        },
+        {
+          "label": "PostgreSQL Docs: Comparison Functions and Operators",
+          "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+        },
+        {
+          "label": "Apache Kafka: Design",
+          "url": "https://kafka.apache.org/40/design/design/"
+        }
+      ],
+      "lessonIds": [
+        "s24-l01",
+        "s24-l02",
+        "s24-l03",
+        "s24-l04",
+        "s24-l05"
+      ],
+      "checkpointLessonId": "s24-cp",
+      "bossLessonId": "s24-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s24-boss",
+      "unitId": "s24",
+      "title": "The orders of a busy shop",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+        },
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        },
+        {
+          "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        },
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s24_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0010"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s24_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0011"
+        }
+      ]
+    },
+    {
+      "id": "s24-cp",
+      "unitId": "s24",
+      "title": "Checkpoint: Events and queues in depth",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        },
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        },
+        {
+          "label": "Apache Kafka: Design",
+          "url": "https://kafka.apache.org/40/design/design/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "sd_s24_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s24_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s24_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s24_0002"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s24_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s24_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s24_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0008"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s24_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0007"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s24_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s24_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0009"
+        }
+      ]
+    },
+    {
+      "id": "s24-l01",
+      "unitId": "s24",
+      "title": "Tell everyone, know no one",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        },
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s24_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s24_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s24_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s24_0001"
+        }
+      ]
+    },
+    {
+      "id": "s24-l02",
+      "unitId": "s24",
+      "title": "A line or a log",
+      "step": "learnIdea",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        },
+        {
+          "label": "Apache Kafka: Design",
+          "url": "https://kafka.apache.org/40/design/design/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s24_0002"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s24_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s24_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s24_0002"
+        }
+      ]
+    },
+    {
+      "id": "s24-l03",
+      "unitId": "s24",
+      "title": "Keep the order that matters",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        },
+        {
+          "label": "Confluent: Kafka partitions",
+          "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+        },
+        {
+          "label": "Cloudera Docs: Record order and assignment",
+          "url": "https://docs.cloudera.com/runtime/7.3.4/kafka-overview/topics/kafka-overview-record-order-assignment.html"
+        },
+        {
+          "label": "Apache Kafka: Design",
+          "url": "https://kafka.apache.org/40/design/design/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s24_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0005"
+        },
+        {
+          "kind": "static",
+          "id": "po_s24_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0006"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s24_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s24_0003"
+        }
+      ]
+    },
+    {
+      "id": "s24-l04",
+      "unitId": "s24",
+      "title": "The message nobody can handle",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        },
+        {
+          "label": "Azure Docs: Service Bus dead-letter queues",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues"
+        },
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s24_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0007"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s24_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s24_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s24_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0008"
+        }
+      ]
+    },
+    {
+      "id": "s24-l05",
+      "unitId": "s24",
+      "title": "Save and send together",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+        },
+        {
+          "label": "Microservices.io: Transactional outbox",
+          "url": "https://microservices.io/patterns/data/transactional-outbox"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s24_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s24_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s24_0009"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s24_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s24_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s24_0004"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "drv_s24_0001",
+      "type": "driveAgent",
+      "unitId": "s24",
+      "concepts": [
+        "publish-subscribe"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        },
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        }
+      ],
+      "explanation": "Use events to report what happened. Use a direct call when you need the answer to continue.",
+      "payload": {
+        "task": "The city wants statistics about all rides.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Billing, email, and the map already subscribe to \"RideEnded\". How should I connect statistics?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Call statistics from the ride service after each ride.",
+                "reply": "Now the ride service waits for statistics, and it has to change again for the next idea."
+              },
+              {
+                "text": "Let billing pass the event on to statistics.",
+                "reply": "When billing is down, statistics gets nothing."
+              },
+              {
+                "text": "Let statistics subscribe to \"RideEnded\" too.",
+                "reply": "One new subscriber. The ride service did not change."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Done. I could also publish \"IsCardValid?\" and unlock the bike when an answer event arrives."
+              }
+            ],
+            "question": "The rider stands at the bike and waits.",
+            "choices": [
+              {
+                "text": "Unlock the bike first and check the card tomorrow.",
+                "reply": "Some cards are not valid, and those bikes are gone."
+              },
+              {
+                "text": "Good, then everything in the app works in the same way.",
+                "reply": "Payment is slow today. The rider waits at a locked bike, and nothing says why."
+              },
+              {
+                "text": "Call the payment service directly, with a time limit.",
+                "reply": "The answer comes back at once, or the app shows a clear error."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s24_0002",
+      "type": "driveAgent",
+      "unitId": "s24",
+      "concepts": [
+        "event-log"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Apache Kafka: Design",
+          "url": "https://kafka.apache.org/40/design/design/"
+        }
+      ],
+      "explanation": "A replay repeats everything a reader does. Before you start one, ask what happens outside your system.",
+      "payload": {
+        "task": "The report service had a bug. It is fixed now, but the numbers for this week are wrong.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The log keeps 30 days. How do I repair the numbers?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Ask all 300 sensors to send the week again.",
+                "reply": "They no longer have the old readings. The log does."
+              },
+              {
+                "text": "Clear the week in the report, then replay it from the log.",
+                "reply": "The report reads the week again, and the numbers are right."
+              },
+              {
+                "text": "Leave the numbers and add a note to the report.",
+                "reply": "People still work with wrong numbers, although the data is there."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The alarm service had the same bug. Shall I replay the week there too?"
+              }
+            ],
+            "question": "It sends a text message for each storm.",
+            "choices": [
+              {
+                "text": "Yes, use exactly the same steps for both of the services.",
+                "reply": "200 people get storm warnings for last Tuesday."
+              },
+              {
+                "text": "No. Delete the log, so this cannot happen.",
+                "reply": "Now nobody can repair anything, and the report loses its source."
+              },
+              {
+                "text": "Yes, but turn off the text messages during the replay.",
+                "reply": "The history is repaired, and nobody gets an old warning."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s24_0003",
+      "type": "driveAgent",
+      "unitId": "s24",
+      "concepts": [
+        "partition-order"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Cloudera Docs: Record order and assignment",
+          "url": "https://docs.cloudera.com/runtime/7.3.4/kafka-overview/topics/kafka-overview-record-order-assignment.html"
+        },
+        {
+          "label": "Confluent: Kafka partitions",
+          "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+        },
+        {
+          "label": "Confluent Docs: Choose and change the partition count",
+          "url": "https://docs.confluent.io/kafka/operations-tools/partition-determination.html"
+        }
+      ],
+      "explanation": "Ask for the smallest order you need. It is usually the order for one customer, one parcel, or one account.",
+      "payload": {
+        "task": "A parcel company grows. The readers can no longer keep up.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "To be safe, I keep all events of all parcels in one exact order."
+              },
+              {
+                "kind": "output",
+                "text": "1 partition, 1 reader\n400,000 events waiting"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Keep the order for each parcel. Use more partitions.",
+                "reply": "You start with 4. Now 4 readers work at the same time, and each parcel keeps its order."
+              },
+              {
+                "text": "Remove the keys, so events can go to any partition.",
+                "reply": "It is fast, and some customers see \"delivered\" before \"sent\"."
+              },
+              {
+                "text": "Right. Order is important for parcels, so keep it like this.",
+                "reply": "The order is perfect, and the updates arrive tomorrow."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I can go from 4 to 8 partitions right now. Old events are still waiting in the 4 partitions."
+              }
+            ],
+            "question": "What can go wrong?",
+            "choices": [
+              {
+                "text": "The 4 old partitions are deleted.",
+                "reply": "They stay. The problem is that some keys now belong to another partition."
+              },
+              {
+                "text": "Nothing. Keys stay in their partition.",
+                "reply": "Parcel 5 moves from partition 1 to 5. Its new event overtakes an old one."
+              },
+              {
+                "text": "Some keys move, and new events can overtake old ones.",
+                "reply": "Right. Pause new events and let the readers finish the old ones before you switch."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s24_0004",
+      "type": "driveAgent",
+      "unitId": "s24",
+      "concepts": [
+        "dead-letters"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        },
+        {
+          "label": "Azure Docs: Service Bus dead-letter queues",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues"
+        },
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        }
+      ],
+      "explanation": "Fix the cause, put the messages back with care, and make sure that somebody hears about the next one.",
+      "payload": {
+        "task": "The dead letter queue of a lab has 340 messages.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "340 messages\nerror: unknown unit \"mmol/l\"\noldest: 3 weeks"
+              }
+            ],
+            "question": "What do you do first?",
+            "choices": [
+              {
+                "text": "Teach the worker the unit \"mmol/l\" and test it on one.",
+                "reply": "One message goes through. The cause is fixed."
+              },
+              {
+                "text": "Put all 340 messages back into the queue.",
+                "reply": "They fail again with the same error, and all 340 come back."
+              },
+              {
+                "text": "Delete them. They are 3 weeks old, so nobody needs them now.",
+                "reply": "340 results are lost, and some patients still wait for them."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Fixed and tested. I will put the 340 messages back."
+              }
+            ],
+            "question": "Some patients had a newer result last week.",
+            "choices": [
+              {
+                "text": "Good, go ahead. The fix is tested, so nothing can go wrong now.",
+                "reply": "For 12 patients, an old result replaces the newer one."
+              },
+              {
+                "text": "Compare dates, so an old result cannot replace a newer one.",
+                "reply": "The history is complete, and the newest result stays on top."
+              },
+              {
+                "text": "Put them back in small groups of ten, with a pause.",
+                "reply": "Slower, but an old result can still replace a newer one."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "All 340 are done. Anything else?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "No, the queue is empty now.",
+                "reply": "In May there is a new error. It is found after 3 weeks again."
+              },
+              {
+                "text": "Send an alert when the first message arrives there.",
+                "reply": "Next time, the team knows within minutes."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s24_0005",
+      "type": "driveAgent",
+      "unitId": "s24",
+      "concepts": [
+        "outbox"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Microservices.io: Transactional outbox",
+          "url": "https://microservices.io/patterns/data/transactional-outbox"
+        },
+        {
+          "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+        }
+      ],
+      "explanation": "The outbox makes sure that events are not lost. Skipping known ids makes repeats harmless.",
+      "payload": {
+        "task": "Patients of the clinic complain about reminders.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "appointment 81: saved, no event\nappointment 95: event sent, not saved"
+              },
+              {
+                "kind": "says",
+                "text": "I can send first and save second. Does that fix it?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "No. Save the event in an outbox, in the same transaction.",
+                "reply": "Either both are saved or none. The relay sends the event later."
+              },
+              {
+                "text": "Yes, because then the event is sent before anything can fail.",
+                "reply": "Now more patients get a reminder for an appointment that does not exist."
+              },
+              {
+                "text": "Yes, if we also wait one second between the two steps.",
+                "reply": "A crash during that second does the same damage."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "edits",
+                "text": "added outbox and relay"
+              },
+              {
+                "kind": "output",
+                "text": "08:00 relay sent \"Booked 81\", crashed\n08:01 relay sent \"Booked 81\""
+              },
+              {
+                "kind": "says",
+                "text": "The patient got two reminders."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Run two relays, so that one can replace the other.",
+                "reply": "Two relays can both send the same event. That makes more repeats."
+              },
+              {
+                "text": "Mark the event as sent before you send it.",
+                "reply": "If the relay crashes in between, the event is marked and never sent."
+              },
+              {
+                "text": "Let the reminder service skip ids it already handled.",
+                "reply": "\"Booked 81\" arrives twice with the same event id, and one reminder goes out."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s24_0006",
+      "type": "driveAgent",
+      "unitId": "s24",
+      "concepts": [
+        "outbox"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Confluent: Kafka partitions",
+          "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+        },
+        {
+          "label": "Microservices.io: Transactional outbox",
+          "url": "https://microservices.io/patterns/data/transactional-outbox"
+        }
+      ],
+      "explanation": "The key keeps each order in sequence. The list of handled ids makes a repeat harmless.",
+      "payload": {
+        "task": "The new path is live. Two problems are left.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "warehouse: \"Cancelled 701\"\nwarehouse: \"OrderPlaced 701\""
+              },
+              {
+                "kind": "says",
+                "text": "The events go to a random partition."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Use one partition for everything.",
+                "reply": "Order 701 is right, and on busy days all orders wait for a single reader."
+              },
+              {
+                "text": "Use the order number as the key.",
+                "reply": "Both events of order 701 go to the same partition, in order."
+              },
+              {
+                "text": "Let the warehouse wait a minute before it reads.",
+                "reply": "Waiting does not sort the events. On a busy day, one can be more than a minute late."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "relay: sent 702, crashed\nrelay: sent 702"
+              },
+              {
+                "kind": "says",
+                "text": "The warehouse packed order 702 twice."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Switch off the relay after a crash and leave it off.",
+                "reply": "No more repeats, and no more orders either."
+              },
+              {
+                "text": "Let the warehouse skip event ids it has handled.",
+                "reply": "The second \"OrderPlaced 702\" does nothing."
+              },
+              {
+                "text": "Keep events in the log for a shorter time.",
+                "reply": "Both copies arrive within a minute. The time limit does not change that."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_s24_0001",
+      "type": "multipleChoice",
+      "unitId": "s24",
+      "concepts": [
+        "publish-subscribe"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        },
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        }
+      ],
+      "explanation": "Publish and subscribe gives each subscriber its own copy. Sharing work among equal workers is a different job.",
+      "payload": {
+        "prompt": "Five services subscribe to an event. The publisher sends it once. How many services should get a copy?",
+        "options": [
+          "All five",
+          "The one with the least work",
+          "The first one that is free"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s24_0002",
+      "type": "multipleChoice",
+      "unitId": "s24",
+      "concepts": [
+        "event-log"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        }
+      ],
+      "explanation": "Reading does not remove events, but the time limit does. The first 3 days are gone unless you kept them somewhere else.",
+      "payload": {
+        "prompt": "A log keeps events for 7 days. A bug was found 10 days after it started. How much of that time can you replay from the log?",
+        "options": [
+          "The last 7 days",
+          "All 10 days",
+          "Nothing, because the events were already read"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s24_0003",
+      "type": "multipleChoice",
+      "unitId": "s24",
+      "concepts": [
+        "partition-order"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Apache Kafka: Design",
+          "url": "https://kafka.apache.org/40/design/design/"
+        }
+      ],
+      "explanation": "1,500 / 200 = 7.5, so 7 are not enough. In practice you add some room for busy hours.",
+      "payload": {
+        "prompt": "Each partition has one reader, and each reader handles 200 events a second. You need 1,500 a second. How many partitions do you need at least?",
+        "options": [
+          "2",
+          "7",
+          "8"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "mc_s24_0004",
+      "type": "multipleChoice",
+      "unitId": "s24",
+      "concepts": [
+        "outbox"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Microservices.io: Transactional outbox",
+          "url": "https://microservices.io/patterns/data/transactional-outbox"
+        }
+      ],
+      "explanation": "The relay sends again if it crashed before marking the event. So receivers need to recognize an id they already handled.",
+      "payload": {
+        "prompt": "A team uses an outbox. What should the services that receive its events expect?",
+        "options": [
+          "Some events are lost in every crash",
+          "Events arrive before the data is saved",
+          "The same event can arrive twice"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "ord_s24_0001",
+      "type": "orderSteps",
+      "unitId": "s24",
+      "concepts": [
+        "dead-letters"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Docs: Service Bus dead-letter queues",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues"
+        }
+      ],
+      "explanation": "If you put the messages back before the fix, they fail again.",
+      "payload": {
+        "prompt": "An alert says that 25 messages are in the dead letter queue. Put the steps in order.",
+        "items": [
+          "Put the other messages back",
+          "Read the error of a failed message",
+          "Fix the cause",
+          "Check that none come back",
+          "Test the fix with one message"
+        ],
+        "correctOrder": [
+          1,
+          2,
+          4,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "id": "po_s24_0001",
+      "type": "predictOutput",
+      "unitId": "s24",
+      "concepts": [
+        "partition-order"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Confluent: Kafka partitions",
+          "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+        }
+      ],
+      "explanation": "Parcel 7 gives 1 both times, so its two events meet in the same partition. That keeps them in order.",
+      "payload": {
+        "code": [
+          "const parts = 3;",
+          "const events = [7, 8, 7];",
+          "const result = events.map(",
+          "  parcel => parcel % parts",
+          ");",
+          "console.log(result.join(\" \"));"
+        ],
+        "options": [
+          "7 8 7",
+          "1 2 3",
+          "1 2 1"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "rq_s24_0001",
+      "type": "runQuery",
+      "unitId": "s24",
+      "concepts": [
+        "event-log"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        },
+        {
+          "label": "Apache Kafka: Design",
+          "url": "https://kafka.apache.org/40/design/design/"
+        }
+      ],
+      "explanation": "The reader only needs its position. Everything after 4 is new, and reading does not delete anything.",
+      "payload": {
+        "prompt": "The alarm service has finished every event up to position 4. Complete the query that reads the events it still has to handle.",
+        "tables": [
+          {
+            "name": "log",
+            "columns": [
+              "pos",
+              "sensor",
+              "degrees"
+            ],
+            "rows": [
+              [
+                "3",
+                "A",
+                "15"
+              ],
+              [
+                "4",
+                "B",
+                "9"
+              ],
+              [
+                "5",
+                "A",
+                "16"
+              ],
+              [
+                "6",
+                "C",
+                "31"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT pos, sensor, degrees",
+          "FROM log",
+          "WHERE {{0}}",
+          "ORDER BY pos;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "pos < 4",
+              "pos = 4",
+              "pos > 4"
+            ]
+          }
+        ],
+        "answer": [
+          2
+        ],
+        "results": [
+          {
+            "picks": [
+              0
+            ],
+            "columns": [
+              "pos",
+              "sensor",
+              "degrees"
+            ],
+            "rows": [
+              [
+                "3",
+                "A",
+                "15"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1
+            ],
+            "columns": [
+              "pos",
+              "sensor",
+              "degrees"
+            ],
+            "rows": [
+              [
+                "4",
+                "B",
+                "9"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2
+            ],
+            "columns": [
+              "pos",
+              "sensor",
+              "degrees"
+            ],
+            "rows": [
+              [
+                "5",
+                "A",
+                "16"
+              ],
+              [
+                "6",
+                "C",
+                "31"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s24_0002",
+      "type": "runQuery",
+      "unitId": "s24",
+      "concepts": [
+        "outbox"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Comparison Functions and Operators",
+          "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+        }
+      ],
+      "explanation": "IS NULL finds the rows that are not marked as sent. ORDER BY id sends the oldest event first.",
+      "payload": {
+        "prompt": "The relay looks for events that were not sent yet, oldest first. An empty sent_at is NULL. Complete the query.",
+        "tables": [
+          {
+            "name": "outbox",
+            "columns": [
+              "id",
+              "event",
+              "sent_at"
+            ],
+            "rows": [
+              [
+                "1",
+                "Booked 80",
+                "09:00"
+              ],
+              [
+                "2",
+                "Booked 81",
+                "NULL"
+              ],
+              [
+                "3",
+                "Cancelled 80",
+                "NULL"
+              ],
+              [
+                "4",
+                "Booked 82",
+                "NULL"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT id, event",
+          "FROM outbox",
+          "WHERE {{0}}",
+          "ORDER BY {{1}}",
+          "LIMIT 2;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "sent_at = NULL",
+              "sent_at IS NULL",
+              "sent_at IS NOT NULL"
+            ]
+          },
+          {
+            "options": [
+              "id",
+              "id DESC"
+            ]
+          }
+        ],
+        "answer": [
+          1,
+          0
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "id",
+              "event"
+            ],
+            "rows": []
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "id",
+              "event"
+            ],
+            "rows": []
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "id",
+              "event"
+            ],
+            "rows": [
+              [
+                "2",
+                "Booked 81"
+              ],
+              [
+                "3",
+                "Cancelled 80"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "id",
+              "event"
+            ],
+            "rows": [
+              [
+                "4",
+                "Booked 82"
+              ],
+              [
+                "3",
+                "Cancelled 80"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              0
+            ],
+            "columns": [
+              "id",
+              "event"
+            ],
+            "rows": [
+              [
+                "1",
+                "Booked 80"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              1
+            ],
+            "columns": [
+              "id",
+              "event"
+            ],
+            "rows": [
+              [
+                "1",
+                "Booked 80"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s24_0001",
+      "type": "systemDesign",
+      "unitId": "s24",
+      "concepts": [
+        "publish-subscribe"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        },
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        }
+      ],
+      "explanation": "One event goes in, and each subscriber gets a copy. A subscriber that is down does not stop the others.",
+      "payload": {
+        "mode": "build",
+        "prompt": "When a bike is returned, three services must react. The ride service should not have to know them. Finish the design.",
+        "facts": [
+          "If email is down, billing must still work",
+          "Next month, a fourth service will listen too"
+        ],
+        "nodes": [
+          {
+            "id": "r",
+            "kind": "server",
+            "label": "Ride service"
+          },
+          {
+            "id": "s1",
+            "label": "Receives \"RideEnded\"",
+            "accepted": [
+              "bro"
+            ],
+            "ifWrong": "The ride service still has to call all three itself.",
+            "ifWrongBy": [
+              {
+                "component": "lb",
+                "note": "It sends each request to one of the services. Here, all three need the message."
+              },
+              {
+                "component": "cache",
+                "note": "A cache waits until somebody asks. It does not hand a new event to three services."
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "kind": "service",
+            "label": "Billing"
+          },
+          {
+            "id": "e",
+            "kind": "service",
+            "label": "Email"
+          },
+          {
+            "id": "m",
+            "kind": "service",
+            "label": "City map"
+          }
+        ],
+        "rows": [
+          [
+            "r"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "b",
+            "e",
+            "m"
+          ]
+        ],
+        "links": [
+          {
+            "from": "r",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "b"
+          },
+          {
+            "from": "s1",
+            "to": "e"
+          },
+          {
+            "from": "s1",
+            "to": "m"
+          }
+        ],
+        "components": [
+          {
+            "id": "bro",
+            "kind": "queue",
+            "label": "Broker"
+          },
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache"
+          }
+        ],
+        "path": [
+          {
+            "node": "r",
+            "note": "Publishes \"RideEnded\" once"
+          },
+          {
+            "node": "s1",
+            "note": "Makes a copy for each subscriber"
+          },
+          {
+            "node": "b",
+            "note": "Charges the rider"
+          },
+          {
+            "node": "s1",
+            "note": "Keeps the email copy until email is back"
+          },
+          {
+            "node": "e",
+            "note": "Sends the receipt later"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s24_0002",
+      "type": "systemDesign",
+      "unitId": "s24",
+      "concepts": [
+        "publish-subscribe"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        },
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        }
+      ],
+      "explanation": "Email is slow, but the rider only waits because the ride service waits for it. One published event would end the wait.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Riders wait 9 seconds after they return a bike. Tap the box that makes them wait by calling the others one by one.",
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "client",
+            "label": "Rider's app"
+          },
+          {
+            "id": "r",
+            "kind": "server",
+            "label": "Ride service",
+            "detail": "calls 3 services in a row"
+          },
+          {
+            "id": "b",
+            "kind": "service",
+            "label": "Billing",
+            "detail": "1 s"
+          },
+          {
+            "id": "e",
+            "kind": "service",
+            "label": "Email",
+            "detail": "7 s"
+          },
+          {
+            "id": "m",
+            "kind": "service",
+            "label": "City map",
+            "detail": "1 s"
+          }
+        ],
+        "rows": [
+          [
+            "a"
+          ],
+          [
+            "r"
+          ],
+          [
+            "b",
+            "e",
+            "m"
+          ]
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "r"
+          },
+          {
+            "from": "r",
+            "to": "b"
+          },
+          {
+            "from": "r",
+            "to": "e"
+          },
+          {
+            "from": "r",
+            "to": "m"
+          }
+        ],
+        "answerNodeIds": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "sd_s24_0003",
+      "type": "systemDesign",
+      "unitId": "s24",
+      "concepts": [
+        "event-log"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        },
+        {
+          "label": "Apache Kafka: Design",
+          "url": "https://kafka.apache.org/40/design/design/"
+        }
+      ],
+      "explanation": "Two readers and a replay: both need events that stay after somebody has read them.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Weather sensors send readings. Choose where to keep them.",
+        "facts": [
+          "The alarm and the monthly report both read every reading",
+          "After a bug fix, the report must read last week again"
+        ],
+        "nodes": [
+          {
+            "id": "x",
+            "kind": "client",
+            "label": "300 sensors"
+          },
+          {
+            "id": "s1",
+            "label": "Keeps the readings",
+            "accepted": [
+              "log"
+            ],
+            "ifWrong": "The readings have to be kept somewhere for both readers.",
+            "ifWrongBy": [
+              {
+                "component": "job",
+                "note": "Each reading goes to the alarm or to the report, not to both. Then it is deleted."
+              },
+              {
+                "component": "cache",
+                "note": "It only knows the newest value. Last week is gone."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "service",
+            "label": "Alarm"
+          },
+          {
+            "id": "r",
+            "kind": "service",
+            "label": "Monthly report"
+          }
+        ],
+        "rows": [
+          [
+            "x"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "a",
+            "r"
+          ]
+        ],
+        "links": [
+          {
+            "from": "x",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "a"
+          },
+          {
+            "from": "s1",
+            "to": "r"
+          }
+        ],
+        "components": [
+          {
+            "id": "cache",
+            "kind": "cache",
+            "label": "Cache of the last value"
+          },
+          {
+            "id": "log",
+            "kind": "queue",
+            "label": "Event log, 30 days"
+          },
+          {
+            "id": "job",
+            "kind": "queue",
+            "label": "One shared job queue"
+          }
+        ],
+        "path": [
+          {
+            "node": "x",
+            "note": "Send a reading every minute"
+          },
+          {
+            "node": "s1",
+            "note": "Adds it at the end"
+          },
+          {
+            "node": "a",
+            "note": "Reads it at once"
+          },
+          {
+            "node": "s1",
+            "note": "Still has it, nothing was removed"
+          },
+          {
+            "node": "r",
+            "note": "Reads it later, at its own speed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s24_0004",
+      "type": "systemDesign",
+      "unitId": "s24",
+      "concepts": [
+        "event-log"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Confluent Docs: Monitor consumer lag",
+          "url": "https://docs.confluent.io/platform/current/monitor/monitor-consumer-lag.html"
+        },
+        {
+          "label": "Apache Kafka: Design",
+          "url": "https://kafka.apache.org/40/design/design/"
+        }
+      ],
+      "explanation": "It still has about 3,800 events to read. The distance between reader and end is called lag.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The report shows Tuesday, but today is Friday. The alarm is up to date. Tap the box that is behind.",
+        "nodes": [
+          {
+            "id": "x",
+            "kind": "client",
+            "label": "Sensors",
+            "detail": "sending normally"
+          },
+          {
+            "id": "l",
+            "kind": "queue",
+            "label": "Log",
+            "detail": "newest event: 9,000"
+          },
+          {
+            "id": "a",
+            "kind": "service",
+            "label": "Alarm",
+            "detail": "next: 9,001"
+          },
+          {
+            "id": "r",
+            "kind": "service",
+            "label": "Report",
+            "detail": "next: 5,200"
+          }
+        ],
+        "rows": [
+          [
+            "x"
+          ],
+          [
+            "l"
+          ],
+          [
+            "a",
+            "r"
+          ]
+        ],
+        "links": [
+          {
+            "from": "x",
+            "to": "l"
+          },
+          {
+            "from": "l",
+            "to": "a"
+          },
+          {
+            "from": "l",
+            "to": "r"
+          }
+        ],
+        "answerNodeIds": [
+          "r"
+        ]
+      }
+    },
+    {
+      "id": "sd_s24_0005",
+      "type": "systemDesign",
+      "unitId": "s24",
+      "concepts": [
+        "partition-order"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        },
+        {
+          "label": "Confluent: Kafka partitions",
+          "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+        },
+        {
+          "label": "Cloudera Docs: Record order and assignment",
+          "url": "https://docs.cloudera.com/runtime/7.3.4/kafka-overview/topics/kafka-overview-record-order-assignment.html"
+        },
+        {
+          "label": "Confluent: Kafka partition key",
+          "url": "https://confluent.io/learn/kafka-partition-key"
+        },
+        {
+          "label": "Apache Kafka: Design",
+          "url": "https://kafka.apache.org/40/design/design/"
+        }
+      ],
+      "explanation": "The parcel number keeps each parcel in order and spreads the work, because there are many different parcels.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Parcel events arrive in the wrong order. Choose the key that decides the partition.",
+        "facts": [
+          "The events of one parcel must stay in order",
+          "80% of all parcels go to one country"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "server",
+            "label": "Parcel service"
+          },
+          {
+            "id": "s1",
+            "label": "Decides the partition",
+            "accepted": [
+              "par"
+            ],
+            "ifWrong": "Without a key, the events of one parcel can land in different partitions.",
+            "ifWrongBy": [
+              {
+                "component": "cou",
+                "note": "80% of the events go to one partition. Its reader falls behind while the others wait."
+              },
+              {
+                "component": "typ",
+                "note": "\"packed\" and \"sent\" of the same parcel go to different partitions and can overtake each other."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "queue",
+            "label": "Partition 1"
+          },
+          {
+            "id": "b",
+            "kind": "queue",
+            "label": "Partition 2"
+          },
+          {
+            "id": "c",
+            "kind": "queue",
+            "label": "Partition 3"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "a"
+          },
+          {
+            "from": "s1",
+            "to": "b"
+          },
+          {
+            "from": "s1",
+            "to": "c"
+          }
+        ],
+        "components": [
+          {
+            "id": "par",
+            "kind": "key",
+            "label": "Key: parcel number"
+          },
+          {
+            "id": "typ",
+            "kind": "key",
+            "label": "Key: event type"
+          },
+          {
+            "id": "cou",
+            "kind": "key",
+            "label": "Key: country"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Parcel 7: \"packed\""
+          },
+          {
+            "node": "s1",
+            "note": "Key 7 belongs to partition 1"
+          },
+          {
+            "node": "a",
+            "note": "Handled first"
+          },
+          {
+            "node": "s1",
+            "note": "\"sent\" has key 7 too"
+          },
+          {
+            "node": "a",
+            "note": "Handled second, in order"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s24_0006",
+      "type": "systemDesign",
+      "unitId": "s24",
+      "concepts": [
+        "partition-order"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Confluent: Kafka partitions",
+          "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+        },
+        {
+          "label": "Confluent: Kafka partition key",
+          "url": "https://confluent.io/learn/kafka-partition-key"
+        }
+      ],
+      "explanation": "One big sender has its own key, and all its events go to partition 2. A key with more different values, such as the parcel number, spreads them.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Customers in all countries get their updates, except many who wait for hours. Tap the partition that has too much work.",
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "server",
+            "label": "Parcel service",
+            "detail": "key: name of the sender"
+          },
+          {
+            "id": "a",
+            "kind": "queue",
+            "label": "Partition 1",
+            "detail": "40 waiting"
+          },
+          {
+            "id": "b",
+            "kind": "queue",
+            "label": "Partition 2",
+            "detail": "90,000 waiting"
+          },
+          {
+            "id": "c",
+            "kind": "queue",
+            "label": "Partition 3",
+            "detail": "25 waiting"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "a"
+          },
+          {
+            "from": "p",
+            "to": "b"
+          },
+          {
+            "from": "p",
+            "to": "c"
+          }
+        ],
+        "answerNodeIds": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "sd_s24_0007",
+      "type": "systemDesign",
+      "unitId": "s24",
+      "concepts": [
+        "dead-letters"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        },
+        {
+          "label": "Azure Docs: Service Bus dead-letter queues",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues"
+        },
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        }
+      ],
+      "explanation": "Set the bad message aside, keep it, and tell somebody. All three steps are needed.",
+      "payload": {
+        "mode": "build",
+        "prompt": "One broken lab result keeps 600 others waiting. Finish the design.",
+        "facts": [
+          "A bad message must not block the others",
+          "No result may disappear without anybody noticing"
+        ],
+        "nodes": [
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Lab results"
+          },
+          {
+            "id": "w",
+            "kind": "worker",
+            "label": "Worker",
+            "detail": "5 tries for each message"
+          },
+          {
+            "id": "s1",
+            "label": "After 5 failed tries",
+            "accepted": [
+              "dead"
+            ],
+            "ifWrong": "The bad message is tried again and again, and the others wait.",
+            "ifWrongBy": [
+              {
+                "component": "bin",
+                "note": "A patient's result is gone, and nobody knows."
+              },
+              {
+                "component": "alert",
+                "note": "A person hears about it. The message itself still has to be kept somewhere."
+              },
+              {
+                "component": "more",
+                "note": "The bad message fails for each of them too. It never gets done."
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "When a message arrives",
+            "accepted": [
+              "alert"
+            ],
+            "ifWrong": "The message waits there, and nobody knows.",
+            "ifWrongBy": [
+              {
+                "component": "dead",
+                "note": "You already have a place to keep it. Now somebody has to hear about it."
+              },
+              {
+                "component": "bin",
+                "note": "Then the result is lost."
+              },
+              {
+                "component": "more",
+                "note": "They fail with the same error. The lab team hears nothing."
+              }
+            ]
+          },
+          {
+            "id": "p",
+            "kind": "user",
+            "label": "Lab team"
+          }
+        ],
+        "rows": [
+          [
+            "q"
+          ],
+          [
+            "w"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "p"
+          ]
+        ],
+        "links": [
+          {
+            "from": "q",
+            "to": "w"
+          },
+          {
+            "from": "w",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "p"
+          }
+        ],
+        "components": [
+          {
+            "id": "bin",
+            "kind": "file",
+            "label": "Delete it"
+          },
+          {
+            "id": "more",
+            "kind": "worker",
+            "label": "10 more workers"
+          },
+          {
+            "id": "dead",
+            "kind": "queue",
+            "label": "Dead letter queue"
+          },
+          {
+            "id": "alert",
+            "kind": "service",
+            "label": "Alert"
+          }
+        ],
+        "path": [
+          {
+            "node": "q",
+            "note": "Hands out result 31"
+          },
+          {
+            "node": "w",
+            "note": "Fails 5 times"
+          },
+          {
+            "node": "s1",
+            "note": "Keeps it, the other 600 go on"
+          },
+          {
+            "node": "s2",
+            "note": "\"1 failed message: bad date\""
+          },
+          {
+            "node": "p",
+            "note": "Reads the error and repairs it"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s24_0008",
+      "type": "systemDesign",
+      "unitId": "s24",
+      "concepts": [
+        "dead-letters"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        }
+      ],
+      "explanation": "An empty main queue does not mean that all is done. Failed messages need their own alert.",
+      "payload": {
+        "mode": "find",
+        "prompt": "All dashboards are green, but a doctor misses 12 results. Tap the box where they are.",
+        "nodes": [
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue",
+            "detail": "0 waiting"
+          },
+          {
+            "id": "w",
+            "kind": "worker",
+            "label": "Worker",
+            "detail": "running, no error now"
+          },
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Patient files"
+          },
+          {
+            "id": "d",
+            "kind": "queue",
+            "label": "Dead letter queue",
+            "detail": "12, no alert set"
+          }
+        ],
+        "rows": [
+          [
+            "q"
+          ],
+          [
+            "w"
+          ],
+          [
+            "p",
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "q",
+            "to": "w"
+          },
+          {
+            "from": "w",
+            "to": "p"
+          },
+          {
+            "from": "w",
+            "to": "d",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "d"
+        ]
+      }
+    },
+    {
+      "id": "sd_s24_0009",
+      "type": "systemDesign",
+      "unitId": "s24",
+      "concepts": [
+        "outbox"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+        },
+        {
+          "label": "Microservices.io: Transactional outbox",
+          "url": "https://microservices.io/patterns/data/transactional-outbox"
+        }
+      ],
+      "explanation": "The event is saved together with the appointment. The relay can send it now, or after a crash.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Every saved appointment must lead to an event, even after a crash. Finish the design.",
+        "facts": [
+          "The database can save two things in one transaction",
+          "The broker is a separate system"
+        ],
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Clinic server"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Appointments"
+          },
+          {
+            "id": "s1",
+            "label": "Saved with the booking",
+            "accepted": [
+              "box"
+            ],
+            "ifWrong": "After a crash, nobody knows that an event is missing.",
+            "ifWrongBy": [
+              {
+                "component": "rel",
+                "note": "The relay sends events. It needs a safe place to read them from."
+              },
+              {
+                "component": "mem",
+                "note": "The list is empty after a crash. So the event is lost."
+              },
+              {
+                "component": "retry",
+                "note": "A server that has crashed does not try again."
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "Sends what is waiting",
+            "accepted": [
+              "rel"
+            ],
+            "ifWrong": "The events stay in the database, and nobody hears about them.",
+            "ifWrongBy": [
+              {
+                "component": "box",
+                "note": "That stores the event. Somebody still has to send it."
+              },
+              {
+                "component": "mem",
+                "note": "A list does not send anything."
+              },
+              {
+                "component": "retry",
+                "note": "After a crash, the server no longer knows what it wanted to send."
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "kind": "queue",
+            "label": "Broker"
+          }
+        ],
+        "rows": [
+          [
+            "s"
+          ],
+          [
+            "d",
+            "s1"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "b"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "d"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "b"
+          }
+        ],
+        "components": [
+          {
+            "id": "rel",
+            "kind": "worker",
+            "label": "Relay"
+          },
+          {
+            "id": "retry",
+            "kind": "server",
+            "label": "3 tries in the server"
+          },
+          {
+            "id": "box",
+            "kind": "database",
+            "label": "Outbox table"
+          },
+          {
+            "id": "mem",
+            "kind": "cache",
+            "label": "List in memory"
+          }
+        ],
+        "path": [
+          {
+            "node": "s",
+            "note": "Saves both in one transaction"
+          },
+          {
+            "node": "s1",
+            "note": "\"Booked 81\" is waiting"
+          },
+          {
+            "node": "s2",
+            "note": "Finds it, even after a restart"
+          },
+          {
+            "node": "b",
+            "note": "Hands it to the reminder service"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s24_0010",
+      "type": "systemDesign",
+      "unitId": "s24",
+      "concepts": [
+        "outbox"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+        },
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        },
+        {
+          "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        },
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        }
+      ],
+      "explanation": "The outbox closes the gap between save and send. The log lets each service read every order at its own speed.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Finish the path of an order.",
+        "facts": [
+          "A saved order must never lose its event",
+          "Warehouse, email, and reports each need all orders",
+          "Reports want to read last month again"
+        ],
+        "nodes": [
+          {
+            "id": "c",
+            "kind": "server",
+            "label": "Checkout"
+          },
+          {
+            "id": "s1",
+            "label": "Saved with the order",
+            "accepted": [
+              "box"
+            ],
+            "ifWrong": "A crash between saving and sending loses the event.",
+            "ifWrongBy": [
+              {
+                "component": "log",
+                "note": "It is a separate system. A crash between the two writes still loses the event."
+              },
+              {
+                "component": "job",
+                "note": "It is a separate system too, with the same gap between save and send."
+              },
+              {
+                "component": "dead",
+                "note": "It keeps messages that failed. This event was not even sent yet."
+              }
+            ]
+          },
+          {
+            "id": "r",
+            "kind": "worker",
+            "label": "Relay"
+          },
+          {
+            "id": "s2",
+            "label": "Read by all three",
+            "accepted": [
+              "log"
+            ],
+            "ifWrong": "The relay has no place to send the events.",
+            "ifWrongBy": [
+              {
+                "component": "box",
+                "note": "The outbox belongs to the checkout. The other services need a place to read from."
+              },
+              {
+                "component": "job",
+                "note": "Each order goes to only one of the three, and is deleted after that."
+              },
+              {
+                "component": "dead",
+                "note": "It is for messages that failed, not for all orders."
+              }
+            ]
+          },
+          {
+            "id": "w",
+            "kind": "service",
+            "label": "Warehouse"
+          },
+          {
+            "id": "e",
+            "kind": "service",
+            "label": "Email"
+          },
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Reports"
+          }
+        ],
+        "rows": [
+          [
+            "c"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "r"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "w",
+            "e",
+            "p"
+          ]
+        ],
+        "links": [
+          {
+            "from": "c",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "r"
+          },
+          {
+            "from": "r",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "w"
+          },
+          {
+            "from": "s2",
+            "to": "e"
+          },
+          {
+            "from": "s2",
+            "to": "p"
+          }
+        ],
+        "components": [
+          {
+            "id": "dead",
+            "kind": "queue",
+            "label": "Dead letter queue"
+          },
+          {
+            "id": "job",
+            "kind": "queue",
+            "label": "One shared job queue"
+          },
+          {
+            "id": "box",
+            "kind": "database",
+            "label": "Outbox table"
+          },
+          {
+            "id": "log",
+            "kind": "queue",
+            "label": "Event log, 60 days"
+          }
+        ],
+        "path": [
+          {
+            "node": "c",
+            "note": "Saves order 700"
+          },
+          {
+            "node": "s1",
+            "note": "\"OrderPlaced 700\", same transaction"
+          },
+          {
+            "node": "r",
+            "note": "Sends what is waiting"
+          },
+          {
+            "node": "s2",
+            "note": "Keeps it for 60 days"
+          },
+          {
+            "node": "w",
+            "note": "Packs the order"
+          },
+          {
+            "node": "s2",
+            "note": "Still has it for the others"
+          },
+          {
+            "node": "p",
+            "note": "Can read last month again"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s24_0011",
+      "type": "systemDesign",
+      "unitId": "s24",
+      "concepts": [
+        "outbox"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        }
+      ],
+      "explanation": "The warehouse tried them, failed, and set them aside. Fix the cause, put them back, and add an alert for next time.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The log is healthy and the warehouse is running. But 23 customers wait for a parcel that was never packed. Tap the box where their orders are.",
+        "nodes": [
+          {
+            "id": "l",
+            "kind": "queue",
+            "label": "Event log",
+            "detail": "all events were read"
+          },
+          {
+            "id": "w",
+            "kind": "service",
+            "label": "Warehouse",
+            "detail": "running"
+          },
+          {
+            "id": "k",
+            "kind": "service",
+            "label": "Parcels",
+            "detail": "packed: 9,977"
+          },
+          {
+            "id": "d",
+            "kind": "queue",
+            "label": "Dead letter queue",
+            "detail": "23, error: bad postcode"
+          }
+        ],
+        "rows": [
+          [
+            "l"
+          ],
+          [
+            "w"
+          ],
+          [
+            "k",
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "l",
+            "to": "w"
+          },
+          {
+            "from": "w",
+            "to": "k"
+          },
+          {
+            "from": "w",
+            "to": "d",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "d"
+        ]
+      }
+    },
+    {
+      "id": "tc_s24_0001",
+      "type": "teachCard",
+      "unitId": "s24",
+      "concepts": [
+        "publish-subscribe"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        },
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        }
+      ],
+      "payload": {
+        "title": "Publish and subscribe",
+        "body": "A rider returns a rental bike. Now billing, email, and the city map all need to know. How do you tell them?",
+        "steps": [
+          {
+            "text": "One way: the ride service calls each of them. It has to know all three, wait for all three, and handle each failure.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "r",
+                  "kind": "server",
+                  "label": "Ride service"
+                },
+                {
+                  "id": "b",
+                  "kind": "service",
+                  "label": "Billing"
+                },
+                {
+                  "id": "e",
+                  "kind": "service",
+                  "label": "Email",
+                  "detail": "down"
+                },
+                {
+                  "id": "m",
+                  "kind": "service",
+                  "label": "City map"
+                }
+              ],
+              "rows": [
+                [
+                  "r"
+                ],
+                [
+                  "b",
+                  "e",
+                  "m"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "r",
+                  "to": "b"
+                },
+                {
+                  "from": "r",
+                  "to": "e"
+                },
+                {
+                  "from": "r",
+                  "to": "m"
+                }
+              ],
+              "active": [
+                "e"
+              ]
+            }
+          },
+          {
+            "text": "The other way: it announces one event, \"RideEnded\". An event is a short message about something that has happened.",
+            "code": [
+              "RideEnded",
+              "ride: 5512",
+              "minutes: 18"
+            ]
+          },
+          {
+            "text": "A broker is a program that receives events and hands them on. Each part that signed up, called a subscriber, gets its own copy.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "r",
+                  "kind": "server",
+                  "label": "Ride service"
+                },
+                {
+                  "id": "k",
+                  "kind": "queue",
+                  "label": "Broker"
+                },
+                {
+                  "id": "b",
+                  "kind": "service",
+                  "label": "Billing"
+                },
+                {
+                  "id": "e",
+                  "kind": "service",
+                  "label": "Email",
+                  "detail": "down, gets its copy later"
+                },
+                {
+                  "id": "m",
+                  "kind": "service",
+                  "label": "City map"
+                }
+              ],
+              "rows": [
+                [
+                  "r"
+                ],
+                [
+                  "k"
+                ],
+                [
+                  "b",
+                  "e",
+                  "m"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "r",
+                  "to": "k"
+                },
+                {
+                  "from": "k",
+                  "to": "b"
+                },
+                {
+                  "from": "k",
+                  "to": "e",
+                  "dashed": true
+                },
+                {
+                  "from": "k",
+                  "to": "m"
+                }
+              ],
+              "active": [
+                "k"
+              ]
+            }
+          },
+          {
+            "text": "Sending an event is called publishing. The ride service does not know who listens, so you can add a subscriber without changing the ride service."
+          },
+          {
+            "text": "The price: the sender gets no answer. If you need a reply before you go on, such as \"is this card valid?\", make a direct call."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s24_0002",
+      "type": "teachCard",
+      "unitId": "s24",
+      "concepts": [
+        "event-log"
+      ],
+      "basedOn": [
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        },
+        {
+          "label": "Apache Kafka: Design",
+          "url": "https://kafka.apache.org/40/design/design/"
+        }
+      ],
+      "payload": {
+        "title": "Queue or event log?",
+        "body": "There are two common ways to keep messages. In a queue, a message is removed when it is done. In an event log, it stays, and readers remember how far they have read.",
+        "steps": [
+          {
+            "text": "Queue: a list of jobs. Each job goes to one worker, and is deleted when the work is done.",
+            "flow": {
+              "items": [
+                "Resize photo 3",
+                "Worker",
+                "Done, deleted"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Event log: new events are added at the end. Reading does not remove them, so many readers can use the same log.",
+            "table": {
+              "columns": [
+                "Position",
+                "Event"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "sensor A: 14 degrees"
+                ],
+                [
+                  "2",
+                  "sensor B: 9 degrees"
+                ],
+                [
+                  "3",
+                  "sensor A: 15 degrees"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Each reader has its own position, the next event it will read. A slow reader does not hold up a fast one.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "l",
+                  "kind": "queue",
+                  "label": "Log: events 1 to 90"
+                },
+                {
+                  "id": "a",
+                  "kind": "service",
+                  "label": "Alarm",
+                  "detail": "next: 90"
+                },
+                {
+                  "id": "r",
+                  "kind": "service",
+                  "label": "Monthly report",
+                  "detail": "next: 12"
+                }
+              ],
+              "rows": [
+                [
+                  "l"
+                ],
+                [
+                  "a",
+                  "r"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "l",
+                  "to": "a"
+                },
+                {
+                  "from": "l",
+                  "to": "r"
+                }
+              ],
+              "active": [
+                "r"
+              ]
+            }
+          },
+          {
+            "text": "Replay means: set the position back and read again. This helps after you fix a bug. But if the reader sends emails, a replay can send them all again.",
+            "flow": {
+              "items": [
+                "Bug fixed",
+                "Position back to 5",
+                "Read again from 5"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "A log does not have to keep events forever. You choose how long, for example 7 days. After that, old events are gone and cannot be replayed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s24_0003",
+      "type": "teachCard",
+      "unitId": "s24",
+      "concepts": [
+        "partition-order"
+      ],
+      "basedOn": [
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        },
+        {
+          "label": "Confluent: Kafka partitions",
+          "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+        },
+        {
+          "label": "Cloudera Docs: Record order and assignment",
+          "url": "https://docs.cloudera.com/runtime/7.3.4/kafka-overview/topics/kafka-overview-record-order-assignment.html"
+        },
+        {
+          "label": "Confluent Docs: Choose and change the partition count",
+          "url": "https://docs.confluent.io/kafka/operations-tools/partition-determination.html"
+        },
+        {
+          "label": "Confluent: Kafka partition key",
+          "url": "https://confluent.io/learn/kafka-partition-key"
+        },
+        {
+          "label": "Apache Kafka: Design",
+          "url": "https://kafka.apache.org/40/design/design/"
+        }
+      ],
+      "payload": {
+        "title": "Order for each key",
+        "body": "A parcel is \"packed\", then \"sent\", then \"delivered\". If \"sent\" is handled after \"delivered\", the customer sees nonsense. Order matters for each parcel, not between parcels.",
+        "steps": [
+          {
+            "text": "One log with one reader keeps everything in order, but only as fast as that reader. So a big log is split into parts, called partitions, each with its own reader.",
+            "chart": {
+              "kind": "bar",
+              "title": "Events handled per second",
+              "labels": [
+                "1 partition",
+                "4 partitions",
+                "8 partitions"
+              ],
+              "series": [
+                {
+                  "values": [
+                    500,
+                    2000,
+                    4000
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "Each partition has one reader that handles 500 events a second."
+            }
+          },
+          {
+            "text": "Order is kept inside a partition. Between two partitions there is no order: one reader can be faster than the other.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "p",
+                  "kind": "server",
+                  "label": "Parcel service"
+                },
+                {
+                  "id": "a",
+                  "kind": "queue",
+                  "label": "Partition 1",
+                  "detail": "parcel 7: packed, sent"
+                },
+                {
+                  "id": "b",
+                  "kind": "queue",
+                  "label": "Partition 2",
+                  "detail": "parcel 8: packed"
+                },
+                {
+                  "id": "x",
+                  "kind": "worker",
+                  "label": "Reader 1"
+                },
+                {
+                  "id": "y",
+                  "kind": "worker",
+                  "label": "Reader 2"
+                }
+              ],
+              "rows": [
+                [
+                  "p"
+                ],
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "x",
+                  "y"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "p",
+                  "to": "a"
+                },
+                {
+                  "from": "p",
+                  "to": "b"
+                },
+                {
+                  "from": "a",
+                  "to": "x"
+                },
+                {
+                  "from": "b",
+                  "to": "y"
+                }
+              ],
+              "active": [
+                "a"
+              ]
+            }
+          },
+          {
+            "text": "Each event has a key. Events with the same key go to the same partition. With the parcel number as key, each parcel stays in order.",
+            "code": [
+              "key: parcel 7   -> partition 1",
+              "key: parcel 8   -> partition 2",
+              "key: parcel 7   -> partition 1"
+            ],
+            "highlight": [
+              0,
+              2
+            ]
+          },
+          {
+            "text": "The partition is calculated from the key and the number of partitions. Here is a simple version: % gives the rest after dividing. If you change the 3, keys can move.",
+            "code": [
+              "partition = parcel % 3",
+              "7 % 3 = 1",
+              "8 % 3 = 2"
+            ]
+          },
+          {
+            "text": "Choose a key with many different values. If most events have the same key, one partition gets most of the work."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s24_0004",
+      "type": "teachCard",
+      "unitId": "s24",
+      "concepts": [
+        "dead-letters"
+      ],
+      "basedOn": [
+        {
+          "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        },
+        {
+          "label": "Azure Docs: Service Bus dead-letter queues",
+          "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues"
+        },
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        }
+      ],
+      "payload": {
+        "title": "What is a poison message?",
+        "body": "A hospital lab sends test results through a queue. One message has a broken date, so the worker fails on it again and again. That is a poison message.",
+        "steps": [
+          {
+            "text": "If each message must be finished before the next, one bad message blocks all the others.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "q",
+                  "kind": "queue",
+                  "label": "Queue",
+                  "detail": "600 results waiting"
+                },
+                {
+                  "id": "w",
+                  "kind": "worker",
+                  "label": "Worker",
+                  "detail": "result 31: try 4,000"
+                },
+                {
+                  "id": "p",
+                  "kind": "service",
+                  "label": "Patient files"
+                }
+              ],
+              "rows": [
+                [
+                  "q"
+                ],
+                [
+                  "w"
+                ],
+                [
+                  "p"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "q",
+                  "to": "w"
+                },
+                {
+                  "from": "w",
+                  "to": "p",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "w"
+              ]
+            }
+          },
+          {
+            "text": "So count the tries. After a few, for example 5, move the message to a separate queue for failed messages: the dead letter queue. The others go on.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "q",
+                  "kind": "queue",
+                  "label": "Queue"
+                },
+                {
+                  "id": "w",
+                  "kind": "worker",
+                  "label": "Worker"
+                },
+                {
+                  "id": "p",
+                  "kind": "service",
+                  "label": "Patient files"
+                },
+                {
+                  "id": "d",
+                  "kind": "queue",
+                  "label": "Dead letter queue",
+                  "detail": "result 31, after 5 tries"
+                }
+              ],
+              "rows": [
+                [
+                  "q"
+                ],
+                [
+                  "w"
+                ],
+                [
+                  "p",
+                  "d"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "q",
+                  "to": "w"
+                },
+                {
+                  "from": "w",
+                  "to": "p"
+                },
+                {
+                  "from": "w",
+                  "to": "d",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "d"
+              ]
+            }
+          },
+          {
+            "text": "Some errors pass, such as a service that is down for a minute. Trying again helps. A broken date fails every time.",
+            "table": {
+              "columns": [
+                "Error",
+                "Try again?"
+              ],
+              "rows": [
+                [
+                  "Service is down",
+                  "yes"
+                ],
+                [
+                  "Request timed out",
+                  "yes"
+                ],
+                [
+                  "Date is 31 February",
+                  "no"
+                ]
+              ]
+            },
+            "highlight": [
+              2
+            ]
+          },
+          {
+            "text": "A message in that queue is not solved. It waits for a person, so send an alert when one arrives.",
+            "flow": {
+              "items": [
+                "Alert",
+                "Read the error",
+                "Fix the cause",
+                "Put the message back"
+              ],
+              "active": 0
+            }
+          },
+          {
+            "text": "If order matters, be careful. When you set one message aside, later messages about the same patient are handled before it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s24_0005",
+      "type": "teachCard",
+      "unitId": "s24",
+      "concepts": [
+        "outbox"
+      ],
+      "basedOn": [
+        {
+          "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+        },
+        {
+          "label": "Microservices.io: Transactional outbox",
+          "url": "https://microservices.io/patterns/data/transactional-outbox"
+        }
+      ],
+      "payload": {
+        "title": "The gap between save and send",
+        "body": "A clinic saves an appointment in its database and sends an event, so that the patient gets a reminder. Those are two systems. A crash can happen between the two steps.",
+        "steps": [
+          {
+            "text": "Saved, then crashed: the appointment exists, but no event was sent. If you send first, the event can be about an appointment that was never saved. This is called the dual write problem.",
+            "sequence": {
+              "actors": [
+                "Server",
+                "Database",
+                "Broker"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "save appointment 81"
+                },
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "crash: nothing is sent",
+                  "dashed": true
+                }
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "The outbox pattern: write both into the same database. One transaction saves the appointment and a note about the event. A transaction saves all of it or nothing.",
+            "code": [
+              "BEGIN;",
+              "save appointment 81;",
+              "add \"Booked 81\" to outbox;",
+              "COMMIT;"
+            ],
+            "highlight": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "A small program, the relay, reads the outbox, sends each event to the broker, and then marks it as sent.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Clinic server"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Appointments + outbox"
+                },
+                {
+                  "id": "r",
+                  "kind": "worker",
+                  "label": "Relay"
+                },
+                {
+                  "id": "b",
+                  "kind": "queue",
+                  "label": "Broker"
+                }
+              ],
+              "rows": [
+                [
+                  "s"
+                ],
+                [
+                  "d"
+                ],
+                [
+                  "r"
+                ],
+                [
+                  "b"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "s",
+                  "to": "d"
+                },
+                {
+                  "from": "d",
+                  "to": "r"
+                },
+                {
+                  "from": "r",
+                  "to": "b"
+                }
+              ],
+              "active": [
+                "r"
+              ]
+            }
+          },
+          {
+            "text": "If the relay crashes after sending and before marking, it sends the event again. So an event can arrive twice, but it does not get lost.",
+            "sequence": {
+              "actors": [
+                "Relay",
+                "Broker",
+                "Outbox"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Booked 81"
+                },
+                {
+                  "from": 0,
+                  "to": 2,
+                  "text": "crash before \"sent\"",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Booked 81, again"
+                }
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "So each event gets its own id. The receiver writes down the id of each event it has handled, and skips an id it already has.",
+            "table": {
+              "name": "handled",
+              "columns": [
+                "event_id",
+                "event"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Booked 80"
+                ],
+                [
+                  "2",
+                  "Booked 81"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s24_0006",
+      "type": "teachCard",
+      "unitId": "s24",
+      "concepts": [
+        "outbox"
+      ],
+      "basedOn": [
+        {
+          "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+        },
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        },
+        {
+          "label": "AWS Docs: Dead-letter queues in Amazon SQS",
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+        },
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        }
+      ],
+      "payload": {
+        "title": "Four parts, one order",
+        "body": "An online shop has a checkout, a warehouse, an email service, and reports. Each order must reach all of them. Last week, some orders were lost and some were shipped twice."
+      }
+    },
+    {
+      "id": "ttl_s24_0001",
+      "type": "tapTheLine",
+      "unitId": "s24",
+      "concepts": [
+        "outbox"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+        },
+        {
+          "label": "Microservices.io: Transactional outbox",
+          "url": "https://microservices.io/patterns/data/transactional-outbox"
+        }
+      ],
+      "explanation": "The appointment is in the database, but no event was sent. The patient never gets a reminder.",
+      "payload": {
+        "prompt": "The server crashes right after it has saved the appointment. Tap the line that is lost.",
+        "code": [
+          "const a = readForm();",
+          "check(a);",
+          "await db.save(a);",
+          "await broker.send(\"Booked\", a);"
+        ],
+        "answerLines": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "ttp_s24_0001",
+      "type": "tapThePart",
+      "unitId": "s24",
+      "concepts": [
+        "publish-subscribe"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        },
+        {
+          "label": "Apache Kafka: Introduction",
+          "url": "https://kafka.apache.org/40/getting-started/introduction/"
+        }
+      ],
+      "explanation": "\"SendReceipt\" and \"ChargeCard\" tell somebody what to do. An event reports a fact and leaves the reaction to the subscribers.",
+      "payload": {
+        "prompt": "An event says that something has happened. Tap the messages that are events.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "RideEnded",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "SendReceipt",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "BikeReportedBroken",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "ChargeCard",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s1",
+          "s3"
+        ],
+        "allowsMultiple": true
+      }
+    },
+    {
+      "id": "ttp_s24_0002",
+      "type": "tapThePart",
+      "unitId": "s24",
+      "concepts": [
+        "dead-letters"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Publisher-Subscriber pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        }
+      ],
+      "explanation": "Wrong content stays wrong, however often you try. A short outage passes, so trying again helps.",
+      "payload": {
+        "prompt": "Tap the errors that will happen again on every try, until somebody fixes something.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "The other service did not answer in time",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "The birth date is \"31 February\"",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "The network was down for 2 seconds",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "The patient number is missing",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2",
+          "s4"
+        ],
+        "allowsMultiple": true
+      }
+    }
+  ]
+}

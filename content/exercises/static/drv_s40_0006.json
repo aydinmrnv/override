@@ -1,0 +1,93 @@
+{
+  "id": "drv_s40_0006",
+  "type": "driveAgent",
+  "unitId": "s40",
+  "concepts": [
+    "volumes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Docker Docs: How image layers and the build cache work",
+      "url": "https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/"
+    },
+    {
+      "label": "Docker Docs: Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    },
+    {
+      "label": "Docker Docs: Build secrets",
+      "url": "https://docs.docker.com/build/building/secrets/"
+    },
+    {
+      "label": "Docker Docs: Networking in Compose",
+      "url": "https://docs.docker.com/compose/how-tos/networking/"
+    },
+    {
+      "label": "Docker Docs: Storage drivers",
+      "url": "https://docs.docker.com/engine/storage/drivers/"
+    },
+    {
+      "label": "Docker Community Forums: localhost inside a container",
+      "url": "https://forums.docker.com/t/accessing-localhost-inside-the-container-itself/43203"
+    }
+  ],
+  "explanation": "Keep secrets out of the image, put slow steps first, and call other containers by their name.",
+  "payload": {
+    "task": "An agent writes the Dockerfile and starts the app.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "COPY . .\nRUN npm ci         80 s\nfound in image: .env (passwords)"
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Keep .env out, and install before copying the code.",
+            "reply": "No passwords in the image, and small changes build quickly."
+          },
+          {
+            "text": "Good enough. We do not show the image to anyone.",
+            "reply": "A copy of the image is a copy of the passwords. And each build takes 80 seconds more."
+          },
+          {
+            "text": "Add a step at the end that deletes .env.",
+            "reply": "The file is gone from view, but still in an earlier layer."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "start app and database"
+          },
+          {
+            "kind": "output",
+            "text": "app: cannot connect to localhost:5432\ndb: ready"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Use the name of the database container.",
+            "reply": "The app asks \"db\" and gets 300 games."
+          },
+          {
+            "text": "Start the database a second time.",
+            "reply": "Two databases are ready, and the app still asks itself."
+          },
+          {
+            "text": "Put the database into the app container.",
+            "reply": "It connects. From now on, each new app version replaces the database container too."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

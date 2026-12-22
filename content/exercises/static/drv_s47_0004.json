@@ -1,0 +1,77 @@
+{
+  "id": "drv_s47_0004",
+  "type": "driveAgent",
+  "unitId": "s47",
+  "concepts": [
+    "password-reset"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Forgot Password",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html"
+    },
+    {
+      "label": "Encore: Password reset flow",
+      "url": "https://encore.dev/articles/password-reset-flow"
+    }
+  ],
+  "explanation": "Text and time can both give the answer away. Make them the same for all emails.",
+  "payload": {
+    "task": "A dating app gets a \"Forgot password\" page. You test it.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "ana@mail.example\n  -> \"Link sent\"\nzoe@mail.example\n  -> \"We do not know this email\""
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Show a picture puzzle first, then the same two answers.",
+            "reply": "It gets slower. After the puzzle, the answer still tells who is a member."
+          },
+          {
+            "text": "Show both the same text: \"If it has an account, we sent a link.\"",
+            "reply": "Ana gets an email. A curious stranger learns nothing."
+          },
+          {
+            "text": "Good. Zoe sees at once that she used another email address.",
+            "reply": "So does anyone who wants to know if Zoe uses this dating app."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "ana@mail.example   1,400 ms\nzoe@mail.example      90 ms"
+          },
+          {
+            "kind": "says",
+            "text": "The text is the same now. Sending the email takes the extra time."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Make the email shorter, so that it is sent faster.",
+            "reply": "1,350 against 90. The difference is still clear."
+          },
+          {
+            "text": "Fine. Nobody looks at milliseconds.",
+            "reply": "A small script does. It sorts emails into members and others."
+          },
+          {
+            "text": "Answer first, and send the email in the background.",
+            "reply": "Both take about 90 ms. The email arrives a moment later."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "id": "tc_s50_0002",
+  "type": "teachCard",
+  "unitId": "s50",
+  "concepts": [
+    "cut-scope"
+  ],
+  "basedOn": [
+    {
+      "label": "GitHub Blog: Spec-driven development with AI",
+      "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/"
+    },
+    {
+      "label": "Claude Docs: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    },
+    {
+      "label": "Claude Code Docs: Prompt library",
+      "url": "https://code.claude.com/docs/en/prompt-library"
+    },
+    {
+      "label": "Martin Fowler: Yagni",
+      "url": "https://www.martinfowler.com/bliki/Yagni.html"
+    }
+  ],
+  "payload": {
+    "title": "Cut it down before you build",
+    "body": "Scope means everything that a version includes. A small first version reaches real users sooner, and they show you what is worth building next.",
+    "steps": [
+      {
+        "text": "You want an app for bird watchers. The wish list has five things, and they need very different amounts of work.",
+        "chart": {
+          "kind": "bar",
+          "title": "Our guess: days of work per wish",
+          "unit": "days",
+          "labels": [
+            "Save a sighting",
+            "List my sightings",
+            "Map",
+            "Follow friends",
+            "Name bird by photo"
+          ],
+          "series": [
+            {
+              "values": [
+                1,
+                1,
+                4,
+                6,
+                10
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Ask what one person needs to use it for real on day one. Here: save a bird, and find it again later.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "u",
+              "kind": "client",
+              "label": "Bird watcher"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Bird app"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "My sightings"
+            },
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "Map",
+              "detail": "later"
+            },
+            {
+              "id": "f",
+              "kind": "service",
+              "label": "Friends",
+              "detail": "later"
+            }
+          ],
+          "rows": [
+            [
+              "u"
+            ],
+            [
+              "a"
+            ],
+            [
+              "d",
+              "m",
+              "f"
+            ]
+          ],
+          "links": [
+            {
+              "from": "u",
+              "to": "a"
+            },
+            {
+              "from": "a",
+              "to": "d"
+            },
+            {
+              "from": "a",
+              "to": "m",
+              "dashed": true
+            },
+            {
+              "from": "a",
+              "to": "f",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "u",
+            "a",
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "Write down what is out, and why. If the spec says nothing about the map, an agent may build it, or prepare for it with extra code.",
+        "code": [
+          "In:  save a sighting, see my list",
+          "Out: map (is the list enough?)",
+          "Out: friends (can wait)",
+          "Out: name by photo (most work)"
+        ]
+      },
+      {
+        "text": "Cut features, not protection. A small version still keeps private data private, and it still saves what people enter."
+      }
+    ]
+  }
+}

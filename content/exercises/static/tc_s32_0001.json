@@ -1,0 +1,128 @@
+{
+  "id": "tc_s32_0001",
+  "type": "teachCard",
+  "unitId": "s32",
+  "concepts": [
+    "relational-default"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    },
+    {
+      "label": "Microsoft Learn: Relational vs. NoSQL data",
+      "url": "https://learn.microsoft.com/dotnet/architecture/cloud-native/relational-vs-nosql-data"
+    },
+    {
+      "label": "PostgreSQL Docs: JSON Types",
+      "url": "https://www.postgresql.org/docs/current/datatype-json.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    },
+    {
+      "label": "18F Engineering Guide: Datastore selection",
+      "url": "https://guides.18f.org/engineering/tools/datastore-selection/"
+    }
+  ],
+  "payload": {
+    "title": "Why tables fit most apps",
+    "body": "A relational database keeps data in tables that point to each other by id. You ask it questions in SQL. For a new app, it is a good first choice.",
+    "steps": [
+      {
+        "text": "A music school has students, teachers, and lessons. Each lesson points to one student and one teacher.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "database",
+              "label": "students"
+            },
+            {
+              "id": "l",
+              "kind": "database",
+              "label": "lessons",
+              "detail": "student_id, teacher_id"
+            },
+            {
+              "id": "t",
+              "kind": "database",
+              "label": "teachers"
+            }
+          ],
+          "rows": [
+            [
+              "s",
+              "t"
+            ],
+            [
+              "l"
+            ]
+          ],
+          "links": [
+            {
+              "from": "l",
+              "to": "s"
+            },
+            {
+              "from": "l",
+              "to": "t"
+            }
+          ],
+          "active": [
+            "l"
+          ]
+        }
+      },
+      {
+        "text": "The same tables answer many questions, even ones nobody planned. A JOIN connects the rows for you.",
+        "flow": {
+          "items": [
+            "New question",
+            "New query",
+            "Same tables"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Some changes belong together: book a lesson and take 1 credit. A transaction does both or neither.",
+        "flow": {
+          "items": [
+            "Book lesson + take 1 credit",
+            "Both saved, or none"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Do some items need extra fields? Several relational databases can keep flexible data in a JSON column, next to the normal ones.",
+        "table": {
+          "name": "teachers",
+          "columns": [
+            "id",
+            "name",
+            "extra"
+          ],
+          "rows": [
+            [
+              "4",
+              "Mia",
+              "{\"plays\": [\"cello\"]}"
+            ],
+            [
+              "5",
+              "Omar",
+              "{\"parking\": \"B2\"}"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Look at another type when you can name what this one does badly for you: a measured limit, or a question it answers too slowly."
+      }
+    ]
+  }
+}

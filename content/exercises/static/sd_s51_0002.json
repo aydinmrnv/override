@@ -1,0 +1,139 @@
+{
+  "id": "sd_s51_0002",
+  "type": "systemDesign",
+  "unitId": "s51",
+  "concepts": [
+    "design-options"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Materialized View pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view"
+    }
+  ],
+  "explanation": "The slow work is done before anyone asks. The price is a chart that can be up to an hour old.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish option B: visitors see a chart at once.",
+    "facts": [
+      "Making a chart takes 8 seconds",
+      "Charts may be 1 hour old"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Web server"
+      },
+      {
+        "id": "s1",
+        "label": "What the page reads",
+        "accepted": [
+          "ready"
+        ],
+        "ifWrong": "There is nothing ready to show, so the visitor waits.",
+        "ifWrongBy": [
+          {
+            "component": "raw",
+            "note": "The numbers are there, but the chart still has to be made. That takes 8 seconds."
+          },
+          {
+            "component": "q",
+            "note": "The visitor waits in line, and then 8 more seconds."
+          }
+        ]
+      },
+      {
+        "id": "j",
+        "kind": "worker",
+        "label": "Hourly job",
+        "detail": "makes charts"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Measurements"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "j"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "j",
+        "to": "s1"
+      },
+      {
+        "from": "d",
+        "to": "j"
+      }
+    ],
+    "components": [
+      {
+        "id": "raw",
+        "kind": "replica",
+        "label": "Copy of measurements"
+      },
+      {
+        "id": "ready",
+        "kind": "storage",
+        "label": "Finished charts"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue of requests"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Opens the page for the north"
+      },
+      {
+        "node": "s",
+        "note": "Needs the chart"
+      },
+      {
+        "node": "s1",
+        "note": "Made at 14:00, ready to read"
+      },
+      {
+        "node": "s",
+        "note": "Sends it"
+      },
+      {
+        "node": "v",
+        "note": "Sees it right away"
+      }
+    ]
+  }
+}

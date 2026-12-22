@@ -1,0 +1,133 @@
+{
+  "id": "tc_s50_0005",
+  "type": "teachCard",
+  "unitId": "s50",
+  "concepts": [
+    "plan-file"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenAI Cookbook: Using PLANS.md for multi-hour problem solving",
+      "url": "https://developers.openai.com/cookbook/articles/codex_exec_plans"
+    },
+    {
+      "label": "VS Code Docs: Plan work with agents",
+      "url": "https://code.visualstudio.com/docs/agents/planning"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "payload": {
+    "title": "A plan that a new session can follow",
+    "body": "A new session has not seen the chat in which you made the plan. Put what it needs in a file, and any session can continue the work.",
+    "steps": [
+      {
+        "text": "An animal shelter wants a page where volunteers pick shifts. You planned it in a long chat. The file is what carries the plan to the next session.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "agent",
+              "label": "Planning chat",
+              "detail": "200 messages"
+            },
+            {
+              "id": "p",
+              "kind": "file",
+              "label": "PLAN.md",
+              "detail": "40 lines"
+            },
+            {
+              "id": "n",
+              "kind": "agent",
+              "label": "New session",
+              "detail": "has not seen the chat"
+            }
+          ],
+          "rows": [
+            [
+              "c"
+            ],
+            [
+              "p"
+            ],
+            [
+              "n"
+            ]
+          ],
+          "links": [
+            {
+              "from": "c",
+              "to": "p"
+            },
+            {
+              "from": "p",
+              "to": "n"
+            }
+          ],
+          "active": [
+            "p"
+          ]
+        }
+      },
+      {
+        "text": "A good plan answers these questions in plain words.",
+        "table": {
+          "columns": [
+            "Part",
+            "Answers"
+          ],
+          "rows": [
+            [
+              "Goal",
+              "What, for whom, why"
+            ],
+            [
+              "Decisions",
+              "What we chose, and why"
+            ],
+            [
+              "Out",
+              "What not to build"
+            ],
+            [
+              "Steps",
+              "What next, in which files"
+            ],
+            [
+              "Checks",
+              "How to see that it works"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Every step has its own check. The marks show how far the work is.",
+        "code": [
+          "[x] 1 Show open shifts",
+          "      check: 3 test shifts appear",
+          "[ ] 2 Take a shift",
+          "      check: it leaves the open list"
+        ]
+      },
+      {
+        "text": "While building, the agent does one step, runs its check, and updates the file. If a decision changes, the file changes too.",
+        "flow": {
+          "items": [
+            "Read the plan",
+            "Do one step",
+            "Run its check",
+            "Update the plan"
+          ],
+          "active": 3,
+          "loop": true
+        }
+      },
+      {
+        "text": "Test the plan before you build: ask a new session to read it and list what is unclear. Its questions show you what the file is missing."
+      }
+    ]
+  }
+}

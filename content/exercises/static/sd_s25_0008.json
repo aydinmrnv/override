@@ -1,0 +1,68 @@
+{
+  "id": "sd_s25_0008",
+  "type": "systemDesign",
+  "unitId": "s25",
+  "concepts": [
+    "failover"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+    }
+  ],
+  "explanation": "One second of bookings exists only on the old disk. Keep that disk: its bookings may still be found and added by hand.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Leader and copy were equal until 09:14:02. The leader took bookings until it died at 09:14:03, and the copy took over. Tap the box that has the missing bookings.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Booking server",
+        "detail": "keeps no bookings"
+      },
+      {
+        "id": "x",
+        "kind": "database",
+        "label": "Old leader",
+        "detail": "off, last save 09:14:03"
+      },
+      {
+        "id": "y",
+        "kind": "database",
+        "label": "New leader",
+        "detail": "copied until 09:14:02"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "x",
+        "y"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "x",
+        "dashed": true
+      },
+      {
+        "from": "s",
+        "to": "y"
+      },
+      {
+        "from": "x",
+        "to": "y",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "x"
+    ]
+  }
+}

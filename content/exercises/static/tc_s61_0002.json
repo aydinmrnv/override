@@ -1,0 +1,110 @@
+{
+  "id": "tc_s61_0002",
+  "type": "teachCard",
+  "unitId": "s61",
+  "concepts": [
+    "prompt-caching"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Prompt caching",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching"
+    },
+    {
+      "label": "Claude Docs: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "label": "Firebase Docs: Context caching",
+      "url": "https://firebase.google.com/docs/ai-logic/context-caching"
+    }
+  ],
+  "payload": {
+    "title": "The same start, again and again",
+    "body": "A museum app answers questions about paintings. Each request begins with the same 8,000 tokens of rules and guide text. Only the 200 tokens at the end are new.",
+    "steps": [
+      {
+        "text": "With prompt caching, the provider keeps its work on the start of a request for a while. The next request with the same start can reuse it.",
+        "sequence": {
+          "actors": [
+            "Your server",
+            "Model"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "guide text + question 1"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "answer (start is now kept)",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "guide text + question 2"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "answer (start was reused)",
+              "dashed": true
+            }
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "It works from the front. At the first difference, reuse ends. So put what stays the same first and what changes last.",
+        "code": [
+          "1 rules           same",
+          "2 guide text      same",
+          "3 date and time   changes",
+          "4 question        changes"
+        ],
+        "highlight": [
+          0,
+          1
+        ]
+      },
+      {
+        "text": "In this example, reused tokens cost a tenth, and keeping them costs a quarter extra once.",
+        "chart": {
+          "kind": "bar",
+          "title": "Input cost of 100 questions",
+          "unit": "cents",
+          "labels": [
+            "No caching",
+            "With caching"
+          ],
+          "series": [
+            {
+              "values": [
+                820,
+                109
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "1 cent per 1,000 tokens. 8,000 same and 200 new tokens each, first start at 1.25 times the price, 99 at a tenth"
+        }
+      },
+      {
+        "text": "The kept start expires, often after minutes. Very short starts are not kept at all. The reply tells you how many tokens were reused.",
+        "code": [
+          "input tokens:  8200",
+          "reused tokens: 8000"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "The model still writes a new answer each time. Some providers cache by themselves, and with others you mark the part to keep. Check the documentation of yours."
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "drv_s24_0005",
+  "type": "driveAgent",
+  "unitId": "s24",
+  "concepts": [
+    "outbox"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microservices.io: Transactional outbox",
+      "url": "https://microservices.io/patterns/data/transactional-outbox"
+    },
+    {
+      "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+    }
+  ],
+  "explanation": "The outbox makes sure that events are not lost. Skipping known ids makes repeats harmless.",
+  "payload": {
+    "task": "Patients of the clinic complain about reminders.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "appointment 81: saved, no event\nappointment 95: event sent, not saved"
+          },
+          {
+            "kind": "says",
+            "text": "I can send first and save second. Does that fix it?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Save the event in an outbox, in the same transaction.",
+            "reply": "Either both are saved or none. The relay sends the event later."
+          },
+          {
+            "text": "Yes, because then the event is sent before anything can fail.",
+            "reply": "Now more patients get a reminder for an appointment that does not exist."
+          },
+          {
+            "text": "Yes, if we also wait one second between the two steps.",
+            "reply": "A crash during that second does the same damage."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "added outbox and relay"
+          },
+          {
+            "kind": "output",
+            "text": "08:00 relay sent \"Booked 81\", crashed\n08:01 relay sent \"Booked 81\""
+          },
+          {
+            "kind": "says",
+            "text": "The patient got two reminders."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Run two relays, so that one can replace the other.",
+            "reply": "Two relays can both send the same event. That makes more repeats."
+          },
+          {
+            "text": "Mark the event as sent before you send it.",
+            "reply": "If the relay crashes in between, the event is marked and never sent."
+          },
+          {
+            "text": "Let the reminder service skip ids it already handled.",
+            "reply": "\"Booked 81\" arrives twice with the same event id, and one reminder goes out."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

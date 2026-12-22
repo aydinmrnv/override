@@ -1,0 +1,123 @@
+{
+  "id": "rq_s25_0001",
+  "type": "runQuery",
+  "unitId": "s25",
+  "concepts": [
+    "consistency"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Docs: Consistency levels in Cosmos DB",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+    }
+  ],
+  "explanation": "Version 8 contains her comment, and so does version 9. Both the main database and replica A may answer.",
+  "payload": {
+    "prompt": "Lena's page needs version 8 or newer. Complete the query that finds the databases that may answer.",
+    "tables": [
+      {
+        "name": "copies",
+        "columns": [
+          "name",
+          "version"
+        ],
+        "rows": [
+          [
+            "main",
+            "9"
+          ],
+          [
+            "replica_a",
+            "8"
+          ],
+          [
+            "replica_b",
+            "7"
+          ],
+          [
+            "replica_c",
+            "6"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name, version",
+      "FROM copies",
+      "WHERE {{0}}",
+      "ORDER BY version;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "version = 8",
+          "version >= 8",
+          "version <= 8"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "name",
+          "version"
+        ],
+        "rows": [
+          [
+            "replica_a",
+            "8"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "name",
+          "version"
+        ],
+        "rows": [
+          [
+            "replica_a",
+            "8"
+          ],
+          [
+            "main",
+            "9"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "name",
+          "version"
+        ],
+        "rows": [
+          [
+            "replica_c",
+            "6"
+          ],
+          [
+            "replica_b",
+            "7"
+          ],
+          [
+            "replica_a",
+            "8"
+          ]
+        ]
+      }
+    ]
+  }
+}

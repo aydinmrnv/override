@@ -1,0 +1,132 @@
+{
+  "id": "sd_s23_0011",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "hot-keys"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Caching challenges and strategies",
+      "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+    },
+    {
+      "label": "Redis Docs: Client-side caching",
+      "url": "https://redis.io/docs/latest/develop/reference/client-side-caching/"
+    }
+  ],
+  "explanation": "30 servers, each asking once every 2 seconds, make 15 reads a second instead of 90,000.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Fix the hot key. The tour page is read 90,000 times a second.",
+    "facts": [
+      "The page may be 2 seconds old",
+      "Every request asks for the same key"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Fans"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "30 servers"
+      },
+      {
+        "id": "s1",
+        "label": "Asked first",
+        "accepted": [
+          "mem"
+        ],
+        "ifWrong": "All 90,000 reads a second still go to node B.",
+        "ifWrongBy": [
+          {
+            "component": "node",
+            "note": "The key is still stored on one node. The new node gets other keys."
+          },
+          {
+            "component": "q",
+            "note": "Fans wait in a line, and node B still has to answer each one."
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "kind": "cache",
+        "label": "Cache node B",
+        "detail": "100% busy"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "b"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "b",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "mem",
+        "kind": "cache",
+        "label": "2 s copy in each server"
+      },
+      {
+        "id": "node",
+        "kind": "cache",
+        "label": "Another cache node"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Open the tour page"
+      },
+      {
+        "node": "s",
+        "note": "Needs the key \"tour\""
+      },
+      {
+        "node": "s1",
+        "note": "Has a copy that is 1 second old"
+      },
+      {
+        "node": "s",
+        "note": "Sends the page"
+      },
+      {
+        "node": "v",
+        "note": "See the page"
+      }
+    ]
+  }
+}

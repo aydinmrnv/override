@@ -1,0 +1,33 @@
+{
+  "id": "ttl_s48_0003",
+  "type": "tapTheLine",
+  "unitId": "s48",
+  "concepts": [
+    "csrf"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "MDN: Cross-site request forgery (CSRF)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF"
+    },
+    {
+      "label": "OWASP: Cross-Site Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Lax sends the cookie when a link is followed. A GET address must only show something, so closing an account belongs in a POST.",
+  "payload": {
+    "prompt": "The session cookie is set to Lax. Tap the line that another site can still misuse with a simple link.",
+    "code": [
+      "app.get(\"/rides\", showRides);",
+      "app.post(\"/rides\", bookRide);",
+      "app.get(\"/account/close\", closeAccount);",
+      "app.post(\"/account/email\", setEmail);"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

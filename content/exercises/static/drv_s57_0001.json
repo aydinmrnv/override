@@ -1,0 +1,45 @@
+{
+  "id": "drv_s57_0001",
+  "type": "driveAgent",
+  "unitId": "s57",
+  "concepts": [
+    "tokens"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "explanation": "The limit cuts the text wherever it is. Ask for a short answer, and leave enough room for it.",
+  "payload": {
+    "task": "Some hotel summaries end in the middle of a sentence.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "text: \"Guests loved the pool, but the\"\nstop reason: token limit\nlimit: 60 tokens"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Add a period to the end of every summary.",
+            "reply": "Now it says \"Guests loved the pool, but the.\" It still makes no sense."
+          },
+          {
+            "text": "Raise the limit, and ask for two short sentences.",
+            "reply": "The model finishes its two sentences and stops by itself."
+          },
+          {
+            "text": "Tell the model to write more carefully and to finish its sentences.",
+            "reply": "It writes carefully, up to token 60. The text is cut off again."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "id": "tc_s54_0004",
+  "type": "teachCard",
+  "unitId": "s54",
+  "concepts": [
+    "approval-rules"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Configure permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "payload": {
+    "title": "Which actions need you?",
+    "body": "If an agent asks about everything, you stop reading. If it asks about nothing, you find out too late. Decide by two questions: can we undo it, and who is hit if it is wrong?",
+    "steps": [
+      {
+        "text": "Easy to undo and only the agent is hit: go ahead. Hard to undo or real people are hit: ask first.",
+        "table": {
+          "columns": [
+            "Action",
+            "Undo?",
+            "Who is hit",
+            "Rule"
+          ],
+          "rows": [
+            [
+              "Run tests",
+              "yes",
+              "nobody",
+              "go"
+            ],
+            [
+              "Edit code",
+              "yes",
+              "nobody",
+              "go"
+            ],
+            [
+              "Go live",
+              "partly",
+              "users",
+              "ask"
+            ],
+            [
+              "Email all",
+              "no",
+              "users",
+              "ask"
+            ]
+          ]
+        },
+        "highlight": [
+          2,
+          3
+        ]
+      },
+      {
+        "text": "Some things it should not do at all in this job. So there are three rules: go ahead, ask, and blocked.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "agent",
+              "label": "Agent"
+            },
+            {
+              "id": "t",
+              "kind": "tool",
+              "label": "Run tests",
+              "detail": "go ahead"
+            },
+            {
+              "id": "y",
+              "kind": "user",
+              "label": "You",
+              "detail": "asked first"
+            },
+            {
+              "id": "b",
+              "kind": "storage",
+              "label": "Backups",
+              "detail": "blocked"
+            },
+            {
+              "id": "l",
+              "kind": "server",
+              "label": "Live site"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "t",
+              "y",
+              "b"
+            ],
+            [
+              "l"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "t"
+            },
+            {
+              "from": "a",
+              "to": "y"
+            },
+            {
+              "from": "a",
+              "to": "b",
+              "dashed": true
+            },
+            {
+              "from": "y",
+              "to": "l"
+            }
+          ],
+          "active": [
+            "y"
+          ]
+        }
+      },
+      {
+        "text": "Put these rules in the agent's permission settings: a program checks them, but an agent can miss a sentence in the chat. A blocked command can be written another way, so also take away the access right for the worst actions.",
+        "code": [
+          "go:    run tests, edit code",
+          "ask:   go live, send email",
+          "block: delete backups"
+        ]
+      },
+      {
+        "text": "A good question shows exactly what will happen. Say yes only to what you can see. If the plan changes, it has to ask again.",
+        "sequence": {
+          "actors": [
+            "Agent",
+            "You"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Email \"Spring\" to 8,000 people?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Yes, this text, this list",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "The text has changed. Send it?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Show me the new text",
+              "dashed": true
+            }
+          ],
+          "active": 2
+        }
+      }
+    ]
+  }
+}

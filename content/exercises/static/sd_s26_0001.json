@@ -1,0 +1,120 @@
+{
+  "id": "sd_s26_0001",
+  "type": "systemDesign",
+  "unitId": "s26",
+  "concepts": [
+    "monolith"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Monolith First",
+      "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+    },
+    {
+      "label": "Martin Fowler: Microservice Trade-Offs",
+      "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+    }
+  ],
+  "explanation": "Only the patients module needs to know its tables. It can change them and keep the same door.",
+  "payload": {
+    "mode": "build",
+    "prompt": "An invoice needs the owner's address. Choose how the invoice module gets it.",
+    "facts": [
+      "The patients module will soon change its tables",
+      "Invoices should still work after that"
+    ],
+    "nodes": [
+      {
+        "id": "i",
+        "kind": "item",
+        "label": "Invoices",
+        "detail": "module"
+      },
+      {
+        "id": "s1",
+        "label": "The way to the address",
+        "accepted": [
+          "door"
+        ],
+        "ifWrong": "The invoice has no address.",
+        "ifWrongBy": [
+          {
+            "component": "sql",
+            "note": "It works today. When the table changes, invoices break too."
+          },
+          {
+            "component": "copy",
+            "note": "When an owner moves, the invoice goes to the old address."
+          }
+        ]
+      },
+      {
+        "id": "t",
+        "kind": "database",
+        "label": "Table: owners",
+        "detail": "belongs to Patients"
+      }
+    ],
+    "rows": [
+      [
+        "i"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "i",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "t"
+      }
+    ],
+    "components": [
+      {
+        "id": "door",
+        "kind": "item",
+        "label": "Ask the patients module"
+      },
+      {
+        "id": "sql",
+        "kind": "file",
+        "label": "Read table: owners"
+      },
+      {
+        "id": "copy",
+        "kind": "file",
+        "label": "Paste addresses in code"
+      }
+    ],
+    "path": [
+      {
+        "node": "i",
+        "note": "Needs the address for pet 7"
+      },
+      {
+        "node": "s1",
+        "note": "Offers getAddress(7)"
+      },
+      {
+        "node": "t",
+        "note": "Is read by its own module"
+      },
+      {
+        "node": "s1",
+        "note": "Returns the address"
+      },
+      {
+        "node": "i",
+        "note": "Prints the invoice"
+      }
+    ]
+  }
+}

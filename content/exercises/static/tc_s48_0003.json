@@ -1,0 +1,177 @@
+{
+  "id": "tc_s48_0003",
+  "type": "teachCard",
+  "unitId": "s48",
+  "concepts": [
+    "csrf"
+  ],
+  "basedOn": [
+    {
+      "label": "MDN: Cross-site request forgery (CSRF)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF"
+    },
+    {
+      "label": "OWASP: Cross-Site Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "PortSwigger: Bypassing SameSite cookie restrictions",
+      "url": "https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions"
+    }
+  ],
+  "payload": {
+    "title": "The browser is too helpful",
+    "body": "You are logged in to your sports club, and you open another site in a second tab. Can that site do something in your name at the club?",
+    "steps": [
+      {
+        "text": "Your browser keeps the club's cookie. It can add this cookie to a request to the club, even when a different site started the request.",
+        "sequence": {
+          "actors": [
+            "Your browser",
+            "Other site",
+            "Club server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Open a funny page"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Page with a hidden form",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "\"Leave club\" and your cookie"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "Done, you left the club",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "The club sees a valid cookie and thinks that you clicked. This is cross-site request forgery, or CSRF. The other site does not read your cookie, it only makes your browser use it.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "o",
+              "kind": "service",
+              "label": "Other site",
+              "detail": "hidden form"
+            },
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Your browser",
+              "detail": "club cookie"
+            },
+            {
+              "id": "c",
+              "kind": "server",
+              "label": "Club server",
+              "detail": "\"It is you\""
+            }
+          ],
+          "rows": [
+            [
+              "o"
+            ],
+            [
+              "b"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "o",
+              "to": "b"
+            },
+            {
+              "from": "b",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "A first layer: the cookie setting SameSite. It says when the cookie may travel with a request that another site started.",
+        "table": {
+          "columns": [
+            "Setting",
+            "Link from outside",
+            "POST from outside"
+          ],
+          "rows": [
+            [
+              "Strict",
+              "no cookie",
+              "no cookie"
+            ],
+            [
+              "Lax",
+              "cookie sent",
+              "no cookie"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "The main fix: a CSRF token. The club puts a secret random value into its own forms and refuses a change without it. Another site does not know the value.",
+        "sequence": {
+          "actors": [
+            "Browser",
+            "Club server"
+          ],
+          "messages": [
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Our form, with token q5w"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Leave club, token q5w"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "OK",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Leave club, no token"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Refused",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Lax still sends the cookie when someone follows a link. So a plain link, a GET request, must not change anything. Many frameworks have CSRF protection: check that it is switched on."
+      }
+    ]
+  }
+}

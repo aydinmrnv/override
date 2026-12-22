@@ -1,0 +1,81 @@
+{
+  "id": "drv_s24_0003",
+  "type": "driveAgent",
+  "unitId": "s24",
+  "concepts": [
+    "partition-order"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Cloudera Docs: Record order and assignment",
+      "url": "https://docs.cloudera.com/runtime/7.3.4/kafka-overview/topics/kafka-overview-record-order-assignment.html"
+    },
+    {
+      "label": "Confluent: Kafka partitions",
+      "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+    },
+    {
+      "label": "Confluent Docs: Choose and change the partition count",
+      "url": "https://docs.confluent.io/kafka/operations-tools/partition-determination.html"
+    }
+  ],
+  "explanation": "Ask for the smallest order you need. It is usually the order for one customer, one parcel, or one account.",
+  "payload": {
+    "task": "A parcel company grows. The readers can no longer keep up.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "To be safe, I keep all events of all parcels in one exact order."
+          },
+          {
+            "kind": "output",
+            "text": "1 partition, 1 reader\n400,000 events waiting"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Keep the order for each parcel. Use more partitions.",
+            "reply": "You start with 4. Now 4 readers work at the same time, and each parcel keeps its order."
+          },
+          {
+            "text": "Remove the keys, so events can go to any partition.",
+            "reply": "It is fast, and some customers see \"delivered\" before \"sent\"."
+          },
+          {
+            "text": "Right. Order is important for parcels, so keep it like this.",
+            "reply": "The order is perfect, and the updates arrive tomorrow."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can go from 4 to 8 partitions right now. Old events are still waiting in the 4 partitions."
+          }
+        ],
+        "question": "What can go wrong?",
+        "choices": [
+          {
+            "text": "The 4 old partitions are deleted.",
+            "reply": "They stay. The problem is that some keys now belong to another partition."
+          },
+          {
+            "text": "Nothing. Keys stay in their partition.",
+            "reply": "Parcel 5 moves from partition 1 to 5. Its new event overtakes an old one."
+          },
+          {
+            "text": "Some keys move, and new events can overtake old ones.",
+            "reply": "Right. Pause new events and let the readers finish the old ones before you switch."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

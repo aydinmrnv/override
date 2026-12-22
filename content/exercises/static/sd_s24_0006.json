@@ -1,0 +1,77 @@
+{
+  "id": "sd_s24_0006",
+  "type": "systemDesign",
+  "unitId": "s24",
+  "concepts": [
+    "partition-order"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Confluent: Kafka partitions",
+      "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+    },
+    {
+      "label": "Confluent: Kafka partition key",
+      "url": "https://confluent.io/learn/kafka-partition-key"
+    }
+  ],
+  "explanation": "One big sender has its own key, and all its events go to partition 2. A key with more different values, such as the parcel number, spreads them.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Customers in all countries get their updates, except many who wait for hours. Tap the partition that has too much work.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "server",
+        "label": "Parcel service",
+        "detail": "key: name of the sender"
+      },
+      {
+        "id": "a",
+        "kind": "queue",
+        "label": "Partition 1",
+        "detail": "40 waiting"
+      },
+      {
+        "id": "b",
+        "kind": "queue",
+        "label": "Partition 2",
+        "detail": "90,000 waiting"
+      },
+      {
+        "id": "c",
+        "kind": "queue",
+        "label": "Partition 3",
+        "detail": "25 waiting"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "a"
+      },
+      {
+        "from": "p",
+        "to": "b"
+      },
+      {
+        "from": "p",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

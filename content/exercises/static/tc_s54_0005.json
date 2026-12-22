@@ -1,0 +1,164 @@
+{
+  "id": "tc_s54_0005",
+  "type": "teachCard",
+  "unitId": "s54",
+  "concepts": [
+    "logs-limits"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Docs: How the agent loop works",
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+    },
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    },
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "payload": {
+    "title": "Look at the log, and set limits",
+    "body": "The final message is the agent's summary. The action log is the list of what it really did: time, command, and result. For work you did not watch, read both.",
+    "steps": [
+      {
+        "text": "Look for surprises: actions outside the task, deletes, refused commands. This task was \"fix the footer\". For a long log in a table, a query can count: GROUP BY action makes one line per action.",
+        "table": {
+          "columns": [
+            "Time",
+            "Action",
+            "Result"
+          ],
+          "rows": [
+            [
+              "02:10",
+              "edit footer.html",
+              "ok"
+            ],
+            [
+              "02:14",
+              "run tests",
+              "ok"
+            ],
+            [
+              "02:15",
+              "read keys.txt",
+              "refused"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "An agent works in a loop, and a loop can get stuck. Then each hour costs money and brings nothing.",
+        "chart": {
+          "kind": "line",
+          "title": "Money spent per run",
+          "unit": "$",
+          "labels": [
+            "0 h",
+            "1 h",
+            "2 h",
+            "3 h",
+            "4 h"
+          ],
+          "xLabel": "Time",
+          "series": [
+            {
+              "name": "Normal run",
+              "values": [
+                0,
+                2,
+                3,
+                3,
+                3
+              ]
+            },
+            {
+              "name": "Stuck in a loop",
+              "values": [
+                0,
+                4,
+                9,
+                15,
+                22
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "So set limits before you start: steps, time, and money. The run ends at the limit, sometimes slightly above it, because the last step still counts.",
+        "note": {
+          "label": "Limits for tonight",
+          "text": "At most 60 steps, 2 hours, $10"
+        }
+      },
+      {
+        "text": "Also say when it should stop and ask: when something is not as expected, or the same step fails again and again.",
+        "flow": {
+          "items": [
+            "Work",
+            "Something unexpected",
+            "Stop",
+            "Write down what you saw",
+            "Ask"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Keep the log where the agent cannot change it. And a run that stopped at a limit is not finished: check what is missing.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "agent",
+              "label": "Agent"
+            },
+            {
+              "id": "t",
+              "kind": "tool",
+              "label": "Its tools"
+            },
+            {
+              "id": "l",
+              "kind": "storage",
+              "label": "Action log",
+              "detail": "agent cannot edit"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "t"
+            ],
+            [
+              "l"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "t"
+            },
+            {
+              "from": "t",
+              "to": "l"
+            }
+          ],
+          "active": [
+            "l"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "id": "tc_s48_0005",
+  "type": "teachCard",
+  "unitId": "s48",
+  "concepts": [
+    "denial-of-service"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Denial of Service",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html"
+    },
+    {
+      "label": "Indusface: Sudden traffic spike, attack or marketing",
+      "url": "https://www.indusface.com/learning/sudden-traffic-spike-attack-or-marketing/"
+    },
+    {
+      "label": "AWS: What is a DDoS attack?",
+      "url": "https://aws.amazon.com/shield/ddos-attack-protection/"
+    }
+  ],
+  "payload": {
+    "title": "Busy until nobody gets in",
+    "body": "A server can do a limited amount of work. If someone uses it all up, real visitors get no answer. This is called denial of service.",
+    "steps": [
+      {
+        "text": "A ticket server can answer 500 requests per second, and a normal evening has 40. Then thousands of hijacked devices send requests together. This is a distributed attack, a DDoS.",
+        "chart": {
+          "kind": "bar",
+          "title": "Requests per second",
+          "labels": [
+            "Normal evening",
+            "Server can do",
+            "Attack"
+          ],
+          "series": [
+            {
+              "values": [
+                40,
+                500,
+                20000
+              ]
+            }
+          ],
+          "basis": "example"
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "A CDN is a large network of servers that stands in front of yours. It can answer from stored copies and take in far more traffic. Your own server gets only what is left.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "v",
+              "kind": "client",
+              "label": "Visitors and attackers"
+            },
+            {
+              "id": "c",
+              "kind": "cdn",
+              "label": "CDN",
+              "detail": "stored copies"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Your server",
+              "detail": "fewer requests"
+            }
+          ],
+          "rows": [
+            [
+              "v"
+            ],
+            [
+              "c"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "v",
+              "to": "c"
+            },
+            {
+              "from": "c",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "Stored copies do not help with everything. A login or a search is different each time, so it goes through to your server. There you need limits: how many requests each visitor may send in a time.",
+        "table": {
+          "columns": [
+            "Request",
+            "CDN copy helps"
+          ],
+          "rows": [
+            [
+              "Home page",
+              "yes"
+            ],
+            [
+              "Poster picture",
+              "yes"
+            ],
+            [
+              "Log in",
+              "no"
+            ],
+            [
+              "Search",
+              "often not"
+            ]
+          ]
+        },
+        "highlight": [
+          2,
+          3
+        ]
+      },
+      {
+        "text": "It does not take thousands of devices. One request that makes the server work for 40 seconds can be enough, if somebody sends it 30 times. Limit how much one request may ask for.",
+        "code": [
+          "days = Math.min(days, 31);",
+          "rows = Math.min(rows, 100);"
+        ]
+      },
+      {
+        "text": "An attack and a sudden success can look alike, since both are many requests. No setting stops all attacks, so the goal is to keep the site usable for most people."
+      }
+    ]
+  }
+}

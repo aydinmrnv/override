@@ -1,0 +1,120 @@
+{
+  "id": "tc_s41_0003",
+  "type": "teachCard",
+  "unitId": "s41",
+  "concepts": [
+    "feature-flags"
+  ],
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Feature Toggles",
+      "url": "https://martinfowler.com/articles/feature-toggles.html"
+    }
+  ],
+  "payload": {
+    "title": "Two different moments",
+    "body": "Putting code on your servers is one moment. Showing it to users is another. A feature flag, a switch in the code, lets you pick them separately.",
+    "steps": [
+      {
+        "text": "The code is live on Tuesday, and switched off. On Thursday you turn it on: first for your team, then for more people.",
+        "flow": {
+          "items": [
+            "Tue: live, but off",
+            "Thu: team",
+            "Fri: 10%",
+            "Mon: all"
+          ]
+        }
+      },
+      {
+        "text": "The flag asks who the user is. That way, only some people see the new map.",
+        "code": [
+          "const on = flags.newMap",
+          "  .includes(user.group);",
+          "if (on) return newMap();",
+          "return oldMap();"
+        ],
+        "highlight": [
+          0,
+          1
+        ]
+      },
+      {
+        "text": "Keep the switch outside the code, in a setting your servers read again and again. Then \"off\" takes seconds, with no new release.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "y",
+              "kind": "user",
+              "label": "You",
+              "detail": "turn it off"
+            },
+            {
+              "id": "f",
+              "kind": "file",
+              "label": "Flag settings",
+              "detail": "newMap: off"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Servers",
+              "detail": "read it every 10 seconds"
+            }
+          ],
+          "rows": [
+            [
+              "y"
+            ],
+            [
+              "f"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "y",
+              "to": "f"
+            },
+            {
+              "from": "s",
+              "to": "f"
+            }
+          ],
+          "active": [
+            "f"
+          ]
+        }
+      },
+      {
+        "text": "Each flag means two ways through the code, so test both on and off. Several flags multiply.",
+        "chart": {
+          "kind": "bar",
+          "title": "Possible on and off combinations",
+          "labels": [
+            "1 flag",
+            "3 flags",
+            "5 flags"
+          ],
+          "series": [
+            {
+              "values": [
+                2,
+                8,
+                32
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "2 x 2 x 2 for three flags. You rarely need to test all of them."
+        }
+      },
+      {
+        "text": "When everyone has the new version, remove the flag and the old code. Write down that date on the day you add the flag."
+      }
+    ]
+  }
+}

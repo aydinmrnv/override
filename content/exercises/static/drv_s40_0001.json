@@ -1,0 +1,77 @@
+{
+  "id": "drv_s40_0001",
+  "type": "driveAgent",
+  "unitId": "s40",
+  "concepts": [
+    "container-basics"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Docker Docs: What is a container?",
+      "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+    }
+  ],
+  "explanation": "The container brings the runtime and the libraries. Settings for each place still come from outside.",
+  "payload": {
+    "task": "A bird app runs on Leo's laptop. On the server it stops at once.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "start the app on the server"
+          },
+          {
+            "kind": "output",
+            "text": "runtime: version 18\nerror: this app needs version 22"
+          }
+        ],
+        "question": "Another app on the same server still needs version 18. What do you choose?",
+        "choices": [
+          {
+            "text": "Replace version 18 with 22 on the whole server.",
+            "reply": "The bird app starts. The other app, which needs 18, stops."
+          },
+          {
+            "text": "Rewrite the bird app until it runs on version 18.",
+            "reply": "That is days of work, and the next app may bring the same problem."
+          },
+          {
+            "text": "Run the bird app in a container with version 22.",
+            "reply": "Each app has its own version now. The other app does not notice."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The container works on the server. But it shows no birds."
+          },
+          {
+            "kind": "output",
+            "text": "DATABASE_URL is not set"
+          }
+        ],
+        "question": "What is missing?",
+        "choices": [
+          {
+            "text": "The photo library. Put it into the container again.",
+            "reply": "It is already in there. The message is about something else."
+          },
+          {
+            "text": "A setting. The server has to pass the database address in.",
+            "reply": "The address is set, and 240 birds appear."
+          },
+          {
+            "text": "A second container with the same app inside.",
+            "reply": "Now two containers do not know where the database is."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

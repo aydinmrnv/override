@@ -1,0 +1,138 @@
+{
+  "id": "sd_s24_0001",
+  "type": "systemDesign",
+  "unitId": "s24",
+  "concepts": [
+    "publish-subscribe"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Publisher-Subscriber pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+    },
+    {
+      "label": "Apache Kafka: Introduction",
+      "url": "https://kafka.apache.org/40/getting-started/introduction/"
+    }
+  ],
+  "explanation": "One event goes in, and each subscriber gets a copy. A subscriber that is down does not stop the others.",
+  "payload": {
+    "mode": "build",
+    "prompt": "When a bike is returned, three services must react. The ride service should not have to know them. Finish the design.",
+    "facts": [
+      "If email is down, billing must still work",
+      "Next month, a fourth service will listen too"
+    ],
+    "nodes": [
+      {
+        "id": "r",
+        "kind": "server",
+        "label": "Ride service"
+      },
+      {
+        "id": "s1",
+        "label": "Receives \"RideEnded\"",
+        "accepted": [
+          "bro"
+        ],
+        "ifWrong": "The ride service still has to call all three itself.",
+        "ifWrongBy": [
+          {
+            "component": "lb",
+            "note": "It sends each request to one of the services. Here, all three need the message."
+          },
+          {
+            "component": "cache",
+            "note": "A cache waits until somebody asks. It does not hand a new event to three services."
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "kind": "service",
+        "label": "Billing"
+      },
+      {
+        "id": "e",
+        "kind": "service",
+        "label": "Email"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "City map"
+      }
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "b",
+        "e",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "r",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "s1",
+        "to": "e"
+      },
+      {
+        "from": "s1",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "bro",
+        "kind": "queue",
+        "label": "Broker"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      }
+    ],
+    "path": [
+      {
+        "node": "r",
+        "note": "Publishes \"RideEnded\" once"
+      },
+      {
+        "node": "s1",
+        "note": "Makes a copy for each subscriber"
+      },
+      {
+        "node": "b",
+        "note": "Charges the rider"
+      },
+      {
+        "node": "s1",
+        "note": "Keeps the email copy until email is back"
+      },
+      {
+        "node": "e",
+        "note": "Sends the receipt later"
+      }
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "id": "tc_s52_0001",
+  "type": "teachCard",
+  "unitId": "s52",
+  "concepts": [
+    "bug-report"
+  ],
+  "basedOn": [
+    {
+      "label": "Mozilla: Bug Writing Guidelines",
+      "url": "https://bugzilla.mozilla.org/page.cgi?id=bug-writing.html"
+    },
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "label": "Node.js Docs: Errors",
+      "url": "https://nodejs.org/api/errors.html"
+    }
+  ],
+  "payload": {
+    "title": "Four facts for every bug",
+    "body": "An agent usually cannot see your screen or ask your users. A good bug report gives it four facts: what you expected, what happened, the steps, and the exact error text.",
+    "steps": [
+      {
+        "text": "A gym app sends reminders at the wrong time. \"Reminders are broken\" says little. This says a lot.",
+        "table": {
+          "columns": [
+            "Fact",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Expected",
+              "Email 1 hour before class"
+            ],
+            [
+              "Actual",
+              "Email 1 hour after it starts"
+            ],
+            [
+              "Steps",
+              "Book the 18:00 class"
+            ],
+            [
+              "Error",
+              "None shown"
+            ]
+          ]
+        },
+        "highlight": [
+          0,
+          1
+        ]
+      },
+      {
+        "text": "Expected and actual show where things go wrong. The booking is right here. The reminder is not.",
+        "sequence": {
+          "actors": [
+            "Phone",
+            "Server",
+            "Email service"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Book the 18:00 class"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Booked: 18:00",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Send the reminder at 19:00"
+            }
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Copy an error exactly. In JavaScript, what failed comes first. The \"at\" lines, the stack trace, show which code was running (paths are shortened here).",
+        "code": [
+          "TypeError: to.trim is not a function",
+          "    at send (node_modules/mail/to.js:8:9)",
+          "    at sendReminder (src/remind.js:31:8)"
+        ],
+        "highlight": [
+          0,
+          2
+        ]
+      },
+      {
+        "text": "Files in node_modules are packages other people wrote. The first line from your own folder is a good place to start reading.",
+        "flow": {
+          "items": [
+            "What failed",
+            "First line in your code",
+            "Read that file"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Keep facts and guesses apart. A guess that looks like a fact can send the agent to the wrong place.",
+        "note": {
+          "label": "Marked as a guess",
+          "text": "Fact: only the 18:00 class. My guess, not checked: time zones."
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "drv_s23_0005",
+  "type": "driveAgent",
+  "unitId": "s23",
+  "concepts": [
+    "hot-keys"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Cache-Control header",
+      "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+    },
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    }
+  ],
+  "explanation": "Every cache on the way needs to know whose data it is, or must not keep it.",
+  "payload": {
+    "task": "A cinema site. Ben opens \"My seats\" and sees the seats of Ana.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "grep \"cache.set\" seats.js"
+          },
+          {
+            "kind": "output",
+            "text": "cache.set(\"my-seats\", seats, 300)"
+          }
+        ],
+        "question": "What is wrong?",
+        "choices": [
+          {
+            "text": "The key does not say whose seats they are.",
+            "reply": "Right. Ana's copy is saved under a name that Ben uses too."
+          },
+          {
+            "text": "300 seconds is too long for this page.",
+            "reply": "With 10 seconds, Ben still sees Ana's seats. It just happens less often."
+          },
+          {
+            "text": "The cache is full and mixes up its data.",
+            "reply": "A full cache removes copies. It does not mix them up."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "cache.set(\"my-seats:\" + user.id, seats, 300)"
+          },
+          {
+            "kind": "says",
+            "text": "Fixed. Each user has their own key now."
+          }
+        ],
+        "question": "The CDN also caches this page. What else is needed?",
+        "choices": [
+          {
+            "text": "Move the CDN closer to the cinema.",
+            "reply": "Ben gets Ana's seats a little faster."
+          },
+          {
+            "text": "Nothing. The key is right now.",
+            "reply": "The CDN does not see that key. It still has a copy of Ana's page."
+          },
+          {
+            "text": "Send \"Cache-Control: private\" and clear the CDN copy.",
+            "reply": "The CDN no longer keeps the page. Only the visitor's own browser may."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

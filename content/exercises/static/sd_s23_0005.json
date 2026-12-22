@@ -1,0 +1,140 @@
+{
+  "id": "sd_s23_0005",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "invalidation"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: Cache-Control header",
+      "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+    }
+  ],
+  "explanation": "The page is checked every time, so new names arrive at once. The files behind those names can stay for a year.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Museum visitors must see a new floor map on their next visit. Choose a rule for the page and for the map file.",
+    "facts": [
+      "The page contains the name of the current map file",
+      "A map that did not change should cause no request at all"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor"
+      },
+      {
+        "id": "s1",
+        "label": "The page",
+        "accepted": [
+          "check"
+        ],
+        "ifWrong": "Visitors need the page to learn the new file name.",
+        "ifWrongBy": [
+          {
+            "component": "year",
+            "note": "Browsers may keep the old page for a year. It still names the old map."
+          },
+          {
+            "component": "week",
+            "note": "For up to a week, visitors see the old page with the old map."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "map.v2.png",
+        "accepted": [
+          "year"
+        ],
+        "ifWrong": "The rule should fit a file whose name changes with its content.",
+        "ifWrongBy": [
+          {
+            "component": "check",
+            "note": "The browser asks the server on every visit, although this file never changes."
+          },
+          {
+            "component": "week",
+            "note": "After a week the browser asks again, although this file never changes."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Museum server"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "s",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "week",
+        "kind": "item",
+        "label": "Keep for 1 week"
+      },
+      {
+        "id": "check",
+        "kind": "item",
+        "label": "Check on every visit"
+      },
+      {
+        "id": "year",
+        "kind": "item",
+        "label": "Keep for 1 year"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Comes back to the site"
+      },
+      {
+        "node": "s1",
+        "note": "Checked: it now names map.v2.png"
+      },
+      {
+        "node": "s2",
+        "note": "New name, so it is downloaded once"
+      },
+      {
+        "node": "s1",
+        "note": "Shows the new map"
+      },
+      {
+        "node": "v",
+        "note": "Sees the new map"
+      }
+    ]
+  }
+}

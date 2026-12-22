@@ -1,0 +1,73 @@
+{
+  "id": "drv_s48_0005",
+  "type": "driveAgent",
+  "unitId": "s48",
+  "concepts": [
+    "denial-of-service"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Denial of Service",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html"
+    },
+    {
+      "label": "AWS: What is a DDoS attack?",
+      "url": "https://aws.amazon.com/shield/ddos-attack-protection/"
+    }
+  ],
+  "explanation": "Make each request cheap, then limit the costly ones. A limit that is too strict locks out real people.",
+  "payload": {
+    "task": "A weather archive hangs every afternoon.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "GET /export?days=36500\n40 seconds of work\n30 of these at the same time"
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "A server that is twice as fast.",
+            "reply": "20 seconds each. Somebody sends 60 of them."
+          },
+          {
+            "text": "At most 31 days in one export, and few at a time.",
+            "reply": "Each export takes under a second. The site stays quick."
+          },
+          {
+            "text": "Put the export behind the CDN.",
+            "reply": "The next request asks for 36499 days. There is no stored copy of that."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. I could also limit each network address to 5 requests per minute, on all pages."
+          }
+        ],
+        "question": "A whole school often shares one network address.",
+        "choices": [
+          {
+            "text": "No limits at all then. We do not want to lock out a school.",
+            "reply": "The next script has the search page for itself."
+          },
+          {
+            "text": "Strict for exports, generous for normal pages.",
+            "reply": "The class can read, and a script cannot start 100 exports."
+          },
+          {
+            "text": "Good. The stricter the limit, the safer the site.",
+            "reply": "A class of 25 opens the archive. 20 of them see an error."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "id": "tc_s57_0002",
+  "type": "teachCard",
+  "unitId": "s57",
+  "concepts": [
+    "sampling"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Docs: Glossary (tokens, temperature, context window)",
+      "url": "https://platform.claude.com/docs/en/glossary"
+    },
+    {
+      "label": "OpenAI Docs: Prompt engineering",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering"
+    },
+    {
+      "label": "Claude Code Docs: Model configuration",
+      "url": "https://code.claude.com/docs/en/model-config"
+    },
+    {
+      "label": "Claude Docs: Working with the Messages API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    },
+    {
+      "label": "Claude Docs: Model deprecations",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    }
+  ],
+  "payload": {
+    "title": "Why the answer changes",
+    "body": "Send the same request twice and you may get two different texts. That is normal, and your code should expect it.",
+    "steps": [
+      {
+        "text": "Before each token, the model gives every possible token a chance. This is an example for the text \"The soup is\".",
+        "chart": {
+          "kind": "bar",
+          "title": "Chance to come next",
+          "unit": "%",
+          "labels": [
+            "hot",
+            "ready",
+            "cold"
+          ],
+          "series": [
+            {
+              "values": [
+                50,
+                30,
+                20
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Then one token is drawn, and likely ones win more often. This draw is called sampling. A different draw can lead to a different text.",
+        "sequence": {
+          "actors": [
+            "Your server",
+            "Model"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Name this soup"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "\"Smoky Tomato Soup\"",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Name this soup"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "\"Tomato Soup with Smoke\"",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Some models have a setting for the draw, called temperature. Other models refuse it. Even at 0, two answers can differ.",
+        "table": {
+          "columns": [
+            "Temperature",
+            "What it does"
+          ],
+          "rows": [
+            [
+              "low",
+              "likely words win more"
+            ],
+            [
+              "high",
+              "rare words come up more"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "So test what must be true, not the exact text. If everyone should see the same text, generate it once and save it.",
+        "code": [
+          "name.length <= 40",
+          "name.includes(\"Soup\")"
+        ]
+      },
+      {
+        "text": "A name like \"latest\" can point to a newer model one day. A pinned version does not switch to a newer model, until its provider retires it.",
+        "code": [
+          "model: \"latest\"",
+          "model: \"model-2026-03-01\""
+        ],
+        "highlight": [
+          1
+        ]
+      }
+    ]
+  }
+}

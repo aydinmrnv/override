@@ -1,0 +1,29 @@
+{
+  "id": "ttl_s57_0001",
+  "type": "tapTheLine",
+  "unitId": "s57",
+  "concepts": [
+    "tokens"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Claude Docs: Stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    }
+  ],
+  "explanation": "A cut-off reply can still arrive as a successful response. Your code has to look at the stop reason.",
+  "payload": {
+    "prompt": "A cut-off summary must not be saved. Tap the line that catches it.",
+    "code": [
+      "const r = await model.ask(reviews);",
+      "if (r.stop === \"limit\") return retry();",
+      "const text = r.text.trim();",
+      "await save(text);"
+    ],
+    "answerLines": [
+      1
+    ]
+  }
+}

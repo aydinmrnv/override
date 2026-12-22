@@ -1,0 +1,101 @@
+{
+  "id": "drv_s57_0006",
+  "type": "driveAgent",
+  "unitId": "s57",
+  "concepts": [
+    "grounding"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Stop reasons",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+    },
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "label": "Claude Docs: Glossary (tokens, temperature, context window)",
+      "url": "https://platform.claude.com/docs/en/glossary"
+    }
+  ],
+  "explanation": "Check why it stopped, send the facts it needs, and expect the text to vary.",
+  "payload": {
+    "task": "The button is live. Three reports come in.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "draft: \"We are sorry about the flat tire. You will get\"\nstop reason: token limit"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Give it more room, ask for a short reply, and check the stop reason.",
+            "reply": "Drafts are complete. If one is cut off, your code notices."
+          },
+          {
+            "text": "Tell the support team to finish the last sentence by hand each time.",
+            "reply": "They have to guess what the draft wanted to promise."
+          },
+          {
+            "text": "Let the model try again with the same limit.",
+            "reply": "The next draft is likely to be cut off too."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "draft: \"You get a full refund within 24 hours.\"\nfacts sent: rental 52, city bike, 2 days"
+          }
+        ],
+        "question": "Your real rule: half the money back. What do you change?",
+        "choices": [
+          {
+            "text": "Tell the team to click the button again until the draft has the right rule.",
+            "reply": "Without the rule, each draft is a new guess."
+          },
+          {
+            "text": "Send the refund rule with the facts, and say what to do if one is missing.",
+            "reply": "\"You get half the price back.\" The person checks it and sends it."
+          },
+          {
+            "text": "Add \"be honest\" to the prompt.",
+            "reply": "The model still does not know your refund rule."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Two people clicked on the same email and got two different drafts. Is that a bug?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No, that is normal. Save the first draft so both see the same one.",
+            "reply": "The second person opens the saved draft."
+          },
+          {
+            "text": "Yes. Set the temperature to 0, and then it can no longer happen.",
+            "reply": "Some models refuse that setting, and with others texts can still differ."
+          },
+          {
+            "text": "Yes. Remove the button until every draft is the same.",
+            "reply": "The team writes 200 emails a day by hand again."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

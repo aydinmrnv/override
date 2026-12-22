@@ -1,0 +1,178 @@
+{
+  "id": "tc_s63_0005",
+  "type": "teachCard",
+  "unitId": "s63",
+  "concepts": [
+    "functions"
+  ],
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "MDN: Functions, reusable blocks of code",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Functions"
+    },
+    {
+      "label": "MDN: Function return values",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Return_values"
+    }
+  ],
+  "payload": {
+    "title": "A button for many steps",
+    "body": "A function is a group of steps with a name. You write the steps once and use the name whenever you need them. It is like a button on a coffee machine.",
+    "steps": [
+      {
+        "text": "You press the button and say how many cups. You do not think about the steps inside. You just get the result.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "i",
+              "kind": "item",
+              "label": "2 cups",
+              "detail": "input"
+            },
+            {
+              "id": "f",
+              "kind": "tool",
+              "label": "makeCoffee",
+              "detail": "steps: grind, heat, pour"
+            },
+            {
+              "id": "o",
+              "kind": "item",
+              "label": "Coffee",
+              "detail": "output"
+            }
+          ],
+          "rows": [
+            [
+              "i"
+            ],
+            [
+              "f"
+            ],
+            [
+              "o"
+            ]
+          ],
+          "links": [
+            {
+              "from": "i",
+              "to": "f"
+            },
+            {
+              "from": "f",
+              "to": "o"
+            }
+          ],
+          "active": [
+            "f"
+          ]
+        }
+      },
+      {
+        "text": "This code makes a function called double. number is a name for the input, and return gives the answer back. The steps have not run yet.",
+        "code": [
+          "function double(number) {",
+          "  return number * 2;",
+          "}"
+        ]
+      },
+      {
+        "text": "To use it, write its name with the input in brackets. This is called \"calling\" the function. Here the answer goes into cost.",
+        "code": [
+          "const cost = double(8);",
+          "// shows 16",
+          "console.log(cost);"
+        ]
+      },
+      {
+        "text": "You can call it again with another input. Each call gets its own answer.",
+        "sequence": {
+          "actors": [
+            "Program",
+            "double"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "8"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "16",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "50"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "100",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Three pages use the same function, addTax. If the tax changes, you change the steps in one place, and all three pages are right.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "file",
+              "label": "Cart page"
+            },
+            {
+              "id": "b",
+              "kind": "file",
+              "label": "Receipt page"
+            },
+            {
+              "id": "c",
+              "kind": "file",
+              "label": "Invoice page"
+            },
+            {
+              "id": "f",
+              "kind": "tool",
+              "label": "addTax",
+              "detail": "change it here"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            [
+              "f"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "f"
+            },
+            {
+              "from": "b",
+              "to": "f"
+            },
+            {
+              "from": "c",
+              "to": "f"
+            }
+          ],
+          "active": [
+            "f"
+          ]
+        }
+      }
+    ]
+  }
+}

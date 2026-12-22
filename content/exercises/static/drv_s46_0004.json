@@ -1,0 +1,77 @@
+{
+  "id": "drv_s46_0004",
+  "type": "driveAgent",
+  "unitId": "s46",
+  "concepts": [
+    "public-limits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP API Security: Unrestricted Resource Consumption",
+      "url": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+    },
+    {
+      "label": "MDN: 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    }
+  ],
+  "explanation": "A limit counts when the server keeps it, before the message is paid for.",
+  "payload": {
+    "task": "A pet-sitting app sends login codes by text message.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "codes sent last night: 18,400\nnormal night: 60\ncost: $920"
+          }
+        ],
+        "question": "What do you ask the agent for?",
+        "choices": [
+          {
+            "text": "Limit codes per phone, network address, and day.",
+            "reply": "The next script gets a few codes, then 429."
+          },
+          {
+            "text": "Make the codes longer, 8 digits, so that they are hard to guess.",
+            "reply": "Harder to guess. The script still orders 18,400 messages."
+          },
+          {
+            "text": "Move to a text message service that costs half as much.",
+            "reply": "The next night costs $460."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "LoginPage.js  +4 -0"
+          },
+          {
+            "kind": "says",
+            "text": "Done. The \"Send code\" button is grey for 60 seconds after each click."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. Make it 5 minutes to be on the safe side.",
+            "reply": "The script never clicks the button. It sends requests."
+          },
+          {
+            "text": "Good. Add a line that asks people not to click too often.",
+            "reply": "Kind people read it. Scripts do not."
+          },
+          {
+            "text": "Count on the server. Send 20 direct requests to test it.",
+            "reply": "5 codes are sent. Requests 6 to 20 get 429."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

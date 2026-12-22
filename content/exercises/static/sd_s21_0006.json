@@ -1,0 +1,78 @@
+{
+  "id": "sd_s21_0006",
+  "type": "systemDesign",
+  "unitId": "s21",
+  "concepts": [
+    "bottleneck"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Connections and Authentication",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+    },
+    {
+      "label": "Brendan Gregg: The USE Method",
+      "url": "https://www.brendangregg.com/usemethod.html"
+    }
+  ],
+  "explanation": "The CPU looks fine, but every connection is taken. Find out who holds them open before you raise the limit.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Some riders get errors at 8:00. Tap the part that has reached a limit.",
+    "nodes": [
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Riders"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App server",
+        "detail": "CPU 25%, memory 40%"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "CPU 20%, 100 of 100 lines"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Map service",
+        "detail": "answers in 50 ms"
+      }
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "r",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "a",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

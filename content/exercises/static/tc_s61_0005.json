@@ -1,0 +1,165 @@
+{
+  "id": "tc_s61_0005",
+  "type": "teachCard",
+  "unitId": "s61",
+  "concepts": [
+    "batch-and-limits"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Docs: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "label": "OpenAI Docs: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    },
+    {
+      "label": "OpenAI Docs: Batch API",
+      "url": "https://developers.openai.com/api/docs/guides/batch"
+    }
+  ],
+  "payload": {
+    "title": "Jobs that can wait",
+    "body": "Some work has nobody waiting for it. Some users send far more requests than others. Both are chances to save money.",
+    "steps": [
+      {
+        "text": "A newspaper wants keywords for 50,000 old articles. In a batch, you hand in many requests at once and pick up the results later, often for a lower price.",
+        "sequence": {
+          "actors": [
+            "Your server",
+            "Provider"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "50,000 requests"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "accepted, batch 7",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "(hours later) is batch 7 done?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "yes, here are the results",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "In this example a request costs 0.4 cents now, or half of that in a batch.",
+        "chart": {
+          "kind": "bar",
+          "title": "50,000 articles",
+          "unit": "euros",
+          "labels": [
+            "Now",
+            "Batch"
+          ],
+          "series": [
+            {
+              "values": [
+                200,
+                100
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "50,000 x 0.4 cents and 50,000 x 0.2 cents"
+        }
+      },
+      {
+        "text": "Results can come back in another order, and single requests can fail. So give each request an id, and send only the failed ones again.",
+        "table": {
+          "columns": [
+            "Id",
+            "Result"
+          ],
+          "rows": [
+            [
+              "a-3",
+              "ok"
+            ],
+            [
+              "a-1",
+              "ok"
+            ],
+            [
+              "a-2",
+              "failed"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "For live features, set a limit per user, so that one person or one broken script cannot use up the budget.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "u",
+              "kind": "client",
+              "label": "Reader",
+              "detail": "request 21 today"
+            },
+            {
+              "id": "g",
+              "kind": "gateway",
+              "label": "Limit",
+              "detail": "20 a day"
+            },
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "Model"
+            }
+          ],
+          "rows": [
+            [
+              "u"
+            ],
+            [
+              "g"
+            ],
+            [
+              "m"
+            ]
+          ],
+          "links": [
+            {
+              "from": "u",
+              "to": "g"
+            },
+            {
+              "from": "g",
+              "to": "m",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "g"
+          ]
+        }
+      },
+      {
+        "text": "Count on your server, before the call. Tell people when they can go on. A daily limit for the whole app and an alarm catch what the user limits miss."
+      }
+    ]
+  }
+}

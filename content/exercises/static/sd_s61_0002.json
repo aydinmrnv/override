@@ -1,0 +1,142 @@
+{
+  "id": "sd_s61_0002",
+  "type": "systemDesign",
+  "unitId": "s61",
+  "concepts": [
+    "prompt-caching"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Prompt caching",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching"
+    },
+    {
+      "label": "Claude Docs: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "label": "Firebase Docs: Context caching",
+      "url": "https://firebase.google.com/docs/ai-logic/context-caching"
+    }
+  ],
+  "explanation": "What stays the same comes first. What changes comes last.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A museum app sends the same guide text with every question. Put the request in an order that allows reuse.",
+    "facts": [
+      "Reuse works from the front and ends at the first difference"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "file",
+        "label": "Start of the request"
+      },
+      {
+        "id": "s1",
+        "label": "First part",
+        "accepted": [
+          "same"
+        ],
+        "ifWrong": "The request needs a first part.",
+        "ifWrongBy": [
+          {
+            "component": "new",
+            "note": "The time is different in each request, so reuse ends right at the front."
+          },
+          {
+            "component": "id",
+            "note": "It is different in each request, so nothing at the front is the same."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Last part",
+        "accepted": [
+          "new"
+        ],
+        "ifWrong": "The visitor's question is missing.",
+        "ifWrongBy": [
+          {
+            "component": "same",
+            "note": "The long text comes after the part that changes. It cannot be reused."
+          },
+          {
+            "component": "id",
+            "note": "The model gets a random number and still no question."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "id",
+        "kind": "tool",
+        "label": "Random request id"
+      },
+      {
+        "id": "same",
+        "kind": "file",
+        "label": "Rules and guide text"
+      },
+      {
+        "id": "new",
+        "kind": "item",
+        "label": "Time and question"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "A visitor asks something"
+      },
+      {
+        "node": "s1",
+        "note": "8,000 tokens, the same as before"
+      },
+      {
+        "node": "s2",
+        "note": "200 new tokens"
+      },
+      {
+        "node": "m",
+        "note": "Reuses the first part, reads the rest"
+      }
+    ]
+  }
+}

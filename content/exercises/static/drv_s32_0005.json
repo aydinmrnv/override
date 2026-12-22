@@ -1,0 +1,49 @@
+{
+  "id": "drv_s32_0005",
+  "type": "driveAgent",
+  "unitId": "s32",
+  "concepts": [
+    "graph-data"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    }
+  ],
+  "explanation": "Almost all data has links. A graph database earns its place when you follow many of them in one question.",
+  "payload": {
+    "task": "An app for a company with 80 people.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Each person has a manager. Those are links, so I will add a graph database."
+          },
+          {
+            "kind": "output",
+            "text": "question: who is the manager of person 12?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes. Links between people belong in a graph database.",
+            "reply": "A second system to run, to answer a question with one step."
+          },
+          {
+            "text": "No. Write the whole company tree into each person's row.",
+            "reply": "One person changes teams, and 80 rows are wrong."
+          },
+          {
+            "text": "No. Add a column manager_id to the table of people.",
+            "reply": "One small query, and no new system."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

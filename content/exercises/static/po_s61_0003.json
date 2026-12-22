@@ -1,0 +1,42 @@
+{
+  "id": "po_s61_0003",
+  "type": "predictOutput",
+  "unitId": "s61",
+  "concepts": [
+    "batch-and-limits"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Claude Docs: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "label": "OpenAI Docs: Batch API",
+      "url": "https://developers.openai.com/api/docs/guides/batch"
+    }
+  ],
+  "explanation": "The results arrive in another order, but each has its id. So every tag finds the right article.",
+  "payload": {
+    "code": [
+      "const titles = { a1: \"Rain\", a2: \"Vote\" };",
+      "const results = [",
+      "  { id: \"a2\", tag: \"politics\" },",
+      "  { id: \"a1\", tag: \"weather\" },",
+      "];",
+      "const tags = {};",
+      "for (const r of results) {",
+      "  tags[titles[r.id]] = r.tag;",
+      "}",
+      "console.log(tags.Rain, tags.Vote);"
+    ],
+    "options": [
+      "undefined undefined",
+      "weather politics",
+      "politics weather",
+      "weather weather"
+    ],
+    "answerIndex": 1
+  }
+}

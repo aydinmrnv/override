@@ -1,0 +1,74 @@
+{
+  "id": "sd_s61_0007",
+  "type": "systemDesign",
+  "unitId": "s61",
+  "concepts": [
+    "batch-and-limits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    }
+  ],
+  "explanation": "The script never opens the app. All requests pass through your server, so that is the place to count.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A reader made 9,000 requests in one night with a script, although the limit is 20. Tap the part where the limit has to be.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Phone app",
+        "detail": "stops after 20"
+      },
+      {
+        "id": "x",
+        "kind": "client",
+        "label": "Script",
+        "detail": "skips the app"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server",
+        "detail": "no limit"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "x"
+      ],
+      [
+        "s"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "x",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

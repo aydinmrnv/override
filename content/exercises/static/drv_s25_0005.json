@@ -1,0 +1,77 @@
+{
+  "id": "drv_s25_0005",
+  "type": "driveAgent",
+  "unitId": "s25",
+  "concepts": [
+    "failover"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Failover",
+      "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+    }
+  ],
+  "explanation": "Make sure there is one leader. Then decide which data must be on two machines before you say \"saved\".",
+  "payload": {
+    "task": "The ferry company had a failover last night.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "02:10 copy became the leader\n02:25 old leader is back, still accepts bookings"
+          }
+        ],
+        "question": "What is the first thing to do?",
+        "choices": [
+          {
+            "text": "Stop the old one from taking bookings.",
+            "reply": "One leader is left. The bookings since 02:25 can be checked and moved."
+          },
+          {
+            "text": "Delete everything on the old leader right now.",
+            "reply": "It may hold bookings that the new leader never got. They are gone."
+          },
+          {
+            "text": "Let both of them work, two leaders can do more.",
+            "reply": "Both sell the last place on the 9:00 ferry. Two families stand at the port."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "7 bookings are missing after the failover"
+          },
+          {
+            "kind": "says",
+            "text": "Shall I make the leader wait for the copy before it says \"saved\"?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No, 7 is not many. It was a rare accident.",
+            "reply": "Seven families have a confirmation and no place, and it can happen again."
+          },
+          {
+            "text": "Yes, and remove the time limit, so failover is instant.",
+            "reply": "One slow second, and the copy takes over although nothing was broken."
+          },
+          {
+            "text": "Yes for bookings. Add a second copy, so one may fail.",
+            "reply": "Each save takes a little longer. A confirmed booking is on two machines."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

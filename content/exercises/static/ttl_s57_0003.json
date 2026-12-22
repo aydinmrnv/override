@@ -1,0 +1,30 @@
+{
+  "id": "ttl_s57_0003",
+  "type": "tapTheLine",
+  "unitId": "s57",
+  "concepts": [
+    "grounding"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Claude Docs: Working with the Messages API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    }
+  ],
+  "explanation": "mails.at(-1) is only the newest email. The model needs the whole thread, because it does not remember the others.",
+  "payload": {
+    "prompt": "A customer wrote four emails. The draft answers as if there were only one. Tap the line to change.",
+    "code": [
+      "const mails = await loadThread(id);",
+      "const rental = await getRental(id);",
+      "const input = [rental, mails.at(-1)];",
+      "const r = await model.ask(input);",
+      "return check(r);"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

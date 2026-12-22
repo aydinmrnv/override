@@ -1,0 +1,91 @@
+{
+  "id": "sd_s41_0007",
+  "type": "systemDesign",
+  "unitId": "s41",
+  "concepts": [
+    "rollback"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+      "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+    }
+  ],
+  "explanation": "The limit was set during the day. At night, a machine only has to follow it.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A release goes wrong at night, and nobody is awake. Tap the path from the first signal to the working version.",
+    "nodes": [
+      {
+        "id": "n",
+        "kind": "server",
+        "label": "New version",
+        "detail": "6% errors"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Monitoring",
+        "detail": "limit: 1%"
+      },
+      {
+        "id": "r",
+        "kind": "tool",
+        "label": "Release tool"
+      },
+      {
+        "id": "o",
+        "kind": "server",
+        "label": "Old version",
+        "detail": "still ready"
+      }
+    ],
+    "rows": [
+      [
+        "n"
+      ],
+      [
+        "m"
+      ],
+      [
+        "r"
+      ],
+      [
+        "o"
+      ]
+    ],
+    "links": [
+      {
+        "from": "n",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "r"
+      },
+      {
+        "from": "r",
+        "to": "o"
+      }
+    ],
+    "path": [
+      {
+        "node": "n",
+        "note": "Reports its errors"
+      },
+      {
+        "node": "m",
+        "note": "Sees 6% for 5 minutes"
+      },
+      {
+        "node": "r",
+        "note": "Gets the alarm, starts the rollback"
+      },
+      {
+        "node": "o",
+        "note": "Takes all the visitors again"
+      }
+    ]
+  }
+}

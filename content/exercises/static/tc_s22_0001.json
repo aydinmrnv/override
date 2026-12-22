@@ -1,0 +1,100 @@
+{
+  "id": "tc_s22_0001",
+  "type": "teachCard",
+  "unitId": "s22",
+  "concepts": [
+    "requests-per-second"
+  ],
+  "basedOn": [
+    {
+      "label": "AlgoMaster: Estimation cheatsheet",
+      "url": "https://algomaster.io/learn/system-design-interviews/estimation-cheatsheet"
+    }
+  ],
+  "payload": {
+    "title": "From people to requests",
+    "body": "\"We have a lot of users\" does not help you plan. \"12 requests a second\" does. A request is one message from the app to your server, and you can estimate the number in three steps.",
+    "steps": [
+      {
+        "text": "First, count what one person does on a normal day in an app for drinking enough water. One action can cause several requests.",
+        "table": {
+          "columns": [
+            "Action",
+            "Times a day",
+            "Requests each",
+            "Total"
+          ],
+          "rows": [
+            [
+              "Open the app",
+              "4",
+              "4",
+              "16"
+            ],
+            [
+              "Log a glass",
+              "4",
+              "1",
+              "4"
+            ],
+            [
+              "Together",
+              "",
+              "",
+              "20"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Multiply by the people who use it on one day, called daily users. Do not use downloads: many people install an app and never open it again.",
+        "flow": {
+          "items": [
+            "50,000 daily users",
+            "x 20 requests",
+            "1,000,000 a day"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Now divide by the seconds in a day.",
+        "code": [
+          "24 * 60 * 60       = 86,400 seconds",
+          "1,000,000 / 86,400 = 11.6 a second"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "In your head, use 100,000 instead of 86,400: just remove five zeros. The result is 14% too low, which is fine for a first plan.",
+        "chart": {
+          "kind": "bar",
+          "title": "1,000,000 requests a day",
+          "unit": "a second",
+          "labels": [
+            "Exact",
+            "Rounded"
+          ],
+          "series": [
+            {
+              "values": [
+                11.6,
+                10
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "1,000,000 / 86,400 and 1,000,000 / 100,000"
+        }
+      },
+      {
+        "text": "This is the average over day and night. The busiest hour is higher, so it needs its own estimate."
+      }
+    ]
+  }
+}

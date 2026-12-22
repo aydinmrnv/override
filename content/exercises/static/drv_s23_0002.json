@@ -1,0 +1,73 @@
+{
+  "id": "drv_s23_0002",
+  "type": "driveAgent",
+  "unitId": "s23",
+  "concepts": [
+    "invalidation"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+      "label": "AWS: Caching best practices",
+      "url": "https://aws.amazon.com/caching/best-practices/"
+    }
+  ],
+  "explanation": "Save, then delete. The time limit is the safety net for a failed delete, or for a slow visitor who saves an old value late.",
+  "payload": {
+    "task": "Sometimes the old closing time comes back after a change.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "12:00:01 server deletes the copy\n12:00:02 visitor: no copy, reads 18:00\n12:00:02 visitor saves copy: 18:00\n12:00:03 server saves 20:00"
+          }
+        ],
+        "question": "What do you ask the agent to change?",
+        "choices": [
+          {
+            "text": "Save 20:00 first, then delete the copy.",
+            "reply": "Now a visitor who finds no copy reads 20:00 from the database."
+          },
+          {
+            "text": "Delete the copy twice before saving, to be sure.",
+            "reply": "Both deletes come before the save. The visitor can still put 18:00 back."
+          },
+          {
+            "text": "Turn off the cache while staff are working.",
+            "reply": "The problem stops, and all visitors hit the database the whole day."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. But if the cache is offline for a moment, the delete fails and 18:00 stays."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Do not save the new time if the delete fails.",
+            "reply": "Now a small cache problem stops staff from changing the hours."
+          },
+          {
+            "text": "Also give each copy a TTL of 10 minutes.",
+            "reply": "A missed delete now repairs itself after 10 minutes at most."
+          },
+          {
+            "text": "That is rare, so we can leave it.",
+            "reply": "One failed delete, and the page says 18:00 until somebody notices."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}
