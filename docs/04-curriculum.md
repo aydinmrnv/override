@@ -111,9 +111,16 @@ A new lesson needs one line here. `pnpm bundle-packs` and the pipeline tests fai
 4. Checkpoints are always part of the plan. They cover the whole unit, so they show whether an optional lesson was worth doing. After a fail, the result lists the lessons to go back to.
 5. The units outside the plan follow in their normal order under "More to learn".
 
-### What the AI may change
+### Editing the plan
 
-At most: add 2 units (with the units they need), move 2 units to the front (after what they need), make 5 required lessons of level 1 or 2 optional, and make 5 optional lessons required. It sees the answers, the plan, and an optional note from the learner ("I know React, but databases scare me"). It never writes lessons, never removes a unit, and never grades. Changes that break a rule are dropped.
+The learner can add or remove a unit, change the order, make a lesson optional or required, and start over from their answers. Adding a unit also adds the units it needs. Removing a unit moves it to "More to learn" and keeps its progress.
+
+### The plan AI
+
+It uses the same changes as the editor, and code checks every one: the unit or lesson must exist in the pool, an added unit brings the units it needs, and a moved unit stays after what it needs. It never writes lessons and never grades.
+
+- **At the end of onboarding** it may adjust the new plan a little, using the answers and an optional note ("I know React, but databases scare me"): add up to 2 units, move up to 2 to the front, and change up to 5 lessons between required and optional. It can't remove units here. The plan page lists what it changed.
+- **In the plan chat** the learner says what they want in their own words. The AI answers in one or two sentences and proposes changes, now including removing units, up to 5 units and 10 lessons at a time. Nothing changes until the learner taps Apply.
 
 ### Example plans
 

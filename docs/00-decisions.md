@@ -9,7 +9,9 @@ A running log. Update it whenever something is decided or a new question comes u
 Decided by Aydin. This **replaces "no learner profiles or setup-driven placement at launch"** in Pivot follow-ups below.
 
 - **What:** the onboarding answers change which lessons a learner gets and in what order. Many apps only pretend to do this; ours has to really do it. We never assume a learner is new to this, and never assume they know everything.
-- **How:** one large pool of lessons, a plan template per goal, and rules in the app that turn the answers into a plan. Then the AI may make a few small changes, chosen from a fixed list of allowed ones and checked in code. Without the AI (offline, daily cap, an error) the plan from the rules is used as it is.
+- **The pool:** hundreds of approved lesson modules, grouped into topics. Not every module suits everyone, and that is fine. Launch has 100; the pool grows from there. Every module passes verification and review like any other content.
+- **How:** a plan template per goal, and rules in the app that turn the answers into a plan. Then the AI may make a few small changes, chosen from a fixed list of allowed ones and checked in code. Without the AI (offline, daily cap, an error) the plan from the rules is used as it is.
+- **The learner is in charge:** they can edit their plan at any time, or talk to an AI about what they want to learn. The AI proposes changes and the learner applies them. This is the one place with an AI chat, and it only talks about the plan (it never grades).
 - **Claims get checked:** a lesson the learner probably knows becomes optional, not deleted. The unit's checkpoint stays in the plan and shows whether they do know it.
 - **Nothing is locked away:** units outside the plan follow after it, under "More to learn".
 - Rules: `04-curriculum.md`, Tailored plans. Screens: `19-screens.md`, S3 and S3b. AI step: `06-ai-system.md`. Choices made along the way: `decisions/open/2026-12-22-tailored-plans.md`.
