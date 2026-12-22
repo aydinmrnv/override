@@ -151,9 +151,9 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **Purpose:** one line of promise, then straight to a puzzle.
 - **Entry:** first launch; after sign out; after guest "Reset progress".
 - **Layout:**
-  1. App icon (64pt), `{appName}` in `.largeTitle`.
+  1. App icon art (88pt, hidden at accessibility text sizes), `{appName}` in `.largeTitle`.
   2. Headline: "AI writes the code. You engineer it." (the tagline from `Brand.tagline` sits under it in `.subheadline`)
-  3. Spacer.
+  3. The block is centered in the free space above the buttons.
   4. `PrimaryButton` "Start".
   5. Text button "I already have an account".
 - **States:**

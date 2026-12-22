@@ -9,15 +9,19 @@ struct NotificationPrimerView: View {
     let onTurnOn: () -> Void
     let onNotNow: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         OnboardingScaffold(progress: progress) {
             VStack(spacing: Spacing.md) {
-                Image(systemName: "bell.badge.fill")
-                    .font(.system(.largeTitle))
-                    .imageScale(.large)
-                    .foregroundStyle(LearnColor.accent)
-                    .frame(minHeight: WelcomeMetrics.iconSize)
-                    .accessibilityHidden(true)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: "bell.badge.fill")
+                        .font(.system(.largeTitle))
+                        .imageScale(.large)
+                        .foregroundStyle(LearnColor.accent)
+                        .frame(minHeight: WelcomeMetrics.iconSize)
+                        .accessibilityHidden(true)
+                }
                 Text("Want a nudge?", comment: "Notification primer title.")
                     .font(LearnFont.title)
                     .foregroundStyle(LearnColor.textPrimary)
@@ -34,6 +38,7 @@ struct NotificationPrimerView: View {
             .padding(.top, Spacing.xl)
         } footer: {
             PrimaryButton("Turn on reminders", action: onTurnOn)
+        } secondary: {
             Button(action: onNotNow) {
                 Text("Not now", comment: "Skips the notification permission in onboarding.")
                     .font(LearnFont.button)
