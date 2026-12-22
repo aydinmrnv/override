@@ -56,6 +56,8 @@ public enum Motion {
     public static let pressedScale: CGFloat = 0.97
     /// Short spring duration for press and state changes.
     public static let quick: Double = 0.2
+    /// How long a wrong answer shakes.
+    public static let shake: Double = 0.4
     /// The current path node's ring: how far it grows and one breath in seconds.
     public static let pulseScale: CGFloat = 1.08
     public static let pulse: Double = 1.2
