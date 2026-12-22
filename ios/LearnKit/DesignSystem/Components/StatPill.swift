@@ -30,6 +30,10 @@ public struct StatPill: View {
     private let value: Int?
     private let accessibilityLabel: Text
 
+    /// Goes up by one each time a heart is lost, which bounces the heart once.
+    @State private var losses = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     public init(_ kind: Kind, value: Int, accessibilityLabel: Text) {
         self.kind = kind
         self.value = value
@@ -47,10 +51,12 @@ public struct StatPill: View {
         HStack(spacing: Spacing.xxs) {
             Image(systemName: kind.systemImage)
                 .foregroundStyle(kind.tint)
+                .symbolEffect(.bounce, value: losses)
             if let value {
                 Text(value, format: .number)
                     .foregroundStyle(LearnColor.textPrimary)
                     .monospacedDigit()
+                    .contentTransition(reduceMotion ? .identity : .numericText(value: Double(value)))
             } else {
                 Image(systemName: "infinity")
                     .foregroundStyle(LearnColor.textPrimary)
@@ -61,6 +67,11 @@ public struct StatPill: View {
         .frame(minHeight: Size.minTouchTarget)
         .background(LearnColor.surface, in: Capsule())
         .overlay(Capsule().strokeBorder(LearnColor.border, lineWidth: Size.borderWidth))
+        .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: value)
+        .onChange(of: value) { old, new in
+            guard kind == .hearts, !reduceMotion, let old, let new, new < old else { return }
+            losses += 1
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
     }

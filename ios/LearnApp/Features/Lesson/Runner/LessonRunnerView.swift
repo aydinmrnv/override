@@ -107,21 +107,9 @@ struct LessonRunnerView: View {
 
     private func runner(_ session: LessonSession) -> some View {
         VStack(spacing: 0) {
-            if session.phase != .finished {
-                ProgressHeader(
-                    completedSteps: session.completedSteps,
-                    totalSteps: session.steps.count,
-                    currentStep: session.stepNumber,
-                    hearts: session.hearts,
-                    onClose: { requestQuit(session) }
-                )
-                if let tag = modeTag(session.mode) {
-                    Text(tag)
-                        .font(LearnFont.footnote)
-                        .foregroundStyle(LearnColor.textSecondary)
-                        .padding(.bottom, Spacing.xxs)
-                }
-            }
+            header(session)
+                // In front, so its soft edge covers the content below.
+                .zIndex(1)
             stepContent(session)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stepHeight = $0 }
@@ -156,6 +144,31 @@ struct LessonRunnerView: View {
         .sheet(item: $reviewedCard) { card in
             TeachCardView(card: card) { reviewedCard = nil }
                 .presentationDragIndicator(.visible)
+        }
+    }
+
+    @ViewBuilder
+    private func header(_ session: LessonSession) -> some View {
+        if session.phase != .finished {
+            VStack(spacing: 0) {
+                ProgressHeader(
+                    completedSteps: session.completedSteps,
+                    totalSteps: session.steps.count,
+                    currentStep: session.stepNumber,
+                    hearts: session.hearts,
+                    onClose: { requestQuit(session) }
+                )
+                if let tag = modeTag(session) {
+                    Text(tag)
+                        .font(LearnFont.footnote)
+                        .foregroundStyle(LearnColor.textSecondary)
+                        .multilineTextAlignment(.center)
+                        .monospacedDigit()
+                        .padding(.horizontal, Spacing.screen)
+                        .padding(.bottom, Spacing.xxs)
+                }
+            }
+            .softEdgeBar(.top)
         }
     }
 
@@ -534,12 +547,12 @@ struct LessonRunnerView: View {
         )
     }
 
-    private func modeTag(_ mode: LessonSession.Mode) -> LocalizedStringKey? {
-        switch mode {
+    private func modeTag(_ session: LessonSession) -> LocalizedStringKey? {
+        switch session.mode {
         case .lesson: nil
         case .replay: "Replay: half XP"
         case .review: "Practice: no hearts"
-        case .checkpoint: "Checkpoint: no hearts"
+        case .checkpoint: "Question \(session.questionNumber) of \(session.questionCount), no hearts"
         }
     }
 }

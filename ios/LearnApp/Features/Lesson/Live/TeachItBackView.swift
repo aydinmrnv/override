@@ -129,7 +129,7 @@ struct RubricAnswerScaffold: View {
                 PrimaryButton("Continue", action: onContinue)
                     .padding(.horizontal, Spacing.screen)
                     .padding(.vertical, Spacing.xs)
-                    .background(LearnColor.background)
+                    .softEdgeBar(.bottom)
             } else {
                 LiveSendButton(title: sendTitle, cost: cost, isSending: isSending, isEnabled: canSend, action: onSend)
             }
