@@ -1,0 +1,162 @@
+{
+  "id": "sd_s24_0009",
+  "type": "systemDesign",
+  "unitId": "s24",
+  "concepts": [
+    "outbox"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+    },
+    {
+      "label": "Microservices.io: Transactional outbox",
+      "url": "https://microservices.io/patterns/data/transactional-outbox"
+    }
+  ],
+  "explanation": "The event is saved together with the appointment. The relay can send it now, or after a crash.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Every saved appointment must lead to an event, even after a crash. Finish the design.",
+    "facts": [
+      "The database can save two things in one transaction",
+      "The broker is a separate system"
+    ],
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Clinic server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Appointments"
+      },
+      {
+        "id": "s1",
+        "label": "Saved with the booking",
+        "accepted": [
+          "box"
+        ],
+        "ifWrong": "After a crash, nobody knows that an event is missing.",
+        "ifWrongBy": [
+          {
+            "component": "rel",
+            "note": "The relay sends events. It needs a safe place to read them from."
+          },
+          {
+            "component": "mem",
+            "note": "The list is empty after a crash. So the event is lost."
+          },
+          {
+            "component": "retry",
+            "note": "A server that has crashed does not try again."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Sends what is waiting",
+        "accepted": [
+          "rel"
+        ],
+        "ifWrong": "The events stay in the database, and nobody hears about them.",
+        "ifWrongBy": [
+          {
+            "component": "box",
+            "note": "That stores the event. Somebody still has to send it."
+          },
+          {
+            "component": "mem",
+            "note": "A list does not send anything."
+          },
+          {
+            "component": "retry",
+            "note": "After a crash, the server no longer knows what it wanted to send."
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "kind": "queue",
+        "label": "Broker"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "d",
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "b"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "b"
+      }
+    ],
+    "components": [
+      {
+        "id": "rel",
+        "kind": "worker",
+        "label": "Relay"
+      },
+      {
+        "id": "retry",
+        "kind": "server",
+        "label": "3 tries in the server"
+      },
+      {
+        "id": "box",
+        "kind": "database",
+        "label": "Outbox table"
+      },
+      {
+        "id": "mem",
+        "kind": "cache",
+        "label": "List in memory"
+      }
+    ],
+    "path": [
+      {
+        "node": "s",
+        "note": "Saves both in one transaction"
+      },
+      {
+        "node": "s1",
+        "note": "\"Booked 81\" is waiting"
+      },
+      {
+        "node": "s2",
+        "note": "Finds it, even after a restart"
+      },
+      {
+        "node": "b",
+        "note": "Hands it to the reminder service"
+      }
+    ]
+  }
+}

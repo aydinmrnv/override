@@ -1,0 +1,147 @@
+{
+  "id": "tc_s61_0003",
+  "type": "teachCard",
+  "unitId": "s61",
+  "concepts": [
+    "model-routing"
+  ],
+  "basedOn": [
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "label": "OpenAI Docs: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "label": "OpenAI Docs: Latency optimization",
+      "url": "https://developers.openai.com/api/docs/guides/latency-optimization"
+    }
+  ],
+  "payload": {
+    "title": "Not every task needs the big one",
+    "body": "Providers offer several models. In general, smaller ones are cheaper and faster, and larger ones handle harder tasks better. You can use both.",
+    "steps": [
+      {
+        "text": "A train company gets 1,000 messages a day. 800 are simple. In this example, a small model costs 1 cent per message and a large one 10 cents.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "Message"
+            },
+            {
+              "id": "r",
+              "kind": "gateway",
+              "label": "Sort"
+            },
+            {
+              "id": "s",
+              "kind": "service",
+              "label": "Small model",
+              "detail": "800 simple"
+            },
+            {
+              "id": "l",
+              "kind": "service",
+              "label": "Large model",
+              "detail": "200 hard"
+            }
+          ],
+          "rows": [
+            [
+              "c"
+            ],
+            [
+              "r"
+            ],
+            [
+              "s",
+              "l"
+            ]
+          ],
+          "links": [
+            {
+              "from": "c",
+              "to": "r"
+            },
+            {
+              "from": "r",
+              "to": "s"
+            },
+            {
+              "from": "r",
+              "to": "l"
+            }
+          ],
+          "active": [
+            "r"
+          ]
+        }
+      },
+      {
+        "text": "Sorting messages like this is called routing. The sorting itself costs a little too, here 0.1 cent per message.",
+        "chart": {
+          "kind": "bar",
+          "title": "Cost per day",
+          "unit": "euros",
+          "labels": [
+            "All large",
+            "Routed"
+          ],
+          "series": [
+            {
+              "values": [
+                100,
+                29
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "1,000 x 10 cents, or 800 x 1 + 200 x 10 + 1,000 x 0.1 cents"
+        }
+      },
+      {
+        "text": "First find out what the small model can do. Give both models the same real cases and count the right answers for each kind of task.",
+        "table": {
+          "columns": [
+            "Kind",
+            "Small",
+            "Large"
+          ],
+          "rows": [
+            [
+              "timetable",
+              "96",
+              "97"
+            ],
+            [
+              "refund rules",
+              "61",
+              "92"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Another way: the small model tries first, your code checks the result, and only failures go to the large model.",
+        "flow": {
+          "items": [
+            "Small model",
+            "Check",
+            "Large model if it fails"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Some tasks need no model at all. If normal code can give the exact answer, use code."
+      }
+    ]
+  }
+}

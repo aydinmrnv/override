@@ -1,0 +1,175 @@
+{
+  "id": "sd_s21_0012",
+  "type": "systemDesign",
+  "unitId": "s21",
+  "concepts": [
+    "match-part-to-symptom"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+  ],
+  "explanation": "Two symptoms, two parts: files go to the CDN, the repeated question to the cache.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Stage 2, 20:20. Everyone opens the same recipe. Finish the design.",
+    "facts": [
+      "The recipe photos fill the app server's network",
+      "The database gets one question 5,000 times a minute"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "TV viewers"
+      },
+      {
+        "id": "s1",
+        "label": "For the photos",
+        "accepted": [
+          "cdn"
+        ],
+        "ifWrong": "The app server sends every photo itself, and its network stays full.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "It saves database work. The app server still sends every photo."
+          },
+          {
+            "component": "queue",
+            "note": "Viewers want to see the photos now, not in ten minutes."
+          },
+          {
+            "component": "more",
+            "note": "It holds no photos, and nobody asked it anything."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App server"
+      },
+      {
+        "id": "s2",
+        "label": "For the same question",
+        "accepted": [
+          "cache"
+        ],
+        "ifWrong": "The database answers the same question 5,000 times a minute.",
+        "ifWrongBy": [
+          {
+            "component": "cdn",
+            "note": "It delivers files near the viewers. This question is asked by the app server."
+          },
+          {
+            "component": "queue",
+            "note": "A line makes viewers wait and does not remove any question."
+          },
+          {
+            "component": "more",
+            "note": "It is empty, so it cannot answer."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "97% busy"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s1",
+        "a"
+      ],
+      [
+        "s2",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s1"
+      },
+      {
+        "from": "v",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "a",
+        "dashed": true
+      },
+      {
+        "from": "a",
+        "to": "s2"
+      },
+      {
+        "from": "a",
+        "to": "d",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "more",
+        "kind": "server",
+        "label": "Second database, empty"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Opens the recipe"
+      },
+      {
+        "node": "a",
+        "note": "Needs the recipe text"
+      },
+      {
+        "node": "s2",
+        "note": "Has it ready from a moment ago"
+      },
+      {
+        "node": "a",
+        "note": "Sends the page"
+      },
+      {
+        "node": "v",
+        "note": "Now loads the photos"
+      },
+      {
+        "node": "s1",
+        "note": "Sends copies from nearby"
+      }
+    ]
+  }
+}

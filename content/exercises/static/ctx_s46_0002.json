@@ -1,0 +1,79 @@
+{
+  "id": "ctx_s46_0002",
+  "type": "packContext",
+  "unitId": "s46",
+  "concepts": [
+    "dependency-safety"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: NPM Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html"
+    },
+    {
+      "label": "npm Docs: npm install-scripts",
+      "url": "https://docs.npmjs.com/cli/v12/commands/npm-install-scripts"
+    },
+    {
+      "label": "npm Docs: npm ci",
+      "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci/"
+    }
+  ],
+  "explanation": "Who may come in, which versions, and what may run. The lockfile keeps the list.",
+  "payload": {
+    "prompt": "Write the package rules for the agent's memory file, the notes it reads before each task.",
+    "unit": "lines",
+    "budget": 6,
+    "items": [
+      {
+        "id": "i5",
+        "title": "Always take the newest version of everything",
+        "detail": "Updates",
+        "cost": 1,
+        "keep": "cut",
+        "why": "You would be the first to meet a bad release."
+      },
+      {
+        "id": "i4",
+        "title": "Prefer packages we already use",
+        "detail": "Habit",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Fewer strangers in the project."
+      },
+      {
+        "id": "i2",
+        "title": "On the build server, install from the lockfile",
+        "detail": "Same versions",
+        "cost": 1,
+        "keep": "must",
+        "why": "What you tested is what goes live."
+      },
+      {
+        "id": "i3",
+        "title": "Install scripts stay blocked. I approve exceptions",
+        "detail": "Scripts",
+        "cost": 2,
+        "keep": "must",
+        "why": "No unread code runs while installing."
+      },
+      {
+        "id": "i6",
+        "title": "A list of all 252 packages and versions",
+        "detail": "Data",
+        "cost": 5,
+        "keep": "cut",
+        "why": "The lockfile has it, and this copy gets old."
+      },
+      {
+        "id": "i1",
+        "title": "Ask before adding a package, and say why",
+        "detail": "New code",
+        "cost": 1,
+        "keep": "must",
+        "why": "You decide who you trust."
+      }
+    ]
+  }
+}

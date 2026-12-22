@@ -1,0 +1,125 @@
+{
+  "id": "tc_s52_0003",
+  "type": "teachCard",
+  "unitId": "s52",
+  "concepts": [
+    "hypotheses"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    }
+  ],
+  "payload": {
+    "title": "A guess is not a cause",
+    "body": "A guess about the cause is called a hypothesis. It is useful only if you can test it. So collect a few guesses, and find a quick test for each.",
+    "steps": [
+      {
+        "text": "A museum scanner rejects valid tickets. Write down several causes before you change anything.",
+        "table": {
+          "columns": [
+            "Guess",
+            "Test",
+            "Time"
+          ],
+          "rows": [
+            [
+              "Scanner clock is wrong",
+              "Look at it",
+              "10 s"
+            ],
+            [
+              "Ticket not saved",
+              "Look it up",
+              "1 min"
+            ],
+            [
+              "Scanner app is broken",
+              "Reinstall",
+              "1 h"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "A good test tells guesses apart: each answer rules something out.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "q",
+              "kind": "tool",
+              "label": "Is the ticket saved?"
+            },
+            {
+              "id": "a",
+              "kind": "file",
+              "label": "No",
+              "detail": "the shop did not save it"
+            },
+            {
+              "id": "b",
+              "kind": "file",
+              "label": "Yes",
+              "detail": "look at the scanner"
+            }
+          ],
+          "rows": [
+            [
+              "q"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "q",
+              "to": "a"
+            },
+            {
+              "from": "q",
+              "to": "b"
+            }
+          ],
+          "active": [
+            "q"
+          ]
+        }
+      },
+      {
+        "text": "Data can be a test too. This query counts the rejected tickets for each gate. WHERE picks the rows to count, and GROUP BY makes one line per gate.",
+        "code": [
+          "SELECT gate, COUNT(*) FROM scans",
+          "WHERE result = 'rejected'",
+          "GROUP BY gate;"
+        ],
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Change one thing at a time, and undo it if it did not help. Write down what you ruled out, so nobody tests it again.",
+        "note": {
+          "label": "Notes",
+          "text": "Ruled out: ticket not saved. All 12 rejected tickets are in the database."
+        }
+      },
+      {
+        "text": "Two things at the same time can be chance. To be sure, bring the cause back and see if the bug comes back too.",
+        "flow": {
+          "items": [
+            "Clock wrong: rejected",
+            "Clock right: accepted",
+            "Clock wrong again: rejected"
+          ],
+          "active": 2
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "id": "sd_s21_0008",
+  "type": "systemDesign",
+  "unitId": "s21",
+  "concepts": [
+    "match-part-to-symptom"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+    },
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+  ],
+  "explanation": "Many different questions, and slightly old is fine: that fits a copy of the database.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Teachers search the lessons, and each search is different. The database CPU is at 97%. Finish the design.",
+    "facts": [
+      "95% of the work is reading",
+      "Results may be a few seconds old",
+      "Hardly any search is repeated"
+    ],
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Teachers"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "App server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Main database",
+        "detail": "all changes"
+      },
+      {
+        "id": "s1",
+        "label": "Answers the searches",
+        "accepted": [
+          "rep"
+        ],
+        "ifWrong": "The main database still does every search.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "Hardly any search is repeated, so the answer is rarely there."
+          },
+          {
+            "component": "queue",
+            "note": "The teacher is waiting for the results now, not later."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d",
+        "s1"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "d",
+        "to": "s1",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Read replica"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "t",
+        "note": "Searches \"past tense, level 2\""
+      },
+      {
+        "node": "s",
+        "note": "This one just reads"
+      },
+      {
+        "node": "s1",
+        "note": "Finds 14 lessons"
+      },
+      {
+        "node": "s",
+        "note": "Builds the page"
+      },
+      {
+        "node": "t",
+        "note": "Sees the list"
+      }
+    ]
+  }
+}

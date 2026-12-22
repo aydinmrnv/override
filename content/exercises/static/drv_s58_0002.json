@@ -1,0 +1,89 @@
+{
+  "id": "drv_s58_0002",
+  "type": "driveAgent",
+  "unitId": "s58",
+  "concepts": [
+    "tool-design"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Writing effective tools for agents",
+      "url": "https://anthropic.com/engineering/writing-tools-for-agents"
+    },
+    {
+      "label": "OpenAI Docs: Function calling",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling"
+    },
+    {
+      "label": "Claude Docs: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    },
+    {
+      "label": "Fly.io: ChatGPT doesn't know what day it is",
+      "url": "https://fly.io/phoenix-files/chatgpt-doesnt-know-what-day-it-is/"
+    }
+  ],
+  "explanation": "Clear inputs prevent bad calls. Small results keep the next step simple.",
+  "payload": {
+    "task": "A patient asks for a cleaning next Friday.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "find_free_slots(date: \"next Friday\")"
+          },
+          {
+            "kind": "output",
+            "text": "error: bad date"
+          }
+        ],
+        "question": "This happens a lot. What do you change?",
+        "choices": [
+          {
+            "text": "Ask patients to type dates in the format YYYY-MM-DD.",
+            "reply": "People write \"next Friday\". They will go on doing so."
+          },
+          {
+            "text": "Name the format in the tool, and send today's date.",
+            "reply": "The next call says 2026-05-15. It works."
+          },
+          {
+            "text": "Let the tool accept any text as a date.",
+            "reply": "Now the tool has to guess which Friday the patient means."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "find_free_slots(date: \"2026-05-15\")"
+          },
+          {
+            "kind": "output",
+            "text": "every slot of 6 dentists for the month (9,000 tokens)"
+          }
+        ],
+        "question": "The answers get slow and mix up dentists. What now?",
+        "choices": [
+          {
+            "text": "Cut the result off after the first 500 characters.",
+            "reply": "The first dentist is there. The free slot on Friday may be cut away."
+          },
+          {
+            "text": "Return the first 5 free slots that match the date.",
+            "reply": "150 tokens, and all five are useful."
+          },
+          {
+            "text": "Tell the model to read the long list more carefully.",
+            "reply": "It still gets 9,000 tokens, and nearly all are about other days."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

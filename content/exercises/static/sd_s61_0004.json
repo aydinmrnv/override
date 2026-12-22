@@ -1,0 +1,150 @@
+{
+  "id": "sd_s61_0004",
+  "type": "systemDesign",
+  "unitId": "s61",
+  "concepts": [
+    "model-routing"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "label": "OpenAI Docs: Latency optimization",
+      "url": "https://developers.openai.com/api/docs/guides/latency-optimization"
+    }
+  ],
+  "explanation": "The check sends only the impossible dates to the large model, and checks its answer too. The other emails stay cheap.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The small model reads ticket dates from emails. About 5 of 100 results are impossible dates. Finish the design.",
+    "facts": [
+      "An impossible date must not be saved",
+      "Most emails should stay cheap"
+    ],
+    "nodes": [
+      {
+        "id": "e",
+        "kind": "file",
+        "label": "Email"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Small model"
+      },
+      {
+        "id": "s1",
+        "label": "Looks at the result",
+        "accepted": [
+          "chk"
+        ],
+        "ifWrong": "The 5 bad results are saved like all the others.",
+        "ifWrongBy": [
+          {
+            "component": "rnd",
+            "note": "Half of the emails go to the large model, also the easy ones."
+          },
+          {
+            "component": "q",
+            "note": "The bad results wait for a moment and are then saved."
+          }
+        ]
+      },
+      {
+        "id": "l",
+        "kind": "service",
+        "label": "Large model"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Tickets"
+      }
+    ],
+    "rows": [
+      [
+        "e"
+      ],
+      [
+        "m"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "l",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "e",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "l",
+        "dashed": true
+      },
+      {
+        "from": "l",
+        "to": "s1",
+        "dashed": true
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Job queue"
+      },
+      {
+        "id": "chk",
+        "kind": "tool",
+        "label": "Check in your code"
+      },
+      {
+        "id": "rnd",
+        "kind": "loadBalancer",
+        "label": "Every second email"
+      }
+    ],
+    "path": [
+      {
+        "node": "e",
+        "note": "\"Train 35 on May 25\""
+      },
+      {
+        "node": "m",
+        "note": "date: May 35"
+      },
+      {
+        "node": "s1",
+        "note": "Not a real date: do not save"
+      },
+      {
+        "node": "l",
+        "note": "Reads the email again: May 25"
+      },
+      {
+        "node": "s1",
+        "note": "A real date"
+      },
+      {
+        "node": "d",
+        "note": "Saved"
+      }
+    ]
+  }
+}

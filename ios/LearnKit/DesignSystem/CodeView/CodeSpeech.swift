@@ -50,6 +50,16 @@ public enum CodeSpeech {
         return parts.joined(separator: ", ")
     }
 
+    /// Whether each graded blank on a line is right: "blank 1 correct". Empty before checking.
+    public static func blankResults(_ blanks: [Int], results: [Int: Bool]) -> String {
+        blanks.compactMap { index -> String? in
+            guard let isCorrect = results[index] else { return nil }
+            return isCorrect
+                ? String(localized: "blank \(index + 1) correct", bundle: .module, comment: "VoiceOver: a graded Fill the Blank slot in code.")
+                : String(localized: "blank \(index + 1) incorrect", bundle: .module, comment: "VoiceOver: a graded Fill the Blank slot in code.")
+        }.joined(separator: ", ")
+    }
+
     /// Spoken text for raw code: symbols become words, everything else is kept.
     public static func spokenText(for code: String, language: CodeLanguage) -> String {
         let chars = Array(code)

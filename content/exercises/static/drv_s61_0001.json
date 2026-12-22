@@ -1,0 +1,77 @@
+{
+  "id": "drv_s61_0001",
+  "type": "driveAgent",
+  "unitId": "s61",
+  "concepts": [
+    "token-cost"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "label": "OpenAI Docs: Latency optimization",
+      "url": "https://developers.openai.com/api/docs/guides/latency-optimization"
+    }
+  ],
+  "explanation": "First remove input nobody needs. Then ask for a shorter answer, because a hard limit alone just cuts the text off.",
+  "payload": {
+    "task": "The app that writes home listings costs 1,000 euros a month. You want to pay less.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "20,000 calls a month\none call: input 3,000, output 400\nof the input: 2,400 tokens price history, not used in the text"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Tell the model to ignore the price history.",
+            "reply": "It is still sent, so you still pay for it."
+          },
+          {
+            "text": "Stop sending the price history.",
+            "reply": "Input falls to 600 tokens. The month now costs 520 euros."
+          },
+          {
+            "text": "Ask for a text of one sentence only.",
+            "reply": "That saves some output, and the listing becomes useless for buyers."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. I can also limit the output to 100 tokens."
+          },
+          {
+            "kind": "output",
+            "text": "listings today: about 400 tokens"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, that saves three quarters of the output.",
+            "reply": "Most texts now stop in the middle of a sentence."
+          },
+          {
+            "text": "Ask for 5 short sentences, with some room to spare.",
+            "reply": "Texts get shorter and end properly. Output costs go down."
+          },
+          {
+            "text": "Raise the limit to 4,000 tokens, so that no text is cut off.",
+            "reply": "You pay for tokens that are written, so nothing gets cheaper."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

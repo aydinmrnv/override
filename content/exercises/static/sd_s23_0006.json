@@ -1,0 +1,84 @@
+{
+  "id": "sd_s23_0006",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "invalidation"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    },
+    {
+      "label": "MDN: Cache-Control header",
+      "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+    },
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+  ],
+  "explanation": "You can clear your CDN, but not Ana's browser. Use a short limit or a check for pages that can change.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The closing time was fixed and the CDN copy was deleted. Ana still sees 18:00. Tap the box that still has the old copy.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Ana's browser",
+        "detail": "keeps the page for 1 day"
+      },
+      {
+        "id": "c",
+        "kind": "cdn",
+        "label": "CDN",
+        "detail": "copy deleted at 12:05"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "20:00"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "c"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "a"
+    ]
+  }
+}

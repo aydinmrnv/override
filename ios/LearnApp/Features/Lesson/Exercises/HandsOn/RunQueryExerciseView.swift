@@ -55,7 +55,6 @@ struct RunQueryExerciseView: ExerciseView {
         .padding(Spacing.card)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(LearnColor.codeBackground, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
-        .disabled(result != nil)
     }
 
     private func line(_ pieces: [RunQueryPayload.Piece]) -> some View {
@@ -71,42 +70,53 @@ struct RunQueryExerciseView: ExerciseView {
         }
     }
 
+    /// A menu until the answer is checked, then plain content: a disabled menu would fade the
+    /// very answer being judged.
     private func picker(_ slot: Int) -> some View {
         let options = payload.slots[slot].options
         let pick = picks[slot].map { options[$0] }
-        return Menu {
-            ForEach(options.indices, id: \.self) { index in
-                Button { picks[slot] = index } label: { Text(verbatim: options[index]) }
-            }
-        } label: {
-            HStack(spacing: Spacing.xxs) {
-                if let name = iconName(of: slot) {
-                    Image(systemName: name)
+        return Group {
+            if result == nil {
+                Menu {
+                    ForEach(options.indices, id: \.self) { index in
+                        Button { picks[slot] = index } label: { Text(verbatim: options[index]) }
+                    }
+                } label: {
+                    pickLabel(slot, pick: pick)
                 }
-                if let pick {
-                    Text(verbatim: pick)
-                        .multilineTextAlignment(.leading)
-                } else {
-                    Text("Choose")
-                }
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(LearnFont.footnote)
+            } else {
+                pickLabel(slot, pick: pick)
+                    .accessibilityElement(children: .ignore)
             }
-            .font(LearnFont.code.weight(.semibold))
-            .foregroundStyle(LearnColor.accent)
-            .frame(minHeight: Size.minTouchTarget)
         }
         .accessibilityLabel(Text("Query part \(slot + 1)"))
         .accessibilityValue(value(of: slot, pick: pick))
     }
 
-    private func isRight(_ slot: Int) -> Bool {
-        payload.answer.indices.contains(slot) && picks[slot] == payload.answer[slot]
+    private func pickLabel(_ slot: Int, pick: String?) -> some View {
+        HStack(spacing: Spacing.xxs) {
+            if result != nil {
+                Image(systemName: isRight(slot) ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    .foregroundStyle(isRight(slot) ? LearnColor.success : LearnColor.error)
+            }
+            if let pick {
+                Text(verbatim: pick)
+                    .multilineTextAlignment(.leading)
+            } else {
+                Text("Choose")
+            }
+            if result == nil {
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(LearnFont.footnote)
+            }
+        }
+        .font(LearnFont.code.weight(.semibold))
+        .foregroundStyle(result == nil ? LearnColor.accent : LearnColor.textPrimary)
+        .frame(minHeight: Size.minTouchTarget)
     }
 
-    private func iconName(of slot: Int) -> String? {
-        guard result != nil else { return nil }
-        return isRight(slot) ? "checkmark.circle.fill" : "xmark.circle.fill"
+    private func isRight(_ slot: Int) -> Bool {
+        payload.answer.indices.contains(slot) && picks[slot] == payload.answer[slot]
     }
 
     private func value(of slot: Int, pick: String?) -> Text {

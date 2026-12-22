@@ -1,0 +1,85 @@
+{
+  "id": "sd_s58_0002",
+  "type": "systemDesign",
+  "unitId": "s58",
+  "concepts": [
+    "agent-loop"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Handle tool calls",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+    }
+  ],
+  "explanation": "An empty list means \"no copies\". The tool should return an error, such as \"East is offline\", so that the model can say so.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The East branch lost its connection for an hour. The agent tells readers: \"No library has this book.\" Tap the part to fix.",
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Reader"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your loop"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "t",
+        "kind": "tool",
+        "label": "find_copies",
+        "detail": "on an error: empty list"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "East catalog",
+        "detail": "offline for an hour"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "m",
+        "t"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "s",
+        "to": "t"
+      },
+      {
+        "from": "t",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "t"
+    ]
+  }
+}

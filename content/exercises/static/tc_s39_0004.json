@@ -1,0 +1,176 @@
+{
+  "id": "tc_s39_0004",
+  "type": "teachCard",
+  "unitId": "s39",
+  "concepts": [
+    "environments"
+  ],
+  "basedOn": [
+    {
+      "label": "The Twelve-Factor App: Config",
+      "url": "https://12factor.net/config"
+    },
+    {
+      "label": "The Twelve-Factor App: Dev/prod parity",
+      "url": "https://12factor.net/dev-prod-parity"
+    },
+    {
+      "label": "Vite Docs: Env Variables and Modes",
+      "url": "https://vite.dev/guide/env-and-mode"
+    },
+    {
+      "label": "Stripe Docs: API keys",
+      "url": "https://docs.stripe.com/keys"
+    },
+    {
+      "label": "Thoughtworks Radar: Production data in test environments",
+      "url": "https://www.thoughtworks.com/en-us/radar/techniques/production-data-in-test-environments"
+    }
+  ],
+  "payload": {
+    "title": "One code, several copies",
+    "body": "An environment is one running copy of your app with its own settings and data. Many apps have at least two: a test site and the live site.",
+    "steps": [
+      {
+        "text": "The code is the same everywhere. Each copy talks to its own database, so a test cannot damage real data.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "file",
+              "label": "One code"
+            },
+            {
+              "id": "l",
+              "kind": "client",
+              "label": "Your laptop"
+            },
+            {
+              "id": "t",
+              "kind": "server",
+              "label": "Test site"
+            },
+            {
+              "id": "p",
+              "kind": "server",
+              "label": "Live site"
+            },
+            {
+              "id": "x",
+              "kind": "database",
+              "label": "Laptop data",
+              "detail": "made up"
+            },
+            {
+              "id": "y",
+              "kind": "database",
+              "label": "Test data",
+              "detail": "made up"
+            },
+            {
+              "id": "z",
+              "kind": "database",
+              "label": "Live data",
+              "detail": "real people"
+            }
+          ],
+          "rows": [
+            [
+              "c"
+            ],
+            [
+              "l",
+              "t",
+              "p"
+            ],
+            [
+              "x",
+              "y",
+              "z"
+            ]
+          ],
+          "links": [
+            {
+              "from": "c",
+              "to": "l"
+            },
+            {
+              "from": "c",
+              "to": "t"
+            },
+            {
+              "from": "c",
+              "to": "p"
+            },
+            {
+              "from": "l",
+              "to": "x"
+            },
+            {
+              "from": "t",
+              "to": "y"
+            },
+            {
+              "from": "p",
+              "to": "z"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Settings make the difference. Payment services often give you separate keys: a test key that moves no money, and a live key that does.",
+        "table": {
+          "columns": [
+            "Setting",
+            "Test site",
+            "Live site"
+          ],
+          "rows": [
+            [
+              "DATABASE URL",
+              "test database",
+              "live database"
+            ],
+            [
+              "PAY KEY",
+              "test key",
+              "live key"
+            ],
+            [
+              "MAIL MODE",
+              "all to one test inbox",
+              "to the real person"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Real values go into the settings of the host, not into the code. The project only keeps a list of the names.",
+        "code": [
+          "# .env.example, names only",
+          "DATABASE_URL=",
+          "PAY_KEY=",
+          "MAIL_MODE="
+        ]
+      },
+      {
+        "text": "Settings used by code in the browser are often copied into the page when it is built. After you change one, build again. Visitors can read it, so it must not be a secret.",
+        "flow": {
+          "items": [
+            "Change setting",
+            "Build",
+            "Deploy",
+            "Page has it"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Let the app check its settings when it starts. A clear stop is better than a strange error next week.",
+        "code": [
+          "PAY_KEY is missing. Stopping."
+        ]
+      }
+    ]
+  }
+}

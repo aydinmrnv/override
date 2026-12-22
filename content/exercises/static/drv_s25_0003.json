@@ -1,0 +1,77 @@
+{
+  "id": "drv_s25_0003",
+  "type": "driveAgent",
+  "unitId": "s25",
+  "concepts": [
+    "hot-shards"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: Using write sharding to distribute workloads evenly",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+    }
+  ],
+  "explanation": "One busy key needs parts. The price is that a reader has to add them up.",
+  "payload": {
+    "task": "A TV show counts votes live. The app is slow.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "shard 1 (mia)   100% busy\nshard 2 (ben)    12% busy\nshard 3 (zoe)     9% busy"
+          },
+          {
+            "kind": "says",
+            "text": "I will add three more shards."
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Split Mia's counter into 20 parts.",
+            "reply": "Each part gets about 1 of 20 votes, and the parts can live on different shards."
+          },
+          {
+            "text": "Put a cache in front of shard 1.",
+            "reply": "A cache answers reads. These are new votes that must be saved."
+          },
+          {
+            "text": "Good, six shards can do twice as much as three.",
+            "reply": "Mia's votes still go to one shard. It is still 100% busy."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "each vote goes to a random part, 1 to 20"
+          },
+          {
+            "kind": "says",
+            "text": "Done. The results page now shows 5% of the real number."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Multiply the number on the page by 20.",
+            "reply": "The parts are not equal, so the result is a guess."
+          },
+          {
+            "text": "Add up all 20 parts, and keep the sum for 2 seconds.",
+            "reply": "The total is at most about 2 seconds old, and the parts are read only once in that time."
+          },
+          {
+            "text": "Send all of the votes to part 1 again, as it was before.",
+            "reply": "The page is right, and shard 1 is overloaded again."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

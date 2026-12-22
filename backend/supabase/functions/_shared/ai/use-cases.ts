@@ -7,6 +7,9 @@ import type { JSONSchema } from "./types.ts";
 import { PROMPT_DUEL_V2 } from "./prompts/prompt-duel.v2.ts";
 import { PROMPT_SCORE_V1 } from "./prompts/prompt-score.v1.ts";
 import { TEACH_BACK_V2 } from "./prompts/teach-back.v2.ts";
+import { PLAN_V1_RULES } from "./prompts/plan.v1.ts";
+import { bundledPlanCatalog, catalogText } from "../plan-catalog.ts";
+import { MAX_PLAN_MESSAGE_CHARS, PlanChangesSchema, type PlanRequest } from "../schemas/plan.ts";
 
 export interface PromptVersion {
   id: string;
@@ -207,3 +210,43 @@ export function teachBackResult(
   }
   return { result: missing.length === 0 ? "pass" : "partial", missing };
 }
+
+// ---------------------------------------------------------------------------
+// Plan AI (picks changes to a learner's plan, never grades)
+// ---------------------------------------------------------------------------
+
+export const PlanOutput = PlanChangesSchema.extend({ reply: z.string().max(600) }).strict();
+export type PlanOutput = z.infer<typeof PlanOutput>;
+
+const PLAN_LISTS = ["addUnitIds", "removeUnitIds", "firstUnitIds", "optionalLessonIds", "requiredLessonIds"] as const;
+
+export const PLAN: UseCase<PlanRequest, PlanOutput> = {
+  id: "plan",
+  prompt: { id: "plan", version: "plan.v1", system: PLAN_V1_RULES + catalogText(bundledPlanCatalog()) },
+  modelEnv: "PLAN_MODEL",
+  // Room for the most changes the chat may propose plus the reply.
+  maxTokens: 400,
+  jsonSchema: {
+    type: "object",
+    properties: {
+      ...Object.fromEntries(PLAN_LISTS.map((name) => [name, { type: "array", items: { type: "string" } }])),
+      reply: { type: "string" },
+    },
+    required: [...PLAN_LISTS, "reply"],
+    additionalProperties: false,
+  },
+  output: PlanOutput,
+  buildUser: ({ mode, plan, message, history }) => {
+    const typed = message?.trim() ?? "";
+    const units = plan.units.map((u, i) =>
+      `${i + 1}. ${u.unitId}` + (u.optionalLessonIds.length ? ` (optional: ${u.optionalLessonIds.join(", ")})` : "")
+    );
+    return [
+      tag("mode", mode),
+      tag("answers", JSON.stringify(plan.answers)),
+      tag("plan", units.join("\n") || "(empty)"),
+      history?.length ? tag("history", history.map((h) => `${h.from}: ${h.text}`).join("\n")) : null,
+      mode === "chat" || typed ? tag("message", capped("message", typed, MAX_PLAN_MESSAGE_CHARS)) : null,
+    ].filter(Boolean).join("\n\n");
+  },
+};

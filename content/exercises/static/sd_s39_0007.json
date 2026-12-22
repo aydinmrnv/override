@@ -1,0 +1,76 @@
+{
+  "id": "sd_s39_0007",
+  "type": "systemDesign",
+  "unitId": "s39",
+  "concepts": [
+    "launch-check"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Launch Coordination Checklist",
+      "url": "https://sre.google/sre-book/launch-checklist/"
+    }
+  ],
+  "explanation": "A ready-made home page can load while the app behind it fails. Watch a page that does the real work.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Bookings failed all night. The monitor said \"all OK\". Tap the part the monitor should check too.",
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "tool",
+        "label": "Monitor",
+        "detail": "asks for the home page"
+      },
+      {
+        "id": "h",
+        "kind": "file",
+        "label": "Home page",
+        "detail": "ready-made file, OK"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Booking page",
+        "detail": "error since 02:00"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "running"
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "h",
+        "b"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "h"
+      },
+      {
+        "from": "h",
+        "to": "b",
+        "dashed": true
+      },
+      {
+        "from": "b",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

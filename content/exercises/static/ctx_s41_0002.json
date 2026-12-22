@@ -1,0 +1,75 @@
+{
+  "id": "ctx_s41_0002",
+  "type": "packContext",
+  "unitId": "s41",
+  "concepts": [
+    "compatible-changes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Parallel Change",
+      "url": "https://martinfowler.com/bliki/ParallelChange.html"
+    },
+    {
+      "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+      "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+    }
+  ],
+  "explanation": "Who still runs old code, and how to go back: these two facts decide the order of the steps.",
+  "payload": {
+    "prompt": "Ask an agent to plan a data change for a live app. Pack the facts that shape the plan.",
+    "unit": "lines",
+    "budget": 7,
+    "items": [
+      {
+        "id": "i3",
+        "title": "We must be able to go back after each step",
+        "detail": "A rule",
+        "cost": 1,
+        "keep": "must",
+        "why": "So removing the old column comes last."
+      },
+      {
+        "id": "i5",
+        "title": "What a column is",
+        "detail": "Theory",
+        "cost": 3,
+        "keep": "cut",
+        "why": "It knows that."
+      },
+      {
+        "id": "i6",
+        "title": "Please make no mistakes",
+        "detail": "A wish",
+        "cost": 1,
+        "keep": "cut",
+        "why": "It names no risk and no limit."
+      },
+      {
+        "id": "i4",
+        "title": "The table has 3 million rows",
+        "detail": "Size",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Copying takes time, so it may need small batches."
+      },
+      {
+        "id": "i2",
+        "title": "Some phones use an app version from last year",
+        "detail": "Who else reads the data",
+        "cost": 1,
+        "keep": "must",
+        "why": "Old code can live much longer than 10 minutes."
+      },
+      {
+        "id": "i1",
+        "title": "Old and new servers overlap for 10 minutes",
+        "detail": "How we release",
+        "cost": 1,
+        "keep": "must",
+        "why": "Every step has to work for both versions."
+      }
+    ]
+  }
+}

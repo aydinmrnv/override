@@ -1,0 +1,110 @@
+{
+  "id": "sd_s25_0001",
+  "type": "systemDesign",
+  "unitId": "s25",
+  "concepts": [
+    "consistency"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Docs: Consistency levels in Cosmos DB",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+    }
+  ],
+  "explanation": "The version number shows that replica B is behind. The main database answers, and Lena does not notice.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Lena has just saved version 8 and reloads the page. Tap the path of her read.",
+    "facts": [
+      "An answer older than version 8 is not used"
+    ],
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "client",
+        "label": "Lena",
+        "detail": "needs version 8 or newer"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Forum server",
+        "detail": "asks a replica first"
+      },
+      {
+        "id": "b",
+        "kind": "replica",
+        "label": "Replica B",
+        "detail": "version 7"
+      },
+      {
+        "id": "m",
+        "kind": "database",
+        "label": "Main",
+        "detail": "version 8"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "s"
+      ],
+      [
+        "b",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "b"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "b",
+        "dashed": true
+      }
+    ],
+    "path": [
+      {
+        "node": "l",
+        "note": "Reloads the page"
+      },
+      {
+        "node": "s",
+        "note": "Tries the replica first"
+      },
+      {
+        "node": "b",
+        "note": "Has version 7: too old"
+      },
+      {
+        "node": "s",
+        "note": "Does not use that answer"
+      },
+      {
+        "node": "m",
+        "note": "Has version 8"
+      },
+      {
+        "node": "s",
+        "note": "Builds the page"
+      },
+      {
+        "node": "l",
+        "note": "Sees her own comment"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "drv_s32_0006",
+  "type": "driveAgent",
+  "unitId": "s32",
+  "concepts": [
+    "polyglot"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+    }
+  ],
+  "explanation": "Two separate saves can end with only one done. One truth, and a copy that catches up, repairs itself.",
+  "payload": {
+    "task": "The agent adds a search system to your shop.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "await db.savePrice(id, 25);\nawait search.savePrice(id, 25);"
+          },
+          {
+            "kind": "says",
+            "text": "Each price is now saved in both places."
+          }
+        ],
+        "question": "The second line fails sometimes. What do you ask for?",
+        "choices": [
+          {
+            "text": "Save it once in the database, and update search from there.",
+            "reply": "If search is down, the change waits and is sent again later."
+          },
+          {
+            "text": "Swap the two lines, so that search is saved first.",
+            "reply": "Now search is sometimes right while the main database is wrong."
+          },
+          {
+            "text": "Ignore errors in the second line, so nothing stops.",
+            "reply": "The shop runs. Search shows 30, the product page shows 25."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

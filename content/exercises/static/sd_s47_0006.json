@@ -1,0 +1,122 @@
+{
+  "id": "sd_s47_0006",
+  "type": "systemDesign",
+  "unitId": "s47",
+  "concepts": [
+    "password-reset"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: Forgot Password",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The token says whose password may be changed. Nothing else in the link should decide that.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the path of a reset link.",
+    "facts": [
+      "The link opens a form for a new password",
+      "Nobody may set a password for somebody else"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitor with a link"
+      },
+      {
+        "id": "s1",
+        "label": "Before the change",
+        "accepted": [
+          "tok"
+        ],
+        "ifWrong": "Anyone who opens the form can set a password.",
+        "ifWrongBy": [
+          {
+            "component": "uid",
+            "note": "Person 17 changes the link to 18, and sets the password of person 18."
+          },
+          {
+            "component": "quiz",
+            "note": "Friends and old posts know the name of the pet."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Set new password"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Accounts"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "tok",
+        "kind": "gateway",
+        "label": "Is the token still good?"
+      },
+      {
+        "id": "quiz",
+        "kind": "tool",
+        "label": "Name of first pet"
+      },
+      {
+        "id": "uid",
+        "kind": "file",
+        "label": "Person number in link"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Opens the link"
+      },
+      {
+        "node": "s1",
+        "note": "Unused, 12 minutes old, for Ana: good"
+      },
+      {
+        "node": "a",
+        "note": "Changes Ana's password only"
+      },
+      {
+        "node": "d",
+        "note": "Saved, and the token is used up"
+      }
+    ]
+  }
+}

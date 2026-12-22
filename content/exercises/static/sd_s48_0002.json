@@ -1,0 +1,85 @@
+{
+  "id": "sd_s48_0002",
+  "type": "systemDesign",
+  "unitId": "s48",
+  "concepts": [
+    "sql-injection"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The search page only reads. With a read-only account, a hole in the search could not delete articles.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A newspaper has two programs that use the database. Tap the account that has more rights than its job needs.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Search page",
+        "detail": "only shows articles"
+      },
+      {
+        "id": "e",
+        "kind": "server",
+        "label": "Editor tool",
+        "detail": "writes articles"
+      },
+      {
+        "id": "x",
+        "kind": "user",
+        "label": "Account \"search\"",
+        "detail": "read, change, delete"
+      },
+      {
+        "id": "y",
+        "kind": "user",
+        "label": "Account \"editor\"",
+        "detail": "read, change"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "articles"
+      }
+    ],
+    "rows": [
+      [
+        "s",
+        "e"
+      ],
+      [
+        "x",
+        "y"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "x"
+      },
+      {
+        "from": "e",
+        "to": "y"
+      },
+      {
+        "from": "x",
+        "to": "d"
+      },
+      {
+        "from": "y",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "x"
+    ]
+  }
+}

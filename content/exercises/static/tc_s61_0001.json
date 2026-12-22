@@ -1,0 +1,95 @@
+{
+  "id": "tc_s61_0001",
+  "type": "teachCard",
+  "unitId": "s61",
+  "concepts": [
+    "token-cost"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "label": "Claude Docs: Prompt caching",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    },
+    {
+      "label": "Claude Docs: Pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+      "label": "OpenAI Docs: Pricing",
+      "url": "https://developers.openai.com/api/docs/pricing"
+    }
+  ],
+  "payload": {
+    "title": "Do the sum first",
+    "body": "You pay for a model call by the token, a piece of a word. The text you send is the input, and the text that comes back is the output. Each has its own price.",
+    "steps": [
+      {
+        "text": "An app writes texts for homes on sale. In this made-up price list, 1,000 input tokens cost 1 cent and 1,000 output tokens cost 5 cents.",
+        "table": {
+          "columns": [
+            "One call",
+            "Tokens",
+            "Cost"
+          ],
+          "rows": [
+            [
+              "input",
+              "3,000",
+              "3 cents"
+            ],
+            [
+              "output",
+              "400",
+              "2 cents"
+            ],
+            [
+              "total",
+              "3,400",
+              "5 cents"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Now multiply by the number of calls. 20,000 calls a month cost 1,000 euros.",
+        "chart": {
+          "kind": "parts",
+          "title": "1,000 euros a month",
+          "unit": "euros",
+          "labels": [
+            "Input",
+            "Output"
+          ],
+          "series": [
+            {
+              "values": [
+                600,
+                400
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "20,000 calls at 3 cents for input and 2 cents for output"
+        }
+      },
+      {
+        "text": "A reply also tells your server how many tokens were used. Save these numbers for each call, together with the name of the feature.",
+        "code": [
+          "feature: \"listing\"",
+          "input:   3000",
+          "output:  400"
+        ]
+      },
+      {
+        "text": "Then look for the biggest part of the bill and start there. Fewer calls, shorter input, and shorter output all make it smaller."
+      }
+    ]
+  }
+}

@@ -2,7 +2,7 @@ import type { AuthUser } from "../_shared/auth.ts";
 import { ApiError, errorResponse, jsonResponse } from "../_shared/errors.ts";
 import { type GateDeps, type GateRequest, withAIGate } from "../_shared/ai/gate.ts";
 import type { AIRuntime, Tier } from "../_shared/ai/run.ts";
-import { EXPLAIN, TEACH_BACK } from "../_shared/ai/use-cases.ts";
+import { EXPLAIN, PLAN, TEACH_BACK } from "../_shared/ai/use-cases.ts";
 import type { LiveCatalog } from "../_shared/live-content.ts";
 import {
   ExplainRequestSchema,
@@ -11,6 +11,8 @@ import {
   TeachItBackRequestSchema,
   TeachItBackResponseSchema,
 } from "../_shared/schemas/ai.ts";
+import { PLAN_SPARK_COST, runPlan } from "./plan.ts";
+import { type PlanRequest, PlanRequestSchema, PlanResponseSchema } from "../_shared/schemas/plan.ts";
 import { checkPrompt, PROMPT_DUEL_SPARK_COST, runPromptDuel } from "./prompt-duel.ts";
 import { checkAnswer, EXPLAIN_SPARK_COST, runRubric, TEACH_BACK_SPARK_COST } from "./teach-back.ts";
 import type { z } from "npm:zod@3.25.76";
@@ -85,9 +87,21 @@ const ROUTES: Record<string, AnyRoute> = {
       };
     },
   }),
+  "plan": route({
+    request: PlanRequestSchema,
+    response: PlanResponseSchema,
+    prepare(_deps, body: PlanRequest) {
+      // Too long or empty text fails here, before it counts toward a limit.
+      PLAN.buildUser(body);
+      return {
+        gate: { useCase: "plan", cost: PLAN_SPARK_COST, reason: null, refId: null },
+        work: (ai, ctx) => runPlan(ai, body, ctx),
+      };
+    },
+  }),
 };
 
-/** `/ai` endpoint group: POST /ai/prompt-duel, /ai/teach-back, /ai/explain-bug. */
+/** `/ai` endpoint group: POST /ai/prompt-duel, /ai/teach-back, /ai/explain-bug, /ai/plan. */
 export function createAIHandler(deps: AIDeps): (req: Request) => Promise<Response> {
   return async (req: Request): Promise<Response> => {
     try {

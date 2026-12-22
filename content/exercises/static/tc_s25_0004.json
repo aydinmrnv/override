@@ -1,0 +1,176 @@
+{
+  "id": "tc_s25_0004",
+  "type": "teachCard",
+  "unitId": "s25",
+  "concepts": [
+    "hot-shards"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Sharding pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+    },
+    {
+      "label": "AWS Docs: Using write sharding to distribute workloads evenly",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html"
+    }
+  ],
+  "payload": {
+    "title": "What is a hot shard?",
+    "body": "A city stores data from 50,000 parking sensors in 3 shards. Two are almost idle, and one is full. The full one is called a hot shard.",
+    "steps": [
+      {
+        "text": "The reason is the key. It is the date, so each new row of today goes to the same shard. Tomorrow another shard is hot.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "client",
+              "label": "50,000 sensors"
+            },
+            {
+              "id": "a",
+              "kind": "database",
+              "label": "Shard 1",
+              "detail": "Monday"
+            },
+            {
+              "id": "b",
+              "kind": "database",
+              "label": "Shard 2",
+              "detail": "Tuesday"
+            },
+            {
+              "id": "c",
+              "kind": "database",
+              "label": "Shard 3",
+              "detail": "today: 100% busy"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "a",
+              "b",
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "a",
+              "dashed": true
+            },
+            {
+              "from": "s",
+              "to": "b",
+              "dashed": true
+            },
+            {
+              "from": "s",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "Fix 1: a better key. With the sensor as key, the new rows of every day spread over all shards.",
+        "chart": {
+          "kind": "bar",
+          "title": "New rows per second on the fullest shard",
+          "labels": [
+            "Key: date",
+            "Key: sensor"
+          ],
+          "series": [
+            {
+              "values": [
+                21000,
+                7000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "21,000 rows a second. All on 1 shard, or spread evenly over 3."
+        }
+      },
+      {
+        "text": "Sometimes one single key is too busy. In a TV vote, millions of votes have the key \"mia\". More shards do not help, because one key stays on one shard.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "v",
+              "kind": "client",
+              "label": "Voters"
+            },
+            {
+              "id": "a",
+              "kind": "database",
+              "label": "Shard 1: mia",
+              "detail": "100% busy"
+            },
+            {
+              "id": "b",
+              "kind": "database",
+              "label": "Shard 2: ben",
+              "detail": "10% busy"
+            },
+            {
+              "id": "c",
+              "kind": "database",
+              "label": "Shard 3: new, empty"
+            }
+          ],
+          "rows": [
+            [
+              "v"
+            ],
+            [
+              "a",
+              "b",
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "v",
+              "to": "a"
+            },
+            {
+              "from": "v",
+              "to": "b"
+            },
+            {
+              "from": "v",
+              "to": "c",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "a"
+          ]
+        }
+      },
+      {
+        "text": "Fix 2: split the key into parts. Each vote goes to a random part, and the result is the sum of all parts. Writing gets easier, reading gets a little harder.",
+        "code": [
+          "mia-1   410 votes",
+          "mia-2   395 votes",
+          "mia-3   402 votes",
+          "total  1207 votes"
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "Fix 3: give one very big customer their own shard. For this you keep a list that says which customer lives where. Whatever you choose, a new key means moving data, so plan it."
+      }
+    ]
+  }
+}

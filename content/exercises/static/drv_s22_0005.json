@@ -1,0 +1,77 @@
+{
+  "id": "drv_s22_0005",
+  "type": "driveAgent",
+  "unitId": "s22",
+  "concepts": [
+    "percentiles"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/"
+    },
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    }
+  ],
+  "explanation": "The slow few are often not random. They share a cause, and you find it when you look at them alone.",
+  "payload": {
+    "task": "Your goal: a bus search should feel fast for nearly everyone.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "average: 180 ms\ngoal:    300 ms"
+          },
+          {
+            "kind": "says",
+            "text": "We are below the goal. Done."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Great. Write \"fast\" in the release notes.",
+            "reply": "The next review says: \"I wait 6 seconds every time.\""
+          },
+          {
+            "text": "Measure again tonight, when fewer people use it.",
+            "reply": "The number gets nicer. The people who wait do not notice."
+          },
+          {
+            "text": "Show me p50, p95, and p99 too.",
+            "reply": "p50 is 90 ms, p95 is 400 ms, and p99 is 6,200 ms."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "So 1 in 100 waits 6 seconds or more. What should I do?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Remove the slow ones from the report, they are just noise.",
+            "reply": "The report looks better. The users still wait."
+          },
+          {
+            "text": "Ignore them. 99 of 100 are fine.",
+            "reply": "At 50,000 searches a day, that is 500 long waits every day."
+          },
+          {
+            "text": "Find out what the slow ones share.",
+            "reply": "They all come from people with over 500 saved stops. Now you can fix it."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

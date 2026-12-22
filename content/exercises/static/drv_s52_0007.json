@@ -1,0 +1,109 @@
+{
+  "id": "drv_s52_0007",
+  "type": "driveAgent",
+  "unitId": "s52",
+  "concepts": [
+    "hypotheses"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    },
+    {
+      "label": "GitHub Blog: Three rules of bug fixing",
+      "url": "https://github.blog/open-source/three-rules-bug-fixing-better-oss-security/"
+    },
+    {
+      "label": "Martin Fowler: Self Testing Code",
+      "url": "https://www.martinfowler.com/bliki/SelfTestingCode.html"
+    },
+    {
+      "label": "DEV Community: Fixing production data in Rails",
+      "url": "https://dev.to/pavelmyslik/fixing-production-data-in-rails-lessons-from-a-6000-row-backfill-54ca"
+    }
+  ],
+  "explanation": "Fix the cause, keep a test, check the siblings, and deal with the data that is already wrong.",
+  "payload": {
+    "task": "Now you know the cause: a comma in the price text.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can add a rule: if the price is 1, use 1250 instead."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Ask the owner to avoid prices above $999 in the shop.",
+            "reply": "The shop sells tractors."
+          },
+          {
+            "text": "Fix how prices are read, so that commas are handled.",
+            "reply": "It removes the commas before it reads the number. All prices are right."
+          },
+          {
+            "text": "Good, then the mower has the right price again.",
+            "reply": "The $2,300 tractor counts as $2. The next price change breaks it again."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "price.js  +2 -1"
+          },
+          {
+            "kind": "says",
+            "text": "Done. Shall I commit?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "First add a test that fails on the old code.",
+            "reply": "Old code: 1. New code: 1250. The test stays in the project."
+          },
+          {
+            "text": "Yes, commit. The change is only two lines and easy to read.",
+            "reply": "In spring someone simplifies price.js, and the bug is back. No test notices."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "search: parseFloat\nprice.js:8\nshipping.js:31\ntax.js:17"
+          },
+          {
+            "kind": "says",
+            "text": "The task is finished. price.js is fixed."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. Shipping and tax were not in the report.",
+            "reply": "A $1,049 order still pays the shipping for a $1 order."
+          },
+          {
+            "text": "Check the other two. List the wrong saved orders.",
+            "reply": "shipping.js has it too. You get a list of 14 orders for the owner to decide on."
+          },
+          {
+            "text": "Change all three files right now, without looking at them.",
+            "reply": "tax.js reads text like \"0.25\", which was fine. A needless change in tax code."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

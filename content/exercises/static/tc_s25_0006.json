@@ -1,0 +1,160 @@
+{
+  "id": "tc_s25_0006",
+  "type": "teachCard",
+  "unitId": "s25",
+  "concepts": [
+    "failover"
+  ],
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Failover",
+      "url": "https://www.postgresql.org/docs/current/warm-standby-failover.html"
+    },
+    {
+      "label": "etcd Docs: FAQ (why a majority)",
+      "url": "https://etcd.io/docs/next/faq"
+    }
+  ],
+  "payload": {
+    "title": "What is failover?",
+    "body": "A ferry company saves bookings in a main database, also called the leader. A second database follows it as a copy. If the leader dies, the copy takes over: that is failover.",
+    "steps": [
+      {
+        "text": "First, somebody has to notice. The leader sends a short \"I am alive\" signal every second. After some silence, the copy becomes the new leader, and the app is told to use it.",
+        "flow": {
+          "items": [
+            "Signal",
+            "Signal",
+            "Silence for 10 s",
+            "Copy becomes leader"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Often the leader says \"saved\" first and sends the change to the copy a moment later. If it dies in between, that booking is lost, although the customer saw \"saved\".",
+        "sequence": {
+          "actors": [
+            "Customer",
+            "Leader",
+            "Copy"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "book the 9:00 ferry"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "saved",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "dies before it sends the booking",
+              "dashed": true
+            }
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "To prevent this, the leader can wait until the copy has the change too. Then each save takes longer, and if the only copy is down, saves have to wait.",
+        "sequence": {
+          "actors": [
+            "Customer",
+            "Leader",
+            "Copy"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "book the 9:00 ferry"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "booking"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "I have it",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "saved",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Silence can also mean a broken network. Then the old leader still works while the copy takes over. Two leaders sell the last place: this is called split brain.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "client",
+              "label": "Port North"
+            },
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Port South"
+            },
+            {
+              "id": "x",
+              "kind": "database",
+              "label": "Old leader",
+              "detail": "still sells"
+            },
+            {
+              "id": "y",
+              "kind": "database",
+              "label": "New leader",
+              "detail": "also sells"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "x",
+              "y"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "x"
+            },
+            {
+              "from": "b",
+              "to": "y"
+            }
+          ],
+          "active": [
+            "x",
+            "y"
+          ]
+        }
+      },
+      {
+        "text": "Two protections: three machines vote, and a leader needs two of the three votes. And the old leader is shut off before the new one starts, and later comes back as a copy."
+      }
+    ]
+  }
+}

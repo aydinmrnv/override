@@ -1,4 +1,5 @@
 import { z } from "npm:zod@3.25.76";
+import { LearningPlanSchema } from "./plan.ts";
 
 // GET /me response. JSON is camelCase (docs/12-data-models.md).
 // The iOS app mirrors this as a Codable struct.
@@ -16,6 +17,8 @@ export const ProfileSchema = z.object({
   /** True for guests (anonymous sessions). */
   isGuest: z.boolean(),
   createdAt: z.string(),
+  /** The learner's tailored plan, or null when they have none. */
+  learningPlan: LearningPlanSchema.nullable(),
 }).strict();
 
 export const StreakSchema = z.object({
@@ -90,6 +93,7 @@ export const PatchMeBodySchema = z.object({
   timezone: z.string().min(1).max(64).refine(isTimeZone, "timezone must be an IANA time zone").optional(),
   reminderTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "reminderTime must be HH:MM").nullable().optional(),
   reminderAuto: z.boolean().optional(),
+  learningPlan: LearningPlanSchema.nullable().optional(),
 }).strict().refine((body) => Object.keys(body).length > 0, "Send at least one field.");
 
 export type PatchMeBody = z.infer<typeof PatchMeBodySchema>;

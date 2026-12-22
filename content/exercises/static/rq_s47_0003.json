@@ -1,0 +1,191 @@
+{
+  "id": "rq_s47_0003",
+  "type": "runQuery",
+  "unitId": "s47",
+  "concepts": [
+    "roles-permissions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Ben and Cleo. Ana is an owner, but of another team, and in the kitchen she may only look.",
+  "payload": {
+    "prompt": "Owners and editors may change plans. List who may do that in the kitchen team.",
+    "tables": [
+      {
+        "name": "members",
+        "columns": [
+          "person",
+          "team",
+          "role"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "garden",
+            "owner"
+          ],
+          [
+            "Ana",
+            "kitchen",
+            "viewer"
+          ],
+          [
+            "Ben",
+            "kitchen",
+            "owner"
+          ],
+          [
+            "Cleo",
+            "kitchen",
+            "editor"
+          ],
+          [
+            "Dan",
+            "garden",
+            "editor"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT person, role",
+      "FROM members",
+      "WHERE {{0}}",
+      "  AND role {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "team = 'kitchen'",
+          "team <> 'kitchen'"
+        ]
+      },
+      {
+        "options": [
+          "<> 'owner'",
+          "IN ('owner', 'editor')",
+          "= 'owner'"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "person",
+          "role"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "viewer"
+          ],
+          [
+            "Cleo",
+            "editor"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "person",
+          "role"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "owner"
+          ],
+          [
+            "Cleo",
+            "editor"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          2
+        ],
+        "columns": [
+          "person",
+          "role"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "owner"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "person",
+          "role"
+        ],
+        "rows": [
+          [
+            "Dan",
+            "editor"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "person",
+          "role"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "owner"
+          ],
+          [
+            "Dan",
+            "editor"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          2
+        ],
+        "columns": [
+          "person",
+          "role"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "owner"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "ttp_s46_0001",
+  "type": "tapThePart",
+  "unitId": "s46",
+  "concepts": [
+    "row-level-security"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Row Security Policies",
+      "url": "https://www.postgresql.org/docs/18/ddl-rowsecurity.html"
+    }
+  ],
+  "explanation": "With this rule, any member can rewrite any recipe. Changing needs the owner check too.",
+  "payload": {
+    "prompt": "A recipe site: everyone may read published recipes, and authors edit their own. Tap the wrong rule.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "Read: published is true, or the author is me",
+        "role": "user"
+      },
+      {
+        "id": "s2",
+        "text": "Add: the author of the new row is me",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "Change: the user is logged in",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "Delete: the author is me",
+        "role": "user",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s3"
+    ],
+    "allowsMultiple": false
+  }
+}

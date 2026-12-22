@@ -1,0 +1,101 @@
+{
+  "id": "drv_s52_0005",
+  "type": "driveAgent",
+  "unitId": "s52",
+  "concepts": [
+    "bisect"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Git Docs: git bisect",
+      "url": "https://www.git-scm.com/docs/git-bisect"
+    },
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    }
+  ],
+  "explanation": "Bisecting tells you which change. You still have to read it to learn why.",
+  "payload": {
+    "task": "A calendar app shows meetings on the wrong day. Last month's version was fine. There are 120 commits since then.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I will read all 120 changes and look for the mistake."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Fine, take your time, read them all and list the suspects.",
+            "reply": "It reads for an hour and brings you nine suspects."
+          },
+          {
+            "text": "Go back to last month's version and stay there.",
+            "reply": "The bug is gone. So are 120 other changes that people use."
+          },
+          {
+            "text": "Write a test that shows the bug, then bisect with it.",
+            "reply": "The test decides good or bad by itself. 120 commits need about 7 rounds."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "git bisect run npm test -- day"
+          },
+          {
+            "kind": "output",
+            "text": "commit 61: the project does not start"
+          },
+          {
+            "kind": "says",
+            "text": "The test cannot start here, and git bisect run counts that as bad. Shall I leave it like that?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Skip it. We do not know if the bug is in there.",
+            "reply": "The test script now exits with code 125 there, which means skip. Git tests a neighbor instead and goes on."
+          },
+          {
+            "text": "Yes, a version that does not even start is clearly bad.",
+            "reply": "It was broken for another reason. The search now goes to the wrong half."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "commit 88 is the first bad commit\n\"Use a new date package\""
+          }
+        ],
+        "question": "What now?",
+        "choices": [
+          {
+            "text": "Undo commit 88 and move on without looking at it.",
+            "reply": "Perhaps fine. But five later commits already use the new package, and now they fail."
+          },
+          {
+            "text": "Start to replace all date code in the app.",
+            "reply": "A big change for a bug that sits in one line."
+          },
+          {
+            "text": "Read this one change. Which line moves the day?",
+            "reply": "It uses the time in London, and your users are in Tokyo. One line to fix."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

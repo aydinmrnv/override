@@ -1,0 +1,185 @@
+{
+  "id": "rq_s47_0001",
+  "type": "runQuery",
+  "unitId": "s47",
+  "concepts": [
+    "session-or-token"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Session Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Omar was idle too long, and Lea's session is too old. One reason is enough, so it is OR.",
+  "payload": {
+    "prompt": "Find the sessions that must end: idle for more than 30 minutes, or older than 8 hours (480 minutes).",
+    "tables": [
+      {
+        "name": "sessions",
+        "columns": [
+          "id",
+          "person",
+          "idle_min",
+          "age_min"
+        ],
+        "rows": [
+          [
+            "7f3",
+            "Kim",
+            "4",
+            "95"
+          ],
+          [
+            "a21",
+            "Omar",
+            "52",
+            "60"
+          ],
+          [
+            "c08",
+            "Lea",
+            "2",
+            "900"
+          ],
+          [
+            "d44",
+            "Jon",
+            "30",
+            "480"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, person",
+      "FROM sessions",
+      "WHERE idle_min {{0}}",
+      "   {{1}} age_min > 480;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "< 30",
+          "> 30",
+          ">= 30"
+        ]
+      },
+      {
+        "options": [
+          "AND",
+          "OR"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "id",
+          "person"
+        ],
+        "rows": [
+          [
+            "c08",
+            "Lea"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "id",
+          "person"
+        ],
+        "rows": [
+          [
+            "7f3",
+            "Kim"
+          ],
+          [
+            "c08",
+            "Lea"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "id",
+          "person"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "id",
+          "person"
+        ],
+        "rows": [
+          [
+            "a21",
+            "Omar"
+          ],
+          [
+            "c08",
+            "Lea"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "id",
+          "person"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "id",
+          "person"
+        ],
+        "rows": [
+          [
+            "a21",
+            "Omar"
+          ],
+          [
+            "c08",
+            "Lea"
+          ],
+          [
+            "d44",
+            "Jon"
+          ]
+        ]
+      }
+    ]
+  }
+}

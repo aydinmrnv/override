@@ -1,0 +1,82 @@
+{
+  "id": "sd_s47_0007",
+  "type": "systemDesign",
+  "unitId": "s47",
+  "concepts": [
+    "roles-permissions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: JSON Web Token",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The list is up to date, but the server does not ask it. Look up the role for each request, at least before anything important.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Omar left the team at 10:00. At 10:20 he still deletes a plan. Tap the place where his old role is still written.",
+    "facts": [
+      "The dashed line is not used"
+    ],
+    "nodes": [
+      {
+        "id": "o",
+        "kind": "client",
+        "label": "Omar's token",
+        "detail": "\"owner\", ends 11:00"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Plan server",
+        "detail": "believes the token"
+      },
+      {
+        "id": "m",
+        "kind": "database",
+        "label": "members",
+        "detail": "Omar: removed"
+      },
+      {
+        "id": "p",
+        "kind": "database",
+        "label": "plans"
+      }
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "s"
+      ],
+      [
+        "m",
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "o",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "m",
+        "dashed": true
+      },
+      {
+        "from": "s",
+        "to": "p"
+      }
+    ],
+    "answerNodeIds": [
+      "o"
+    ]
+  }
+}

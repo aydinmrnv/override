@@ -1,0 +1,135 @@
+{
+  "id": "rq_s24_0001",
+  "type": "runQuery",
+  "unitId": "s24",
+  "concepts": [
+    "event-log"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Apache Kafka: Introduction",
+      "url": "https://kafka.apache.org/40/getting-started/introduction/"
+    },
+    {
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+    },
+    {
+      "label": "Apache Kafka: Design",
+      "url": "https://kafka.apache.org/40/design/design/"
+    }
+  ],
+  "explanation": "The reader only needs its position. Everything after 4 is new, and reading does not delete anything.",
+  "payload": {
+    "prompt": "The alarm service has finished every event up to position 4. Complete the query that reads the events it still has to handle.",
+    "tables": [
+      {
+        "name": "log",
+        "columns": [
+          "pos",
+          "sensor",
+          "degrees"
+        ],
+        "rows": [
+          [
+            "3",
+            "A",
+            "15"
+          ],
+          [
+            "4",
+            "B",
+            "9"
+          ],
+          [
+            "5",
+            "A",
+            "16"
+          ],
+          [
+            "6",
+            "C",
+            "31"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT pos, sensor, degrees",
+      "FROM log",
+      "WHERE {{0}}",
+      "ORDER BY pos;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "pos < 4",
+          "pos = 4",
+          "pos > 4"
+        ]
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "pos",
+          "sensor",
+          "degrees"
+        ],
+        "rows": [
+          [
+            "3",
+            "A",
+            "15"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "pos",
+          "sensor",
+          "degrees"
+        ],
+        "rows": [
+          [
+            "4",
+            "B",
+            "9"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "pos",
+          "sensor",
+          "degrees"
+        ],
+        "rows": [
+          [
+            "5",
+            "A",
+            "16"
+          ],
+          [
+            "6",
+            "C",
+            "31"
+          ]
+        ]
+      }
+    ]
+  }
+}

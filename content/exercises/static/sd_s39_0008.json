@@ -1,0 +1,168 @@
+{
+  "id": "sd_s39_0008",
+  "type": "systemDesign",
+  "unitId": "s39",
+  "concepts": [
+    "launch-check"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: What is a domain name?",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
+    },
+    {
+      "label": "AWS: Choosing between Lambda data storage options",
+      "url": "https://aws.amazon.com/blogs/compute/choosing-between-aws-lambda-data-storage-options-in-web-apps"
+    }
+  ],
+  "explanation": "The name leads to the platform, the platform runs the app, and the photos live on their own.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Saturday: finish the live site.",
+    "facts": [
+      "Members type climb.example",
+      "Photos must survive every deploy"
+    ],
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "client",
+        "label": "Member"
+      },
+      {
+        "id": "s1",
+        "label": "Finds the address",
+        "accepted": [
+          "dns"
+        ],
+        "ifWrong": "The name climb.example leads nowhere.",
+        "ifWrongBy": [
+          {
+            "component": "store",
+            "note": "It keeps files. It does not turn names into addresses."
+          },
+          {
+            "component": "lap",
+            "note": "Phones do not ask your laptop where a name lives."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App on the platform"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Members"
+      },
+      {
+        "id": "s2",
+        "label": "Keeps photos",
+        "accepted": [
+          "store"
+        ],
+        "ifWrong": "The photos have no place.",
+        "ifWrongBy": [
+          {
+            "component": "fold",
+            "note": "The next deploy resets the folder."
+          },
+          {
+            "component": "lap",
+            "note": "Your laptop is asleep, so the photos do not load."
+          },
+          {
+            "component": "dns",
+            "note": "It only stores where a name points."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "s1",
+        "a"
+      ],
+      [
+        "d",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "s1"
+      },
+      {
+        "from": "m",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "a",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "fold",
+        "kind": "folder",
+        "label": "The app's folder"
+      },
+      {
+        "id": "lap",
+        "kind": "client",
+        "label": "Your laptop"
+      },
+      {
+        "id": "store",
+        "kind": "storage",
+        "label": "File storage"
+      },
+      {
+        "id": "dns",
+        "kind": "dns",
+        "label": "Domain record"
+      }
+    ],
+    "path": [
+      {
+        "node": "m",
+        "note": "Types climb.example"
+      },
+      {
+        "node": "s1",
+        "note": "Gives the platform's address"
+      },
+      {
+        "node": "m",
+        "note": "Asks the app for the routes"
+      },
+      {
+        "node": "a",
+        "note": "Looks up who is asking"
+      },
+      {
+        "node": "d",
+        "note": "It is Mia, a member"
+      },
+      {
+        "node": "a",
+        "note": "Needs the photos"
+      },
+      {
+        "node": "s2",
+        "note": "Sends 6 photos"
+      }
+    ]
+  }
+}

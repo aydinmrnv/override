@@ -1,0 +1,83 @@
+{
+  "id": "ctx_s58_0001",
+  "type": "packContext",
+  "unitId": "s58",
+  "concepts": [
+    "tool-design"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Writing effective tools for agents",
+      "url": "https://anthropic.com/engineering/writing-tools-for-agents"
+    },
+    {
+      "label": "OpenAI Docs: Function calling",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling"
+    }
+  ],
+  "explanation": "When to use it, what goes in, what comes out.",
+  "payload": {
+    "prompt": "Write the definition of the tool \"book_slot\". Which lines belong in it?",
+    "unit": "lines",
+    "budget": 7,
+    "items": [
+      {
+        "id": "i5",
+        "title": "patient_id: who is asking",
+        "detail": "Input",
+        "cost": 1,
+        "keep": "cut",
+        "why": "Your code knows this. Do not let the model fill it in."
+      },
+      {
+        "id": "i3",
+        "title": "reason: checkup, cleaning, or pain",
+        "detail": "Input",
+        "cost": 1,
+        "keep": "must",
+        "why": "Three allowed values. Nothing to invent."
+      },
+      {
+        "id": "i4",
+        "title": "Returns the booked time and the dentist",
+        "detail": "Result",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Good to know for the next step."
+      },
+      {
+        "id": "i1",
+        "title": "Use it after the patient has chosen a time",
+        "detail": "When",
+        "cost": 1,
+        "keep": "must",
+        "why": "Without it, the model may book too early."
+      },
+      {
+        "id": "i7",
+        "title": "The clinic opened in 1987",
+        "detail": "Background",
+        "cost": 2,
+        "keep": "cut",
+        "why": "It does not help to book a slot."
+      },
+      {
+        "id": "i2",
+        "title": "slot_id: a value from find_free_slots",
+        "detail": "Input",
+        "cost": 1,
+        "keep": "must",
+        "why": "It tells the model where the value comes from."
+      },
+      {
+        "id": "i6",
+        "title": "How the database stores slots",
+        "detail": "Inside",
+        "cost": 5,
+        "keep": "cut",
+        "why": "The model does not need it to use the tool."
+      }
+    ]
+  }
+}

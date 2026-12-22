@@ -1,0 +1,71 @@
+{
+  "id": "ctx_s52_0002",
+  "type": "packContext",
+  "unitId": "s52",
+  "concepts": [
+    "hypotheses"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    }
+  ],
+  "explanation": "How to see the bug, what is ruled out, what is still open. Failed guesses are results too.",
+  "payload": {
+    "prompt": "You start a fresh session to go on with a long bug hunt. Pack the notes it needs.",
+    "unit": "lines",
+    "budget": 10,
+    "items": [
+      {
+        "id": "i4",
+        "title": "The bug was first reported on 4 May",
+        "detail": "A date",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Useful for comparing with changes made around then."
+      },
+      {
+        "id": "i5",
+        "title": "The complete output of all 30 test runs",
+        "detail": "Raw output",
+        "cost": 30,
+        "keep": "cut",
+        "why": "The result of each test is enough. This hides it."
+      },
+      {
+        "id": "i2",
+        "title": "Ruled out: the database. The row is correct",
+        "detail": "A failed guess",
+        "cost": 2,
+        "keep": "must",
+        "why": "Without this it may test the same thing again."
+      },
+      {
+        "id": "i1",
+        "title": "Run repro.js: it fails every time",
+        "detail": "The bug on command",
+        "cost": 1,
+        "keep": "must",
+        "why": "It can see the bug in its first minute."
+      },
+      {
+        "id": "i3",
+        "title": "Still open: the importer or the time zone",
+        "detail": "Guesses left",
+        "cost": 2,
+        "keep": "must",
+        "why": "It can start with the tests that are left."
+      },
+      {
+        "id": "i6",
+        "title": "We are sure it is the importer",
+        "detail": "A guess as a fact",
+        "cost": 1,
+        "keep": "cut",
+        "why": "Nobody has shown that. It would skip the time zone."
+      }
+    ]
+  }
+}

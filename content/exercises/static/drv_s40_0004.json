@@ -1,0 +1,81 @@
+{
+  "id": "drv_s40_0004",
+  "type": "driveAgent",
+  "unitId": "s40",
+  "concepts": [
+    "volumes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Docker Docs: Volumes",
+      "url": "https://docs.docker.com/engine/storage/volumes/"
+    },
+    {
+      "label": "Docker Docs: What is a container?",
+      "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+    },
+    {
+      "label": "Docker Docs: Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/"
+    }
+  ],
+  "explanation": "A volume helps only if it is connected to the folder the database uses. Check the path in the new container too.",
+  "payload": {
+    "task": "A running club has its results in a database container.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I will update the database container. I remove it and start a new one."
+          }
+        ],
+        "question": "What do you check first?",
+        "choices": [
+          {
+            "text": "Is the new version faster than the old one?",
+            "reply": "It is faster, and it could still start with no data."
+          },
+          {
+            "text": "Is the data folder on a volume, and is there a backup?",
+            "reply": "The folder is on a volume. The backup is from last night."
+          },
+          {
+            "text": "Nothing. Containers are made to be replaced.",
+            "reply": "The new container starts with zero results."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "start the new container"
+          },
+          {
+            "kind": "output",
+            "text": "0 results found\nvolume: connected to /data\ndatabase files: /var/lib/db"
+          }
+        ],
+        "question": "What is wrong?",
+        "choices": [
+          {
+            "text": "The volume is broken. Delete it and make a new one.",
+            "reply": "If old files were in it, they are gone now."
+          },
+          {
+            "text": "The update deleted the results. Tell the club.",
+            "reply": "Do not give up yet. You have not looked at the backup or the paths."
+          },
+          {
+            "text": "The volume is connected to the wrong folder.",
+            "reply": "Now it is on the right folder, and all the results are back."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

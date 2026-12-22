@@ -1,0 +1,81 @@
+{
+  "id": "tc_s48_0001",
+  "type": "teachCard",
+  "unitId": "s48",
+  "concepts": [
+    "sql-injection"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "payload": {
+    "title": "When a name breaks the query",
+    "body": "A database takes commands as text, in a language called SQL. Trouble starts when text from a visitor is pasted into such a command.",
+    "steps": [
+      {
+        "text": "In SQL, a text sits between two single quotes. A visitor searches for O'Brien. The quote in the name ends the text too early, and the database does not understand the rest.",
+        "code": [
+          "WHERE name = 'O'Brien'",
+          "              ^ text ends here"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "O'Brien only causes an error. But if the rest of a text is a valid command, the database may run it. This is SQL injection: a visitor decides what your database does.",
+        "flow": {
+          "items": [
+            "Visitor's text",
+            "Pasted into the command",
+            "Part of it runs as SQL"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "The fix is a parameter. You send the command with a placeholder, here $1, and the text separately. The database treats the text as a value, with all its quotes.",
+        "sequence": {
+          "actors": [
+            "Server",
+            "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Command: WHERE name = $1"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Value 1: O'Brien"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "1 row: O'Brien",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "A column name cannot be a parameter. If visitors choose how to sort, keep a fixed list of allowed columns, called an allow list, and take the name from there.",
+        "code": [
+          "const cols = new Map([",
+          "  [\"name\", \"name\"],",
+          "  [\"newest\", \"created_at\"]",
+          "]);",
+          "const col = cols.get(input) ?? \"name\";"
+        ]
+      },
+      {
+        "text": "As a second layer, give the app's database account few rights. If a hole is left, less can happen."
+      }
+    ]
+  }
+}

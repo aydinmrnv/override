@@ -1,0 +1,77 @@
+{
+  "id": "drv_s26_0005",
+  "type": "driveAgent",
+  "unitId": "s26",
+  "concepts": [
+    "strangler-fig"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Strangler Fig pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+    },
+    {
+      "label": "Martin Fowler: Canary Release",
+      "url": "https://www.martinfowler.com/bliki/CanaryRelease.html"
+    }
+  ],
+  "explanation": "A small share, a quick way back, and a real end. That is what makes the slow way safe.",
+  "payload": {
+    "task": "5% of the fee requests go to the new service.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "old: 0.1% errors\nnew: 6% errors"
+          },
+          {
+            "kind": "says",
+            "text": "Most of them are fees in old currency. I can fix that by tomorrow."
+          }
+        ],
+        "question": "What do you do now?",
+        "choices": [
+          {
+            "text": "Send all fee requests back to the old program.",
+            "reply": "The errors stop within a minute. You repair the new part without pressure."
+          },
+          {
+            "text": "Send 100% to the new one, to find all of the bugs.",
+            "reply": "You find them, together with every reader who wants to pay."
+          },
+          {
+            "text": "Leave it at 5%. Few people are affected, and the fix comes soon.",
+            "reply": "Until tomorrow, some readers cannot pay, although the old part works."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Fixed. For 3 weeks, 100% go to the new service, with 0.1% errors. The old fee code is still there."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Check that nothing calls it, then delete it.",
+            "reply": "One nightly job still called it. You move the job first, then delete the code."
+          },
+          {
+            "text": "Start with the next three pieces at the same time.",
+            "reply": "Now four pieces are half finished, and a bug can come from each of them."
+          },
+          {
+            "text": "Keep it for good. Old code does no harm.",
+            "reply": "In autumn, somebody changes a fee in the old code and wonders why nothing happens."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "drv_s24_0006",
+  "type": "driveAgent",
+  "unitId": "s24",
+  "concepts": [
+    "outbox"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Confluent: Kafka partitions",
+      "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+    },
+    {
+      "label": "Microservices.io: Transactional outbox",
+      "url": "https://microservices.io/patterns/data/transactional-outbox"
+    }
+  ],
+  "explanation": "The key keeps each order in sequence. The list of handled ids makes a repeat harmless.",
+  "payload": {
+    "task": "The new path is live. Two problems are left.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "warehouse: \"Cancelled 701\"\nwarehouse: \"OrderPlaced 701\""
+          },
+          {
+            "kind": "says",
+            "text": "The events go to a random partition."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Use one partition for everything.",
+            "reply": "Order 701 is right, and on busy days all orders wait for a single reader."
+          },
+          {
+            "text": "Use the order number as the key.",
+            "reply": "Both events of order 701 go to the same partition, in order."
+          },
+          {
+            "text": "Let the warehouse wait a minute before it reads.",
+            "reply": "Waiting does not sort the events. On a busy day, one can be more than a minute late."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "relay: sent 702, crashed\nrelay: sent 702"
+          },
+          {
+            "kind": "says",
+            "text": "The warehouse packed order 702 twice."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Switch off the relay after a crash and leave it off.",
+            "reply": "No more repeats, and no more orders either."
+          },
+          {
+            "text": "Let the warehouse skip event ids it has handled.",
+            "reply": "The second \"OrderPlaced 702\" does nothing."
+          },
+          {
+            "text": "Keep events in the log for a shorter time.",
+            "reply": "Both copies arrive within a minute. The time limit does not change that."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

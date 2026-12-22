@@ -106,6 +106,8 @@ struct CodeLineRow: View {
     var showsMarkerColumn = false
     var minHeight: CGFloat?
     var fills: [Int: String] = [:]
+    /// Graded blanks, by index. Empty before checking.
+    var results: [Int: Bool] = [:]
     var onClearBlank: ((Int) -> Void)?
 
     @ScaledMetric(relativeTo: .body) private var verticalPadding = CodeBlockMetrics.rowVerticalPadding
@@ -138,7 +140,12 @@ struct CodeLineRow: View {
                     case .code(let text):
                         Text(text)
                     case .blank(let index):
-                        CodeBlankSlot(index: index, fill: fills[index], onClear: onClearBlank.map { clear in { clear(index) } })
+                        BlankSlot(
+                            fills[index],
+                            style: .code,
+                            status: results[index].map { $0 ? .correct : .incorrect } ?? .idle,
+                            onTap: clearAction(index)
+                        )
                     }
                 }
             }
@@ -155,6 +162,12 @@ struct CodeLineRow: View {
         }
         .contentShape(shape)
         .padding(.horizontal, Spacing.xs)
+    }
+
+    /// Only a filled blank that isn't checked yet can be tapped.
+    private func clearAction(_ index: Int) -> (() -> Void)? {
+        guard let onClearBlank, results.isEmpty, !(fills[index] ?? "").isEmpty else { return nil }
+        return { onClearBlank(index) }
     }
 
     private var tint: Color? {
@@ -183,47 +196,5 @@ struct CodeLineRow: View {
         }
         if !run.characters.isEmpty || result.isEmpty { result.append(.code(run)) }
         return result
-    }
-}
-
-/// An inline Fill the Blank slot. Empty slots are dashed; filled slots show the token
-/// in an accent outline and can be tapped to clear.
-struct CodeBlankSlot: View {
-    let index: Int
-    let fill: String?
-    let onClear: (() -> Void)?
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Radius.small, style: .continuous)
-    }
-
-    var body: some View {
-        if let fill, !fill.isEmpty, let onClear {
-            Button(action: onClear) { slot }
-                .buttonStyle(.plain)
-                .frame(minHeight: Size.minTouchTarget)
-                .contentShape(Rectangle())
-        } else {
-            slot
-        }
-    }
-
-    private var slot: some View {
-        let isFilled = !(fill ?? "").isEmpty
-        return Text(verbatim: isFilled ? fill ?? "" : " ")
-            .foregroundStyle(LearnColor.textPrimary)
-            .padding(.horizontal, Spacing.xxs)
-            .frame(minWidth: Size.minTouchTarget)
-            .background(LearnColor.surfaceElevated, in: shape)
-            .overlay {
-                shape.strokeBorder(
-                    isFilled ? LearnColor.accent : LearnColor.textTertiary,
-                    style: StrokeStyle(
-                        lineWidth: Size.borderWidth,
-                        dash: isFilled ? [] : CodeBlockMetrics.emptyBlankDash
-                    )
-                )
-            }
-            .padding(.horizontal, Spacing.xxs)
     }
 }

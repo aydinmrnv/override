@@ -1,0 +1,79 @@
+{
+  "id": "sd_s24_0004",
+  "type": "systemDesign",
+  "unitId": "s24",
+  "concepts": [
+    "event-log"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Confluent Docs: Monitor consumer lag",
+      "url": "https://docs.confluent.io/platform/current/monitor/monitor-consumer-lag.html"
+    },
+    {
+      "label": "Apache Kafka: Design",
+      "url": "https://kafka.apache.org/40/design/design/"
+    }
+  ],
+  "explanation": "It still has about 3,800 events to read. The distance between reader and end is called lag.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The report shows Tuesday, but today is Friday. The alarm is up to date. Tap the box that is behind.",
+    "nodes": [
+      {
+        "id": "x",
+        "kind": "client",
+        "label": "Sensors",
+        "detail": "sending normally"
+      },
+      {
+        "id": "l",
+        "kind": "queue",
+        "label": "Log",
+        "detail": "newest event: 9,000"
+      },
+      {
+        "id": "a",
+        "kind": "service",
+        "label": "Alarm",
+        "detail": "next: 9,001"
+      },
+      {
+        "id": "r",
+        "kind": "service",
+        "label": "Report",
+        "detail": "next: 5,200"
+      }
+    ],
+    "rows": [
+      [
+        "x"
+      ],
+      [
+        "l"
+      ],
+      [
+        "a",
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "x",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "l",
+        "to": "r"
+      }
+    ],
+    "answerNodeIds": [
+      "r"
+    ]
+  }
+}

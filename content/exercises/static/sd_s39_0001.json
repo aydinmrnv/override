@@ -1,0 +1,109 @@
+{
+  "id": "sd_s39_0001",
+  "type": "systemDesign",
+  "unitId": "s39",
+  "concepts": [
+    "hosting-basics"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: How do you set up a local testing server?",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Tools_and_setup/set_up_a_local_testing_server"
+    },
+    {
+      "label": "MDN: What is a web server?",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_web_server"
+    }
+  ],
+  "explanation": "Your laptop is not on the path. It is only used to send new versions to the host.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "The planner is on a host now. Mia opens it. Tap the path of her request.",
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "client",
+        "label": "Mia's phone"
+      },
+      {
+        "id": "h",
+        "kind": "gateway",
+        "label": "Host",
+        "detail": "public address"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Planner app"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database"
+      },
+      {
+        "id": "l",
+        "kind": "client",
+        "label": "Your laptop",
+        "detail": "closed"
+      }
+    ],
+    "rows": [
+      [
+        "m",
+        "l"
+      ],
+      [
+        "h"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "h"
+      },
+      {
+        "from": "h",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "l",
+        "to": "h",
+        "dashed": true
+      }
+    ],
+    "path": [
+      {
+        "node": "m",
+        "note": "Asks for the public address"
+      },
+      {
+        "node": "h",
+        "note": "Passes the request to the app"
+      },
+      {
+        "node": "a",
+        "note": "Needs the rehearsal dates"
+      },
+      {
+        "node": "d",
+        "note": "Returns 12 dates"
+      },
+      {
+        "node": "a",
+        "note": "Builds the page"
+      }
+    ]
+  }
+}

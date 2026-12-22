@@ -1,0 +1,139 @@
+{
+  "id": "tc_s57_0004",
+  "type": "teachCard",
+  "unitId": "s57",
+  "concepts": [
+    "grounding"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "label": "OpenAI Help: Do the API models know about current events?",
+      "url": "https://help.openai.com/en/articles/6639781"
+    },
+    {
+      "label": "OpenAI Docs: Prompt engineering",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering"
+    },
+    {
+      "label": "Gemini API Docs: Grounding",
+      "url": "https://ai.google.dev/gemini-api/docs/grounding"
+    },
+    {
+      "label": "arXiv: Why Language Models Hallucinate",
+      "url": "https://arxiv.org/abs/2509.04664"
+    }
+  ],
+  "payload": {
+    "title": "When a fact is missing",
+    "body": "A model can write a wrong answer in the same friendly, certain tone as a right one. This is often called a hallucination.",
+    "steps": [
+      {
+        "text": "A model learned from text up to some date, its knowledge cutoff. It does not know what came later, or facts that only you have.",
+        "flow": {
+          "items": [
+            "Learns from text",
+            "Cutoff date",
+            "You change prices",
+            "A user asks"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "When a fact is missing, it may write something that sounds likely. This answer was made up.",
+        "sequence": {
+          "actors": [
+            "Swimmer",
+            "Model"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Is the pool open on Sunday?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Yes, from 8:00 to 20:00!",
+              "dashed": true
+            }
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "The fix is called grounding: your code looks up the facts and puts them in the request.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "u",
+              "kind": "client",
+              "label": "Swimmer"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Your server"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Opening hours"
+            },
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "Model"
+            }
+          ],
+          "rows": [
+            [
+              "u"
+            ],
+            [
+              "s"
+            ],
+            [
+              "d",
+              "m"
+            ]
+          ],
+          "links": [
+            {
+              "from": "u",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            },
+            {
+              "from": "s",
+              "to": "m"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "Send today's date too. And say what to do when a fact is missing.",
+        "code": [
+          "Today: Saturday, 2026-03-07",
+          "Facts: closed on Sundays in March",
+          "Use only these facts. If one is",
+          "missing, say: \"I do not know\"."
+        ]
+      },
+      {
+        "text": "This makes made-up answers rarer. It does not remove them. If a number must be right, let your page show it straight from the database."
+      }
+    ]
+  }
+}

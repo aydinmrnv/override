@@ -1,0 +1,53 @@
+{
+  "id": "drv_s57_0002",
+  "type": "driveAgent",
+  "unitId": "s57",
+  "concepts": [
+    "sampling"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Glossary (tokens, temperature, context window)",
+      "url": "https://platform.claude.com/docs/en/glossary"
+    },
+    {
+      "label": "OpenAI Docs: Prompt engineering",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering"
+    },
+    {
+      "label": "Claude Docs: Working with the Messages API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    }
+  ],
+  "explanation": "Many texts are right. A useful test accepts all of them and refuses the wrong ones.",
+  "payload": {
+    "task": "Your recipe app lets a model name each dish. One test fails on some days.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "expected: \"Smoky Tomato Soup\"\nreceived: \"Tomato Soup with Smoke\""
+          }
+        ],
+        "question": "How do you fix the test?",
+        "choices": [
+          {
+            "text": "Check the rules: contains \"Soup\", at most 40 characters.",
+            "reply": "Both names pass. A name that breaks a rule fails."
+          },
+          {
+            "text": "Set the temperature to 0 and keep comparing the exact text.",
+            "reply": "Some models refuse the setting. On others the text can still change."
+          },
+          {
+            "text": "Run the test again until it passes.",
+            "reply": "It passes in the end. It would hide a truly bad name too."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

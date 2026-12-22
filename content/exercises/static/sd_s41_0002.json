@@ -1,0 +1,77 @@
+{
+  "id": "sd_s41_0002",
+  "type": "systemDesign",
+  "unitId": "s41",
+  "concepts": [
+    "pipeline"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Continuous Integration",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html"
+    }
+  ],
+  "explanation": "The test server should act like live. With another kind of database, it can miss mistakes like this one.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The new version cannot reach the live database, and every check was green. Tap the step to improve.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "worker",
+        "label": "Build",
+        "detail": "one package"
+      },
+      {
+        "id": "s",
+        "kind": "worker",
+        "label": "Small tests",
+        "detail": "no database, as planned"
+      },
+      {
+        "id": "t",
+        "kind": "server",
+        "label": "Test server",
+        "detail": "uses another kind of database"
+      },
+      {
+        "id": "l",
+        "kind": "server",
+        "label": "Live servers",
+        "detail": "cannot connect"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s"
+      ],
+      [
+        "t"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "t"
+      },
+      {
+        "from": "t",
+        "to": "l"
+      }
+    ],
+    "answerNodeIds": [
+      "t"
+    ]
+  }
+}

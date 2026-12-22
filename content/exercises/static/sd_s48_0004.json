@@ -1,0 +1,93 @@
+{
+  "id": "sd_s48_0004",
+  "type": "systemDesign",
+  "unitId": "s48",
+  "concepts": [
+    "xss"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Cross Site Scripting Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The writer does not need to meet the reader. The comment waits in the database for each new visitor.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A harmful comment travels to a reader. Tap its way, from the writer to the reader.",
+    "facts": [
+      "The server reads the comment again for each page"
+    ],
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "client",
+        "label": "Writer"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "comments"
+      },
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Reader's browser"
+      }
+    ],
+    "rows": [
+      [
+        "w",
+        "r"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "s",
+        "to": "r"
+      }
+    ],
+    "path": [
+      {
+        "node": "w",
+        "note": "Sends a comment with code"
+      },
+      {
+        "node": "s",
+        "note": "Accepts the text"
+      },
+      {
+        "node": "d",
+        "note": "Stores it"
+      },
+      {
+        "node": "s",
+        "note": "Builds a page with the comment"
+      },
+      {
+        "node": "r",
+        "note": "Without escaping, the code runs here"
+      }
+    ]
+  }
+}

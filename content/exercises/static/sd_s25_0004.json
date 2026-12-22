@@ -1,0 +1,72 @@
+{
+  "id": "sd_s25_0004",
+  "type": "systemDesign",
+  "unitId": "s25",
+  "concepts": [
+    "hot-shards"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Sharding pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/sharding"
+    }
+  ],
+  "explanation": "Every new row has the key \"June\". Shards 1 and 2 hold old data and receive nothing new.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Weather stations send data all day. The shard key is the month. It is June. Tap the hot shard.",
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "client",
+        "label": "Weather stations"
+      },
+      {
+        "id": "a",
+        "kind": "database",
+        "label": "Shard 1",
+        "detail": "April"
+      },
+      {
+        "id": "b",
+        "kind": "database",
+        "label": "Shard 2",
+        "detail": "May"
+      },
+      {
+        "id": "c",
+        "kind": "database",
+        "label": "Shard 3",
+        "detail": "June"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "a"
+      },
+      {
+        "from": "w",
+        "to": "b"
+      },
+      {
+        "from": "w",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

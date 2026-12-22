@@ -1,0 +1,56 @@
+{
+  "id": "ttp_s21_0001",
+  "type": "tapThePart",
+  "unitId": "s21",
+  "concepts": [
+    "bottleneck"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Brendan Gregg: The USE Method",
+      "url": "https://www.brendangregg.com/usemethod.html"
+    },
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    },
+    {
+      "label": "Azure Architecture: Design to scale out",
+      "url": "https://learn.microsoft.com/en-us/Azure/architecture/guide/design-principles/scale-out"
+    }
+  ],
+  "explanation": "The line of waiting alerts keeps growing, so work arrives faster than it is done. The others are steady and have room.",
+  "payload": {
+    "prompt": "Tap the number that shows a part falling behind.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "App server: CPU 35%, same as last week",
+        "role": "source"
+      },
+      {
+        "id": "s2",
+        "text": "Database: memory 60%, not growing",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "Alerts waiting: 40 at 8:00, 9,000 at 10:00",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "Disk: 30% full",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s3"
+    ],
+    "allowsMultiple": false
+  }
+}

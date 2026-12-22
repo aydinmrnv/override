@@ -1,0 +1,81 @@
+{
+  "id": "drv_s46_0002",
+  "type": "driveAgent",
+  "unitId": "s46",
+  "concepts": [
+    "row-level-security"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Row Security Policies",
+      "url": "https://www.postgresql.org/docs/18/ddl-rowsecurity.html"
+    },
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "Supabase Docs: Row Level Security",
+      "url": "https://supabase.com/docs/guides/database/postgres/row-level-security"
+    }
+  ],
+  "explanation": "Turn the rule on, then test it as the people it is meant to stop. An admin tool may skip it.",
+  "payload": {
+    "task": "A diary app is almost ready. The page asks the database service directly.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "table entries\nrow level security: off"
+          },
+          {
+            "kind": "says",
+            "text": "No problem. The page only asks for the user's own entries."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. Other people's entries are never on the screen.",
+            "reply": "Someone changes the question in the page and gets all diaries."
+          },
+          {
+            "text": "Turn it on, and add an owner rule for each action.",
+            "reply": "Now the database refuses, whatever the page asks."
+          },
+          {
+            "text": "Rename the table, so that nobody knows what to ask for.",
+            "reply": "The new name is in the page code, for all to read."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The rule is on. But in the admin tool I still see all 400 entries. Is it broken?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes. Remove the rule, and filter the rows in the page again.",
+            "reply": "Now every diary is open again."
+          },
+          {
+            "text": "Yes. Add a rule that lets all logged-in users read.",
+            "reply": "Any member can now read all 400 entries."
+          },
+          {
+            "text": "Test in the app as Ana and as Ben.",
+            "reply": "Ana gets 12 entries, Ben gets 7, and neither sees the other's."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "drv_s23_0003",
+  "type": "driveAgent",
+  "unitId": "s23",
+  "concepts": [
+    "write-strategies"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Redis: Cache consistency strategies",
+      "url": "https://redis.io/blog/cache-consistency-strategies/"
+    },
+    {
+      "label": "AWS Docs: Caching strategies",
+      "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/mem-ug/Strategies.html"
+    },
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+  ],
+  "explanation": "Save what must not be lost in the database first. Give copies a time limit, so the cache holds what people read.",
+  "payload": {
+    "task": "An agent designs the cache for a hotel with many locations.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "For bookings I use write-behind. The guest sees \"Confirmed\" in 5 ms."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. Guests like a fast answer, so keep it this way.",
+            "reply": "The cache crashes. 12 guests have a confirmation, and the hotel has no booking."
+          },
+          {
+            "text": "Keep it, and add a second cache as a copy.",
+            "reply": "Safer, but the booking is still not in the database when the guest reads \"Confirmed\"."
+          },
+          {
+            "text": "Save the booking in the database, then say \"Confirmed\".",
+            "reply": "It takes 40 ms. Each confirmed booking is really in the database."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Room prices use write-through. The cache now holds 2 million prices. Guests read about 1% of them."
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Buy a cache that is twice as large.",
+            "reply": "It fits, and you pay for 99% that nobody reads."
+          },
+          {
+            "text": "Give the copies a TTL, so unread ones disappear.",
+            "reply": "Prices nobody asks for leave the cache. A later reader loads them from the database."
+          },
+          {
+            "text": "Use write-behind for prices instead.",
+            "reply": "It still puts all 2 million prices in the cache, and now it can lose changes too."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

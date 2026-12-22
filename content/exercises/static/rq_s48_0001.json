@@ -1,0 +1,119 @@
+{
+  "id": "rq_s48_0001",
+  "type": "runQuery",
+  "unitId": "s48",
+  "concepts": [
+    "denial-of-service"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Denial of Service",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html"
+    },
+    {
+      "label": "AWS: What is a DDoS attack?",
+      "url": "https://aws.amazon.com/shield/ddos-attack-protection/"
+    }
+  ],
+  "explanation": "50 exports of 40 seconds each are 2,000 seconds of work. The slowest page, /report, needs only 180.",
+  "payload": {
+    "prompt": "The server is overloaded, but the number of requests looks normal. Find the address that uses the most time in total: requests times time for each.",
+    "tables": [
+      {
+        "name": "log",
+        "columns": [
+          "address",
+          "hits",
+          "ms"
+        ],
+        "rows": [
+          [
+            "/home",
+            "9000",
+            "2"
+          ],
+          [
+            "/search",
+            "800",
+            "60"
+          ],
+          [
+            "/export",
+            "50",
+            "40000"
+          ],
+          [
+            "/report",
+            "2",
+            "90000"
+          ],
+          [
+            "/login",
+            "300",
+            "90"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT address",
+      "FROM log",
+      "ORDER BY {{0}} DESC",
+      "LIMIT 1;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "hits",
+          "hits * ms",
+          "ms"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "address"
+        ],
+        "rows": [
+          [
+            "/home"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "address"
+        ],
+        "rows": [
+          [
+            "/export"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "address"
+        ],
+        "rows": [
+          [
+            "/report"
+          ]
+        ]
+      }
+    ]
+  }
+}

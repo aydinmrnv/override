@@ -1,0 +1,102 @@
+{
+  "id": "tc_s51_0005",
+  "type": "teachCard",
+  "unitId": "s51",
+  "concepts": [
+    "decision-records"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Well-Architected: Architecture decision record",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record"
+    },
+    {
+      "label": "Martin Fowler: Architecture Decision Record",
+      "url": "https://www.martinfowler.com/bliki/ArchitectureDecisionRecord.html"
+    },
+    {
+      "label": "AWS Prescriptive Guidance: ADR process",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html"
+    }
+  ],
+  "payload": {
+    "title": "A short record of why",
+    "body": "Code shows what was built. It rarely shows why, or which other ideas were turned down. A decision record keeps that on about one page.",
+    "steps": [
+      {
+        "text": "A podcast host lets a storage company keep its audio files. A year later, a new teammate or a new agent session sees only the code and suggests moving them \"back home\".",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "agent",
+              "label": "New session"
+            },
+            {
+              "id": "c",
+              "kind": "file",
+              "label": "Code",
+              "detail": "shows what"
+            },
+            {
+              "id": "r",
+              "kind": "file",
+              "label": "Decision record",
+              "detail": "shows why"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "c",
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "c"
+            },
+            {
+              "from": "a",
+              "to": "r"
+            }
+          ],
+          "active": [
+            "r"
+          ]
+        }
+      },
+      {
+        "text": "The record says what was decided, why, what else was considered, and what you give up. It is often called an ADR, an architecture decision record.",
+        "code": [
+          "3: Audio files at a storage company",
+          "Status: accepted",
+          "Why: 9,000 GB, one person on duty",
+          "Not chosen: our own servers",
+          "We give up: $200 a month, control",
+          "Look again if: cost above $600"
+        ]
+      },
+      {
+        "text": "If you change your mind later, keep the old record. Write a new one, and mark the old one as replaced. Then the history stays readable.",
+        "flow": {
+          "items": [
+            "Record 3: accepted",
+            "Costs reach $700",
+            "Record 8: accepted",
+            "Record 3: replaced by 8"
+          ]
+        }
+      },
+      {
+        "text": "Write a record for choices that are hard to undo or that shape many parts. The color of a button does not need one."
+      },
+      {
+        "text": "Keep the records next to the code, and tell your agent to read them before it suggests a change to the design."
+      }
+    ]
+  }
+}

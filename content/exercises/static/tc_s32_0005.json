@@ -1,0 +1,183 @@
+{
+  "id": "tc_s32_0005",
+  "type": "teachCard",
+  "unitId": "s32",
+  "concepts": [
+    "polyglot"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    },
+    {
+      "label": "AWS Prescriptive Guidance: Transactional outbox pattern",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+    },
+    {
+      "label": "ClickHouse: OLTP vs OLAP",
+      "url": "https://clickhouse.com/resources/engineering/oltp-vs-olap"
+    },
+    {
+      "label": "18F Engineering Guide: Datastore selection",
+      "url": "https://guides.18f.org/engineering/tools/datastore-selection/"
+    },
+    {
+      "label": "Azure Architecture Center: Materialized View pattern",
+      "url": "https://learn.microsoft.com/azure/architecture/patterns/materialized-view"
+    }
+  ],
+  "payload": {
+    "title": "What each extra system costs",
+    "body": "Large systems often use several databases, each for what it does well. But every one you add has a price.",
+    "steps": [
+      {
+        "text": "Each system needs its own backups, updates, alarms, and access rules. Someone also has to know how to repair it.",
+        "table": {
+          "columns": [
+            "Systems",
+            "Backups",
+            "Updates",
+            "Alarms"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "4",
+              "4",
+              "4",
+              "4"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "The same fact in two places can disagree. Here the second save fails, and search still shows the old price.",
+        "sequence": {
+          "actors": [
+            "App",
+            "Main database",
+            "Search"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "save price 25"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "saved",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "save price 25"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "error",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "So choose one main place where the fact is true. Fill the others from it. If a copy breaks, you can build it again.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "App"
+            },
+            {
+              "id": "m",
+              "kind": "database",
+              "label": "Main database",
+              "detail": "the truth"
+            },
+            {
+              "id": "s",
+              "kind": "database",
+              "label": "Search",
+              "detail": "copy"
+            },
+            {
+              "id": "r",
+              "kind": "database",
+              "label": "Reports",
+              "detail": "copy"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "m"
+            ],
+            [
+              "s",
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "m"
+            },
+            {
+              "from": "m",
+              "to": "s",
+              "dashed": true
+            },
+            {
+              "from": "m",
+              "to": "r",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "m"
+          ]
+        }
+      },
+      {
+        "text": "A common second system is an analytics database, made for totals over many rows. It stores each column together, so a sum reads one column, not whole rows.",
+        "chart": {
+          "kind": "bar",
+          "title": "Values read to add up one column",
+          "labels": [
+            "Stored by row",
+            "Stored by column"
+          ],
+          "series": [
+            {
+              "values": [
+                20000000,
+                1000000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "1,000,000 rows with 20 columns, or just the 1 column"
+        }
+      },
+      {
+        "text": "A copy is often a little behind. That is fine for a monthly report. It is not fine for the last seat on a plane."
+      }
+    ]
+  }
+}

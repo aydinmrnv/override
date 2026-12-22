@@ -1,0 +1,167 @@
+{
+  "id": "tc_s46_0002",
+  "type": "teachCard",
+  "unitId": "s46",
+  "concepts": [
+    "row-level-security"
+  ],
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Row Security Policies",
+      "url": "https://www.postgresql.org/docs/18/ddl-rowsecurity.html"
+    },
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "Supabase Docs: Row Level Security",
+      "url": "https://supabase.com/docs/guides/database/postgres/row-level-security"
+    }
+  ],
+  "payload": {
+    "title": "A lock on every row",
+    "body": "Some apps let the page ask the database service directly. Then no server code of yours stands in between, and the database must check each row.",
+    "steps": [
+      {
+        "text": "The page carries a public key that everyone can read. The key only says which project it is. It does not protect the data.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "Diary page",
+              "detail": "public key"
+            },
+            {
+              "id": "g",
+              "kind": "gateway",
+              "label": "Database service"
+            },
+            {
+              "id": "t",
+              "kind": "database",
+              "label": "entries",
+              "detail": "all users' rows"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "g"
+            ],
+            [
+              "t"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "g"
+            },
+            {
+              "from": "g",
+              "to": "t"
+            }
+          ],
+          "active": [
+            "t"
+          ]
+        }
+      },
+      {
+        "text": "Row level security is a feature of the database. You write a rule, called a policy, and a user gets only the rows where it is true.",
+        "table": {
+          "name": "entries",
+          "columns": [
+            "id",
+            "owner",
+            "text"
+          ],
+          "rows": [
+            [
+              "1",
+              "ana",
+              "Slept badly"
+            ],
+            [
+              "2",
+              "ben",
+              "New job!"
+            ],
+            [
+              "3",
+              "ana",
+              "Rain again"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Here Ben is logged in, so the policy \"owner is the logged-in user\" lets row 2 through.",
+        "sequence": {
+          "actors": [
+            "Ben's page",
+            "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Give me all entries"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "1 row: \"New job!\"",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Reading, adding, changing, and deleting each need a rule. If only reading has one, check what the others do.",
+        "table": {
+          "columns": [
+            "Action",
+            "Rule"
+          ],
+          "rows": [
+            [
+              "Read",
+              "owner is me"
+            ],
+            [
+              "Add",
+              "the new row is mine"
+            ],
+            [
+              "Change",
+              "owner is me, before and after"
+            ],
+            [
+              "Delete",
+              "owner is me"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Test with two normal accounts: make a row as Ana, ask for it as Ben. Admin tools and admin keys often skip these rules, so a test with them proves nothing.",
+        "flow": {
+          "items": [
+            "Ana adds a row",
+            "Ben asks for it",
+            "Ben gets nothing"
+          ],
+          "active": 2
+        }
+      }
+    ]
+  }
+}

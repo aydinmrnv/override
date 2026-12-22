@@ -1,0 +1,72 @@
+{
+  "id": "sd_s32_0003",
+  "type": "systemDesign",
+  "unitId": "s32",
+  "concepts": [
+    "key-value"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    }
+  ],
+  "explanation": "The store knows user ids, not what is in the carts. To find red mugs, it has to read every cart.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A key-value store holds the carts. The key is the user id. Tap the request it is bad at.",
+    "nodes": [
+      {
+        "id": "k",
+        "kind": "key",
+        "label": "Cart store",
+        "detail": "key: user id"
+      },
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "Show cart of user 17"
+      },
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "Empty cart of user 52"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "Find carts with red mug"
+      }
+    ],
+    "rows": [
+      [
+        "k"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "k",
+        "to": "a"
+      },
+      {
+        "from": "k",
+        "to": "b"
+      },
+      {
+        "from": "k",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

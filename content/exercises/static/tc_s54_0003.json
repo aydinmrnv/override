@@ -1,0 +1,131 @@
+{
+  "id": "tc_s54_0003",
+  "type": "teachCard",
+  "unitId": "s54",
+  "concepts": [
+    "reversible"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Data Integrity",
+      "url": "https://sre.google/sre-book/data-integrity/"
+    },
+    {
+      "label": "Git Docs: git clean",
+      "url": "https://git-scm.com/docs/git-clean"
+    },
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    },
+    {
+      "label": "GitLab: Postmortem of database outage",
+      "url": "https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/"
+    }
+  ],
+  "payload": {
+    "title": "Know the way back first",
+    "body": "Before an agent changes something important, ask: how do we undo this? If there is no answer, stop. Make a way back, or check everything before you say yes.",
+    "steps": [
+      {
+        "text": "Some actions are easy to undo, some only with preparation, and some not at all.",
+        "table": {
+          "columns": [
+            "Action",
+            "How to undo"
+          ],
+          "rows": [
+            [
+              "Edit code",
+              "Commit first, then go back to it"
+            ],
+            [
+              "Delete rows",
+              "Restore a backup"
+            ],
+            [
+              "Send 5,000 emails",
+              "You cannot"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "A backup is a copy from an earlier moment, kept apart. A live replica copies every change within moments, so it copies a wrong delete too. Test your backups: restore one to a spare place, now and then.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Live data"
+            },
+            {
+              "id": "r",
+              "kind": "replica",
+              "label": "Live replica",
+              "detail": "same delete, moments later"
+            },
+            {
+              "id": "b",
+              "kind": "storage",
+              "label": "Backup",
+              "detail": "from last night"
+            }
+          ],
+          "rows": [
+            [
+              "d"
+            ],
+            [
+              "r",
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "d",
+              "to": "r"
+            },
+            {
+              "from": "d",
+              "to": "b",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "A dry run shows what a command would do, without doing it. You expected about 300 photos, so this number is a warning. In a database, a SELECT with the same WHERE (which rows) shows the rows a DELETE would hit in that table.",
+        "code": [
+          "clean-photos --dry-run",
+          "would delete: 12,408 photos"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Then go in small steps: a few items, check, and only then the rest. A mistake hits few items, not all.",
+        "flow": {
+          "items": [
+            "Backup",
+            "Dry run",
+            "First 10",
+            "Check",
+            "The rest"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Better still, do not delete at once. Mark things as deleted, hide them, and remove them for good after 30 days."
+      }
+    ]
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "id": "sd_s26_0010",
+  "type": "systemDesign",
+  "unitId": "s26",
+  "concepts": [
+    "strangler-fig"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Strangler Fig pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+    }
+  ],
+  "explanation": "The rule can be changed back in a moment. Both parts share one place for fees during the move, and later it belongs to the new service.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The next piece is \"fees\". Finish the setup, so that you can go back within a minute.",
+    "facts": [
+      "Phones and web pages should not need a change",
+      "Fees must be the same in the old and the new part"
+    ],
+    "nodes": [
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Phones and web"
+      },
+      {
+        "id": "s1",
+        "label": "Old or new?",
+        "accepted": [
+          "rt"
+        ],
+        "ifWrong": "Nothing decides which part answers.",
+        "ifWrongBy": [
+          {
+            "component": "app",
+            "note": "People update their apps over weeks. You cannot go back within a minute."
+          },
+          {
+            "component": "own",
+            "note": "This holds the fees. It does not choose between old and new."
+          },
+          {
+            "component": "two",
+            "note": "This holds data. It does not choose between old and new."
+          }
+        ]
+      },
+      {
+        "id": "o",
+        "kind": "server",
+        "label": "Old program"
+      },
+      {
+        "id": "n",
+        "kind": "service",
+        "label": "New fees service"
+      },
+      {
+        "id": "s2",
+        "label": "Where fees are changed",
+        "accepted": [
+          "own"
+        ],
+        "ifWrong": "The two parts have no common data.",
+        "ifWrongBy": [
+          {
+            "component": "two",
+            "note": "Both parts would change fees. Someone pays in the new part, and the old one still shows the fee."
+          },
+          {
+            "component": "rt",
+            "note": "The router sends requests. It does not keep fees."
+          },
+          {
+            "component": "app",
+            "note": "An app on a phone is not the place to keep the fees."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "o",
+        "n"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "r",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "o"
+      },
+      {
+        "from": "s1",
+        "to": "n"
+      },
+      {
+        "from": "o",
+        "to": "s2"
+      },
+      {
+        "from": "n",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "own",
+        "kind": "database",
+        "label": "One place for fees"
+      },
+      {
+        "id": "rt",
+        "kind": "gateway",
+        "label": "Router with a rule"
+      },
+      {
+        "id": "app",
+        "kind": "client",
+        "label": "New app for all users"
+      },
+      {
+        "id": "two",
+        "kind": "database",
+        "label": "Two separate copies"
+      }
+    ],
+    "path": [
+      {
+        "node": "r",
+        "note": "Opens \"My fees\""
+      },
+      {
+        "node": "s1",
+        "note": "5 of 100 go to the new part"
+      },
+      {
+        "node": "n",
+        "note": "Works out the fee"
+      },
+      {
+        "node": "s2",
+        "note": "Has one true value for both"
+      }
+    ]
+  }
+}

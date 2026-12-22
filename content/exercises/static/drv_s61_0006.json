@@ -1,0 +1,109 @@
+{
+  "id": "drv_s61_0006",
+  "type": "driveAgent",
+  "unitId": "s61",
+  "concepts": [
+    "token-cost"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "label": "OpenAI Docs: Prompt caching",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching"
+    },
+    {
+      "label": "Claude Docs: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    }
+  ],
+  "explanation": "Same start first, a limit per account, and a batch for work that can wait.",
+  "payload": {
+    "task": "You look at the hints.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "order of one request:\n1 \"Student: Mia, 15:42:10\"\n2 the full chapter (19,000 tokens)\n3 the question\nreused tokens: 0"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Limit each hint to 20 tokens of output.",
+            "reply": "The output was a small part of the cost, and the hints are now cut off."
+          },
+          {
+            "text": "Put the chapter first, and the rest after it.",
+            "reply": "Now \"reused tokens: 19000\" shows up. The hints get much cheaper."
+          },
+          {
+            "text": "Ask the students to write much shorter questions.",
+            "reply": "A question has 50 tokens. The chapter has 19,000."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "hint calls this month: 10,000\none account: 9,000 of them, one every 4 seconds"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Set a daily limit per account on the server.",
+            "reply": "Call 31 today: \"More hints tomorrow.\" Normal students do not notice it."
+          },
+          {
+            "text": "Switch the hints off for all students.",
+            "reply": "The other students lose their help because of one account."
+          },
+          {
+            "text": "Write a friendly email to this student.",
+            "reply": "It may be a script that nobody watches. The calls go on tonight."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Grading runs at night, one essay at a time. Teachers read the results in the morning."
+          },
+          {
+            "kind": "says",
+            "text": "The provider takes batches for half the price, usually done in 1 hour."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Send the essays as one batch at 18:00.",
+            "reply": "The same model at half the price, with the whole night as a reserve."
+          },
+          {
+            "text": "Stream the grades to the teachers.",
+            "reply": "They are asleep. Streaming helps people who are watching."
+          },
+          {
+            "text": "Use the small model for grading tonight.",
+            "reply": "Cheaper, and nobody has tested if its grades are any good."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

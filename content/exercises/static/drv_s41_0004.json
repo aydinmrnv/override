@@ -1,0 +1,49 @@
+{
+  "id": "drv_s41_0004",
+  "type": "driveAgent",
+  "unitId": "s41",
+  "concepts": [
+    "feature-flags"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Feature Toggles",
+      "url": "https://martinfowler.com/articles/feature-toggles.html"
+    }
+  ],
+  "explanation": "A switch you can only reach with a new release is slow when you need it most.",
+  "payload": {
+    "task": "The new search is live behind a flag, and it returns wrong results.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "const newSearch = true;"
+          },
+          {
+            "kind": "says",
+            "text": "To turn it off, I change this line and release again. That takes 25 minutes."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Leave it on, and write a note that search is being repaired.",
+            "reply": "People read the note, and then get wrong results."
+          },
+          {
+            "text": "Release it now. Then move the flag to a setting we can change live.",
+            "reply": "The next time, off takes 10 seconds."
+          },
+          {
+            "text": "Fine. 25 minutes is quick for a new release.",
+            "reply": "The next time search breaks, off takes 25 minutes again."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "id": "sd_s39_0003",
+  "type": "systemDesign",
+  "unitId": "s39",
+  "concepts": [
+    "hosting-choice"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "AWS: Choosing between Lambda data storage options",
+      "url": "https://aws.amazon.com/blogs/compute/choosing-between-aws-lambda-data-storage-options-in-web-apps"
+    },
+    {
+      "label": "Google Cloud Docs: What is Cloud Run",
+      "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+    }
+  ],
+  "explanation": "Functions come and go. Anything that must last belongs in a service made to keep it.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A photo club app runs as functions. Uploaded photos disappear after some hours. Finish the design.",
+    "facts": [
+      "A function's own disk is temporary",
+      "Photos must stay for years"
+    ],
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "client",
+        "label": "Member"
+      },
+      {
+        "id": "f",
+        "kind": "worker",
+        "label": "Upload function"
+      },
+      {
+        "id": "s1",
+        "label": "Keeps the photos",
+        "accepted": [
+          "store"
+        ],
+        "ifWrong": "The photos need a place that stays.",
+        "ifWrongBy": [
+          {
+            "component": "disk",
+            "note": "The next copy of the function starts with an empty disk."
+          },
+          {
+            "component": "mem",
+            "note": "The function stops, and its memory is gone."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Photo titles"
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "f"
+      ],
+      [
+        "s1",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "s1"
+      },
+      {
+        "from": "f",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "store",
+        "kind": "storage",
+        "label": "File storage"
+      },
+      {
+        "id": "mem",
+        "kind": "cache",
+        "label": "Function memory"
+      },
+      {
+        "id": "disk",
+        "kind": "folder",
+        "label": "The function's disk"
+      }
+    ],
+    "path": [
+      {
+        "node": "m",
+        "note": "Uploads a photo of a lake"
+      },
+      {
+        "node": "f",
+        "note": "Checks type and size"
+      },
+      {
+        "node": "s1",
+        "note": "Keeps the file"
+      },
+      {
+        "node": "f",
+        "note": "Has the file's address"
+      },
+      {
+        "node": "d",
+        "note": "Saves title and address"
+      }
+    ]
+  }
+}

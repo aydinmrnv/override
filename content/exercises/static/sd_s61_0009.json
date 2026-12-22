@@ -1,0 +1,192 @@
+{
+  "id": "sd_s61_0009",
+  "type": "systemDesign",
+  "unitId": "s61",
+  "concepts": [
+    "token-cost"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "label": "OpenAI Docs: Prompt caching",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching"
+    },
+    {
+      "label": "Claude Docs: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    }
+  ],
+  "explanation": "The limit stops single accounts. The alarm tells you on the same day when the total cost jumps for any other reason.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the design, so that the bill cannot surprise you again.",
+    "facts": [
+      "One account must not use up the budget",
+      "You want to hear about a problem on the same day"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Student"
+      },
+      {
+        "id": "s1",
+        "label": "Before the call",
+        "accepted": [
+          "lim"
+        ],
+        "ifWrong": "A script can call the model all night.",
+        "ifWrongBy": [
+          {
+            "component": "al",
+            "note": "An alarm tells you about it. It does not stop the calls."
+          },
+          {
+            "component": "big",
+            "note": "Each call gets more expensive, and nothing limits them."
+          },
+          {
+            "component": "rep",
+            "note": "A copy of the log does not stop anyone."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "l",
+        "kind": "database",
+        "label": "Usage log"
+      },
+      {
+        "id": "s2",
+        "label": "Reads the log every hour",
+        "accepted": [
+          "al"
+        ],
+        "ifWrong": "The numbers are in the log, and nobody looks at them.",
+        "ifWrongBy": [
+          {
+            "component": "lim",
+            "note": "It stops single accounts. It does not tell you that all costs are rising."
+          },
+          {
+            "component": "big",
+            "note": "A larger model does not watch your bill."
+          },
+          {
+            "component": "rep",
+            "note": "Now there are two logs that nobody reads."
+          }
+        ]
+      },
+      {
+        "id": "y",
+        "kind": "user",
+        "label": "You"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "m"
+      ],
+      [
+        "l"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "y"
+      }
+    ],
+    "components": [
+      {
+        "id": "big",
+        "kind": "service",
+        "label": "Larger model"
+      },
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Copy of the log"
+      },
+      {
+        "id": "al",
+        "kind": "worker",
+        "label": "Alarm on daily cost"
+      },
+      {
+        "id": "lim",
+        "kind": "gateway",
+        "label": "Limit per account"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Asks for a hint"
+      },
+      {
+        "node": "s1",
+        "note": "Hint 4 of 30 today: allowed"
+      },
+      {
+        "node": "m",
+        "note": "Writes the hint"
+      },
+      {
+        "node": "l",
+        "note": "Saves feature, account, and tokens"
+      },
+      {
+        "node": "s2",
+        "note": "Today: 60 euros, normal is 10"
+      },
+      {
+        "node": "y",
+        "note": "Gets a message at 15:00, not next month"
+      }
+    ]
+  }
+}

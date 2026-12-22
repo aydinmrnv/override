@@ -1,0 +1,83 @@
+{
+  "id": "sd_s48_0008",
+  "type": "systemDesign",
+  "unitId": "s48",
+  "concepts": [
+    "ssrf"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Server-Side Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "It needs the web and a place for pictures. If a check in the code fails, the network still keeps it away from the salaries.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The preview worker opens links from strangers. Tap the connection target that the network should block for it.",
+    "nodes": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Links to preview"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Preview worker"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Public web"
+      },
+      {
+        "id": "r",
+        "kind": "storage",
+        "label": "Preview pictures",
+        "detail": "it saves here"
+      },
+      {
+        "id": "s",
+        "kind": "database",
+        "label": "Salaries",
+        "detail": "same network"
+      }
+    ],
+    "rows": [
+      [
+        "q"
+      ],
+      [
+        "w"
+      ],
+      [
+        "p",
+        "r",
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "q",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "p"
+      },
+      {
+        "from": "w",
+        "to": "r"
+      },
+      {
+        "from": "w",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

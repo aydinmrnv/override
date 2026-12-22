@@ -1,0 +1,221 @@
+{
+  "id": "tc_s39_0002",
+  "type": "teachCard",
+  "unitId": "s39",
+  "concepts": [
+    "hosting-choice"
+  ],
+  "basedOn": [
+    {
+      "label": "Google Cloud: PaaS vs. IaaS vs. SaaS",
+      "url": "https://cloud.google.com/learn/paas-vs-iaas-vs-saas"
+    },
+    {
+      "label": "AWS: Choosing between Lambda data storage options",
+      "url": "https://aws.amazon.com/blogs/compute/choosing-between-aws-lambda-data-storage-options-in-web-apps"
+    },
+    {
+      "label": "Google Cloud Docs: What is Cloud Run",
+      "url": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+    }
+  ],
+  "payload": {
+    "title": "Three kinds of home",
+    "body": "You can rent a host in three common ways. The more it does for you, the less you control.",
+    "steps": [
+      {
+        "text": "A managed platform takes your code and runs it. A virtual server is a rented computer that you set up. Functions are small pieces of code that run when a request comes.",
+        "table": {
+          "columns": [
+            "Work",
+            "Platform",
+            "Virtual server",
+            "Functions"
+          ],
+          "rows": [
+            [
+              "System updates",
+              "host",
+              "you",
+              "host"
+            ],
+            [
+              "Restart after a crash",
+              "host",
+              "you",
+              "host"
+            ],
+            [
+              "Your code and data",
+              "you",
+              "you",
+              "you"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A virtual server gives the most control: you can install almost anything. You also install the security updates and watch it.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "y",
+              "kind": "client",
+              "label": "You",
+              "detail": "updates, setup, repairs"
+            },
+            {
+              "id": "v",
+              "kind": "server",
+              "label": "Virtual server",
+              "detail": "full control"
+            },
+            {
+              "id": "a",
+              "kind": "file",
+              "label": "Your app"
+            },
+            {
+              "id": "h",
+              "kind": "service",
+              "label": "Host",
+              "detail": "only the machine"
+            }
+          ],
+          "rows": [
+            [
+              "y"
+            ],
+            [
+              "v"
+            ],
+            [
+              "a",
+              "h"
+            ]
+          ],
+          "links": [
+            {
+              "from": "y",
+              "to": "v"
+            },
+            {
+              "from": "v",
+              "to": "a"
+            },
+            {
+              "from": "h",
+              "to": "v"
+            }
+          ],
+          "active": [
+            "y"
+          ]
+        }
+      },
+      {
+        "text": "A function can stop when its work is done. Its own disk is temporary, so lasting files go to file storage, a separate service that keeps them.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "r",
+              "kind": "client",
+              "label": "Request"
+            },
+            {
+              "id": "f",
+              "kind": "worker",
+              "label": "Function",
+              "detail": "starts, answers, stops"
+            },
+            {
+              "id": "t",
+              "kind": "folder",
+              "label": "Own disk",
+              "detail": "temporary"
+            },
+            {
+              "id": "s",
+              "kind": "storage",
+              "label": "File storage",
+              "detail": "kept"
+            }
+          ],
+          "rows": [
+            [
+              "r"
+            ],
+            [
+              "f"
+            ],
+            [
+              "t",
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "r",
+              "to": "f"
+            },
+            {
+              "from": "f",
+              "to": "t",
+              "dashed": true
+            },
+            {
+              "from": "f",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "Functions are often paid per use, a server per month. With few visits, paying per use can be cheaper. With many, it can cost more.",
+        "chart": {
+          "kind": "line",
+          "title": "Monthly cost at two example prices",
+          "unit": "$",
+          "labels": [
+            "10",
+            "30",
+            "50",
+            "70",
+            "90"
+          ],
+          "xLabel": "Thousand runs a month",
+          "series": [
+            {
+              "name": "Functions",
+              "values": [
+                2,
+                6,
+                10,
+                14,
+                18
+              ]
+            },
+            {
+              "name": "Server",
+              "values": [
+                10,
+                10,
+                10,
+                10,
+                10
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Made-up prices: $0.20 per 1,000 runs, or $10 a month"
+        }
+      },
+      {
+        "text": "You can mix them: the site on a platform, and one small nightly job as a function."
+      }
+    ]
+  }
+}

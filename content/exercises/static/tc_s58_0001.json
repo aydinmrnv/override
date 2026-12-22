@@ -1,0 +1,153 @@
+{
+  "id": "tc_s58_0001",
+  "type": "teachCard",
+  "unitId": "s58",
+  "concepts": [
+    "agent-loop"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Docs: How tool use works",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+    },
+    {
+      "label": "OpenAI Docs: Function calling",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling"
+    },
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "label": "Gemini API Docs: Function calling",
+      "url": "https://ai.google.dev/gemini-api/docs/generate-content/function-calling"
+    }
+  ],
+  "payload": {
+    "title": "What an agent is",
+    "body": "An agent is a model, some tools, and a loop. The loop is ordinary code that you write, or that a library gives you.",
+    "steps": [
+      {
+        "text": "A tool is a function in your code. The model cannot run it. It can only ask for it by name, and your code decides and runs it.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Your loop"
+            },
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "Model",
+              "detail": "asks for a tool"
+            },
+            {
+              "id": "t",
+              "kind": "tool",
+              "label": "Tools",
+              "detail": "your functions"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "m",
+              "t"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "m"
+            },
+            {
+              "from": "m",
+              "to": "s",
+              "dashed": true
+            },
+            {
+              "from": "s",
+              "to": "t"
+            },
+            {
+              "from": "t",
+              "to": "s",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "The loop repeats three steps. Each result becomes part of the next request, so the model can choose what to do next.",
+        "flow": {
+          "items": [
+            "Ask the model",
+            "Run the tool",
+            "Add the result"
+          ],
+          "loop": true
+        }
+      },
+      {
+        "text": "A library agent looks for a book:",
+        "sequence": {
+          "actors": [
+            "Your loop",
+            "Model",
+            "Tools"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "\"Reserve Dune for me\""
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Please run find_copies(\"Dune\")",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "find_copies(\"Dune\")"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "1 copy, East branch",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "The request so far, and the result"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Please run reserve(\"Dune\", \"East\")",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "The loop ends when the model answers without asking for a tool. Your code can also end it.",
+        "code": [
+          "if (!reply.toolCall) return reply.text;"
+        ]
+      },
+      {
+        "text": "If a tool fails, put the error in the result, so that the model does not believe all went well. To know what was done, trust the tool results, not the model's words."
+      }
+    ]
+  }
+}

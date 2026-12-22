@@ -1,0 +1,121 @@
+{
+  "id": "rq_s61_0003",
+  "type": "runQuery",
+  "unitId": "s61",
+  "concepts": [
+    "token-cost"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Cost optimization",
+      "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+    },
+    {
+      "label": "OpenAI Docs: Prompt caching",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching"
+    },
+    {
+      "label": "Claude Docs: Batch processing",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+    },
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    }
+  ],
+  "explanation": "Hints cost 2,050 of the 3,000 euros. Quizzes have more calls, and grading writes more, but hints send 20,000 tokens each time.",
+  "payload": {
+    "prompt": "Find the feature that costs the most. Input costs 1 cent and output 5 cents per 1,000 tokens. Complete the query.",
+    "tables": [
+      {
+        "name": "usage",
+        "columns": [
+          "feature",
+          "calls",
+          "input_k",
+          "output_k"
+        ],
+        "rows": [
+          [
+            "quiz",
+            "20000",
+            "1",
+            "0.2"
+          ],
+          [
+            "hints",
+            "10000",
+            "20",
+            "0.1"
+          ],
+          [
+            "grading",
+            "5000",
+            "6",
+            "1"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "-- input_k: thousand tokens per call",
+      "SELECT feature FROM usage",
+      "ORDER BY {{0}} DESC",
+      "LIMIT 1;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "calls",
+          "calls * (input_k + 5 * output_k)",
+          "calls * output_k"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "feature"
+        ],
+        "rows": [
+          [
+            "quiz"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "feature"
+        ],
+        "rows": [
+          [
+            "hints"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "feature"
+        ],
+        "rows": [
+          [
+            "grading"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "tc_s46_0003",
+  "type": "teachCard",
+  "unitId": "s46",
+  "concepts": [
+    "leaked-keys"
+  ],
+  "basedOn": [
+    {
+      "label": "Stripe Docs: API keys",
+      "url": "https://docs.stripe.com/keys"
+    },
+    {
+      "label": "Vite Docs: Env Variables and Modes",
+      "url": "https://vite.dev/guide/env-and-mode"
+    },
+    {
+      "label": "GitHub Docs: Removing sensitive data from a repository",
+      "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+    },
+    {
+      "label": "Truffle Security: Google API keys",
+      "url": "https://trufflesecurity.com/blog/google-api-keys-werent-secrets-but-then-gemini-changed-the-rules"
+    }
+  ],
+  "payload": {
+    "title": "Two kinds of keys",
+    "body": "Outside services give you keys. Some are made to be seen, others must stay secret. Learn which is which before you launch.",
+    "steps": [
+      {
+        "text": "A publishable key is made to be seen. Still, limit what it may do in the service's settings. A secret key can spend money or read data, so it stays on your server.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "Page",
+              "detail": "publishable key"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Your server",
+              "detail": "secret key"
+            },
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "Map service"
+            },
+            {
+              "id": "e",
+              "kind": "service",
+              "label": "Email service"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "m",
+              "s"
+            ],
+            [
+              "e"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "m"
+            },
+            {
+              "from": "p",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "e"
+            }
+          ]
+        }
+      },
+      {
+        "text": "A build tool packs your page into files that every visitor downloads. Many tools copy settings with a special start of the name, such as PUBLIC_, into those files.",
+        "code": [
+          "# fine",
+          "PUBLIC_MAP_KEY=pk_31",
+          "# leaked",
+          "PUBLIC_MAIL_KEY=sk_88"
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "Git keeps each saved version of your code, called a commit. A key you deleted today is still in the commit from May, and in other people's copies.",
+        "flow": {
+          "items": [
+            "May: key added",
+            "June: key removed",
+            "May is still there"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Cancel a leaked key, which makes it useless everywhere. Give a new one to the server. Then read the usage log for calls that were not yours.",
+        "flow": {
+          "items": [
+            "Cancel",
+            "New key",
+            "Server",
+            "Usage log"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "Give each key only the rights it needs. A key that can only send email cannot read your customer list."
+      }
+    ]
+  }
+}

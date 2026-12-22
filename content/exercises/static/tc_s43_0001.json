@@ -1,0 +1,99 @@
+{
+  "id": "tc_s43_0001",
+  "type": "teachCard",
+  "unitId": "s43",
+  "concepts": [
+    "mitigate-first"
+  ],
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    },
+    {
+      "label": "Google SRE Workbook: Incident Response",
+      "url": "https://sre.google/workbook/incident-response/"
+    }
+  ],
+  "payload": {
+    "title": "First help the users",
+    "body": "When an app stops working, two jobs are waiting: make it work again, and find the cause. In most outages, making it work comes first.",
+    "steps": [
+      {
+        "text": "An outage is a time when users cannot use your app. This is a good order for the work.",
+        "flow": {
+          "items": [
+            "How bad is it?",
+            "Make it work",
+            "Find the cause",
+            "Repair it for good"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "A library lends e-books. The app is down, and 50 readers a minute try to open a book. The order of your work decides how many of them fail.",
+        "chart": {
+          "kind": "bar",
+          "title": "Readers who cannot open a book",
+          "labels": [
+            "Working again in 10 min",
+            "Cause first, 90 min"
+          ],
+          "series": [
+            {
+              "values": [
+                500,
+                4500
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "50 readers a minute x 10 minutes, and x 90 minutes"
+        }
+      },
+      {
+        "text": "You can often help before you know the cause. These actions are quick, but rough: each can have side effects.",
+        "table": {
+          "columns": [
+            "Action",
+            "A good fit when"
+          ],
+          "rows": [
+            [
+              "Undo the release",
+              "It began after a release"
+            ],
+            [
+              "Switch a part off",
+              "One part breaks the rest"
+            ],
+            [
+              "Move visitors away",
+              "One location is broken"
+            ],
+            [
+              "Add servers",
+              "There are too many visitors"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Some actions destroy evidence. A restart can delete what was in memory. If you can do it quickly, save the logs first.",
+        "flow": {
+          "items": [
+            "Copy the logs",
+            "Note the time",
+            "Restart",
+            "Check"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "Then check that users can really do their task again. The cause is still there, so the search for it starts now, with less pressure."
+      }
+    ]
+  }
+}

@@ -7,17 +7,20 @@ struct OnboardingSignInView: View {
     let onContinue: () -> Void
 
     @Environment(AuthService.self) private var auth: AuthService?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var model = SignInModel()
 
     var body: some View {
         OnboardingScaffold(progress: progress) {
             VStack(spacing: Spacing.md) {
-                Image(systemName: "icloud.and.arrow.up.fill")
-                    .font(.system(.largeTitle))
-                    .imageScale(.large)
-                    .foregroundStyle(LearnColor.accent)
-                    .frame(minHeight: WelcomeMetrics.iconSize)
-                    .accessibilityHidden(true)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: "icloud.and.arrow.up.fill")
+                        .font(.system(.largeTitle))
+                        .imageScale(.large)
+                        .foregroundStyle(LearnColor.accent)
+                        .frame(minHeight: WelcomeMetrics.iconSize)
+                        .accessibilityHidden(true)
+                }
                 Text("Save your progress", comment: "Sign in prompt title.")
                     .font(LearnFont.title)
                     .foregroundStyle(LearnColor.textPrimary)
@@ -39,6 +42,7 @@ struct OnboardingSignInView: View {
             .padding(.top, Spacing.xl)
         } footer: {
             AppleSignInButton(model: model)
+        } secondary: {
             Button(action: onContinue) {
                 Text("Continue as guest", comment: "Skips Sign in with Apple in onboarding.")
                     .font(LearnFont.button)

@@ -1,0 +1,76 @@
+{
+  "id": "sd_s64_0007",
+  "type": "systemDesign",
+  "unitId": "s64",
+  "concepts": [
+    "packages"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "npm Docs: package-lock.json",
+      "url": "https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/"
+    },
+    {
+      "label": "npm Docs: package.json",
+      "url": "https://docs.npmjs.com/cli/v11/configuring-npm/package-json/"
+    }
+  ],
+  "explanation": "The list says \"2.1.0 or a newer one that fits\". The lock file says exactly 2.1.3.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Two people should get exactly the same package versions. Tap the file that records them.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "folder",
+        "label": "my-app"
+      },
+      {
+        "id": "j",
+        "kind": "file",
+        "label": "package.json",
+        "detail": "\"date-tool\": \"^2.1.0\""
+      },
+      {
+        "id": "l",
+        "kind": "file",
+        "label": "package-lock.json",
+        "detail": "date-tool 2.1.3"
+      },
+      {
+        "id": "a",
+        "kind": "file",
+        "label": "app.js",
+        "detail": "uses date-tool"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "j",
+        "l",
+        "a"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "j"
+      },
+      {
+        "from": "p",
+        "to": "l"
+      },
+      {
+        "from": "p",
+        "to": "a"
+      }
+    ],
+    "answerNodeIds": [
+      "l"
+    ]
+  }
+}

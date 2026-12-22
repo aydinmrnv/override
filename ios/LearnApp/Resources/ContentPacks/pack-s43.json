@@ -1,0 +1,3158 @@
+{
+  "formatVersion": 1,
+  "unitId": "s43",
+  "version": 1,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s43",
+      "order": 400,
+      "title": "When it breaks",
+      "concepts": [
+        "mitigate-first",
+        "incident-roles",
+        "change-timeline",
+        "graceful-degradation",
+        "postmortem"
+      ],
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        },
+        {
+          "label": "Google SRE Book: Managing Incidents",
+          "url": "https://sre.google/sre-book/managing-incidents/"
+        },
+        {
+          "label": "Google SRE Book: Addressing Cascading Failures",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        },
+        {
+          "label": "Google SRE Book: Postmortem Culture",
+          "url": "https://sre.google/sre-book/postmortem-culture/"
+        },
+        {
+          "label": "Google SRE Workbook: Postmortem Culture",
+          "url": "https://sre.google/workbook/postmortem-culture/"
+        }
+      ],
+      "lessonIds": [
+        "s43-l01",
+        "s43-l02",
+        "s43-l03",
+        "s43-l04",
+        "s43-l05"
+      ],
+      "checkpointLessonId": "s43-cp",
+      "bossLessonId": "s43-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s43-boss",
+      "unitId": "s43",
+      "title": "Nobody can log in",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "Google SRE Book: Managing Incidents",
+          "url": "https://sre.google/sre-book/managing-incidents/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        },
+        {
+          "label": "Google SRE Book: Postmortem Culture",
+          "url": "https://sre.google/sre-book/postmortem-culture/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s43_0006"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s43_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s43_0006"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s43_0003"
+        }
+      ]
+    },
+    {
+      "id": "s43-cp",
+      "unitId": "s43",
+      "title": "Checkpoint: When it breaks",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        },
+        {
+          "label": "Google SRE Book: Managing Incidents",
+          "url": "https://sre.google/sre-book/managing-incidents/"
+        },
+        {
+          "label": "Google SRE Book: Addressing Cascading Failures",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s43_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s43_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s43_0003"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s43_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s43_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s43_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s43_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s43_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s43_0007"
+        }
+      ]
+    },
+    {
+      "id": "s43-l01",
+      "unitId": "s43",
+      "title": "Make it work first",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s43_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s43_0001"
+        }
+      ]
+    },
+    {
+      "id": "s43-l02",
+      "unitId": "s43",
+      "title": "Who does what",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Managing Incidents",
+          "url": "https://sre.google/sre-book/managing-incidents/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s43_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s43_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s43_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s43_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s43_0001"
+        }
+      ]
+    },
+    {
+      "id": "s43-l03",
+      "unitId": "s43",
+      "title": "Find what changed",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s43_0003"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s43_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s43_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s43_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s43_0003"
+        }
+      ]
+    },
+    {
+      "id": "s43-l04",
+      "unitId": "s43",
+      "title": "Keep part of it working",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Addressing Cascading Failures",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s43_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s43_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s43_0006"
+        },
+        {
+          "kind": "static",
+          "id": "po_s43_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s43_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s43_0004"
+        }
+      ]
+    },
+    {
+      "id": "s43-l05",
+      "unitId": "s43",
+      "title": "Write it down without blame",
+      "step": "checkAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Postmortem Culture",
+          "url": "https://sre.google/sre-book/postmortem-culture/"
+        },
+        {
+          "label": "Google SRE Workbook: Postmortem Culture",
+          "url": "https://sre.google/workbook/postmortem-culture/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s43_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s43_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s43_0007"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s43_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s43_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s43_0005"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ctx_s43_0001",
+      "type": "packContext",
+      "unitId": "s43",
+      "concepts": [
+        "incident-roles"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Managing Incidents",
+          "url": "https://sre.google/sre-book/managing-incidents/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        },
+        {
+          "label": "Atlassian Incident Management Handbook: Incident Response",
+          "url": "https://www.atlassian.com/incident-management/handbook/incident-response"
+        }
+      ],
+      "explanation": "What fails, what works, when you write again. Leave out guesses and promises.",
+      "payload": {
+        "prompt": "Mia writes the first update for the parents. Pack it.",
+        "unit": "lines",
+        "budget": 6,
+        "items": [
+          {
+            "id": "i5",
+            "title": "It is surely the new database",
+            "detail": "A guess as a fact",
+            "cost": 1,
+            "keep": "cut",
+            "why": "If it is wrong, you have to take it back in an hour."
+          },
+          {
+            "id": "i4",
+            "title": "We are sorry about this on report day",
+            "detail": "Kindness",
+            "cost": 1,
+            "keep": "ok",
+            "why": "One line is enough."
+          },
+          {
+            "id": "i3",
+            "title": "Next update at 09:50",
+            "detail": "When you write again",
+            "cost": 1,
+            "keep": "must",
+            "why": "People do not have to call and ask."
+          },
+          {
+            "id": "i7",
+            "title": "The full error text from the server",
+            "detail": "Technical details",
+            "cost": 9,
+            "keep": "cut",
+            "why": "It does not help a parent, and it may show private data."
+          },
+          {
+            "id": "i1",
+            "title": "You cannot open reports since 09:05",
+            "detail": "What does not work",
+            "cost": 1,
+            "keep": "must",
+            "why": "Parents see that the problem is not on their phone."
+          },
+          {
+            "id": "i2",
+            "title": "Timetable and messages work",
+            "detail": "What still works",
+            "cost": 1,
+            "keep": "must",
+            "why": "They can use the rest."
+          },
+          {
+            "id": "i6",
+            "title": "Everything will work in 10 minutes",
+            "detail": "A promise, but no repair is known yet",
+            "cost": 1,
+            "keep": "cut",
+            "why": "Nobody knows that yet. If it takes longer, people trust the next update less."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctx_s43_0002",
+      "type": "packContext",
+      "unitId": "s43",
+      "concepts": [
+        "postmortem"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Postmortem Culture",
+          "url": "https://sre.google/sre-book/postmortem-culture/"
+        },
+        {
+          "label": "Google SRE Workbook: Postmortem Culture",
+          "url": "https://sre.google/workbook/postmortem-culture/"
+        }
+      ],
+      "explanation": "How bad, what happened, why, and what changes. That fits on one page.",
+      "payload": {
+        "prompt": "Pack the report about the deleted photos. Other teams should learn from it.",
+        "unit": "lines",
+        "budget": 8,
+        "items": [
+          {
+            "id": "i2",
+            "title": "Timeline from 10:00 to 11:50",
+            "detail": "What happened",
+            "cost": 2,
+            "keep": "must",
+            "why": "Shows where the time went."
+          },
+          {
+            "id": "i7",
+            "title": "The complete chat of that morning",
+            "detail": "Raw text",
+            "cost": 30,
+            "keep": "cut",
+            "why": "Hours of reading. The timeline has the important parts."
+          },
+          {
+            "id": "i4",
+            "title": "2 actions, each with an owner and a date",
+            "detail": "What changes",
+            "cost": 1,
+            "keep": "must",
+            "why": "Without it, the report is only a story."
+          },
+          {
+            "id": "i5",
+            "title": "What went well: the backup worked",
+            "detail": "Good to know",
+            "cost": 1,
+            "keep": "ok",
+            "why": "Keep doing what helped."
+          },
+          {
+            "id": "i6",
+            "title": "Who was the most nervous person",
+            "detail": "Gossip",
+            "cost": 1,
+            "keep": "cut",
+            "why": "Next time, people will tell you less."
+          },
+          {
+            "id": "i1",
+            "title": "110 minutes, 3,200 families, no photo lost",
+            "detail": "How bad it was",
+            "cost": 1,
+            "keep": "must",
+            "why": "Readers see at once why it matters."
+          },
+          {
+            "id": "i3",
+            "title": "Causes: similar names, no question, no alert",
+            "detail": "Why",
+            "cost": 1,
+            "keep": "must",
+            "why": "Three things that can be changed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctx_s43_0003",
+      "type": "packContext",
+      "unitId": "s43",
+      "concepts": [
+        "mitigate-first"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Postmortem Culture",
+          "url": "https://sre.google/sre-book/postmortem-culture/"
+        },
+        {
+          "label": "Google SRE Workbook: Postmortem Culture",
+          "url": "https://sre.google/workbook/postmortem-culture/"
+        }
+      ],
+      "explanation": "What happened, what allowed it, and what will be different. No guilty person needed.",
+      "payload": {
+        "prompt": "The next day. Pack the report about the login outage.",
+        "unit": "lines",
+        "budget": 7,
+        "items": [
+          {
+            "id": "i2",
+            "title": "A limit was changed on the live site, with no test",
+            "detail": "Why it happened",
+            "cost": 1,
+            "keep": "must",
+            "why": "It describes the way of working, not a person."
+          },
+          {
+            "id": "i4",
+            "title": "The alert rang after 6 minutes",
+            "detail": "What helped",
+            "cost": 1,
+            "keep": "ok",
+            "why": "Good to keep, and maybe it can ring sooner."
+          },
+          {
+            "id": "i6",
+            "title": "Everyone must be more careful",
+            "detail": "A wish",
+            "cost": 1,
+            "keep": "cut",
+            "why": "You cannot check if it is done."
+          },
+          {
+            "id": "i7",
+            "title": "All 14,000 log lines of that evening",
+            "detail": "Raw data",
+            "cost": 50,
+            "keep": "cut",
+            "why": "Link to them. Nobody will read them in a report."
+          },
+          {
+            "id": "i1",
+            "title": "18:44 to 18:55, 70% of logins failed",
+            "detail": "How bad it was",
+            "cost": 1,
+            "keep": "must",
+            "why": "Eleven minutes, right before class."
+          },
+          {
+            "id": "i5",
+            "title": "Sam should have known better",
+            "detail": "Blame",
+            "cost": 1,
+            "keep": "cut",
+            "why": "Next time, people may hide that they changed something."
+          },
+          {
+            "id": "i3",
+            "title": "New limits are tested first. Sam, 3 June",
+            "detail": "An action",
+            "cost": 1,
+            "keep": "must",
+            "why": "An owner, a date, and something you can check."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s43_0001",
+      "type": "driveAgent",
+      "unitId": "s43",
+      "concepts": [
+        "mitigate-first"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        }
+      ],
+      "explanation": "Undoing the release bought you time. Use it to find the cause.",
+      "payload": {
+        "task": "Nobody can open a book since 14:05. A release went out at 14:00.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I have three ideas about the cause. I would like to test them one by one. About an hour."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Write to all readers that they should try again tomorrow.",
+                "reply": "They read that they cannot read."
+              },
+              {
+                "text": "Go on. If we do not know the cause, we cannot help anyone.",
+                "reply": "After an hour the cause is clear, and 3,000 readers have failed."
+              },
+              {
+                "text": "First undo the 14:00 release. Test your ideas after that.",
+                "reply": "At 14:12 books open again. The ideas can still be tested."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "release undone, 14:12\nbooks opened per minute: 49"
+              },
+              {
+                "kind": "says",
+                "text": "It works. Shall I close the case?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes. It works, so there is nothing left to do.",
+                "reply": "The next release brings the same mistake back on Thursday."
+              },
+              {
+                "text": "Not yet. Find the mistake on the test server.",
+                "reply": "A setting was missing. Now a check looks for it before each release."
+              },
+              {
+                "text": "No. Put the release back at once and watch it fail.",
+                "reply": "50 readers a minute are your test persons."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s43_0002",
+      "type": "driveAgent",
+      "unitId": "s43",
+      "concepts": [
+        "incident-roles"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Managing Incidents",
+          "url": "https://sre.google/sre-book/managing-incidents/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        },
+        {
+          "label": "Atlassian Incident Management Handbook: Incident Response",
+          "url": "https://www.atlassian.com/incident-management/handbook/incident-response"
+        },
+        {
+          "label": "PagerDuty: Different roles in incident response",
+          "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/different-roles"
+        }
+      ],
+      "explanation": "Clear jobs first. Then the repair goes faster, because nobody undoes the work of another.",
+      "payload": {
+        "task": "09:10. Reports do not open. Four people are in the chat.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "Tom: I restart the server\nMia: I restore the backup\nBen: who changed the setting??"
+              }
+            ],
+            "question": "What helps most now?",
+            "choices": [
+              {
+                "text": "Wait until one of them has repaired it.",
+                "reply": "The restart interrupts the backup. Now there are two problems."
+              },
+              {
+                "text": "Say: \"I lead. Stop all changes. Tom, what do you see?\"",
+                "reply": "It is quiet for a moment. Then Tom tells you what he sees."
+              },
+              {
+                "text": "Ask two more people to join and try some other things.",
+                "reply": "Now six people change the system at the same time."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "Tom: the server is full.\nMia: parents are calling the school."
+              }
+            ],
+            "question": "You lead. Who does what?",
+            "choices": [
+              {
+                "text": "Tom repairs. Mia writes to the parents. You decide.",
+                "reply": "Each job has one name. The phone rings less after Mia's message."
+              },
+              {
+                "text": "Everybody looks at the server, because that is the real problem.",
+                "reply": "The school phone rings all morning. Nobody tells the parents anything."
+              },
+              {
+                "text": "You repair the server yourself, and the others watch.",
+                "reply": "You are deep in the server. Three questions wait for a decision."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s43_0003",
+      "type": "driveAgent",
+      "unitId": "s43",
+      "concepts": [
+        "change-timeline"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "Atlassian Incident Management Handbook: Incident Response",
+          "url": "https://www.atlassian.com/incident-management/handbook/incident-response"
+        }
+      ],
+      "explanation": "Suspect, change one thing, look at the numbers. This is how a guess becomes knowledge.",
+      "payload": {
+        "task": "You know the timeline. Bookings still fail.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The setting changed at 14:05, and failures began at 14:07. This proves that it was the setting."
+              }
+            ],
+            "choices": [
+              {
+                "text": "It is our best suspect. Put 30 s back and watch.",
+                "reply": "Good plan. If the failures stop, you have good evidence."
+              },
+              {
+                "text": "Right. Write that down, and we are finished.",
+                "reply": "Bookings still fail. A sentence in a report repairs nothing."
+              },
+              {
+                "text": "No. A setting cannot break an app, only new code can do that.",
+                "reply": "It can. The card check takes 5 seconds, and the app now stops after 3."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "While I am at it, I can also restart the servers and undo the new icons."
+              }
+            ],
+            "question": "You have not put the setting back yet. What do you say?",
+            "choices": [
+              {
+                "text": "Only the icons first, because they are the easiest to undo.",
+                "reply": "Failures: still 23 a minute. The icons had nothing to do with it."
+              },
+              {
+                "text": "Yes, do all three. One of them will help.",
+                "reply": "It works again. You do not know why, and the icons are gone for nothing."
+              },
+              {
+                "text": "Only the setting first. Then look at the numbers.",
+                "reply": "At 14:24, failures drop from 23 to 0. One change, one clear answer."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s43_0004",
+      "type": "driveAgent",
+      "unitId": "s43",
+      "concepts": [
+        "graceful-degradation"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Addressing Cascading Failures",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        }
+      ],
+      "explanation": "Switch off with a message, let phones wait before they ask again, and come back step by step.",
+      "payload": {
+        "task": "The final is on. The site is close to its limit.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I can turn off comments and photos. Should I tell the fans?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes, and show the full CPU chart to every fan.",
+                "reply": "They wanted the score. They got a chart."
+              },
+              {
+                "text": "No. If we say nothing, nobody will notice.",
+                "reply": "2,000 fans report a bug: \"Comments are gone!\""
+              },
+              {
+                "text": "Yes: \"No comments or photos during the final.\"",
+                "reply": "A few are sad. Nobody searches for a mistake."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "refused with 503: 500 a second\nmost of them ask again at once"
+              }
+            ],
+            "question": "The app on the phone asks again without any wait. What do you change?",
+            "choices": [
+              {
+                "text": "Let the app ask twice as often, so that someone gets in.",
+                "reply": "Now 2,000 requests a second arrive."
+              },
+              {
+                "text": "Answer 200 with an empty page instead of 503.",
+                "reply": "The fans see an empty page and think there is no match."
+              },
+              {
+                "text": "Wait about 20 seconds, a bit different for each phone.",
+                "reply": "The requests spread out. The server can breathe."
+              }
+            ],
+            "answerIndex": 2
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The final is over. CPU is at 30%. I will turn everything on again."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Everything at once, because the match is over anyway.",
+                "reply": "40,000 fans open the comments in the same second. Full again."
+              },
+              {
+                "text": "First the photos, look at the CPU, then the comments.",
+                "reply": "34%, then 71%. All is back, without a surprise."
+              },
+              {
+                "text": "Leave it all off, it is safer that way.",
+                "reply": "The site is quick, and the fans ask for days where the comments are."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s43_0005",
+      "type": "driveAgent",
+      "unitId": "s43",
+      "concepts": [
+        "postmortem"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Workbook: Postmortem Culture",
+          "url": "https://sre.google/workbook/postmortem-culture/"
+        }
+      ],
+      "explanation": "Look for what allowed the mistake, and write actions that can be finished.",
+      "payload": {
+        "task": "The agent wrote a first version of the report.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Cause: human error. Action: Ben gets a training."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Good. Clear and short.",
+                "reply": "In June, Ida deletes the wrong folder. She has had no training."
+              },
+              {
+                "text": "Take out the name of Ben, and leave the rest as it is.",
+                "reply": "Friendlier. The tool still deletes without a question."
+              },
+              {
+                "text": "Ask: why was it so easy to delete the live folder?",
+                "reply": "Similar names, no question from the tool, and full access for everyone."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "New actions:\n1. Improve the monitoring. Ida, 15 May.\n2. Ask for the folder name before deleting. Ben, 12 May."
+              }
+            ],
+            "question": "Which one needs work, and why?",
+            "choices": [
+              {
+                "text": "The second. It makes deleting slower for everyone.",
+                "reply": "Yes, by 5 seconds. That is the idea."
+              },
+              {
+                "text": "Neither. Both sound good.",
+                "reply": "In August, \"improve the monitoring\" is still open. Nobody knows what it meant."
+              },
+              {
+                "text": "The first. \"Improve\" can never be checked off.",
+                "reply": "New text: \"Alert when over 1% of photos fail to load. Ida, 15 May.\""
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s43_0006",
+      "type": "driveAgent",
+      "unitId": "s43",
+      "concepts": [
+        "mitigate-first"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Managing Incidents",
+          "url": "https://sre.google/sre-book/managing-incidents/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        }
+      ],
+      "explanation": "One lead, one change, news for the people who wait. The question \"why\" can wait until tomorrow.",
+      "payload": {
+        "task": "18:52. You have a suspect, and three people want to help.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "Leo: I am restarting everything\nSam: I will undo the prices\nEva: teachers are calling me"
+              }
+            ],
+            "question": "What do you say?",
+            "choices": [
+              {
+                "text": "I lead. Leo: only the login setting. Eva: tell the teachers.",
+                "reply": "Leo starts on it. Eva writes: \"Logins fail. News at 19:00.\""
+              },
+              {
+                "text": "Good, everyone does what they think is best.",
+                "reply": "The restart also throws out the 600 people who were already in."
+              },
+              {
+                "text": "Please wait, I first want to understand all of it.",
+                "reply": "It is 19:00. 1,400 people stare at a login page."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Before Leo puts 1000 back, I would like to find out why somebody chose 100."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Put it back now. We ask why tomorrow.",
+                "reply": "18:55: failed logins fall from 70% to 0.5%."
+              },
+              {
+                "text": "Good point. Let us ask around first.",
+                "reply": "The person is at dinner. Class starts without 1,400 people."
+              },
+              {
+                "text": "Set it to 50, so that the login server can rest.",
+                "reply": "Now even fewer people get in."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "18:57, failed logins: 0.5%"
+              },
+              {
+                "kind": "says",
+                "text": "All done?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes. Everyone can go home, and we forget this evening.",
+                "reply": "In three weeks, someone sets the limit to 100 again."
+              },
+              {
+                "text": "Almost. Eva tells the teachers. Save the logs and times.",
+                "reply": "At 19:00 the classes start. Tomorrow you have what you need for the report."
+              },
+              {
+                "text": "No. Undo the prices and the photos too, to be safe.",
+                "reply": "Two more changes, minutes before class, for no reason."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_s43_0001",
+      "type": "multipleChoice",
+      "unitId": "s43",
+      "concepts": [
+        "mitigate-first"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        }
+      ],
+      "explanation": "20 seconds is a small price for evidence that helps you find the cause. Waiting for the cause first could take hours.",
+      "payload": {
+        "prompt": "A restart would help, but it deletes the logs in memory. Copying them takes 20 seconds. What do you do?",
+        "options": [
+          "Copy the logs, then restart",
+          "Restart now, and hope that it does not happen again",
+          "Do not restart until the cause is found"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s43_0002",
+      "type": "multipleChoice",
+      "unitId": "s43",
+      "concepts": [
+        "incident-roles"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        },
+        {
+          "label": "Atlassian Incident Management Handbook: Incident Response",
+          "url": "https://www.atlassian.com/incident-management/handbook/incident-response"
+        }
+      ],
+      "explanation": "Silence looks as if nobody is working on it. A short, true message on time keeps trust.",
+      "payload": {
+        "prompt": "It is 14:30, and you promised an update for now. The problem is not solved, and there is no news. What do you do?",
+        "options": [
+          "Post that it is solved, because it nearly is",
+          "Post: still working on it, next update at 15:00",
+          "Post nothing until there is something new to say"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "mc_s43_0003",
+      "type": "multipleChoice",
+      "unitId": "s43",
+      "concepts": [
+        "change-timeline"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "TechCrunch: Microsoft Teams outage (expired certificate)",
+          "url": "https://techcrunch.com/2020/02/03/microsoft-teams-has-been-down-this-morning/amp/"
+        }
+      ],
+      "explanation": "An exact time and no change by people hint at a date that was reached. Too many visitors rarely start at 00:00 sharp and break secure connections only.",
+      "payload": {
+        "prompt": "At exactly 00:00, all secure connections start to fail. There was no release and no new setting for a week. Which guess fits best?",
+        "options": [
+          "A certificate is no longer valid",
+          "Too many customers came at the same second",
+          "A new version of the app has a mistake"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s43_0004",
+      "type": "multipleChoice",
+      "unitId": "s43",
+      "concepts": [
+        "graceful-degradation"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Addressing Cascading Failures",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        }
+      ],
+      "explanation": "The tips can wait a day. The other two are why patients need the site today.",
+      "payload": {
+        "prompt": "Your clinic site is overloaded. Which part should it refuse first?",
+        "options": [
+          "Reading your test results",
+          "The health tips of the week",
+          "Booking an urgent appointment"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "mc_s43_0005",
+      "type": "multipleChoice",
+      "unitId": "s43",
+      "concepts": [
+        "postmortem"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Google SRE Workbook: Postmortem Culture",
+          "url": "https://sre.google/workbook/postmortem-culture/"
+        }
+      ],
+      "explanation": "It changes what the system allows, and it has an owner and a date. The other two depend on nobody having a bad day.",
+      "payload": {
+        "prompt": "Which action will most likely prevent the next deleted folder?",
+        "options": [
+          "We all try to be more careful from now on",
+          "Only two people can delete live folders. Ida, 20 May",
+          "Everyone reads the rules for cleaning up again"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "ord_s43_0001",
+      "type": "orderSteps",
+      "unitId": "s43",
+      "concepts": [
+        "mitigate-first"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        }
+      ],
+      "explanation": "The readers wait only for the first three steps. The rest can be done with care.",
+      "payload": {
+        "prompt": "The library app is down. Put the steps in a good order.",
+        "items": [
+          "Check that readers can open books again",
+          "Switch off the part that fails",
+          "Find the cause in the saved logs",
+          "Repair the part and switch it on again",
+          "See how many readers are affected"
+        ],
+        "correctOrder": [
+          4,
+          1,
+          0,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "po_s43_0001",
+      "type": "predictOutput",
+      "unitId": "s43",
+      "concepts": [
+        "graceful-degradation"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Addressing Cascading Failures",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        }
+      ],
+      "explanation": "With a load under 80, everyone gets in. From 80 up, only requests for the score do.",
+      "payload": {
+        "code": [
+          "function accept(load, page) {",
+          "  if (load < 80) return true;",
+          "  return page === \"score\";",
+          "}",
+          "console.log(accept(50, \"photos\"),",
+          "  accept(95, \"photos\"),",
+          "  accept(95, \"score\"));"
+        ],
+        "options": [
+          "true false false",
+          "false false true",
+          "true false true",
+          "true true true"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "rq_s43_0001",
+      "type": "runQuery",
+      "unitId": "s43",
+      "concepts": [
+        "change-timeline"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        }
+      ],
+      "explanation": "The setting from 14:05 is on top, two minutes before the first failure. Test that one first, then go down the list.",
+      "payload": {
+        "prompt": "The first booking failed at 14:07. Show the changes before that, latest first. DESC sorts from high to low.",
+        "tables": [
+          {
+            "name": "changes",
+            "columns": [
+              "time",
+              "what"
+            ],
+            "rows": [
+              [
+                "13:40",
+                "new icons on the map"
+              ],
+              [
+                "14:05",
+                "setting: longest wait 3 s"
+              ],
+              [
+                "14:15",
+                "second server started"
+              ],
+              [
+                "11:30",
+                "new text on start page"
+              ],
+              [
+                "14:25",
+                "old icons put back"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT time, what",
+          "FROM changes",
+          "WHERE time {{0}}",
+          "ORDER BY time {{1}};"
+        ],
+        "slots": [
+          {
+            "options": [
+              "< '14:07'",
+              "> '14:07'"
+            ]
+          },
+          {
+            "options": [
+              "DESC",
+              "ASC"
+            ]
+          }
+        ],
+        "answer": [
+          0,
+          0
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "time",
+              "what"
+            ],
+            "rows": [
+              [
+                "14:05",
+                "setting: longest wait 3 s"
+              ],
+              [
+                "13:40",
+                "new icons on the map"
+              ],
+              [
+                "11:30",
+                "new text on start page"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "time",
+              "what"
+            ],
+            "rows": [
+              [
+                "11:30",
+                "new text on start page"
+              ],
+              [
+                "13:40",
+                "new icons on the map"
+              ],
+              [
+                "14:05",
+                "setting: longest wait 3 s"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "time",
+              "what"
+            ],
+            "rows": [
+              [
+                "14:25",
+                "old icons put back"
+              ],
+              [
+                "14:15",
+                "second server started"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "time",
+              "what"
+            ],
+            "rows": [
+              [
+                "14:15",
+                "second server started"
+              ],
+              [
+                "14:25",
+                "old icons put back"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s43_0002",
+      "type": "runQuery",
+      "unitId": "s43",
+      "concepts": [
+        "mitigate-first"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        }
+      ],
+      "explanation": "One minute before the trouble, someone set the limit for logins to 100 at a time. That is the first suspect.",
+      "payload": {
+        "prompt": "What changed shortly before 18:44? Show the changes before that time, latest first.",
+        "tables": [
+          {
+            "name": "changes",
+            "columns": [
+              "time",
+              "what"
+            ],
+            "rows": [
+              [
+                "18:43",
+                "login setting: 100 at a time, was 1000"
+              ],
+              [
+                "18:49",
+                "a second server started"
+              ],
+              [
+                "15:10",
+                "new class photos"
+              ],
+              [
+                "09:00",
+                "new prices"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT time, what",
+          "FROM changes",
+          "WHERE time {{0}}",
+          "ORDER BY time {{1}};"
+        ],
+        "slots": [
+          {
+            "options": [
+              "< '18:44'",
+              "> '18:44'"
+            ]
+          },
+          {
+            "options": [
+              "ASC",
+              "DESC"
+            ]
+          }
+        ],
+        "answer": [
+          0,
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "time",
+              "what"
+            ],
+            "rows": [
+              [
+                "09:00",
+                "new prices"
+              ],
+              [
+                "15:10",
+                "new class photos"
+              ],
+              [
+                "18:43",
+                "login setting: 100 at a time, was 1000"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "time",
+              "what"
+            ],
+            "rows": [
+              [
+                "18:43",
+                "login setting: 100 at a time, was 1000"
+              ],
+              [
+                "15:10",
+                "new class photos"
+              ],
+              [
+                "09:00",
+                "new prices"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "time",
+              "what"
+            ],
+            "rows": [
+              [
+                "18:49",
+                "a second server started"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "time",
+              "what"
+            ],
+            "rows": [
+              [
+                "18:49",
+                "a second server started"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s43_0001",
+      "type": "systemDesign",
+      "unitId": "s43",
+      "concepts": [
+        "mitigate-first"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        }
+      ],
+      "explanation": "Without shared notes, people can read and borrow again. Later you find out why the notes crash the app.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The app restarts every 2 minutes, and nobody can read. Tap the part to switch off for now.",
+        "nodes": [
+          {
+            "id": "r",
+            "kind": "client",
+            "label": "Readers"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Library app",
+            "detail": "restarts every 2 minutes"
+          },
+          {
+            "id": "n",
+            "kind": "service",
+            "label": "Shared notes",
+            "detail": "each use crashes the app"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "E-books",
+            "detail": "healthy"
+          },
+          {
+            "id": "l",
+            "kind": "service",
+            "label": "Loans",
+            "detail": "healthy"
+          }
+        ],
+        "rows": [
+          [
+            "r"
+          ],
+          [
+            "s"
+          ],
+          [
+            "n",
+            "d",
+            "l"
+          ]
+        ],
+        "links": [
+          {
+            "from": "r",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "n"
+          },
+          {
+            "from": "s",
+            "to": "d"
+          },
+          {
+            "from": "s",
+            "to": "l"
+          }
+        ],
+        "answerNodeIds": [
+          "n"
+        ]
+      }
+    },
+    {
+      "id": "sd_s43_0002",
+      "type": "systemDesign",
+      "unitId": "s43",
+      "concepts": [
+        "mitigate-first"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        }
+      ],
+      "explanation": "You did not need the cause to help the readers. You needed a way around the broken place.",
+      "payload": {
+        "mode": "build",
+        "prompt": "The app runs in two cities. In Oslo, every request fails, and nobody knows why. Finish the design so that readers can go on.",
+        "facts": [
+          "Bergen is healthy and has enough room",
+          "Both cities have all the books"
+        ],
+        "nodes": [
+          {
+            "id": "r",
+            "kind": "client",
+            "label": "Readers"
+          },
+          {
+            "id": "s1",
+            "label": "Decides where they go",
+            "accepted": [
+              "lb"
+            ],
+            "ifWrong": "Some readers still land in Oslo and see an error.",
+            "ifWrongBy": [
+              {
+                "component": "q",
+                "note": "The requests wait in line, and then fail in Oslo."
+              },
+              {
+                "component": "lg",
+                "note": "Useful for finding the cause. Readers still see errors."
+              }
+            ]
+          },
+          {
+            "id": "o",
+            "kind": "server",
+            "label": "Oslo",
+            "detail": "every request fails"
+          },
+          {
+            "id": "b",
+            "kind": "server",
+            "label": "Bergen",
+            "detail": "healthy"
+          }
+        ],
+        "rows": [
+          [
+            "r"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "o",
+            "b"
+          ]
+        ],
+        "links": [
+          {
+            "from": "r",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "o",
+            "dashed": true
+          },
+          {
+            "from": "s1",
+            "to": "b"
+          }
+        ],
+        "components": [
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue"
+          },
+          {
+            "id": "lg",
+            "kind": "file",
+            "label": "More logs"
+          }
+        ],
+        "path": [
+          {
+            "node": "r",
+            "note": "Open a book"
+          },
+          {
+            "node": "s1",
+            "note": "Sends nobody to Oslo for now"
+          },
+          {
+            "node": "b",
+            "note": "Answers all readers"
+          },
+          {
+            "node": "s1",
+            "note": "Oslo can be examined in peace"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s43_0003",
+      "type": "systemDesign",
+      "unitId": "s43",
+      "concepts": [
+        "incident-roles"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Managing Incidents",
+          "url": "https://sre.google/sre-book/managing-incidents/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        },
+        {
+          "label": "PagerDuty: Different roles in incident response",
+          "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/different-roles"
+        }
+      ],
+      "explanation": "Tom can go back to work at once. He does not have to answer 300 parents.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "Tom found out that only reports fail. Tap the way this news takes to the parents.",
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "user",
+            "label": "Tom, fixer"
+          },
+          {
+            "id": "l",
+            "kind": "user",
+            "label": "You, lead"
+          },
+          {
+            "id": "m",
+            "kind": "user",
+            "label": "Mia, writer"
+          },
+          {
+            "id": "s",
+            "kind": "service",
+            "label": "Status page"
+          },
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Parents"
+          }
+        ],
+        "rows": [
+          [
+            "t"
+          ],
+          [
+            "l"
+          ],
+          [
+            "m"
+          ],
+          [
+            "s"
+          ],
+          [
+            "p"
+          ]
+        ],
+        "links": [
+          {
+            "from": "t",
+            "to": "l"
+          },
+          {
+            "from": "l",
+            "to": "m"
+          },
+          {
+            "from": "m",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "p"
+          }
+        ],
+        "path": [
+          {
+            "node": "t",
+            "note": "\"Only reports fail\""
+          },
+          {
+            "node": "l",
+            "note": "Decides: tell the parents"
+          },
+          {
+            "node": "m",
+            "note": "Writes it in plain words"
+          },
+          {
+            "node": "s",
+            "note": "Shows the update, 09:20"
+          },
+          {
+            "node": "p",
+            "note": "Know that messages still work"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s43_0004",
+      "type": "systemDesign",
+      "unitId": "s43",
+      "concepts": [
+        "change-timeline"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        }
+      ],
+      "explanation": "North and South share the database and the maps, and South works. So look at what is different in the north: its setting.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Bookings fail in the north of the city only. Tap the box to look at first.",
+        "nodes": [
+          {
+            "id": "c",
+            "kind": "client",
+            "label": "Customers"
+          },
+          {
+            "id": "n",
+            "kind": "server",
+            "label": "North server",
+            "detail": "longest wait: 3 s"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "South server",
+            "detail": "longest wait: 30 s"
+          },
+          {
+            "id": "b",
+            "kind": "database",
+            "label": "Bookings",
+            "detail": "used by both"
+          },
+          {
+            "id": "m",
+            "kind": "service",
+            "label": "Map service",
+            "detail": "used by both"
+          }
+        ],
+        "rows": [
+          [
+            "c"
+          ],
+          [
+            "n",
+            "s"
+          ],
+          [
+            "b",
+            "m"
+          ]
+        ],
+        "links": [
+          {
+            "from": "c",
+            "to": "n"
+          },
+          {
+            "from": "c",
+            "to": "s"
+          },
+          {
+            "from": "n",
+            "to": "b"
+          },
+          {
+            "from": "s",
+            "to": "b"
+          },
+          {
+            "from": "n",
+            "to": "m"
+          },
+          {
+            "from": "s",
+            "to": "m"
+          }
+        ],
+        "answerNodeIds": [
+          "n"
+        ]
+      }
+    },
+    {
+      "id": "sd_s43_0005",
+      "type": "systemDesign",
+      "unitId": "s43",
+      "concepts": [
+        "graceful-degradation"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Addressing Cascading Failures",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        }
+      ],
+      "explanation": "Comments use more than half of the CPU, and fans can follow the match without them. The live score is why they come.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The server is full, and the final starts in 5 minutes. Tap the part to switch off first.",
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Sports site",
+            "detail": "CPU 98%"
+          },
+          {
+            "id": "a",
+            "kind": "item",
+            "label": "Live score",
+            "detail": "15% of the CPU"
+          },
+          {
+            "id": "c",
+            "kind": "item",
+            "label": "Comments",
+            "detail": "55% of the CPU"
+          },
+          {
+            "id": "l",
+            "kind": "item",
+            "label": "Log in",
+            "detail": "3% of the CPU"
+          },
+          {
+            "id": "t",
+            "kind": "item",
+            "label": "Match times",
+            "detail": "5% of the CPU"
+          }
+        ],
+        "rows": [
+          [
+            "s"
+          ],
+          [
+            "a",
+            "c"
+          ],
+          [
+            "l",
+            "t"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "a"
+          },
+          {
+            "from": "s",
+            "to": "c"
+          },
+          {
+            "from": "s",
+            "to": "l"
+          },
+          {
+            "from": "s",
+            "to": "t"
+          }
+        ],
+        "answerNodeIds": [
+          "c"
+        ]
+      }
+    },
+    {
+      "id": "sd_s43_0006",
+      "type": "systemDesign",
+      "unitId": "s43",
+      "concepts": [
+        "graceful-degradation"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Addressing Cascading Failures",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        }
+      ],
+      "explanation": "Two of three fans get a quick answer. Without the limit, all of them might wait for a page that never loads.",
+      "payload": {
+        "mode": "build",
+        "prompt": "1,500 requests a second arrive, and the server can answer 1,000. Finish the design.",
+        "facts": [
+          "You cannot add a server today",
+          "The live score must stay quick for those who get in"
+        ],
+        "nodes": [
+          {
+            "id": "f",
+            "kind": "client",
+            "label": "Fans"
+          },
+          {
+            "id": "s1",
+            "label": "In front of the server",
+            "accepted": [
+              "shed"
+            ],
+            "ifWrong": "The server takes on more than it can do. All answers get slow.",
+            "ifWrongBy": [
+              {
+                "component": "q",
+                "note": "500 more requests wait each second. After a minute, 30,000 are in line, for scores that are old by then."
+              },
+              {
+                "component": "bk",
+                "note": "A copy of the data. The server is as full as before."
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Sports site",
+            "detail": "at most 1,000 a second"
+          }
+        ],
+        "rows": [
+          [
+            "f"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s"
+          ]
+        ],
+        "links": [
+          {
+            "from": "f",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s"
+          }
+        ],
+        "components": [
+          {
+            "id": "bk",
+            "kind": "storage",
+            "label": "Backup"
+          },
+          {
+            "id": "shed",
+            "kind": "gateway",
+            "label": "Refuse what is too much"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Endless queue"
+          }
+        ],
+        "path": [
+          {
+            "node": "f",
+            "note": "1,500 requests in this second"
+          },
+          {
+            "node": "s1",
+            "note": "Lets 1,000 in, says 503 to 500"
+          },
+          {
+            "node": "s",
+            "note": "Answers 1,000 quickly"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s43_0007",
+      "type": "systemDesign",
+      "unitId": "s43",
+      "concepts": [
+        "postmortem"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Postmortem Culture",
+          "url": "https://sre.google/sre-book/postmortem-culture/"
+        },
+        {
+          "label": "Google SRE Workbook: Postmortem Culture",
+          "url": "https://sre.google/workbook/postmortem-culture/"
+        }
+      ],
+      "explanation": "For 70 of 110 minutes, nobody knew. An alert that rings after 3 minutes would save over an hour.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The outage took 110 minutes. Tap the part where the team can save the most time.",
+        "nodes": [
+          {
+            "id": "o",
+            "kind": "item",
+            "label": "Outage",
+            "detail": "110 minutes"
+          },
+          {
+            "id": "a",
+            "kind": "item",
+            "label": "Nobody noticed",
+            "detail": "70 minutes"
+          },
+          {
+            "id": "b",
+            "kind": "item",
+            "label": "Search for the cause",
+            "detail": "15 minutes"
+          },
+          {
+            "id": "c",
+            "kind": "item",
+            "label": "Restore the photos",
+            "detail": "25 minutes"
+          }
+        ],
+        "rows": [
+          [
+            "o"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "o",
+            "to": "a"
+          },
+          {
+            "from": "o",
+            "to": "b"
+          },
+          {
+            "from": "o",
+            "to": "c"
+          }
+        ],
+        "answerNodeIds": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "tc_s43_0001",
+      "type": "teachCard",
+      "unitId": "s43",
+      "concepts": [
+        "mitigate-first"
+      ],
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        }
+      ],
+      "payload": {
+        "title": "First help the users",
+        "body": "When an app stops working, two jobs are waiting: make it work again, and find the cause. In most outages, making it work comes first.",
+        "steps": [
+          {
+            "text": "An outage is a time when users cannot use your app. This is a good order for the work.",
+            "flow": {
+              "items": [
+                "How bad is it?",
+                "Make it work",
+                "Find the cause",
+                "Repair it for good"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "A library lends e-books. The app is down, and 50 readers a minute try to open a book. The order of your work decides how many of them fail.",
+            "chart": {
+              "kind": "bar",
+              "title": "Readers who cannot open a book",
+              "labels": [
+                "Working again in 10 min",
+                "Cause first, 90 min"
+              ],
+              "series": [
+                {
+                  "values": [
+                    500,
+                    4500
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "50 readers a minute x 10 minutes, and x 90 minutes"
+            }
+          },
+          {
+            "text": "You can often help before you know the cause. These actions are quick, but rough: each can have side effects.",
+            "table": {
+              "columns": [
+                "Action",
+                "A good fit when"
+              ],
+              "rows": [
+                [
+                  "Undo the release",
+                  "It began after a release"
+                ],
+                [
+                  "Switch a part off",
+                  "One part breaks the rest"
+                ],
+                [
+                  "Move visitors away",
+                  "One location is broken"
+                ],
+                [
+                  "Add servers",
+                  "There are too many visitors"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Some actions destroy evidence. A restart can delete what was in memory. If you can do it quickly, save the logs first.",
+            "flow": {
+              "items": [
+                "Copy the logs",
+                "Note the time",
+                "Restart",
+                "Check"
+              ],
+              "active": 0
+            }
+          },
+          {
+            "text": "Then check that users can really do their task again. The cause is still there, so the search for it starts now, with less pressure."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s43_0002",
+      "type": "teachCard",
+      "unitId": "s43",
+      "concepts": [
+        "incident-roles"
+      ],
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Managing Incidents",
+          "url": "https://sre.google/sre-book/managing-incidents/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        },
+        {
+          "label": "Atlassian Incident Management Handbook: Incident Response",
+          "url": "https://www.atlassian.com/incident-management/handbook/incident-response"
+        },
+        {
+          "label": "PagerDuty: Different roles in incident response",
+          "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/different-roles"
+        }
+      ],
+      "payload": {
+        "title": "One person leads",
+        "body": "When five people try to help at once, they can get in each other's way. So split the work: one leads, some repair, and one writes to the users.",
+        "steps": [
+          {
+            "text": "A school portal is down on report day. Three jobs. The lead decides and keeps the overview, and does not have to repair anything.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "l",
+                  "kind": "user",
+                  "label": "Lead",
+                  "detail": "decides, keeps the overview"
+                },
+                {
+                  "id": "f",
+                  "kind": "user",
+                  "label": "Fixer",
+                  "detail": "changes the system"
+                },
+                {
+                  "id": "w",
+                  "kind": "user",
+                  "label": "Writer",
+                  "detail": "informs the parents"
+                }
+              ],
+              "rows": [
+                [
+                  "l"
+                ],
+                [
+                  "f",
+                  "w"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "l",
+                  "to": "f"
+                },
+                {
+                  "from": "l",
+                  "to": "w"
+                }
+              ],
+              "active": [
+                "l"
+              ]
+            }
+          },
+          {
+            "text": "News goes through the lead. That way everyone works with the same facts.",
+            "sequence": {
+              "actors": [
+                "Fixer",
+                "Lead",
+                "Writer"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Reports fail, the rest works"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "Please post an update"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "I want to restart the server"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "Yes, go ahead"
+                }
+              ]
+            }
+          },
+          {
+            "text": "Only the fixers change the system. They say what they do, then do it, and write it down with the time. Otherwise nobody knows which change helped.",
+            "code": [
+              "09:14 Tom: restart report server",
+              "09:16 no change",
+              "09:21 Tom: undo release 88"
+            ]
+          },
+          {
+            "text": "A good update to users says what does not work, what still works, and when you will write again.",
+            "note": {
+              "label": "Status page, 09:20",
+              "text": "Parents cannot open school reports since 09:05. Timetable and messages work. We are working on it. Next update: 09:50."
+            }
+          },
+          {
+            "text": "In a small team, one person can have two jobs. Just say aloud who leads. If the lead has to go, they ask someone: \"You lead now, OK?\" and wait for the \"Yes\"."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s43_0003",
+      "type": "teachCard",
+      "unitId": "s43",
+      "concepts": [
+        "change-timeline"
+      ],
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "Atlassian Incident Management Handbook: Incident Response",
+          "url": "https://www.atlassian.com/incident-management/handbook/incident-response"
+        },
+        {
+          "label": "TechCrunch: Microsoft Teams outage (expired certificate)",
+          "url": "https://techcrunch.com/2020/02/03/microsoft-teams-has-been-down-this-morning/amp/"
+        }
+      ],
+      "payload": {
+        "title": "Ask: what is different?",
+        "body": "A system that worked yesterday often keeps working until something changes. So a list of recent changes is a good place to start.",
+        "steps": [
+          {
+            "text": "A taxi app cannot take bookings. A change is more than new code. Look at these four kinds.",
+            "table": {
+              "columns": [
+                "Change",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "Code",
+                  "A new version"
+                ],
+                [
+                  "Setting",
+                  "Longest wait: 30 s to 3 s"
+                ],
+                [
+                  "Load",
+                  "A concert ends, 9,000 calls"
+                ],
+                [
+                  "Outside",
+                  "The map service has a problem"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Write a timeline: what happened, and when. Put changes and signs of trouble in one list.",
+            "code": [
+              "13:40 new icons on the map",
+              "14:05 setting: longest wait 3 s",
+              "14:07 first failed booking",
+              "14:15 a second server is started",
+              "14:20 customers call"
+            ]
+          },
+          {
+            "text": "Now compare the times. The second server came at 14:15, after the first failure. So it did not start the problem.",
+            "chart": {
+              "kind": "line",
+              "title": "Failed bookings per minute",
+              "labels": [
+                "14:00",
+                "14:05",
+                "14:10",
+                "14:15",
+                "14:20"
+              ],
+              "xLabel": "Time",
+              "series": [
+                {
+                  "values": [
+                    0,
+                    0,
+                    22,
+                    24,
+                    23
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "\"It came just before\" makes a change a suspect. It does not prove it. Put the old setting back, and see if the failures stop.",
+            "flow": {
+              "items": [
+                "Suspect: 14:05 setting",
+                "Put 30 s back",
+                "Do the failures stop?"
+              ],
+              "active": 1
+            }
+          },
+          {
+            "text": "Sometimes nobody touched anything, and a date was reached. A certificate, the file that lets a site use a secure connection, stops being valid on a certain day."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s43_0004",
+      "type": "teachCard",
+      "unitId": "s43",
+      "concepts": [
+        "graceful-degradation"
+      ],
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Addressing Cascading Failures",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+        }
+      ],
+      "payload": {
+        "title": "Less is better than nothing",
+        "body": "When a system cannot do everything, choose what it should still do. Otherwise it may do everything badly, or stop completely.",
+        "steps": [
+          {
+            "text": "A sports site shows live scores. It is the final, and the server is full, so switch off what people need least. Offering less on purpose is called graceful degradation.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "v",
+                  "kind": "client",
+                  "label": "Fans"
+                },
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Sports site",
+                  "detail": "full"
+                },
+                {
+                  "id": "a",
+                  "kind": "item",
+                  "label": "Live score",
+                  "detail": "stays on"
+                },
+                {
+                  "id": "c",
+                  "kind": "item",
+                  "label": "Comments",
+                  "detail": "off for now"
+                },
+                {
+                  "id": "p",
+                  "kind": "item",
+                  "label": "Fan photos",
+                  "detail": "off for now"
+                }
+              ],
+              "rows": [
+                [
+                  "v"
+                ],
+                [
+                  "s"
+                ],
+                [
+                  "a",
+                  "c",
+                  "p"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "v",
+                  "to": "s"
+                },
+                {
+                  "from": "s",
+                  "to": "a"
+                }
+              ],
+              "active": [
+                "a"
+              ]
+            }
+          },
+          {
+            "text": "Sometimes that is not enough. The server can answer 1,000 requests a second, and 1,500 arrive.",
+            "chart": {
+              "kind": "bar",
+              "title": "Requests per second",
+              "labels": [
+                "Arrive",
+                "Server can answer",
+                "Too many"
+              ],
+              "series": [
+                {
+                  "values": [
+                    1500,
+                    1000,
+                    500
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "1,500 arrive - 1,000 it can answer = 500 too many"
+            }
+          },
+          {
+            "text": "If it accepts all 1,500, everything gets slower, and it may crash. So it refuses some at once, which is called load shedding. The code 503 means \"not available now\".",
+            "sequence": {
+              "actors": [
+                "Fan",
+                "Sports site"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "GET /score"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "503, try again in 20 seconds",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "GET /score (20 s later)"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "200, 2:1",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "Refuse the least important requests first. Decide on this order on a quiet day.",
+            "flow": {
+              "items": [
+                "First: fan photos",
+                "Then: comments",
+                "Last: live score"
+              ],
+              "active": 0
+            }
+          },
+          {
+            "text": "Tell people what is missing, for example \"Comments are off during the final\". And try the switches before you need them: a switch nobody has used may not work."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s43_0005",
+      "type": "teachCard",
+      "unitId": "s43",
+      "concepts": [
+        "postmortem"
+      ],
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Postmortem Culture",
+          "url": "https://sre.google/sre-book/postmortem-culture/"
+        },
+        {
+          "label": "Google SRE Workbook: Postmortem Culture",
+          "url": "https://sre.google/workbook/postmortem-culture/"
+        }
+      ],
+      "payload": {
+        "title": "Learn from it once",
+        "body": "After an outage, write a short report: what happened, who was affected, why, and what will change. It is called a postmortem.",
+        "steps": [
+          {
+            "text": "A site stores family photos. On Monday, Ben ran a cleanup and deleted the live folder instead of the test folder. Start with the facts.",
+            "code": [
+              "10:00 live folder deleted",
+              "11:10 first customer writes to us",
+              "11:25 cause found",
+              "11:50 photos back from the backup",
+              "Affected: 3,200 families"
+            ]
+          },
+          {
+            "text": "Do not stop at \"Ben made a mistake\". Ask what made it easy to make. If people are blamed, they may hide problems next time.",
+            "table": {
+              "columns": [
+                "Blame",
+                "Better question"
+              ],
+              "rows": [
+                [
+                  "Ben was careless",
+                  "Why did both folders look the same?"
+                ],
+                [
+                  "Nobody was watching",
+                  "Why was there no alert?"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Often several causes come together. Each one is a chance to change something.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "item",
+                  "label": "Names look alike",
+                  "detail": "photos, photos2"
+                },
+                {
+                  "id": "b",
+                  "kind": "item",
+                  "label": "No question",
+                  "detail": "deletes at once"
+                },
+                {
+                  "id": "c",
+                  "kind": "item",
+                  "label": "No alert",
+                  "detail": "nobody knew for 70 min"
+                },
+                {
+                  "id": "o",
+                  "kind": "item",
+                  "label": "110 minutes of outage"
+                }
+              ],
+              "rows": [
+                [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                [
+                  "o"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "o"
+                },
+                {
+                  "from": "b",
+                  "to": "o"
+                },
+                {
+                  "from": "c",
+                  "to": "o"
+                }
+              ],
+              "active": [
+                "a",
+                "b",
+                "c"
+              ]
+            }
+          },
+          {
+            "text": "Finish with a few actions. Each has one owner and a date, and you can check if it is done.",
+            "table": {
+              "columns": [
+                "Action",
+                "Owner",
+                "Until"
+              ],
+              "rows": [
+                [
+                  "Ask for the folder name before deleting",
+                  "Ben",
+                  "12 May"
+                ],
+                [
+                  "Alert when photos fail to load",
+                  "Ida",
+                  "15 May"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "\"Be more careful\" is not a useful action. People get tired and make mistakes. Change the tool, so that the same mistake is harder to make."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s43_0006",
+      "type": "teachCard",
+      "unitId": "s43",
+      "concepts": [
+        "mitigate-first"
+      ],
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        },
+        {
+          "label": "Google SRE Book: Managing Incidents",
+          "url": "https://sre.google/sre-book/managing-incidents/"
+        },
+        {
+          "label": "Google SRE Workbook: Incident Response",
+          "url": "https://sre.google/workbook/incident-response/"
+        },
+        {
+          "label": "Google SRE Book: Postmortem Culture",
+          "url": "https://sre.google/sre-book/postmortem-culture/"
+        }
+      ],
+      "payload": {
+        "title": "Ten minutes before class",
+        "body": "A site offers live evening classes. It is 18:50, and 2,000 people have a class at 19:00. An alert rings: \"70% of logins fail, since 18:44.\""
+      }
+    },
+    {
+      "id": "ttp_s43_0001",
+      "type": "tapThePart",
+      "unitId": "s43",
+      "concepts": [
+        "incident-roles"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Managing Incidents",
+          "url": "https://sre.google/sre-book/managing-incidents/"
+        }
+      ],
+      "explanation": "It has a time, an action, and a result. That is also what you need later to write down what happened.",
+      "payload": {
+        "prompt": "Tap the message that the whole team can use best.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "\"I tried some things. No idea.\"",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "\"It is still broken!!!\"",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "\"09:21 undid release 88, reports open again\"",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "\"Can somebody look at the thing?\"",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s3"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_s43_0002",
+      "type": "tapThePart",
+      "unitId": "s43",
+      "concepts": [
+        "change-timeline"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Effective Troubleshooting",
+          "url": "https://sre.google/sre-book/effective-troubleshooting/"
+        }
+      ],
+      "explanation": "The start of the problem was before these two. The text from 11:30 is unlikely, but it is possible: some changes take time to show.",
+      "payload": {
+        "prompt": "The first booking failed at 14:07. Tap every change that cannot have started the problem.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "11:30 new text on the start page",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "14:05 setting: longest wait 3 s",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "14:15 second server started",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "14:25 old icons put back",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s3",
+          "s4"
+        ],
+        "allowsMultiple": true
+      }
+    },
+    {
+      "id": "ttp_s43_0003",
+      "type": "tapThePart",
+      "unitId": "s43",
+      "concepts": [
+        "postmortem"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Postmortem Culture",
+          "url": "https://sre.google/sre-book/postmortem-culture/"
+        },
+        {
+          "label": "Google SRE Workbook: Postmortem Culture",
+          "url": "https://sre.google/workbook/postmortem-culture/"
+        }
+      ],
+      "explanation": "It judges a person, and nothing gets better. The other lines are facts that you can work with.",
+      "payload": {
+        "prompt": "Tap the sentence that does not belong in the report.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "At 10:00, the live folder was deleted.",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Ben should have paid more attention.",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "The two folder names look almost the same.",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "The first alert came from a customer, at 11:10.",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    }
+  ]
+}

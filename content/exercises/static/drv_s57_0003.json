@@ -1,0 +1,49 @@
+{
+  "id": "drv_s57_0003",
+  "type": "driveAgent",
+  "unitId": "s57",
+  "concepts": [
+    "stateless-calls"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: Working with the Messages API",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages"
+    },
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The model uses whatever you send. Choosing the right messages is the job of your code.",
+  "payload": {
+    "task": "Ben writes: \"Why does it talk about my cat? I have no cat.\"",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "loadMessages({ newest: 20 })\n1 Ana: My cat ate the leaves\n2 Ben: Is my cactus OK?"
+          }
+        ],
+        "question": "What do you fix?",
+        "choices": [
+          {
+            "text": "Tell the model in the prompt to ignore messages from other people.",
+            "reply": "Ana's messages are still sent. The model may use them again."
+          },
+          {
+            "text": "Start a new chat for Ben.",
+            "reply": "His next question loads the newest 20 messages of everyone again."
+          },
+          {
+            "text": "Load only the messages of Ben's chat, and check that it is his.",
+            "reply": "The request now holds Ben's messages. Ana's stay private."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

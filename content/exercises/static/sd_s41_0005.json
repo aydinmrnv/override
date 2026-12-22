@@ -1,0 +1,78 @@
+{
+  "id": "sd_s41_0005",
+  "type": "systemDesign",
+  "unitId": "s41",
+  "concepts": [
+    "compatible-changes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Ensuring rollback safety during deployments",
+      "url": "https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments"
+    }
+  ],
+  "explanation": "Server B reads Ben's row and finds a word it does not know. The code that reads must arrive before the code that writes.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A release is halfway, and some pages show an error. Tap the server that fails.",
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A",
+        "detail": "new, writes \"paused\""
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B",
+        "detail": "knows only active, ended"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "members",
+        "detail": "Ben: paused"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "l",
+        "to": "b"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "b",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

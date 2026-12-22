@@ -1,0 +1,73 @@
+{
+  "id": "drv_s26_0001",
+  "type": "driveAgent",
+  "unitId": "s26",
+  "concepts": [
+    "monolith"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Monolith First",
+      "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+    },
+    {
+      "label": "Martin Fowler: Microservice Trade-Offs",
+      "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+    }
+  ],
+  "explanation": "Start with one program and clean modules. Split when you can name the problem that a split solves.",
+  "payload": {
+    "task": "Two people start an app for vet clinics.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I suggest 7 services with 7 databases, so we are ready to grow."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. Splitting it later would be much harder than now.",
+            "reply": "You guess where to cut, and spend the first month on connecting 7 programs."
+          },
+          {
+            "text": "One program, with a clear module for each job.",
+            "reply": "The first version is ready in weeks. The modules show where a cut could be."
+          },
+          {
+            "text": "One program, with all of the code in a single file.",
+            "reply": "Quick for a week. Then each change can break something far away."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. A year later: 40 clinics, 2 developers, all pages fast. Shall I split it now?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, but only into 2 parts, chosen by chance.",
+            "reply": "A cut in the wrong place makes most changes harder."
+          },
+          {
+            "text": "Yes. After one year, an app should be split up.",
+            "reply": "Two people now release and watch many programs, and no user gets anything from it."
+          },
+          {
+            "text": "No. Tell me which problem a split would solve.",
+            "reply": "There is none today. You spend the time on features for the clinics."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

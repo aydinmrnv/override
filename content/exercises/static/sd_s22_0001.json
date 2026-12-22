@@ -1,0 +1,72 @@
+{
+  "id": "sd_s22_0001",
+  "type": "systemDesign",
+  "unitId": "s22",
+  "concepts": [
+    "requests-per-second"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AlgoMaster: Estimation cheatsheet",
+      "url": "https://algomaster.io/learn/system-design-interviews/estimation-cheatsheet"
+    }
+  ],
+  "explanation": "5,000,000 a day is about 58 a second. The login gets 300 / 60 = 5 a second, so bring numbers to one unit before you compare.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The three numbers use different units. Tap the part that gets the most requests per second.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phones"
+      },
+      {
+        "id": "c",
+        "kind": "cdn",
+        "label": "Pictures",
+        "detail": "20 a second"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App server",
+        "detail": "5,000,000 a day"
+      },
+      {
+        "id": "l",
+        "kind": "service",
+        "label": "Login",
+        "detail": "300 a minute"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "c",
+        "a",
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "c"
+      },
+      {
+        "from": "p",
+        "to": "a"
+      },
+      {
+        "from": "p",
+        "to": "l"
+      }
+    ],
+    "answerNodeIds": [
+      "a"
+    ]
+  }
+}

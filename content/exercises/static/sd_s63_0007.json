@@ -1,0 +1,108 @@
+{
+  "id": "sd_s63_0007",
+  "type": "systemDesign",
+  "unitId": "s63",
+  "concepts": [
+    "loops"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Looping code",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Loops"
+    },
+    {
+      "label": "MDN: Loops and iteration",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration"
+    }
+  ],
+  "explanation": "Two shirts, two rounds. After each round the loop asks if there is more to do.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "You wash 2 shirts in a loop. Tap every step in order, until you are done.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "tool",
+        "label": "Take a shirt"
+      },
+      {
+        "id": "w",
+        "kind": "tool",
+        "label": "Wash it"
+      },
+      {
+        "id": "q",
+        "kind": "tool",
+        "label": "Any shirts left?"
+      },
+      {
+        "id": "d",
+        "kind": "item",
+        "label": "Done"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "w"
+      ],
+      [
+        "q"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "q"
+      },
+      {
+        "from": "q",
+        "to": "s"
+      },
+      {
+        "from": "q",
+        "to": "d"
+      }
+    ],
+    "path": [
+      {
+        "node": "s",
+        "note": "Shirt 1"
+      },
+      {
+        "node": "w",
+        "note": "Shirt 1 is clean"
+      },
+      {
+        "node": "q",
+        "note": "Yes, one more. Go back"
+      },
+      {
+        "node": "s",
+        "note": "Shirt 2"
+      },
+      {
+        "node": "w",
+        "note": "Shirt 2 is clean"
+      },
+      {
+        "node": "q",
+        "note": "No. Leave the loop"
+      },
+      {
+        "node": "d",
+        "note": "The program goes on"
+      }
+    ]
+  }
+}

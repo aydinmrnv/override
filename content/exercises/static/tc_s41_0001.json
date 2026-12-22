@@ -1,0 +1,150 @@
+{
+  "id": "tc_s41_0001",
+  "type": "teachCard",
+  "unitId": "s41",
+  "concepts": [
+    "pipeline"
+  ],
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Continuous Integration",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html"
+    },
+    {
+      "label": "The Twelve-Factor App: Build, release, run",
+      "url": "https://12factor.net/build-release-run"
+    },
+    {
+      "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+      "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+    },
+    {
+      "label": "Martin Fowler: Eradicating Non-Determinism in Tests",
+      "url": "https://martinfowler.com/articles/nonDeterminism.html"
+    },
+    {
+      "label": "Humble and Farley, Continuous Delivery: Only build your binaries once",
+      "url": "https://www.informit.com/articles/article.aspx?p=1621865&seqNum=3"
+    }
+  ],
+  "payload": {
+    "title": "Every change takes the same road",
+    "body": "A pipeline is a fixed row of steps between your code and your users. A computer runs them for each change, and stops at the first step that fails.",
+    "steps": [
+      {
+        "text": "First the code is built: turned into one package that a server can run. Then come the checks, then the release.",
+        "flow": {
+          "items": [
+            "Build",
+            "Small tests",
+            "Big tests",
+            "Test server",
+            "Live"
+          ]
+        }
+      },
+      {
+        "text": "Put quick checks first. Most mistakes then show up in minutes, not after a long wait.",
+        "chart": {
+          "kind": "bar",
+          "title": "Minutes until a small test fails",
+          "labels": [
+            "Quick tests first",
+            "Slow tests first"
+          ],
+          "series": [
+            {
+              "values": [
+                2,
+                42
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Small tests take 2 minutes, big tests take 40"
+        }
+      },
+      {
+        "text": "Build the package once and use that same one everywhere. If you build again for live, you may release something nobody has tested.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "worker",
+              "label": "Build"
+            },
+            {
+              "id": "p",
+              "kind": "storage",
+              "label": "Package 118"
+            },
+            {
+              "id": "t",
+              "kind": "server",
+              "label": "Test server"
+            },
+            {
+              "id": "l",
+              "kind": "server",
+              "label": "Live servers"
+            }
+          ],
+          "rows": [
+            [
+              "b"
+            ],
+            [
+              "p"
+            ],
+            [
+              "t",
+              "l"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "p"
+            },
+            {
+              "from": "p",
+              "to": "t"
+            },
+            {
+              "from": "p",
+              "to": "l"
+            }
+          ],
+          "active": [
+            "p"
+          ]
+        }
+      },
+      {
+        "text": "The test server should be as close to live as you can make it: same kind of database, same kind of settings.",
+        "table": {
+          "columns": [
+            "What",
+            "Test",
+            "Live"
+          ],
+          "rows": [
+            [
+              "Database",
+              "same kind",
+              "same kind"
+            ],
+            [
+              "Data",
+              "made up",
+              "real"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Some tests fail now and then with no change in the code. People stop believing them, so repair them quickly."
+      }
+    ]
+  }
+}

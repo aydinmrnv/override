@@ -1,0 +1,175 @@
+{
+  "id": "tc_s25_0001",
+  "type": "teachCard",
+  "unitId": "s25",
+  "concepts": [
+    "consistency"
+  ],
+  "basedOn": [
+    {
+      "label": "AWS Docs: DynamoDB read consistency",
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+    },
+    {
+      "label": "Azure Docs: Consistency levels in Cosmos DB",
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+    },
+    {
+      "label": "PostgreSQL Docs: Log-Shipping Standby Servers",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+    }
+  ],
+  "payload": {
+    "title": "Old answers and new answers",
+    "body": "A forum keeps one main database and two copies, called replicas. New comments are saved in the main one. The replicas receive them a moment later and help to answer readers.",
+    "steps": [
+      {
+        "text": "Lena posts comment 8. For a moment, the three databases do not agree. What a reader sees depends on which one answers.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Forum server"
+            },
+            {
+              "id": "m",
+              "kind": "database",
+              "label": "Main",
+              "detail": "8 comments"
+            },
+            {
+              "id": "a",
+              "kind": "replica",
+              "label": "Replica A",
+              "detail": "8 comments"
+            },
+            {
+              "id": "b",
+              "kind": "replica",
+              "label": "Replica B",
+              "detail": "7 comments, behind"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "a",
+              "m",
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "a"
+            },
+            {
+              "from": "s",
+              "to": "m"
+            },
+            {
+              "from": "s",
+              "to": "b"
+            },
+            {
+              "from": "m",
+              "to": "a",
+              "dashed": true
+            },
+            {
+              "from": "m",
+              "to": "b",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "Strong consistency: after a save is confirmed, every later read shows it, or something newer. Eventual consistency: a read may be old, but if no new changes come, all copies agree in the end.",
+        "table": {
+          "columns": [
+            "Kind",
+            "Can a read be old?"
+          ],
+          "rows": [
+            [
+              "Strong",
+              "no"
+            ],
+            [
+              "Eventual",
+              "yes, for a while"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Strong reads cost more. The answer comes from the main database, or the copies must agree first. So choose for each read, not once for the whole app.",
+        "table": {
+          "columns": [
+            "Read",
+            "Choose"
+          ],
+          "rows": [
+            [
+              "Number of likes",
+              "eventual"
+            ],
+            [
+              "Is seat 14 still free?",
+              "strong"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Read your own write is a promise in between: Lena sees her own comment at once, others may see it later. One way: the page remembers the version it saved, and accepts no older answer.",
+        "sequence": {
+          "actors": [
+            "Lena's page",
+            "Server",
+            "Replica B"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "save comment"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "saved, version 8",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "show version 8 or newer"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "what do you have?"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "version 7: too old",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "A reader can also go back in time: first replica A answers with 8 comments, then replica B with 7. Sending the same reader to the same replica helps to avoid this."
+      }
+    ]
+  }
+}

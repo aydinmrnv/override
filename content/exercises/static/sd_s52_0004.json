@@ -1,0 +1,87 @@
+{
+  "id": "sd_s52_0004",
+  "type": "systemDesign",
+  "unitId": "s52",
+  "concepts": [
+    "bisect"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    }
+  ],
+  "explanation": "If the stored file has sound, upload is fine and the problem comes later. If it is silent, look earlier.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A podcast episode is silent. The recording is fine. Tap the box to check first, so that you rule out about half of the path.",
+    "nodes": [
+      {
+        "id": "r",
+        "kind": "file",
+        "label": "Recording",
+        "detail": "sound is fine"
+      },
+      {
+        "id": "u",
+        "kind": "server",
+        "label": "Upload"
+      },
+      {
+        "id": "s",
+        "kind": "storage",
+        "label": "Stored file"
+      },
+      {
+        "id": "c",
+        "kind": "worker",
+        "label": "Converter"
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Player",
+        "detail": "silent"
+      }
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "c"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "r",
+        "to": "u"
+      },
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "p"
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

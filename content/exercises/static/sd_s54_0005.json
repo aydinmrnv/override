@@ -1,0 +1,78 @@
+{
+  "id": "sd_s54_0005",
+  "type": "systemDesign",
+  "unitId": "s54",
+  "concepts": [
+    "approval-rules"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Configure permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    }
+  ],
+  "explanation": "The chat and the notes ask the agent. The access right refuses the delete, whatever the agent tries with that access.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The agent must not be able to delete the backups, even if it forgets your rule. Tap the place that makes sure.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Chat",
+        "detail": "\"please never delete\""
+      },
+      {
+        "id": "n",
+        "kind": "file",
+        "label": "Notes file",
+        "detail": "\"do not delete\""
+      },
+      {
+        "id": "k",
+        "kind": "key",
+        "label": "Backup access",
+        "detail": "agent: read only"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "c",
+        "n"
+      ],
+      [
+        "k"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "c"
+      },
+      {
+        "from": "a",
+        "to": "n"
+      },
+      {
+        "from": "a",
+        "to": "k"
+      }
+    ],
+    "answerNodeIds": [
+      "k"
+    ]
+  }
+}

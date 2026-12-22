@@ -1,0 +1,89 @@
+{
+  "id": "drv_s46_0003",
+  "type": "driveAgent",
+  "unitId": "s46",
+  "concepts": [
+    "leaked-keys"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: API keys",
+      "url": "https://docs.stripe.com/keys"
+    },
+    {
+      "label": "Vite Docs: Env Variables and Modes",
+      "url": "https://vite.dev/guide/env-and-mode"
+    },
+    {
+      "label": "GitHub Docs: Removing sensitive data from a repository",
+      "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+    },
+    {
+      "label": "Aikido: Google API keys after deletion",
+      "url": "https://www.aikido.dev/blog/google-api-keys-deletion"
+    }
+  ],
+  "explanation": "Move the work to the server, and make the exposed key useless. You need both.",
+  "payload": {
+    "task": "An invitation app sends email. Before launch, you search the built page files for keys.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "search the built files for \"sk_\""
+          },
+          {
+            "kind": "output",
+            "text": "app.js: PUBLIC_MAIL_KEY = \"sk_88...\""
+          }
+        ],
+        "question": "sk_ marks a secret key. What do you ask for?",
+        "choices": [
+          {
+            "text": "Rename it to PUBLIC_SETTING_7, so nobody knows what it is.",
+            "reply": "The value still starts with sk_ and still works."
+          },
+          {
+            "text": "Scramble the key in the page, and unscramble it before use.",
+            "reply": "The page contains the way to unscramble it. So does every copy."
+          },
+          {
+            "text": "Send email from the server, with a new key.",
+            "reply": "The page now asks your server. No key leaves it."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "server/invite.js  +18 -0"
+          },
+          {
+            "kind": "says",
+            "text": "The server sends the emails now, with a new key. I left the old key active, just in case."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Set a reminder to remove the old key after the launch party.",
+            "reply": "Strangers have the key today, not only after the party."
+          },
+          {
+            "text": "Good. A spare key is useful if the new one stops working.",
+            "reply": "Whoever copied it from the page can still send email as you."
+          },
+          {
+            "text": "Cancel the old key now.",
+            "reply": "Copies of the old key stop working, at some services after a few minutes."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

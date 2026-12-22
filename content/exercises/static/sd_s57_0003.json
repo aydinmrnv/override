@@ -1,0 +1,79 @@
+{
+  "id": "sd_s57_0003",
+  "type": "systemDesign",
+  "unitId": "s57",
+  "concepts": [
+    "sampling"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Prompt engineering",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering"
+    },
+    {
+      "label": "Claude Code Docs: Model configuration",
+      "url": "https://code.claude.com/docs/en/model-config"
+    }
+  ],
+  "explanation": "\"Latest\" can switch to a newer model without a change in your code. Pin a version, and test before you move on.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Since Monday the names are twice as long. Tap the most likely cause.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Recipe app",
+        "detail": "not changed"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server",
+        "detail": "same code and prompt"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "version: \"latest\""
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Recipes",
+        "detail": "not changed"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s"
+      ],
+      [
+        "m",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "m"
+    ]
+  }
+}

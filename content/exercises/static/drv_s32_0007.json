@@ -1,0 +1,81 @@
+{
+  "id": "drv_s32_0007",
+  "type": "driveAgent",
+  "unitId": "s32",
+  "concepts": [
+    "relational-default"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    },
+    {
+      "label": "ClickHouse: OLTP vs OLAP",
+      "url": "https://clickhouse.com/resources/engineering/oltp-vs-olap"
+    }
+  ],
+  "explanation": "Say no to a system without a need, and yes to one that solves a real problem.",
+  "payload": {
+    "task": "The app is live. The agent has two ideas.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Members can follow friends. I will add a graph database."
+          },
+          {
+            "kind": "output",
+            "text": "question on the page: whom do I follow?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, friends are links, so they need a graph database.",
+            "reply": "A third system to look after, for a list with one step."
+          },
+          {
+            "text": "A table of pairs is enough for this question.",
+            "reply": "One short query, in the database you already have."
+          },
+          {
+            "text": "Save each friend list as a file on one of the servers.",
+            "reply": "The next request goes to another server. No friends there."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Every Monday the report over all payments slows down the app."
+          },
+          {
+            "kind": "output",
+            "text": "the numbers may be one day old"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Copy the payments to an analytics database each night.",
+            "reply": "The report runs on the copy. Members notice nothing."
+          },
+          {
+            "text": "Block payments on Monday while the report is running.",
+            "reply": "New members cannot join on the busiest day."
+          },
+          {
+            "text": "Send the report on paper, so nobody needs the database.",
+            "reply": "Someone still has to add up the numbers, from the same database."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

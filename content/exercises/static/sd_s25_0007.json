@@ -1,0 +1,110 @@
+{
+  "id": "sd_s25_0007",
+  "type": "systemDesign",
+  "unitId": "s25",
+  "concepts": [
+    "distributed-ids"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: CREATE SEQUENCE",
+      "url": "https://www.postgresql.org/docs/current/sql-createsequence.html"
+    }
+  ],
+  "explanation": "Server B asks once for 1,000 numbers. The next 999 orders do not need the counter.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Server B has used its last number, 2000. A new order arrives. Tap the path until the order is saved.",
+    "facts": [
+      "The order was sent to server B"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Customer"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A",
+        "detail": "uses 1 to 1000"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B",
+        "detail": "block is used up"
+      },
+      {
+        "id": "k",
+        "kind": "key",
+        "label": "Block counter",
+        "detail": "next free: 2001"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Orders"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "k",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "a"
+      },
+      {
+        "from": "c",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "k"
+      },
+      {
+        "from": "b",
+        "to": "d"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "Sends the order to server B"
+      },
+      {
+        "node": "b",
+        "note": "Has no numbers left"
+      },
+      {
+        "node": "k",
+        "note": "Gives it 2001 to 3000"
+      },
+      {
+        "node": "b",
+        "note": "Uses 2001, keeps the rest"
+      },
+      {
+        "node": "d",
+        "note": "Saves order 2001"
+      }
+    ]
+  }
+}

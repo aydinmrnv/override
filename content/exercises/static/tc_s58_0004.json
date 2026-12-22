@@ -1,0 +1,126 @@
+{
+  "id": "tc_s58_0004",
+  "type": "teachCard",
+  "unitId": "s58",
+  "concepts": [
+    "flow-or-agent"
+  ],
+  "basedOn": [
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    }
+  ],
+  "payload": {
+    "title": "Who decides the next step?",
+    "body": "In a fixed flow, your code decides the steps. In an agent, the model decides them while it works.",
+    "steps": [
+      {
+        "text": "A flow fits when you know the steps in advance. It can still use a model for one of them.",
+        "flow": {
+          "items": [
+            "Model reads invoice",
+            "Code checks the sum",
+            "Save"
+          ]
+        }
+      },
+      {
+        "text": "An agent fits when the next step depends on what the last one found, and you cannot write the path down.",
+        "flow": {
+          "items": [
+            "Look",
+            "Decide",
+            "Try something"
+          ],
+          "loop": true
+        }
+      },
+      {
+        "text": "An agent has more chances to go wrong. Say each step is right 95 times out of 100, and one wrong step spoils the job.",
+        "chart": {
+          "kind": "bar",
+          "title": "Jobs that end well",
+          "unit": "%",
+          "labels": [
+            "1 step",
+            "5 steps",
+            "10 steps",
+            "20 steps"
+          ],
+          "series": [
+            {
+              "values": [
+                95,
+                77,
+                60,
+                36
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "0.95 multiplied by itself once per step, rounded"
+        }
+      },
+      {
+        "text": "You can mix them. A first step sorts the requests: known kinds go to a flow, and unusual ones go to an agent. This is called routing.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "Request"
+            },
+            {
+              "id": "r",
+              "kind": "gateway",
+              "label": "Sort"
+            },
+            {
+              "id": "f",
+              "kind": "server",
+              "label": "Fixed flow"
+            },
+            {
+              "id": "a",
+              "kind": "agent",
+              "label": "Agent"
+            }
+          ],
+          "rows": [
+            [
+              "c"
+            ],
+            [
+              "r"
+            ],
+            [
+              "f",
+              "a"
+            ]
+          ],
+          "links": [
+            {
+              "from": "c",
+              "to": "r"
+            },
+            {
+              "from": "r",
+              "to": "f"
+            },
+            {
+              "from": "r",
+              "to": "a"
+            }
+          ],
+          "active": [
+            "r"
+          ]
+        }
+      },
+      {
+        "text": "Start with the simplest thing that works. A flow is easier to test, and its cost is easier to predict."
+      }
+    ]
+  }
+}

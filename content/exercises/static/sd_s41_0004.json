@@ -1,0 +1,72 @@
+{
+  "id": "sd_s41_0004",
+  "type": "systemDesign",
+  "unitId": "s41",
+  "concepts": [
+    "deploy-strategies"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Kubernetes Docs: Performing a Rolling Update",
+      "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/update-intro/"
+    }
+  ],
+  "explanation": "Server B says it is not ready. The old server C is still good and keeps working until its turn.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A rolling update is halfway. Tap the server that should not get visitors yet.",
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A",
+        "detail": "new, health check: ready"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B",
+        "detail": "new, health check: not ready"
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Server C",
+        "detail": "old, health check: ready"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "l",
+        "to": "b"
+      },
+      {
+        "from": "l",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

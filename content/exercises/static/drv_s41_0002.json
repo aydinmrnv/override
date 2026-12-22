@@ -1,0 +1,45 @@
+{
+  "id": "drv_s41_0002",
+  "type": "driveAgent",
+  "unitId": "s41",
+  "concepts": [
+    "pipeline"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Eradicating Non-Determinism in Tests",
+      "url": "https://martinfowler.com/articles/nonDeterminism.html"
+    }
+  ],
+  "explanation": "Checks help only if people believe them. A random test teaches everyone to ignore red.",
+  "payload": {
+    "task": "One test fails in about 1 of 10 runs, with no change in the code.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I will add a rule: if a test fails, run it again until it is green."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Find out why this test is random, and repair it.",
+            "reply": "It depended on the clock. Now red means there is something to look at."
+          },
+          {
+            "text": "Good. A test that passes once has proved its point.",
+            "reply": "A real bug that shows up in half of the runs now gets through too."
+          },
+          {
+            "text": "Delete all tests that have ever failed without a reason.",
+            "reply": "Two of them were the only tests of the login."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

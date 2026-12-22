@@ -1,0 +1,106 @@
+{
+  "id": "sd_s32_0005",
+  "type": "systemDesign",
+  "unitId": "s32",
+  "concepts": [
+    "graph-data"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    },
+    {
+      "label": "PostgreSQL Docs: WITH Queries",
+      "url": "https://www.postgresql.org/docs/current/queries-with.html"
+    }
+  ],
+  "explanation": "Each stop is a link in the data. In a real factory, such a path can have many more steps, and its length varies.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A batch of flour is spoiled. Tap the path from the flour to the shop that must be warned.",
+    "nodes": [
+      {
+        "id": "f",
+        "kind": "item",
+        "label": "Flour, batch 7"
+      },
+      {
+        "id": "d",
+        "kind": "item",
+        "label": "Dough 31",
+        "detail": "made with batch 7"
+      },
+      {
+        "id": "e",
+        "kind": "item",
+        "label": "Dough 32",
+        "detail": "made with batch 8"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "Bread 88",
+        "detail": "made from dough 31 and 32"
+      },
+      {
+        "id": "s",
+        "kind": "user",
+        "label": "Shop in Rome",
+        "detail": "sold bread 88"
+      }
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "d",
+        "e"
+      ],
+      [
+        "c"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "f",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "c"
+      },
+      {
+        "from": "e",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "s"
+      }
+    ],
+    "path": [
+      {
+        "node": "f",
+        "note": "This batch is spoiled"
+      },
+      {
+        "node": "d",
+        "note": "Used batch 7"
+      },
+      {
+        "node": "c",
+        "note": "Made from dough 31"
+      },
+      {
+        "node": "s",
+        "note": "Must take bread 88 off the shelf"
+      }
+    ]
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "id": "sd_s48_0011",
+  "type": "systemDesign",
+  "unitId": "s48",
+  "concepts": [
+    "xss"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: Cross-Site Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "MDN: Cross-site request forgery (CSRF)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF"
+    },
+    {
+      "label": "OWASP: Cross Site Scripting Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Check the request when it comes in, and escape the text when it goes out.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the path of a comment, from the form to the reader.",
+    "facts": [
+      "Other sites may try to send the form",
+      "Comments are stored as they were typed"
+    ],
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "client",
+        "label": "Writer's browser"
+      },
+      {
+        "id": "s1",
+        "label": "Before saving",
+        "accepted": [
+          "token"
+        ],
+        "ifWrong": "Another site can post comments in the name of your members.",
+        "ifWrongBy": [
+          {
+            "component": "esc",
+            "note": "The text gets changed, but nobody asks who made the form."
+          },
+          {
+            "component": "cdn",
+            "note": "It passes the form on. It does not know if the member wanted it."
+          },
+          {
+            "component": "pass",
+            "note": "The member is already logged in, so no password is asked."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "comments"
+      },
+      {
+        "id": "s2",
+        "label": "Before showing",
+        "accepted": [
+          "esc"
+        ],
+        "ifWrong": "Code in a comment runs in the browser of each reader.",
+        "ifWrongBy": [
+          {
+            "component": "token",
+            "note": "The form was checked long ago. The text can still contain code."
+          },
+          {
+            "component": "cdn",
+            "note": "The harmful comment now arrives faster."
+          },
+          {
+            "component": "pass",
+            "note": "The reader did log in properly. The code runs anyway."
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Reader's browser"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "d"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "r"
+      }
+    ],
+    "components": [
+      {
+        "id": "pass",
+        "kind": "gateway",
+        "label": "Longer passwords"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "esc",
+        "kind": "tool",
+        "label": "Escape the text"
+      },
+      {
+        "id": "token",
+        "kind": "gateway",
+        "label": "Token from our form?"
+      }
+    ],
+    "path": [
+      {
+        "node": "w",
+        "note": "Sends a comment"
+      },
+      {
+        "node": "s1",
+        "note": "The token fits: it is our form"
+      },
+      {
+        "node": "d",
+        "note": "Stores the text as typed"
+      },
+      {
+        "node": "s2",
+        "note": "< becomes &lt;"
+      },
+      {
+        "node": "r",
+        "note": "Sees text, and nothing runs"
+      }
+    ]
+  }
+}

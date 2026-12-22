@@ -1,0 +1,30 @@
+{
+  "id": "ttl_s47_0001",
+  "type": "tapTheLine",
+  "unitId": "s47",
+  "concepts": [
+    "password-reset"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP: Forgot Password",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "A stranger can request a reset for Ana with their own address as host. Ana's email would then link to the stranger's site.",
+  "payload": {
+    "prompt": "This code sends the reset link. Tap the line that trusts something from the sender of the request.",
+    "code": [
+      "const token = longRandomValue();",
+      "await saveHash(person, token);",
+      "const site = req.headers.host;",
+      "const link = site + \"/reset/\" + token;",
+      "await sendEmail(person, link);"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

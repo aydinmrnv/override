@@ -1,0 +1,73 @@
+{
+  "id": "drv_s51_0002",
+  "type": "driveAgent",
+  "unitId": "s51",
+  "concepts": [
+    "design-options"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "GitHub Blog: Spec-driven development with AI",
+      "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/"
+    },
+    {
+      "label": "AWS Well-Architected: Understanding trade-offs",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel-understanding-tradeoffs.html"
+    }
+  ],
+  "explanation": "Useful options differ in how they work, not only in the product they use.",
+  "payload": {
+    "task": "Volunteers run 300 weather stations. Their website shows a chart per region. Making one takes 8 seconds.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The best design is to calculate each chart when someone opens the page."
+          }
+        ],
+        "question": "What do you ask?",
+        "choices": [
+          {
+            "text": "Is that really the best design for our weather website, or are you not sure?",
+            "reply": "It says yes and repeats its reasons. You still see one design."
+          },
+          {
+            "text": "Which design do most websites use?",
+            "reply": "It names a popular one. Your 8 seconds and your visitors were not part of the question."
+          },
+          {
+            "text": "Show me a second design that works differently, with trade-offs for both.",
+            "reply": "It adds B: prepare the charts every hour. Now there is something to compare."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Option A: calculate in a MySQL database. Option B: calculate in a PostgreSQL database."
+          }
+        ],
+        "question": "Are these two options?",
+        "choices": [
+          {
+            "text": "Yes. Take the one that is more popular.",
+            "reply": "Visitors still wait 8 seconds for a chart."
+          },
+          {
+            "text": "Same idea twice. One of them should prepare charts ahead of time.",
+            "reply": "Now they differ where it matters: when the 8 seconds of work are done."
+          },
+          {
+            "text": "Yes. Compare the two databases in detail, with speed, price, and history.",
+            "reply": "You get a long comparison. Visitors wait 8 seconds either way."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

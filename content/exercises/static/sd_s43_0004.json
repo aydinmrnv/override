@@ -1,0 +1,93 @@
+{
+  "id": "sd_s43_0004",
+  "type": "systemDesign",
+  "unitId": "s43",
+  "concepts": [
+    "change-timeline"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Effective Troubleshooting",
+      "url": "https://sre.google/sre-book/effective-troubleshooting/"
+    }
+  ],
+  "explanation": "North and South share the database and the maps, and South works. So look at what is different in the north: its setting.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Bookings fail in the north of the city only. Tap the box to look at first.",
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Customers"
+      },
+      {
+        "id": "n",
+        "kind": "server",
+        "label": "North server",
+        "detail": "longest wait: 3 s"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "South server",
+        "detail": "longest wait: 30 s"
+      },
+      {
+        "id": "b",
+        "kind": "database",
+        "label": "Bookings",
+        "detail": "used by both"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Map service",
+        "detail": "used by both"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "n",
+        "s"
+      ],
+      [
+        "b",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "n"
+      },
+      {
+        "from": "c",
+        "to": "s"
+      },
+      {
+        "from": "n",
+        "to": "b"
+      },
+      {
+        "from": "s",
+        "to": "b"
+      },
+      {
+        "from": "n",
+        "to": "m"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "n"
+    ]
+  }
+}

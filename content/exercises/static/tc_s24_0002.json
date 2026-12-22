@@ -1,0 +1,122 @@
+{
+  "id": "tc_s24_0002",
+  "type": "teachCard",
+  "unitId": "s24",
+  "concepts": [
+    "event-log"
+  ],
+  "basedOn": [
+    {
+      "label": "Apache Kafka: Introduction",
+      "url": "https://kafka.apache.org/40/getting-started/introduction/"
+    },
+    {
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+    },
+    {
+      "label": "Apache Kafka: Design",
+      "url": "https://kafka.apache.org/40/design/design/"
+    }
+  ],
+  "payload": {
+    "title": "Queue or event log?",
+    "body": "There are two common ways to keep messages. In a queue, a message is removed when it is done. In an event log, it stays, and readers remember how far they have read.",
+    "steps": [
+      {
+        "text": "Queue: a list of jobs. Each job goes to one worker, and is deleted when the work is done.",
+        "flow": {
+          "items": [
+            "Resize photo 3",
+            "Worker",
+            "Done, deleted"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Event log: new events are added at the end. Reading does not remove them, so many readers can use the same log.",
+        "table": {
+          "columns": [
+            "Position",
+            "Event"
+          ],
+          "rows": [
+            [
+              "1",
+              "sensor A: 14 degrees"
+            ],
+            [
+              "2",
+              "sensor B: 9 degrees"
+            ],
+            [
+              "3",
+              "sensor A: 15 degrees"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Each reader has its own position, the next event it will read. A slow reader does not hold up a fast one.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "l",
+              "kind": "queue",
+              "label": "Log: events 1 to 90"
+            },
+            {
+              "id": "a",
+              "kind": "service",
+              "label": "Alarm",
+              "detail": "next: 90"
+            },
+            {
+              "id": "r",
+              "kind": "service",
+              "label": "Monthly report",
+              "detail": "next: 12"
+            }
+          ],
+          "rows": [
+            [
+              "l"
+            ],
+            [
+              "a",
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "l",
+              "to": "a"
+            },
+            {
+              "from": "l",
+              "to": "r"
+            }
+          ],
+          "active": [
+            "r"
+          ]
+        }
+      },
+      {
+        "text": "Replay means: set the position back and read again. This helps after you fix a bug. But if the reader sends emails, a replay can send them all again.",
+        "flow": {
+          "items": [
+            "Bug fixed",
+            "Position back to 5",
+            "Read again from 5"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "A log does not have to keep events forever. You choose how long, for example 7 days. After that, old events are gone and cannot be replayed."
+      }
+    ]
+  }
+}

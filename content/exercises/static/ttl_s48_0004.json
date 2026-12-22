@@ -1,0 +1,30 @@
+{
+  "id": "ttl_s48_0004",
+  "type": "tapTheLine",
+  "unitId": "s48",
+  "concepts": [
+    "xss"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP: SQL Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The word is pasted into the command, so write LIKE $1 and pass the word with its % signs as a value. The number 50 is your own, so it is safe.",
+  "payload": {
+    "prompt": "This is the search in the comments. Tap the line to repair.",
+    "code": [
+      "const word = req.query.word;",
+      "const max = 50;",
+      "const w = `body LIKE '%${word}%'`;",
+      "const q = `SELECT * FROM comments",
+      "  WHERE ${w} LIMIT ${max}`;"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

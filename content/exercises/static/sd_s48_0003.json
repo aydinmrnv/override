@@ -1,0 +1,76 @@
+{
+  "id": "sd_s48_0003",
+  "type": "systemDesign",
+  "unitId": "s48",
+  "concepts": [
+    "xss"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Cross Site Scripting Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Text is fine in the database as it was typed. It becomes risky where it is put into HTML, so escape it there.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A recipe site shows comments. One comment turned the whole page bold. Tap the part that must escape the text.",
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "client",
+        "label": "Writer"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "saves what was typed"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "comments",
+        "detail": "text as typed"
+      },
+      {
+        "id": "p",
+        "kind": "file",
+        "label": "Recipe page",
+        "detail": "inserts it as HTML"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "p"
+      }
+    ],
+    "answerNodeIds": [
+      "p"
+    ]
+  }
+}

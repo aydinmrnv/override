@@ -1,0 +1,53 @@
+{
+  "id": "drv_s41_0006",
+  "type": "driveAgent",
+  "unitId": "s41",
+  "concepts": [
+    "compatible-changes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: ALTER TABLE",
+      "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
+    },
+    {
+      "label": "Martin Fowler: Parallel Change",
+      "url": "https://martinfowler.com/bliki/ParallelChange.html"
+    }
+  ],
+  "explanation": "A stricter rule comes after the last old server is gone and the old rows are filled.",
+  "payload": {
+    "task": "Every member needs a language from now on. The column is there, and today's rows are filled.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "10:00 make \"language\" required\n10:01 start replacing the 8 servers"
+          },
+          {
+            "kind": "says",
+            "text": "The new code always fills in the language."
+          }
+        ],
+        "question": "What will happen at 10:01?",
+        "choices": [
+          {
+            "text": "Sign-ups get slower, so do it at night.",
+            "reply": "At night there are fewer sign-ups, and on old servers they still fail."
+          },
+          {
+            "text": "Nothing bad. The rule is there before the new code needs it.",
+            "reply": "The old servers still save new members without a language. Each of those sign-ups fails."
+          },
+          {
+            "text": "Old servers leave it empty, so sign-ups fail. Add it last.",
+            "reply": "First all 8 servers, then fill the rows they left empty, then the rule."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

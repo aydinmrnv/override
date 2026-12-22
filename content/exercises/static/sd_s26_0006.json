@@ -1,0 +1,119 @@
+{
+  "id": "sd_s26_0006",
+  "type": "systemDesign",
+  "unitId": "s26",
+  "concepts": [
+    "api-gateway"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: API gateways",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/design/gateway"
+    },
+    {
+      "label": "microservices.io: API gateway",
+      "url": "https://microservices.io/patterns/apigateway"
+    }
+  ],
+  "explanation": "The phone knows one address. The gateway picks the service from the path.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Ana is logged in and searches for \"jazz\". Tap the path of her request.",
+    "facts": [
+      "The answer goes back the same way"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Ana's phone"
+      },
+      {
+        "id": "g",
+        "kind": "gateway",
+        "label": "API gateway"
+      },
+      {
+        "id": "s",
+        "kind": "service",
+        "label": "Search",
+        "detail": "/search"
+      },
+      {
+        "id": "e",
+        "kind": "service",
+        "label": "Episodes",
+        "detail": "/episodes"
+      },
+      {
+        "id": "x",
+        "kind": "database",
+        "label": "Search index"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "g"
+      ],
+      [
+        "s",
+        "e"
+      ],
+      [
+        "x"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "g"
+      },
+      {
+        "from": "g",
+        "to": "s"
+      },
+      {
+        "from": "g",
+        "to": "e"
+      },
+      {
+        "from": "s",
+        "to": "x"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Sends GET /search?q=jazz"
+      },
+      {
+        "node": "g",
+        "note": "Login is fine, path is /search"
+      },
+      {
+        "node": "s",
+        "note": "Gets the request"
+      },
+      {
+        "node": "x",
+        "note": "Finds 31 podcasts"
+      },
+      {
+        "node": "s",
+        "note": "Builds the answer"
+      },
+      {
+        "node": "g",
+        "note": "Passes it on"
+      },
+      {
+        "node": "p",
+        "note": "Shows 31 podcasts"
+      }
+    ]
+  }
+}

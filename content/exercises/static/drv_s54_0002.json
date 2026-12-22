@@ -1,0 +1,85 @@
+{
+  "id": "drv_s54_0002",
+  "type": "driveAgent",
+  "unitId": "s54",
+  "concepts": [
+    "sandbox"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Sandboxing",
+      "url": "https://code.claude.com/docs/en/sandboxing"
+    },
+    {
+      "label": "OpenAI Docs: Sandboxing",
+      "url": "https://learn.chatgpt.com/docs/sandboxing"
+    },
+    {
+      "label": "Claude Code Docs: Choose a sandbox environment",
+      "url": "https://code.claude.com/docs/en/sandbox-environments"
+    }
+  ],
+  "explanation": "Open the box by one named site at a time. A blocked request you did not expect is worth a look.",
+  "payload": {
+    "task": "The agent works in a sandbox on a recipe app.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "npm install"
+          },
+          {
+            "kind": "output",
+            "text": "blocked: registry.npmjs.org"
+          },
+          {
+            "kind": "says",
+            "text": "The network is blocked. Can I turn the sandbox off?"
+          }
+        ],
+        "question": "npmjs.org is the public site for JavaScript packages. What do you allow?",
+        "choices": [
+          {
+            "text": "Nothing. Write all the packages yourself instead.",
+            "reply": "Three days later it has a worse version of what already exists."
+          },
+          {
+            "text": "Yes, turn it off, the agent has to get its work done.",
+            "reply": "The install works. Now every other command runs without walls too."
+          },
+          {
+            "text": "Only this one site. The box stays on.",
+            "reply": "The packages install. Other sites are still blocked."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "npm run build\npackage \"tiny-icons\" runs a script\nblocked: upload.icon-stats.example"
+          },
+          {
+            "kind": "says",
+            "text": "One package wants to reach another site. Allow it too?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Find out what this script sends, and why.",
+            "reply": "It tries to send your settings file. This upload was blocked. You remove the package."
+          },
+          {
+            "text": "Yes, it is probably just some harmless statistics.",
+            "reply": "You do not know what it uploads. It can read the whole project."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

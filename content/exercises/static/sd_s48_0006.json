@@ -1,0 +1,134 @@
+{
+  "id": "sd_s48_0006",
+  "type": "systemDesign",
+  "unitId": "s48",
+  "concepts": [
+    "csrf"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: Cross-site request forgery (CSRF)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF"
+    },
+    {
+      "label": "OWASP: Cross-Site Request Forgery Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The cookie shows whose browser it is. The token shows that the form came from your own page.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Someone tricks members into changing their email address in a bike-sharing app. Finish the design.",
+    "facts": [
+      "The request comes from the member's own browser",
+      "The cookie is valid"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Member's browser"
+      },
+      {
+        "id": "s1",
+        "label": "Before the change",
+        "accepted": [
+          "token"
+        ],
+        "ifWrong": "The change goes through, and the member knows nothing about it.",
+        "ifWrongBy": [
+          {
+            "component": "cookie",
+            "note": "It is there. The browser added it by itself."
+          },
+          {
+            "component": "https",
+            "note": "It is encrypted. The unwanted request arrives safely."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Bike server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Members"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "cookie",
+        "kind": "gateway",
+        "label": "Is a cookie there?"
+      },
+      {
+        "id": "token",
+        "kind": "gateway",
+        "label": "Token from our own form?"
+      },
+      {
+        "id": "https",
+        "kind": "gateway",
+        "label": "Is the line encrypted?"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Sends a form from another site"
+      },
+      {
+        "node": "s1",
+        "note": "No token: refused"
+      },
+      {
+        "node": "b",
+        "note": "Sends our own form"
+      },
+      {
+        "node": "s1",
+        "note": "The token fits"
+      },
+      {
+        "node": "a",
+        "note": "Accepts the change"
+      },
+      {
+        "node": "d",
+        "note": "Saves the new address"
+      }
+    ]
+  }
+}

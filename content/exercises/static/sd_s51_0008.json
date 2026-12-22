@@ -1,0 +1,122 @@
+{
+  "id": "sd_s51_0008",
+  "type": "systemDesign",
+  "unitId": "s51",
+  "concepts": [
+    "requirements"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Range types and constraints on ranges",
+      "url": "https://www.postgresql.org/docs/current/rangetypes.html"
+    }
+  ],
+  "explanation": "The rule is part of the database, which compares each new booking with the saved ones: same room, any shared time. Of two bookings that overlap, only one gets through, even at the same moment.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Band A wants room 2 from 18:00 to 20:00, band B from 19:00 to 21:00. Both click at the same moment. Finish the design.",
+    "facts": [
+      "A room is never booked twice for the same time",
+      "Any start time, 1 to 4 hours"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Two bands"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Booking server"
+      },
+      {
+        "id": "s1",
+        "label": "Decides who gets it",
+        "accepted": [
+          "over"
+        ],
+        "ifWrong": "Both bands get the room, and both stand at the door.",
+        "ifWrongBy": [
+          {
+            "component": "start",
+            "note": "18:00 and 19:00 are different start times. Both are saved, and they share an hour."
+          },
+          {
+            "component": "look",
+            "note": "Both look at the same moment, and both see a free room. Then both save."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Bookings"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "look",
+        "kind": "server",
+        "label": "Look first, then save"
+      },
+      {
+        "id": "start",
+        "kind": "gateway",
+        "label": "Rule: unique start"
+      },
+      {
+        "id": "over",
+        "kind": "gateway",
+        "label": "Rule: no overlap"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Both click \"Book\""
+      },
+      {
+        "node": "s",
+        "note": "Tries to save both"
+      },
+      {
+        "node": "s1",
+        "note": "A is saved, B overlaps: refused"
+      },
+      {
+        "node": "s",
+        "note": "Tells B: taken, try room 3"
+      }
+    ]
+  }
+}

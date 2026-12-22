@@ -1,0 +1,110 @@
+{
+  "id": "sd_s58_0001",
+  "type": "systemDesign",
+  "unitId": "s58",
+  "concepts": [
+    "agent-loop"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Docs: How tool use works",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+    },
+    {
+      "label": "Gemini API Docs: Function calling",
+      "url": "https://ai.google.dev/gemini-api/docs/generate-content/function-calling"
+    }
+  ],
+  "explanation": "Each step goes through your loop. That is the place for checks, limits, and logs.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "The agent looks for \"Dune\" and then answers. Tap the path, starting at your loop.",
+    "facts": [
+      "Your own code runs the tools",
+      "The loop stops when no tool is asked for"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Reader"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your loop"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "t",
+        "kind": "tool",
+        "label": "find_copies"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "m",
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "s",
+        "to": "t"
+      }
+    ],
+    "path": [
+      {
+        "node": "s",
+        "note": "Has the question"
+      },
+      {
+        "node": "m",
+        "note": "Asks for find_copies"
+      },
+      {
+        "node": "s",
+        "note": "Reads what it asks for"
+      },
+      {
+        "node": "t",
+        "note": "Finds 1 copy in East"
+      },
+      {
+        "node": "s",
+        "note": "Adds the result"
+      },
+      {
+        "node": "m",
+        "note": "Writes the answer"
+      },
+      {
+        "node": "s",
+        "note": "No tool asked for: stop"
+      },
+      {
+        "node": "u",
+        "note": "\"East has one copy.\""
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "po_s57_0001",
+  "type": "predictOutput",
+  "unitId": "s57",
+  "concepts": [
+    "sampling"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Claude Docs: Glossary (tokens, temperature, context window)",
+      "url": "https://platform.claude.com/docs/en/glossary"
+    }
+  ],
+  "explanation": "10 is below 50, so \"hot\", and 60 is below 80, so \"ready\". A likely word owns more of the numbers.",
+  "payload": {
+    "code": [
+      "// n is a random number, 0 to 99",
+      "const words = [\"hot\", \"ready\", \"cold\"];",
+      "const upTo = [50, 80, 100];",
+      "function pick(n) {",
+      "  const i = upTo.findIndex(x => n < x);",
+      "  return words[i];",
+      "}",
+      "console.log(pick(10), pick(60));"
+    ],
+    "options": [
+      "hot ready",
+      "ready cold",
+      "hot cold",
+      "hot hot"
+    ],
+    "answerIndex": 0
+  }
+}

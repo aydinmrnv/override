@@ -1,0 +1,192 @@
+{
+  "id": "tc_s21_0002",
+  "type": "teachCard",
+  "unitId": "s21",
+  "concepts": [
+    "separate-database"
+  ],
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "High Scalability: 10 Common Server Setups For Your Web Application",
+      "url": "https://highscalability.com/10-common-server-setups-for-your-web-application/"
+    },
+    {
+      "label": "PostgreSQL Docs: Managing Kernel Resources",
+      "url": "https://www.postgresql.org/docs/current/kernel-resources.html"
+    },
+    {
+      "label": "OWASP: Database Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"
+    }
+  ],
+  "payload": {
+    "title": "Two programs, two machines",
+    "body": "When app and database fight for one machine, giving the database its own is a common next step. The app still needs both machines: if the database machine stops, bookings stop.",
+    "steps": [
+      {
+        "text": "A gym app runs on one server with 8 GB of memory. Nothing is free. When memory runs out, the machine gets very slow, or the system stops a program.",
+        "chart": {
+          "kind": "parts",
+          "title": "Memory on the shared server",
+          "unit": "GB",
+          "labels": [
+            "Database",
+            "App code",
+            "System"
+          ],
+          "series": [
+            {
+              "values": [
+                5,
+                2.5,
+                0.5
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Now the database moves out. Each program has its own CPU and memory, and you can make just one of the two machines bigger.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "m",
+              "kind": "client",
+              "label": "Members"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "App server"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database server"
+            }
+          ],
+          "rows": [
+            [
+              "m"
+            ],
+            [
+              "a"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "m",
+              "to": "a"
+            },
+            {
+              "from": "a",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "The app must know the new place. \"localhost\" means \"this same machine\", so that setting has to change.",
+        "code": [
+          "// before",
+          "connect(\"localhost\");",
+          "// after",
+          "connect(\"db.internal\");"
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "Put the database on a private network, which the internet cannot reach. A firewall decides who may connect: here, just the app server.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "i",
+              "kind": "client",
+              "label": "Internet"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "App server"
+            },
+            {
+              "id": "f",
+              "kind": "gateway",
+              "label": "Firewall",
+              "detail": "lets in the app server"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database server",
+              "detail": "private network"
+            }
+          ],
+          "rows": [
+            [
+              "i"
+            ],
+            [
+              "a"
+            ],
+            [
+              "f"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "i",
+              "to": "a"
+            },
+            {
+              "from": "a",
+              "to": "f"
+            },
+            {
+              "from": "f",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "f"
+          ]
+        }
+      },
+      {
+        "text": "The cost: each question to the database now travels over the network. One trip is short, but hundreds of small ones add up.",
+        "chart": {
+          "kind": "bar",
+          "title": "Travel time per page",
+          "unit": "ms",
+          "labels": [
+            "5 questions",
+            "400 questions"
+          ],
+          "series": [
+            {
+              "values": [
+                5,
+                400
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Questions x 1 ms per trip, one after another. The 1 ms is an example."
+        }
+      }
+    ]
+  }
+}

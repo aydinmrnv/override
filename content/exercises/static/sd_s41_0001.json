@@ -1,0 +1,139 @@
+{
+  "id": "sd_s41_0001",
+  "type": "systemDesign",
+  "unitId": "s41",
+  "concepts": [
+    "pipeline"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Humble and Farley, Continuous Delivery: Only build your binaries once",
+      "url": "https://www.informit.com/articles/article.aspx?p=1621865&seqNum=3"
+    }
+  ],
+  "explanation": "Build once, then move the same package from step to step.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The test server was fine, but live broke: its package was built again, with a newer library. Finish the design.",
+    "facts": [
+      "What was tested must be exactly what goes live"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "file",
+        "label": "Code change"
+      },
+      {
+        "id": "b",
+        "kind": "worker",
+        "label": "Build"
+      },
+      {
+        "id": "s1",
+        "label": "Between the steps",
+        "accepted": [
+          "store"
+        ],
+        "ifWrong": "Test and live still run different things.",
+        "ifWrongBy": [
+          {
+            "component": "again",
+            "note": "Two builds can pick up two different libraries. That is what broke live."
+          },
+          {
+            "component": "ca",
+            "note": "It speeds up pages for visitors. It does not hold packages for your servers."
+          }
+        ]
+      },
+      {
+        "id": "t",
+        "kind": "server",
+        "label": "Test server"
+      },
+      {
+        "id": "l",
+        "kind": "server",
+        "label": "Live servers"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "b"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "t",
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "t"
+      },
+      {
+        "from": "s1",
+        "to": "l"
+      }
+    ],
+    "components": [
+      {
+        "id": "ca",
+        "kind": "cache",
+        "label": "Cache for web pages"
+      },
+      {
+        "id": "store",
+        "kind": "storage",
+        "label": "Store for packages"
+      },
+      {
+        "id": "again",
+        "kind": "worker",
+        "label": "Second build"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "Someone changes the code"
+      },
+      {
+        "node": "b",
+        "note": "Builds package 118, once"
+      },
+      {
+        "node": "s1",
+        "note": "Keeps package 118"
+      },
+      {
+        "node": "t",
+        "note": "Tests package 118: all fine"
+      },
+      {
+        "node": "s1",
+        "note": "Hands out the same package"
+      },
+      {
+        "node": "l",
+        "note": "Runs package 118"
+      }
+    ]
+  }
+}

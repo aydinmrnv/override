@@ -1,0 +1,116 @@
+{
+  "id": "sd_s23_0001",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "cache-layers"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    },
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "Amazon Builders' Library: Caching challenges and strategies",
+      "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+    }
+  ],
+  "explanation": "The request stops at the first copy. The database does no work for this rider.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A rider asks for today's departures. Tap the path until a copy is found.",
+    "facts": [
+      "A request stops at the first copy it finds"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Browser",
+        "detail": "no copy"
+      },
+      {
+        "id": "c",
+        "kind": "cdn",
+        "label": "CDN",
+        "detail": "no copy"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "no copy in memory"
+      },
+      {
+        "id": "k",
+        "kind": "cache",
+        "label": "Shared cache",
+        "detail": "has a copy"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "c"
+      ],
+      [
+        "s"
+      ],
+      [
+        "k"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "k"
+      },
+      {
+        "from": "k",
+        "to": "d",
+        "dashed": true
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Has no copy, so it asks"
+      },
+      {
+        "node": "c",
+        "note": "Has no copy, passes the request on"
+      },
+      {
+        "node": "s",
+        "note": "Its memory was emptied by a restart"
+      },
+      {
+        "node": "k",
+        "note": "Has the departures, saved 20 seconds ago"
+      }
+    ]
+  }
+}

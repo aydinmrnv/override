@@ -1,0 +1,77 @@
+{
+  "id": "drv_s21_0006",
+  "type": "driveAgent",
+  "unitId": "s21",
+  "concepts": [
+    "match-part-to-symptom"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
+      "label": "Azure Architecture: Autoscaling",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/auto-scaling"
+    }
+  ],
+  "explanation": "The full part has moved from the database to the app server. When the crowd leaves, check what is still worth paying for.",
+  "payload": {
+    "task": "Stage 3. The show is over, but people stay.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "database    CPU 25%\napp server  CPU 96%\npages: 5 seconds"
+          }
+        ],
+        "question": "What do you add?",
+        "choices": [
+          {
+            "text": "A bigger database machine, to be safe tonight.",
+            "reply": "It goes from 25% to 12%. The pages still take 5 seconds."
+          },
+          {
+            "text": "A second cache next to the first one.",
+            "reply": "The database has even less to do. The app server is still full."
+          },
+          {
+            "text": "A load balancer and a second app server.",
+            "reply": "Each app server is at 48%. Pages take 0.4 seconds."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "one week later, busiest hour\n2 app servers  CPU 6% each"
+          },
+          {
+            "kind": "says",
+            "text": "Everything is quiet. Should I change anything?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Add two more servers, in case the show is repeated.",
+            "reply": "You pay for four servers, and each one is 3% busy."
+          },
+          {
+            "text": "Move everything back to one machine, database too.",
+            "reply": "A risky move that saves little. App and database share one memory again."
+          },
+          {
+            "text": "Ask if we still need two. If we keep both, it is as a spare.",
+            "reply": "Now it is a decision: a second server costs money and covers for the first."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

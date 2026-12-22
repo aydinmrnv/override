@@ -1,0 +1,79 @@
+{
+  "id": "sd_s26_0002",
+  "type": "systemDesign",
+  "unitId": "s26",
+  "concepts": [
+    "monolith"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Monolith First",
+      "url": "https://www.martinfowler.com/bliki/MonolithFirst.html"
+    },
+    {
+      "label": "Martin Fowler: Microservice Trade-Offs",
+      "url": "https://martinfowler.com/articles/microservice-trade-offs.html"
+    }
+  ],
+  "explanation": "Invoices went around the door and read the table directly. Bookings used the door and noticed nothing.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A developer changes how pet names are stored. Bookings work, but invoices break. Tap the module that must be repaired.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "Bookings",
+        "detail": "calls patients.get()"
+      },
+      {
+        "id": "i",
+        "kind": "item",
+        "label": "Invoices",
+        "detail": "reads the table: pets"
+      },
+      {
+        "id": "p",
+        "kind": "item",
+        "label": "Patients",
+        "detail": "owns the table: pets"
+      },
+      {
+        "id": "t",
+        "kind": "database",
+        "label": "Table: pets",
+        "detail": "changed today"
+      }
+    ],
+    "rows": [
+      [
+        "b",
+        "i"
+      ],
+      [
+        "p"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "p"
+      },
+      {
+        "from": "i",
+        "to": "t"
+      },
+      {
+        "from": "p",
+        "to": "t"
+      }
+    ],
+    "answerNodeIds": [
+      "i"
+    ]
+  }
+}

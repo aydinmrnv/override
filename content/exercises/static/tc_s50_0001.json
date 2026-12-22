@@ -1,0 +1,161 @@
+{
+  "id": "tc_s50_0001",
+  "type": "teachCard",
+  "unitId": "s50",
+  "concepts": [
+    "interview"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Code Docs: Prompt library",
+      "url": "https://code.claude.com/docs/en/prompt-library"
+    },
+    {
+      "label": "GitHub Blog: Spec-driven development with AI",
+      "url": "https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/"
+    }
+  ],
+  "payload": {
+    "title": "Let the agent interview you",
+    "body": "A new idea has gaps that you do not see yet. An agent can find many of them by asking you questions before it writes code.",
+    "steps": [
+      {
+        "text": "You want an app where neighbors lend each other tools. That one sentence leaves a lot open. An agent that starts now has to guess the rest.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "i",
+              "kind": "user",
+              "label": "\"Neighbors lend tools\""
+            },
+            {
+              "id": "a",
+              "kind": "agent",
+              "label": "Agent"
+            },
+            {
+              "id": "q",
+              "kind": "item",
+              "label": "Who may join?",
+              "detail": "not said"
+            },
+            {
+              "id": "r",
+              "kind": "item",
+              "label": "Who pays for damage?",
+              "detail": "not said"
+            },
+            {
+              "id": "s",
+              "kind": "item",
+              "label": "For how long?",
+              "detail": "not said"
+            }
+          ],
+          "rows": [
+            [
+              "i"
+            ],
+            [
+              "a"
+            ],
+            [
+              "q",
+              "r",
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "i",
+              "to": "a"
+            },
+            {
+              "from": "a",
+              "to": "q",
+              "dashed": true
+            },
+            {
+              "from": "a",
+              "to": "r",
+              "dashed": true
+            },
+            {
+              "from": "a",
+              "to": "s",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "q",
+            "r",
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "So ask for an interview first. Name the topics, and say what it should write at the end.",
+        "note": {
+          "label": "What you type",
+          "text": "Interview me about this idea: users, rules, and edge cases. Do not write code. When we are done, write SPEC.md."
+        }
+      },
+      {
+        "text": "An edge case is an unusual situation that the app still has to handle, such as a broken drill. The agent asks, and you decide.",
+        "sequence": {
+          "actors": [
+            "You",
+            "Agent"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Interview me first"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Who pays if a drill breaks?"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "The borrower, up to $50"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Can a loan be extended?"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Once, if nobody is waiting"
+            }
+          ]
+        }
+      },
+      {
+        "text": "Your answers go into a spec: a short file that says what to build, for whom, and why. Read it and correct it before anything is built.",
+        "flow": {
+          "items": [
+            "Idea",
+            "Questions",
+            "Your answers",
+            "Spec",
+            "Build"
+          ],
+          "active": 3
+        }
+      },
+      {
+        "text": "Save your time for questions that need your decision. The agent can look up facts about the code. If you do not know an answer yet, have it written down as an open question."
+      }
+    ]
+  }
+}

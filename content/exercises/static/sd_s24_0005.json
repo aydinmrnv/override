@@ -1,0 +1,150 @@
+{
+  "id": "sd_s24_0005",
+  "type": "systemDesign",
+  "unitId": "s24",
+  "concepts": [
+    "partition-order"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Apache Kafka: Introduction",
+      "url": "https://kafka.apache.org/40/getting-started/introduction/"
+    },
+    {
+      "label": "Confluent: Kafka partitions",
+      "url": "https://developer.confluent.io/courses/apache-kafka/partitions/"
+    },
+    {
+      "label": "Cloudera Docs: Record order and assignment",
+      "url": "https://docs.cloudera.com/runtime/7.3.4/kafka-overview/topics/kafka-overview-record-order-assignment.html"
+    },
+    {
+      "label": "Confluent: Kafka partition key",
+      "url": "https://confluent.io/learn/kafka-partition-key"
+    },
+    {
+      "label": "Apache Kafka: Design",
+      "url": "https://kafka.apache.org/40/design/design/"
+    }
+  ],
+  "explanation": "The parcel number keeps each parcel in order and spreads the work, because there are many different parcels.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Parcel events arrive in the wrong order. Choose the key that decides the partition.",
+    "facts": [
+      "The events of one parcel must stay in order",
+      "80% of all parcels go to one country"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "server",
+        "label": "Parcel service"
+      },
+      {
+        "id": "s1",
+        "label": "Decides the partition",
+        "accepted": [
+          "par"
+        ],
+        "ifWrong": "Without a key, the events of one parcel can land in different partitions.",
+        "ifWrongBy": [
+          {
+            "component": "cou",
+            "note": "80% of the events go to one partition. Its reader falls behind while the others wait."
+          },
+          {
+            "component": "typ",
+            "note": "\"packed\" and \"sent\" of the same parcel go to different partitions and can overtake each other."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "queue",
+        "label": "Partition 1"
+      },
+      {
+        "id": "b",
+        "kind": "queue",
+        "label": "Partition 2"
+      },
+      {
+        "id": "c",
+        "kind": "queue",
+        "label": "Partition 3"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "s1",
+        "to": "c"
+      }
+    ],
+    "components": [
+      {
+        "id": "par",
+        "kind": "key",
+        "label": "Key: parcel number"
+      },
+      {
+        "id": "typ",
+        "kind": "key",
+        "label": "Key: event type"
+      },
+      {
+        "id": "cou",
+        "kind": "key",
+        "label": "Key: country"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Parcel 7: \"packed\""
+      },
+      {
+        "node": "s1",
+        "note": "Key 7 belongs to partition 1"
+      },
+      {
+        "node": "a",
+        "note": "Handled first"
+      },
+      {
+        "node": "s1",
+        "note": "\"sent\" has key 7 too"
+      },
+      {
+        "node": "a",
+        "note": "Handled second, in order"
+      }
+    ]
+  }
+}

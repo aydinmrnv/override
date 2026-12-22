@@ -1,0 +1,76 @@
+{
+  "id": "sd_s41_0006",
+  "type": "systemDesign",
+  "unitId": "s41",
+  "concepts": [
+    "rollback"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Automating safe, hands-off deployments",
+      "url": "https://builder.aws.com/content/3ErTKQOTKc5NIw031UePBPxTQ6I/automating-safe-hands-off-deployments"
+    },
+    {
+      "label": "AWS Well-Architected: Identify key performance indicators",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/ops_observability_identify_kpis.html"
+    }
+  ],
+  "explanation": "No errors, quick pages, and hardly any bookings. Something stops people, and the software does not see it as an error.",
+  "payload": {
+    "mode": "find",
+    "prompt": "10 minutes after a release of a hotel app. Tap the signal that says go back.",
+    "nodes": [
+      {
+        "id": "r",
+        "kind": "server",
+        "label": "New version"
+      },
+      {
+        "id": "e",
+        "kind": "item",
+        "label": "Failed requests",
+        "detail": "0.1%, same as before"
+      },
+      {
+        "id": "p",
+        "kind": "item",
+        "label": "Page time",
+        "detail": "210 ms, was 220 ms"
+      },
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "Bookings per 10 min",
+        "detail": "6, was 80"
+      }
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "e",
+        "p",
+        "b"
+      ]
+    ],
+    "links": [
+      {
+        "from": "r",
+        "to": "e"
+      },
+      {
+        "from": "r",
+        "to": "p"
+      },
+      {
+        "from": "r",
+        "to": "b"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

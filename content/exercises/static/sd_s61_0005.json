@@ -1,0 +1,87 @@
+{
+  "id": "sd_s61_0005",
+  "type": "systemDesign",
+  "unitId": "s61",
+  "concepts": [
+    "ai-latency"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Latency optimization",
+      "url": "https://developers.openai.com/api/docs/guides/latency-optimization"
+    }
+  ],
+  "explanation": "Writing 650 tokens takes 13 of the 14 seconds. A shorter answer helps far more than a faster database.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A page with a meeting summary needs 14 seconds. Tap the part where most of the time goes.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Page"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server",
+        "detail": "0.1 s"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Notes",
+        "detail": "0.1 s"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model starts",
+        "detail": "after 0.8 s"
+      },
+      {
+        "id": "w",
+        "kind": "service",
+        "label": "Model writes",
+        "detail": "650 tokens, 13 s"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d",
+        "m"
+      ],
+      [
+        "w"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "w"
+      }
+    ],
+    "answerNodeIds": [
+      "w"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "drv_s32_0003",
+  "type": "driveAgent",
+  "unitId": "s32",
+  "concepts": [
+    "key-value"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Redis Docs: Session store",
+      "url": "https://redis.io/docs/latest/develop/use-cases/session-store/"
+    },
+    {
+      "label": "Azure Architecture: Understand data store models",
+      "url": "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+    }
+  ],
+  "explanation": "You need a key for each question you want to ask. The second list costs a little extra work on every login.",
+  "payload": {
+    "task": "User 17 lost a phone and wants to be logged out everywhere.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "2,000,000 sessions\nkey: session id\nvalue: user id, language"
+          },
+          {
+            "kind": "says",
+            "text": "I do not know which sessions belong to user 17."
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "For each user, also store a list of their session ids.",
+            "reply": "One lookup finds 3 sessions. All three are deleted."
+          },
+          {
+            "text": "Read all 2 million sessions each time and check the user.",
+            "reply": "It works, but it makes the store busy for a long time."
+          },
+          {
+            "text": "Let every session end after one minute, for all users.",
+            "reply": "User 17 is logged out. So is everyone else, every minute."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

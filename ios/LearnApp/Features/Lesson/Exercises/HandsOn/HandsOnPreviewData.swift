@@ -207,6 +207,8 @@ enum HandsOnPreviewData {
         case "query": .runQuery(query)
         case "buildPrompt": .buildThePrompt(PromptingPreviewData.buildThePrompt)
         case "pickPrompt": .pickBetterPrompt(PromptingPreviewData.pickBetterPrompt)
+        case "fill": .fillBlank(StepPreviewData.fillBlankText)
+        case "fillCode": .fillBlank(StepPreviewData.fillBlankCode)
         case "codeReview": .codeReview(ExercisePreviewData.codeReview)
         case "hallucination": .spotHallucination(PromptingPreviewData.spotHallucination)
         default: nil

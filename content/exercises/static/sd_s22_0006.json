@@ -1,0 +1,78 @@
+{
+  "id": "sd_s22_0006",
+  "type": "systemDesign",
+  "unitId": "s22",
+  "concepts": [
+    "percentiles"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/"
+    },
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    }
+  ],
+  "explanation": "Look at p99, not p50. At p50 the map service looks harmless, but its slowest 1 in 100 takes 2.9 seconds or more.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Half of all bus searches are quick, but 1 in 100 takes about 3 seconds. Tap the part that causes the slow ones.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phone"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App server",
+        "detail": "p50 20 ms, p99 40 ms"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Bus times",
+        "detail": "p50 10 ms, p99 30 ms"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Map service",
+        "detail": "p50 60 ms, p99 2,900 ms"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "a",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "m"
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "drv_s39_0005",
+  "type": "driveAgent",
+  "unitId": "s39",
+  "concepts": [
+    "launch-check"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Launch Coordination Checklist",
+      "url": "https://sre.google/sre-book/launch-checklist/"
+    },
+    {
+      "label": "Google SRE Book: Data Integrity",
+      "url": "https://sre.google/sre-book/data-integrity/"
+    }
+  ],
+  "explanation": "Walk the whole way a new user walks, on the real site, again after each fix.",
+  "payload": {
+    "task": "A dance school opens its booking site tomorrow.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "42 tests passed"
+          },
+          {
+            "kind": "says",
+            "text": "Everything works. Ready to launch!"
+          }
+        ],
+        "question": "What do you check next?",
+        "choices": [
+          {
+            "text": "Open the site on your own laptop, where you are logged in.",
+            "reply": "It looks fine. You skipped the sign-up, where the problem is."
+          },
+          {
+            "text": "Sign up on the live site, on a phone, as a new person.",
+            "reply": "The email comes. Its link starts with http://localhost:3000."
+          },
+          {
+            "text": "Run the 42 tests again, and launch if they pass once more.",
+            "reply": "42 passed again. They still ran on the agent's machine."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "email.js  +2 -1"
+          },
+          {
+            "kind": "says",
+            "text": "The link now uses the SITE_URL setting. Fixed."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. The change is very small, so launch it right away.",
+            "reply": "SITE_URL is not set on the live site. The link is now empty."
+          },
+          {
+            "text": "Ask it to look at its own change once more, then launch.",
+            "reply": "The code looks right. The missing setting is not in the code."
+          },
+          {
+            "text": "Deploy, then do the full sign-up again.",
+            "reply": "The email comes, the link opens, and the class is booked."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

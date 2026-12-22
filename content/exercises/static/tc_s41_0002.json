@@ -1,0 +1,190 @@
+{
+  "id": "tc_s41_0002",
+  "type": "teachCard",
+  "unitId": "s41",
+  "concepts": [
+    "deploy-strategies"
+  ],
+  "basedOn": [
+    {
+      "label": "Kubernetes Docs: Performing a Rolling Update",
+      "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/update-intro/"
+    },
+    {
+      "label": "Martin Fowler: Blue Green Deployment",
+      "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html"
+    },
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    }
+  ],
+  "payload": {
+    "title": "Three ways to swap versions",
+    "body": "If you stop the old version and then start the new one, nobody can use the app in between. There are three common ways to avoid that gap.",
+    "steps": [
+      {
+        "text": "Rolling: replace the servers one by one. For a few minutes, old and new versions both answer visitors.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "l",
+              "kind": "loadBalancer",
+              "label": "Load balancer"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Server A",
+              "detail": "new"
+            },
+            {
+              "id": "b",
+              "kind": "server",
+              "label": "Server B",
+              "detail": "being replaced"
+            },
+            {
+              "id": "c",
+              "kind": "server",
+              "label": "Server C",
+              "detail": "old"
+            }
+          ],
+          "rows": [
+            [
+              "l"
+            ],
+            [
+              "a",
+              "b",
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "l",
+              "to": "a"
+            },
+            {
+              "from": "l",
+              "to": "b",
+              "dashed": true
+            },
+            {
+              "from": "l",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "Before a new server gets visitors, a health check asks: are you ready? If it says no, the visitors go to the others.",
+        "sequence": {
+          "actors": [
+            "Load balancer",
+            "Server B"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Are you ready?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Not yet",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Are you ready?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Yes",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Blue-green: keep two full sets of servers. Test the new set, then switch all visitors to it. To go back, switch again.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "l",
+              "kind": "loadBalancer",
+              "label": "Switch"
+            },
+            {
+              "id": "b",
+              "kind": "server",
+              "label": "Blue set",
+              "detail": "old, still running"
+            },
+            {
+              "id": "g",
+              "kind": "server",
+              "label": "Green set",
+              "detail": "new"
+            }
+          ],
+          "rows": [
+            [
+              "l"
+            ],
+            [
+              "b",
+              "g"
+            ]
+          ],
+          "links": [
+            {
+              "from": "l",
+              "to": "b",
+              "dashed": true
+            },
+            {
+              "from": "l",
+              "to": "g"
+            }
+          ],
+          "active": [
+            "g"
+          ]
+        }
+      },
+      {
+        "text": "Canary: send a small share of visitors to the new version. Compare it with the old one before you go on.",
+        "chart": {
+          "kind": "bar",
+          "title": "Failed requests",
+          "unit": "%",
+          "labels": [
+            "Old, 95% of visitors",
+            "New, 5% of visitors"
+          ],
+          "series": [
+            {
+              "values": [
+                0.1,
+                5
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Rolling needs few extra servers, but going back takes some minutes. Blue-green goes back quickly, but needs double the servers for a while. A canary limits how many people a mistake can hurt."
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "drv_s22_0002",
+  "type": "driveAgent",
+  "unitId": "s22",
+  "concepts": [
+    "peak-load"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Managing Load",
+      "url": "https://sre.google/workbook/managing-load/"
+    },
+    {
+      "label": "AlgoMaster: Estimation cheatsheet",
+      "url": "https://algomaster.io/learn/system-design-interviews/estimation-cheatsheet"
+    }
+  ],
+  "explanation": "Users notice the busiest hour, because that is when most of them are there.",
+  "payload": {
+    "task": "The agent plans the server for the lunch app.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "1,000,000 requests a day\n= 12 a second\none server handles 40 a second"
+          },
+          {
+            "kind": "says",
+            "text": "One server is enough."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. 40 is more than three times what we need.",
+            "reply": "At 12:05 the orders stop. The rush was far above 40."
+          },
+          {
+            "text": "How many of them come in the busiest hour?",
+            "reply": "400,000 come from 12:00 to 13:00. That is 111 a second."
+          },
+          {
+            "text": "Take two servers, to be safe.",
+            "reply": "Together 80 a second. It still fails, just a bit later."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "So the average is 12 and the busiest hour is 111. Which number do I use?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "12, because most hours of the day are quiet.",
+            "reply": "Right for 3:00 at night. Wrong for the hour in which people order."
+          },
+          {
+            "text": "The middle of both, about 62.",
+            "reply": "Every day at noon the rush is almost twice as big as your plan."
+          },
+          {
+            "text": "111, plus some room for a day that is busier.",
+            "reply": "Noon works. For quiet hours you can switch some servers off."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

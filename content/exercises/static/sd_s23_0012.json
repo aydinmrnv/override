@@ -1,0 +1,177 @@
+{
+  "id": "sd_s23_0012",
+  "type": "systemDesign",
+  "unitId": "s23",
+  "concepts": [
+    "cache-stampede"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Caching challenges and strategies",
+      "url": "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies"
+    },
+    {
+      "label": "MDN: Cache-Control header",
+      "url": "https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Cache-Control"
+    },
+    {
+      "label": "Alibaba Cloud Docs: Large keys and hotkeys",
+      "url": "https://www.alibabacloud.com/help/en/redis/user-guide/identify-and-handle-large-keys-and-hotkeys/"
+    },
+    {
+      "label": "AWS: Caching best practices",
+      "url": "https://aws.amazon.com/caching/best-practices/"
+    }
+  ],
+  "explanation": "The CDN answers most fans. The lock turns the rest into one query.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the design for the score page.",
+    "facts": [
+      "Fans in 80 countries see the same page",
+      "The score may be 2 seconds old",
+      "20 servers use one shared cache"
+    ],
+    "nodes": [
+      {
+        "id": "f",
+        "kind": "client",
+        "label": "Fans"
+      },
+      {
+        "id": "s1",
+        "label": "Keeps the page for 2 s",
+        "accepted": [
+          "cdn"
+        ],
+        "ifWrong": "Two million fans reach your 20 servers.",
+        "ifWrongBy": [
+          {
+            "component": "one",
+            "note": "A lock limits rebuilds. The fans still all reach your servers."
+          },
+          {
+            "component": "wb",
+            "note": "It delays writes. Tonight's problem is reads."
+          },
+          {
+            "component": "rep",
+            "note": "It copies the database. The fans still all reach your servers."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "20 servers"
+      },
+      {
+        "id": "s2",
+        "label": "When the copy is old",
+        "accepted": [
+          "one"
+        ],
+        "ifWrong": "All servers rebuild the page in the same moment.",
+        "ifWrongBy": [
+          {
+            "component": "cdn",
+            "note": "It belongs near the fans. It does not sit between server and database."
+          },
+          {
+            "component": "wb",
+            "note": "It delays writes. The rush here is made of reads."
+          },
+          {
+            "component": "rep",
+            "note": "It takes the same rush of equal queries instead of the database."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Scores"
+      }
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "f",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Read replica"
+      },
+      {
+        "id": "one",
+        "kind": "key",
+        "label": "Lock: one rebuilds"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "wb",
+        "kind": "worker",
+        "label": "Write-behind worker"
+      }
+    ],
+    "path": [
+      {
+        "node": "f",
+        "note": "Reload the score"
+      },
+      {
+        "node": "s1",
+        "note": "Most fans get a 2 second old copy"
+      },
+      {
+        "node": "s",
+        "note": "The copy expired, a few requests arrive"
+      },
+      {
+        "node": "s2",
+        "note": "One of them may rebuild the page"
+      },
+      {
+        "node": "d",
+        "note": "Runs one query"
+      }
+    ]
+  }
+}

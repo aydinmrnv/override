@@ -1,0 +1,102 @@
+{
+  "id": "sd_s47_0004",
+  "type": "systemDesign",
+  "unitId": "s47",
+  "concepts": [
+    "second-factor"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "FIDO Alliance: Passkeys",
+      "url": "https://fidoalliance.org/passkeys/"
+    },
+    {
+      "label": "OWASP: Authentication",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: Multifactor Authentication",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html"
+    },
+    {
+      "label": "MDN: Passkeys",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Passkeys"
+    },
+    {
+      "label": "Okta: Uncloaking VoidProxy",
+      "url": "https://sec.okta.com/articles/uncloakingvoidproxy/"
+    }
+  ],
+  "explanation": "What Omar can type, he can type into the wrong page. The passkey belongs to the real address, so his device does not offer it.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Omar lands on a fake page that looks like his bank. Tap the login method that gives the fake page nothing it can use.",
+    "nodes": [
+      {
+        "id": "f",
+        "kind": "client",
+        "label": "Fake bank page"
+      },
+      {
+        "id": "p",
+        "kind": "user",
+        "label": "Password",
+        "detail": "Omar types it"
+      },
+      {
+        "id": "c",
+        "kind": "service",
+        "label": "Text message code",
+        "detail": "Omar types it"
+      },
+      {
+        "id": "a",
+        "kind": "tool",
+        "label": "Authenticator code",
+        "detail": "Omar types it"
+      },
+      {
+        "id": "k",
+        "kind": "gateway",
+        "label": "Passkey",
+        "detail": "tied to the real address"
+      }
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "p",
+        "c"
+      ],
+      [
+        "a",
+        "k"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "f"
+      },
+      {
+        "from": "c",
+        "to": "f"
+      },
+      {
+        "from": "a",
+        "to": "f"
+      },
+      {
+        "from": "k",
+        "to": "f",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "k"
+    ]
+  }
+}
