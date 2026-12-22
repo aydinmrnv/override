@@ -82,6 +82,7 @@ struct TeachSequenceView: View {
                 )
                 .frame(height: Spacing.sm)
         }
+        .frame(minHeight: Size.minTouchTarget, alignment: .bottom)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken(index))
     }

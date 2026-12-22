@@ -52,6 +52,7 @@ struct TeachChartView: View {
                         }
                         .frame(height: Spacing.sm)
                 }
+                .frame(minHeight: Size.minTouchTarget)
                 .modifier(SpokenRow(text: "\(bars[index].label): \(bars[index].text)", isMarked: isMarked))
             }
         }
