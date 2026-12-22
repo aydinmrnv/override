@@ -50,6 +50,7 @@ struct ProfileView: View {
                 .listRowBackground(LearnColor.surface)
                 ReminderSettingsSection()
                 AccountSection(presented: $account)
+                AboutSection()
                 #if DEBUG
                 TesterToolsSection()
                 #endif

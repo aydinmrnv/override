@@ -20,8 +20,17 @@ nonisolated struct AppConfig: Equatable, Sendable {
 
     var termsURL: URL? { websiteURL?.appending(path: "terms/") }
     var privacyURL: URL? { websiteURL?.appending(path: "privacy/") }
+    var supportURL: URL? { websiteURL?.appending(path: "support/") }
 
-    /// Terms of Use for the paywall: our own page when the website is set, otherwise
+    /// The version and build for Profile, for example "1.2 (34)". Nil when either is missing.
+    static func versionText(infoDictionary: [String: Any] = Bundle.main.infoDictionary ?? [:]) -> String? {
+        guard let version = infoDictionary["CFBundleShortVersionString"] as? String,
+              let build = infoDictionary["CFBundleVersion"] as? String
+        else { return nil }
+        return "\(version) (\(build))"
+    }
+
+    /// Terms of Use for the paywall and Profile: our own page when the website is set, otherwise
     /// Apple's standard EULA, so the paywall always carries a Terms link (App Review).
     var paywallTermsURL: URL { Self.paywallTermsURL(for: self) }
 
