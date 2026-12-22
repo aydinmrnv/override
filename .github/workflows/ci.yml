@@ -73,14 +73,15 @@ jobs:
           fi
           echo "content_files=$files" >> "$GITHUB_OUTPUT"
 
-  # Two jobs that build the same app and share its tests, because one job took up to 38 minutes.
+  # Two jobs that build the same app and share its tests, so that neither gets too long. On a slow
+  # runner each one takes 35 to 40 minutes, so the limit leaves room: at 40 it cancelled good runs.
   # `ios-screens` skips exactly what `ios` picks, so a new test class always runs in one of them.
   # GitHub runs at most 5 macOS jobs at a time for the whole account, so more parts would mostly
   # add waiting. To rebalance, move a class: the log prints how long each UI test took.
   ios:
     name: ${{ matrix.name }}
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
