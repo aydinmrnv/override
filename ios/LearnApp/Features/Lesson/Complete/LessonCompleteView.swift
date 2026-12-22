@@ -14,6 +14,7 @@ struct LessonCompleteView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var displayedXP: Double = 0
     @State private var displayedStreak: Double = 0
+    @State private var displayedGoal: Double = 0
     @State private var isCelebrating = false
     /// Set by a tap during the celebration. The counting views take it as their identity, so
     /// flipping it drops the running count-up and shows the final numbers at once.
@@ -22,12 +23,16 @@ struct LessonCompleteView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Spacing.md) {
+            VStack(spacing: Spacing.sm) {
                 header
                 LessonCompleteStats(summary: summary, displayedXP: displayedXP)
                     .id(isSkipped)
                 if let streak = summary.streak {
                     streakRow(streak)
+                        .id(isSkipped)
+                }
+                if let goal = summary.goal {
+                    DailyGoalStrip(progress: goal, ringFraction: displayedGoal)
                         .id(isSkipped)
                 }
                 reactionLine
@@ -82,7 +87,7 @@ struct LessonCompleteView: View {
                     .foregroundStyle(LearnColor.textSecondary)
             }
         }
-        .padding(.top, Spacing.lg)
+        .padding(.top, Spacing.sm)
     }
 
     /// Streak row (S29, item 3). Only shown when this lesson grew the streak; the flame counts
@@ -126,17 +131,21 @@ struct LessonCompleteView: View {
         guard !hasAppeared else { return }
         hasAppeared = true
         displayedStreak = Double(summary.streak?.from ?? 0)
+        displayedGoal = summary.goalFractionBefore
         let finalXP = Double(summary.xp.total)
         let finalStreak = Double(summary.streak?.to ?? 0)
+        let finalGoal = summary.goal?.fraction ?? 0
         // The sparkles show in both cases; CelebrationBurst only fades them under Reduce Motion.
         isCelebrating = true
         if reduceMotion {
             displayedXP = finalXP
             displayedStreak = finalStreak
+            displayedGoal = finalGoal
         } else {
             withAnimation(.easeOut(duration: CelebrationTiming.xpCount)) {
                 displayedXP = finalXP
                 displayedStreak = finalStreak
+                displayedGoal = finalGoal
             }
         }
         AccessibilityNotification.Announcement(announcement).post()
@@ -152,14 +161,20 @@ struct LessonCompleteView: View {
             isSkipped = true
             displayedXP = Double(summary.xp.total)
             displayedStreak = Double(summary.streak?.to ?? 0)
+            displayedGoal = summary.goal?.fraction ?? 0
         }
     }
 
-    /// "Lesson complete. 120 XP. 92 percent. Streak 8 days." (S29, A11y)
+    /// "Lesson complete. 120 XP. 92 percent. Streak 8 days. Goal done. Streak safe." (S29, A11y)
     private var announcement: String {
         var text = String(localized: "Lesson complete. \(summary.xp.total) XP. \(summary.accuracyPercent) percent.")
         if let streak = summary.streak {
             text += " " + String(localized: "Streak \(streak.to) days.")
+        }
+        if let goal = summary.goal {
+            text += " " + (goal.isMet
+                ? String(localized: "Goal done. Streak safe.")
+                : String(localized: "Today: \(goal.done) of \(goal.target) lessons") + ".")
         }
         return text
     }
@@ -193,7 +208,8 @@ private struct StreakCountText: View, Animatable {
         .dynamicTypeSize(.accessibility5)
 }
 
-private enum LessonCompletePreview {
+/// Summaries for previews and UI tests.
+enum LessonCompletePreview {
     static let perfect = LessonCompleteSummary(
         xp: XPRules.lesson(exerciseXP: [10, 10, 10, 10, 10, 10], mistakes: 0, isReplay: false),
         correctCount: 6,
@@ -201,7 +217,8 @@ private enum LessonCompletePreview {
         duration: 252,
         heartsLeft: 5,
         isReplay: false,
-        streak: .init(from: 7, to: 8)
+        streak: .init(from: 7, to: 8),
+        goal: DailyGoal(lessonsPerDay: 2).progress(lessonsDone: 2)
     )
 
     static let replay = LessonCompleteSummary(
@@ -210,6 +227,7 @@ private enum LessonCompletePreview {
         answerCount: 6,
         duration: 301,
         heartsLeft: nil,
-        isReplay: true
+        isReplay: true,
+        goal: DailyGoal(lessonsPerDay: 3).progress(lessonsDone: 1)
     )
 }

@@ -358,12 +358,13 @@ struct LessonRunnerView: View {
             lessonId: session.lesson.id, isReplay: base.isReplay, accuracy: base.accuracyPercent,
             durationSeconds: Int(base.duration), xp: base.xp.total
         ))
-        let growth = progressStore?.recordLessonCompletion(
+        let recorded = progressStore?.recordLessonCompletion(
             lessonId: session.lesson.id,
             xp: base.xp.total,
             accuracyPercent: base.accuracyPercent,
             isReplay: base.isReplay
-        ).streakGrowth
+        )
+        let growth = recorded?.streakGrowth
         if let growth {
             analytics.track(.streakExtended(length: growth.to))
             if let milestone = growth.milestone { analytics.track(.streakMilestone(length: milestone)) }
@@ -372,7 +373,8 @@ struct LessonRunnerView: View {
         completion = LessonCompleteSummary(
             session: session,
             duration: base.duration,
-            streak: growth.map { LessonCompleteSummary.StreakChange(from: $0.from, to: $0.to) }
+            streak: growth.map { LessonCompleteSummary.StreakChange(from: $0.from, to: $0.to) },
+            goal: recorded?.goalProgress
         )
     }
 
