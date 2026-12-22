@@ -30,9 +30,8 @@ struct DailyBugPastSection: View {
                     }
                     NavigationLink(value: DailyBugArchiveRoute()) {
                         Text("See all")
-                            .font(LearnFont.body)
-                            .frame(minHeight: Size.minTouchTarget)
                     }
+                    .buttonStyle(.learnText(alignment: .leading))
                 }
             } else {
                 Button(action: onLocked) {
