@@ -28,7 +28,7 @@ struct TapTheLineExerciseView: ExerciseView {
                     .font(LearnFont.callout)
                     .foregroundStyle(LearnColor.textSecondary)
             }
-            CodeBlock(item.payload.code, language: item.language.codeLanguage, mode: mode)
+            CodeBlock(item.payload.code, language: item.language.codeLanguage, mode: mode, rowMinHeight: Size.minTouchTarget)
         } answer: {
             EmptyView()
         }
