@@ -97,7 +97,7 @@ Decided 2026-12-22 (`00-decisions.md`). A plan is an ordered list of units from 
 
 ### Tags and templates: `content/plans.json`
 
-- **Units:** a `topic` (`web`, `agents`, `systemDesign`, `data`, `computerScience`, `git`) and `needs`, the units that must come earlier.
+- **Units:** a `topic` (`web`, `agents`, `systemDesign`, `data`, `computerScience`, `git`, and for units to come `operations`, `security`, `aiFeatures`) and `needs`, the units that must come earlier.
 - **Lessons:** a `level`. 1 is the basic idea and its words. 2 is using it in everyday work. 3 is the deep or tricky part.
 - **Templates:** one per goal, with units in order. `experiencedUnitIds` are the advanced units that only learners who have shipped software get.
 

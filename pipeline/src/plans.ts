@@ -7,7 +7,18 @@ import path from "node:path";
 import { z } from "zod";
 import { readAuthoredContent } from "./pack.ts";
 
-export const TOPICS = ["web", "agents", "systemDesign", "data", "computerScience", "git"] as const;
+/** The app decodes these as `PlanTopic` (ios/LearnKit/Models/Plan), so a new topic needs a case there too. */
+export const TOPICS = [
+  "web",
+  "agents",
+  "systemDesign",
+  "data",
+  "computerScience",
+  "git",
+  "operations",
+  "security",
+  "aiFeatures",
+] as const;
 export const GOALS = ["buildApp", "codeWithAgents", "designSystems", "learnFoundations"] as const;
 
 export const PlansSchema = z.strictObject({
