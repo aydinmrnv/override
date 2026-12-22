@@ -169,6 +169,9 @@ export function buildPack(content: AuthoredContent, unitId: string, version: num
       throw new Error(`Lesson ${String(lesson.id)} is not listed in unit ${unitId} (lessonIds, checkpointLessonId, bossLessonId)`);
     }
   }
+  if (!Number.isInteger(unit.order) || (unit.order as number) < 1) {
+    throw new Error(`Unit ${unitId}: order must be a whole number above 0, its place in the path`);
+  }
   const firstLessonId = Array.isArray(unit.lessonIds) ? unit.lessonIds[0] : undefined;
   if (typeof firstLessonId !== "string" || !lessons.some((l) => l.id === firstLessonId)) {
     throw new Error(`Unit ${unitId}: first lesson ${String(firstLessonId)} is not in content/lessons`);
@@ -220,6 +223,12 @@ export function bundle(content: AuthoredContent, previous: ContentManifest | und
     if (!content.units.has(String(item.unitId))) {
       throw new Error(`${String(item.id)} has unitId "${String(item.unitId)}", which is not in content/units`);
     }
+  }
+  const places = new Map<unknown, string>();
+  for (const [unitId, unit] of content.units) {
+    const taken = places.get(unit.order);
+    if (taken) throw new Error(`Units ${taken} and ${unitId} have the same order ${String(unit.order)}`);
+    places.set(unit.order, unitId);
   }
   for (const unitId of [...content.units.keys()].sort()) {
     const prior = previous?.packs.find((p) => p.unitId === unitId);

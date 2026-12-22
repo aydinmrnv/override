@@ -17,7 +17,9 @@ struct PathView: View {
     @State private var nodeToOpen: PathModel.Node?
 
     var body: some View {
-        LazyVStack(spacing: Spacing.md) {
+        // Not lazy: SwiftUI measures a lazy stack on a background thread and calls the inner
+        // `ForEach` closure there, but it is main actor only, so Swift stops the app (issue #361).
+        VStack(spacing: Spacing.md) {
             ForEach(model.units) { unit in
                 PathUnitHeader(unit: unit)
                 ForEach(Array(unit.nodes.enumerated()), id: \.element.id) { index, node in

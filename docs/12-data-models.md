@@ -19,6 +19,7 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
 ```json
 {
   "id": "t1-u2",
+  "order": 20,
   "trackId": "t1",
   "title": "Values and variables",
   "concepts": ["variables", "reassignment", "types"],
@@ -28,6 +29,8 @@ Source of truth for shapes. Backend uses zod schemas generated from/consistent w
 }
 ```
 (Verify every `basedOn` URL resolves before publishing; the pipeline checks links.)
+
+Required `order` (whole number, issue #364): the unit's place in the path, lowest first. Steps of 10 leave room for new units. Ids are names and never change when the path does, because progress is stored by lesson id. The pipeline rejects a missing or repeated `order`.
 
 Optional `freeFrom` (`"YYYY-MM-DD"`, issue #86): early access. Before that local day only paid learners can play the unit; free learners see it locked with "Free on {date}", and tapping opens the paywall (trigger `early_access`). Set it 1 to 2 weeks after the unit ships. Leave it out for units open to everyone.
 
