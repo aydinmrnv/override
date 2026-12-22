@@ -71,6 +71,34 @@ final class PlanStore {
         return result.applied
     }
 
+    /// Asks the plan AI in the chat. Nothing changes yet.
+    /// - Returns: Its answer, and the changes that `apply` would really make.
+    func propose(message: String, history: [PlanAIRequest.Turn]) async throws -> (reply: String?, changes: PlanChanges) {
+        guard let plan, let builder else { return (nil, PlanChanges()) }
+        guard let api else { throw APIError.network }
+        let response = try await api.plan(PlanAIRequest(
+            mode: .chat, plan: plan, message: String(message.prefix(Self.maxNoteCharacters)), history: history
+        ))
+        return (response.reply, builder.apply(response.changes, to: plan, limits: .chat).applied)
+    }
+
+    /// Makes the learner's own edits, or a proposal from `propose` (already cut to the chat's
+    /// limits, and with the units it needs, so it is not cut again).
+    /// - Returns: What really changed.
+    @discardableResult
+    func apply(_ changes: PlanChanges) -> PlanChanges {
+        guard let plan, let builder else { return PlanChanges() }
+        let result = builder.apply(changes, to: plan, limits: .learner)
+        if !result.applied.isEmpty { save(result.plan) }
+        return result.applied
+    }
+
+    /// Drops every change and builds the plan from its answers again.
+    func startOver() {
+        guard let answers = plan?.answers, let new = builder?.plan(for: answers), !new.units.isEmpty else { return }
+        save(new)
+    }
+
     /// Back to the normal path (onboarding starts again).
     func reset() {
         plan = nil

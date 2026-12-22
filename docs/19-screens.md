@@ -205,7 +205,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   2. A card with the reasons: the goal, the start from zero, how many lessons are optional and why, and that harder units are left out for now. Only the lines that apply.
   3. "Anything else we should know?": an optional note (300 characters), then "Adjust my plan". The AI proposes small changes (`06-ai-system.md`, Plan AI), the app checks and applies them, and lists what changed in its own words with an `AIBadge`.
   4. The units in order, with their lessons and how many are optional.
-  5. `PrimaryButton` "Continue" (Profile: "Done", and `SecondaryButton` "Answer the questions again" under the note).
+  5. `PrimaryButton` "Continue" (Profile: "Done"). In Profile, three `SecondaryButton`s take the place of the note: "Ask the AI for changes" (S39c), "Edit it myself" (S39b) and "Answer the questions again" (S3).
 - **States:** adjusting: progress row, note locked, Continue still works. Failed or offline: "That didn't work. Your plan is saved as it is, and you can try again." No plan could be made: the page is skipped.
 - **Analytics:** `onboarding_step` (step: `plan`). The note is never logged.
 
@@ -667,6 +667,18 @@ Folder `Features/Profile/`.
 - **Analytics:** none on view.
 - **A11y:** stat tiles read "Current streak, 12 days". Calendar days read "December 3, done". Gear is "Settings".
 
+### S39b. Plan editor
+- **View:** `PlanEditorView`, `PlanUnitEditor`, `PlanAddUnitsView` (push, `List`). From "Your plan" in Profile.
+- **Layout:** the units in order. "Edit" shows the handles and the delete buttons, and a swipe deletes too. The last unit can't be deleted. A tap on a unit opens its lessons, with a switch for each: off means optional, and one lesson always stays on. "Add units" lists every unit outside the plan by topic. A tap adds one, and the top of the list names everything that came with it. "Start over from my answers" asks first, then builds the plan again.
+- **Rules:** `PlanBuilder` checks every edit: a unit stays after the ones it needs, so it can move back to where it fits. Edits are saved at once.
+- **Analytics:** none.
+
+### S39c. Plan chat
+- **View:** `PlanChatView` (push). From "Your plan" in Profile.
+- **Layout:** one line that says nothing changes before Apply, the messages, a text field (300 characters) and "Send". An answer is an `AIOutputCard` with the AI's sentence or two, then the changes in the app's own words, then "Apply". Applied: "Applied to your plan". Only the newest proposal can be applied.
+- **States:** waiting: progress row, field locked. Daily limit: "That's all the AI answers for now. You can still edit the plan yourself." Failed or offline: "The AI didn't answer. Your plan is unchanged, and you can try again.", and the message stays in the field.
+- **Data:** `POST /ai/plan` in `chat` mode with up to 6 earlier messages. Leaving the screen clears the chat, and nothing of it is stored or logged.
+
 ### S39. Settings
 - **View:** `SettingsView` (push, `Form`).
 - **Sections and rows:**
@@ -943,6 +955,8 @@ Milestone codes below predate the current GitHub milestone numbers in `15-roadma
 | S36 | {dailyName} result | `DailyBugResultView` | Daily | In cover | `DAILY` |
 | S37 | {dailyName} archive | `DailyBugArchiveView` | Daily | Push | `DAILY` |
 | S38 | Profile | `ProfileView` | Profile | Tab root | M5 |
+| S39b | Plan editor | `PlanEditorView` | Profile | Push | M7 |
+| S39c | Plan chat | `PlanChatView` | Profile | Push | M7 |
 | S39 | Settings | `SettingsView` | Profile | Push | M5 (reminder rows: `DAILY`) |
 | S40 | Paywall | `PaywallView` | Money | Cover | M6 |
 | S41 | Spark store | `SparkStoreView` | Money | Sheet | `AI` |
@@ -962,7 +976,7 @@ Milestone codes below predate the current GitHub milestone numbers in `15-roadma
 | S55 | Predict What the AI Will Say | `PredictAIView` | Exercise | In runner | M4 |
 | | Notification copy | `Notifications` service | Global | System | `DAILY` (trial ending: M6) |
 
-Total: 56 screens and states (3 of them Later), plus the notification copy table.
+Total: 58 screens and states (3 of them Later), plus the notification copy table.
 
 ---
 
