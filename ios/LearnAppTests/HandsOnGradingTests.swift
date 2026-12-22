@@ -106,6 +106,7 @@ struct DriveAgentGradingTests {
     }
 }
 
+@MainActor
 struct RunQueryTests {
     private let item = HandsOnPreviewData.query
 
