@@ -256,6 +256,34 @@ final class AccessibilityAuditTests: XCTestCase {
         app.terminate()
     }
 
+    /// A worked example says where the learner is, and its button stays put between steps.
+    private func runTeachCard(largestText: Bool) {
+        let size = largestText ? "largest" : "default"
+        let app = launch(["-UITestExercise", "teach"], largestText: largestText)
+        let next = app.buttons["Next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10))
+        let frame = next.frame
+        keepScreenshot(app, name: "teach-1-\(size)")
+        next.tap()
+        XCTAssertTrue(app.buttons["Back"].waitForExistence(timeout: 5))
+        XCTAssertEqual(next.frame.midY, frame.midY, accuracy: 1)
+        audit(app, screen: "Teach card flow, \(size)")
+        keepScreenshot(app, name: "teach-2-\(size)")
+        next.tap()
+        XCTAssertTrue(app.buttons["Got it"].waitForExistence(timeout: 5))
+        audit(app, screen: "Teach card table, \(size)")
+        keepScreenshot(app, name: "teach-3-\(size)")
+        app.terminate()
+    }
+
+    func testTeachCardDefaultTextSize() {
+        runTeachCard(largestText: false)
+    }
+
+    func testTeachCardLargestTextSize() {
+        runTeachCard(largestText: true)
+    }
+
     func testQuitAlertDefaultTextSize() {
         runQuitAlert(largestText: false)
     }
