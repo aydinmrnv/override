@@ -188,7 +188,7 @@ struct LearnApp: App {
             goalMetToday: progressStore?.goalProgress.isMet ?? false,
             dailyCatchPlayedToday: dailyCatchStore.todayResult != nil,
             recentPracticeMinutes: progressStore?.recentPracticeMinutes ?? [],
-            trialEndsAt: entitlement.isTrial ? entitlement.expiresAt : nil
+            trialEndsAt: entitlement.trialConvertsAt
         )
         Task { await notifications.reschedule(state: state) }
     }

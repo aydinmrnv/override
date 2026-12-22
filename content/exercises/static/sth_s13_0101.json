@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s13",
   "concepts": [
-    "evidence"
+    "memory-model"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: JavaScript data types and data structures",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
     }
   ],
-  "explanation": "It was tested with one item. Ask for two items, and for an empty cart.",
+  "explanation": "The log shows that memory grows, not why. The cause still has to be found.",
   "payload": {
-    "task": "Is the bug fixed?",
+    "task": "Read this server log.",
     "source": [
       {
         "id": "src1",
-        "text": "Before: total shows $0",
+        "text": "08:00 memory 400 MB",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "After: total shows $42",
+        "text": "12:00 memory 900 MB",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Tested with: one item in the cart",
+        "text": "16:00 memory 1,400 MB",
         "role": "source",
         "break": true
       }
@@ -37,35 +37,39 @@
     "answer": [
       {
         "id": "a1",
-        "text": "The total now shows $42.",
-        "role": "ai",
-        "supportedBy": [
-          "src2"
-        ]
-      },
-      {
-        "id": "a2",
-        "text": "It works with any number of items.",
+        "text": "The photo upload causes it.",
         "role": "ai",
         "supportedBy": []
       },
       {
-        "id": "a3",
-        "text": "It was $0 before.",
+        "id": "a2",
+        "text": "Memory went up all day.",
         "role": "ai",
         "supportedBy": [
-          "src1"
+          "src1",
+          "src2",
+          "src3"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "It grew by 500 MB every 4 hours.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2",
+          "src3"
         ]
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a2"
+      "a1"
     ],
-    "hallucinationType": "overgeneralized",
+    "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "Works for every cart there is.",
-      "caughtLine": "Works for the one cart I tried."
+      "claim": "Case closed: it is the photos.",
+      "caughtLine": "That was a guess. The log names nobody."
     }
   }
 }

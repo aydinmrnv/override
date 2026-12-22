@@ -3,88 +3,91 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "caching"
+    "graphs"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "MIT 6.006: Breadth-First Search",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec9/"
     },
     {
-      "label": "MDN: HTTP caching",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "Look in the cache, fall back to the database, store a copy. The next request is a hit.",
+  "explanation": "Every path between the groups goes through Cleo. In a computer network, this would be a single point of failure.",
   "payload": {
-    "mode": "trace",
-    "prompt": "The cache is empty. Tap the boxes the first request visits, in order.",
-    "facts": [
-      "The server does the asking, not the cache"
-    ],
+    "mode": "find",
+    "prompt": "Tap the person who connects the two groups. Without them, Ana cannot reach Eva.",
     "nodes": [
       {
-        "id": "s",
-        "kind": "server",
-        "label": "Server"
+        "id": "a",
+        "kind": "item",
+        "label": "Ana"
+      },
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "Ben"
       },
       {
         "id": "c",
-        "kind": "cache",
-        "label": "Cache",
-        "detail": "empty"
+        "kind": "item",
+        "label": "Cleo"
       },
       {
-        "id": "db",
-        "kind": "database",
-        "label": "Database"
+        "id": "d",
+        "kind": "item",
+        "label": "Dan"
+      },
+      {
+        "id": "e",
+        "kind": "item",
+        "label": "Eva"
       }
     ],
     "rows": [
       [
-        "s"
+        "a",
+        "b"
       ],
       [
-        "c",
-        "db"
+        "c"
+      ],
+      [
+        "d",
+        "e"
       ]
     ],
     "links": [
       {
-        "from": "s",
+        "from": "a",
+        "to": "b"
+      },
+      {
+        "from": "a",
         "to": "c"
       },
       {
-        "from": "s",
-        "to": "db"
+        "from": "b",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "d"
+      },
+      {
+        "from": "c",
+        "to": "e"
+      },
+      {
+        "from": "d",
+        "to": "e"
       }
     ],
-    "path": [
-      {
-        "node": "s",
-        "note": "Needs product 42"
-      },
-      {
-        "node": "c",
-        "note": "Not here: a miss"
-      },
-      {
-        "node": "s",
-        "note": "Has to ask the source"
-      },
-      {
-        "node": "db",
-        "note": "Returns product 42"
-      },
-      {
-        "node": "s",
-        "note": "Keeps a copy for next time"
-      },
-      {
-        "node": "c",
-        "note": "Stored for 60 seconds"
-      }
+    "answerNodeIds": [
+      "c"
     ]
   }
 }

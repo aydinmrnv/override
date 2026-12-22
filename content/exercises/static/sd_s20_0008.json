@@ -1,0 +1,137 @@
+{
+  "id": "sd_s20_0008",
+  "type": "systemDesign",
+  "unitId": "s20",
+  "concepts": [
+    "design-ai-feature"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Anthropic: Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "label": "OWASP: LLM Prompt Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    }
+  ],
+  "explanation": "Your code looks up the facts and the limits. The model only puts them into words.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Your shop wants a chat where customers ask about their order. Add the part that finds the real order.",
+    "facts": [
+      "Answers must use the real order",
+      "A user may only ask about their own"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Shopper"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server",
+        "detail": "knows who asks"
+      },
+      {
+        "id": "s1",
+        "label": "Gets the facts",
+        "accepted": [
+          "tool"
+        ],
+        "ifWrong": "It has no facts, so it can only guess.",
+        "ifWrongBy": [
+          {
+            "component": "all",
+            "note": "\"Show me everyone's orders.\" And it does."
+          },
+          {
+            "component": "guess",
+            "note": "\"Your order arrives Tuesday!\" It made that up."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "AI model"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "tool",
+        "kind": "tool",
+        "label": "Order lookup, own orders"
+      },
+      {
+        "id": "all",
+        "kind": "database",
+        "label": "Full database access"
+      },
+      {
+        "id": "guess",
+        "kind": "cache",
+        "label": "Nothing, it will know"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "\"Where is my hat?\""
+      },
+      {
+        "node": "s",
+        "note": "It is Ana"
+      },
+      {
+        "node": "s1",
+        "note": "Ana's order 7: shipped today"
+      },
+      {
+        "node": "s",
+        "note": "Adds the facts to the question"
+      },
+      {
+        "node": "m",
+        "note": "\"It shipped today.\""
+      },
+      {
+        "node": "s",
+        "note": "Sends the answer"
+      }
+    ]
+  }
+}

@@ -3,56 +3,62 @@
   "type": "teachCard",
   "unitId": "s16",
   "concepts": [
-    "design-chat"
+    "idempotency"
   ],
   "basedOn": [
     {
-      "label": "MDN: Overview of HTTP",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
-    },
-    {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
       "label": "MDN Glossary: Idempotent",
       "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+    },
+    {
+      "label": "Stripe Docs: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
     }
   ],
   "payload": {
-    "title": "How a chat app works",
-    "body": "Chat has two hard parts: a message must never get lost, and it should appear at once.",
+    "title": "Safe to do twice",
+    "body": "Networks drop. Your app sends a payment, gets no answer, and tries again. Did the first one go through?",
     "steps": [
       {
-        "text": "Save first, then deliver. If delivery fails, the message is still there.",
-        "flow": {
-          "items": [
-            "Ana",
-            "Chat server",
-            "Save the message",
-            "Deliver to Ben"
+        "text": "It may have. The server charged the card, but its answer got lost. A second try charges again.",
+        "code": [
+          "POST /charge   (no reply)",
+          "POST /charge   200 OK"
+        ],
+        "highlight": [
+          0,
+          1
+        ]
+      },
+      {
+        "text": "Some actions are safe to repeat: \"set the light to on\" ends the same way every time. \"Flip the light\" does not. The safe kind is called idempotent."
+      },
+      {
+        "text": "To make a payment safe, send a unique key with it. If the server has seen the key, it returns the first result and charges nothing.",
+        "code": [
+          "POST /charge",
+          "Idempotency-Key: order-5512"
+        ]
+      },
+      {
+        "text": "The same works for messages that arrive twice: write down each id you handled, and skip an id you already have.",
+        "table": {
+          "name": "handled",
+          "columns": [
+            "message_id"
           ],
-          "active": 2
-        }
-      },
-      {
-        "text": "To show messages at once, each phone keeps one connection open. The server can then send a message without being asked."
-      },
-      {
-        "text": "With several servers, Ana and Ben may be connected to different ones. A shared channel passes messages between them.",
-        "flow": {
-          "items": [
-            "Ana",
-            "Server 1",
-            "Shared channel",
-            "Server 2",
-            "Ben"
-          ],
-          "active": 2
-        }
-      },
-      {
-        "text": "With a bad signal, a phone may send the same message twice. Give each message its own id, and save each id only once."
+          "rows": [
+            [
+              "91"
+            ],
+            [
+              "92"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
       }
     ]
   }

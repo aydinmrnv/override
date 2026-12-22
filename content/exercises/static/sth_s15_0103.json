@@ -1,0 +1,71 @@
+{
+  "id": "sth_s15_0103",
+  "type": "spotHallucination",
+  "unitId": "s15",
+  "concepts": [
+    "stateless"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    }
+  ],
+  "explanation": "Uploads sit on each server's own disk. Half the time, your photo is on the other server.",
+  "payload": {
+    "task": "Describe this setup.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "2 app servers",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Sessions: stored in Redis",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Uploads: stored on each server's own disk",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Sessions are shared.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "Uploads are shared too.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "There are two app servers.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Everything is shared. Scale away.",
+      "caughtLine": "Except the photos."
+    }
+  }
+}

@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s12",
   "concepts": [
-    "queues"
+    "memoization"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
-  "explanation": "500 come in and 300 go out, so it grows by 200 a minute. It will never empty without more workers.",
+  "explanation": "The note says never for prices. An old price is an expensive mistake.",
   "payload": {
-    "task": "What is happening in this queue?",
+    "task": "What does this note say about the cache?",
     "source": [
       {
         "id": "src1",
-        "text": "Waiting: 12,000",
+        "text": "Weather: keep for 10 minutes",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "Added per minute: 500",
+        "text": "Tax rates: keep for 1 day",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Finished per minute: 300",
+        "text": "Prices: never keep",
         "role": "source",
         "break": true
       }
@@ -37,13 +37,13 @@
     "answer": [
       {
         "id": "a1",
-        "text": "It will be empty in 40 minutes.",
+        "text": "Prices are kept for a day.",
         "role": "ai",
         "supportedBy": []
       },
       {
         "id": "a2",
-        "text": "12,000 jobs are waiting.",
+        "text": "Weather is kept for 10 minutes.",
         "role": "ai",
         "supportedBy": [
           "src1"
@@ -51,11 +51,10 @@
       },
       {
         "id": "a3",
-        "text": "The queue is getting longer.",
+        "text": "Tax rates are kept for a day.",
         "role": "ai",
         "supportedBy": [
-          "src2",
-          "src3"
+          "src2"
         ]
       }
     ],
@@ -63,10 +62,10 @@
     "hallucinationSpanIds": [
       "a1"
     ],
-    "hallucinationType": "math-error",
+    "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "Almost done. Grab a coffee.",
-      "caughtLine": "You would need a very big coffee."
+      "claim": "All sorted, prices too.",
+      "caughtLine": "Prices are never kept. I mixed up two lines."
     }
   }
 }

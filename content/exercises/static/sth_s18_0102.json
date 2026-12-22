@@ -1,0 +1,71 @@
+{
+  "id": "sth_s18_0102",
+  "type": "spotHallucination",
+  "unitId": "s18",
+  "concepts": [
+    "reading-diffs"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Secure Code Review",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The scan points to search.js, line 20. Fixing the wrong file leaves the hole open.",
+  "payload": {
+    "task": "What did the scan find?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "1 high: SQL built from user input, search.js:20",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "2 low: outdated packages",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "0 secrets found",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "One high risk problem.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "No secrets were found.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The high one is in login.js.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "It is always the login page.",
+      "caughtLine": "It was the search box this time."
+    }
+  }
+}

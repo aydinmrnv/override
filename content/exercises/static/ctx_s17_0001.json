@@ -1,0 +1,75 @@
+{
+  "id": "ctx_s17_0001",
+  "type": "packContext",
+  "unitId": "s17",
+  "concepts": [
+    "test-first"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Docs: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "explanation": "Test the edge, the empty cart, and the case that broke before.",
+  "payload": {
+    "prompt": "You ask for tests of the discount code. Pick the cases most likely to find a bug.",
+    "unit": "lines",
+    "budget": 8,
+    "items": [
+      {
+        "id": "i1",
+        "title": "$100 exactly, and $99.99",
+        "detail": "The edges",
+        "cost": 2,
+        "keep": "must",
+        "why": "The first place it goes wrong."
+      },
+      {
+        "id": "i4",
+        "title": "A normal $150 order",
+        "detail": "The usual",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Fine to have. It rarely finds anything."
+      },
+      {
+        "id": "i2",
+        "title": "An empty cart",
+        "detail": "Nothing",
+        "cost": 1,
+        "keep": "must",
+        "why": "Zero breaks more code than big numbers."
+      },
+      {
+        "id": "i6",
+        "title": "Test that the shop is good",
+        "detail": "A wish",
+        "cost": 1,
+        "keep": "cut",
+        "why": "Good is not a result a test can check."
+      },
+      {
+        "id": "i3",
+        "title": "A $120 order that broke last week",
+        "detail": "A real bug",
+        "cost": 2,
+        "keep": "must",
+        "why": "So it never comes back."
+      },
+      {
+        "id": "i5",
+        "title": "$150, $151, $152 and so on",
+        "detail": "More of the same",
+        "cost": 9,
+        "keep": "cut",
+        "why": "All of them test the same path."
+      }
+    ]
+  }
+}

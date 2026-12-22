@@ -17,6 +17,8 @@ public struct ActivePurchase: Equatable, Sendable {
     public var expiresAt: Date?
     /// True during the annual plan's free trial (introductory offer).
     public var isTrial: Bool
+    /// False once the learner cancelled: access stays until `expiresAt`, then stops.
+    public var willRenew: Bool
     /// True when Apple refunded or revoked the purchase.
     public var isRevoked: Bool
 
@@ -25,12 +27,14 @@ public struct ActivePurchase: Equatable, Sendable {
         kind: Kind,
         expiresAt: Date? = nil,
         isTrial: Bool = false,
+        willRenew: Bool = true,
         isRevoked: Bool = false
     ) {
         self.productID = productID
         self.kind = kind
         self.expiresAt = expiresAt
         self.isTrial = isTrial
+        self.willRenew = willRenew
         self.isRevoked = isRevoked
     }
 
@@ -52,18 +56,43 @@ public struct Entitlement: Equatable, Sendable {
     public var productID: String?
     public var expiresAt: Date?
     public var isTrial: Bool
+    /// False for a cancelled subscription that still runs until `expiresAt`.
+    public var willRenew: Bool
 
-    public init(plan: PaidPlan, productID: String? = nil, expiresAt: Date? = nil, isTrial: Bool = false) {
+    public init(
+        plan: PaidPlan,
+        productID: String? = nil,
+        expiresAt: Date? = nil,
+        isTrial: Bool = false,
+        willRenew: Bool = true
+    ) {
         self.plan = plan
         self.productID = productID
         self.expiresAt = expiresAt
         self.isTrial = isTrial
+        self.willRenew = willRenew
     }
 
     public static let free = Entitlement(plan: .free)
 
     /// Any active entitlement counts as paid: monthly, annual, trial, or lifetime (docs/19-screens.md).
     public var isPaid: Bool { plan != .free }
+
+    /// What happens to a subscription at `expiresAt`, for the Profile plan card.
+    public enum Term: Equatable, Sendable {
+        case trialEnds(Date), renews(Date), ends(Date)
+    }
+
+    /// Nil for free and lifetime.
+    public var term: Term? {
+        guard plan == .subscription, let expiresAt else { return nil }
+        if isTrial { return .trialEnds(expiresAt) }
+        return willRenew ? .renews(expiresAt) : .ends(expiresAt)
+    }
+
+    /// When a free trial turns into a paid plan. Nil once the trial is cancelled, so nobody is
+    /// reminded about a charge that won't come.
+    public var trialConvertsAt: Date? { isTrial && willRenew ? expiresAt : nil }
 
     /// Picks the strongest access among the purchases: lifetime beats any
     /// subscription, and among subscriptions the one that runs longest wins.
@@ -81,7 +110,8 @@ public struct Entitlement: Equatable, Sendable {
             plan: .subscription,
             productID: subscription.productID,
             expiresAt: subscription.expiresAt,
-            isTrial: subscription.isTrial
+            isTrial: subscription.isTrial,
+            willRenew: subscription.willRenew
         )
     }
 }

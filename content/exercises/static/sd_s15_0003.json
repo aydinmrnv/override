@@ -3,72 +3,103 @@
   "type": "systemDesign",
   "unitId": "s15",
   "concepts": [
-    "skills"
+    "load-balancing"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Automate actions with hooks",
-      "url": "https://code.claude.com/docs/en/hooks-guide"
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    },
+    {
+      "label": "Azure Architecture: Health Endpoint Monitoring pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
     }
   ],
-  "explanation": "\"Always\" and \"after every\" are signs of a hook. Code does not forget.",
+  "explanation": "Health checks tell the balancer who is alive. The visitor never notices.",
   "payload": {
-    "mode": "find",
-    "prompt": "\"Run the formatter after every edit.\" Tap the place that makes this happen every time.",
+    "mode": "trace",
+    "prompt": "Server B just crashed. A new request arrives. Tap the boxes it goes through, in order.",
+    "facts": [
+      "The balancer already knows B is down"
+    ],
     "nodes": [
       {
-        "id": "s",
-        "kind": "agent",
-        "label": "Session"
+        "id": "u",
+        "kind": "client",
+        "label": "Visitor"
       },
       {
-        "id": "c",
-        "kind": "file",
-        "label": "CLAUDE.md",
-        "detail": "facts"
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer",
+        "detail": "checks health"
       },
       {
-        "id": "k",
-        "kind": "file",
-        "label": "Skill",
-        "detail": "steps, on demand"
+        "id": "a",
+        "kind": "server",
+        "label": "Server A",
+        "detail": "healthy"
       },
       {
-        "id": "h",
-        "kind": "tool",
-        "label": "Hook",
-        "detail": "runs code"
+        "id": "b",
+        "kind": "server",
+        "label": "Server B",
+        "detail": "no answer"
       }
     ],
     "rows": [
       [
-        "s"
+        "u"
       ],
       [
-        "c",
-        "k",
-        "h"
+        "l"
+      ],
+      [
+        "a",
+        "b"
       ]
     ],
     "links": [
       {
-        "from": "s",
-        "to": "c"
+        "from": "u",
+        "to": "l"
       },
       {
-        "from": "s",
-        "to": "k",
-        "dashed": true
+        "from": "l",
+        "to": "a"
       },
       {
-        "from": "s",
-        "to": "h",
+        "from": "l",
+        "to": "b",
         "dashed": true
       }
     ],
-    "answerNodeIds": [
-      "h"
+    "path": [
+      {
+        "node": "u",
+        "note": "Opens the site"
+      },
+      {
+        "node": "l",
+        "note": "B failed its health check"
+      },
+      {
+        "node": "a",
+        "note": "Gets the request"
+      },
+      {
+        "node": "l",
+        "note": "Passes the answer back"
+      },
+      {
+        "node": "u",
+        "note": "Sees the page"
+      }
     ]
   }
 }

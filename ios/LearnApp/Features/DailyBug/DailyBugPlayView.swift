@@ -4,8 +4,8 @@ import Models
 import SwiftUI
 
 /// A Daily Catch run (docs/19-screens.md, S35), presented as a full-screen cover. Timed mode
-/// starts the clock when the puzzle appears, saves the result once, and gives 20 XP for a
-/// catch. Archive mode (S37) is untimed and saves nothing.
+/// starts the clock when the puzzle first appears (leaving does not reset it), saves the result
+/// once, and gives 20 XP for a catch. Archive mode (S37) is untimed and saves nothing.
 struct DailyBugPlayView: View {
     enum Mode { case timed, archive }
 
@@ -54,17 +54,11 @@ struct DailyBugPlayView: View {
             .toolbar { toolbar }
         }
         .interactiveDismissDisabled()
-        .onAppear {
-            startedAt = Date()
-            if mode == .timed { AccessibilityNotification.Announcement(String(localized: "Timer started")).post() }
-        }
-        .confirmationDialog(
-            Text("Leave the \(Brand.dailyPuzzleName)?"),
-            isPresented: $confirmingClose,
-            titleVisibility: .visible
-        ) {
-            Button("Leave", role: .destructive) { dismiss() }
+        .onAppear(perform: start)
+        // An alert, not a confirmation dialog: iOS draws a dialog here without its cancel button.
+        .alert(Text("Leave the \(Brand.dailyPuzzleName)?"), isPresented: $confirmingClose) {
             Button("Keep playing", role: .cancel) {}
+            Button("Leave", role: .destructive) { dismiss() }
         } message: {
             Text("Your time keeps running.")
         }
@@ -134,10 +128,25 @@ struct DailyBugPlayView: View {
         round.displayedMs(elapsedMs: Int(date.timeIntervalSince(startedAt) * 1_000))
     }
 
+    /// Starts the clock, or picks up the run the learner left earlier today.
+    private func start() {
+        guard mode == .timed, !isOver else { return }
+        let resumed = store?.attempt(for: slot) != nil
+        if let attempt = store?.beginAttempt(slot) {
+            startedAt = attempt.startedAt
+            round = DailyCatchRound(kind: puzzle.kind, answers: puzzle.answers, wrongTaps: attempt.wrongTaps)
+        } else {
+            startedAt = Date()
+        }
+        let message = resumed ? String(localized: "Your time keeps running.") : String(localized: "Timer started")
+        AccessibilityNotification.Announcement(message).post()
+    }
+
     private func tap(_ id: String) {
         let outcome = round.tap(id, elapsedMs: Int(Date().timeIntervalSince(startedAt) * 1_000))
         switch outcome {
         case .wrong:
+            if mode == .timed { store?.saveWrongTaps(round.wrongTaps, for: slot) }
             let message = String(localized: "Not that one. 5 seconds added.") + " " + String(localized: "\(round.triesLeft) tries left")
             AccessibilityNotification.Announcement(message).post()
         case .solved(let time):

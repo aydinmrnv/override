@@ -3,61 +3,74 @@
   "type": "teachCard",
   "unitId": "s11",
   "concepts": [
-    "tradeoffs"
+    "graphs"
   ],
+  "language": "javascript",
   "basedOn": [
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "MIT 6.006: Breadth-First Search",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec9/"
     },
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
-    },
-    {
-      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
-      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
   "payload": {
-    "title": "Choose the part that fits the problem",
-    "body": "You now know the main parts. Each one solves one problem, and each one is also something that can break.",
+    "title": "Everything is connected",
+    "body": "Friends, roads, links between pages: any item can connect to any other. That is a graph.",
     "steps": [
       {
-        "text": "Match the part to the problem you have.",
+        "text": "The items are called nodes. The connections are called edges.",
+        "code": [
+          "Ana -- Ben -- Cleo -- Dan"
+        ]
+      },
+      {
+        "text": "A simple way to store it: for each item, a list of its neighbors.",
         "table": {
+          "name": "friends",
           "columns": [
-            "Part",
-            "Solves"
+            "person",
+            "friends_with"
           ],
           "rows": [
             [
-              "CDN",
-              "files far from users"
+              "Ana",
+              "Ben, Eva"
             ],
             [
-              "Load balancer",
-              "too many requests"
+              "Ben",
+              "Ana, Cleo"
             ],
             [
-              "Cache",
-              "same reads again"
-            ],
-            [
-              "Replica",
-              "too many reads"
+              "Cleo",
+              "Ben, Dan"
             ]
           ]
         }
       },
       {
-        "text": "Start with numbers: how many people read, how many write, and how old an answer may be."
+        "text": "To find the shortest way, look at all direct neighbors first, then at their neighbors, and so on. This is called breadth-first search.",
+        "flow": {
+          "items": [
+            "Ana",
+            "Ben, Eva",
+            "Cleo",
+            "Dan"
+          ],
+          "active": 1
+        }
       },
       {
-        "text": "Try the cheap fix first. If data may be 5 minutes old, keep the slow result for 5 minutes."
+        "text": "In a graph you can walk in circles. So remember where you have been, for example in a set.",
+        "code": [
+          "if (seen.has(person)) continue;",
+          "seen.add(person);"
+        ]
       },
       {
-        "text": "With 200 users a day, one server and one database are usually enough. Add a part when a number says you need it."
+        "text": "If roads have lengths, you need a method that adds them up, such as Dijkstra's algorithm. Knowing the name helps you ask an agent for it."
       }
     ]
   }

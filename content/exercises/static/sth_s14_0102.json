@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s14",
   "concepts": [
-    "reading-diffs"
+    "releases"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      "label": "Pro Git",
+      "url": "https://git-scm.com/book/en/v2"
     }
   ],
-  "explanation": "The scan points to search.js, line 20. Fixing the wrong file leaves the hole open.",
+  "explanation": "20 minutes with 1% is a good start, not proof. Go to 10% next and keep watching.",
   "payload": {
-    "task": "What did the scan find?",
+    "task": "How is the new version doing?",
     "source": [
       {
         "id": "src1",
-        "text": "1 high: SQL built from user input, search.js:20",
+        "text": "Users on the new version: 1%",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "2 low: outdated packages",
+        "text": "Errors: 0.1%, same as before",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "0 secrets found",
+        "text": "Time since release: 20 minutes",
         "role": "source",
         "break": true
       }
@@ -37,35 +37,35 @@
     "answer": [
       {
         "id": "a1",
-        "text": "One high risk problem.",
+        "text": "Errors are the same as before.",
         "role": "ai",
         "supportedBy": [
-          "src1"
+          "src2"
         ]
       },
       {
         "id": "a2",
-        "text": "No secrets were found.",
+        "text": "It is safe to give it to everyone now.",
         "role": "ai",
-        "supportedBy": [
-          "src3"
-        ]
+        "supportedBy": []
       },
       {
         "id": "a3",
-        "text": "The high one is in login.js.",
+        "text": "It runs for 1% of the users.",
         "role": "ai",
-        "supportedBy": []
+        "supportedBy": [
+          "src1"
+        ]
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a3"
+      "a2"
     ],
     "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "It is always the login page.",
-      "caughtLine": "It was the search box this time."
+      "claim": "Ship it to the whole planet.",
+      "caughtLine": "After 20 minutes? Let us try 10% first."
     }
   }
 }

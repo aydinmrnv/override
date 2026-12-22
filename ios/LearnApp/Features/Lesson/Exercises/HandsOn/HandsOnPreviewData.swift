@@ -187,6 +187,7 @@ enum HandsOnPreviewData {
         case "memory": .packContext(memory)
         case "drive": .driveAgent(drive)
         case "query": .runQuery(query)
+        case "hallucination": .spotHallucination(PromptingPreviewData.spotHallucination)
         default: nil
         }
     }

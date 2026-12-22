@@ -82,30 +82,28 @@ struct SpotHallucinationExerciseView: ExerciseView {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             TextPanel(kind: .prompt, text: payload.task, title: Text("You asked"))
             TextPanel(kind: .source, text: payload.source.joinedText)
-            if let claim = payload.ai?.claim {
-                TextPanel(kind: .ai, text: claim)
-            }
-            Text("The AI's answer, one claim per card:")
-                .font(LearnFont.callout)
-                .foregroundStyle(LearnColor.textSecondary)
         }
     }
 
     private var findAnswer: some View {
-        VStack(spacing: Spacing.xs) {
-            SpanCards(
-                spans: payload.answer.map { ($0.id, $0.text) },
-                selection: claimSelection,
-                allowsMultiple: true,
-                answer: findResult == nil ? nil : Set(payload.hallucinationSpanIds)
-            )
-            OptionCard(String(localized: "All supported"), status: allSupportedStatus) {
+        VStack(spacing: Spacing.md) {
+            // Everything in here came from the AI, so it shares one badge and dashed outline.
+            AIOutputCard(.text) {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    if let claim = payload.ai?.claim { Text(verbatim: claim) }
+                    SpanCards(
+                        spans: payload.answer.map { ($0.id, $0.text) },
+                        selection: claimSelection,
+                        allowsMultiple: true,
+                        answer: findResult == nil ? nil : Set(payload.hallucinationSpanIds)
+                    )
+                    if findResult != nil, let caught = payload.ai?.caughtLine { Text(verbatim: caught) }
+                }
+            }
+            AllSupportedChoice(status: allSupportedStatus) {
+                guard findResult == nil else { return }
                 allSupported.toggle()
                 if allSupported { selection = [] }
-            }
-            .disabled(findResult != nil)
-            if findResult != nil, let caught = payload.ai?.caughtLine {
-                TextPanel(kind: .ai, text: caught)
             }
         }
     }

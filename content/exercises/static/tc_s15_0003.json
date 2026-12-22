@@ -3,45 +3,60 @@
   "type": "teachCard",
   "unitId": "s15",
   "concepts": [
-    "subagents"
+    "caching"
   ],
   "basedOn": [
     {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
     },
     {
-      "label": "Claude Code Docs: Manage costs",
-      "url": "https://code.claude.com/docs/en/costs"
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
     }
   ],
   "payload": {
-    "title": "Split work between helpers",
-    "body": "Some jobs can be cut into parts that do not depend on each other. Then several helper agents can work at the same time.",
+    "title": "What is a cache?",
+    "body": "A cache is a fast place to keep an answer you will need again. It saves you from asking the database the same question many times.",
     "steps": [
       {
-        "text": "A lead agent hands out the parts and collects the results.",
+        "text": "First, the server looks in the cache.",
         "flow": {
           "items": [
-            "Lead agent",
-            "Helpers, side by side",
-            "One list"
+            "Server",
+            "Cache",
+            "Database"
           ],
           "active": 1
         }
       },
       {
-        "text": "Checking 30 pages splits well: each page stands alone. Following one bug through 3 files does not, because each step depends on the last."
-      },
-      {
-        "text": "A helper knows only what you tell it. Give it the job, the limits, and what to send back.",
-        "note": {
-          "label": "Task for one helper",
-          "text": "Check every link on pages 1 to 6. Do not change any page. Report: page, link, error code."
+        "text": "If the answer is not there, that is a miss. The server asks the database.",
+        "flow": {
+          "items": [
+            "Server",
+            "Cache",
+            "Database"
+          ],
+          "active": 2
         }
       },
       {
-        "text": "Check their results as well. \"Could not open the page\" is not the same as \"no problems found\"."
+        "text": "Then the server saves a copy in the cache. The next request finds it there, and that is a hit.",
+        "flow": {
+          "items": [
+            "Database answers",
+            "Server",
+            "Copy saved in the cache"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "The price: a copy can be old. Decide how old an answer may be. A product photo may be a day old, a bank balance may not."
+      },
+      {
+        "text": "When a price changes, delete its copy from the cache. Set a time limit too, in case that fails."
       }
     ]
   }

@@ -1,0 +1,75 @@
+{
+  "id": "sd_s13_0005",
+  "type": "systemDesign",
+  "unitId": "s13",
+  "concepts": [
+    "race-conditions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  ],
+  "explanation": "Only the total is changed by both. The log does not need a lock.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Two workers add to the same total, and it is sometimes too low. Tap the box that needs a lock.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "worker",
+        "label": "Worker A"
+      },
+      {
+        "id": "b",
+        "kind": "worker",
+        "label": "Worker B"
+      },
+      {
+        "id": "t",
+        "kind": "file",
+        "label": "Total",
+        "detail": "both read and write"
+      },
+      {
+        "id": "l",
+        "kind": "file",
+        "label": "Log",
+        "detail": "each has its own"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "t",
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "t"
+      },
+      {
+        "from": "b",
+        "to": "t"
+      },
+      {
+        "from": "a",
+        "to": "l"
+      }
+    ],
+    "answerNodeIds": [
+      "t"
+    ]
+  }
+}

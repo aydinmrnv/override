@@ -1,0 +1,76 @@
+{
+  "id": "sd_s18_0003",
+  "type": "systemDesign",
+  "unitId": "s18",
+  "concepts": [
+    "prompt-injection"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: LLM Prompt Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "Claude Code Docs: Security",
+      "url": "https://code.claude.com/docs/en/security"
+    }
+  ],
+  "explanation": "Strangers write that text, and the bot reads it. Treat every email as untrusted.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Your support bot reads emails from customers. Tap where a stranger could slip in fake instructions.",
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "client",
+        "label": "Email",
+        "detail": "anyone can write one"
+      },
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Support bot"
+      },
+      {
+        "id": "o",
+        "kind": "tool",
+        "label": "Order lookup"
+      },
+      {
+        "id": "r",
+        "kind": "tool",
+        "label": "Refund tool"
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "a"
+      ],
+      [
+        "o",
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "o"
+      },
+      {
+        "from": "a",
+        "to": "r"
+      }
+    ],
+    "answerNodeIds": [
+      "m"
+    ]
+  }
+}

@@ -3,137 +3,109 @@
   "type": "systemDesign",
   "unitId": "s15",
   "concepts": [
-    "unattended-runs"
+    "caching"
   ],
   "difficulty": 3,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
     },
     {
-      "label": "Anthropic: Effective harnesses for long-running agents",
-      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
     }
   ],
-  "explanation": "Let it do the work at night, and keep the last step for a person.",
+  "explanation": "Read often, changed rarely, a little old is fine. That is what caches are for.",
   "payload": {
     "mode": "build",
-    "prompt": "An agent fixes small bugs at night. Add the last step before a fix goes live.",
+    "prompt": "The product page asks for the same 20 products 1,000 times a minute. Add the part that saves the database this work.",
     "facts": [
-      "It works while you sleep",
-      "You start at 9:00"
+      "1,000 reads for every change",
+      "A price may be 1 minute old"
     ],
     "nodes": [
       {
-        "id": "q",
-        "kind": "file",
-        "label": "Bug list"
-      },
-      {
-        "id": "a",
-        "kind": "agent",
-        "label": "Agent"
-      },
-      {
-        "id": "t",
-        "kind": "tool",
-        "label": "Tests"
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
       },
       {
         "id": "s1",
-        "label": "Before release",
+        "label": "Ask here first",
         "accepted": [
-          "you"
+          "cache"
         ],
-        "ifWrong": "Nobody looked before it went live.",
+        "ifWrong": "Every read still hits the database.",
         "ifWrongBy": [
           {
-            "component": "auto",
-            "note": "The tests were green. Nobody had a test for this one."
+            "component": "queue",
+            "note": "The shopper is waiting now. A line does not answer faster."
           },
           {
-            "component": "a2",
-            "note": "It wrote the change. Of course it approves."
+            "component": "lb",
+            "note": "More servers would ask the same database even more often."
           }
         ]
       },
       {
-        "id": "l",
-        "kind": "server",
-        "label": "Live app"
+        "id": "db",
+        "kind": "database",
+        "label": "Database",
+        "detail": "95% busy"
       }
     ],
     "rows": [
       [
-        "q"
-      ],
-      [
-        "a",
-        "t"
+        "s"
       ],
       [
         "s1"
       ],
       [
-        "l"
+        "db"
       ]
     ],
     "links": [
       {
-        "from": "q",
-        "to": "a"
-      },
-      {
-        "from": "a",
-        "to": "t"
-      },
-      {
-        "from": "t",
+        "from": "s",
         "to": "s1"
       },
       {
         "from": "s1",
-        "to": "l"
+        "to": "db",
+        "dashed": true
       }
     ],
     "components": [
       {
-        "id": "auto",
-        "kind": "gateway",
-        "label": "Auto-release"
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
       },
       {
-        "id": "a2",
-        "kind": "agent",
-        "label": "The same agent"
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
       },
       {
-        "id": "you",
-        "kind": "client",
-        "label": "You, at 9:00"
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
       }
     ],
     "path": [
       {
-        "node": "q",
-        "note": "Three small bugs"
-      },
-      {
-        "node": "a",
-        "note": "Fixes them"
-      },
-      {
-        "node": "t",
-        "note": "All green"
+        "node": "s",
+        "note": "Needs product 42"
       },
       {
         "node": "s1",
-        "note": "Two are fine, one goes back"
+        "note": "Has it in memory: 1 ms"
       },
       {
-        "node": "l",
-        "note": "Two fixes go live"
+        "node": "s",
+        "note": "Sends the page"
       }
     ]
   }

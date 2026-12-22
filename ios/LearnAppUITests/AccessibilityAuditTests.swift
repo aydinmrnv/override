@@ -104,11 +104,17 @@ final class AccessibilityAuditTests: XCTestCase {
     /// each screen in the test results (CI uploads them, so a change can be looked at).
     private func runHandsOn(largestText: Bool) {
         let size = largestText ? "largest text" : "default text"
-        for name in ["build", "trace", "find", "pack", "memory", "drive", "query"] {
+        for name in ["build", "trace", "find", "pack", "memory", "drive", "query", "hallucination"] {
             let app = launch(["-UITestExercise", name], largestText: largestText)
             XCTAssertTrue(app.scrollViews.firstMatch.waitForExistence(timeout: 10))
             audit(app, screen: "Exercise \(name), \(size)")
             keepScreenshot(app, name: "\(name)-\(largestText ? "largest" : "default")")
+            if largestText, ["build", "trace", "find"].contains(name) {
+                app.swipeUp()
+                keepScreenshot(app, name: "\(name)-largest-diagram")
+                app.swipeUp()
+                keepScreenshot(app, name: "\(name)-largest-diagram-end")
+            }
             if name == "build", !largestText {
                 app.buttons["Load balancer"].firstMatch.tap()
                 app.buttons["Queue"].firstMatch.tap()

@@ -3,54 +3,64 @@
   "type": "teachCard",
   "unitId": "s14",
   "concepts": [
-    "secrets"
+    "branches"
   ],
-  "language": "javascript",
   "basedOn": [
     {
-      "label": "OWASP: Secrets Management",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+      "label": "Pro Git: Basic Branching and Merging",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
     },
     {
-      "label": "The Twelve-Factor App: Config",
-      "url": "https://12factor.net/config"
+      "label": "GitHub Docs: GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow"
     }
   ],
   "payload": {
-    "title": "Keep secrets out of the code",
-    "body": "A secret is a password or a key, such as the one for your payment service. Whoever has it can use it as if they were you.",
+    "title": "Try things on the side",
+    "body": "The main version must always work. So new work happens next to it, on a branch.",
     "steps": [
       {
-        "text": "This key is written in the code. Everyone who can read the project now has it.",
-        "code": [
-          "const key = \"sk_live_9aF27xQ\";"
-        ],
-        "highlight": [
-          0
-        ]
-      },
-      {
-        "text": "Keep the value outside the code, in an environment variable. The code knows only its name.",
-        "code": [
-          "const key = process.env.PAY_KEY;"
-        ],
-        "highlight": [
-          0
-        ]
-      },
-      {
-        "text": "An app on a phone cannot hide a secret, because people can take the app apart. Keep the key on your server.",
+        "text": "A branch is your own line of commits. Whatever you do there, main does not change.",
         "flow": {
           "items": [
-            "Phone app",
-            "Your server has the key",
-            "Paid service"
+            "main",
+            "your branch: 3 new commits"
           ],
           "active": 1
         }
       },
       {
-        "text": "If a key leaks, cancel it first and make a new one. Deleting the line is not enough, because old versions of the code still contain it."
+        "text": "Create one for each task.",
+        "code": [
+          "git switch -c add-search"
+        ]
+      },
+      {
+        "text": "When it is ready, you open a pull request. It says: please look at these changes and add them to main.",
+        "flow": {
+          "items": [
+            "Branch",
+            "Pull request",
+            "Review",
+            "Merge into main"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "After the merge, main has your work, and the branch can go.",
+        "flow": {
+          "items": [
+            "Branch",
+            "Pull request",
+            "Review",
+            "Merge into main"
+          ],
+          "active": 3
+        }
+      },
+      {
+        "text": "This is perfect for agents. If the result is bad, delete the branch and nothing has happened."
       }
     ]
   }

@@ -3,87 +3,107 @@
   "type": "systemDesign",
   "unitId": "s14",
   "concepts": [
-    "reading-diffs"
+    "branches"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      "label": "Pro Git: Basic Branching and Merging",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "GitHub Docs: GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow"
     }
   ],
-  "explanation": "A city needs no change in who may do what. One line about roles deserves the first look.",
+  "explanation": "There is one place where a person looks before users see it: the pull request.",
   "payload": {
-    "mode": "find",
-    "prompt": "The agent changed four files for \"show the user's city on the profile\". Tap the one to open first.",
+    "mode": "trace",
+    "prompt": "An agent's work goes live. Tap the way it should take.",
     "nodes": [
       {
-        "id": "g",
+        "id": "a",
         "kind": "agent",
-        "label": "The change"
+        "label": "Agent"
+      },
+      {
+        "id": "b",
+        "kind": "file",
+        "label": "Branch"
       },
       {
         "id": "p",
-        "kind": "file",
-        "label": "profile.html",
-        "detail": "+2 lines"
+        "kind": "gateway",
+        "label": "Pull request",
+        "detail": "you review it"
       },
       {
-        "id": "c",
+        "id": "m",
         "kind": "file",
-        "label": "profile.css",
-        "detail": "+4 lines"
+        "label": "main"
       },
       {
-        "id": "r",
-        "kind": "file",
-        "label": "roles.js",
-        "detail": "+1 line"
-      },
-      {
-        "id": "t",
-        "kind": "file",
-        "label": "profile.test.js",
-        "detail": "+9 lines"
+        "id": "l",
+        "kind": "server",
+        "label": "Live app"
       }
     ],
     "rows": [
       [
-        "g"
+        "a"
       ],
       [
-        "p",
-        "c"
+        "b"
       ],
       [
-        "r",
-        "t"
+        "p"
+      ],
+      [
+        "m"
+      ],
+      [
+        "l"
       ]
     ],
     "links": [
       {
-        "from": "g",
+        "from": "a",
+        "to": "b"
+      },
+      {
+        "from": "b",
         "to": "p"
       },
       {
-        "from": "g",
-        "to": "c"
+        "from": "p",
+        "to": "m"
       },
       {
-        "from": "g",
-        "to": "r"
-      },
-      {
-        "from": "g",
-        "to": "t"
+        "from": "m",
+        "to": "l"
       }
     ],
-    "answerNodeIds": [
-      "r"
+    "path": [
+      {
+        "node": "a",
+        "note": "Writes the code"
+      },
+      {
+        "node": "b",
+        "note": "Commits it here"
+      },
+      {
+        "node": "p",
+        "note": "You read the changes"
+      },
+      {
+        "node": "m",
+        "note": "Merged"
+      },
+      {
+        "node": "l",
+        "note": "Goes out to users"
+      }
     ]
   }
 }

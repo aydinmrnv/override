@@ -586,7 +586,7 @@ The {dailyName} rotates by day: Spot the Hallucination (Find mode) and Pick the 
   1. Navigation title "Daily".
   2. `OfflineBanner` when offline.
   3. Today card:
-     - Unsolved: "{dailyName} #{number}", date, the day's kind ("Spot what the AI made up" or "Pick the prompt that wins"), "Everyone gets the same one. How fast can you catch it?", `PrimaryButton` "Start" (timer note: "The clock starts when the puzzle appears.").
+     - Unsolved: "{dailyName} #{number}", date, the day's kind ("Spot what the AI made up" or "Pick the prompt that wins"), "Everyone gets the same one. How fast can you catch it?", `PrimaryButton` "Start" (timer note: "The clock starts when the puzzle appears."). Started and left: the button says "Keep playing" and the note "Your time keeps running."
      - Solved: "Caught in {time}", "Top {pct}%" (or "Calculating..." until the backend replies), `SecondaryButton` "Share", "Next one in {hh:mm}" countdown.
      - Not solved (revealed): "Today's one got away.", "Next one in {hh:mm}", Share hidden.
   4. Streak line: "The {dailyName} doesn't count toward your streak. Lessons do." (first visit only, small). *(decision)*
@@ -606,7 +606,7 @@ The {dailyName} rotates by day: Spot the Hallucination (Find mode) and Pick the 
 - **Rules (Spot the Hallucination days):** Find mode only, with the source card shown. Timer starts when the claims render. Wrong tap: "+5s" penalty floats from the timer (it only fades under Reduce Motion), the tapped claim shakes (no shake under Reduce Motion), no hearts lost. "{n} tries left" shows above the claims from the start. Three wrong taps: the claim is revealed, result is "not solved". "All supported" is not offered (the {dailyName} always has a made-up claim). *(decision)*
 - **Rules (Pick the Better Prompt days):** pick mode, 3 prompts. Tapping a prompt submits. A wrong pick ends the round as "not solved" with the reveal (one try, since there are only 3 options). *(decision)*
 - **Layout:** `ProgressHeader` timer variant (close button, timer "0:14", monospaced digits), then the exercise content (S22 Find, or S21 pick). No Check button: tapping submits (selection haptic, then result). *(decision: speed matters)*
-- **Close:** dialog "Leave the {dailyName}?" "Your time keeps running." *(the timer runs from first view; leaving does not reset it; result counts only when solved)*
+- **Close:** alert "Leave the {dailyName}?" "Your time keeps running." with "Keep playing" and "Leave". *(the timer runs from first view; leaving or quitting the app resets neither the clock nor the wrong taps; the clock stops at 60:00, the longest time the backend takes)*
 - **End:** content transitions to `DailyBugResultView`.
 - **Analytics:** `daily_bug_complete` fires on the result (S36). (Event name kept; it carries `kind`: `hallucination` or `prompt` *(new property)*.)
 - **A11y:** the timer is not announced every second; VoiceOver users hear "Timer started" once. Claims and prompts are buttons; double tap submits. Wrong taps announce "Not that one. 5 seconds added. 2 tries left".
@@ -644,7 +644,7 @@ Folder `Features/Profile/`.
   3. Streak calendar: current month grid, done days filled, frozen days with a snowflake glyph, today outlined. Swipe or arrows for previous months (6 months back).
   4. {Sparks} card: balance; free: "Free {Sparks} refill to 10 every day."; paid: "{monthly} {Sparks} every month. Next grant {date}." Button "Get more" (opens `SparkStoreView`).
   5. Streak freezes: "{n} streak freezes ready."
-  6. Plan card: free: "{appName} Pro: unlimited hearts, more {Sparks}, boss levels." `PrimaryButton` "See plans" (paywall, trigger `profile` *(new trigger value)*); trial: "Free trial ends {date}" + "Manage"; paid: plan name, "Renews {date}" or "Lifetime", "Manage subscription" (system `manageSubscriptionsSheet`; hidden for lifetime).
+  6. Plan card: free: "{appName} Pro: unlimited hearts, more {Sparks}, boss levels." `PrimaryButton` "See plans" (paywall, trigger `profile` *(new trigger value)*); trial: "Free trial ends {date}" + "Manage"; paid: plan name, "Renews {date}" ("Ends {date}" once cancelled) or "Lifetime", "Manage subscription" (system `manageSubscriptionsSheet`; hidden for lifetime).
 - **States:** loading: local values render immediately; server values (Sparks, plan) show last cached and refresh silently. Offline: same, with `OfflineBanner`.
 - **Analytics:** none on view.
 - **A11y:** stat tiles read "Current streak, 12 days". Calendar days read "December 3, done". Gear is "Settings".
@@ -840,7 +840,7 @@ Local notifications only at launch (`Services/Notifications.swift`). The system 
 | Streak reminder (streak 0) | Same | "Got 5 minutes?" | "One short lesson starts a new streak." | `learn://path` |
 | Streak at risk, freeze ready | Same, if a freeze is available | "Your streak misses you." | "You have a freeze, but a lesson is better." | `learn://path` |
 | {dailyName} | 9:00 AM local, if enabled and today's puzzle is unsolved | "Today's {dailyName} is live." | "Can you catch it faster than everyone else?" | `learn://daily/play` |
-| Trial ending | 2 days before the trial ends (scheduled at purchase from the `pro` entitlement's expiration date in RevenueCat `CustomerInfo`) | "Your free trial ends in 2 days." | "After that it's {annualPrice}/year. Manage it any time in Settings." | `learn://path` |
+| Trial ending | 2 days before the trial ends, unless it was cancelled (scheduled at purchase from the `pro` entitlement's expiration date in RevenueCat `CustomerInfo`) | "Your free trial ends in 2 days." | "After that it's {annualPrice}/year. Manage it any time in Settings." | `learn://path` |
 
 - Reminders are rescheduled on app launch, lesson complete, and settings change. Completing the goal cancels today's reminder.
 - **Analytics:** `notification_open` (kind: `streak`, `daily_bug`, `trial_end`).

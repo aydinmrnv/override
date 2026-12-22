@@ -3,78 +3,42 @@
   "type": "driveAgent",
   "unitId": "s11",
   "concepts": [
-    "tradeoffs"
+    "stacks-queues"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
-    },
-    {
-      "label": "The Twelve-Factor App: Processes",
-      "url": "https://12factor.net/processes"
-    },
-    {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
-    },
-    {
-      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
-      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
     }
   ],
-  "explanation": "A design is a guess until you load it and break it on purpose.",
+  "explanation": "Each call waits on the stack for the next one. If it never ends, the stack is full.",
   "payload": {
-    "task": "8:30. One last check.",
+    "task": "An error message appears.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "Everything is deployed. I think it will hold."
-          }
-        ],
-        "choices": [
-          {
-            "text": "Send 20 times the normal traffic at a test copy now.",
-            "reply": "It falls over at 14 times: too few database connections. Fixed by 8:50."
-          },
-          {
-            "text": "Think positive.",
-            "reply": "It fell over at 14 times. At 9:06. With everyone watching."
-          }
-        ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
-      },
-      {
-        "agent": [
-          {
-            "kind": "runs",
-            "text": "loadtest --rate 20x"
-          },
-          {
             "kind": "output",
-            "text": "ok, slowest page 420 ms"
-          },
-          {
-            "kind": "says",
-            "text": "What if server A dies at 9:10?"
+            "text": "RangeError: Maximum call stack\nsize exceeded\n  at total (cart.js:4)\n  at total (cart.js:4)\n  at total (cart.js:4)"
           }
         ],
+        "question": "What does it tell you?",
         "choices": [
           {
-            "text": "Stop server A in the test and watch.",
-            "reply": "The balancer moves everyone to B. It is slower, and it stays up."
+            "text": "The shopping cart has too many items for this computer.",
+            "reply": "The cart has 3 items."
           },
           {
-            "text": "It will not. It ran fine for two years.",
-            "reply": "It might. Now is the free moment to find out."
+            "text": "The computer needs more memory to run this program.",
+            "reply": "More memory only means that it crashes a bit later."
+          },
+          {
+            "text": "The function \"total\" calls itself and never stops.",
+            "reply": "Line 4 calls total again, without an end. Found it."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "answerIndex": 2
       }
     ]
   }

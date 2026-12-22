@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s16",
   "concepts": [
-    "safe-changes"
+    "idempotency"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
     }
   ],
-  "explanation": "They look again at more than 5 developers, not next month. A good record says when to change your mind.",
+  "explanation": "The repeat returned the first result, with no new charge. That is what the key is for.",
   "payload": {
-    "task": "Explain this decision record.",
+    "task": "What did this payment log record?",
     "source": [
       {
         "id": "src1",
-        "text": "Decision: one app, one database",
+        "text": "Key 77: charge $30, ok",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "Why: a team of two",
+        "text": "Key 77: repeat, same result returned",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Look again when: more than 5 developers",
+        "text": "Key 78: charge $12, ok",
         "role": "source",
         "break": true
       }
@@ -37,35 +37,35 @@
     "answer": [
       {
         "id": "a1",
-        "text": "They chose one app.",
+        "text": "The customer paid $30 twice.",
         "role": "ai",
-        "supportedBy": [
-          "src1"
-        ]
+        "supportedBy": []
       },
       {
         "id": "a2",
-        "text": "The team has two people.",
+        "text": "Key 78 charged $12.",
         "role": "ai",
         "supportedBy": [
-          "src2"
+          "src3"
         ]
       },
       {
         "id": "a3",
-        "text": "They plan to split it next month.",
+        "text": "One request was a repeat.",
         "role": "ai",
-        "supportedBy": []
+        "supportedBy": [
+          "src2"
+        ]
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a3"
+      "a1"
     ],
-    "hallucinationType": "invented-fact",
+    "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "Microservices by Tuesday.",
-      "caughtLine": "Not until the team grows."
+      "claim": "Double charge! Call the bank!",
+      "caughtLine": "Nobody was charged twice. The key worked."
     }
   }
 }

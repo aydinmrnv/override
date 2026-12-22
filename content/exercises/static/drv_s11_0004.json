@@ -3,42 +3,46 @@
   "type": "driveAgent",
   "unitId": "s11",
   "concepts": [
-    "replicas"
+    "hash-maps"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
-      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+      "label": "MDN: Keyed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections"
+    },
+    {
+      "label": "MIT 6.006: Hashing",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec4/"
     }
   ],
-  "explanation": "Send only the reads that can't wait to the main database.",
+  "explanation": "A map from word to count turns many passes into one.",
   "payload": {
-    "task": "You can't live with the old name showing.",
+    "task": "Count how often each word appears in a text.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "I can wait 5 seconds before each page load."
+            "kind": "output",
+            "text": "for each word:\n  go through the whole text\n  and count that word"
           }
         ],
+        "question": "The text has 100,000 words. What is better?",
         "choices": [
           {
-            "text": "Remove the replica.",
-            "reply": "Then the reports slow down the shop again."
+            "text": "Split the text into 10 parts and do the same in each one.",
+            "reply": "Less work per part, and a word can be in all 10 parts."
           },
           {
-            "text": "Right after a save, read that user's data from the main database.",
-            "reply": "Ana sees her new name at once. Everyone else still uses the copy."
+            "text": "Go through once and keep a count for each word in a map.",
+            "reply": "One pass, and the counts are ready."
           },
           {
-            "text": "Good idea. By then the copy has surely caught up, and it is easy to build.",
-            "reply": "Every page is now 5 seconds slower. On a bad day the copy is 8 seconds behind."
+            "text": "Only count the first 1,000 words, that is a good guess.",
+            "reply": "Fast, and not what you were asked for."
           }
         ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
+        "answerIndex": 1
       }
     ]
   }

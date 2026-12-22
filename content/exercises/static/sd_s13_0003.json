@@ -3,132 +3,64 @@
   "type": "systemDesign",
   "unitId": "s13",
   "concepts": [
-    "ci"
+    "threads"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
     },
     {
-      "label": "Claude Code Docs: Automate actions with hooks",
-      "url": "https://code.claude.com/docs/en/hooks-guide"
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
     }
   ],
-  "explanation": "A check nobody has to remember is the one that always runs.",
+  "explanation": "It is waiting, not working. More cores would not help, but loading many pages at once would.",
   "payload": {
-    "mode": "build",
-    "prompt": "People forget to run the tests. Add the part that runs them on every change.",
-    "facts": [
-      "Every change must pass before it goes live",
-      "Humans and agents both forget"
-    ],
+    "mode": "find",
+    "prompt": "Loading 500 web pages takes 4 minutes. Tap what the program spends its time on.",
     "nodes": [
       {
-        "id": "d",
-        "kind": "agent",
-        "label": "You or an agent"
-      },
-      {
-        "id": "r",
-        "kind": "file",
-        "label": "Proposed change"
-      },
-      {
-        "id": "s1",
-        "label": "Runs by itself",
-        "accepted": [
-          "ci"
-        ],
-        "ifWrong": "A broken change goes live on Friday evening.",
-        "ifWrongBy": [
-          {
-            "component": "note",
-            "note": "Everyone agrees with the reminder. Someone still forgets."
-          },
-          {
-            "component": "queue",
-            "note": "The change waits its turn, then goes live just as broken."
-          }
-        ]
-      },
-      {
-        "id": "m",
+        "id": "p",
         "kind": "server",
-        "label": "Live app"
+        "label": "Your program",
+        "detail": "2% busy"
+      },
+      {
+        "id": "n",
+        "kind": "service",
+        "label": "Other websites",
+        "detail": "98% waiting"
+      },
+      {
+        "id": "d",
+        "kind": "storage",
+        "label": "Disk",
+        "detail": "almost idle"
       }
     ],
     "rows": [
       [
+        "p"
+      ],
+      [
+        "n",
         "d"
-      ],
-      [
-        "r"
-      ],
-      [
-        "s1"
-      ],
-      [
-        "m"
       ]
     ],
     "links": [
       {
-        "from": "d",
-        "to": "r"
+        "from": "p",
+        "to": "n"
       },
       {
-        "from": "r",
-        "to": "s1"
-      },
-      {
-        "from": "s1",
-        "to": "m"
+        "from": "p",
+        "to": "d"
       }
     ],
-    "components": [
-      {
-        "id": "note",
-        "kind": "file",
-        "label": "A reminder in the docs"
-      },
-      {
-        "id": "ci",
-        "kind": "tool",
-        "label": "Tests on every change"
-      },
-      {
-        "id": "queue",
-        "kind": "queue",
-        "label": "Queue"
-      }
-    ],
-    "path": [
-      {
-        "node": "d",
-        "note": "Proposes a change"
-      },
-      {
-        "node": "r",
-        "note": "40 lines"
-      },
-      {
-        "node": "s1",
-        "note": "1 test fails: blocked"
-      },
-      {
-        "node": "r",
-        "note": "Fixed"
-      },
-      {
-        "node": "s1",
-        "note": "All green"
-      },
-      {
-        "node": "m",
-        "note": "Goes live"
-      }
+    "answerNodeIds": [
+      "n"
     ]
   }
 }

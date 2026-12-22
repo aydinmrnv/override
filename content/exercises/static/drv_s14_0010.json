@@ -3,42 +3,50 @@
   "type": "driveAgent",
   "unitId": "s14",
   "concepts": [
-    "dependencies"
+    "ci"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      "label": "GitHub Docs: GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow"
     },
     {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "GitHub Docs: About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
     }
   ],
-  "explanation": "Small jobs do not need a new dependency.",
+  "explanation": "CI starts from nothing. It finds what you forgot to write down.",
   "payload": {
-    "task": "You are asked to choose.",
+    "task": "It works on your computer, but not in CI.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "To add spaces on the left of a text I can use a package or 1 line of code."
-          }
-        ],
-        "choices": [
-          {
-            "text": "The one line.",
-            "reply": "Nothing to update, nothing to trust."
+            "kind": "output",
+            "text": "CI: Error: cannot find module \"dates\""
           },
           {
-            "text": "The package, others wrote it.",
-            "reply": "One more thing that can break, for one line."
+            "kind": "says",
+            "text": "Strange. Here it runs without any problem."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "question": "What do you look at first?",
+        "choices": [
+          {
+            "text": "The CI computer must be broken. Run it again and again.",
+            "reply": "Same error, five times."
+          },
+          {
+            "text": "The tests are too strict for CI. Skip them over there.",
+            "reply": "Then CI checks nothing."
+          },
+          {
+            "text": "Is \"dates\" in the list of packages that the project needs?",
+            "reply": "It was only installed on your computer. Added, and green."
+          }
+        ],
+        "answerIndex": 2
       }
     ]
   }

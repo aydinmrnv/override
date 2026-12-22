@@ -1,0 +1,57 @@
+{
+  "id": "drv_s19_0005",
+  "type": "driveAgent",
+  "unitId": "s19",
+  "concepts": [
+    "parallel-sessions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Run parallel sessions with worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "Two agents in one folder overwrite each other. A git worktree gives each its own.",
+  "payload": {
+    "task": "One agent builds search. You start a second one for the login bug, in the same folder.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "header.js  (agent A)"
+          },
+          {
+            "kind": "edits",
+            "text": "header.js  (agent B)"
+          },
+          {
+            "kind": "says",
+            "text": "Strange, my change is gone."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Give each agent its own copy of the project on its own branch.",
+            "reply": "Two folders, no surprises. You merge when both are done."
+          },
+          {
+            "text": "Close one.",
+            "reply": "Safe, and half as fast."
+          },
+          {
+            "text": "Tell both of them that someone else is working here and that they should be careful.",
+            "reply": "They can't see each other. It happens again."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s16",
   "concepts": [
-    "design-upload"
+    "queues"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
     }
   ],
-  "explanation": "2 GB a day for 30 days is 60 GB. One extra zero can change the whole design.",
+  "explanation": "500 come in and 300 go out, so it grows by 200 a minute. It will never empty without more workers.",
   "payload": {
-    "task": "Check this estimate.",
+    "task": "What is happening in this queue?",
     "source": [
       {
         "id": "src1",
-        "text": "1,000 photos a day",
+        "text": "Waiting: 12,000",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "2 MB each",
+        "text": "Added per minute: 500",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Kept for 30 days",
+        "text": "Finished per minute: 300",
         "role": "source",
         "break": true
       }
@@ -37,36 +37,36 @@
     "answer": [
       {
         "id": "a1",
-        "text": "That is 2 GB a day.",
-        "role": "ai",
-        "supportedBy": [
-          "src1",
-          "src2"
-        ]
-      },
-      {
-        "id": "a2",
-        "text": "A month needs about 600 GB.",
+        "text": "It will be empty in 40 minutes.",
         "role": "ai",
         "supportedBy": []
       },
       {
-        "id": "a3",
-        "text": "Photos are kept for 30 days.",
+        "id": "a2",
+        "text": "12,000 jobs are waiting.",
         "role": "ai",
         "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The queue is getting longer.",
+        "role": "ai",
+        "supportedBy": [
+          "src2",
           "src3"
         ]
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a2"
+      "a1"
     ],
     "hallucinationType": "math-error",
     "ai": {
-      "claim": "Order a bigger disk.",
-      "caughtLine": "A tenth of that is plenty."
+      "claim": "Almost done. Grab a coffee.",
+      "caughtLine": "You would need a very big coffee."
     }
   }
 }

@@ -9,6 +9,8 @@ struct DailyBugTodayCard: View {
     let result: DailyCatchResult?
     let isOffline: Bool
     let nextPuzzle: Date
+    /// The learner opened today's puzzle and left: its clock is still running.
+    var isStarted = false
     let onStart: () -> Void
 
     var body: some View {
@@ -45,8 +47,8 @@ struct DailyBugTodayCard: View {
             .font(LearnFont.body)
             .foregroundStyle(LearnColor.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
-        PrimaryButton("Start", action: onStart)
-        Text("The clock starts when the puzzle appears.")
+        PrimaryButton(isStarted ? "Keep playing" : "Start", action: onStart)
+        Text(isStarted ? "Your time keeps running." : "The clock starts when the puzzle appears.")
             .font(LearnFont.footnote)
             .foregroundStyle(LearnColor.textSecondary)
     }
@@ -104,6 +106,12 @@ private let previewSlot = DailyCatchSlot(day: LocalDay(year: 2026, month: 12, da
 
 #Preview("Unsolved") {
     DailyBugTodayCard(slot: previewSlot, result: nil, isOffline: false, nextPuzzle: .now.addingTimeInterval(3_600)) {}
+        .padding(Spacing.screen)
+        .background(LearnColor.background)
+}
+
+#Preview("Started") {
+    DailyBugTodayCard(slot: previewSlot, result: nil, isOffline: false, nextPuzzle: .now.addingTimeInterval(3_600), isStarted: true) {}
         .padding(Spacing.screen)
         .background(LearnColor.background)
 }

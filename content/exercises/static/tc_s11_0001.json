@@ -3,62 +3,92 @@
   "type": "teachCard",
   "unitId": "s11",
   "concepts": [
-    "load-balancing"
+    "lists"
   ],
+  "language": "javascript",
   "basedOn": [
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     },
     {
-      "label": "The Twelve-Factor App: Processes",
-      "url": "https://12factor.net/processes"
-    },
-    {
-      "label": "Azure Architecture: Health Endpoint Monitoring pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
   "payload": {
-    "title": "From one server to many",
-    "body": "One server can only handle so many visitors. You can buy a bigger one, or add more of the same size.",
+    "title": "A row of numbered boxes",
+    "body": "A data structure is a way to arrange data in memory. The right one makes your code short and fast. The most common one is the list, also called an array.",
     "steps": [
       {
-        "text": "With several servers, something has to share the visitors between them. That is a load balancer.",
-        "flow": {
-          "items": [
-            "Visitors",
-            "Load balancer",
-            "Server A, B, or C"
+        "text": "A list is a row of boxes. Each box has a number, the index, and counting starts at 0.",
+        "table": {
+          "name": "songs",
+          "columns": [
+            "index",
+            "song"
           ],
-          "active": 1
+          "rows": [
+            [
+              "0",
+              "Hello"
+            ],
+            [
+              "1",
+              "Yellow"
+            ],
+            [
+              "2",
+              "Clocks"
+            ]
+          ]
         }
       },
       {
-        "text": "It also checks which servers are healthy. If server B crashes, it sends everyone to A and C.",
-        "flow": {
-          "items": [
-            "Visitors",
-            "Load balancer",
-            "Server A or C"
-          ],
-          "active": 2
-        }
+        "text": "If you know the index, the computer jumps straight to the box. That takes the same time for 3 songs or 3 million.",
+        "code": [
+          "songs[2]  // \"Clocks\""
+        ]
       },
       {
-        "text": "Now look for a part that exists only once. If it stops, everything stops. That is called a single point of failure.",
-        "flow": {
-          "items": [
-            "Visitors",
-            "2 load balancers",
-            "3 servers",
-            "1 database"
-          ],
-          "active": 3
-        }
+        "text": "If you only know the name, it has to look into the boxes one by one.",
+        "code": [
+          "songs.indexOf(\"Clocks\")"
+        ]
       },
       {
-        "text": "Files must not live on just one server either, or the other servers cannot find them. Put them in shared storage."
+        "text": "Adding at the end is quick. Adding at the front is slow, because every other item has to move one box over.",
+        "table": {
+          "name": "songs",
+          "columns": [
+            "index",
+            "song"
+          ],
+          "rows": [
+            [
+              "0",
+              "NEW"
+            ],
+            [
+              "1",
+              "Hello"
+            ],
+            [
+              "2",
+              "Yellow"
+            ],
+            [
+              "3",
+              "Clocks"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "So ask what you do most often: jump to an index, search, or add. That tells you if a list is the right choice."
       }
     ]
   }

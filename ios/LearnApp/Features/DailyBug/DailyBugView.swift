@@ -71,7 +71,8 @@ struct DailyBugView: View {
                 slot: slot,
                 result: store.result(for: slot.day),
                 isOffline: store.isOffline,
-                nextPuzzle: store.nextPuzzleDate
+                nextPuzzle: store.nextPuzzleDate,
+                isStarted: store.attempt(for: slot) != nil
             ) {
                 run = DailyCatchRun(slot: slot, isArchive: false)
             }

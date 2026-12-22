@@ -3,54 +3,84 @@
   "type": "teachCard",
   "unitId": "s14",
   "concepts": [
-    "dependencies"
+    "releases"
   ],
+  "language": "javascript",
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
     },
     {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "Google SRE Book: Release Engineering",
+      "url": "https://sre.google/sre-book/release-engineering/"
     }
   ],
   "payload": {
-    "title": "Check a package before you install it",
-    "body": "A package is code that someone else wrote and that you add to your project. It runs with the same rights as your own code.",
+    "title": "Release in small steps",
+    "body": "Merging is not the end: now the change goes out to real people. Good teams plan for the day it goes wrong.",
     "steps": [
       {
-        "text": "An AI can suggest a package that does not exist, because the name sounds right. Attackers sometimes register such names and wait."
+        "text": "Do not give it to everyone at once. Start with a few users and watch. This is called a canary release.",
+        "flow": {
+          "items": [
+            "1%",
+            "10%",
+            "50%",
+            "Everyone"
+          ],
+          "active": 0
+        }
       },
       {
-        "text": "Look up the package first. This one is 3 days old and hardly anyone uses it.",
+        "text": "Compare the numbers of the new version with the old one.",
         "table": {
-          "name": "tiny-dates",
           "columns": [
-            "Fact",
-            "Value"
+            "version",
+            "errors",
+            "users"
           ],
           "rows": [
             [
-              "First published",
-              "3 days ago"
+              "old",
+              "0.1%",
+              "99%"
             ],
             [
-              "Weekly downloads",
-              "9"
+              "new",
+              "4.0%",
+              "1%"
             ]
           ]
         },
         "highlight": [
-          0,
           1
         ]
       },
       {
-        "text": "Look closely at the name too. One wrong letter can lead you to a copy made by an attacker."
+        "text": "If it is worse, go back to the old version first. This is a rollback. Look for the cause after that.",
+        "flow": {
+          "items": [
+            "Errors go up",
+            "Roll back",
+            "Find the cause"
+          ],
+          "active": 1
+        }
       },
       {
-        "text": "For a job that takes one line of code, you do not need a package at all."
+        "text": "A feature flag is a switch: the code is there, but turned off. You can turn it on and off without a new release.",
+        "code": [
+          "if (flags.newCheckout) {",
+          "  showNewCheckout();",
+          "}"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Small, frequent releases are safer than one big one. If something breaks, there is little to search through."
       }
     ]
   }

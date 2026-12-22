@@ -3,66 +3,50 @@
   "type": "driveAgent",
   "unitId": "s13",
   "concepts": [
-    "debugging"
+    "data-types"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: Number",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
     },
     {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "MDN: Numbers and strings",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings"
     }
   ],
-  "explanation": "Collect real cases, find what they share, prove the cause with numbers.",
+  "explanation": "Big ids lose their last digit when they are turned into a number. You never calculate with ids, so keep them as text.",
   "payload": {
-    "task": "Totals are sometimes wrong. \"Sometimes\" is all you have.",
+    "task": "You load an order by its id from another company.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "It could be rounding, a race, or bad data. I can fix all three."
-          }
-        ],
-        "choices": [
-          {
-            "text": "Fix nothing yet. Find two real orders with wrong totals. What do they share?",
-            "reply": "Both have a gift card. That is not \"sometimes\" anymore."
+            "kind": "output",
+            "text": "they sent  9007199254740993\nwe look for 9007199254740992"
           },
-          {
-            "text": "Restart it.",
-            "reply": "It works again, until the next gift card."
-          },
-          {
-            "text": "Yes, fix all three. One of them has to be it, and the others are good to fix anyway.",
-            "reply": "Three changes. The bug is still there, now with company."
-          }
-        ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
-      },
-      {
-        "agent": [
           {
             "kind": "says",
-            "text": "Gift cards are subtracted before tax. They should come off after."
+            "text": "The order does not exist."
           }
         ],
+        "question": "Why is it slow, and what do you ask for?",
         "choices": [
           {
-            "text": "That makes a lot of sense. Change the order and close the ticket.",
-            "reply": "It does make sense. So did rounding."
+            "text": "Add 1 to every id, then it is the right one again.",
+            "reply": "Right for this one, wrong for the next."
           },
           {
-            "text": "Show me with one order: the wrong total and the right one.",
-            "reply": "$100, 10% tax, $10 card: $99.00 now, should be $100.00. The numbers match the report."
+            "text": "They sent us the wrong number, so they have to fix it.",
+            "reply": "Their number is right. Ours changed on the way in."
+          },
+          {
+            "text": "The id is too big for a number here. Keep it as text.",
+            "reply": "The id arrives exactly as it was sent."
           }
         ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
+        "answerIndex": 2
       }
     ]
   }

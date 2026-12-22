@@ -3,50 +3,50 @@
   "type": "driveAgent",
   "unitId": "s12",
   "concepts": [
-    "timeouts"
+    "binary-search"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
-      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+      "label": "NIST: Binary search",
+      "url": "https://xlinux.nist.gov/dads/HTML/binarySearch.html"
     },
     {
-      "label": "Azure Architecture: Circuit Breaker pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
-  "explanation": "Tips are nice to have. Checkout must work without them.",
+  "explanation": "Binary search trusts the order. In the wrong order, it drops the half with the answer.",
   "payload": {
-    "task": "\"You may also like\" comes from another service. It just died.",
+    "task": "The agent speeds up a search.",
     "steps": [
       {
         "agent": [
           {
             "kind": "output",
-            "text": "GET /tips  timeout after 30 s"
+            "text": "products are shown newest first"
           },
           {
             "kind": "says",
-            "text": "Checkout waits 30 seconds, then shows an error."
+            "text": "I replaced the slow search by name with a binary search. It is much faster now."
           }
         ],
+        "question": "Customers say that products are missing. Why?",
         "choices": [
           {
-            "text": "Remove checkout.",
-            "reply": "Technically, no more errors."
+            "text": "The list is sorted by date, not by name.",
+            "reply": "It threw away the wrong half. Sort by name and it works."
           },
           {
-            "text": "Wait 60 seconds, it may come back.",
-            "reply": "The shopper left at second 8."
+            "text": "The customers are looking for products we never had.",
+            "reply": "They have seen the lamp yesterday."
           },
           {
-            "text": "Wait 1 second. If there are no tips, show checkout without them.",
-            "reply": "Nobody misses the tips. Everybody can pay."
+            "text": "Binary search is less exact than a normal one.",
+            "reply": "It is exact, as long as the list is sorted the right way."
           }
         ],
-        "answerIndex": 2,
-        "question": "What do you do next?"
+        "answerIndex": 0
       }
     ]
   }

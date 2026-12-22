@@ -107,6 +107,31 @@ struct PackContextGradingTests {
 }
 
 @MainActor
+struct DiagramRoutesTests {
+    private func lane(_ from: String, _ to: String, in item: SystemDesign) -> Int? {
+        DiagramRoutes(item.payload).lane(of: .init(from: from, to: to))
+    }
+
+    @Test func onlyArrowsThatSkipABoxRunDownTheSide() {
+        let item = HandsOnPreviewData.find
+        #expect(DiagramRoutes(item.payload).laneCount == 2)
+        #expect(lane("lb", "a", in: item) == nil)
+        #expect(lane("b", "db", in: item) == nil)
+        #expect(lane("lb", "b", in: item) != nil)
+        #expect(lane("a", "db", in: item) != nil)
+    }
+
+    @Test func overlappingArrowsGetTheirOwnLane() {
+        let item = HandsOnPreviewData.find
+        #expect(lane("lb", "b", in: item) != lane("a", "db", in: item))
+    }
+
+    @Test func aPlainChainNeedsNoLane() {
+        #expect(DiagramRoutes(HandsOnPreviewData.trace.payload).laneCount == 0)
+    }
+}
+
+@MainActor
 struct DriveAgentGradingTests {
     @Test func onlyFirstPicksCount() {
         let item = HandsOnPreviewData.drive

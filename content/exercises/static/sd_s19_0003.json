@@ -1,0 +1,74 @@
+{
+  "id": "sd_s19_0003",
+  "type": "systemDesign",
+  "unitId": "s19",
+  "concepts": [
+    "skills"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Automate actions with hooks",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    }
+  ],
+  "explanation": "\"Always\" and \"after every\" are signs of a hook. Code does not forget.",
+  "payload": {
+    "mode": "find",
+    "prompt": "\"Run the formatter after every edit.\" Tap the place that makes this happen every time.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "agent",
+        "label": "Session"
+      },
+      {
+        "id": "c",
+        "kind": "file",
+        "label": "CLAUDE.md",
+        "detail": "facts"
+      },
+      {
+        "id": "k",
+        "kind": "file",
+        "label": "Skill",
+        "detail": "steps, on demand"
+      },
+      {
+        "id": "h",
+        "kind": "tool",
+        "label": "Hook",
+        "detail": "runs code"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "c",
+        "k",
+        "h"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "c"
+      },
+      {
+        "from": "s",
+        "to": "k",
+        "dashed": true
+      },
+      {
+        "from": "s",
+        "to": "h",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "h"
+    ]
+  }
+}

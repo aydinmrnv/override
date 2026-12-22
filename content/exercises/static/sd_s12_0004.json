@@ -3,78 +3,61 @@
   "type": "systemDesign",
   "unitId": "s12",
   "concepts": [
-    "retries"
+    "big-o"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
-      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
-    },
-    {
-      "label": "Azure Architecture: Retry pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+      "label": "NIST: Binary search",
+      "url": "https://xlinux.nist.gov/dads/HTML/binarySearch.html"
     }
   ],
-  "explanation": "3 times 3 times 3 is 27 calls for one click. Retry at one level only.",
+  "explanation": "The list is sorted by email already. Binary search needs 17 steps instead of 80,000.",
   "payload": {
     "mode": "find",
-    "prompt": "Each service tries 3 times. Tap the box where one click turns into 27 calls.",
+    "prompt": "Before you go home: a contact is found by searching all of them. Tap the part to change.",
     "nodes": [
       {
-        "id": "a",
+        "id": "u",
         "kind": "client",
-        "label": "App",
-        "detail": "no retries"
+        "label": "Search box"
       },
       {
-        "id": "g",
-        "kind": "gateway",
-        "label": "Gateway",
-        "detail": "no retries"
-      },
-      {
-        "id": "o",
+        "id": "s",
         "kind": "server",
-        "label": "Three services in a row",
-        "detail": "each tries 3 times"
+        "label": "Server",
+        "detail": "sorted by email"
       },
       {
-        "id": "d",
-        "kind": "database",
-        "label": "Slow database"
+        "id": "l",
+        "kind": "file",
+        "label": "Search",
+        "detail": "reads all 80,000"
       }
     ],
     "rows": [
       [
-        "a"
+        "u"
       ],
       [
-        "g"
+        "s"
       ],
       [
-        "o"
-      ],
-      [
-        "d"
+        "l"
       ]
     ],
     "links": [
       {
-        "from": "a",
-        "to": "g"
+        "from": "u",
+        "to": "s"
       },
       {
-        "from": "g",
-        "to": "o"
-      },
-      {
-        "from": "o",
-        "to": "d"
+        "from": "s",
+        "to": "l"
       }
     ],
     "answerNodeIds": [
-      "o"
+      "l"
     ]
   }
 }

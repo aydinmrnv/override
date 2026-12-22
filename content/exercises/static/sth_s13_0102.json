@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s13",
   "concepts": [
-    "evidence"
+    "race-conditions"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: JavaScript data types and data structures",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
     }
   ],
-  "explanation": "There is no reset test in the list. Passing tests only speak for what they test.",
+  "explanation": "It passed again, but nothing was changed. A bug that shows up sometimes is still there.",
   "payload": {
-    "task": "What do these tests cover?",
+    "task": "What did the test runs show?",
     "source": [
       {
         "id": "src1",
-        "text": "login with a good password: pass",
+        "text": "Run 1 to 30: passed",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "login with a wrong password: pass",
+        "text": "Run 31: failed, total 99, expected 100",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "2 tests, 2 passed",
+        "text": "Run 32 to 60: passed",
         "role": "source",
         "break": true
       }
@@ -37,21 +37,23 @@
     "answer": [
       {
         "id": "a1",
-        "text": "Both tests passed.",
-        "role": "ai",
-        "supportedBy": [
-          "src3"
-        ]
-      },
-      {
-        "id": "a2",
-        "text": "Password reset is covered.",
+        "text": "The bug fixed itself after run 31.",
         "role": "ai",
         "supportedBy": []
       },
       {
+        "id": "a2",
+        "text": "One run out of 60 failed.",
+        "role": "ai",
+        "supportedBy": [
+          "src1",
+          "src2",
+          "src3"
+        ]
+      },
+      {
         "id": "a3",
-        "text": "A wrong password is tested.",
+        "text": "The total was one too low.",
         "role": "ai",
         "supportedBy": [
           "src2"
@@ -60,12 +62,12 @@
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a2"
+      "a1"
     ],
     "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "Login is covered from every angle.",
-      "caughtLine": "Two angles. Reset is not one of them."
+      "claim": "It healed on its own!",
+      "caughtLine": "Bugs do not heal. It is just hiding."
     }
   }
 }

@@ -318,7 +318,7 @@ export type ExerciseEnvelope = z.infer<typeof ExerciseEnvelopeSchema>;
 
 /** What a box in a system diagram is. The app picks the icon from this. */
 export const NodeKindSchema = z.enum([
-  "client", "dns", "cdn", "loadBalancer", "gateway", "server", "worker", "cache", "database", "replica", "queue", "storage", "service", "agent", "tool", "file",
+  "client", "dns", "cdn", "loadBalancer", "gateway", "server", "worker", "cache", "database", "replica", "queue", "storage", "service", "agent", "tool", "file", "item",
 ]);
 const ids = z.array(text);
 

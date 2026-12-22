@@ -23,13 +23,18 @@ struct DiagramBox: Hashable {
     /// Stop numbers in trace mode, such as "2" or "1, 5".
     var badge: String?
     var status: Status
+    /// A slot with nothing in it, whether or not the next part goes there.
+    var isEmptySlot = false
+    /// A slot whose part a tap takes back.
+    var isRemovable = false
 }
 
 /// An architecture diagram: rows of boxes joined by arrows, with an optional request traveling
 /// between them (docs/05-exercise-types.md, System Design).
 ///
-/// Rows stack vertically at accessibility text sizes; the arrows follow the boxes. VoiceOver
-/// reads each box with what it connects to.
+/// Boxes stack in one column at accessibility text sizes. Boxes of the same row then share an
+/// outline, and an arrow that skips a box runs down the side, so parallel boxes never look
+/// chained. VoiceOver reads each box with what it connects to.
 struct SystemDiagram: View {
     let payload: SystemDesignPayload
     let box: (SystemDesignPayload.Node) -> DiagramBox
@@ -47,22 +52,16 @@ struct SystemDiagram: View {
     var body: some View {
         VStack(spacing: Spacing.lg) {
             ForEach(payload.rows, id: \.self) { row in
-                rowLayout {
-                    ForEach(row, id: \.self) { id in
-                        if let node = payload.node(id: id) {
-                            boxView(node)
-                                .anchorPreference(key: BoxBounds.self, value: .bounds) { [id: $0] }
-                        }
-                    }
-                }
+                rowView(row)
             }
         }
         .frame(maxWidth: .infinity)
+        .padding(.trailing, isStacked ? DiagramRoutes.gutterWidth(lanes: routes.laneCount) : 0)
         .backgroundPreferenceValue(BoxBounds.self) { bounds in
             GeometryReader { proxy in
                 ForEach(payload.links, id: \.self) { link in
                     if let from = bounds[link.from], let to = bounds[link.to] {
-                        arrow(from: proxy[from], to: proxy[to])
+                        path(for: link, from: proxy[from], to: proxy[to], width: proxy.size.width)
                             .stroke(
                                 LearnColor.textTertiary,
                                 style: StrokeStyle(
@@ -81,7 +80,8 @@ struct SystemDiagram: View {
                 if let requestAt, let anchor = bounds[requestAt] {
                     let rect = proxy[anchor]
                     requestDot
-                        .position(x: rect.midX, y: rect.minY)
+                        // On the corner, so it never covers the box's icon or name.
+                        .position(x: rect.minX + Spacing.xs, y: rect.minY)
                 }
             }
             .allowsHitTesting(false)
@@ -92,10 +92,38 @@ struct SystemDiagram: View {
         .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
     }
 
-    private var rowLayout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: Spacing.lg))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.md))
+    private var isStacked: Bool { dynamicTypeSize.isAccessibilitySize }
+    private var routes: DiagramRoutes { DiagramRoutes(payload) }
+
+    @ViewBuilder
+    private func rowView(_ row: [String]) -> some View {
+        if isStacked, row.count > 1 {
+            VStack(spacing: Spacing.sm) { boxes(row) }
+                .padding(Spacing.xs)
+                .overlay {
+                    RoundedRectangle(cornerRadius: Radius.large, style: .continuous)
+                        .strokeBorder(LearnColor.border, lineWidth: OptionCardMetrics.emphasisBorderWidth)
+                }
+        } else {
+            HStack(alignment: .top, spacing: Spacing.md) { boxes(row) }
+        }
+    }
+
+    private func boxes(_ row: [String]) -> some View {
+        ForEach(row, id: \.self) { id in
+            if let node = payload.node(id: id) {
+                boxView(node)
+                    .anchorPreference(key: BoxBounds.self, value: .bounds) { [id: $0] }
+            }
+        }
+    }
+
+    private func path(for link: SystemDesignPayload.Link, from: CGRect, to: CGRect, width: CGFloat) -> Path {
+        if isStacked, let lane = routes.lane(of: link) {
+            DiagramArrow.aroundTheSide(from: from, to: to, laneX: width - CGFloat(routes.laneCount - 1 - lane) * Spacing.xs)
+        } else {
+            DiagramArrow.direct(from: from, to: to)
+        }
     }
 
     // MARK: Boxes
@@ -110,6 +138,7 @@ struct SystemDiagram: View {
         if let onTap {
             let button = Button { onTap(node.id) } label: { label }
                 .buttonStyle(.plain)
+                .accessibilityHint(state.isRemovable ? Text("Takes this part out") : Text(verbatim: ""))
             if node.isSlot, let onDrop {
                 button.dropDestination(for: String.self) { items, _ in
                     items.first.map { onDrop($0, node.id) } ?? false
@@ -130,8 +159,10 @@ struct SystemDiagram: View {
         switch state.status {
         case .correct: parts.append(String(localized: "correct", comment: "VoiceOver: a diagram box that is right."))
         case .incorrect: parts.append(String(localized: "incorrect", comment: "VoiceOver: a diagram box that is wrong."))
-        case .empty: parts.append(String(localized: "empty slot", comment: "VoiceOver: a diagram box with nothing in it yet."))
-        case .idle, .selected, .visited: break
+        case .idle, .empty, .selected, .visited: break
+        }
+        if state.isEmptySlot {
+            parts.append(String(localized: "empty slot", comment: "VoiceOver: a diagram box with nothing in it yet."))
         }
         let next = payload.links.filter { $0.from == node.id }.compactMap { payload.node(id: $0.to)?.label }
         if !next.isEmpty {
@@ -139,36 +170,6 @@ struct SystemDiagram: View {
             parts.append(String(localized: "connects to \(list)", comment: "VoiceOver: what a diagram box points at."))
         }
         return parts.joined(separator: ", ")
-    }
-
-    // MARK: Arrows
-
-    private func arrow(from a: CGRect, to b: CGRect) -> Path {
-        let start: CGPoint
-        let end: CGPoint
-        if b.minY >= a.maxY {
-            start = CGPoint(x: a.midX, y: a.maxY)
-            end = CGPoint(x: b.midX, y: b.minY)
-        } else if a.minY >= b.maxY {
-            start = CGPoint(x: a.midX, y: a.minY)
-            end = CGPoint(x: b.midX, y: b.maxY)
-        } else if b.minX >= a.maxX {
-            start = CGPoint(x: a.maxX, y: a.midY)
-            end = CGPoint(x: b.minX, y: b.midY)
-        } else {
-            start = CGPoint(x: a.minX, y: a.midY)
-            end = CGPoint(x: b.maxX, y: b.midY)
-        }
-        let angle = atan2(end.y - start.y, end.x - start.x)
-        var path = Path()
-        path.move(to: start)
-        path.addLine(to: end)
-        for side in [-1.0, 1.0] {
-            let turned = angle + .pi + side * .pi / 6
-            path.move(to: end)
-            path.addLine(to: CGPoint(x: end.x + Spacing.xs * cos(turned), y: end.y + Spacing.xs * sin(turned)))
-        }
-        return path
     }
 
     private var requestDot: some View {
@@ -185,112 +186,5 @@ private nonisolated struct BoxBounds: PreferenceKey {
 
     static func reduce(value: inout [String: Anchor<CGRect>], nextValue: () -> [String: Anchor<CGRect>]) {
         value.merge(nextValue()) { _, new in new }
-    }
-}
-
-/// What a box looks like: icon, name, detail, and a stop number or result icon.
-private struct DiagramBoxLabel: View {
-    let state: DiagramBox
-
-    var body: some View {
-        VStack(spacing: Spacing.xxs) {
-            Image(systemName: state.status == .empty ? "plus" : state.kind.systemImage)
-                .font(LearnFont.title)
-                .foregroundStyle(iconColor)
-            Text(verbatim: state.title)
-                .font(LearnFont.footnote.weight(.semibold))
-                .foregroundStyle(LearnColor.textPrimary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            if let detail = state.detail {
-                Text(verbatim: detail)
-                    .font(LearnFont.caption)
-                    .foregroundStyle(LearnColor.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(Spacing.xs)
-        .frame(maxWidth: .infinity, minHeight: Size.pathNode)
-        .background(fill, in: shape)
-        .background(LearnColor.surfaceElevated, in: shape)
-        .overlay {
-            shape.strokeBorder(border, style: StrokeStyle(
-                lineWidth: state.status == .idle ? Size.borderWidth : OptionCardMetrics.emphasisBorderWidth,
-                dash: state.status == .empty ? [Spacing.xs, Spacing.xxs] : []
-            ))
-        }
-        .overlay(alignment: .topTrailing) { corner }
-        .contentShape(shape)
-    }
-
-    @ViewBuilder private var corner: some View {
-        if state.status == .correct || state.status == .incorrect {
-            Image(systemName: state.status == .correct ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .font(LearnFont.callout)
-                .foregroundStyle(border)
-                .padding(Spacing.xxs)
-        } else if let badge = state.badge {
-            Text(verbatim: badge)
-                .font(LearnFont.caption.weight(.bold))
-                .foregroundStyle(LearnColor.textOnAccent)
-                .padding(.horizontal, Spacing.xs)
-                .padding(.vertical, Spacing.xxs / 2)
-                .background(LearnColor.accent, in: Capsule())
-                .padding(Spacing.xxs)
-        }
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-    }
-
-    private var border: Color {
-        switch state.status {
-        case .idle: LearnColor.border
-        case .empty: LearnColor.textTertiary
-        case .selected, .visited: LearnColor.accent
-        case .correct: LearnColor.success
-        case .incorrect: LearnColor.error
-        }
-    }
-
-    private var fill: Color {
-        switch state.status {
-        case .idle, .empty: .clear
-        case .selected, .visited, .correct, .incorrect: border.opacity(OptionCardMetrics.tintOpacity)
-        }
-    }
-
-    private var iconColor: Color {
-        switch state.status {
-        case .idle, .empty: LearnColor.textSecondary
-        case .selected, .visited, .correct, .incorrect: border
-        }
-    }
-}
-
-extension Optional where Wrapped == NodeKind {
-    /// The SF Symbol for a box. A kind this build doesn't know gets a plain box.
-    var systemImage: String {
-        switch self?.rawValue {
-        case "client": "iphone"
-        case "dns": "signpost.right"
-        case "cdn": "globe"
-        case "loadBalancer": "arrow.triangle.branch"
-        case "gateway": "lock.shield"
-        case "server": "server.rack"
-        case "worker": "gearshape.2"
-        case "cache": "bolt"
-        case "database": "cylinder.split.1x2"
-        case "replica": "cylinder"
-        case "queue": "tray.full"
-        case "storage": "externaldrive"
-        case "service": "shippingbox"
-        case "agent": "sparkles"
-        case "tool": "wrench.and.screwdriver"
-        case "file": "doc.text"
-        default: "square"
-        }
     }
 }

@@ -1,0 +1,71 @@
+{
+  "id": "sth_s17_0102",
+  "type": "spotHallucination",
+  "unitId": "s17",
+  "concepts": [
+    "evidence"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "There is no reset test in the list. Passing tests only speak for what they test.",
+  "payload": {
+    "task": "What do these tests cover?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "login with a good password: pass",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "login with a wrong password: pass",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "2 tests, 2 passed",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Both tests passed.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "Password reset is covered.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "A wrong password is tested.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Login is covered from every angle.",
+      "caughtLine": "Two angles. Reset is not one of them."
+    }
+  }
+}

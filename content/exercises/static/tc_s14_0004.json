@@ -3,66 +3,62 @@
   "type": "teachCard",
   "unitId": "s14",
   "concepts": [
-    "permissions"
+    "ci"
   ],
   "basedOn": [
     {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "GitHub Docs: GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow"
     },
     {
-      "label": "Claude Code Docs: Configure permissions",
-      "url": "https://code.claude.com/docs/en/permissions"
+      "label": "GitHub Docs: About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
     }
   ],
   "payload": {
-    "title": "Give it only the access it needs",
-    "body": "An agent can only break what it can reach. So before you let it work alone, decide what that is.",
+    "title": "Automatic checks",
+    "body": "People forget to run the tests. So a computer does it, for every pull request. This is called continuous integration, or CI.",
     "steps": [
       {
-        "text": "Allow safe commands that only read or test. Keep asking for commands that destroy things.",
-        "table": {
-          "columns": [
-            "Command",
-            "Rule"
+        "text": "Each time you push, a clean computer gets your code and runs the checks.",
+        "flow": {
+          "items": [
+            "Push",
+            "Build",
+            "Tests",
+            "Green or red"
           ],
-          "rows": [
-            [
-              "npm test",
-              "allow"
-            ],
-            [
-              "git status",
-              "allow"
-            ],
-            [
-              "rm -rf data",
-              "ask"
-            ],
-            [
-              "git push --force",
-              "ask"
-            ]
-          ]
-        },
+          "active": 0
+        }
+      },
+      {
+        "text": "Red means something failed. Read the first error, it usually explains the rest.",
+        "code": [
+          "x cart.test.js",
+          "  expected 40, got 0"
+        ],
         "highlight": [
-          0,
           1
         ]
       },
       {
-        "text": "Let it work in a sandbox: a closed-off space with test data. A mistake there harms nobody.",
+        "text": "You can make a rule: nobody may merge into main while the checks are red.",
         "flow": {
           "items": [
-            "Agent",
-            "Sandbox",
-            "Test data"
+            "Red",
+            "Merge is blocked"
           ],
           "active": 1
         }
       },
       {
-        "text": "If it needs real data once, give it read-only access for that task, and take it away afterward."
+        "text": "\"It works on my computer\" often means: my computer has something the clean one does not.",
+        "code": [
+          "Error: cannot find \"sharp\""
+        ]
+      },
+      {
+        "text": "CI only knows what you test. Green means the checks passed, not that everything is right."
       }
     ]
   }

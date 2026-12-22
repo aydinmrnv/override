@@ -57,16 +57,10 @@ struct PlanSection: View {
                 Text("\(Brand.appName) \(Brand.paidPlanName)")
                     .font(LearnFont.headline)
                     .foregroundStyle(LearnColor.textPrimary)
-                if let expiresAt = entitlement.expiresAt {
-                    Group {
-                        if entitlement.isTrial {
-                            Text("Free trial ends \(expiresAt, format: .dateTime.month().day())")
-                        } else {
-                            Text("Renews \(expiresAt, format: .dateTime.month().day().year())")
-                        }
-                    }
-                    .font(LearnFont.footnote)
-                    .foregroundStyle(LearnColor.textSecondary)
+                if let term = entitlement.term {
+                    termText(term)
+                        .font(LearnFont.footnote)
+                        .foregroundStyle(LearnColor.textSecondary)
                 }
             case .lifetime:
                 Text("\(Brand.appName) \(Brand.paidPlanName)")
@@ -78,6 +72,18 @@ struct PlanSection: View {
             }
         }
         .padding(.vertical, Spacing.xs)
+        // Cancelling or resubscribing in the system sheet changes "Renews" and "Ends".
+        .onChange(of: presented.manage) { _, isOpen in
+            if !isOpen { Task { await purchases.refresh(ignoringCache: true) } }
+        }
+    }
+
+    private func termText(_ term: Entitlement.Term) -> Text {
+        switch term {
+        case .trialEnds(let date): Text("Free trial ends \(date, format: .dateTime.month().day())")
+        case .renews(let date): Text("Renews \(date, format: .dateTime.month().day().year())")
+        case .ends(let date): Text("Ends \(date, format: .dateTime.month().day().year())")
+        }
     }
 
     private func restore() async {

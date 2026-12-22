@@ -3,46 +3,91 @@
   "type": "teachCard",
   "unitId": "s13",
   "concepts": [
-    "fresh-review"
+    "threads"
   ],
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
     },
     {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
     }
   ],
   "payload": {
-    "title": "Let someone else review",
-    "body": "An agent that wrote the code tends to believe it is right. So give the review to a second agent that did not write it.",
+    "title": "Processes and threads",
+    "body": "A computer has several cores. Each core can do one thing at a time. To use them all, split up the work.",
     "steps": [
       {
-        "text": "The reviewer sees only the change and the goal, so it judges what is really there.",
+        "text": "A process is a running program with its own memory. If one crashes, the others go on.",
+        "table": {
+          "columns": [
+            "process",
+            "memory"
+          ],
+          "rows": [
+            [
+              "Browser",
+              "its own"
+            ],
+            [
+              "Music app",
+              "its own"
+            ],
+            [
+              "Your server",
+              "its own"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A thread is a worker inside a process. All threads in one process share the same memory.",
         "flow": {
           "items": [
-            "Writer agent",
-            "The change",
-            "Reviewer agent",
-            "You"
+            "Process",
+            "Thread 1, Thread 2",
+            "Shared memory"
           ],
           "active": 2
         }
       },
       {
-        "text": "Tell it what to look for. Otherwise it reports small matters of taste too.",
-        "note": {
-          "label": "The reviewer's job",
-          "text": "Compare the change to SPEC.md. Report bugs and missing parts. Skip style."
+        "text": "Sharing is fast and risky: two threads can change the same thing at the same time. You will see how that goes wrong in the next lesson.",
+        "flow": {
+          "items": [
+            "Thread 1 and thread 2",
+            "Same counter"
+          ],
+          "active": 1
         }
       },
       {
-        "text": "Then you decide. Fix what is broken, and skip the rest."
+        "text": "Splitting helps if the parts do not need each other. 8 cores can resize 8 photos at once.",
+        "table": {
+          "columns": [
+            "cores",
+            "80 photos"
+          ],
+          "rows": [
+            [
+              "1",
+              "80 s"
+            ],
+            [
+              "4",
+              "20 s"
+            ],
+            [
+              "8",
+              "10 s"
+            ]
+          ]
+        }
       },
       {
-        "text": "Use reviews where a mistake costs the most, such as payment code."
+        "text": "If the work is mostly waiting for a network, you do not need more cores. Async code is enough."
       }
     ]
   }

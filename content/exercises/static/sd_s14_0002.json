@@ -3,108 +3,75 @@
   "type": "systemDesign",
   "unitId": "s14",
   "concepts": [
-    "secrets"
+    "merge-conflicts"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secrets Management",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+      "label": "GitHub Docs: Merge conflicts",
+      "url": "https://docs.github.com/en/pull-requests/reference/merge-conflicts"
     },
     {
-      "label": "The Twelve-Factor App: Config",
-      "url": "https://12factor.net/config"
+      "label": "Pro Git: Basic Branching and Merging",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
     }
   ],
-  "explanation": "Secrets live on a server you control. The app only talks to that server.",
+  "explanation": "Old and big. In 6 weeks, others have changed many of the same lines.",
   "payload": {
-    "mode": "build",
-    "prompt": "Your phone app uses an AI service that needs a secret key. Add the part that should hold the key.",
-    "facts": [
-      "Anything inside an app can be dug out",
-      "The key can spend your money"
-    ],
+    "mode": "find",
+    "prompt": "Three branches are waiting to be merged. Which one will probably have the most conflicts? Tap it.",
     "nodes": [
       {
+        "id": "m",
+        "kind": "file",
+        "label": "main",
+        "detail": "changes every day"
+      },
+      {
         "id": "a",
-        "kind": "client",
-        "label": "Phone app"
+        "kind": "file",
+        "label": "fix-typo",
+        "detail": "1 file, 1 hour old"
       },
       {
-        "id": "s1",
-        "label": "Holds the key",
-        "accepted": [
-          "srv"
-        ],
-        "ifWrong": "The key has nowhere safe to live.",
-        "ifWrongBy": [
-          {
-            "component": "code",
-            "note": "Someone opens the app file and copies the key. The bill arrives on Monday."
-          },
-          {
-            "component": "cdn",
-            "note": "A CDN hands out files to anybody. That includes your key."
-          }
-        ]
+        "id": "b",
+        "kind": "file",
+        "label": "new-design",
+        "detail": "80 files, 6 weeks old"
       },
       {
-        "id": "ai",
-        "kind": "service",
-        "label": "AI service"
+        "id": "c",
+        "kind": "file",
+        "label": "add-test",
+        "detail": "2 files, 1 day old"
       }
     ],
     "rows": [
       [
-        "a"
+        "m"
       ],
       [
-        "s1"
-      ],
-      [
-        "ai"
+        "a",
+        "b",
+        "c"
       ]
     ],
     "links": [
       {
-        "from": "a",
-        "to": "s1"
+        "from": "m",
+        "to": "a"
       },
       {
-        "from": "s1",
-        "to": "ai"
+        "from": "m",
+        "to": "b"
+      },
+      {
+        "from": "m",
+        "to": "c"
       }
     ],
-    "components": [
-      {
-        "id": "srv",
-        "kind": "server",
-        "label": "Your server"
-      },
-      {
-        "id": "code",
-        "kind": "file",
-        "label": "Key hidden in the app"
-      },
-      {
-        "id": "cdn",
-        "kind": "cdn",
-        "label": "CDN"
-      }
-    ],
-    "path": [
-      {
-        "node": "a",
-        "note": "\"Explain this\", no key inside"
-      },
-      {
-        "node": "s1",
-        "note": "Adds the key, checks the limits"
-      },
-      {
-        "node": "ai",
-        "note": "Answers"
-      }
+    "answerNodeIds": [
+      "b"
     ]
   }
 }

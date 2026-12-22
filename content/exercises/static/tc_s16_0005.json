@@ -3,74 +3,45 @@
   "type": "teachCard",
   "unitId": "s16",
   "concepts": [
-    "safe-changes"
+    "rate-limits"
   ],
   "basedOn": [
     {
-      "label": "Azure Architecture: Health Endpoint Monitoring pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
     }
   ],
   "payload": {
-    "title": "Change it while people use it",
-    "body": "You often cannot switch an app off to change it. So move in small steps, and make sure you can always go back.",
+    "title": "Limit each caller",
+    "body": "Your API is shared by everyone. One script that sends thousands of requests can slow it down for all the others.",
     "steps": [
       {
-        "text": "To move data to a new table: create it, then write new data to both tables.",
+        "text": "A rate limiter counts the requests of each caller. Above the limit, it says no.",
         "flow": {
           "items": [
-            "Create the new table",
-            "Write to both",
-            "Copy old rows",
-            "Compare",
-            "Read from the new one",
-            "Delete the old one"
+            "Caller",
+            "Rate limiter",
+            "API"
           ],
           "active": 1
         }
       },
       {
-        "text": "Copy the old rows and compare. Then read from the new table. Delete the old one last.",
-        "flow": {
-          "items": [
-            "Create the new table",
-            "Write to both",
-            "Copy old rows",
-            "Compare",
-            "Read from the new one",
-            "Delete the old one"
-          ],
-          "active": 3
-        }
-      },
-      {
-        "text": "For risky code, send a few users to the new version first and watch the errors.",
-        "table": {
-          "columns": [
-            "Version",
-            "Users"
-          ],
-          "rows": [
-            [
-              "old",
-              "95%"
-            ],
-            [
-              "new",
-              "5%"
-            ]
-          ]
-        },
-        "highlight": [
-          1
+        "text": "It answers with status 429 and says when to come back.",
+        "code": [
+          "429 Too Many Requests",
+          "Retry-After: 30"
         ]
       },
       {
-        "text": "If errors go up, go back to the old version first. Look for the cause after that."
+        "text": "With several servers, keep the count in a shared store. Otherwise each server counts on its own."
+      },
+      {
+        "text": "If each call costs you money, such as a paid AI service, also set a limit per day and a total budget."
       }
     ]
   }

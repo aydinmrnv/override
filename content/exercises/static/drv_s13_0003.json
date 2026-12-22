@@ -3,41 +3,49 @@
   "type": "driveAgent",
   "unitId": "s13",
   "concepts": [
-    "evidence"
+    "data-types"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: Number",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
+    },
+    {
+      "label": "MDN: Numbers and strings",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings"
     }
   ],
-  "explanation": "\"Looks correct\" means nobody ran it.",
+  "explanation": "Rounding hides the error. Whole cents never have one.",
   "payload": {
-    "task": "You get a list of claims after a long run.",
+    "task": "The total in your shop is sometimes off by a cent.",
     "steps": [
       {
         "agent": [
           {
             "kind": "output",
-            "text": "login: tested\nsearch: tested\nupload: \"looks correct\""
+            "text": "19.99 * 3 = 59.97\n0.1 + 0.7 = 0.7999999999999999"
           },
           {
             "kind": "says",
-            "text": "All three features are finished."
+            "text": "I can round the total at the end."
           }
         ],
         "choices": [
           {
-            "text": "Great. Two are tested and the third was checked by reading it. Good enough.",
-            "reply": "Two out of three. Read that last line again."
+            "text": "Store prices in cents, as whole numbers.",
+            "reply": "1999 times 3 is 5997. Exactly."
           },
           {
-            "text": "Upload has no test behind it. Upload a real file and show me.",
-            "reply": "Files over 1 MB fail. Good that you asked."
+            "text": "Yes, round at the end. Nobody sees what is in between.",
+            "reply": "With 1,000 items, the small errors add up to a real cent."
+          },
+          {
+            "text": "Use more digits after the comma to be more exact.",
+            "reply": "0.7999999999999999 has 16 digits. It is still not 0.8."
           }
         ],
-        "answerIndex": 1,
+        "answerIndex": 0,
         "question": "What do you do next?"
       }
     ]
