@@ -212,6 +212,7 @@ enum HandsOnPreviewData {
         case "pickPrompt": .pickBetterPrompt(PromptingPreviewData.pickBetterPrompt)
         case "tapLine": .tapTheLine(ExercisePreviewData.tapTheLine)
         case "fill": .fillBlank(StepPreviewData.fillBlankText)
+        case "order": .orderSteps(StepPreviewData.orderSteps)
         case "fillCode": .fillBlank(StepPreviewData.fillBlankCode)
         case "codeReview": .codeReview(ExercisePreviewData.codeReview)
         case "hallucination": .spotHallucination(PromptingPreviewData.spotHallucination)
