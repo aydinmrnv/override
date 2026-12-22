@@ -603,13 +603,13 @@ The {dailyName} rotates by day: Spot the Hallucination (Find mode) and Pick the 
 
 ### S35. {dailyName} play
 - **View:** `DailyBugPlayView` (fullScreenCover). Entry: Start, `learn://daily/play` (widget and notification).
-- **Rules (Spot the Hallucination days):** Find mode only, with the source card shown. Timer starts when the claims render. Wrong tap: "+5s" penalty floats from the timer, claim shakes (no shake under Reduce Motion), no hearts lost. Three wrong taps: the claim is revealed, result is "not solved". "All supported" is not offered (the {dailyName} always has a made-up claim). *(decision)*
+- **Rules (Spot the Hallucination days):** Find mode only, with the source card shown. Timer starts when the claims render. Wrong tap: "+5s" penalty floats from the timer (it only fades under Reduce Motion), the tapped claim shakes (no shake under Reduce Motion), no hearts lost. "{n} tries left" shows above the claims from the start. Three wrong taps: the claim is revealed, result is "not solved". "All supported" is not offered (the {dailyName} always has a made-up claim). *(decision)*
 - **Rules (Pick the Better Prompt days):** pick mode, 3 prompts. Tapping a prompt submits. A wrong pick ends the round as "not solved" with the reveal (one try, since there are only 3 options). *(decision)*
 - **Layout:** `ProgressHeader` timer variant (close button, timer "0:14", monospaced digits), then the exercise content (S22 Find, or S21 pick). No Check button: tapping submits (selection haptic, then result). *(decision: speed matters)*
 - **Close:** dialog "Leave the {dailyName}?" "Your time keeps running." *(the timer runs from first view; leaving does not reset it; result counts only when solved)*
 - **End:** content transitions to `DailyBugResultView`.
 - **Analytics:** `daily_bug_complete` fires on the result (S36). (Event name kept; it carries `kind`: `hallucination` or `prompt` *(new property)*.)
-- **A11y:** the timer is not announced every second; VoiceOver users hear "Timer started" once. Claims and prompts are buttons; double tap submits. Wrong taps announce "Not that one. 5 seconds added."
+- **A11y:** the timer is not announced every second; VoiceOver users hear "Timer started" once. Claims and prompts are buttons; double tap submits. Wrong taps announce "Not that one. 5 seconds added. 2 tries left".
 
 ### S36. {dailyName} result
 - **View:** `DailyBugResultView` (inside the play cover).

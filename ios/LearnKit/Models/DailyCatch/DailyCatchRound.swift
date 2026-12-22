@@ -36,6 +36,12 @@ public struct DailyCatchRound: Hashable, Sendable {
         self.answers = answers
     }
 
+    /// Wrong taps that end the run: one for prompts, three for claims.
+    public var wrongTapsAllowed: Int { kind == .prompt ? 1 : Self.maxWrongTaps }
+
+    /// Wrong taps left before the run ends as not solved.
+    public var triesLeft: Int { max(0, wrongTapsAllowed - wrongTaps.count) }
+
     /// Time added by wrong taps so far.
     public var penaltyMs: Int { wrongTaps.count * Self.wrongTapPenaltyMs }
 
@@ -51,7 +57,7 @@ public struct DailyCatchRound: Hashable, Sendable {
             return .solved(timeMs: time)
         }
         wrongTaps.append(id)
-        if kind == .prompt || wrongTaps.count >= Self.maxWrongTaps {
+        if triesLeft == 0 {
             outcome = .missed
             return .missed
         }

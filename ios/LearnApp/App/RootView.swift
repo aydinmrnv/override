@@ -16,6 +16,8 @@ struct RootView: View {
         Group {
             if let exercise = Self.uiTestExercise {
                 LessonRunnerView(session: LessonSession(lesson: HandsOnPreviewData.lesson(with: exercise), exercises: [exercise], hearts: 5))
+            } else if let screen = Self.uiTestScreen {
+                screen
             } else if onboarding.hasOnboarded {
                 MainTabsView()
             } else {
@@ -30,6 +32,16 @@ struct RootView: View {
     private static var uiTestExercise: Exercise? {
         #if DEBUG
         UserDefaults.standard.string(forKey: "UITestExercise").flatMap(HandsOnPreviewData.exercise(named:))
+        #else
+        nil
+        #endif
+    }
+
+    /// `-UITestScreen <name>` opens one screen with preview data, so UI tests can photograph
+    /// screens that take a while to reach. Debug builds only.
+    private static var uiTestScreen: AnyView? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "UITestScreen").flatMap(UITestScreens.screen(named:))
         #else
         nil
         #endif

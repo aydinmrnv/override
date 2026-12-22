@@ -18,13 +18,11 @@ struct DailyBugPlayView: View {
     @Environment(DailyCatchStore.self) private var store: DailyCatchStore?
     @Environment(ProgressStore.self) private var progress: ProgressStore?
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var round: DailyCatchRound
     @State private var startedAt = Date()
     @State private var xpEarned = 0
     @State private var confirmingClose = false
-    @State private var shakeTrigger = 0
 
     init(slot: DailyCatchSlot, puzzle: DailyCatchPuzzle, mode: Mode = .timed) {
         self.slot = slot
@@ -43,13 +41,15 @@ struct DailyBugPlayView: View {
                         result
                     } else {
                         DailyCatchBoard(puzzle: puzzle, round: round, onTap: tap)
-                            .modifier(ShakeEffect(trigger: reduceMotion ? 0 : shakeTrigger))
                     }
                 }
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.sm)
             }
             .background(LearnColor.background)
+            .overlay(alignment: .top) {
+                if mode == .timed { DailyCatchPenalty(wrongTaps: round.wrongTaps.count) }
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
         }
@@ -83,7 +83,12 @@ struct DailyBugPlayView: View {
             .accessibilityLabel(Text("Close"))
         }
         ToolbarItem(placement: .principal) {
-            if mode == .timed { timer } else { Text("#\(slot.number)").font(LearnFont.headline) }
+            // The result's headline gives the time, so the clock leaves with the puzzle.
+            if mode == .archive {
+                Text("#\(slot.number)").font(LearnFont.headline)
+            } else if !isOver {
+                timer
+            }
         }
     }
 
@@ -91,11 +96,12 @@ struct DailyBugPlayView: View {
     private var timer: some View {
         TimelineView(.periodic(from: startedAt, by: 1)) { context in
             let ms = displayedMs(at: context.date)
-            Label {
-                Text(verbatim: DailyCatchFormat.clock(ms: ms)).monospacedDigit()
-            } icon: {
+            // Not a Label: a toolbar draws only its icon.
+            HStack(spacing: Spacing.xxs) {
                 Image(systemName: "stopwatch")
+                Text(verbatim: DailyCatchFormat.clock(ms: ms)).monospacedDigit()
             }
+            .fixedSize()
             .font(LearnFont.headline)
             .foregroundStyle(LearnColor.textPrimary)
             .accessibilityElement(children: .ignore)
@@ -132,8 +138,8 @@ struct DailyBugPlayView: View {
         let outcome = round.tap(id, elapsedMs: Int(Date().timeIntervalSince(startedAt) * 1_000))
         switch outcome {
         case .wrong:
-            withAnimation(.linear(duration: Motion.quick)) { shakeTrigger += 1 }
-            AccessibilityNotification.Announcement(String(localized: "Not that one. 5 seconds added.")).post()
+            let message = String(localized: "Not that one. 5 seconds added.") + " " + String(localized: "\(round.triesLeft) tries left")
+            AccessibilityNotification.Announcement(message).post()
         case .solved(let time):
             finish(solved: true, timeMs: time)
         case .missed:
@@ -150,21 +156,6 @@ struct DailyBugPlayView: View {
         if saved.solved, progress?.recordBonusXP(Self.solveXP, reason: ProgressStore.XPReason.dailyBug, refId: slot.day.description) == true {
             xpEarned = Self.solveXP
         }
-    }
-}
-
-/// A short horizontal shake for a wrong tap. Callers pass 0 under Reduce Motion.
-nonisolated private struct ShakeEffect: GeometryEffect {
-    var trigger: Int
-    var animatableData: CGFloat
-
-    init(trigger: Int) {
-        self.trigger = trigger
-        self.animatableData = CGFloat(trigger)
-    }
-
-    func effectValue(size: CGSize) -> ProjectionTransform {
-        ProjectionTransform(CGAffineTransform(translationX: Spacing.xs * sin(animatableData * .pi * 4), y: 0))
     }
 }
 
