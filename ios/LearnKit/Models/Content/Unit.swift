@@ -3,6 +3,9 @@ import Foundation
 /// A unit of the path (docs/12-data-models.md, Unit). Ids are `s01` to `s20`.
 public struct Unit: Codable, Hashable, Sendable, Identifiable {
     public let id: String
+    /// Place in the path, lowest first. Ids are names, not positions, so the path can be
+    /// reordered without touching progress.
+    public let order: Int?
     /// Present in the older track-based examples. Launch units have no track.
     public let trackId: String?
     public let title: String
@@ -18,6 +21,7 @@ public struct Unit: Codable, Hashable, Sendable, Identifiable {
 
     public init(
         id: String,
+        order: Int? = nil,
         trackId: String? = nil,
         title: String,
         concepts: [String],
@@ -28,6 +32,7 @@ public struct Unit: Codable, Hashable, Sendable, Identifiable {
         freeFrom: String? = nil
     ) {
         self.id = id
+        self.order = order
         self.trackId = trackId
         self.title = title
         self.concepts = concepts
@@ -36,6 +41,11 @@ public struct Unit: Codable, Hashable, Sendable, Identifiable {
         self.checkpointLessonId = checkpointLessonId
         self.bossLessonId = bossLessonId
         self.freeFrom = freeFrom
+    }
+
+    /// Path order. Units without an `order` come last, by id.
+    public static func comesBefore(_ lhs: Unit, _ rhs: Unit) -> Bool {
+        (lhs.order ?? .max, lhs.id) < (rhs.order ?? .max, rhs.id)
     }
 
     /// Whether the unit is still early access on `today` (`YYYY-MM-DD`, the learner's local day).

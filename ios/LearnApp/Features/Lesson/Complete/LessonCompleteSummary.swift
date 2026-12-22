@@ -90,9 +90,9 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
 
     /// The number of the unit that `lessonId` finishes: every lesson of its unit is now
     /// complete, and this one was not before. `nil` otherwise. Units count in path order
-    /// (sorted by id, like `PathModel`).
+    /// (`Unit.order`, like `PathModel`).
     static func unitCompleted(by lessonId: String, completedBefore: Set<String>, units: [Models.Unit]) -> Int? {
-        let sorted = units.sorted { $0.id < $1.id }
+        let sorted = units.sorted(by: Models.Unit.comesBefore)
         guard !completedBefore.contains(lessonId),
               let index = sorted.firstIndex(where: { $0.lessonIds.contains(lessonId) }),
               completedBefore.union([lessonId]).isSuperset(of: sorted[index].lessonIds)
