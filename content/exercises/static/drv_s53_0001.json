@@ -1,0 +1,77 @@
+{
+  "id": "drv_s53_0001",
+  "type": "driveAgent",
+  "unitId": "s53",
+  "concepts": [
+    "codebase-tour"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "label": "Claude Code Docs: Monorepos and large codebases",
+      "url": "https://code.claude.com/docs/en/large-codebases"
+    }
+  ],
+  "explanation": "Broad first, then narrow. A statement with a file and a line can be checked in a minute.",
+  "payload": {
+    "task": "Day one with the ferry ticket system. You have never seen this code.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "1,400 files, 63 folders"
+          },
+          {
+            "kind": "says",
+            "text": "How would you like to begin?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Clean up whatever looks old, so that it gets easier to read.",
+            "reply": "It deletes a folder that a yearly report still needs."
+          },
+          {
+            "text": "Read all 1,400 files, then tell me when you know everything.",
+            "reply": "The context fills up with code for old reports. Your question about tickets gets a vague answer."
+          },
+          {
+            "text": "What does this system do, and what are its main parts?",
+            "reply": "You get six parts, and a folder for each one. Now you can pick one."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Tickets are sold in sales.js. Refunds are handled by a separate, modern refund system."
+          }
+        ],
+        "question": "The second statement names no file. What do you ask?",
+        "choices": [
+          {
+            "text": "Is that really true? Please think about it again.",
+            "reply": "It says \"yes, I am confident\". You still have nothing to look at."
+          },
+          {
+            "text": "Which file handles refunds? Show me the lines.",
+            "reply": "It searches and corrects itself: refunds are in sales.js, line 210."
+          },
+          {
+            "text": "Nothing. A separate refund system sounds sensible.",
+            "reply": "You tell your boss about it. It does not exist."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

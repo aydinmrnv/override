@@ -1,0 +1,168 @@
+{
+  "id": "sd_s42_0007",
+  "type": "systemDesign",
+  "unitId": "s42",
+  "concepts": [
+    "golden-signals"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    },
+    {
+      "label": "Prometheus Docs: Alerting",
+      "url": "https://prometheus.io/docs/practices/alerting/"
+    }
+  ],
+  "explanation": "Measure what donors notice, and tell a person when it lasts.",
+  "payload": {
+    "mode": "build",
+    "prompt": "It is 17:00. A volunteer has to learn within minutes when donations fail. Finish the design.",
+    "facts": [
+      "Nobody can watch a screen all evening",
+      "One lost connection should not ring"
+    ],
+    "nodes": [
+      {
+        "id": "d",
+        "kind": "client",
+        "label": "Donors"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Donation site"
+      },
+      {
+        "id": "s1",
+        "label": "Measures every minute",
+        "accepted": [
+          "met"
+        ],
+        "ifWrong": "Nothing is measured, so no rule can say that something is wrong.",
+        "ifWrongBy": [
+          {
+            "component": "bk",
+            "note": "It keeps a copy of the data. It does not count failures."
+          },
+          {
+            "component": "al",
+            "note": "An alert needs a number to look at first."
+          },
+          {
+            "component": "rep",
+            "note": "The TV show is over by then."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Over 2% for 3 minutes",
+        "accepted": [
+          "al"
+        ],
+        "ifWrong": "The number goes up, and nobody sees it.",
+        "ifWrongBy": [
+          {
+            "component": "met",
+            "note": "That measures once more. No person hears about it."
+          },
+          {
+            "component": "bk",
+            "note": "A backup does not call anyone."
+          },
+          {
+            "component": "rep",
+            "note": "On Monday you learn what you lost tonight."
+          }
+        ]
+      },
+      {
+        "id": "v",
+        "kind": "user",
+        "label": "Volunteer"
+      }
+    ],
+    "rows": [
+      [
+        "d"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "v"
+      ]
+    ],
+    "links": [
+      {
+        "from": "d",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "v"
+      }
+    ],
+    "components": [
+      {
+        "id": "met",
+        "kind": "item",
+        "label": "Share that fails"
+      },
+      {
+        "id": "bk",
+        "kind": "storage",
+        "label": "Backup"
+      },
+      {
+        "id": "al",
+        "kind": "service",
+        "label": "Alert to a phone"
+      },
+      {
+        "id": "rep",
+        "kind": "file",
+        "label": "Report on Monday"
+      }
+    ],
+    "path": [
+      {
+        "node": "d",
+        "note": "Try to donate"
+      },
+      {
+        "node": "s",
+        "note": "Some tries fail"
+      },
+      {
+        "node": "s1",
+        "note": "6% failed, for the third minute"
+      },
+      {
+        "node": "s2",
+        "note": "Over the limit: ring"
+      },
+      {
+        "node": "v",
+        "note": "Looks at once, not on Monday"
+      }
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "id": "sd_s38_0007",
+  "type": "systemDesign",
+  "unitId": "s38",
+  "concepts": [
+    "page-state"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: URLSearchParams",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams"
+    },
+    {
+      "label": "MDN: localStorage",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage"
+    },
+    {
+      "label": "Next.js Docs: Adding Search and Pagination",
+      "url": "https://nextjs.org/learn/dashboard-app/adding-search-and-pagination"
+    }
+  ],
+  "explanation": "What a link should carry goes in the address. What must follow a person goes on the server.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A site for apartments to rent. Choose a home for each piece of state.",
+    "facts": [
+      "Ana sends her search to Ben: he should see the same list",
+      "Ana's saved homes should be on her phone and her laptop"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Ana"
+      },
+      {
+        "id": "s1",
+        "label": "City and rooms",
+        "accepted": [
+          "url"
+        ],
+        "ifWrong": "Ben opens the link and sees all homes in the country.",
+        "ifWrongBy": [
+          {
+            "component": "srv",
+            "note": "Ben has another account. The link would not carry Ana's search."
+          },
+          {
+            "component": "mem",
+            "note": "It is gone after a reload, and it does not travel with a link."
+          },
+          {
+            "component": "loc",
+            "note": "It stays in Ana's browser. Ben's browser knows nothing about it."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Saved homes",
+        "accepted": [
+          "srv"
+        ],
+        "ifWrong": "Ana saves a home on the phone, and the laptop does not show it.",
+        "ifWrongBy": [
+          {
+            "component": "url",
+            "note": "Her saved homes would depend on which link she opens."
+          },
+          {
+            "component": "mem",
+            "note": "One reload, and all saved homes are gone."
+          },
+          {
+            "component": "loc",
+            "note": "It stays on one device. Her laptop would have an empty list."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s1",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "a",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "mem",
+        "kind": "item",
+        "label": "Memory of the page"
+      },
+      {
+        "id": "loc",
+        "kind": "storage",
+        "label": "localStorage"
+      },
+      {
+        "id": "srv",
+        "kind": "database",
+        "label": "Database on the server"
+      },
+      {
+        "id": "url",
+        "kind": "item",
+        "label": "The page address"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Searches: Oslo, 2 rooms"
+      },
+      {
+        "node": "s1",
+        "note": "?city=Oslo&rooms=2"
+      },
+      {
+        "node": "a",
+        "note": "Saves a home on her phone"
+      },
+      {
+        "node": "s2",
+        "note": "Keeps it for her account"
+      },
+      {
+        "node": "a",
+        "note": "Finds it on her laptop"
+      }
+    ]
+  }
+}

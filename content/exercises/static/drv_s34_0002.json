@@ -1,0 +1,81 @@
+{
+  "id": "drv_s34_0002",
+  "type": "driveAgent",
+  "unitId": "s34",
+  "concepts": [
+    "restore-test"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Data integrity",
+      "url": "https://sre.google/sre-book/data-integrity/"
+    },
+    {
+      "label": "AWS Well-Architected: Disaster recovery objectives",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html"
+    }
+  ],
+  "explanation": "A restore test answers two questions: is everything there, and how long does it take?",
+  "payload": {
+    "task": "You take over a clinic database. The agent reports on backups.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Backups are fine. The job was green on all 365 nights."
+          },
+          {
+            "kind": "output",
+            "text": "last file: 38 MB\ndatabase: 210 GB"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Restore the last file and count the rows.",
+            "reply": "0 patients. The job saved only the empty tables. Today this is easy to fix."
+          },
+          {
+            "text": "Make the backup job run every hour.",
+            "reply": "Now you get 24 nearly empty files a day."
+          },
+          {
+            "text": "Good. 365 green nights in a row are proof enough.",
+            "reply": "On the bad day, you find 38 MB: the table names, and no patients."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "backup fixed: 84 GB\nrestore test: 1,204,331 patients, all there\ntime: 5 hours"
+          },
+          {
+            "kind": "says",
+            "text": "The clinic accepts 2 hours without data."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Skip the test next time, because it takes 5 hours.",
+            "reply": "Then nobody knows if next month's backup works."
+          },
+          {
+            "text": "Find a faster way to restore and test it.",
+            "reply": "With a copy that is kept ready to start, the next test takes 50 minutes."
+          },
+          {
+            "text": "The rows are all there, so the test has passed.",
+            "reply": "The data is safe. On the bad day, the clinic still waits 3 hours longer than it accepts."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

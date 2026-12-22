@@ -1,0 +1,45 @@
+{
+  "id": "po_s27_0001",
+  "type": "predictOutput",
+  "unitId": "s27",
+  "concepts": [
+    "token-bucket"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "MDN: 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    },
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    },
+    {
+      "label": "AWS Docs: API Gateway request throttling",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+    }
+  ],
+  "explanation": "Three tokens allow three requests, and the fourth gets 429. After 2 seconds there are tokens again.",
+  "payload": {
+    "code": [
+      "let tokens = 3; // the bucket holds 3",
+      "function ask() {",
+      "  if (tokens === 0) return 429;",
+      "  tokens = tokens - 1;",
+      "  return 200;",
+      "}",
+      "const out = [ask(), ask(), ask(), ask()];",
+      "tokens = tokens + 2; // 2 seconds pass",
+      "out.push(ask());",
+      "console.log(out.join(\" \"));"
+    ],
+    "options": [
+      "200 200 200 200 200",
+      "200 200 200 429 429",
+      "200 200 200 429 200"
+    ],
+    "answerIndex": 2
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "sd_s62_0006",
+  "type": "systemDesign",
+  "unitId": "s62",
+  "concepts": [
+    "output-checks"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Improper Output Handling",
+      "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+    },
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    }
+  ],
+  "explanation": "The runner carries out any text it gets. Let the model fill in the six known settings, and let your code check them.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A helper turns wishes into website changes. A test wish made it delete files. Tap the step to remove.",
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "client",
+        "label": "Wish form"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "r",
+        "kind": "tool",
+        "label": "Command runner",
+        "detail": "runs its text"
+      },
+      {
+        "id": "p",
+        "kind": "file",
+        "label": "Page settings",
+        "detail": "6 known settings"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "m"
+      ],
+      [
+        "r",
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "r"
+      },
+      {
+        "from": "m",
+        "to": "p"
+      }
+    ],
+    "answerNodeIds": [
+      "r"
+    ]
+  }
+}

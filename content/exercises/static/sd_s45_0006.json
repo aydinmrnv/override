@@ -1,0 +1,178 @@
+{
+  "id": "sd_s45_0006",
+  "type": "systemDesign",
+  "unitId": "s45",
+  "concepts": [
+    "false-savings"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+    }
+  ],
+  "explanation": "A second server covers a failure, and a backup covers a mistake in the data. One does not replace the other.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A ticket shop loses $200 for every hour offline. Spend a little money in the right two places.",
+    "facts": [
+      "Server failures happen about once a year",
+      "A wrong command could delete the orders"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Buyers"
+      },
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A"
+      },
+      {
+        "id": "s1",
+        "label": "If A fails",
+        "accepted": [
+          "spare"
+        ],
+        "ifWrong": "If A fails, buyers see an error for hours.",
+        "ifWrongBy": [
+          {
+            "component": "bak",
+            "note": "It keeps old orders. It does not answer buyers."
+          },
+          {
+            "component": "log",
+            "note": "They tell you when A failed. They do not sell tickets."
+          },
+          {
+            "component": "big",
+            "note": "One bigger server is still one server, and it can fail too."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Orders"
+      },
+      {
+        "id": "s2",
+        "label": "If orders are deleted",
+        "accepted": [
+          "bak"
+        ],
+        "ifWrong": "One wrong command, and all orders are gone.",
+        "ifWrongBy": [
+          {
+            "component": "spare",
+            "note": "Server B uses the same database. It sees the same empty table."
+          },
+          {
+            "component": "log",
+            "note": "They may show who did it. The orders are still gone."
+          },
+          {
+            "component": "big",
+            "note": "A bigger server does not bring back orders."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "l"
+      ],
+      [
+        "a",
+        "s1"
+      ],
+      [
+        "d"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "l",
+        "to": "s1"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "s2"
+      }
+    ],
+    "components": [
+      {
+        "id": "bak",
+        "kind": "storage",
+        "label": "Backup, other place"
+      },
+      {
+        "id": "log",
+        "kind": "file",
+        "label": "Longer logs"
+      },
+      {
+        "id": "big",
+        "kind": "server",
+        "label": "Server A, double size"
+      },
+      {
+        "id": "spare",
+        "kind": "server",
+        "label": "Server B"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "Want tickets"
+      },
+      {
+        "node": "l",
+        "note": "Server A does not answer, use B"
+      },
+      {
+        "node": "s1",
+        "note": "Takes over"
+      },
+      {
+        "node": "d",
+        "note": "Keeps the orders"
+      },
+      {
+        "node": "s2",
+        "note": "Has last night's copy"
+      }
+    ]
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "id": "sd_s49_0006",
+  "type": "systemDesign",
+  "unitId": "s49",
+  "concepts": [
+    "moderation"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "The Santa Clara Principles on content moderation",
+      "url": "https://santaclaraprinciples.org/"
+    }
+  ],
+  "explanation": "The program made the first decision, so somebody else has to look at the appeal.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A forum hides posts automatically. Now angry writers fill the inbox. Finish the design.",
+    "facts": [
+      "The program is wrong in some cases",
+      "Writers must have a way to object"
+    ],
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "client",
+        "label": "Writer"
+      },
+      {
+        "id": "c",
+        "kind": "gateway",
+        "label": "Automatic check",
+        "detail": "hides posts"
+      },
+      {
+        "id": "s1",
+        "label": "Looks at the appeal",
+        "accepted": [
+          "per"
+        ],
+        "ifWrong": "Nobody answers. The post stays hidden, right or wrong.",
+        "ifWrongBy": [
+          {
+            "component": "same",
+            "note": "The same program sees the same text and says the same again."
+          },
+          {
+            "component": "auto",
+            "note": "The writer gets an answer, but nobody has looked."
+          }
+        ]
+      },
+      {
+        "id": "f",
+        "kind": "server",
+        "label": "Forum"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "c"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "f"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "c"
+      },
+      {
+        "from": "w",
+        "to": "s1"
+      },
+      {
+        "from": "c",
+        "to": "f"
+      },
+      {
+        "from": "s1",
+        "to": "f"
+      }
+    ],
+    "components": [
+      {
+        "id": "per",
+        "kind": "user",
+        "label": "A person from the team"
+      },
+      {
+        "id": "auto",
+        "kind": "service",
+        "label": "Automatic \"no\" reply"
+      },
+      {
+        "id": "same",
+        "kind": "gateway",
+        "label": "The same check again"
+      }
+    ],
+    "path": [
+      {
+        "node": "w",
+        "note": "Posts a lost dog poster"
+      },
+      {
+        "node": "c",
+        "note": "Many exclamation marks: hidden"
+      },
+      {
+        "node": "w",
+        "note": "\"This is not an ad!\""
+      },
+      {
+        "node": "s1",
+        "note": "Reads it: a lost dog"
+      },
+      {
+        "node": "f",
+        "note": "The post is back"
+      }
+    ]
+  }
+}

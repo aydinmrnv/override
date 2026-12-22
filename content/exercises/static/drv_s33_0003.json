@@ -1,0 +1,77 @@
+{
+  "id": "drv_s33_0003",
+  "type": "driveAgent",
+  "unitId": "s33",
+  "concepts": [
+    "search-ranking"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Controlling Text Search",
+      "url": "https://www.postgresql.org/docs/current/textsearch-controls.html"
+    },
+    {
+      "label": "Elastic Docs: How full-text search works",
+      "url": "https://www.elastic.co/docs/solutions/search/full-text/how-full-text-works"
+    }
+  ],
+  "explanation": "A list of real searches turns \"it feels better\" into a number that you can compare.",
+  "payload": {
+    "task": "A podcast app wants better results for the search \"sleep\".",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "1. Football talk (title: Sleep well, rivals)\n2. How to fall asleep faster"
+          },
+          {
+            "kind": "says",
+            "text": "The title boost is 3. I will try 50, titles are important."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, a bigger boost gives better results.",
+            "reply": "Football talk stays on top, and now for many other searches a title match beats everything else."
+          },
+          {
+            "text": "First make a list of real searches and wanted results.",
+            "reply": "You have 30 searches with the episode that should come first."
+          },
+          {
+            "text": "Put the sleep episode on top by hand.",
+            "reply": "This one search is fixed. You learn nothing about the others."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "boost 3: 24 of 30 correct\nboost 2: 27 of 30 correct\nboost 50: 15 of 30 correct"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Take boost 2 and look at the 3 that are still wrong.",
+            "reply": "A small, tested change. The 3 wrong ones show you what to try next."
+          },
+          {
+            "text": "Take boost 50, because the title is the most important part.",
+            "reply": "Half of your test searches now show the wrong episode first."
+          },
+          {
+            "text": "Keep trying numbers until all 30 are correct.",
+            "reply": "It may fit your 30 searches and still be worse for searches that are not on the list."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

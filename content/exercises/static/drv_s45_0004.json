@@ -1,0 +1,89 @@
+{
+  "id": "drv_s45_0004",
+  "type": "driveAgent",
+  "unitId": "s45",
+  "concepts": [
+    "rightsizing"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Well-Architected: Optimizing component costs",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs"
+    },
+    {
+      "label": "AWS Well-Architected: Cost Optimization Pillar",
+      "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.pdf"
+    },
+    {
+      "label": "AWS Well-Architected: Manage the lifecycle of resources",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03.html"
+    },
+    {
+      "label": "AWS Docs: Amazon EC2 instance state changes",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html"
+    },
+    {
+      "label": "AWS Well-Architected: Select the correct resource type, size, and number",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost06.html"
+    }
+  ],
+  "explanation": "Check processor and memory at the peak. Then ask at what hours somebody needs it.",
+  "payload": {
+    "task": "A chess club runs three servers: live, test, and one for reports.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "live server, last 30 days\nprocessor: average 5%, peak 18%\nmemory:    average 81%, peak 88%"
+          },
+          {
+            "kind": "says",
+            "text": "The processor has little to do. I will take a server with a quarter of the size."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes. Even the peak of 18% fits into a quarter of the size.",
+            "reply": "A quarter of the memory is not enough. The app stops with \"out of memory\"."
+          },
+          {
+            "text": "No. Memory is nearly full. Find a type with a smaller processor.",
+            "reply": "Same memory, half the processors, and a lower price."
+          },
+          {
+            "text": "No. Never change a server that works.",
+            "reply": "It works, and you pay for processors that do nothing."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "test server: $84 a month\nused Mon to Fri, 08:00 to 18:00"
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Make it as big as the live server, to be fair.",
+            "reply": "It costs more, and still nobody uses it at night."
+          },
+          {
+            "text": "Delete it. Test on the live server.",
+            "reply": "$84 less. The first test deletes a real tournament."
+          },
+          {
+            "text": "Turn it on at 8:00 and off at 18:00, on weekdays.",
+            "reply": "50 of 168 hours, so about $25 plus the disk."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

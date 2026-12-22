@@ -1,0 +1,128 @@
+{
+  "id": "sd_s59_0002",
+  "type": "systemDesign",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Retrieval",
+      "url": "https://developers.openai.com/api/docs/guides/retrieval"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    }
+  ],
+  "explanation": "Find the passage, then ask. The facts come from the manuals, and the model puts them into words.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The assistant invents meanings for error codes. The manuals explain every code. Finish the design.",
+    "facts": [
+      "300 manuals, too big for one request",
+      "The model must see the right passage"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Customer"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server"
+      },
+      {
+        "id": "s1",
+        "label": "Asked before the model",
+        "accepted": [
+          "ix"
+        ],
+        "ifWrong": "The model has never seen the manuals, so it guesses.",
+        "ifWrongBy": [
+          {
+            "component": "big",
+            "note": "A larger model has not read your manuals either."
+          },
+          {
+            "component": "log",
+            "note": "The old answers are invented too. They are no source of facts."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "big",
+        "kind": "service",
+        "label": "Larger model"
+      },
+      {
+        "id": "log",
+        "kind": "file",
+        "label": "Log of old answers"
+      },
+      {
+        "id": "ix",
+        "kind": "database",
+        "label": "Search in the manuals"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "\"What does E4 mean?\""
+      },
+      {
+        "node": "s",
+        "note": "Needs facts first"
+      },
+      {
+        "node": "s1",
+        "note": "Manual 12, page 30: E4, blocked filter"
+      },
+      {
+        "node": "s",
+        "note": "Sends the question and the passage"
+      },
+      {
+        "node": "m",
+        "note": "Explains how to clean the filter"
+      }
+    ]
+  }
+}

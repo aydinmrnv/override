@@ -1,0 +1,86 @@
+{
+  "id": "sd_s38_0004",
+  "type": "systemDesign",
+  "unitId": "s38",
+  "concepts": [
+    "first-view"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "web.dev: Optimize Largest Contentful Paint",
+      "url": "https://web.dev/articles/optimize-lcp"
+    }
+  ],
+  "explanation": "Five of the six seconds go into one photo. Send a smaller size of it, and compress it.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A travel page shows its big photo after 6 seconds. Tap the file to fix first.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phone"
+      },
+      {
+        "id": "h",
+        "kind": "file",
+        "label": "Page HTML",
+        "detail": "0.2 s"
+      },
+      {
+        "id": "f",
+        "kind": "file",
+        "label": "Font",
+        "detail": "0.1 s, text already visible"
+      },
+      {
+        "id": "i",
+        "kind": "file",
+        "label": "Top photo, 5 MB",
+        "detail": "5 s"
+      },
+      {
+        "id": "m",
+        "kind": "file",
+        "label": "Map, further down",
+        "detail": "loads on scroll"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "h",
+        "f"
+      ],
+      [
+        "i",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "h"
+      },
+      {
+        "from": "p",
+        "to": "f"
+      },
+      {
+        "from": "p",
+        "to": "i"
+      },
+      {
+        "from": "p",
+        "to": "m",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "i"
+    ]
+  }
+}

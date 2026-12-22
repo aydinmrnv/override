@@ -1,0 +1,73 @@
+{
+  "id": "drv_s30_0005",
+  "type": "driveAgent",
+  "unitId": "s30",
+  "concepts": [
+    "bloom-filter"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Redis Docs: Bloom filter",
+      "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+    }
+  ],
+  "explanation": "\"Yes\" from the filter is a hint, and \"no\" is certain, as long as nobody clears positions.",
+  "payload": {
+    "task": "The agent adds a bloom filter to the check for player names.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "If the filter says \"probably yes\", I tell the player that the name is taken."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Check the database first when the filter says yes.",
+            "reply": "Free names are no longer refused. Most lookups are still saved."
+          },
+          {
+            "text": "Say \"free\" when the filter says \"probably yes\".",
+            "reply": "Now every taken name is offered as free."
+          },
+          {
+            "text": "Fine. The filter is right, only the word sounds unsure.",
+            "reply": "Some free names are refused, although nobody has them."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Leo closed his account. I set the 3 positions of leo back to 0."
+          },
+          {
+            "kind": "output",
+            "text": "mia: certainly not"
+          }
+        ],
+        "question": "Mia still plays. What went wrong?",
+        "choices": [
+          {
+            "text": "The database lost Mia. Restore it from the backup.",
+            "reply": "The database still has Mia. Only the filter is wrong."
+          },
+          {
+            "text": "Mia shares a position with Leo. Build the filter again.",
+            "reply": "A new filter is made from the names in the database. Mia is back."
+          },
+          {
+            "text": "The filter is too small. Double its size and go on like this.",
+            "reply": "Shared positions get rarer, but clearing them can still remove other names."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

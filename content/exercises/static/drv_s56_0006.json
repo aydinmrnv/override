@@ -1,0 +1,77 @@
+{
+  "id": "drv_s56_0006",
+  "type": "driveAgent",
+  "unitId": "s56",
+  "concepts": [
+    "ownership"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Linux Kernel Docs: AI Coding Assistants",
+      "url": "https://docs.kernel.org/process/coding-assistants.html"
+    },
+    {
+      "label": "Google Engineering Practices: What to look for in a code review",
+      "url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html"
+    }
+  ],
+  "explanation": "If the author cannot explain a line, it is not ready. A good explanation can be checked.",
+  "payload": {
+    "task": "Tom wants to merge a change that his agent wrote.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "battery.js  +64 -20\ntests: 31 passed\nAI review: no findings"
+          },
+          {
+            "kind": "says",
+            "text": "Tom: It works, but I do not really know why it waits 90 seconds."
+          }
+        ],
+        "question": "You are the reviewer. What do you say?",
+        "choices": [
+          {
+            "text": "Merge it. The tests pass, and the AI review found nothing either.",
+            "reply": "Later someone sets it to 10 seconds, and the battery gets too hot. Nobody knew what the number was for."
+          },
+          {
+            "text": "Ask Tom to change it to 60, which is a rounder number.",
+            "reply": "The battery gets too hot. The number had a reason."
+          },
+          {
+            "text": "Find out why first, then write the reason next to the number.",
+            "reply": "The battery needs time to cool down. Now it is in the code."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Agent: The 90 seconds come from the manual of the battery, page 14."
+          }
+        ],
+        "question": "What makes this a good explanation?",
+        "choices": [
+          {
+            "text": "It is short, and it sounds sure.",
+            "reply": "A made-up answer can also be short and sound sure."
+          },
+          {
+            "text": "You can look it up. Open page 14, then merge.",
+            "reply": "Page 14 says 90 seconds. Tom adds the page to the comment."
+          },
+          {
+            "text": "It comes from the agent that wrote the code itself.",
+            "reply": "It could also be a guess that was added later."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

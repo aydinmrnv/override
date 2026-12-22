@@ -1,0 +1,82 @@
+{
+  "id": "sd_s53_0003",
+  "type": "systemDesign",
+  "unitId": "s53",
+  "concepts": [
+    "trace-feature"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "label": "Claude Code Docs: Monorepos and large codebases",
+      "url": "https://code.claude.com/docs/en/large-codebases"
+    }
+  ],
+  "explanation": "The wrong value is stored in the settings. Both screens and hours.js just pass it on.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A sauna shows \"Open until 22:00\". The right time is 21:00, and it must be right on every screen. Tap the place to change.",
+    "facts": [
+      "No file has the time written into it"
+    ],
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "client",
+        "label": "Website",
+        "detail": "shows the time"
+      },
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "App",
+        "detail": "shows the time"
+      },
+      {
+        "id": "h",
+        "kind": "file",
+        "label": "hours.js",
+        "detail": "reads the time, adds \"Open until\""
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Settings",
+        "detail": "closes: 22:00"
+      }
+    ],
+    "rows": [
+      [
+        "w",
+        "a"
+      ],
+      [
+        "h"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "h"
+      },
+      {
+        "from": "a",
+        "to": "h"
+      },
+      {
+        "from": "h",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

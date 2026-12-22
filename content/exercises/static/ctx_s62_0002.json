@@ -1,0 +1,75 @@
+{
+  "id": "ctx_s62_0002",
+  "type": "packContext",
+  "unitId": "s62",
+  "concepts": [
+    "least-access"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    },
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "Free space is no reason to add a tool. A tool that is not there cannot be misused.",
+  "payload": {
+    "prompt": "Choose the tools for the club's chat: members see and cancel their own courses. Each tool is one line in the request.",
+    "unit": "lines",
+    "budget": 4,
+    "items": [
+      {
+        "id": "i4",
+        "title": "edit_any_member",
+        "detail": "Changes data of all members",
+        "cost": 1,
+        "keep": "cut",
+        "why": "Nobody asked for it. A fooled model could use it."
+      },
+      {
+        "id": "i3",
+        "title": "pool_hours",
+        "detail": "Reads public opening times",
+        "cost": 1,
+        "keep": "ok",
+        "why": "Useful and harmless: this is public anyway."
+      },
+      {
+        "id": "i2",
+        "title": "cancel_course",
+        "detail": "Cancels one of the member's courses",
+        "cost": 1,
+        "keep": "must",
+        "why": "The other half. The course system checks the owner."
+      },
+      {
+        "id": "i6",
+        "title": "send_email_to_all",
+        "detail": "Writes to all 2,000 members",
+        "cost": 1,
+        "keep": "cut",
+        "why": "One wrong call reaches 2,000 people."
+      },
+      {
+        "id": "i1",
+        "title": "my_courses",
+        "detail": "Reads the member's own courses",
+        "cost": 1,
+        "keep": "must",
+        "why": "Half of the job."
+      },
+      {
+        "id": "i5",
+        "title": "run_command",
+        "detail": "Runs any command on the server",
+        "cost": 1,
+        "keep": "cut",
+        "why": "It can do anything, so a mistake can do anything too."
+      }
+    ]
+  }
+}

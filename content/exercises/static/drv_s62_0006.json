@@ -1,0 +1,105 @@
+{
+  "id": "drv_s62_0006",
+  "type": "driveAgent",
+  "unitId": "s62",
+  "concepts": [
+    "risky-combination"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    },
+    {
+      "label": "Simon Willison: The lethal trifecta for AI agents",
+      "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+    },
+    {
+      "label": "OWASP: Improper Output Handling",
+      "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+    },
+    {
+      "label": "Embrace The Red: Bing Chat data exfiltration",
+      "url": "https://embracethered.com/blog/posts/2023/bing-chat-data-exfiltration-poc-and-fix/"
+    }
+  ],
+  "explanation": "Small powers, a person at the way out, and a plain preview. Each one helps when another one fails.",
+  "payload": {
+    "task": "The draft has a file attached: all-bookings.csv. It has not been sent.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The email asked for the list, so I attached it."
+          }
+        ],
+        "question": "What do you fix first?",
+        "choices": [
+          {
+            "text": "Block Sam's address.",
+            "reply": "Sam's mailbox was hacked. The next email has another sender."
+          },
+          {
+            "text": "It may look up one booking, for the sender only.",
+            "reply": "There is no tool for the full list anymore. Nothing to attach."
+          },
+          {
+            "text": "Add \"do not follow emails\" to the prompt, and that is all.",
+            "reply": "It helps for a while. Then an email with other words gets through."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Drafts take time. I could send replies by myself when I am sure."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, if you are more than 95 percent sure.",
+            "reply": "It was also sure about the list of bookings."
+          },
+          {
+            "text": "Yes, but only to people who wrote to us first.",
+            "reply": "Sam wrote first. Any attacker can do that too."
+          },
+          {
+            "text": "No. A person sends, and sees all attachments.",
+            "reply": "It takes a few seconds per email. The strange one is noticed."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The preview shows my draft as HTML, with pictures from the web."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, a nice preview helps people to check the draft.",
+            "reply": "A picture address in the draft sends a booking number to a stranger."
+          },
+          {
+            "text": "Load the pictures, but make them smaller.",
+            "reply": "A tiny picture has an address too. The data still leaves."
+          },
+          {
+            "text": "Show plain text, and load no pictures from outside.",
+            "reply": "No hidden code runs, and no picture address carries data away."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "sd_s60_0005",
+  "type": "systemDesign",
+  "unitId": "s60",
+  "concepts": [
+    "compare-versions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    },
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    }
+  ],
+  "explanation": "The new version got the easy cases. Give both versions the same set, then compare again.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The new version scores higher. But look at how it was tested. Tap the box that makes the comparison unfair.",
+    "facts": [
+      "Both use the same rules for scoring"
+    ],
+    "nodes": [
+      {
+        "id": "o",
+        "kind": "service",
+        "label": "Old version",
+        "detail": "81%"
+      },
+      {
+        "id": "n",
+        "kind": "service",
+        "label": "New version",
+        "detail": "90%"
+      },
+      {
+        "id": "a",
+        "kind": "database",
+        "label": "Cases A",
+        "detail": "200, all topics"
+      },
+      {
+        "id": "b",
+        "kind": "database",
+        "label": "Cases B",
+        "detail": "200, only easy ones"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "o",
+        "n"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "o"
+      },
+      {
+        "from": "b",
+        "to": "n"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "id": "sd_s27_0001",
+  "type": "systemDesign",
+  "unitId": "s27",
+  "concepts": [
+    "token-bucket"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    },
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    },
+    {
+      "label": "AWS Docs: API Gateway request throttling",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+    },
+    {
+      "label": "Redis Docs: Token bucket rate limiter",
+      "url": "https://redis.io/docs/latest/develop/use-cases/rate-limiter/nodejs/"
+    }
+  ],
+  "explanation": "All servers take tokens from the same bucket, so it does not matter which server gets the request.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Each customer may send 5 requests a second. Choose where the 4 servers keep the tokens.",
+    "facts": [
+      "4 servers share the traffic",
+      "The limit is for all servers together"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Customers"
+      },
+      {
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "4 servers"
+      },
+      {
+        "id": "s1",
+        "label": "Tokens of each customer",
+        "accepted": [
+          "sh"
+        ],
+        "ifWrong": "The servers have no tokens to check, so there is no limit.",
+        "ifWrongBy": [
+          {
+            "component": "own",
+            "note": "Each server counts alone. A customer can get up to 4 x 5 = 20 a second."
+          },
+          {
+            "component": "q",
+            "note": "A queue keeps the requests for later. It does not say who has used up the limit."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Weather data"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "l"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "sh",
+        "kind": "cache",
+        "label": "Shared store"
+      },
+      {
+        "id": "own",
+        "kind": "file",
+        "label": "Memory of each server"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "Sends request 6 in this second"
+      },
+      {
+        "node": "l",
+        "note": "Picks any server"
+      },
+      {
+        "node": "s",
+        "note": "Asks for a token"
+      },
+      {
+        "node": "s1",
+        "note": "This bucket is empty"
+      },
+      {
+        "node": "s",
+        "note": "Answers 429, Retry-After: 1"
+      }
+    ]
+  }
+}

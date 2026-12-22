@@ -1,0 +1,87 @@
+{
+  "id": "tc_s53_0005",
+  "type": "teachCard",
+  "unitId": "s53",
+  "concepts": [
+    "bulk-changes"
+  ],
+  "basedOn": [
+    {
+      "label": "Software Engineering at Google: Large-Scale Changes",
+      "url": "https://abseil.io/resources/swe-book/html/ch22.html"
+    },
+    {
+      "label": "Claude Blog: Large code migrations with AI",
+      "url": "https://claude.com/blog/ai-code-migration"
+    }
+  ],
+  "payload": {
+    "title": "Rule, trial, batches",
+    "body": "A newspaper site uses an old function, showAd(), in 480 files. It has to become placeAd(). By hand this is slow, and it is easy to skip a file.",
+    "steps": [
+      {
+        "text": "If the edit is the same everywhere, let the agent write a script: a small program that makes the edit in each file. If files need judgment, let the agent edit them in batches.",
+        "table": {
+          "columns": [
+            "The edit",
+            "Who does it"
+          ],
+          "rows": [
+            [
+              "Same in every file",
+              "A script"
+            ],
+            [
+              "Different in each file",
+              "An agent, in batches"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Try the rule on a few different files first. Read every change. If something is wrong, fix the rule and not only the file.",
+        "flow": {
+          "items": [
+            "3 files",
+            "Read each change",
+            "Fix the rule",
+            "Batches of 20"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Run the checks after every batch, then save it (commit). If a check fails, the cause is probably in the last batch.",
+        "chart": {
+          "kind": "bar",
+          "title": "Files changed since the last good check",
+          "labels": [
+            "All at once",
+            "Batches of 20"
+          ],
+          "series": [
+            {
+              "values": [
+                480,
+                20
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "480 files in total. With batches, a check runs after every 20 files."
+        }
+      },
+      {
+        "text": "Keep a list in a file, so that any session can go on where the last one stopped.",
+        "code": [
+          "done:    240 files",
+          "failed:  2  (video.js, live.js)",
+          "to do:   238 files"
+        ]
+      },
+      {
+        "text": "At the end, search for the old name. Add an automatic check that rejects new uses of it, and delete the old function."
+      }
+    ]
+  }
+}

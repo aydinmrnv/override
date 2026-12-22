@@ -1,0 +1,79 @@
+{
+  "id": "sd_s45_0001",
+  "type": "systemDesign",
+  "unitId": "s45",
+  "concepts": [
+    "cost-drivers"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS: Overview of data transfer costs for common architectures",
+      "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+    },
+    {
+      "label": "Troy Hunt: How I got pwned by my cloud costs",
+      "url": "https://www.troyhunt.com/how-i-got-pwned-by-my-cloud-costs/"
+    }
+  ],
+  "explanation": "$180 of $240 is data sent out. Even a free server would save only $20.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A video course site pays $240 a month. Tap the part where saving helps most.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "$20"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "$25"
+      },
+      {
+        "id": "f",
+        "kind": "storage",
+        "label": "Video files stored",
+        "detail": "$15"
+      },
+      {
+        "id": "o",
+        "kind": "item",
+        "label": "Videos sent to students",
+        "detail": "$180"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "d",
+        "f"
+      ],
+      [
+        "o"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "s",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "o"
+      }
+    ],
+    "answerNodeIds": [
+      "o"
+    ]
+  }
+}

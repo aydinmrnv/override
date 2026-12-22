@@ -1,0 +1,79 @@
+{
+  "id": "sd_s27_0007",
+  "type": "systemDesign",
+  "unitId": "s27",
+  "concepts": [
+    "ledger"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+      "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+    },
+    {
+      "label": "Stripe Docs: Refund and cancel payments",
+      "url": "https://docs.stripe.com/refunds"
+    }
+  ],
+  "explanation": "The report only adds up what the ledger contains. Comparing the ledger with the provider's list finds such gaps.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A customer has received a refund of $30, but the balance in the school's report is $30 too high. Tap the box where a row is missing.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Staff app",
+        "detail": "refund R9 requested"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Payment provider",
+        "detail": "refund R9 done"
+      },
+      {
+        "id": "l",
+        "kind": "database",
+        "label": "Ledger",
+        "detail": "no row for R9"
+      },
+      {
+        "id": "r",
+        "kind": "file",
+        "label": "Report",
+        "detail": "adds up the ledger"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "p",
+        "l"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "r"
+      }
+    ],
+    "answerNodeIds": [
+      "l"
+    ]
+  }
+}

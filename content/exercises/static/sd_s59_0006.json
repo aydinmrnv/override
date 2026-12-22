@@ -1,0 +1,81 @@
+{
+  "id": "sd_s59_0006",
+  "type": "systemDesign",
+  "unitId": "s59",
+  "concepts": [
+    "hybrid-search"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: RAG information retrieval",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval"
+    }
+  ],
+  "explanation": "The passage is in the list, but too far down. A reranker can move it into the first five places.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The right passage was found, but the model never got it. Tap the step to improve.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "database",
+        "label": "Both searches",
+        "detail": "right passage: place 14"
+      },
+      {
+        "id": "b",
+        "kind": "tool",
+        "label": "Order of the list",
+        "detail": "from the searches"
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Your server",
+        "detail": "sends places 1 to 5"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "\"I do not know\""
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "b"
+      ],
+      [
+        "c"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ],
+    "facts": [
+      "The two searches stay as they are",
+      "Only 5 passages fit in the request"
+    ]
+  }
+}

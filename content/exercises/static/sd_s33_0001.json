@@ -1,0 +1,108 @@
+{
+  "id": "sd_s33_0001",
+  "type": "systemDesign",
+  "unitId": "s33",
+  "concepts": [
+    "inverted-index"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure AI Search: How full-text search works",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-lucene-query-architecture"
+    }
+  ],
+  "explanation": "The recipes table is asked for two rows only. Finding them took two short lists.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Someone searches \"tomato soup\" on a cooking site with an inverted index. Tap the path of the search.",
+    "facts": [
+      "This site looks up the word tomato first"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Phone"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Recipe site"
+      },
+      {
+        "id": "a",
+        "kind": "file",
+        "label": "List for tomato",
+        "detail": "5, 7, 9"
+      },
+      {
+        "id": "b",
+        "kind": "file",
+        "label": "List for soup",
+        "detail": "2, 5, 9"
+      },
+      {
+        "id": "r",
+        "kind": "database",
+        "label": "Recipes",
+        "detail": "titles and photos"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "s"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "r"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "Types: tomato soup"
+      },
+      {
+        "node": "s",
+        "note": "Splits it into two words"
+      },
+      {
+        "node": "a",
+        "note": "Gives 5, 7, 9"
+      },
+      {
+        "node": "b",
+        "note": "Keeps those also in this list: 5, 9"
+      },
+      {
+        "node": "r",
+        "note": "Loads two recipes to show"
+      }
+    ]
+  }
+}

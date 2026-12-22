@@ -1,0 +1,85 @@
+{
+  "id": "drv_s60_0002",
+  "type": "driveAgent",
+  "unitId": "s60",
+  "concepts": [
+    "test-cases"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "label": "Langfuse: PII masking for LLM applications",
+      "url": "https://langfuse.com/resources/engineering/pii-masking-llm-applications"
+    }
+  ],
+  "explanation": "Real wording matters, private data does not. A set with some failures can teach you something.",
+  "payload": {
+    "task": "The agent collects cases for you.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "40 cases, 40 passed (100%)"
+          },
+          {
+            "kind": "says",
+            "text": "I wrote all the questions myself, and all of them pass!"
+          }
+        ],
+        "question": "What do you think about the 100%?",
+        "choices": [
+          {
+            "text": "Add 100 more questions of the same kind.",
+            "reply": "140 polite, clear questions. Real people do not write like that."
+          },
+          {
+            "text": "The cases are too easy. Use real questions, also the ones that failed.",
+            "reply": "Now 27 of 40 pass. That shows you what to work on."
+          },
+          {
+            "text": "Great. The chat passed everything, so it is ready for all our customers.",
+            "reply": "The first real customer writes \"hi its broken again??\". The chat has no idea."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "case 12: \"I am Maria Lopez, 14 Hill Rd,\nmy phone is dead\""
+          },
+          {
+            "kind": "says",
+            "text": "I copied this one from the log. OK?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Delete the case, because it has a name and an address in it.",
+            "reply": "A useful case is lost. Changing two details would have been enough."
+          },
+          {
+            "text": "Replace the name and the address with made-up ones first.",
+            "reply": "The case still tests a dead phone, and Maria's data stays out."
+          },
+          {
+            "text": "Yes. It has to be real, so do not change a thing.",
+            "reply": "Her address is now in a file that the whole team copies around."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "id": "rq_s27_0004",
+  "type": "runQuery",
+  "unitId": "s27",
+  "concepts": [
+    "holds"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+      "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+    },
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    }
+  ],
+  "explanation": "HAVING keeps the fans with money left: Mia gets 80 and Eva gets 50. For Jon the sum is 0, because he already has his money.",
+  "payload": {
+    "prompt": "18:00. The singer is ill, and the concert is canceled. Complete the query: who still gets money back, and how much?",
+    "tables": [
+      {
+        "name": "ledger",
+        "columns": [
+          "id",
+          "fan",
+          "amount",
+          "why"
+        ],
+        "rows": [
+          [
+            "1",
+            "Mia",
+            "80",
+            "paid"
+          ],
+          [
+            "2",
+            "Jon",
+            "80",
+            "paid"
+          ],
+          [
+            "3",
+            "Jon",
+            "-80",
+            "late_payment"
+          ],
+          [
+            "4",
+            "Eva",
+            "80",
+            "paid"
+          ],
+          [
+            "5",
+            "Eva",
+            "-30",
+            "worse_view"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT fan, SUM(amount) AS owed",
+      "FROM ledger",
+      "GROUP BY fan",
+      "HAVING {{0}}",
+      "ORDER BY fan;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "COUNT(*) > 1",
+          "SUM(amount) = 0",
+          "SUM(amount) > 0"
+        ]
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "fan",
+          "owed"
+        ],
+        "rows": [
+          [
+            "Eva",
+            "50"
+          ],
+          [
+            "Jon",
+            "0"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "fan",
+          "owed"
+        ],
+        "rows": [
+          [
+            "Jon",
+            "0"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "fan",
+          "owed"
+        ],
+        "rows": [
+          [
+            "Eva",
+            "50"
+          ],
+          [
+            "Mia",
+            "80"
+          ]
+        ]
+      }
+    ]
+  }
+}

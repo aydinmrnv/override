@@ -1,0 +1,85 @@
+{
+  "id": "drv_s42_0002",
+  "type": "driveAgent",
+  "unitId": "s42",
+  "concepts": [
+    "structured-logs"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Logging",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+    },
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "label": "W3C: Trace Context",
+      "url": "https://www.w3.org/TR/trace-context/"
+    }
+  ],
+  "explanation": "Named fields make lines easy to find. One shared id connects them across servers.",
+  "payload": {
+    "task": "Some bookings fail. You ask the agent for help.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "10:02 booking problem\n10:02 booking problem\n10:03 something is wrong"
+          },
+          {
+            "kind": "says",
+            "text": "The log does not say more."
+          }
+        ],
+        "question": "What should it change in the log?",
+        "choices": [
+          {
+            "text": "Write longer and friendlier sentences.",
+            "reply": "\"Oh no, a booking has not worked!\" You still do not know which one."
+          },
+          {
+            "text": "Use fields: event, request_id, lesson, reason.",
+            "reply": "event=booking_failed request_id=r8a1 lesson=77 reason=room_full"
+          },
+          {
+            "text": "Write the whole form of the customer into each line.",
+            "reply": "The form does not hold the reason. But your log now holds 2,000 card numbers."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "app log:   request_id=r8a1\nvideo log: request_id=k220"
+          },
+          {
+            "kind": "says",
+            "text": "The video server makes its own id."
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Send r8a1 along, and let the video server log that one.",
+            "reply": "One search for r8a1 now shows both servers."
+          },
+          {
+            "text": "Remove the ids, since they do not match.",
+            "reply": "Now even the lines of one server cannot be matched."
+          },
+          {
+            "text": "Compare the two logs by hand when something fails.",
+            "reply": "It works for one customer on a quiet day. Today there are 60."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

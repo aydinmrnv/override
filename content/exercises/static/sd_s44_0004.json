@@ -1,0 +1,92 @@
+{
+  "id": "sd_s44_0004",
+  "type": "systemDesign",
+  "unitId": "s44",
+  "concepts": [
+    "amdahl"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "LLNL: Introduction to Parallel Computing Tutorial",
+      "url": "https://hpc.llnl.gov/documentation/tutorials/introduction-parallel-computing-tutorial"
+    }
+  ],
+  "explanation": "Only one worker at a time can get a number. Ten workers would stand in the same line.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Three workers make photo albums. Adding more workers did not help. Tap the part that all of them wait for.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "worker",
+        "label": "Worker 1",
+        "detail": "waiting"
+      },
+      {
+        "id": "b",
+        "kind": "worker",
+        "label": "Worker 2",
+        "detail": "waiting"
+      },
+      {
+        "id": "c",
+        "kind": "worker",
+        "label": "Worker 3",
+        "detail": "waiting"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Album numbers",
+        "detail": "one worker at a time"
+      },
+      {
+        "id": "f",
+        "kind": "storage",
+        "label": "Photos",
+        "detail": "5% busy"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      [
+        "p",
+        "f"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "p"
+      },
+      {
+        "from": "b",
+        "to": "p"
+      },
+      {
+        "from": "c",
+        "to": "p"
+      },
+      {
+        "from": "a",
+        "to": "f"
+      },
+      {
+        "from": "b",
+        "to": "f"
+      },
+      {
+        "from": "c",
+        "to": "f"
+      }
+    ],
+    "answerNodeIds": [
+      "p"
+    ]
+  }
+}

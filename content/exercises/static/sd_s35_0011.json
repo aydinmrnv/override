@@ -1,0 +1,87 @@
+{
+  "id": "sd_s35_0011",
+  "type": "systemDesign",
+  "unitId": "s35",
+  "concepts": [
+    "proxies-vpn"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "EFF: Choosing the VPN That's Right for You",
+      "url": "https://ssd.eff.org/module/choosing-vpn-thats-right-you"
+    }
+  ],
+  "explanation": "The tunnel ends at the VPN server, and from there the requests go out. So choose a VPN service that you trust.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Ben uses a VPN service in a café and opens many websites. Tap the one in the middle that can see which sites he visits.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ben's laptop"
+      },
+      {
+        "id": "w",
+        "kind": "gateway",
+        "label": "Café Wi-Fi",
+        "detail": "passes on the tunnel"
+      },
+      {
+        "id": "v",
+        "kind": "gateway",
+        "label": "VPN server",
+        "detail": "opens the tunnel"
+      },
+      {
+        "id": "n",
+        "kind": "server",
+        "label": "News site",
+        "detail": "gets one visit"
+      },
+      {
+        "id": "m",
+        "kind": "server",
+        "label": "Music site",
+        "detail": "gets one visit"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "w"
+      ],
+      [
+        "v"
+      ],
+      [
+        "n",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "v"
+      },
+      {
+        "from": "v",
+        "to": "n"
+      },
+      {
+        "from": "v",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "v"
+    ]
+  }
+}

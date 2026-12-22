@@ -1,0 +1,81 @@
+{
+  "id": "sd_s59_0010",
+  "type": "systemDesign",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval-permissions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Document-level access control in Azure AI Search",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview"
+    },
+    {
+      "label": "Microsoft Learn: Delete documents in a search index",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-how-to-delete-documents"
+    }
+  ],
+  "explanation": "The updater runs too rarely. Start it when a file is saved, and keep a regular full run as a safety net.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The travel rules changed at 9:00. At 15:00 the assistant still gives the old rules. Tap the part to fix.",
+    "nodes": [
+      {
+        "id": "f",
+        "kind": "file",
+        "label": "Travel rules",
+        "detail": "changed today, 9:00"
+      },
+      {
+        "id": "j",
+        "kind": "worker",
+        "label": "Index updater",
+        "detail": "runs once a week"
+      },
+      {
+        "id": "i",
+        "kind": "database",
+        "label": "Search index",
+        "detail": "old text"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "answers from the index"
+      }
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "j"
+      ],
+      [
+        "i"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "f",
+        "to": "j"
+      },
+      {
+        "from": "j",
+        "to": "i"
+      },
+      {
+        "from": "i",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "j"
+    ]
+  }
+}

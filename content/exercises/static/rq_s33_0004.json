@@ -1,0 +1,155 @@
+{
+  "id": "rq_s33_0004",
+  "type": "runQuery",
+  "unitId": "s33",
+  "concepts": [
+    "vector-search"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "pgvector: Vector similarity search for Postgres",
+      "url": "https://github.com/pgvector/pgvector"
+    },
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    }
+  ],
+  "explanation": "Dark Orbit and Red Station are closest. Vector search does the same, with many more numbers for each text.",
+  "payload": {
+    "prompt": "The search has the values scary 8 and space 9. Find the 2 nearest films. A small distance means similar.",
+    "tables": [
+      {
+        "name": "films",
+        "columns": [
+          "title",
+          "scary",
+          "space"
+        ],
+        "rows": [
+          [
+            "Dark Orbit",
+            "9",
+            "8"
+          ],
+          [
+            "Moon Picnic",
+            "1",
+            "9"
+          ],
+          [
+            "Old Cellar",
+            "9",
+            "1"
+          ],
+          [
+            "Red Station",
+            "7",
+            "7"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT title,",
+      "  (scary - 8) * (scary - 8) +",
+      "  (space - 9) * (space - 9) AS distance",
+      "FROM films",
+      "ORDER BY distance {{0}}",
+      "LIMIT {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "ASC",
+          "DESC"
+        ]
+      },
+      {
+        "options": [
+          "2",
+          "1"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "title",
+          "distance"
+        ],
+        "rows": [
+          [
+            "Dark Orbit",
+            "2"
+          ],
+          [
+            "Red Station",
+            "5"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "title",
+          "distance"
+        ],
+        "rows": [
+          [
+            "Dark Orbit",
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "title",
+          "distance"
+        ],
+        "rows": [
+          [
+            "Old Cellar",
+            "65"
+          ],
+          [
+            "Moon Picnic",
+            "49"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "title",
+          "distance"
+        ],
+        "rows": [
+          [
+            "Old Cellar",
+            "65"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "id": "tc_s31_0004",
+  "type": "teachCard",
+  "unitId": "s31",
+  "concepts": [
+    "calls-and-relays"
+  ],
+  "basedOn": [
+    {
+      "label": "MDN: Introduction to WebRTC protocols",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Protocols"
+    },
+    {
+      "label": "Gaffer On Games: UDP vs. TCP",
+      "url": "https://gafferongames.com/post/udp_vs_tcp/"
+    },
+    {
+      "label": "freeCodeCamp: How WebRTC scales",
+      "url": "https://www.freecodecamp.org/news/how-webrtc-scales-signaling-nat-traversal-and-the-mesh-sfu-mcu-tradeoff/"
+    },
+    {
+      "label": "Apple Developer: HTTP Live Streaming",
+      "url": "https://developer.apple.com/streaming/"
+    }
+  ],
+  "payload": {
+    "title": "Voice cannot wait",
+    "body": "In a call, old sound is useless. If a word arrives two seconds late, the talk has moved on. So calls send their data in a different way than web pages.",
+    "steps": [
+      {
+        "text": "Web pages often use TCP. It sends lost pieces again and keeps the order, so newer pieces must wait. That is right for a text, but it makes a call stop.",
+        "sequence": {
+          "actors": [
+            "Ana",
+            "Ben"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "piece 1"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "piece 2 (lost)",
+              "lost": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "piece 3 (has to wait)"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "piece 2 again, now 3 can play"
+            }
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "UDP sends pieces without waiting for lost ones. The call skips a tiny bit of sound and goes on. Calls in the browser normally use UDP.",
+        "sequence": {
+          "actors": [
+            "Ana",
+            "Ben"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "piece 1"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "piece 2 (lost)",
+              "lost": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "piece 3, played at once"
+            }
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Two people can send directly to each other: peer to peer. A server only helps them to find each other. If a network blocks the direct way, a relay server passes everything on.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "client",
+              "label": "Ana"
+            },
+            {
+              "id": "r",
+              "kind": "server",
+              "label": "Relay",
+              "detail": "if the direct way is blocked"
+            },
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Ben"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "r",
+              "dashed": true
+            },
+            {
+              "from": "r",
+              "to": "b",
+              "dashed": true
+            },
+            {
+              "from": "a",
+              "to": "b"
+            }
+          ],
+          "active": [
+            "r"
+          ]
+        }
+      },
+      {
+        "text": "In a direct group call, each phone sends its video to every other person. With a media server, it sends one video, and the server passes it on.",
+        "chart": {
+          "kind": "bar",
+          "title": "8 people: videos each phone sends",
+          "labels": [
+            "Direct",
+            "With a media server"
+          ],
+          "series": [
+            {
+              "values": [
+                7,
+                1
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Direct: one for each of the 7 others"
+        }
+      },
+      {
+        "text": "A stream with 50,000 viewers is different. Viewers do not answer by voice, so a few seconds of delay are fine. Cut the video into small files, and let a CDN, servers near the viewers, send them."
+      }
+    ]
+  }
+}

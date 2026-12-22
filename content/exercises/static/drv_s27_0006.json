@@ -1,0 +1,77 @@
+{
+  "id": "drv_s27_0006",
+  "type": "driveAgent",
+  "unitId": "s27",
+  "concepts": [
+    "holds"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "label": "PostgreSQL Docs: Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    },
+    {
+      "label": "Stripe Docs: Refund and cancel payments",
+      "url": "https://docs.stripe.com/refunds"
+    }
+  ],
+  "explanation": "Late and unknown payments are normal on a busy day. Decide in advance what the system does with them.",
+  "payload": {
+    "task": "10:12. The sale is running.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "seat 340: hold ended at 10:10\nresold to Mia at 10:11\npayment by Jon arrived at 10:12"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Refund Jon, with a key, and offer another seat.",
+            "reply": "One owner per seat. Jon gets his money back and has a new choice."
+          },
+          {
+            "text": "Keep the money and wait until Jon writes to you.",
+            "reply": "Jon paid and has nothing. He asks his bank to take the money back."
+          },
+          {
+            "text": "Give Jon the seat. He was first.",
+            "reply": "Mia has a valid ticket for the same seat. Two people meet at seat 340."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "payment 7781: no answer\nlast state: processing\nhold ends in 4 minutes"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Mark it as sold, because most payments work.",
+            "reply": "Some do not. Then a seat is given away for free."
+          },
+          {
+            "text": "Set it to failed and charge again with a new key.",
+            "reply": "The first charge had worked. The fan pays twice."
+          },
+          {
+            "text": "Ask again with the same key and keep the state.",
+            "reply": "The provider returns \"paid\". One charge, one ticket."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "id": "sd_s60_0003",
+  "type": "systemDesign",
+  "unitId": "s60",
+  "concepts": [
+    "grading"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "Zheng et al.: Judging LLM-as-a-Judge",
+      "url": "https://arxiv.org/abs/2306.05685"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    }
+  ],
+  "explanation": "Code for what is exact, a judge for what needs reading, and a person to check the judge.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the scoring for 2,000 patient notes.",
+    "facts": [
+      "Code already checks length and date",
+      "One question is left: is each medical word explained?",
+      "A nurse can read about 50 notes"
+    ],
+    "nodes": [
+      {
+        "id": "n",
+        "kind": "file",
+        "label": "2,000 notes"
+      },
+      {
+        "id": "c",
+        "kind": "tool",
+        "label": "Code checks"
+      },
+      {
+        "id": "s1",
+        "label": "Reads all of them",
+        "accepted": [
+          "jud"
+        ],
+        "ifWrong": "Nobody checks whether the words are explained.",
+        "ifWrongBy": [
+          {
+            "component": "nur",
+            "note": "She can read 50 of the 2,000. The rest stays without a score."
+          },
+          {
+            "component": "len",
+            "note": "A short note can still be full of words that nobody explains."
+          },
+          {
+            "component": "q",
+            "note": "The notes wait in line. Nobody reads them."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Checks a part",
+        "accepted": [
+          "nur"
+        ],
+        "ifWrong": "Nobody knows if the judge is right.",
+        "ifWrongBy": [
+          {
+            "component": "jud",
+            "note": "The same judge would mostly agree with itself."
+          },
+          {
+            "component": "len",
+            "note": "Length says nothing about the judge."
+          },
+          {
+            "component": "q",
+            "note": "Waiting does not show if a score is right."
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "kind": "file",
+        "label": "Result"
+      }
+    ],
+    "rows": [
+      [
+        "n"
+      ],
+      [
+        "c"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "n",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "r"
+      }
+    ],
+    "components": [
+      {
+        "id": "len",
+        "kind": "tool",
+        "label": "Second length check"
+      },
+      {
+        "id": "jud",
+        "kind": "agent",
+        "label": "AI judge with rubric"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Job queue"
+      },
+      {
+        "id": "nur",
+        "kind": "user",
+        "label": "Nurse"
+      }
+    ],
+    "path": [
+      {
+        "node": "n",
+        "note": "All notes"
+      },
+      {
+        "node": "c",
+        "note": "40 are too long"
+      },
+      {
+        "node": "s1",
+        "note": "Finds 130 with unexplained words"
+      },
+      {
+        "node": "s2",
+        "note": "Agrees with the judge on 47 of 50"
+      },
+      {
+        "node": "r",
+        "note": "A number you can use"
+      }
+    ]
+  }
+}

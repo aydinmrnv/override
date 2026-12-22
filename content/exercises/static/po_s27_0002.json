@@ -1,0 +1,35 @@
+{
+  "id": "po_s27_0002",
+  "type": "predictOutput",
+  "unitId": "s27",
+  "concepts": [
+    "holds"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    }
+  ],
+  "explanation": "Checking and taking happen in one uninterrupted step here, so Ben sees Ana's hold. In a database, one UPDATE with the check inside does the same.",
+  "payload": {
+    "code": [
+      "const seat = { state: \"free\" };",
+      "function take(name) {",
+      "  if (seat.state !== \"free\") return \"taken\";",
+      "  seat.state = \"held\";",
+      "  seat.holder = name;",
+      "  return \"yours\";",
+      "}",
+      "console.log(take(\"Ana\"), take(\"Ben\"));"
+    ],
+    "options": [
+      "yours taken",
+      "yours yours",
+      "taken yours"
+    ],
+    "answerIndex": 0
+  }
+}

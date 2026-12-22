@@ -1,0 +1,73 @@
+{
+  "id": "drv_s62_0002",
+  "type": "driveAgent",
+  "unitId": "s62",
+  "concepts": [
+    "risky-combination"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Simon Willison: The lethal trifecta for AI agents",
+      "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+    }
+  ],
+  "explanation": "Each step looked small. The danger came from the mix, so check the three questions at each new ability.",
+  "payload": {
+    "task": "A clinic has a helper that answers from patient notes. Only staff type into it. It cannot send anything.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "New idea: it could also read the letters that patients upload."
+          }
+        ],
+        "question": "What do you check first?",
+        "choices": [
+          {
+            "text": "Nothing. Patients do not try to trick anybody.",
+            "reply": "One letter was copied from a website, with a trick in it."
+          },
+          {
+            "text": "Whether it can read handwriting well enough.",
+            "reply": "It can. That says nothing about safety."
+          },
+          {
+            "text": "Whether it has any way out, now or soon.",
+            "reply": "It has none today. You write down: no way out while it reads uploads."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "helper.js  +12 -0"
+          },
+          {
+            "kind": "says",
+            "text": "I also let it open web links in the letters, to explain them."
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. That is a way out, and now all three meet.",
+            "reply": "The link stays plain text. Staff can still read it."
+          },
+          {
+            "text": "Good. Explaining links is helpful for the staff.",
+            "reply": "A letter contains a link, and patient notes leave in its address."
+          },
+          {
+            "text": "Good, but tell it not to open dangerous links.",
+            "reply": "The model has to guess which link is dangerous. It is fooled once."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

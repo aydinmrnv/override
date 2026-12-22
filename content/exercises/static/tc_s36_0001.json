@@ -1,0 +1,155 @@
+{
+  "id": "tc_s36_0001",
+  "type": "teachCard",
+  "unitId": "s36",
+  "concepts": [
+    "polling"
+  ],
+  "basedOn": [
+    {
+      "label": "RFC 6202: Long polling and streaming in HTTP",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6202"
+    }
+  ],
+  "payload": {
+    "title": "How does a page get news?",
+    "body": "A student house has an app that shows which washing machines are free. With plain web requests, the browser asks and the server answers. So how does the page hear that a machine is done?",
+    "steps": [
+      {
+        "text": "Polling: the page asks again and again, for example every 5 seconds. Most answers say that nothing is new.",
+        "sequence": {
+          "actors": [
+            "Browser",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "anything new?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "no",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "5 s later: anything new?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "yes, machine 4 is done",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "The time between two questions decides the cost. Asking less often is cheaper, but the news arrives later.",
+        "chart": {
+          "kind": "bar",
+          "title": "3,000 open pages: requests per second",
+          "labels": [
+            "Every 5 s",
+            "Every 30 s",
+            "Every 60 s"
+          ],
+          "series": [
+            {
+              "values": [
+                600,
+                100,
+                50
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "3,000 pages divided by the seconds between two questions"
+        }
+      },
+      {
+        "text": "Long polling: the server does not answer at once. It keeps the request open until there is news. Then the page asks again.",
+        "sequence": {
+          "actors": [
+            "Browser",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "anything new?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "40 s later: machine 4 is done",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "anything new?"
+            }
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Programs between browser and server, called proxies, may close a request that stays quiet too long. So the server answers \"nothing new\" before that, for example after 30 seconds.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Browser"
+            },
+            {
+              "id": "p",
+              "kind": "gateway",
+              "label": "Proxy",
+              "detail": "closes quiet requests at 60 s"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Server",
+              "detail": "answers after 30 s at most"
+            }
+          ],
+          "rows": [
+            [
+              "b"
+            ],
+            [
+              "p"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "b",
+              "to": "p"
+            },
+            {
+              "from": "p",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "p"
+          ]
+        }
+      },
+      {
+        "text": "Polling is simple and often good enough. Long polling brings news sooner, but the server has to keep one request open for each page."
+      }
+    ]
+  }
+}

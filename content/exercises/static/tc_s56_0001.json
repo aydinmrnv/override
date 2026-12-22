@@ -1,0 +1,136 @@
+{
+  "id": "tc_s56_0001",
+  "type": "teachCard",
+  "unitId": "s56",
+  "concepts": [
+    "small-changes"
+  ],
+  "basedOn": [
+    {
+      "label": "Google Engineering Practices: Small CLs",
+      "url": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+    },
+    {
+      "label": "GitHub Docs: Helping others review your changes",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/getting-started/helping-others-review-your-changes"
+    }
+  ],
+  "payload": {
+    "title": "One purpose per pull request",
+    "body": "A pull request asks your team to look at a change before it joins the shared code. An agent can write a big one in minutes. A person still has to read it.",
+    "steps": [
+      {
+        "text": "Reading takes time. Say a careful reviewer reads 5 lines a minute. Then 1,200 lines take 4 hours, and 100 lines take 20 minutes.",
+        "chart": {
+          "kind": "bar",
+          "title": "Minutes to read a change",
+          "unit": "min",
+          "labels": [
+            "100 lines",
+            "300 lines",
+            "1,200 lines"
+          ],
+          "series": [
+            {
+              "values": [
+                20,
+                60,
+                240
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Lines divided by 5 lines a minute, an example pace"
+        }
+      },
+      {
+        "text": "So give each pull request one purpose. Google's review guide calls about 100 lines usually reasonable, and 1,000 lines usually too large. It depends on the change.",
+        "table": {
+          "columns": [
+            "Pull request",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "A",
+              "save the pickup time"
+            ],
+            [
+              "B",
+              "show it on the ticket"
+            ],
+            [
+              "C",
+              "rename old files"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Does B need A? Then stack them: B starts from A, not from the main code. The reviewer of B sees only what B adds.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "m",
+              "kind": "file",
+              "label": "Main code"
+            },
+            {
+              "id": "a",
+              "kind": "file",
+              "label": "A: save the time",
+              "detail": "80 lines"
+            },
+            {
+              "id": "b",
+              "kind": "file",
+              "label": "B: show the time",
+              "detail": "60 lines"
+            }
+          ],
+          "rows": [
+            [
+              "m"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "m",
+              "to": "a"
+            },
+            {
+              "from": "a",
+              "to": "b"
+            }
+          ],
+          "active": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "Merging means adding a change to the main code. Merge a stack from the bottom: first A, then B. If A changes in review, update B, because B is built on it.",
+        "flow": {
+          "items": [
+            "Review A",
+            "Fix A",
+            "Update B",
+            "Merge A",
+            "Merge B"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Keep cleanup, like moving or renaming many files, in its own pull request. Otherwise it hides the lines that change what the app does."
+      }
+    ]
+  }
+}

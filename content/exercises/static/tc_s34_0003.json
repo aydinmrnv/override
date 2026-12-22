@@ -1,0 +1,151 @@
+{
+  "id": "tc_s34_0003",
+  "type": "teachCard",
+  "unitId": "s34",
+  "concepts": [
+    "db-diagnosis"
+  ],
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Monitoring statistics",
+      "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Error reporting and logging",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-logging.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  ],
+  "payload": {
+    "title": "Look before you change anything",
+    "body": "A cinema app is fast for a year, and on Friday evening every page takes 8 seconds. Do not restart it at once. First ask the database what is going on.",
+    "steps": [
+      {
+        "text": "The slow query log notes each query that takes longer than a limit you choose, such as 250 ms. Multiply time by number of calls to see which query costs most.",
+        "table": {
+          "name": "slow_log",
+          "columns": [
+            "query",
+            "calls",
+            "avg_ms"
+          ],
+          "rows": [
+            [
+              "find seats",
+              "9000",
+              "300"
+            ],
+            [
+              "year report",
+              "2",
+              "40000"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Find seats: 9,000 x 0.3 s = 2,700 s. Year report: 2 x 40 s = 80 s. The query that looks harmless costs far more.",
+        "chart": {
+          "kind": "bar",
+          "title": "Total time in one hour",
+          "unit": "s",
+          "labels": [
+            "find seats",
+            "year report"
+          ],
+          "series": [
+            {
+              "values": [
+                2700,
+                80
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Calls times average time"
+        }
+      },
+      {
+        "text": "The list of active queries shows what happens right now. Each line is one connection: is it working, or waiting for someone else?",
+        "table": {
+          "name": "activity",
+          "columns": [
+            "id",
+            "state",
+            "minutes"
+          ],
+          "rows": [
+            [
+              "41",
+              "working",
+              "0"
+            ],
+            [
+              "42",
+              "waiting for lock",
+              "6"
+            ],
+            [
+              "43",
+              "waiting for lock",
+              "6"
+            ]
+          ]
+        },
+        "highlight": [
+          1,
+          2
+        ]
+      },
+      {
+        "text": "Working for long often means that it reads too many rows, for example because an index is missing. Waiting for a lock means that another connection holds what it needs.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "item",
+              "label": "Slow query"
+            },
+            {
+              "id": "w",
+              "kind": "item",
+              "label": "Working",
+              "detail": "read its plan, check indexes"
+            },
+            {
+              "id": "l",
+              "kind": "item",
+              "label": "Waiting",
+              "detail": "find who holds the lock"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "w",
+              "l"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "w"
+            },
+            {
+              "from": "s",
+              "to": "l"
+            }
+          ]
+        }
+      },
+      {
+        "text": "A common cause of waiting: a program started a transaction, changed a row, and then stopped without finishing. The state is called \"idle in transaction\". It does nothing, and still holds its locks."
+      }
+    ]
+  }
+}

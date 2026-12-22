@@ -1,0 +1,85 @@
+{
+  "id": "drv_s55_0003",
+  "type": "driveAgent",
+  "unitId": "s55",
+  "concepts": [
+    "dependency-health"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenSSF: Concise Guide for Evaluating Open Source Software",
+      "url": "https://best.openssf.org/Concise-Guide-for-Evaluating-Open-Source-Software"
+    },
+    {
+      "label": "Choose a License: No License",
+      "url": "https://choosealicense.com/no-permission/"
+    },
+    {
+      "label": "GitHub Docs: Licensing a repository",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository"
+    }
+  ],
+  "explanation": "First ask whether you need it. Then look at releases, answers, license, size, and security.",
+  "payload": {
+    "task": "An agent builds a recipe site and wants to add libraries.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "install trim-start-helper"
+          },
+          {
+            "kind": "says",
+            "text": "I need it to remove spaces at the start of a text."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Take a bigger library that can do more with text.",
+            "reply": "It brings 14 other libraries, for the same one line."
+          },
+          {
+            "text": "Can the language do that by itself?",
+            "reply": "Yes: text.trimStart(). No library needed."
+          },
+          {
+            "text": "OK. It is small, so it cannot do any harm.",
+            "reply": "Small code can do harm too. And you now depend on its maker for one line."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "For reading recipe photos I suggest library P."
+          },
+          {
+            "kind": "output",
+            "text": "last release: 4 years ago\noutput: 212 open reports, last answer 3 years ago"
+          }
+        ],
+        "choices": [
+          {
+            "text": "It looks abandoned. Find one that is still cared for.",
+            "reply": "It finds one with a release last month and quick answers to reports."
+          },
+          {
+            "text": "Take it. Software that is finished needs no releases.",
+            "reply": "There are 212 reports and no answers. That does not look finished."
+          },
+          {
+            "text": "Take it, and hope that someone wakes up.",
+            "reply": "In spring a security hole is found. Nobody fixes it."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

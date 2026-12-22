@@ -1,0 +1,69 @@
+{
+  "id": "drv_s38_0003",
+  "type": "driveAgent",
+  "unitId": "s38",
+  "concepts": [
+    "perceived-speed"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "React Docs: useOptimistic",
+      "url": "https://react.dev/reference/react/useOptimistic"
+    }
+  ],
+  "explanation": "Show a guess when a mistake costs little. Wait when people act on the answer.",
+  "payload": {
+    "task": "A photo app shows likes at once, before the server answers.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "like shown at once\nserver: 500 failed\npage: still shows the like"
+          }
+        ],
+        "question": "What is missing?",
+        "choices": [
+          {
+            "text": "Nothing. The user is happy with the red heart.",
+            "reply": "After a reload the like is gone, and nobody told them why."
+          },
+          {
+            "text": "Wait for the server's answer before showing any like at all.",
+            "reply": "Now it is right, and every like feels slow because of a rare failure."
+          },
+          {
+            "text": "When saving fails, take the like back and say so.",
+            "reply": "The heart turns gray with the note \"Not saved, try again\"."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Works well. I will do the same for \"Pay 80 dollars\": show \"Paid\" at once."
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Show \"Paying...\" until the answer is there.",
+            "reply": "Two seconds of waiting, and \"Paid\" is true when it appears."
+          },
+          {
+            "text": "Yes, paying should feel fast too.",
+            "reply": "The card is refused. The user has read \"Paid\" and closed the page."
+          },
+          {
+            "text": "Yes, but take \"Paid\" back again if the payment fails.",
+            "reply": "By then, some users have closed the page and believe they have paid."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

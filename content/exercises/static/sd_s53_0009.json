@@ -1,0 +1,81 @@
+{
+  "id": "sd_s53_0009",
+  "type": "systemDesign",
+  "unitId": "s53",
+  "concepts": [
+    "bulk-changes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Software Engineering at Google: Large-Scale Changes",
+      "url": "https://abseil.io/resources/swe-book/html/ch22.html"
+    },
+    {
+      "label": "MDN: Date",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date"
+    }
+  ],
+  "explanation": "invoice.js also calls the new library itself, so it gets months from 1 to 12. Use only dates.js there, and add a check that rejects direct calls.",
+  "payload": {
+    "mode": "find",
+    "prompt": "After the swap, one page shows February for a stay in January. The recorded tests pass. Tap the file to fix.",
+    "facts": [
+      "The site counts January as 0",
+      "The new library counts January as 1"
+    ],
+    "nodes": [
+      {
+        "id": "d",
+        "kind": "file",
+        "label": "dates.js",
+        "detail": "all recorded tests pass"
+      },
+      {
+        "id": "b",
+        "kind": "file",
+        "label": "booking.js",
+        "detail": "uses dates.js"
+      },
+      {
+        "id": "k",
+        "kind": "file",
+        "label": "calendar.js",
+        "detail": "uses dates.js"
+      },
+      {
+        "id": "i",
+        "kind": "file",
+        "label": "invoice.js",
+        "detail": "calls the new library itself"
+      }
+    ],
+    "rows": [
+      [
+        "d"
+      ],
+      [
+        "b",
+        "k",
+        "i"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "d"
+      },
+      {
+        "from": "k",
+        "to": "d"
+      },
+      {
+        "from": "i",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "i"
+    ]
+  }
+}

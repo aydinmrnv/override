@@ -1,0 +1,154 @@
+{
+  "id": "tc_s35_0004",
+  "type": "teachCard",
+  "unitId": "s35",
+  "concepts": [
+    "ports-firewall"
+  ],
+  "basedOn": [
+    {
+      "label": "Node.js Docs: Net",
+      "url": "https://nodejs.org/api/net.html"
+    },
+    {
+      "label": "Docker Docs: Port publishing",
+      "url": "https://docs.docker.com/engine/network/port-publishing/"
+    },
+    {
+      "label": "Linux manual: connect(2)",
+      "url": "https://man7.org/linux/man-pages/man2/connect.2.html"
+    },
+    {
+      "label": "AWS Docs: Troubleshoot connecting to an instance",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/TroubleshootingInstancesConnecting.html"
+    },
+    {
+      "label": "MDN: Port",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Port"
+    },
+    {
+      "label": "Debian Manpages: ufw",
+      "url": "https://manpages.debian.org/trixie/ufw/ufw.8.en.html"
+    }
+  ],
+  "payload": {
+    "title": "Ports, listening, and the firewall",
+    "body": "One computer runs many programs, but it may have a single address. A port is a number that says which program a connection is for.",
+    "steps": [
+      {
+        "text": "The address finds the machine, the port finds the program. Browsers use port 443 for HTTPS unless the link names another one.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "Browser",
+              "detail": "203.0.113.7, port 443"
+            },
+            {
+              "id": "w",
+              "kind": "server",
+              "label": "Web server",
+              "detail": "port 443"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database",
+              "detail": "port 5432"
+            }
+          ],
+          "rows": [
+            [
+              "c"
+            ],
+            [
+              "w",
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "c",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "w"
+          ]
+        }
+      },
+      {
+        "text": "A program listens on a port, which means it waits there for connections. If another program already has that port, it fails to start.",
+        "code": [
+          "Error: listen EADDRINUSE",
+          "address already in use: port 3000"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "A program also chooses who can knock. 127.0.0.1, also called localhost, accepts only this machine. 0.0.0.0 accepts connections from any network the machine is on.",
+        "table": {
+          "columns": [
+            "Listens on",
+            "Who can connect"
+          ],
+          "rows": [
+            [
+              "127.0.0.1:5432",
+              "programs on this machine"
+            ],
+            [
+              "0.0.0.0:443",
+              "other machines too"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A firewall is a guard with a list of rules. It is safer to close all ports and open the few you need.",
+        "table": {
+          "columns": [
+            "Port",
+            "From the internet"
+          ],
+          "rows": [
+            [
+              "443",
+              "open"
+            ],
+            [
+              "5432",
+              "closed"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Two errors tell you different things. \"Refused\": the machine said no, often because no program listens there. \"Timed out\": no answer, often because a firewall drops the request.",
+        "table": {
+          "columns": [
+            "Error",
+            "Look at"
+          ],
+          "rows": [
+            [
+              "refused",
+              "Is the program running?"
+            ],
+            [
+              "timed out",
+              "Does the firewall allow it?"
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

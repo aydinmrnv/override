@@ -1,0 +1,171 @@
+{
+  "id": "sd_s34_0003",
+  "type": "systemDesign",
+  "unitId": "s34",
+  "concepts": [
+    "restore-test"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Continuous archiving and point-in-time recovery",
+      "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"
+    },
+    {
+      "label": "Google SRE Book: Data integrity",
+      "url": "https://sre.google/sre-book/data-integrity/"
+    }
+  ],
+  "explanation": "A full copy plus the log of changes can bring back a moment that you choose, such as one minute before the bug.",
+  "payload": {
+    "mode": "build",
+    "prompt": "At 14:32 a bug deletes half of all patients. The dentist may lose at most 5 minutes of work. Finish the design.",
+    "facts": [
+      "Full copy every night at 02:00",
+      "The deletion was copied to the replica at once"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Dentist app"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Patient records"
+      },
+      {
+        "id": "r",
+        "kind": "replica",
+        "label": "Replica",
+        "detail": "also half empty"
+      },
+      {
+        "id": "s1",
+        "label": "Saves every change",
+        "accepted": [
+          "log"
+        ],
+        "ifWrong": "The nightly copy brings back 02:00. Twelve hours of work are missing.",
+        "ifWrongBy": [
+          {
+            "component": "rep2",
+            "note": "It copies the deletion too, a moment later."
+          },
+          {
+            "component": "week",
+            "note": "It is even older than the nightly copy."
+          },
+          {
+            "component": "cache",
+            "note": "It holds a few recent answers, not every change since 02:00."
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "kind": "storage",
+        "label": "Nightly copy"
+      },
+      {
+        "id": "n",
+        "kind": "database",
+        "label": "New database",
+        "detail": "as of 14:31"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "d",
+        "r"
+      ],
+      [
+        "s1",
+        "b"
+      ],
+      [
+        "n"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "r"
+      },
+      {
+        "from": "d",
+        "to": "s1",
+        "dashed": true
+      },
+      {
+        "from": "d",
+        "to": "b",
+        "dashed": true
+      },
+      {
+        "from": "s1",
+        "to": "n"
+      },
+      {
+        "from": "b",
+        "to": "n"
+      }
+    ],
+    "components": [
+      {
+        "id": "rep2",
+        "kind": "replica",
+        "label": "Second replica"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "week",
+        "kind": "storage",
+        "label": "Weekly copy"
+      },
+      {
+        "id": "log",
+        "kind": "file",
+        "label": "Log of changes"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "The bug runs at 14:32"
+      },
+      {
+        "node": "d",
+        "note": "Half of the patients are gone"
+      },
+      {
+        "node": "b",
+        "note": "First restore the copy from 02:00"
+      },
+      {
+        "node": "n",
+        "note": "Now it is as of 02:00"
+      },
+      {
+        "node": "s1",
+        "note": "Repeat all changes until 14:31"
+      },
+      {
+        "node": "n",
+        "note": "All patients are back"
+      }
+    ]
+  }
+}

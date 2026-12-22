@@ -1,0 +1,36 @@
+{
+  "id": "po_s28_0002",
+  "type": "predictOutput",
+  "unitId": "s28",
+  "concepts": [
+    "typing-signals"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Stream Docs: Typing indicators",
+      "url": "https://getstream.io/chat/docs/javascript/typing-indicators/"
+    }
+  ],
+  "explanation": "The key at 0 sends a signal. The next one that comes 3,000 ms later or more is the key at 3000.",
+  "payload": {
+    "code": [
+      "let sent = 0;",
+      "let last = -3000;",
+      "function key(ms) {",
+      "  if (ms - last < 3000) return;",
+      "  last = ms;",
+      "  sent = sent + 1;",
+      "}",
+      "[0, 200, 400, 2900, 3000, 3200].forEach(key);",
+      "console.log(sent);"
+    ],
+    "options": [
+      "2",
+      "6",
+      "1"
+    ],
+    "answerIndex": 0
+  }
+}

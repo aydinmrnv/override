@@ -1,0 +1,94 @@
+{
+  "id": "sd_s35_0003",
+  "type": "systemDesign",
+  "unitId": "s35",
+  "concepts": [
+    "https-certificates"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN Glossary: TLS",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/TLS"
+    },
+    {
+      "label": "FTC: Are Public Wi-Fi Networks Safe?",
+      "url": "https://consumer.ftc.gov/articles/are-public-wi-fi-networks-safe-what-you-need-know"
+    },
+    {
+      "label": "Mozilla Support: Your connection is not secure",
+      "url": "https://support.mozilla.org/en-US/kb/what-does-your-connection-is-not-secure-mean"
+    }
+  ],
+  "explanation": "The browser refuses a certificate after its end date. The server is fine, it needs a renewed certificate.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Since this morning, all visitors of a pool website see a security warning. Tap the box to fix.",
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Visitors",
+        "detail": "see a warning"
+      },
+      {
+        "id": "d",
+        "kind": "dns",
+        "label": "DNS",
+        "detail": "correct address"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Web server",
+        "detail": "running"
+      },
+      {
+        "id": "c",
+        "kind": "key",
+        "label": "Certificate",
+        "detail": "valid until yesterday"
+      },
+      {
+        "id": "a",
+        "kind": "database",
+        "label": "Database",
+        "detail": "running"
+      }
+    ],
+    "rows": [
+      [
+        "v",
+        "d"
+      ],
+      [
+        "s",
+        "c"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "d"
+      },
+      {
+        "from": "v",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "c"
+      },
+      {
+        "from": "s",
+        "to": "a"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

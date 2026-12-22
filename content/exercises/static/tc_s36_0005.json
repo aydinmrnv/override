@@ -1,0 +1,140 @@
+{
+  "id": "tc_s36_0005",
+  "type": "teachCard",
+  "unitId": "s36",
+  "concepts": [
+    "reconnect"
+  ],
+  "basedOn": [
+    {
+      "label": "HTML Standard: Server-sent events",
+      "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+    },
+    {
+      "label": "MDN: Using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    },
+    {
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+    }
+  ],
+  "payload": {
+    "title": "Lines break",
+    "body": "An airport has 10,000 screens. Each keeps a line open to hear about gate changes. Networks fail and servers restart, so a good design expects broken lines.",
+    "steps": [
+      {
+        "text": "A line can be dead without anyone noticing. So the server sends a tiny message, a heartbeat, for example every 15 seconds. If a screen hears nothing for 45 seconds, it treats the line as dead.",
+        "sequence": {
+          "actors": [
+            "Server",
+            "Screen"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "heartbeat"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "heartbeat, 15 s later"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "45 s of silence: connect again",
+              "dashed": false
+            }
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Connect again, but not without a pause. Backoff means: wait longer after each failed try, up to a limit.",
+        "chart": {
+          "kind": "line",
+          "title": "Seconds to wait before each try",
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "xLabel": "Try",
+          "series": [
+            {
+              "values": [
+                1,
+                2,
+                4,
+                8,
+                16,
+                30,
+                30
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "The wait doubles after each failed try, with a limit of 30 seconds"
+        }
+      },
+      {
+        "text": "If all screens wait equally long, they all return in the same second. Add a random part to each wait.",
+        "chart": {
+          "kind": "bar",
+          "title": "10,000 screens return: tries per second",
+          "labels": [
+            "All at once",
+            "Spread over 20 s"
+          ],
+          "series": [
+            {
+              "values": [
+                10000,
+                500
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "10,000 screens / 20 seconds"
+        }
+      },
+      {
+        "text": "Give each event a number. When a screen returns, it says the last number it has, and the server sends the rest. With SSE, the browser sends that number by itself when it reconnects, as Last-Event-ID.",
+        "sequence": {
+          "actors": [
+            "Screen",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "I am back, my last event is 41"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "42: LH204 moves to gate B7",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "43: gate C1 is closed",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "The server must keep recent events for this. If a screen was away for too long, send it the full current list instead."
+      }
+    ]
+  }
+}

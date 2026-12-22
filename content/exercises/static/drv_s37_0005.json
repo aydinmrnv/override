@@ -1,0 +1,77 @@
+{
+  "id": "drv_s37_0005",
+  "type": "driveAgent",
+  "unitId": "s37",
+  "concepts": [
+    "api-speed"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Chatty I/O antipattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/"
+    }
+  ],
+  "explanation": "First too many calls, then too much data. Measure again after each change.",
+  "payload": {
+    "task": "The table of a chess league takes almost 5 seconds to open.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "GET /league: 80 ms\nGET /players/1: 90 ms\nGET /players/2: 90 ms\n... 50 player calls, one by one"
+          },
+          {
+            "kind": "says",
+            "text": "Each call takes less than 100 ms, so the API is fast."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Rent a faster server to make each call shorter.",
+            "reply": "70 ms instead of 90. That is still 3.5 seconds."
+          },
+          {
+            "text": "Get all 50 players in one call.",
+            "reply": "Two calls instead of 51."
+          },
+          {
+            "text": "Then the phones must be slow. We cannot change that.",
+            "reply": "4.5 of the seconds are the 50 calls."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "GET /league: 80 ms\nGET /players?league=4: 3,100 ms\nsize: 2.8 MB"
+          },
+          {
+            "kind": "says",
+            "text": "The answer contains all games each player ever played."
+          }
+        ],
+        "question": "The screen shows names, photos, and points.",
+        "choices": [
+          {
+            "text": "Send only name, photo address, and points.",
+            "reply": "12 KB. The table opens in under a quarter of a second."
+          },
+          {
+            "text": "Show a moving picture while people wait.",
+            "reply": "They wait 3 seconds and look at a moving picture."
+          },
+          {
+            "text": "Go back to 50 small calls, one per player.",
+            "reply": "Back to 4.5 seconds, with the same data in small parts."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

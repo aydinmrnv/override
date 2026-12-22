@@ -1,0 +1,133 @@
+{
+  "id": "tc_s37_0002",
+  "type": "teachCard",
+  "unitId": "s37",
+  "concepts": [
+    "pagination"
+  ],
+  "basedOn": [
+    {
+      "label": "Use The Index, Luke: No Offset",
+      "url": "https://use-the-index-luke.com/no-offset"
+    },
+    {
+      "label": "Stripe Docs: Pagination",
+      "url": "https://docs.stripe.com/api/pagination"
+    },
+    {
+      "label": "Google AIP-158: Pagination",
+      "url": "https://google.aip.dev/158"
+    },
+    {
+      "label": "Use The Index, Luke: Fetching the next page",
+      "url": "https://use-the-index-luke.com/sql/partial-results/fetch-next-page"
+    }
+  ],
+  "payload": {
+    "title": "Offset or cursor",
+    "body": "A list with 40,000 entries is too long for one answer. So the API sends it in pages, for example 20 entries at a time.",
+    "steps": [
+      {
+        "text": "Offset means \"skip this many, then give me some\". It is simple. But the database usually still walks through all the rows it skips.",
+        "chart": {
+          "kind": "bar",
+          "title": "Rows walked through to return 10",
+          "unit": "rows",
+          "labels": [
+            "Skip 0",
+            "Skip 1,000",
+            "Skip 5,000"
+          ],
+          "series": [
+            {
+              "values": [
+                10,
+                1010,
+                5010
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Skipped rows plus the 10 returned rows"
+        }
+      },
+      {
+        "text": "You read posts 9, 8, 7. Then post 10 is added, and all others move down. \"Skip 3\" now starts at post 7 again.",
+        "table": {
+          "columns": [
+            "Place",
+            "Before",
+            "After"
+          ],
+          "rows": [
+            [
+              "1",
+              "post 9",
+              "post 10"
+            ],
+            [
+              "2",
+              "post 8",
+              "post 9"
+            ],
+            [
+              "3",
+              "post 7",
+              "post 8"
+            ],
+            [
+              "4",
+              "post 6",
+              "post 7"
+            ]
+          ]
+        },
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "A cursor is a bookmark. The API says where you stopped, and you send that back. New posts on top do not matter.",
+        "sequence": {
+          "actors": [
+            "App",
+            "API"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET /posts?limit=3"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "9, 8, 7 and next = 7",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET /posts?limit=3&after=7"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "6, 5, 4 and next = 4",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "The bookmark must name one exact place. If two posts can have the same time, sort by time and then by id, and put both in the cursor.",
+        "code": [
+          "ORDER BY created_at DESC, id DESC"
+        ]
+      },
+      {
+        "text": "Offset is still fine for short lists with page numbers. A cursor cannot jump straight to page 12."
+      }
+    ]
+  }
+}

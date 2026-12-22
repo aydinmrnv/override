@@ -1,0 +1,88 @@
+{
+  "id": "sd_s49_0001",
+  "type": "systemDesign",
+  "unitId": "s49",
+  "concepts": [
+    "bot-signals"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Bot Management and Anti-Automation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet"
+    },
+    {
+      "label": "Cloudflare Docs: Bot scores",
+      "url": "https://developers.cloudflare.com/bots/concepts/bot-score/"
+    },
+    {
+      "label": "Google Docs: reCAPTCHA v3",
+      "url": "https://developers.google.com/recaptcha/docs/v3"
+    },
+    {
+      "label": "Cloudflare Blog: Many users behind one IP address",
+      "url": "https://blog.cloudflare.com/detecting-cgn-to-reduce-collateral-damage/"
+    }
+  ],
+  "explanation": "To this rule, the school looks like one very busy visitor. Many people can share one network address.",
+  "payload": {
+    "mode": "find",
+    "prompt": "300 pupils of one school want tickets for a museum. Only the first few get through. Tap the rule that locks the others out.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "300 pupils",
+        "detail": "one shared address"
+      },
+      {
+        "id": "t",
+        "kind": "gateway",
+        "label": "Trap field rule",
+        "detail": "0 stopped"
+      },
+      {
+        "id": "n",
+        "kind": "gateway",
+        "label": "Address rule",
+        "detail": "20 visits, then block"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Ticket site"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "t"
+      ],
+      [
+        "n"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "t"
+      },
+      {
+        "from": "t",
+        "to": "n"
+      },
+      {
+        "from": "n",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "n"
+    ]
+  }
+}

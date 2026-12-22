@@ -1,0 +1,172 @@
+{
+  "id": "tc_s44_0002",
+  "type": "teachCard",
+  "unitId": "s44",
+  "concepts": [
+    "load-test"
+  ],
+  "basedOn": [
+    {
+      "label": "Grafana k6 Docs: Load test types",
+      "url": "https://grafana.com/docs/k6/latest/testing-guides/test-types/"
+    },
+    {
+      "label": "Microsoft Learn: Performance testing recommendations",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test"
+    },
+    {
+      "label": "OWASP: Denial of Service",
+      "url": "https://community.owasp.org/attacks/Denial_of_Service"
+    },
+    {
+      "label": "AWS: Amazon EC2 testing policy",
+      "url": "https://aws.amazon.com/ec2/testing/"
+    },
+    {
+      "label": "Loadster: Acceptable Use Policy",
+      "url": "https://loadster.com/legal/acceptable-use/"
+    }
+  ],
+  "payload": {
+    "title": "What is a load test?",
+    "body": "A load test sends pretend visitors to your app and measures how it copes. Run it on your own systems. For anyone else's, you need their clear permission first.",
+    "steps": [
+      {
+        "text": "Without permission, the same traffic can work like an attack: it can slow a site down or stop it for real visitors. Hosts have rules for load tests too, so read them first.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "t",
+              "kind": "tool",
+              "label": "Load test tool"
+            },
+            {
+              "id": "m",
+              "kind": "server",
+              "label": "Your test copy",
+              "detail": "yes"
+            },
+            {
+              "id": "o",
+              "kind": "server",
+              "label": "Someone else's site",
+              "detail": "no"
+            }
+          ],
+          "rows": [
+            [
+              "t"
+            ],
+            [
+              "m",
+              "o"
+            ]
+          ],
+          "links": [
+            {
+              "from": "t",
+              "to": "m"
+            },
+            {
+              "from": "t",
+              "to": "o",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "m"
+          ]
+        }
+      },
+      {
+        "text": "Start with a few users, to see that the test itself works. Then add more step by step, hold, and go down again. The slow increase is called a ramp.",
+        "chart": {
+          "kind": "line",
+          "title": "Pretend visitors during the test",
+          "labels": [
+            "0",
+            "2",
+            "4",
+            "6",
+            "8",
+            "10",
+            "12",
+            "14"
+          ],
+          "xLabel": "Minutes",
+          "series": [
+            {
+              "values": [
+                0,
+                50,
+                100,
+                200,
+                200,
+                200,
+                100,
+                0
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Copy what real visitors do. If 70 of 100 read, 20 search, and 10 book, your pretend visitors should do the same.",
+        "chart": {
+          "kind": "parts",
+          "title": "200 pretend visitors at a cinema",
+          "labels": [
+            "Read the program",
+            "Search",
+            "Book"
+          ],
+          "series": [
+            {
+              "values": [
+                140,
+                40,
+                20
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "200 visitors: 70%, 20%, and 10%"
+        }
+      },
+      {
+        "text": "Watch two things: how long requests take and how many fail. Here, trouble starts somewhere between 200 and 400 visitors.",
+        "table": {
+          "columns": [
+            "Visitors",
+            "Time",
+            "Failed"
+          ],
+          "rows": [
+            [
+              "100",
+              "120 ms",
+              "0%"
+            ],
+            [
+              "200",
+              "140 ms",
+              "0%"
+            ],
+            [
+              "400",
+              "2,900 ms",
+              "8%"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Use a copy of your app with as much data as the real one. Switch payments and emails to test mode, or your test may charge cards and fill inboxes."
+      }
+    ]
+  }
+}

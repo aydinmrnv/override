@@ -1,0 +1,148 @@
+{
+  "id": "tc_s33_0004",
+  "type": "teachCard",
+  "unitId": "s33",
+  "concepts": [
+    "vector-search"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Vector embeddings",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings"
+    },
+    {
+      "label": "pgvector: Vector similarity search for Postgres",
+      "url": "https://github.com/pgvector/pgvector"
+    }
+  ],
+  "payload": {
+    "title": "When no word matches",
+    "body": "A visitor of a film site types \"scary movie in space\". The text of the right film says: \"A crew is hunted aboard a starship.\" Not one important word is the same.",
+    "steps": [
+      {
+        "text": "An embedding model is an AI model that turns a text into a list of numbers. The list is called a vector. Texts with similar meaning usually get similar numbers.",
+        "flow": {
+          "items": [
+            "A crew is hunted...",
+            "Embedding model",
+            "[ 0.12, 0.87, ... ]"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Imagine only two numbers: how scary, and how much space. Real vectors have hundreds of numbers or more, without such clear names.",
+        "table": {
+          "name": "films",
+          "columns": [
+            "title",
+            "scary",
+            "space"
+          ],
+          "rows": [
+            [
+              "Dark Orbit",
+              "9",
+              "8"
+            ],
+            [
+              "Moon Picnic",
+              "1",
+              "9"
+            ],
+            [
+              "Old Cellar",
+              "9",
+              "1"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "The search text becomes a vector too, made by the same model. The films with the smallest distance to it are its nearest neighbours.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "v",
+              "kind": "client",
+              "label": "Scary movie in space"
+            },
+            {
+              "id": "m",
+              "kind": "agent",
+              "label": "Embedding model"
+            },
+            {
+              "id": "i",
+              "kind": "database",
+              "label": "Film vectors"
+            },
+            {
+              "id": "r",
+              "kind": "item",
+              "label": "Dark Orbit",
+              "detail": "nearest"
+            }
+          ],
+          "rows": [
+            [
+              "v"
+            ],
+            [
+              "m"
+            ],
+            [
+              "i"
+            ],
+            [
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "v",
+              "to": "m"
+            },
+            {
+              "from": "m",
+              "to": "i"
+            },
+            {
+              "from": "i",
+              "to": "r"
+            }
+          ],
+          "active": [
+            "r"
+          ]
+        }
+      },
+      {
+        "text": "Comparing with every film is exact. Approximate search uses a special index and checks only some of them: faster, but it can miss a close one.",
+        "chart": {
+          "kind": "bar",
+          "title": "Example: vectors compared in one search",
+          "labels": [
+            "Exact",
+            "Approximate"
+          ],
+          "series": [
+            {
+              "values": [
+                1000000,
+                5000
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Every search has a nearest film, even \"tax form\". Near is not the same as right, so test real searches and think about a limit for the distance."
+      }
+    ]
+  }
+}

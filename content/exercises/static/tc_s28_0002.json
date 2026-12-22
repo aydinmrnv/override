@@ -1,0 +1,147 @@
+{
+  "id": "tc_s28_0002",
+  "type": "teachCard",
+  "unitId": "s28",
+  "concepts": [
+    "mixed-feed"
+  ],
+  "basedOn": [
+    {
+      "label": "High Scalability: The architecture Twitter uses to deal with 150M active users",
+      "url": "https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/"
+    }
+  ],
+  "payload": {
+    "title": "Design for a star",
+    "body": "A video app fills the feed lists when somebody posts. Most people have a few hundred followers, but one singer has 50 million. Her posts break the design.",
+    "steps": [
+      {
+        "text": "The workers can fill 100,000 lists per second. For most posts that is plenty. For the singer, it takes 500 seconds: more than 8 minutes.",
+        "chart": {
+          "kind": "bar",
+          "title": "Seconds to fill all lists for one post",
+          "unit": "s",
+          "labels": [
+            "10,000 followers",
+            "1 million",
+            "50 million"
+          ],
+          "series": [
+            {
+              "values": [
+                0.1,
+                10,
+                500
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Followers / 100,000 lists per second"
+        }
+      },
+      {
+        "text": "Everybody else suffers too. Their posts wait in the same queue behind 50 million entries.",
+        "flow": {
+          "items": [
+            "50 million entries",
+            "Post by Ana",
+            "Post by Ben"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "The mixed way: normal accounts fill the lists as before. Posts of very big accounts are not copied. They stay in one place, and are added when a feed is opened.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "r",
+              "kind": "client",
+              "label": "Reader"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Feed server",
+              "detail": "puts both together"
+            },
+            {
+              "id": "l",
+              "kind": "cache",
+              "label": "Own list",
+              "detail": "from normal accounts"
+            },
+            {
+              "id": "b",
+              "kind": "cache",
+              "label": "Posts of big accounts",
+              "detail": "one copy"
+            }
+          ],
+          "rows": [
+            [
+              "r"
+            ],
+            [
+              "s"
+            ],
+            [
+              "l",
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "r",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "l"
+            },
+            {
+              "from": "s",
+              "to": "b"
+            }
+          ],
+          "active": [
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "Putting together means: take both lists and sort by time. A reader follows only a few big accounts, so this is little work.",
+        "table": {
+          "columns": [
+            "Time",
+            "Post",
+            "From"
+          ],
+          "rows": [
+            [
+              "12:09",
+              "Ben",
+              "own list"
+            ],
+            [
+              "12:07",
+              "Singer",
+              "big accounts"
+            ],
+            [
+              "12:05",
+              "Cleo",
+              "own list"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Many people read the posts of big accounts, so keep these in a cache. Where \"big\" starts is not a fixed number: measure how long the lists take, and choose a limit."
+      }
+    ]
+  }
+}

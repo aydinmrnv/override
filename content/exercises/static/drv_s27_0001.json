@@ -1,0 +1,89 @@
+{
+  "id": "drv_s27_0001",
+  "type": "driveAgent",
+  "unitId": "s27",
+  "concepts": [
+    "token-bucket"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    },
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    },
+    {
+      "label": "AWS Docs: API Gateway request throttling",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+    },
+    {
+      "label": "Redis Docs: Token bucket rate limiter",
+      "url": "https://redis.io/docs/latest/develop/use-cases/rate-limiter/nodejs/"
+    }
+  ],
+  "explanation": "The bucket size allows the burst, the refill rate limits the average. Check and take must be one step.",
+  "payload": {
+    "task": "An agent builds the limiter. Customers may send 5 a second on average, and apps send 15 at once when they open.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I allow 5 requests in each second and reject the rest."
+          },
+          {
+            "kind": "output",
+            "text": "app opened: 15 sent, 5 ok, 10 rejected"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Raise the limit to 20 in each second for all.",
+            "reply": "Apps open fine. A script can now send 20 a second all day, 4 times too much."
+          },
+          {
+            "text": "Use a token bucket: size 20, 5 new tokens a second.",
+            "reply": "All 15 pass. Over a longer time, the average is still limited to 5 a second."
+          },
+          {
+            "text": "Leave it. The apps should send less when they open.",
+            "reply": "Your paying customers see half-empty screens each time they open the app."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "n = store.get(id)\nif (n > 0) store.set(id, n - 1)"
+          },
+          {
+            "kind": "output",
+            "text": "test: 1 token, 2 requests at once\nresult: both allowed"
+          }
+        ],
+        "question": "What is wrong?",
+        "choices": [
+          {
+            "text": "The store is too slow. Move the tokens into each server.",
+            "reply": "Fast, but now each server has its own limit, and customers get more than you planned."
+          },
+          {
+            "text": "The bucket is too small. Give it more tokens.",
+            "reply": "With 40 tokens, two requests can still take the same last one."
+          },
+          {
+            "text": "Reading and writing are two steps. Make them one.",
+            "reply": "Now the store checks and takes in one step. One request passes, the other gets 429."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

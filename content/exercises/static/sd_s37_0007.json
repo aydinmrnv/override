@@ -1,0 +1,147 @@
+{
+  "id": "sd_s37_0007",
+  "type": "systemDesign",
+  "unitId": "s37",
+  "concepts": [
+    "api-speed"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Chatty I/O antipattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/"
+    },
+    {
+      "label": "Azure Architecture: Gateway Aggregation pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-aggregation"
+    }
+  ],
+  "explanation": "One slow trip instead of three. The small calls still happen, but between machines that are close together.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The start screen of a sports app needs data from three services. On a phone, each trip takes 200 ms, and the calls run one after another. Finish it.",
+    "facts": [
+      "Phone to server: 200 ms a trip",
+      "Between the servers: 2 ms a trip"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phone"
+      },
+      {
+        "id": "s1",
+        "label": "One call for the screen",
+        "accepted": [
+          "agg"
+        ],
+        "ifWrong": "The phone makes three trips of 200 ms.",
+        "ifWrongBy": [
+          {
+            "component": "q",
+            "note": "A queue is for work that can wait. The person is looking at the screen now."
+          },
+          {
+            "component": "lb",
+            "note": "It spreads calls over equal servers. The phone still makes three trips."
+          },
+          {
+            "component": "back",
+            "note": "A copy for emergencies does not answer the phone."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Profile"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Next game"
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Messages"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "s1",
+        "to": "c"
+      }
+    ],
+    "components": [
+      {
+        "id": "agg",
+        "kind": "server",
+        "label": "Screen API: asks all 3"
+      },
+      {
+        "id": "back",
+        "kind": "storage",
+        "label": "Backup copy"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Asks once: GET /start"
+      },
+      {
+        "node": "s1",
+        "note": "Asks three services nearby"
+      },
+      {
+        "node": "c",
+        "note": "2 new messages"
+      },
+      {
+        "node": "s1",
+        "note": "Puts all three into one answer"
+      },
+      {
+        "node": "p",
+        "note": "Shows the screen"
+      }
+    ]
+  }
+}

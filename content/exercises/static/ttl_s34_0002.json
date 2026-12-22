@@ -1,0 +1,31 @@
+{
+  "id": "ttl_s34_0002",
+  "type": "tapTheLine",
+  "unitId": "s34",
+  "concepts": [
+    "optimistic-locking"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Handling concurrency conflicts",
+      "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+    }
+  ],
+  "explanation": "rowCount says how many rows were changed. 0 means that no row had this id and this version.",
+  "payload": {
+    "prompt": "This code saves an event. Tap the line that notices that someone else was faster.",
+    "code": [
+      "const r = await db.query(",
+      "  updateSql, [address, id, version]);",
+      "if (r.rowCount === 0) {",
+      "  return showConflict(id);",
+      "}",
+      "return showSaved(id);"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "id": "sd_s34_0005",
+  "type": "systemDesign",
+  "unitId": "s34",
+  "concepts": [
+    "db-diagnosis"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Monitoring statistics",
+      "url": "https://www.postgresql.org/docs/current/monitoring-stats.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    }
+  ],
+  "explanation": "Follow the arrows: emails wait for the website, and the website waits for refunds. Refunds waits for nobody.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Booking hangs. Tap the program that you have to stop so that the others can go on.",
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "server",
+        "label": "Website",
+        "detail": "waits for Refunds"
+      },
+      {
+        "id": "m",
+        "kind": "worker",
+        "label": "Emails",
+        "detail": "waits for Website"
+      },
+      {
+        "id": "r",
+        "kind": "worker",
+        "label": "Refunds",
+        "detail": "idle in transaction, 25 min"
+      },
+      {
+        "id": "t",
+        "kind": "database",
+        "label": "Table: bookings"
+      }
+    ],
+    "rows": [
+      [
+        "w",
+        "m",
+        "r"
+      ],
+      [
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "w",
+        "dashed": true
+      },
+      {
+        "from": "w",
+        "to": "r",
+        "dashed": true
+      },
+      {
+        "from": "r",
+        "to": "t"
+      }
+    ],
+    "answerNodeIds": [
+      "r"
+    ]
+  }
+}

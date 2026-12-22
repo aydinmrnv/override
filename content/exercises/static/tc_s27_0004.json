@@ -1,0 +1,130 @@
+{
+  "id": "tc_s27_0004",
+  "type": "teachCard",
+  "unitId": "s27",
+  "concepts": [
+    "waiting-room"
+  ],
+  "basedOn": [
+    {
+      "label": "AWS Architecture Blog: Build a virtual waiting room",
+      "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+    },
+    {
+      "label": "Cloudflare Blog: Waiting Room random queueing",
+      "url": "https://blog.cloudflare.com/waiting-room-random-queueing-and-custom-web-mobile-apps/"
+    },
+    {
+      "label": "AWS Compute Blog: Introducing AWS Virtual Waiting Room",
+      "url": "https://aws.amazon.com/blogs/compute/introducing-aws-virtual-waiting-room/"
+    }
+  ],
+  "payload": {
+    "title": "Design a waiting room",
+    "body": "A city offers 3,000 places in summer camps. Booking opens at 9:00, and 60,000 parents are ready to click. The booking site can handle 500 people at once.",
+    "steps": [
+      {
+        "text": "Compare the two numbers first. A few more servers will not close this gap, and the rush is over in an hour.",
+        "chart": {
+          "kind": "bar",
+          "title": "People at 9:00",
+          "labels": [
+            "Want to book",
+            "The site can handle"
+          ],
+          "series": [
+            {
+              "values": [
+                60000,
+                500
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Let people wait in front of the site, on a very simple page. It gives each person a number and shows the progress.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "60,000 parents"
+            },
+            {
+              "id": "w",
+              "kind": "queue",
+              "label": "Waiting room",
+              "detail": "simple page, gives numbers"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Booking site",
+              "detail": "500 people inside"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Places"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "w"
+            ],
+            [
+              "s"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "w"
+          ]
+        }
+      },
+      {
+        "text": "Let in as many people as leave. With 500 inside, and 5 minutes each, 100 people leave per minute. So 100 new people may enter per minute.",
+        "code": [
+          "500 people / 5 minutes",
+          "= 100 people a minute"
+        ]
+      },
+      {
+        "text": "Whoever is let in gets a pass: a signed token that ends after, say, 15 minutes. The site refuses requests without a valid pass. If not, people could use a direct link to skip the line.",
+        "flow": {
+          "items": [
+            "Number",
+            "Wait",
+            "Pass",
+            "Book"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Which order is fair? After 9:00: first come, first served. For all who are already there at 9:00, a random order gives each the same chance, however fast their connection is."
+      }
+    ]
+  }
+}

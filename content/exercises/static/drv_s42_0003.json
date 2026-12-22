@@ -1,0 +1,77 @@
+{
+  "id": "drv_s42_0003",
+  "type": "driveAgent",
+  "unitId": "s42",
+  "concepts": [
+    "golden-signals"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    }
+  ],
+  "explanation": "A number that improves for no reason needs a second look. Read latency and errors together.",
+  "payload": {
+    "task": "The agent sends good news.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "average time per request\n09:00  400 ms\n10:00  205 ms"
+          },
+          {
+            "kind": "says",
+            "text": "The app is almost twice as fast since 10:00!"
+          }
+        ],
+        "question": "What do you ask?",
+        "choices": [
+          {
+            "text": "Great. Can you make it even faster?",
+            "reply": "It tunes the code. Meanwhile half of the listeners see an error page."
+          },
+          {
+            "text": "What share of the requests failed, before and after 10:00?",
+            "reply": "0.2% before, 50% after. Failing takes 10 ms, so the average fell."
+          },
+          {
+            "text": "Is the clock on the server right? The chart may be shifted.",
+            "reply": "The clock is fine. The number is real, and it still misleads you."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "since 10:00, 50% of requests fail"
+          },
+          {
+            "kind": "says",
+            "text": "What should the chart show, so that this cannot fool us again?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "One time: the fastest request of each minute, good or failed.",
+            "reply": "10 ms, the fastest failure. It looks wonderful."
+          },
+          {
+            "text": "Two times: one for good answers, one for failed ones.",
+            "reply": "Good answers: still 400 ms. Failed ones: 10 ms. Nobody would call that faster."
+          },
+          {
+            "text": "No times, just the number of listeners.",
+            "reply": "Now you would miss the day when the app really gets slow."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

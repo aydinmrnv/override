@@ -1,0 +1,143 @@
+{
+  "id": "rq_s27_0003",
+  "type": "runQuery",
+  "unitId": "s27",
+  "concepts": [
+    "ledger"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+      "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+    },
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    }
+  ],
+  "explanation": "The sum includes the minus rows: 60 for booking 40, and 90 for booking 41. The history stays in the table.",
+  "payload": {
+    "prompt": "The school wants to know how much money is left from each booking. Complete the query.",
+    "tables": [
+      {
+        "name": "ledger",
+        "columns": [
+          "id",
+          "booking",
+          "amount",
+          "why"
+        ],
+        "rows": [
+          [
+            "1",
+            "40",
+            "90",
+            "paid"
+          ],
+          [
+            "2",
+            "40",
+            "-30",
+            "refund"
+          ],
+          [
+            "3",
+            "41",
+            "900",
+            "paid"
+          ],
+          [
+            "4",
+            "41",
+            "-900",
+            "mistake"
+          ],
+          [
+            "5",
+            "41",
+            "90",
+            "paid"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT booking, {{0}} AS balance",
+      "FROM ledger",
+      "GROUP BY booking",
+      "ORDER BY booking;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "COUNT(amount)",
+          "SUM(amount)",
+          "MAX(amount)"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "booking",
+          "balance"
+        ],
+        "rows": [
+          [
+            "40",
+            "2"
+          ],
+          [
+            "41",
+            "3"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "booking",
+          "balance"
+        ],
+        "rows": [
+          [
+            "40",
+            "60"
+          ],
+          [
+            "41",
+            "90"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "booking",
+          "balance"
+        ],
+        "rows": [
+          [
+            "40",
+            "90"
+          ],
+          [
+            "41",
+            "900"
+          ]
+        ]
+      }
+    ]
+  }
+}

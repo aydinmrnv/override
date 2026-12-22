@@ -1,0 +1,35 @@
+{
+  "id": "po_s37_0002",
+  "type": "predictOutput",
+  "unitId": "s37",
+  "concepts": [
+    "api-speed"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Chatty I/O antipattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/"
+    }
+  ],
+  "explanation": "One call for the list, then two for each of the 3 teams. With 50 teams it would be 101 calls.",
+  "payload": {
+    "code": [
+      "let calls = 0;",
+      "const get = (path) => { calls++; };",
+      "get(\"/teams\");",
+      "for (const id of [4, 7, 9]) {",
+      "  get(\"/teams/\" + id);",
+      "  get(\"/teams/\" + id + \"/photo\");",
+      "}",
+      "console.log(calls);"
+    ],
+    "options": [
+      "7",
+      "3",
+      "4"
+    ],
+    "answerIndex": 0
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "id": "rq_s37_0001",
+  "type": "runQuery",
+  "unitId": "s37",
+  "concepts": [
+    "pagination"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Use The Index, Luke: No Offset",
+      "url": "https://use-the-index-luke.com/no-offset"
+    },
+    {
+      "label": "PostgreSQL Docs: LIMIT and OFFSET",
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+    }
+  ],
+  "explanation": "Start after the last post the reader has seen and go on in the same order. Post 10 changes nothing.",
+  "payload": {
+    "prompt": "A reader has seen the posts 9, 8, and 7. Meanwhile post 10 was added. Get the next three posts for this reader.",
+    "tables": [
+      {
+        "name": "posts",
+        "columns": [
+          "id",
+          "title"
+        ],
+        "rows": [
+          [
+            "10",
+            "Snow today"
+          ],
+          [
+            "9",
+            "New ski map"
+          ],
+          [
+            "8",
+            "Lost glove"
+          ],
+          [
+            "7",
+            "Bus times"
+          ],
+          [
+            "6",
+            "Hut is open"
+          ],
+          [
+            "5",
+            "Trail closed"
+          ],
+          [
+            "4",
+            "Photo day"
+          ],
+          [
+            "3",
+            "First snow"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT id, title",
+      "FROM posts",
+      "{{0}}",
+      "ORDER BY id {{1}}",
+      "LIMIT 3;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "WHERE id <= 7",
+          "WHERE id < 7",
+          "WHERE id > 7"
+        ]
+      },
+      {
+        "options": [
+          "DESC",
+          "ASC"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "id",
+          "title"
+        ],
+        "rows": [
+          [
+            "7",
+            "Bus times"
+          ],
+          [
+            "6",
+            "Hut is open"
+          ],
+          [
+            "5",
+            "Trail closed"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "id",
+          "title"
+        ],
+        "rows": [
+          [
+            "3",
+            "First snow"
+          ],
+          [
+            "4",
+            "Photo day"
+          ],
+          [
+            "5",
+            "Trail closed"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "id",
+          "title"
+        ],
+        "rows": [
+          [
+            "6",
+            "Hut is open"
+          ],
+          [
+            "5",
+            "Trail closed"
+          ],
+          [
+            "4",
+            "Photo day"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "id",
+          "title"
+        ],
+        "rows": [
+          [
+            "3",
+            "First snow"
+          ],
+          [
+            "4",
+            "Photo day"
+          ],
+          [
+            "5",
+            "Trail closed"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "id",
+          "title"
+        ],
+        "rows": [
+          [
+            "10",
+            "Snow today"
+          ],
+          [
+            "9",
+            "New ski map"
+          ],
+          [
+            "8",
+            "Lost glove"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "id",
+          "title"
+        ],
+        "rows": [
+          [
+            "8",
+            "Lost glove"
+          ],
+          [
+            "9",
+            "New ski map"
+          ],
+          [
+            "10",
+            "Snow today"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "id": "sd_s60_0004",
+  "type": "systemDesign",
+  "unitId": "s60",
+  "concepts": [
+    "grading"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "explanation": "The right name is stored with the visit, so code can compare it exactly. A judge that sees only the note cannot know the right name.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The code checks pass, and the judge says that all is fine. But patients say the notes have the wrong medicine. Tap the part that already gets what it needs to catch this.",
+    "facts": [
+      "The stored visit is correct"
+    ],
+    "nodes": [
+      {
+        "id": "n",
+        "kind": "file",
+        "label": "Note",
+        "detail": "\"Take Panadin\""
+      },
+      {
+        "id": "v",
+        "kind": "database",
+        "label": "Visit",
+        "detail": "medicine: Panadol"
+      },
+      {
+        "id": "c",
+        "kind": "tool",
+        "label": "Code checks",
+        "detail": "length and date"
+      },
+      {
+        "id": "j",
+        "kind": "agent",
+        "label": "AI judge",
+        "detail": "sees only the note"
+      }
+    ],
+    "rows": [
+      [
+        "v",
+        "n"
+      ],
+      [
+        "c"
+      ],
+      [
+        "j"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "c"
+      },
+      {
+        "from": "n",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "j"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

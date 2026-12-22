@@ -1,0 +1,85 @@
+{
+  "id": "drv_s44_0003",
+  "type": "driveAgent",
+  "unitId": "s44",
+  "concepts": [
+    "amdahl"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "LLNL: Introduction to Parallel Computing Tutorial",
+      "url": "https://hpc.llnl.gov/documentation/tutorials/introduction-parallel-computing-tutorial"
+    },
+    {
+      "label": "Node.js Docs: Blocking vs Non-Blocking",
+      "url": "https://nodejs.org/en/learn/asynchronous-work/overview-of-blocking-vs-non-blocking"
+    },
+    {
+      "label": "MDN: Promise.all",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+    }
+  ],
+  "explanation": "A processor that is 4% busy does not need help. Shorten the waiting instead.",
+  "payload": {
+    "task": "A travel report takes 6 seconds. The agent wants a bigger server.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "total: 6.0 s\nprocessor busy: 4%"
+          },
+          {
+            "kind": "says",
+            "text": "I suggest 16 processors instead of 2."
+          }
+        ],
+        "choices": [
+          {
+            "text": "It is hardly computing. Find out what it waits for.",
+            "reply": "It asks 10 hotels for prices, one after the other."
+          },
+          {
+            "text": "Yes. Eight times more should be eight times faster.",
+            "reply": "It costs more each month and still takes about 6 seconds."
+          },
+          {
+            "text": "Try 4 processors first, to save money.",
+            "reply": "Cheaper than 16, and still about 6 seconds."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "10 requests, one after the other\n0.6 s each"
+          },
+          {
+            "kind": "says",
+            "text": "They do not depend on each other."
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Send the slowest hotel first, then the others.",
+            "reply": "The order changes, the sum does not: still 6 seconds."
+          },
+          {
+            "text": "Send them together, and set a time limit for each.",
+            "reply": "All answers are there after about 0.7 seconds."
+          },
+          {
+            "text": "Move the code to a faster processor.",
+            "reply": "The hotels do not answer sooner because your processor is faster."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

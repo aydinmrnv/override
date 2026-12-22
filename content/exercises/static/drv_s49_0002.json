@@ -1,0 +1,81 @@
+{
+  "id": "drv_s49_0002",
+  "type": "driveAgent",
+  "unitId": "s49",
+  "concepts": [
+    "trial-abuse"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stripe: Free trial abuse",
+      "url": "https://stripe.com/resources/more/free-trial-abuse"
+    },
+    {
+      "label": "Cloudflare Blog: Many users behind one IP address",
+      "url": "https://blog.cloudflare.com/detecting-cgn-to-reduce-collateral-damage/"
+    },
+    {
+      "label": "AWS Builder Center: The card-required trial",
+      "url": "https://builder.aws.com/content/3MH0HtMQRgvh39SRjktjrfdnNd6/stop-reading-the-card-required-trial-as-a-better-funnel-it-is-a-selection-filter"
+    }
+  ],
+  "explanation": "A check is worth it when it saves more than it drives away. Count both sides.",
+  "payload": {
+    "task": "A drawing app has 200 new customers a month. Each pays $10 a month.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Repeated trials cost us $50 a month. I can require a card before the trial."
+          },
+          {
+            "kind": "output",
+            "text": "test: with a card, 170 customers\ninstead of 200"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. A smaller first part is enough here.",
+            "reply": "The abuse drops to $15 a month. The 200 customers stay."
+          },
+          {
+            "text": "Yes, require the card. Cheating must not pay off.",
+            "reply": "You save up to $50, and 30 customers with $300 are gone."
+          },
+          {
+            "text": "Require a card and a phone code, to be thorough.",
+            "reply": "Even more honest people leave at the second question."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "12 trials started from one network address today. Shall I close all 12?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Look first: different names, emails, real use?",
+            "reply": "12 names, 12 drawings. You write to them and offer a class price."
+          },
+          {
+            "text": "No, and ignore such groups from now on.",
+            "reply": "Next week it is a script, and nobody looks."
+          },
+          {
+            "text": "Yes. Nobody needs 12 trials at the same time.",
+            "reply": "It was a design school. They wanted to buy 12 licences."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "drv_s49_0003",
+  "type": "driveAgent",
+  "unitId": "s49",
+  "concepts": [
+    "server-authority"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Session Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: Forgot Password",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "One device over the limit is normal life. 38 devices point to a stolen or sold password, and the owner may be the victim.",
+  "payload": {
+    "task": "The course site finds accounts with too many active devices.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "kit: 4 devices, limit 3"
+          },
+          {
+            "kind": "says",
+            "text": "I will close the account and tell the owner."
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Remove the limit, one more does not matter.",
+            "reply": "Next month, one password is used on 38 devices."
+          },
+          {
+            "text": "Yes. The rule says 3, and this account has 4.",
+            "reply": "Kit bought a new laptop. A paying customer is gone."
+          },
+          {
+            "text": "No. Ask Kit which device to log out.",
+            "reply": "Kit logs out the old laptop and goes on learning."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "learn4all: 38 devices, 9 countries"
+          },
+          {
+            "kind": "says",
+            "text": "Here too, ask which device to log out?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Log out all. Email the owner a password reset.",
+            "reply": "The password was stolen and sold. The owner sets a new one and thanks you."
+          },
+          {
+            "text": "Delete the account and everything in it right now.",
+            "reply": "The owner loses two years of notes. The password had been stolen."
+          },
+          {
+            "text": "Slow down their videos and say nothing about it.",
+            "reply": "The owner sees a slow site and does not know why."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

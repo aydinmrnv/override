@@ -1,0 +1,172 @@
+{
+  "id": "rq_s33_0006",
+  "type": "runQuery",
+  "unitId": "s33",
+  "concepts": [
+    "search-ranking"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Controlling Text Search",
+      "url": "https://www.postgresql.org/docs/current/textsearch-controls.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    }
+  ],
+  "explanation": "Reset your password: 3 + 2 = 5. Fees explained has 4 matches, but none of them is in the title.",
+  "payload": {
+    "prompt": "Look at the word search. A match in the title counts 3 times, one in the text once. Show the best article first.",
+    "tables": [
+      {
+        "name": "found",
+        "columns": [
+          "article",
+          "in_title",
+          "in_text"
+        ],
+        "rows": [
+          [
+            "Fees explained",
+            "0",
+            "4"
+          ],
+          [
+            "Reset your password",
+            "1",
+            "2"
+          ],
+          [
+            "Password rules",
+            "1",
+            "0"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT article,",
+      "  {{0}} AS score",
+      "FROM found",
+      "ORDER BY score {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "in_title + in_text",
+          "3 * in_title + in_text"
+        ]
+      },
+      {
+        "options": [
+          "DESC",
+          "ASC"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "article",
+          "score"
+        ],
+        "rows": [
+          [
+            "Fees explained",
+            "4"
+          ],
+          [
+            "Reset your password",
+            "3"
+          ],
+          [
+            "Password rules",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "article",
+          "score"
+        ],
+        "rows": [
+          [
+            "Password rules",
+            "1"
+          ],
+          [
+            "Reset your password",
+            "3"
+          ],
+          [
+            "Fees explained",
+            "4"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "article",
+          "score"
+        ],
+        "rows": [
+          [
+            "Reset your password",
+            "5"
+          ],
+          [
+            "Fees explained",
+            "4"
+          ],
+          [
+            "Password rules",
+            "3"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "article",
+          "score"
+        ],
+        "rows": [
+          [
+            "Password rules",
+            "3"
+          ],
+          [
+            "Fees explained",
+            "4"
+          ],
+          [
+            "Reset your password",
+            "5"
+          ]
+        ]
+      }
+    ]
+  }
+}

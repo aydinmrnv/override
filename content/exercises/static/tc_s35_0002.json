@@ -1,0 +1,171 @@
+{
+  "id": "tc_s35_0002",
+  "type": "teachCard",
+  "unitId": "s35",
+  "concepts": [
+    "https-certificates"
+  ],
+  "basedOn": [
+    {
+      "label": "MDN Glossary: TLS",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/TLS"
+    },
+    {
+      "label": "Let's Encrypt: FAQ",
+      "url": "https://letsencrypt.org/docs/faq/"
+    },
+    {
+      "label": "FTC: Are Public Wi-Fi Networks Safe?",
+      "url": "https://consumer.ftc.gov/articles/are-public-wi-fi-networks-safe-what-you-need-know"
+    },
+    {
+      "label": "EFF: Choosing the VPN That's Right for You",
+      "url": "https://ssd.eff.org/module/choosing-vpn-thats-right-you"
+    },
+    {
+      "label": "Mozilla Support: Your connection is not secure",
+      "url": "https://support.mozilla.org/en-US/kb/what-does-your-connection-is-not-secure-mean"
+    }
+  ],
+  "payload": {
+    "title": "What HTTPS promises",
+    "body": "Data between your phone and a website passes through other people's equipment, for example the Wi-Fi of a café. HTTPS protects it on the way.",
+    "steps": [
+      {
+        "text": "With HTTPS, the data is encrypted: only the two ends can read it. The Wi-Fi can often still see which site you visit, but not the page or your password.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "Phone",
+              "detail": "reads the page"
+            },
+            {
+              "id": "w",
+              "kind": "gateway",
+              "label": "Café Wi-Fi",
+              "detail": "sees scrambled data"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "clinic.example",
+              "detail": "reads the request"
+            }
+          ],
+          "rows": [
+            [
+              "p"
+            ],
+            [
+              "w"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "w"
+          ]
+        }
+      },
+      {
+        "text": "But who is at the other end? The server shows a certificate: a digital document that says \"this server may use this name\".",
+        "sequence": {
+          "actors": [
+            "Browser",
+            "clinic.example"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Hello, I want clinic.example"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Here is my certificate",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Checked. Encrypted: GET /visits"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Encrypted: the page",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "The browser checks the certificate. If one check fails, it shows a warning.",
+        "table": {
+          "columns": [
+            "Check",
+            "Problem"
+          ],
+          "rows": [
+            [
+              "Is it for this name?",
+              "it is for another name"
+            ],
+            [
+              "Is the date valid?",
+              "it ended yesterday"
+            ],
+            [
+              "Do I trust the issuer?",
+              "made by an unknown issuer"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Scammers can get certificates too. A common kind only proves control of the name.",
+        "table": {
+          "columns": [
+            "HTTPS tells you",
+            "It does not tell you"
+          ],
+          "rows": [
+            [
+              "data is encrypted on the way",
+              "the owner is honest"
+            ],
+            [
+              "you reached this exact name",
+              "the name is the one you meant"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A certificate has an end date, often a few months away or less. Let a program renew it early, and get an alert if that fails.",
+        "flow": {
+          "items": [
+            "Get certificate",
+            "Use it",
+            "Renew it early"
+          ],
+          "loop": true
+        }
+      }
+    ]
+  }
+}

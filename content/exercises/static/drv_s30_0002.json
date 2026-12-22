@@ -1,0 +1,89 @@
+{
+  "id": "drv_s30_0002",
+  "type": "driveAgent",
+  "unitId": "s30",
+  "concepts": [
+    "nearby-search"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Wikipedia: Geohash",
+      "url": "https://en.wikipedia.org/wiki/Geohash"
+    },
+    {
+      "label": "Redis Docs: GEOSEARCH",
+      "url": "https://redis.io/docs/latest/commands/geosearch/"
+    },
+    {
+      "label": "Redis Docs: Geospatial indexes",
+      "url": "https://redis.io/docs/latest/develop/data-types/geospatial/"
+    },
+    {
+      "label": "Movable Type Scripts: Geohash",
+      "url": "https://www.movable-type.co.uk/scripts/geohash.html"
+    }
+  ],
+  "explanation": "Cells quickly give you a small group. The exact distance then decides who is in it.",
+  "payload": {
+    "task": "The agent builds \"bikes within 500 m\". Cells are 500 m wide.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I look up the cell of the person and return all bikes in it."
+          },
+          {
+            "kind": "output",
+            "text": "test at a cell border: nearest bike not found"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Make the cells 100 m wide, so they are more exact.",
+            "reply": "There are even more borders now, and the search covers less ground."
+          },
+          {
+            "text": "Also look in the 8 cells around it.",
+            "reply": "The bike across the border is found."
+          },
+          {
+            "text": "Tell people to walk to the middle of the cell.",
+            "reply": "Nobody can see the cells. They just think there are no bikes."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "9 cells: 360 bikes\nfarthest bike: 1,300 m away"
+          },
+          {
+            "kind": "says",
+            "text": "It finds all of them now. Shall I show these 360 bikes?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Show 10 of them, picked at random.",
+            "reply": "The nearest bike is probably not one of the 10."
+          },
+          {
+            "text": "No. Calculate the distances, keep up to 500 m, and sort.",
+            "reply": "The list starts with the nearest bike and ends at 500 m."
+          },
+          {
+            "text": "Yes, they are all in the right cells.",
+            "reply": "The first bike in the list may be a walk of 1,300 m."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

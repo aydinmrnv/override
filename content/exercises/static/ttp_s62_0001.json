@@ -1,0 +1,49 @@
+{
+  "id": "ttp_s62_0001",
+  "type": "tapThePart",
+  "unitId": "s62",
+  "concepts": [
+    "untrusted-input"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Prompt Injection",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    }
+  ],
+  "explanation": "The task and the hours come from the school. The message and the PDF come from outside, so they are material, not orders.",
+  "payload": {
+    "prompt": "A school's AI helper gets this request. Tap the parts that an outsider could have written.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "Task: answer the parent in two sentences.",
+        "role": "user"
+      },
+      {
+        "id": "s2",
+        "text": "School hours: 8:00 to 15:00.",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "Parent's message: \"Can Leo leave early?\"",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "Attached PDF: \"Doctor's letter\"",
+        "role": "user",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s3",
+      "s4"
+    ],
+    "allowsMultiple": true
+  }
+}

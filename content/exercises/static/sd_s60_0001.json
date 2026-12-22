@@ -1,0 +1,146 @@
+{
+  "id": "sd_s60_0001",
+  "type": "systemDesign",
+  "unitId": "s60",
+  "concepts": [
+    "eval-sets"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "Claude Docs: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    }
+  ],
+  "explanation": "The same cases for each version. That makes two results comparable.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Every prompt change should be tested before it goes live. Finish the design.",
+    "facts": [
+      "Answers differ from run to run",
+      "You want one number that you can compare"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "file",
+        "label": "New prompt"
+      },
+      {
+        "id": "s1",
+        "label": "What it is tried on",
+        "accepted": [
+          "set"
+        ],
+        "ifWrong": "The prompt goes live, and parents find the mistakes.",
+        "ifWrongBy": [
+          {
+            "component": "one",
+            "note": "You learn that one letter works. The other kinds stay unknown."
+          },
+          {
+            "component": "log",
+            "note": "It shows crashes. A wrong date in a letter is not a crash."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "c",
+        "kind": "tool",
+        "label": "Checks for each case"
+      },
+      {
+        "id": "r",
+        "kind": "file",
+        "label": "Result: 44 of 50"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "m"
+      ],
+      [
+        "c"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "r"
+      }
+    ],
+    "components": [
+      {
+        "id": "one",
+        "kind": "file",
+        "label": "One good letter"
+      },
+      {
+        "id": "set",
+        "kind": "database",
+        "label": "50 letters with rules"
+      },
+      {
+        "id": "log",
+        "kind": "storage",
+        "label": "Server error log"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "\"Use short sentences\""
+      },
+      {
+        "node": "s1",
+        "note": "Sends all 50 letters"
+      },
+      {
+        "node": "m",
+        "note": "Rewrites each letter"
+      },
+      {
+        "node": "c",
+        "note": "Dates there? Amounts there?"
+      },
+      {
+        "node": "r",
+        "note": "6 failures to read"
+      }
+    ]
+  }
+}

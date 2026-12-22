@@ -99,7 +99,7 @@ Decided 2026-12-22 (`00-decisions.md`). A plan is an ordered list of units from 
 
 ### Tags and templates: `content/plans.json`
 
-- **Units:** a `topic` (`web`, `agents`, `systemDesign`, `data`, `computerScience`, `git`, and for units to come `operations`, `security`, `aiFeatures`) and `needs`, the units that must come earlier.
+- **Units:** a `topic` (`web`, `agents`, `systemDesign`, `data`, `computerScience`, `git`, `operations`, `security`, `aiFeatures`) and `needs`, the units that must come earlier.
 - **Lessons:** a `level`. 1 is the basic idea and its words. 2 is using it in everyday work. 3 is the deep or tricky part.
 - **`fromZeroUnitIds`:** the "Start from zero" units. They start every plan of a learner who has built nothing yet, whatever the goal.
 - **Templates:** one per goal, with units in order. `experiencedUnitIds` are the advanced units that only learners who have shipped software get.
@@ -129,9 +129,9 @@ It uses the same changes as the editor, and code checks every one: the unit or l
 
 | Learner | Plan |
 |---|---|
-| Nothing built, no AI yet, wants an app | 16 units, 80 lessons, starting with what code is |
+| Nothing built, no AI yet, wants an app | 17 units, 85 lessons, starting with what code is |
 | Something small, copies from a chat, knows the web, wants more from agents | 15 units, 71 lessons, starting with driving an agent |
-| Software job, uses an agent, knows web, data, and Git, wants more from agents | 17 units, 41 lessons, mostly the deep ones, plus system design |
+| Software job, uses an agent, knows web, data, and Git, wants more from agents | 19 units, 45 lessons, mostly the deep ones, plus system design |
 
 ## Claims about models
 

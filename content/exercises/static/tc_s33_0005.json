@@ -1,0 +1,203 @@
+{
+  "id": "tc_s33_0005",
+  "type": "teachCard",
+  "unitId": "s33",
+  "concepts": [
+    "search-sync"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Materialized View pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view"
+    },
+    {
+      "label": "Microsoft Learn: Hybrid search overview",
+      "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview"
+    },
+    {
+      "label": "Elastic Docs: Reciprocal rank fusion",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion"
+    }
+  ],
+  "payload": {
+    "title": "The index is a copy",
+    "body": "A site lists 80,000 holiday homes. The database holds the truth. The search index is a copy, and if it is not updated, search shows homes that no longer exist.",
+    "steps": [
+      {
+        "text": "Each change goes to the database first. Then a small program, called a worker, passes it on to search. The copy is a moment behind.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "o",
+              "kind": "client",
+              "label": "Owner"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Homes",
+              "detail": "the truth"
+            },
+            {
+              "id": "w",
+              "kind": "worker",
+              "label": "Update worker"
+            },
+            {
+              "id": "s",
+              "kind": "folder",
+              "label": "Search index",
+              "detail": "a copy"
+            }
+          ],
+          "rows": [
+            [
+              "o"
+            ],
+            [
+              "d"
+            ],
+            [
+              "w"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "o",
+              "to": "d"
+            },
+            {
+              "from": "d",
+              "to": "w",
+              "dashed": true
+            },
+            {
+              "from": "w",
+              "to": "s",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "Deletes are easy to forget. This query finds them: LEFT JOIN keeps every row of the copy. If the home is gone, homes.id is empty (NULL).",
+        "code": [
+          "SELECT home_id",
+          "FROM search_copy",
+          "LEFT JOIN homes",
+          "  ON homes.id = home_id",
+          "WHERE homes.id IS NULL;"
+        ],
+        "highlight": [
+          4
+        ]
+      },
+      {
+        "text": "If the copy is wrong or its rules change, build a new one from the database. Keep the old one working, and switch when the new one is ready.",
+        "flow": {
+          "items": [
+            "Build new index",
+            "Test it",
+            "Switch",
+            "Delete old"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Word search is good at exact things like \"Villa 7B\". Search by meaning is good at \"quiet place near water\". You can run both and merge the two lists.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "q",
+              "kind": "client",
+              "label": "Search"
+            },
+            {
+              "id": "k",
+              "kind": "folder",
+              "label": "Word search"
+            },
+            {
+              "id": "m",
+              "kind": "folder",
+              "label": "Search by meaning"
+            },
+            {
+              "id": "r",
+              "kind": "item",
+              "label": "One merged list"
+            }
+          ],
+          "rows": [
+            [
+              "q"
+            ],
+            [
+              "k",
+              "m"
+            ],
+            [
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "q",
+              "to": "k"
+            },
+            {
+              "from": "q",
+              "to": "m"
+            },
+            {
+              "from": "k",
+              "to": "r"
+            },
+            {
+              "from": "m",
+              "to": "r"
+            }
+          ],
+          "active": [
+            "r"
+          ]
+        }
+      },
+      {
+        "text": "Their scores use different scales, so use the places. A home gets 1 / (60 + place) from each list. Lake House is in both lists, so it wins.",
+        "table": {
+          "columns": [
+            "Home",
+            "Words",
+            "Meaning",
+            "Sum"
+          ],
+          "rows": [
+            [
+              "Lake House",
+              "2",
+              "2",
+              "0.032"
+            ],
+            [
+              "Villa 7B",
+              "1",
+              "-",
+              "0.016"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      }
+    ]
+  }
+}

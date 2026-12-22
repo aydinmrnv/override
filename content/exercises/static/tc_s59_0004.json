@@ -1,0 +1,104 @@
+{
+  "id": "tc_s59_0004",
+  "type": "teachCard",
+  "unitId": "s59",
+  "concepts": [
+    "citations"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Docs: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+    },
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    }
+  ],
+  "payload": {
+    "title": "Answers people can check",
+    "body": "A citation shows which passage an answer comes from. The reader can open it and check. Your code can check a part of it too.",
+    "steps": [
+      {
+        "text": "A travel insurer gives each passage an id. The model has to name the id behind each statement.",
+        "code": [
+          "[p12] Lost bags: up to 800 euros.",
+          "[p31] Report it within 24 hours.",
+          "",
+          "\"You get up to 800 euros [p12].\""
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "A model can write an id or a quote that does not exist. So compare it with the passages you sent.",
+        "flow": {
+          "items": [
+            "Answer",
+            "Id was sent?",
+            "Quote is in it?",
+            "Show link"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Some model APIs have citations built in and find the quoted text for you. The link is then real. The statement can still misread the passage.",
+        "table": {
+          "columns": [
+            "Check",
+            "Done by"
+          ],
+          "rows": [
+            [
+              "the passage exists",
+              "code or the API"
+            ],
+            [
+              "the statement fits it",
+              "a person or a test"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "If no passage holds the answer, the right reply is \"I do not know\", plus a next step. Allow it in your instructions.",
+        "sequence": {
+          "actors": [
+            "Traveler",
+            "Your server",
+            "Model"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Is my drone insured?"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "the question and 4 passages"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "not in the passages",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "I do not know. Call us: ...",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "These steps make invented answers rarer. They do not remove them, so let a person confirm important decisions."
+      }
+    ]
+  }
+}

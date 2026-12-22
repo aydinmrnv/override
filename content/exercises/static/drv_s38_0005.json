@@ -1,0 +1,81 @@
+{
+  "id": "drv_s38_0005",
+  "type": "driveAgent",
+  "unitId": "s38",
+  "concepts": [
+    "accessibility"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: The button element",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button"
+    },
+    {
+      "label": "W3C: Understanding Focus Visible",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html"
+    }
+  ],
+  "explanation": "Names for people who listen, a visible frame for people who use the keyboard.",
+  "payload": {
+    "task": "The agent built a search page for a library.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "[magnifier icon]  [X icon]"
+          },
+          {
+            "kind": "says",
+            "text": "Clean design: two icon buttons, no text."
+          }
+        ],
+        "question": "A screen reader says \"button, button\". What do you ask for?",
+        "choices": [
+          {
+            "text": "Make both icons larger.",
+            "reply": "Easier to see and tap. The screen reader still says \"button, button\"."
+          },
+          {
+            "text": "Add a sound when a button is pressed.",
+            "reply": "People hear a sound after pressing. They still do not know which button does what."
+          },
+          {
+            "text": "Give each one a name: \"Search\" and \"Clear\".",
+            "reply": "It now says \"Search, button\" and \"Clear, button\"."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "search.html  +2 -2"
+          },
+          {
+            "kind": "says",
+            "text": "Done. I also removed the blue frame around the active button. It looked messy."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Show it only when the mouse is over the button.",
+            "reply": "Someone who moves with Tab has no mouse over the button, so the frame stays hidden."
+          },
+          {
+            "text": "Put it back. Keyboard users need to see where they are.",
+            "reply": "The frame is back. You can change its style, as long as it is easy to see."
+          },
+          {
+            "text": "Good, it looks cleaner that way.",
+            "reply": "People who use Tab can no longer see where they are."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "id": "sd_s56_0004",
+  "type": "systemDesign",
+  "unitId": "s56",
+  "concepts": [
+    "enforced-rules"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Automate actions with hooks",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    }
+  ],
+  "explanation": "The block does not depend on the agent's memory. Its message also tells the agent why.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A weather station has data from 1950. Agents sometimes \"correct\" it. Finish the setup.",
+    "facts": [
+      "The rules file already says: do not edit old-data/",
+      "It happened again on Tuesday"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent"
+      },
+      {
+        "id": "s1",
+        "label": "Before each file change",
+        "accepted": [
+          "hook"
+        ],
+        "ifWrong": "The next agent can change the old data again.",
+        "ifWrongBy": [
+          {
+            "component": "cap",
+            "note": "It may help a little. It is still a request, and a request can be missed."
+          },
+          {
+            "component": "lb",
+            "note": "It spreads visitors over servers. It does not look at files."
+          }
+        ]
+      },
+      {
+        "id": "f",
+        "kind": "storage",
+        "label": "old-data/",
+        "detail": "must stay as it is"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "f"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "f"
+      }
+    ],
+    "components": [
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "hook",
+        "kind": "gateway",
+        "label": "Hook with a block"
+      },
+      {
+        "id": "cap",
+        "kind": "file",
+        "label": "The rule in CAPITALS"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Wants to correct May 1953"
+      },
+      {
+        "node": "s1",
+        "note": "Blocked: old-data/ is closed"
+      },
+      {
+        "node": "a",
+        "note": "Reads why, and leaves the file alone"
+      }
+    ]
+  }
+}

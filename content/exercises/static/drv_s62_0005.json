@@ -1,0 +1,81 @@
+{
+  "id": "drv_s62_0005",
+  "type": "driveAgent",
+  "unitId": "s62",
+  "concepts": [
+    "confirm-log-undo"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    },
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    }
+  ],
+  "explanation": "Ask rarely, show what tells two cases apart, and keep a way back.",
+  "payload": {
+    "task": "A dentist's assistant can move and cancel appointments.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Users complain. I ask for a yes 11 times per chat."
+          },
+          {
+            "kind": "output",
+            "text": "asked for: search 7, show 3, cancel 1"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Remove all questions. People find them annoying.",
+            "reply": "It cancels the wrong Mr. Lee. Nobody was asked."
+          },
+          {
+            "text": "Keep all 11. More questions mean more safety.",
+            "reply": "People tap yes without reading, also for the cancel."
+          },
+          {
+            "text": "Ask only before a cancel or a move.",
+            "reply": "One question instead of eleven. People read it."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "cancelled: 14:00, Mr. Lee\nasked by: chat 881, yes by: front desk"
+          },
+          {
+            "kind": "says",
+            "text": "Mr. Lee is at the door. It was the other Mr. Lee."
+          }
+        ],
+        "question": "What would have helped most?",
+        "choices": [
+          {
+            "text": "No log, so that nobody at the desk is blamed.",
+            "reply": "Then you would not even know what went wrong."
+          },
+          {
+            "text": "A second \"Are you sure?\" with the same text.",
+            "reply": "The same text has the same gap: which Mr. Lee?"
+          },
+          {
+            "text": "Birth date on the confirm screen, and an undo.",
+            "reply": "The desk sees the wrong date. If not, one tap brings 14:00 back."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}
