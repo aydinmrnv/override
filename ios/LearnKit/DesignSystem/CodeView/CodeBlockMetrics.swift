@@ -6,7 +6,7 @@ public enum CodeBlockMetrics {
     public static let rowVerticalPadding: CGFloat = Spacing.xxs
     /// Gap between the line number gutter and the code.
     public static let gutterSpacing: CGFloat = Spacing.sm
-    /// Width of the trailing fade that hints at horizontal scrolling.
+    /// Width of the edge fades that hint at horizontal scrolling.
     public static let fadeEdgeWidth: CGFloat = Spacing.md
     /// Width of the column that holds the highlight icon (scales with Dynamic Type).
     public static let markerColumnWidth: CGFloat = Spacing.md

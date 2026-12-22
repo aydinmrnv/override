@@ -22,22 +22,33 @@ public struct CodeBlock: View {
     private let language: CodeLanguage
     private let mode: Mode
     private let showsAIBadge: Bool
+    private let rowMinHeight: CGFloat?
     private let tokens: [[CodeToken]]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(HapticsPreference.enabledKey) private var hapticsEnabled = HapticsPreference.enabledByDefault
     @State private var viewportWidth: CGFloat = 0
     @State private var canScrollForward = false
+    @State private var canScrollBack = false
 
     /// - Parameters:
     ///   - lines: Code lines, authored for phone width (about 38 characters).
     ///   - language: Drives highlighting and how symbols are spoken.
     ///   - mode: Interaction mode.
     ///   - showsAIBadge: Shows the "AI wrote this" header for AI-written code.
-    public init(_ lines: [String], language: CodeLanguage, mode: Mode = .readOnly, showsAIBadge: Bool = false) {
+    ///   - rowMinHeight: Height of read-only and highlighted rows. Pass `Size.minTouchTarget` when
+    ///     the lines are tappable before or after, so they keep their height between modes.
+    public init(
+        _ lines: [String],
+        language: CodeLanguage,
+        mode: Mode = .readOnly,
+        showsAIBadge: Bool = false,
+        rowMinHeight: CGFloat? = nil
+    ) {
         self.language = language
         self.mode = mode
         self.showsAIBadge = showsAIBadge
+        self.rowMinHeight = rowMinHeight
         self.tokens = CodeTokenizer(language: language).tokenize(lines: lines)
     }
 
@@ -60,6 +71,34 @@ public struct CodeBlock: View {
     }
 
     private var codeLines: some View {
+        ScrollViewReader { reader in
+            scrollingLines
+                .task(id: ScrollRequest(target: scrollTarget, viewportWidth: viewportWidth)) {
+                    guard let scrollTarget, viewportWidth > 0 else { return }
+                    withAnimation(reduceMotion ? nil : .spring(duration: Motion.quick)) {
+                        // A blank moves the code only as far as it has to.
+                        reader.scrollTo(scrollTarget, anchor: scrollTarget == .start ? .leading : nil)
+                    }
+                }
+        }
+    }
+
+    /// Scrolls again when the target changes, and once the block knows its width.
+    private struct ScrollRequest: Hashable {
+        let target: CodeScrollTarget?
+        let viewportWidth: CGFloat
+    }
+
+    private var scrollTarget: CodeScrollTarget? {
+        switch mode {
+        case .readOnly, .tappableLines: nil
+        case .highlight(let highlights): highlights.isEmpty ? nil : .start
+        case .blanks(let fills, let results):
+            .forBlanks(tokens.flatMap(blankIndices), fills: fills.wrappedValue, results: results)
+        }
+    }
+
+    private var scrollingLines: some View {
         ScrollView(.horizontal) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(tokens.enumerated()), id: \.offset) { index, lineTokens in
@@ -69,6 +108,7 @@ public struct CodeBlock: View {
             }
             // Measure the widest line so every row (and its tap area) spans the same width.
             .fixedSize(horizontal: true, vertical: false)
+            .id(CodeScrollTarget.start)
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewportWidth = $0 }
@@ -77,16 +117,17 @@ public struct CodeBlock: View {
         } action: { _, canScroll in
             canScrollForward = canScroll
         }
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.visibleRect.minX > CodeBlockMetrics.overflowThreshold
+        } action: { _, canScroll in
+            canScrollBack = canScroll
+        }
         // Fades the code itself, so the row tint and outline behind and around it stay whole.
         .mask {
             HStack(spacing: 0) {
+                edgeFade(isFaded: canScrollBack, from: .trailing, to: .leading)
                 Rectangle()
-                LinearGradient(
-                    colors: [.black, .black.opacity(canScrollForward ? 0 : 1)],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-                .frame(width: CodeBlockMetrics.fadeEdgeWidth)
+                edgeFade(isFaded: canScrollForward, from: .leading, to: .trailing)
             }
         }
         .backgroundPreferenceValue(CodeRowChromeKey.self) { rows in
@@ -99,6 +140,11 @@ public struct CodeBlock: View {
                 shape.strokeBorder(LearnColor.accent, lineWidth: CodeBlockMetrics.selectionBorderWidth)
             }
         }
+    }
+
+    private func edgeFade(isFaded: Bool, from start: UnitPoint, to end: UnitPoint) -> some View {
+        LinearGradient(colors: [.black, .black.opacity(isFaded ? 0 : 1)], startPoint: start, endPoint: end)
+            .frame(width: CodeBlockMetrics.fadeEdgeWidth)
     }
 
     /// Draws something for each tinted row at the width of the block, not of the code, so it
@@ -127,20 +173,23 @@ public struct CodeBlock: View {
         let numberWidth = String(tokens.count).count
         switch mode {
         case .readOnly:
-            CodeLineRow(number: index + 1, numberWidth: numberWidth, segments: segments)
+            CodeLineRow(number: index + 1, numberWidth: numberWidth, segments: segments, minHeight: rowMinHeight)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(label(index, lineTokens))
 
         case .highlight(let highlights):
             let kind = highlights.first { $0.line == index }?.kind
-            CodeLineRow(number: index + 1, numberWidth: numberWidth, segments: segments, highlight: kind, showsMarkerColumn: true)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(
-                    kind == .emphasis
-                        ? CodeSpeech.highlightedLineLabel(number: index + 1, tokens: lineTokens, language: language)
-                        : label(index, lineTokens)
-                )
-                .accessibilityValue(kind?.accessibilityValue ?? "")
+            CodeLineRow(
+                number: index + 1, numberWidth: numberWidth, segments: segments,
+                highlight: kind, showsMarkerColumn: true, minHeight: rowMinHeight
+            )
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                kind == .emphasis
+                    ? CodeSpeech.highlightedLineLabel(number: index + 1, tokens: lineTokens, language: language)
+                    : label(index, lineTokens)
+            )
+            .accessibilityValue(kind?.accessibilityValue ?? "")
 
         case .tappableLines(let selection, let allowsMultiple):
             let isSelected = selection.wrappedValue.contains(index)

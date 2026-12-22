@@ -1,4 +1,5 @@
 import AuthenticationServices
+import Brand
 import DesignSystem
 import SwiftUI
 
@@ -9,7 +10,24 @@ struct AppleSignInButton: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.analytics) private var analytics
 
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
+    /// The system button draws its label to fit its height, so the height follows the text size.
+    @ScaledMetric(relativeTo: .headline) private var scaledHeight = Size.appleButtonHeight
+
+    private var height: CGFloat {
+        min(max(scaledHeight, Size.appleButtonHeight), Size.appleButtonMaxHeight)
+    }
+
+    private var isOffline: Bool { network?.isOnline == false }
+
     var body: some View {
+        VStack(spacing: Spacing.xs) {
+            if isOffline { ConnectToSignInNote() }
+            button
+        }
+    }
+
+    private var button: some View {
         SignInWithAppleButton(.continue) { request in
             model.prepare(request)
         } onCompletion: { result in
@@ -17,10 +35,10 @@ struct AppleSignInButton: View {
             Task { await model.complete(result, auth: auth) }
         }
         .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-        .frame(height: Size.appleButtonHeight)
+        .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
-        .disabled(model.phase == .working || auth?.isAvailable != true)
-        .opacity(model.phase == .working ? Opacity.disabled : 1)
+        .disabled(model.phase == .working || isOffline || auth?.isAvailable != true)
+        .opacity(model.phase == .working || isOffline ? Opacity.disabled : 1)
         .overlay {
             if model.phase == .working {
                 ProgressView()
@@ -30,6 +48,16 @@ struct AppleSignInButton: View {
         .onChange(of: model.phase) { _, phase in
             if phase == .done { analytics.track(.signIn(method: "apple")) }
         }
+    }
+}
+
+/// "Connect to sign in.", shown while offline (S1, S5).
+struct ConnectToSignInNote: View {
+    var body: some View {
+        Text("Connect to sign in.", comment: "Sign in is not possible while offline.")
+            .font(LearnFont.callout)
+            .foregroundStyle(LearnColor.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -55,9 +83,24 @@ extension View {
             }
         } message: { _ in
             Text(
-                "Switch to it? Progress from this device stays here until it syncs.",
-                comment: "Alert message when the Apple ID already has an account."
+                "Use it? Lessons and XP from this device are added to that account. \(Brand.currencyName) stay behind.",
+                comment: "Alert message when the Apple ID already has an account. The argument is Brand.currencyName."
             )
         }
     }
+}
+
+#Preview("Light") {
+    AppleSignInButton(model: SignInModel()).padding(Spacing.screen)
+}
+
+#Preview("Dark, offline") {
+    AppleSignInButton(model: SignInModel())
+        .padding(Spacing.screen)
+        .environment(NetworkMonitor(isOnline: false))
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Largest Dynamic Type") {
+    AppleSignInButton(model: SignInModel()).padding(Spacing.screen).dynamicTypeSize(.accessibility5)
 }

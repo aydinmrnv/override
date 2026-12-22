@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s19",
-  "version": 3,
+  "version": 4,
   "tracks": [],
   "units": [
     {
@@ -2275,13 +2275,37 @@
         "steps": [
           {
             "text": "MCP is a common way to connect an agent to other services, such as an issue tracker.",
-            "flow": {
-              "items": [
+            "sequence": {
+              "actors": [
                 "Agent",
                 "MCP server",
                 "Issue tracker"
               ],
-              "active": 1
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "get issue 214"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "look up 214"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "issue 214",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "its text",
+                  "dashed": true
+                }
+              ],
+              "active": 0
             }
           },
           {
@@ -2396,13 +2420,73 @@
         "steps": [
           {
             "text": "A lead agent hands out the parts and collects the results.",
-            "flow": {
-              "items": [
-                "Lead agent",
-                "Helpers, side by side",
-                "One list"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "l",
+                  "kind": "agent",
+                  "label": "Lead agent"
+                },
+                {
+                  "id": "a",
+                  "kind": "agent",
+                  "label": "Helper 1",
+                  "detail": "pages 1 to 10"
+                },
+                {
+                  "id": "b",
+                  "kind": "agent",
+                  "label": "Helper 2",
+                  "detail": "pages 11 to 20"
+                },
+                {
+                  "id": "c",
+                  "kind": "agent",
+                  "label": "Helper 3",
+                  "detail": "pages 21 to 30"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "l"
+                ],
+                [
+                  "a",
+                  "b",
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "l",
+                  "to": "a"
+                },
+                {
+                  "from": "a",
+                  "to": "l"
+                },
+                {
+                  "from": "l",
+                  "to": "b"
+                },
+                {
+                  "from": "b",
+                  "to": "l"
+                },
+                {
+                  "from": "l",
+                  "to": "c"
+                },
+                {
+                  "from": "c",
+                  "to": "l"
+                }
+              ],
+              "active": [
+                "a",
+                "b",
+                "c"
+              ]
             }
           },
           {
@@ -2417,6 +2501,36 @@
           },
           {
             "text": "Check their results as well. \"Could not open the page\" is not the same as \"no problems found\"."
+          },
+          {
+            "text": "Helpers cost more. Anthropic measured about 4 times the tokens of a chat for one agent, and about 15 times for several. Use them when the job is worth it.",
+            "chart": {
+              "kind": "bar",
+              "title": "Tokens used, compared with a chat",
+              "unit": "x",
+              "labels": [
+                "A chat",
+                "One agent",
+                "Several agents"
+              ],
+              "series": [
+                {
+                  "values": [
+                    1,
+                    4,
+                    15
+                  ]
+                }
+              ],
+              "basis": "source",
+              "source": {
+                "label": "Anthropic: How we built our multi-agent research system",
+                "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+              }
+            },
+            "highlight": [
+              2
+            ]
           }
         ]
       }
@@ -2470,13 +2584,60 @@
           },
           {
             "text": "Each agent works in its own folder. At the end the branches are merged, which means joined together, and tested.",
-            "flow": {
-              "items": [
-                "Agents in their own folders",
-                "Merge and test",
-                "Main project"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "agent",
+                  "label": "Agent A",
+                  "detail": "folder shop-search"
+                },
+                {
+                  "id": "b",
+                  "kind": "agent",
+                  "label": "Agent B",
+                  "detail": "folder shop-login"
+                },
+                {
+                  "id": "m",
+                  "kind": "commit",
+                  "label": "Merge and test"
+                },
+                {
+                  "id": "p",
+                  "kind": "folder",
+                  "label": "Main project"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "m"
+                ],
+                [
+                  "p"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "m"
+                },
+                {
+                  "from": "b",
+                  "to": "m"
+                },
+                {
+                  "from": "m",
+                  "to": "p"
+                }
+              ],
+              "active": [
+                "m"
+              ]
             }
           },
           {

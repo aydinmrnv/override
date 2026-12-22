@@ -177,6 +177,25 @@ struct CodeSpeechTests {
     }
 }
 
+struct CodeScrollTargetTests {
+    @Test func followsTheBlankBeingFilled() {
+        #expect(CodeScrollTarget.forBlanks([1, 0], fills: [:], results: [:]) == .blank(0))
+        #expect(CodeScrollTarget.forBlanks([0, 1], fills: [0: "<"], results: [:]) == .blank(1))
+        #expect(CodeScrollTarget.forBlanks([0, 1], fills: [1: "<"], results: [:]) == .blank(0))
+        #expect(CodeScrollTarget.forBlanks([0, 1], fills: [0: "<", 1: ">"], results: [:]) == nil)
+    }
+
+    @Test func showsTheFirstWrongBlankAfterChecking() {
+        let fills = [0: "<", 1: ">"]
+        #expect(CodeScrollTarget.forBlanks([0, 1], fills: fills, results: [0: true, 1: false]) == .blank(1))
+        #expect(CodeScrollTarget.forBlanks([0, 1], fills: fills, results: [0: true, 1: true]) == .blank(0))
+    }
+
+    @Test func codeWithoutBlanksStaysPut() {
+        #expect(CodeScrollTarget.forBlanks([], fills: [:], results: [:]) == nil)
+    }
+}
+
 struct CodeLineSelectionTests {
     @Test func singleSelectReplacesAndClears() {
         #expect(CodeLineSelection.toggling(2, in: [], allowsMultiple: false) == [2])

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s06",
-  "version": 9,
+  "version": 10,
   "tracks": [],
   "units": [
     {
@@ -2240,15 +2240,49 @@
           },
           {
             "text": "This reads note 5. GET must never change anything, because browsers and bots repeat it freely.",
-            "code": [
-              "GET /notes/5"
-            ]
+            "sequence": {
+              "actors": [
+                "App",
+                "Server"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "GET /notes/5"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "200, here is note 5",
+                  "dashed": true
+                }
+              ],
+              "active": 0
+            }
           },
           {
             "text": "Same address, different method: this removes note 5.",
-            "code": [
-              "DELETE /notes/5"
-            ]
+            "sequence": {
+              "actors": [
+                "App",
+                "Server"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "DELETE /notes/5"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "204, note 5 is gone",
+                  "dashed": true
+                }
+              ],
+              "active": 0
+            }
           },
           {
             "text": "Once other apps use your API, a change can break them. Adding a field is usually safe. Renaming or removing one is not."
@@ -2325,7 +2359,62 @@
             ]
           },
           {
-            "text": "So Ana's city is written in one place. If she moves, you change one row, not every order."
+            "text": "So Ana's city is written in one place. If she moves, you change one row, not every order.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "o7",
+                  "kind": "item",
+                  "label": "Order 7",
+                  "detail": "customer 3"
+                },
+                {
+                  "id": "o8",
+                  "kind": "item",
+                  "label": "Order 8",
+                  "detail": "customer 3"
+                },
+                {
+                  "id": "o9",
+                  "kind": "item",
+                  "label": "Order 9",
+                  "detail": "customer 3"
+                },
+                {
+                  "id": "ana",
+                  "kind": "user",
+                  "label": "Customer 3",
+                  "detail": "Ana, Oslo"
+                }
+              ],
+              "rows": [
+                [
+                  "o7",
+                  "o8",
+                  "o9"
+                ],
+                [
+                  "ana"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "o7",
+                  "to": "ana"
+                },
+                {
+                  "from": "o8",
+                  "to": "ana"
+                },
+                {
+                  "from": "o9",
+                  "to": "ana"
+                }
+              ],
+              "active": [
+                "ana"
+              ]
+            }
           },
           {
             "text": "The database can also refuse bad data. A unique rule means the same pair can only be saved once.",
@@ -2365,12 +2454,25 @@
         "steps": [
           {
             "text": "With 2 million customers, that can take seconds. The database calls it a sequential scan, or \"Seq Scan\".",
-            "code": [
-              "Seq Scan on customers",
-              "rows read: 2,000,000"
-            ],
+            "chart": {
+              "kind": "bar",
+              "title": "Rows read to find one customer",
+              "labels": [
+                "Without help",
+                "With an index"
+              ],
+              "series": [
+                {
+                  "values": [
+                    2000000,
+                    1
+                  ]
+                }
+              ],
+              "basis": "example"
+            },
             "highlight": [
-              1
+              0
             ]
           },
           {
@@ -2470,7 +2572,24 @@
             ]
           },
           {
-            "text": "If a step fails before COMMIT, send ROLLBACK and the database undoes all of them. After a power cut it does this by itself."
+            "text": "If a step fails before COMMIT, send ROLLBACK and the database undoes all of them. After a power cut it does this by itself.",
+            "table": {
+              "name": "accounts",
+              "columns": [
+                "name",
+                "balance"
+              ],
+              "rows": [
+                [
+                  "Ana",
+                  "100"
+                ],
+                [
+                  "Ben",
+                  "100"
+                ]
+              ]
+            }
           },
           {
             "text": "A transaction only covers your own database. A rollback can't unsend an email or take back a card payment, so do those after it worked."

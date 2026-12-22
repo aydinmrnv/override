@@ -146,6 +146,12 @@ struct CodeLineRow: View {
                             status: results[index].map { $0 ? .correct : .incorrect } ?? .idle,
                             onTap: clearAction(index)
                         )
+                        // Wider than the slot, so scrolling to it also clears the edge fade.
+                        .background {
+                            Color.clear
+                                .padding(.horizontal, -CodeBlockMetrics.fadeEdgeWidth)
+                                .id(CodeScrollTarget.blank(index))
+                        }
                     }
                 }
             }

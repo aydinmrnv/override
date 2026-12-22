@@ -21,23 +21,89 @@
     "steps": [
       {
         "text": "Say the answer to one question is somewhere in 200 files. If the main agent reads them all, its window fills up.",
-        "flow": {
-          "items": [
-            "Main agent",
-            "200 files"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "main",
+              "kind": "agent",
+              "label": "Main agent",
+              "detail": "its window fills up"
+            },
+            {
+              "id": "files",
+              "kind": "file",
+              "label": "200 files"
+            }
           ],
-          "active": 0
+          "rows": [
+            [
+              "main"
+            ],
+            [
+              "files"
+            ]
+          ],
+          "links": [
+            {
+              "from": "main",
+              "to": "files"
+            }
+          ],
+          "active": [
+            "main"
+          ]
         }
       },
       {
         "text": "A helper can read them instead. Only its short answer comes back to the main window.",
-        "flow": {
-          "items": [
-            "Main agent",
-            "Helper",
-            "200 files"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "main",
+              "kind": "agent",
+              "label": "Main agent",
+              "detail": "gets a short answer"
+            },
+            {
+              "id": "help",
+              "kind": "agent",
+              "label": "Helper",
+              "detail": "reads in its own window"
+            },
+            {
+              "id": "files",
+              "kind": "file",
+              "label": "200 files"
+            }
           ],
-          "active": 1
+          "rows": [
+            [
+              "main"
+            ],
+            [
+              "help"
+            ],
+            [
+              "files"
+            ]
+          ],
+          "links": [
+            {
+              "from": "main",
+              "to": "help"
+            },
+            {
+              "from": "help",
+              "to": "main"
+            },
+            {
+              "from": "help",
+              "to": "files"
+            }
+          ],
+          "active": [
+            "help"
+          ]
         }
       },
       {

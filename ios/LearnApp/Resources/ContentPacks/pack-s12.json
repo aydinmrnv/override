@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s12",
-  "version": 11,
+  "version": 12,
   "tracks": [],
   "units": [
     {
@@ -1926,22 +1926,38 @@
           },
           {
             "text": "Each item with each other item, a loop inside a loop. Twice the data, four times the time. This is O(n^2), \"n squared\".",
-            "table": {
-              "name": "O(n^2)",
-              "columns": [
-                "items",
-                "steps"
+            "chart": {
+              "kind": "line",
+              "title": "Steps as the data grows",
+              "labels": [
+                "10",
+                "20",
+                "30",
+                "40"
               ],
-              "rows": [
-                [
-                  "10",
-                  "100"
-                ],
-                [
-                  "1000",
-                  "1000000"
-                ]
-              ]
+              "xLabel": "Items",
+              "series": [
+                {
+                  "name": "O(n), one loop",
+                  "values": [
+                    10,
+                    20,
+                    30,
+                    40
+                  ]
+                },
+                {
+                  "name": "O(n^2), a loop in a loop",
+                  "values": [
+                    100,
+                    400,
+                    900,
+                    1600
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "n steps, and n times n steps"
             },
             "highlight": [
               1
@@ -2107,7 +2123,28 @@
             ]
           },
           {
-            "text": "Good sorting takes about n times log n steps: a million items in about 20 million steps. A home-made one often needs n squared, which is a trillion."
+            "text": "Good sorting takes about n times log n steps: a million items in about 20 million steps. A home-made one often needs n squared, which is a trillion.",
+            "chart": {
+              "kind": "bar",
+              "title": "Steps to sort 1 million items",
+              "labels": [
+                "Good sorting",
+                "Home-made, n squared"
+              ],
+              "series": [
+                {
+                  "values": [
+                    20000000,
+                    1000000000000
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "n times log n, and n times n"
+            },
+            "highlight": [
+              1
+            ]
           }
         ]
       }
@@ -2151,13 +2188,61 @@
           },
           {
             "text": "Every recursion needs an end, the base case. Here it is a folder with no folders inside: the loop does nothing.",
-            "flow": {
-              "items": [
-                "Documents",
-                "Work",
-                "2026: no folders inside, stop"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "d",
+                  "kind": "folder",
+                  "label": "Documents"
+                },
+                {
+                  "id": "w",
+                  "kind": "folder",
+                  "label": "Work"
+                },
+                {
+                  "id": "p",
+                  "kind": "folder",
+                  "label": "Photos",
+                  "detail": "no folders, stop"
+                },
+                {
+                  "id": "y",
+                  "kind": "folder",
+                  "label": "2026",
+                  "detail": "no folders, stop"
+                }
               ],
-              "active": 2
+              "rows": [
+                [
+                  "d"
+                ],
+                [
+                  "w",
+                  "p"
+                ],
+                [
+                  "y"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "d",
+                  "to": "w"
+                },
+                {
+                  "from": "d",
+                  "to": "p"
+                },
+                {
+                  "from": "w",
+                  "to": "y"
+                }
+              ],
+              "active": [
+                "p",
+                "y"
+              ]
             }
           },
           {
@@ -2232,27 +2317,30 @@
             ]
           },
           {
-            "text": "Now only the first call is slow.",
-            "table": {
-              "columns": [
-                "call",
-                "time"
+            "text": "Now only the first call for each city is slow.",
+            "chart": {
+              "kind": "bar",
+              "title": "Time per call",
+              "unit": "ms",
+              "labels": [
+                "Oslo, first time",
+                "Oslo again",
+                "Rome, first time"
               ],
-              "rows": [
-                [
-                  "Oslo",
-                  "800 ms"
-                ],
-                [
-                  "Oslo",
-                  "0 ms"
-                ],
-                [
-                  "Rome",
-                  "800 ms"
-                ]
-              ]
-            }
+              "series": [
+                {
+                  "values": [
+                    800,
+                    0,
+                    800
+                  ]
+                }
+              ],
+              "basis": "example"
+            },
+            "highlight": [
+              1
+            ]
           },
           {
             "text": "It is only safe if the same question always has the same answer. For weather, the answer gets old, so throw it away after some minutes.",
