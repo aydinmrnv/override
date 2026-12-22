@@ -132,7 +132,8 @@ final class AccessibilityAuditTests: XCTestCase {
         let size = largestText ? "largest" : "default"
         for (name, choice) in [("find", "Server 1"), ("find", "Database")] {
             let app = launch(["-UITestExercise", name], largestText: largestText)
-            let box = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", choice)).firstMatch
+            // Other boxes name this one in their label ("connects to Server 1").
+            let box = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", choice)).firstMatch
             XCTAssertTrue(box.waitForExistence(timeout: 10))
             box.tap()
             let checkFrame = app.buttons["Check"].frame

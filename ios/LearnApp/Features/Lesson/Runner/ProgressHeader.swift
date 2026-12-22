@@ -30,6 +30,7 @@ struct ProgressHeader: View {
                 .animation(reduceMotion ? nil : .easeOut(duration: Motion.quick), value: fraction)
                 // As tall as the row, so VoiceOver has a full-size element to land on.
                 .frame(minHeight: Size.minTouchTarget)
+                .contentShape(Rectangle())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Lesson progress"))
                 .accessibilityValue(Text("Step \(currentStep) of \(totalSteps)"))
