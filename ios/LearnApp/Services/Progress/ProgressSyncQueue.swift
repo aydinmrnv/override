@@ -38,6 +38,7 @@ final class ProgressSyncQueue {
     /// Called with the Spark balance after each sync (streak milestones grant Sparks).
     @ObservationIgnored var onSparkBalance: ((Int) -> Void)?
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private var flushTask: Task<Void, Never>?
 
     init(defaults: UserDefaults = SharedContainer.sharedDefaults() ?? .standard, api: (any ProgressAPI)? = nil) {
         self.defaults = defaults
@@ -62,9 +63,30 @@ final class ProgressSyncQueue {
     }
 
     /// Uploads the queue in batches. Stops at the first network or server error and keeps
-    /// what is left for the next try (app open, next lesson, sign in).
+    /// what is left for the next try (app open, next lesson, sign in). A call during an upload
+    /// waits for that upload, so `pending` is settled when this returns.
     func flush() async {
-        guard let api, !isSyncing else { return }
+        if let flushTask {
+            await flushTask.value
+            return
+        }
+        guard let api else { return }
+        let task = Task {
+            await upload(to: api)
+            flushTask = nil
+        }
+        flushTask = task
+        await task.value
+    }
+
+    /// Uploads what is queued and returns whether everything reached the account. False means
+    /// that signing out now would lose progress.
+    func uploadEverything() async -> Bool {
+        await flush()
+        return pending.isEmpty
+    }
+
+    private func upload(to api: any ProgressAPI) async {
         isSyncing = true
         defer { isSyncing = false }
         while !pending.isEmpty {
