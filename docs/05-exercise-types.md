@@ -75,7 +75,7 @@ Added 2026-12-22 at Aydin's request: a drawing often explains an idea faster tha
 | `sequence` | Who says what to whom, in order: a request and its response, a login, two agents, two users writing at once |
 | `chart` | Numbers: `bar` to compare, `line` for growth, `parts` for how a whole splits up |
 
-- **Pick the picture by the idea.** If the text says "sends", "answers", or "at the same time", it is a sequence. If it says "is connected to" or "sits in front of", it is a diagram. If it says "faster", "more", or "most of", it is a chart. If a picture only repeats the sentence, leave it out.
+- **Pick the picture by the idea.** If the text says "sends", "answers", or "at the same time", it is a sequence. If it says "is connected to" or "sits in front of", it is a diagram. If it says "faster", "more", or "most of", it is a chart. If a picture only repeats the sentence, leave it out. Draw no arrow to a part that gets no traffic (a crashed server, a blocked folder), and mark a message that never arrives as `lost`.
 - **Numbers say where they come from.** Every chart has a `basis`, and the app shows it under the chart: `source` (published numbers, with a link the pipeline checks), `calculated` (worked out from a rule, with the rule), or `example` (made up to show the idea). Never draw a made-up number as a measurement.
 - **One idea is marked** per step (`active` or `highlight`). To explain a system part by part, repeat the same picture and move the mark.
 

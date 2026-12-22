@@ -42,14 +42,17 @@ public struct TeachSequence: Codable, Hashable, Sendable {
         public let from: Int
         public let to: Int
         public let text: String
-        /// An answer, or a message that never arrives.
+        /// An answer.
         public let dashed: Bool?
+        /// Never arrives: the arrow stops halfway at a cross. The text says so too.
+        public let lost: Bool?
 
-        public init(from: Int, to: Int, text: String, dashed: Bool? = nil) {
+        public init(from: Int, to: Int, text: String, dashed: Bool? = nil, lost: Bool? = nil) {
             self.from = from
             self.to = to
             self.text = text
             self.dashed = dashed
+            self.lost = lost
         }
     }
 
@@ -150,9 +153,14 @@ public struct TeachChart: Codable, Hashable, Sendable {
         return nil
     }
 
-    /// A value with its unit: `$40`, `12%`, `4x`, `1,200 ms`.
+    /// A value with its unit: `$40`, `12%`, `4x`, `1,200 ms`. From a billion on
+    /// it is in words (`164.1 billion`): long rows of zeros are hard to read and don't fit.
     public func text(for value: Double) -> String {
-        let number = value.formatted()
+        let number = switch value {
+        case 1e12...: "\((value / 1e12).formatted(.number.precision(.fractionLength(0...1)))) trillion"
+        case 1e9...: "\((value / 1e9).formatted(.number.precision(.fractionLength(0...1)))) billion"
+        default: value.formatted()
+        }
         return switch unit {
         case nil: number
         case "$": "$\(number)"

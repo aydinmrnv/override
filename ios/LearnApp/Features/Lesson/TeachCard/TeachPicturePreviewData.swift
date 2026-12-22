@@ -35,6 +35,16 @@ nonisolated enum TeachPicturePreviewData {
         active: 2
     )
 
+    static let lostAnswer = TeachSequence(
+        actors: ["App", "Payment service"],
+        messages: [
+            .init(from: 0, to: 1, text: "charge $40"),
+            .init(from: 1, to: 0, text: "paid (this gets lost)", dashed: true, lost: true),
+            .init(from: 0, to: 1, text: "charge $40"),
+        ],
+        active: 2
+    )
+
     static let bars = TeachChart(
         kind: .bar, title: "Rows read to find one customer", labels: ["Without an index", "With an index"],
         series: [.init(values: [2_000_000, 1])], basis: .example
