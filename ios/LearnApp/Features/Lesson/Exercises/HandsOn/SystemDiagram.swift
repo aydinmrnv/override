@@ -32,9 +32,9 @@ struct DiagramBox: Hashable {
 /// An architecture diagram: rows of boxes joined by arrows, with an optional request traveling
 /// between them (docs/05-exercise-types.md, System Design).
 ///
-/// Boxes stack in one column at accessibility text sizes. Boxes of the same row then share an
-/// outline, and an arrow that skips a box runs down the side, so parallel boxes never look
-/// chained. VoiceOver reads each box with what it connects to.
+/// An arrow that skips a row runs down the side, so it never passes behind a box and looks like
+/// it starts there. Boxes stack in one column at accessibility text sizes, and boxes of the same
+/// row then share an outline. VoiceOver reads each box with what it connects to.
 struct SystemDiagram: View {
     let payload: SystemDesignPayload
     let box: (SystemDesignPayload.Node) -> DiagramBox
@@ -56,7 +56,7 @@ struct SystemDiagram: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.trailing, isStacked ? DiagramRoutes.gutterWidth(lanes: routes.laneCount) : 0)
+        .padding(.trailing, DiagramRoutes.gutterWidth(lanes: routes.laneCount))
         .backgroundPreferenceValue(BoxBounds.self) { bounds in
             GeometryReader { proxy in
                 ForEach(payload.links, id: \.self) { link in
@@ -93,19 +93,22 @@ struct SystemDiagram: View {
     }
 
     private var isStacked: Bool { dynamicTypeSize.isAccessibilitySize }
-    private var routes: DiagramRoutes { DiagramRoutes(payload) }
+    private var routes: DiagramRoutes { DiagramRoutes(payload, isStacked: isStacked) }
 
     @ViewBuilder
     private func rowView(_ row: [String]) -> some View {
         if isStacked, row.count > 1 {
             VStack(spacing: Spacing.sm) { boxes(row) }
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(Spacing.xs)
                 .overlay {
                     RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
                         .strokeBorder(LearnColor.border, lineWidth: OptionCardMetrics.emphasisBorderWidth)
                 }
         } else {
-            HStack(alignment: .top, spacing: Spacing.md) { boxes(row) }
+            HStack(spacing: Spacing.md) { boxes(row) }
+                // All boxes are as tall as the tallest, so arrows between them are level.
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -119,8 +122,15 @@ struct SystemDiagram: View {
     }
 
     private func path(for link: SystemDesignPayload.Link, from: CGRect, to: CGRect, width: CGFloat) -> Path {
-        if isStacked, let lane = routes.lane(of: link) {
-            DiagramArrow.aroundTheSide(from: from, to: to, laneX: width - CGFloat(routes.laneCount - 1 - lane) * Spacing.xs)
+        let routes = self.routes
+        return if let lane = routes.lane(of: link) {
+            DiagramArrow.aroundTheSide(
+                from: from, fromSide: routes.isAtTheSide(link.from),
+                to: to, toSide: routes.isAtTheSide(link.to),
+                laneX: width - CGFloat(routes.laneCount - 1 - lane) * Spacing.xs, lane: lane
+            )
+        } else if routes.runsBelowRow(link) {
+            DiagramArrow.belowRow(from: from, to: to)
         } else {
             DiagramArrow.direct(from: from, to: to)
         }

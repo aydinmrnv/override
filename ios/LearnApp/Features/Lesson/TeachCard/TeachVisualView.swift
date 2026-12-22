@@ -10,9 +10,10 @@ struct TeachVisualView: View {
     var body: some View {
         switch visual {
         case .code(let lines, let highlighted):
-            CodeBlock(lines, language: language, mode: highlighted.isEmpty ? .readOnly : .highlight(highlighted.map { .emphasis($0) }))
+            CodeBlock(lines, language: language, mode: highlighted.isEmpty ? .readOnly : .highlight(highlighted.map { .emphasis($0) }), wrapsLines: true)
         case .table(let table, let highlighted):
-            DataTableView(table: table, highlighted: Set(highlighted))
+            // A table without a name compares things in words, so it isn't set in code type.
+            DataTableView(table: table, highlighted: Set(highlighted), isCode: table.name != nil)
         case .flow(let flow):
             TeachFlowView(flow: flow)
         case .note(let note):

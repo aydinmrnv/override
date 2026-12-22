@@ -12,13 +12,13 @@ struct DiagramBoxLabel: View {
             Image(systemName: state.isEmptySlot ? "plus" : state.kind.systemImage)
                 .font(LearnFont.title)
                 .foregroundStyle(iconColor)
-            Text(verbatim: state.title)
+            Text(verbatim: SoftBreaks.adding(to: state.title))
                 .font(LearnFont.footnote.weight(.semibold))
                 .foregroundStyle(LearnColor.textPrimary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             if let detail = state.detail {
-                Text(verbatim: detail)
+                Text(verbatim: SoftBreaks.adding(to: detail))
                     .font(LearnFont.caption)
                     .foregroundStyle(LearnColor.textSecondary)
                     .multilineTextAlignment(.center)
@@ -26,7 +26,7 @@ struct DiagramBoxLabel: View {
             }
         }
         .padding(Spacing.xs)
-        .frame(maxWidth: .infinity, minHeight: Size.pathNode)
+        .frame(maxWidth: .infinity, minHeight: Size.pathNode, maxHeight: .infinity)
         .background(fill, in: shape)
         .background(LearnColor.surfaceElevated, in: shape)
         .overlay {
@@ -35,23 +35,22 @@ struct DiagramBoxLabel: View {
                 dash: state.status == .empty ? [Spacing.xs, Spacing.xxs] : []
             ))
         }
-        .overlay(alignment: .topTrailing) { corner }
+        .overlay(alignment: .topTrailing) { cornerIcon.padding(Spacing.xxs) }
+        .overlay(alignment: .topLeading) { stopBadge }
         .contentShape(shape)
     }
 
-    private var corner: some View {
-        HStack(spacing: Spacing.xxs) {
-            if let badge = state.badge {
-                Text(verbatim: badge)
-                    .font(LearnFont.caption.weight(.bold))
-                    .foregroundStyle(LearnColor.textOnAccent)
-                    .padding(.horizontal, Spacing.xs)
-                    .padding(.vertical, Spacing.xxs / 2)
-                    .background(LearnColor.accent, in: Capsule())
-            }
-            cornerIcon
+    /// Hangs over the corner, so a long one such as "1, 4" stays clear of the box's icon.
+    @ViewBuilder private var stopBadge: some View {
+        if let badge = state.badge {
+            Text(verbatim: badge)
+                .font(LearnFont.caption.weight(.bold))
+                .foregroundStyle(LearnColor.textOnAccent)
+                .padding(.horizontal, Spacing.xs)
+                .padding(.vertical, Spacing.xxs / 2)
+                .background(LearnColor.accent, in: Capsule())
+                .offset(x: -Spacing.xs, y: -Spacing.xs)
         }
-        .padding(Spacing.xxs)
     }
 
     @ViewBuilder private var cornerIcon: some View {
@@ -99,7 +98,7 @@ extension Optional where Wrapped == NodeKind {
     /// The SF Symbol for a box. A kind this build doesn't know gets a plain box.
     var systemImage: String {
         switch self?.rawValue {
-        case "client": "iphone"
+        case "client": "laptopcomputer.and.iphone"
         case "dns": "signpost.right"
         case "cdn": "globe"
         case "loadBalancer": "arrow.triangle.branch"

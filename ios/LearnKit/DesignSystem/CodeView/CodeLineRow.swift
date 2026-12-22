@@ -105,6 +105,8 @@ struct CodeLineRow: View {
     var highlight: LineHighlight.Kind?
     var showsMarkerColumn = false
     var minHeight: CGFloat?
+    /// Long lines continue below, beside the line number, instead of running off the edge.
+    var wrapsLines = false
     var fills: [Int: String] = [:]
     /// Graded blanks, by index. Empty before checking.
     var results: [Int: Bool] = [:]
@@ -156,7 +158,7 @@ struct CodeLineRow: View {
                 }
             }
             .font(LearnFont.code)
-            .fixedSize()
+            .fixedSize(horizontal: !wrapsLines, vertical: true)
         }
         .padding(.vertical, verticalPadding)
         .padding(.horizontal, Spacing.xs)
@@ -185,8 +187,9 @@ struct CodeLineRow: View {
         return String(repeating: " ", count: max(0, numberWidth - text.count)) + text
     }
 
-    /// Splits tokens into colored code runs and blank slots.
-    static func segments(for tokens: [CodeToken]) -> [Segment] {
+    /// Splits tokens into colored code runs and blank slots. With `softBreaks`, a line may also
+    /// wrap after punctuation, where code has no spaces.
+    static func segments(for tokens: [CodeToken], softBreaks: Bool = false) -> [Segment] {
         var result: [Segment] = []
         var run = AttributedString()
         for token in tokens {
@@ -196,7 +199,12 @@ struct CodeLineRow: View {
                 result.append(.blank(index))
                 continue
             }
-            var piece = AttributedString(token.text)
+            var text = token.text
+            if softBreaks {
+                text = SoftBreaks.adding(to: text)
+                if token.kind == .punctuation { text += SoftBreaks.mark }
+            }
+            var piece = AttributedString(text)
             piece.foregroundColor = token.kind.color
             run.append(piece)
         }

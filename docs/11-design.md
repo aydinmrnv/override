@@ -63,7 +63,7 @@ Changing a color value means the check must still pass. Adding a token that carr
 ## Code presentation
 
 - SF Mono, line height ~1.4, line numbers in `textTertiary`.
-- Authored for phone width (~38 characters). Horizontal scroll only as fallback, with a fade at each edge that has more code. The block scrolls by itself to the blank being filled, and back to the start when result icons appear.
+- Authored for phone width (~38 characters). Horizontal scroll only as fallback, with a fade at each edge that has more code. Teach cards don't scroll sideways: long lines continue below, beside the line number. The block scrolls by itself to the blank being filled, and back to the start when result icons appear.
 - **Tappable lines:** full-width row hit area, clear selected state (accent outline + subtle fill), haptic tick on select. Rows keep one height (44pt or more) before, during and after an answer.
 - **Highlight states:** bug line (error tint + icon), fixed line (success tint), current execution line in Code X-ray (full-row accent tint).
 - AI-written code carries the AI output header (`AIOutputHeader(.code)`: badge plus "AI wrote this").
@@ -72,7 +72,8 @@ Changing a color value means the check must still pass. Adding a token that carr
 
 - One accent: the marked bar, line, box, or message is `accent`, everything else is `textTertiary` or `border`. No rainbow palettes. Two lines also differ by dash, with a legend.
 - Values are written next to the bars, so color and length are never the only label.
-- One scale per chart, starting at zero. Bars are thin with a rounded end.
+- One scale per chart, starting at zero. Bars are thin with a rounded end. Shares (`%`, or a unit such as `of 50`) are drawn on a track that stands for the whole, so 45% never fills the width.
+- An arrow that skips a row of a diagram runs down the side, never behind a box.
 - Where the numbers come from is always shown under the chart.
 
 ## Key components (design system)
