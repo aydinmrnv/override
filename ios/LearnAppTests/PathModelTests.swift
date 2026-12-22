@@ -107,6 +107,22 @@ struct PathModelTests {
         #expect(!model(missing: Set(all)).isEverythingComplete)
     }
 
+    @Test func unitsFollowTheirOrderNotTheirId() {
+        func ordered(_ id: String, _ order: Int?) -> Models.Unit {
+            Models.Unit(id: id, order: order, title: id, concepts: [], basedOn: [], lessonIds: ["\(id)-l01"])
+        }
+        let path = model(units: [ordered("u01", 20), ordered("u02", 10), ordered("u04", nil), ordered("u03", nil)])
+        #expect(path.units.map(\.id) == ["u02", "u01", "u03", "u04"])
+        #expect(path.units.map(\.number) == [1, 2, 3, 4])
+        #expect(path.currentLessonId == "u02-l01")
+    }
+
+    @Test func everyBundledUnitHasItsOwnPlace() {
+        let orders = ContentLibrary.bundled().units.values.map(\.order)
+        #expect(orders.allSatisfy { $0 != nil })
+        #expect(Set(orders).count == orders.count)
+    }
+
     @Test func bundledPathHasEveryUnitAndAPlayableStart() {
         let path = PathModel(library: .bundled(), completedLessonIds: [])
         #expect(path.units.count >= 11)
