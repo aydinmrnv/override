@@ -4,7 +4,7 @@ Instructions for Claude Code working in this repo. Read this file fully before w
 
 ## What you are building
 
-Override: a native iOS app (SwiftUI) that teaches software engineering with AI, Duolingo-style: directing coding agents, prompting for code, context and memory files, web architecture, and system design (refocus decided 2026-12-21). Lessons are played, not read (see "Lesson recipe" in `docs/04-curriculum.md`). Plus a small Supabase backend and an offline content pipeline that verifies every answer key. Full context lives in `docs/`. **The docs are the source of truth.** If code and docs disagree, ask the owner (Aydin) before changing either.
+Override: a native iOS app (SwiftUI) that teaches software engineering with AI, Duolingo-style: directing coding agents, prompting for code, context and memory files, web architecture, and system design (refocus decided 2026-12-21). Lessons teach an idea with a worked example first, then the learner uses it (see "Lesson recipe" in `docs/04-curriculum.md`). Plus a small Supabase backend and an offline content pipeline that verifies every answer key. Full context lives in `docs/`. **The docs are the source of truth.** If code and docs disagree, ask the owner (Aydin) before changing either.
 
 Read these before starting any task:
 1. `docs/00-decisions.md` (what is decided, what is open)

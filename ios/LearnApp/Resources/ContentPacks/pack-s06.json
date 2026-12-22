@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s06",
-  "version": 5,
+  "version": 6,
   "tracks": [],
   "units": [
     {
@@ -408,7 +408,7 @@
       ],
       "explanation": "Rules of the business and what the client should see. The rest it can do.",
       "payload": {
-        "prompt": "Ask for the API of a booking app. Pack what it can't guess.",
+        "prompt": "You ask the agent for a booking API. Pick the lines it could not guess.",
         "unit": "lines",
         "budget": 10,
         "items": [
@@ -481,9 +481,9 @@
           "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
         }
       ],
-      "explanation": "Point, do not copy.",
+      "explanation": "Store the ids of the guest and the room. Their details already live in their own tables.",
       "payload": {
-        "prompt": "Design the table for bookings. Which columns earn their place?",
+        "prompt": "You are designing a bookings table. Guests and rooms have their own tables. Pick the columns it needs.",
         "unit": "lines",
         "budget": 6,
         "items": [
@@ -567,7 +567,7 @@
                 "text": "GET /getNote?id=5\nGET /deleteNote?id=5\nGET /makeNote?text=hi"
               }
             ],
-            "question": "What worries you most?",
+            "question": "What is the biggest problem with this API?",
             "choices": [
               {
                 "text": "Nothing, it is clear.",
@@ -626,7 +626,8 @@
                 "reply": "Old apps keep working, new ones move over."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -674,7 +675,8 @@
                 "reply": "One booking wins, the other person gets a clear message."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -704,7 +706,7 @@
                 "text": "Seq Scan on customers\nrows read: 2,000,000"
               }
             ],
-            "question": "What is going on?",
+            "question": "Why is it slow, and what do you ask for?",
             "choices": [
               {
                 "text": "The database is too small. Buy a bigger one.",
@@ -763,7 +765,8 @@
                 "reply": "The report still takes 12 seconds."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -909,7 +912,8 @@
                 "reply": "Anyone can open the network tab and read it."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -936,7 +940,7 @@
           "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
         }
       ],
-      "explanation": "Whose is it, and what can a plain link do? Two questions for every API.",
+      "explanation": "Check who owns the booking. And never let a plain link (GET) change something.",
       "payload": {
         "task": "Review what the agent built.",
         "steps": [
@@ -961,7 +965,8 @@
                 "reply": "Everyone else gets a 404."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           },
           {
             "agent": [
@@ -980,7 +985,8 @@
                 "reply": "Email scanners can open links all day. Nothing gets canceled."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -1005,7 +1011,7 @@
       ],
       "explanation": "Same address, different method. That is most of a tidy API.",
       "payload": {
-        "prompt": "Name the thing, let the method say what happens.",
+        "prompt": "Fill in the right method for each request.",
         "text": "Read: {{0}} /notes/5. Create: {{1}} /notes. Remove: {{2}} /notes/5.",
         "blanks": [
           {
@@ -1049,7 +1055,7 @@
       ],
       "explanation": "Until COMMIT, nobody else sees half of the move.",
       "payload": {
-        "prompt": "Finish it.",
+        "prompt": "Fill in the first and the last command of this transaction.",
         "text": "{{0}}; take 50 from Ana; give 50 to Ben; {{1}};",
         "blanks": [
           {
@@ -1091,7 +1097,7 @@
       ],
       "explanation": "A test that tries to break in is worth more than a promise that nobody can.",
       "payload": {
-        "prompt": "Ask the agent for the right check.",
+        "prompt": "Fill in the rule for invoices, and how to test it.",
         "text": "For every /invoices request, return 404 unless {{0}}. Test it by {{1}}.",
         "blanks": [
           {
@@ -1134,7 +1140,7 @@
       "explanation": "Keep the current address in one place and let orders point to the customer. Copy it only to record where an order was sent.",
       "payload": {
         "mode": "find",
-        "prompt": "A customer moves house. You must fix the address in 40 places. Tap the box with the design problem.",
+        "prompt": "A customer moves, and you must change the address in 40 rows. Tap the table with the design mistake.",
         "nodes": [
           {
             "id": "a",
@@ -1199,7 +1205,7 @@
       "explanation": "A foreign key makes the database protect the link.",
       "payload": {
         "mode": "build",
-        "prompt": "Orders point to customers. Finish it so an order can never point to nobody.",
+        "prompt": "Each order belongs to a customer. Add the rule that stops anyone from deleting a customer who still has orders.",
         "facts": [
           "Order 7 belongs to customer 3",
           "Someone tries to delete customer 3"
@@ -1317,7 +1323,7 @@
       "explanation": "One query eats nearly all the time. Look at how it finds its rows.",
       "payload": {
         "mode": "find",
-        "prompt": "The report page takes 12 seconds. Tap the box to work on.",
+        "prompt": "The report page takes 12 seconds. Use the times and tap the part to fix.",
         "nodes": [
           {
             "id": "b",
@@ -1381,7 +1387,7 @@
       "explanation": "A transaction either finishes completely or leaves no trace.",
       "payload": {
         "mode": "build",
-        "prompt": "Move $50 from Ana to Ben. The power can fail at any moment. Finish the design.",
+        "prompt": "Move $50 from Ana to Ben. Add the part that makes both steps happen, or neither.",
         "facts": [
           "Step 1: take $50 from Ana",
           "Step 2: give $50 to Ben"
@@ -1504,10 +1510,10 @@
           "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
         }
       ],
-      "explanation": "First who, then whose. The data comes last.",
+      "explanation": "First check who is asking, then whose invoice it is. Only then send the data.",
       "payload": {
         "mode": "build",
-        "prompt": "Finish the path of a request to /invoices/812.",
+        "prompt": "Ana asks for invoice 812. Add the check that is missing.",
         "facts": [
           "Ana is logged in",
           "Invoice 812 belongs to Ben"
@@ -1634,7 +1640,7 @@
       "explanation": "The database is the only place that sees both, so the rule lives there.",
       "payload": {
         "mode": "build",
-        "prompt": "Two guests want room 4 for tonight, at the same second. Finish the design.",
+        "prompt": "Two guests want room 4 tonight, in the same second. Add the part that lets only one of them win.",
         "facts": [
           "Both requests see \"free\"",
           "Only one may win"
@@ -1756,7 +1762,7 @@
       "explanation": "An index on \"night\" lets it jump straight to the date.",
       "payload": {
         "mode": "find",
-        "prompt": "Searching bookings by date is slow. Tap the box where the fix goes.",
+        "prompt": "Searching bookings by date is slow. Tap the part that needs an index.",
         "nodes": [
           {
             "id": "b",
@@ -2578,7 +2584,7 @@
       ],
       "explanation": "The input becomes part of the command. Pass it as a parameter instead.",
       "payload": {
-        "prompt": "Tap the line that lets a visitor run their own database commands.",
+        "prompt": "Tap the line that puts the visitor's text straight into the SQL.",
         "code": [
           "const name = req.query.name;",
           "const sql = \"SELECT * FROM users\" +",
@@ -2611,7 +2617,7 @@
       ],
       "explanation": "Two requests can both see \"free\". Only the database can refuse the second one.",
       "payload": {
-        "prompt": "Two guests book the same room at the same moment. Tap the line that stops it for good.",
+        "prompt": "Two guests book the same room at the same moment. Tap the line that always stops the second booking.",
         "spans": [
           {
             "id": "s1",
@@ -2659,7 +2665,7 @@
       ],
       "explanation": "Two changes that must agree. An order without the stock change oversells.",
       "payload": {
-        "prompt": "Tap the job that needs a transaction.",
+        "prompt": "Tap the job where two changes must happen together.",
         "spans": [
           {
             "id": "s1",

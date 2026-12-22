@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s07",
-  "version": 6,
+  "version": 7,
   "tracks": [],
   "units": [
     {
@@ -418,7 +418,7 @@
       ],
       "explanation": "Load, freshness, limits. Without numbers, any design looks right.",
       "payload": {
-        "prompt": "Ask the agent for a design. Pack the numbers it needs.",
+        "prompt": "You ask the agent to design a news site. Pick the facts it needs.",
         "unit": "lines",
         "budget": 9,
         "items": [
@@ -512,7 +512,8 @@
                 "reply": "Until tonight, two servers show a broken image."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -550,7 +551,7 @@
                 "text": "I count the tries in a variable. Works in my test."
               }
             ],
-            "question": "You run three servers.",
+            "question": "But you run three servers. What do you tell the agent?",
             "choices": [
               {
                 "text": "Count in the shared store, so all servers see the same number.",
@@ -609,7 +610,8 @@
                 "reply": "Right prices, and the database is at 95% again."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -653,7 +655,8 @@
                 "reply": "Every page is now 5 seconds slower. On a bad day the copy is 8 seconds behind."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -693,7 +696,8 @@
                 "reply": "You now look after 12 machines for 200 people."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -745,7 +749,8 @@
                 "reply": "It fell over at 14 times. At 9:06. With everyone watching."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           },
           {
             "agent": [
@@ -772,7 +777,8 @@
                 "reply": "It might. Now is the free moment to find out."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -822,7 +828,7 @@
       ],
       "explanation": "A replica follows every change, including the bad ones. Backups keep the past.",
       "payload": {
-        "prompt": "Is a replica a backup?",
+        "prompt": "Can you use a replica instead of a backup?",
         "options": [
           "Yes. It is a second, complete copy of everything, on another machine",
           "No. If you delete a table by mistake, the copy deletes it too"
@@ -855,7 +861,7 @@
       "explanation": "A load balancer spreads the requests, so three servers share the work.",
       "payload": {
         "mode": "build",
-        "prompt": "Your app got famous. One server is at 100%. Finish the design.",
+        "prompt": "Your server is at 100%. You added two more. Add the part that shares the visitors between them.",
         "facts": [
           "3 times more visitors than one server can handle",
           "If a server dies, the site must stay up"
@@ -978,10 +984,10 @@
           "url": "https://www.postgresql.org/docs/current/high-availability.html"
         }
       ],
-      "explanation": "Two servers, two balancers, one database. That is the single point of failure.",
+      "explanation": "There are two servers and two balancers, but only one database. It is the single point of failure.",
       "payload": {
         "mode": "find",
-        "prompt": "Three servers, one still-scary spot. Tap the box that takes everything down if it fails.",
+        "prompt": "Tap the part that would take the whole site down if it failed.",
         "nodes": [
           {
             "id": "u",
@@ -1078,7 +1084,7 @@
       "explanation": "Health checks tell the balancer who is alive. The visitor never notices.",
       "payload": {
         "mode": "trace",
-        "prompt": "Server B just crashed. A new request arrives. Tap its path.",
+        "prompt": "Server B just crashed. A new request arrives. Tap the boxes it goes through, in order.",
         "facts": [
           "The balancer already knows B is down"
         ],
@@ -1179,7 +1185,7 @@
       "explanation": "The cart lives in one server's memory. The next click may land on the other server.",
       "payload": {
         "mode": "find",
-        "prompt": "Users lose their cart at random since you added a second server. Tap the cause.",
+        "prompt": "Since you added a second server, users sometimes lose their cart. Tap the box that keeps the cart only for itself.",
         "nodes": [
           {
             "id": "u",
@@ -1256,7 +1262,7 @@
       "explanation": "Keep state in a shared place, and any server can take any request.",
       "payload": {
         "mode": "build",
-        "prompt": "Fix the lost carts.",
+        "prompt": "Add the part that lets every server see the same cart.",
         "facts": [
           "Any server may get any click",
           "A restart must not empty the carts"
@@ -1400,7 +1406,7 @@
       "explanation": "Read often, changed rarely, a little old is fine. That is what caches are for.",
       "payload": {
         "mode": "build",
-        "prompt": "The product page asks the database for the same 20 products, 1,000 times a minute.",
+        "prompt": "The product page asks for the same 20 products 1,000 times a minute. Add the part that saves the database this work.",
         "facts": [
           "1,000 reads for every change",
           "A price may be 1 minute old"
@@ -1512,7 +1518,7 @@
       "explanation": "Look in the cache, fall back to the database, store a copy. The next request is a hit.",
       "payload": {
         "mode": "trace",
-        "prompt": "The cache is empty this time. Tap the path of the first request.",
+        "prompt": "The cache is empty. Tap the boxes the first request visits, in order.",
         "facts": [
           "The server does the asking, not the cache"
         ],
@@ -1598,7 +1604,7 @@
       "explanation": "Writes go to the main one. Copies share the reading.",
       "payload": {
         "mode": "build",
-        "prompt": "Reports and shoppers fight over one database. Writes are few, reads are many.",
+        "prompt": "Reports are slowing down the shop's database. Add the part that lets reports read somewhere else.",
         "facts": [
           "95% of the work is reading",
           "Reports may be a few seconds behind"
@@ -1718,7 +1724,7 @@
       "explanation": "The write went to the main one, the read to a copy that had not caught up.",
       "payload": {
         "mode": "find",
-        "prompt": "Ana saves her new name. The page reloads with the old one. Tap the box that answered too early.",
+        "prompt": "Ana saves a new name, but the page still shows the old one. Tap the box that gave the old answer.",
         "nodes": [
           {
             "id": "s",
@@ -1785,10 +1791,10 @@
           "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
         }
       ],
-      "explanation": "Same for everyone: stop it at the edge. The rest is caught one layer in.",
+      "explanation": "The CDN answers most readers because the page is the same for all. The cache protects the database from the rest.",
       "payload": {
         "mode": "build",
-        "prompt": "A news site. One story goes viral: 50,000 readers a minute, all on the same page.",
+        "prompt": "50,000 people a minute open the same news story. Add the two parts that keep the load off the server and the database.",
         "facts": [
           "The page is the same for everyone",
           "It changes a few times a day"
@@ -1962,7 +1968,7 @@
       "explanation": "Two servers share the crowd, one cache shields the database.",
       "payload": {
         "mode": "build",
-        "prompt": "Finish the design for tomorrow.",
+        "prompt": "Tomorrow brings 20 times more visitors. Add the part that shares them out and the part that remembers answers.",
         "facts": [
           "20 times the normal visitors",
           "Mostly people reading the same pages"
@@ -2137,7 +2143,7 @@
       "explanation": "Each server knows only its own logins. Move them to a shared store.",
       "payload": {
         "mode": "find",
-        "prompt": "Before you sleep: tap the box that breaks when you go from one server to two.",
+        "prompt": "You go from one server to two. Use the notes and tap the part that will break.",
         "nodes": [
           {
             "id": "l",
@@ -2892,7 +2898,7 @@
       ],
       "explanation": "Any server can load the country list again. The rest would be lost.",
       "payload": {
-        "prompt": "Tap what may safely stay in one server's memory.",
+        "prompt": "Tap the only thing that is fine to keep in one server's memory.",
         "spans": [
           {
             "id": "s1",
@@ -2944,7 +2950,7 @@
       ],
       "explanation": "An old photo hurts nobody. An old balance lets someone spend money they no longer have.",
       "payload": {
-        "prompt": "Tap the data that should not come from a 10-minute cache.",
+        "prompt": "Tap the one thing that must never be 10 minutes old.",
         "spans": [
           {
             "id": "s1",
@@ -2998,9 +3004,9 @@
           "url": "https://www.postgresql.org/docs/current/high-availability.html"
         }
       ],
-      "explanation": "You are allowed to be 5 minutes old, so use it.",
+      "explanation": "The data may be 5 minutes old, so a cache is enough. The other fixes cost far more.",
       "payload": {
-        "prompt": "Reads are slow and data may be 5 minutes old. Tap the cheapest fix to try first.",
+        "prompt": "Reading is slow, and the data may be 5 minutes old. Tap the cheapest fix to try first.",
         "spans": [
           {
             "id": "s1",

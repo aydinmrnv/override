@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s08",
-  "version": 5,
+  "version": 6,
   "tracks": [],
   "units": [
     {
@@ -422,7 +422,7 @@
       ],
       "explanation": "A number, a place to count, and a test.",
       "payload": {
-        "prompt": "Ask the agent for a limiter. Pack the rule.",
+        "prompt": "You ask the agent for a rate limiter. Pick the lines it needs.",
         "unit": "lines",
         "budget": 7,
         "items": [
@@ -483,7 +483,7 @@
           "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
         }
       ],
-      "explanation": "Take it off the list when it is finished, not when you start.",
+      "explanation": "Remove a job when it is finished, not when you start. Otherwise a crash loses it.",
       "payload": {
         "task": "A worker crashes halfway through a job.",
         "steps": [
@@ -504,7 +504,8 @@
                 "reply": "It crashes in the middle. The job is gone and nobody knows."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -538,7 +539,7 @@
                 "text": "POST /charge  (no reply)\nPOST /charge  200 OK"
               }
             ],
-            "question": "What could have happened?",
+            "question": "No reply came the first time. What could have happened?",
             "choices": [
               {
                 "text": "The customer may be charged twice.",
@@ -572,7 +573,8 @@
                 "reply": "Two requests, one key, one charge."
               }
             ],
-            "answerIndex": 2
+            "answerIndex": 2,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -620,7 +622,8 @@
                 "reply": "The second try works. Nobody notices."
               }
             ],
-            "answerIndex": 2
+            "answerIndex": 2,
+            "question": "What do you do next?"
           },
           {
             "agent": [
@@ -647,7 +650,8 @@
                 "reply": "12:00:01, down again. 12:00:03, down again."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -670,7 +674,7 @@
           "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
         }
       ],
-      "explanation": "Decide what the page can live without, and let it live without it.",
+      "explanation": "Tips are nice to have. Checkout must work without them.",
       "payload": {
         "task": "\"You may also like\" comes from another service. It just died.",
         "steps": [
@@ -699,7 +703,8 @@
                 "reply": "Nobody misses the tips. Everybody can pay."
               }
             ],
-            "answerIndex": 2
+            "answerIndex": 2,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -747,7 +752,8 @@
                 "reply": "Someone finds it overnight. The bill is $4,000."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -799,7 +805,8 @@
                 "reply": "Payments breathes. Orders go through."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           },
           {
             "agent": [
@@ -818,7 +825,8 @@
                 "reply": "212 short emails. Most people reply \"thanks\"."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 1,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -843,7 +851,7 @@
       ],
       "explanation": "A limit, a wait, and an exception. All three can be tested.",
       "payload": {
-        "prompt": "Give the agent a retry rule.",
+        "prompt": "Fill in a good retry rule for the agent.",
         "text": "On a timeout or 503, retry {{0}}, with {{1}}. Never retry {{2}}.",
         "blanks": [
           {
@@ -916,7 +924,7 @@
       ],
       "explanation": "A slow dependency can take you down with it. Pick a limit near the normal time.",
       "payload": {
-        "prompt": "Your timeout is 30 seconds. The service normally answers in 0.1. What is wrong with that?",
+        "prompt": "A service normally answers in 0.1 seconds. Your timeout is 30 seconds. What can go wrong?",
         "options": [
           "Nothing. A longer limit is safer, because more of the slow answers still make it in time",
           "While you wait, stuck requests pile up and your own server runs out of room"
@@ -986,7 +994,7 @@
       "explanation": "Do now what the user waits for. Put the rest in a queue.",
       "payload": {
         "mode": "build",
-        "prompt": "Sign-up takes 9 seconds because it makes a welcome video. Finish the design.",
+        "prompt": "Sign-up is slow because it also makes a welcome video. Add the part that lets the video wait.",
         "facts": [
           "The user only needs to know they are in",
           "The video can arrive in a minute"
@@ -1124,7 +1132,7 @@
       "explanation": "The line is long because one worker can't keep up. More workers, shorter line.",
       "payload": {
         "mode": "find",
-        "prompt": "Receipts arrive 3 hours late. Tap the box to add more of.",
+        "prompt": "Receipts arrive 3 hours late because the queue is long. Tap the part you need more of.",
         "nodes": [
           {
             "id": "s",
@@ -1201,7 +1209,7 @@
       "explanation": "Write down each id you handled. If it is there, do nothing.",
       "payload": {
         "mode": "build",
-        "prompt": "The bank may send \"paid\" twice. The order must ship once.",
+        "prompt": "The payment service may send \"paid\" twice. Add the part that makes sure the order ships once.",
         "facts": [
           "Each message has an id",
           "The same message can arrive again"
@@ -1323,7 +1331,7 @@
       "explanation": "3 times 3 times 3 is 27 calls for one click. Retry at one level only.",
       "payload": {
         "mode": "find",
-        "prompt": "One service is slow and everything is on fire. Tap the layer that is turning 1 request into 27.",
+        "prompt": "Each service tries 3 times. Tap the box where one click turns into 27 calls.",
         "nodes": [
           {
             "id": "a",
@@ -1399,7 +1407,7 @@
       "explanation": "It waits forever for a service it does not even need. Set a timeout.",
       "payload": {
         "mode": "find",
-        "prompt": "Checkout hangs for minutes. Tap the box without a limit.",
+        "prompt": "Checkout hangs for minutes. Tap the part that waits without a time limit.",
         "nodes": [
           {
             "id": "u",
@@ -1473,7 +1481,7 @@
       "explanation": "It fails fast, uses the last good rate, and gives the service room to recover.",
       "payload": {
         "mode": "build",
-        "prompt": "The rates service is down and every call hangs. Protect your shop.",
+        "prompt": "The exchange rates service is down and every call hangs. Add the part that stops calling it for a while.",
         "facts": [
           "Old rates are fine for an hour",
           "Shoppers must not wait"
@@ -1601,7 +1609,7 @@
       "explanation": "A limit per caller keeps one from using up what belongs to all.",
       "payload": {
         "mode": "build",
-        "prompt": "One script sends 5,000 requests a second. Everyone else gets errors. Finish the design.",
+        "prompt": "One script sends 5,000 requests a second, and everyone else gets errors. Add the part that limits it.",
         "facts": [
           "A normal user sends 1 or 2 a second",
           "The script's owner is a paying customer"
@@ -1725,7 +1733,7 @@
       "explanation": "Mail is down, and that is not the disaster. Checkout waiting for it is.",
       "payload": {
         "mode": "find",
-        "prompt": "Tap what makes checkout fail.",
+        "prompt": "The mail service is down, and now checkout fails too. Tap the part that should not have waited for it.",
         "nodes": [
           {
             "id": "u",
@@ -1811,7 +1819,7 @@
       "explanation": "One charge, a fast answer, and receipts that wait their turn.",
       "payload": {
         "mode": "build",
-        "prompt": "Rebuild checkout for the rush.",
+        "prompt": "Add two parts: one that stops double charges, and one that lets emails wait.",
         "facts": [
           "Pay now, email later",
           "A retry must never charge twice"
@@ -2695,7 +2703,7 @@
       ],
       "explanation": "If someone is staring at the screen for the answer, do it now. The rest can wait.",
       "payload": {
-        "prompt": "Tap everything that can go in a queue.",
+        "prompt": "Tap the two jobs that can wait and go in a queue.",
         "spans": [
           {
             "id": "s1",
@@ -2746,7 +2754,7 @@
           "url": "https://docs.stripe.com/api/idempotent_requests"
         }
       ],
-      "explanation": "Setting and deleting end in the same place. Adding and posting pile up.",
+      "explanation": "Setting an address or deleting a note twice ends the same way. Adding $10 or posting twice does not.",
       "payload": {
         "prompt": "Tap the requests that are safe to repeat.",
         "spans": [
@@ -2801,7 +2809,7 @@
       ],
       "explanation": "503 is about this moment. The others are about your request.",
       "payload": {
-        "prompt": "Tap the error worth retrying.",
+        "prompt": "Tap the error that may go away if you try again.",
         "spans": [
           {
             "id": "s1",
@@ -2849,7 +2857,7 @@
       ],
       "explanation": "It says what happened and when to come back. A polite client will wait.",
       "payload": {
-        "prompt": "Tap the most helpful answer for a caller over the limit.",
+        "prompt": "A caller sends too many requests. Tap the answer that tells them what to do.",
         "spans": [
           {
             "id": "s1",

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s05",
-  "version": 6,
+  "version": 7,
   "tracks": [],
   "units": [
     {
@@ -416,7 +416,7 @@
       ],
       "explanation": "Security needs rules you can check, one by one.",
       "payload": {
-        "prompt": "Ask the agent to add login. Pack the rules it must follow.",
+        "prompt": "You ask the agent to add login. Pick the rules it must follow.",
         "unit": "lines",
         "budget": 9,
         "items": [
@@ -500,7 +500,7 @@
                 "text": "I can rewrite the server start-up code."
               }
             ],
-            "question": "You have not looked at anything yet.",
+            "question": "You do not know what is broken yet. What do you tell the agent?",
             "choices": [
               {
                 "text": "Yes, do that. The server is what shows the page, so the problem has to be somewhere in its start-up code.",
@@ -549,7 +549,7 @@
                 "text": "HTTP/1.1 401 Unauthorized"
               }
             ],
-            "question": "What does this tell you?",
+            "question": "What does the 401 tell you?",
             "choices": [
               {
                 "text": "The server got it but does not know who is asking. Check how the login is sent.",
@@ -591,7 +591,8 @@
                 "reply": "The next failure is just as silent."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -629,7 +630,7 @@
                 "text": "HTTP/1.1 200 OK\n{\"error\":\"no such order\"}"
               }
             ],
-            "question": "See the problem?",
+            "question": "The order does not exist, but the API answered 200. What do you say?",
             "choices": [
               {
                 "text": "It says 200 for an order that does not exist. Return 404.",
@@ -688,7 +689,8 @@
                 "reply": "The browser sends the cookie along every time. Logged in."
               }
             ],
-            "answerIndex": 2
+            "answerIndex": 2,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -732,7 +734,8 @@
                 "reply": "Ben opens his account page and sees Ana's address."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -780,7 +783,8 @@
                 "reply": "One header on the API, and the page may read the answer."
               }
             ],
-            "answerIndex": 2
+            "answerIndex": 2,
+            "question": "What do you do next?"
           },
           {
             "agent": [
@@ -807,7 +811,8 @@
                 "reply": "Now a page on any site can read those answers in its visitors' browsers."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           }
         ]
       }
@@ -859,7 +864,8 @@
                 "reply": "In March, Sydney still sees the January sale."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 0,
+            "question": "What do you do next?"
           },
           {
             "agent": [
@@ -872,7 +878,7 @@
                 "text": "Changed. Sydney should be fast now."
               }
             ],
-            "question": "\"Should be.\" What do you ask for?",
+            "question": "The agent says it \"should be\" fast now. What do you ask for?",
             "choices": [
               {
                 "text": "Tell the customer it is fixed and close the ticket.",
@@ -908,7 +914,7 @@
       ],
       "explanation": "3xx look elsewhere, 4xx the request, 5xx the server.",
       "payload": {
-        "prompt": "Match the numbers.",
+        "prompt": "Fill in the right status code for each case.",
         "text": "Page moved: {{0}}. Not logged in: {{1}}. No such page: {{2}}. Server crashed: {{3}}.",
         "blanks": [
           {
@@ -962,7 +968,7 @@
       ],
       "explanation": "A year for the logo. The account page must not be stored at all.",
       "payload": {
-        "prompt": "Pick a rule for each.",
+        "prompt": "Fill in the caching rule for each one.",
         "text": "Logo that never changes: {{0}}. Account page: {{1}}.",
         "blanks": [
           {
@@ -1004,7 +1010,7 @@
       ],
       "explanation": "CORS only guides browsers. Every request still needs its own check.",
       "payload": {
-        "prompt": "CORS is set up right. Is your API safe now?",
+        "prompt": "You set up CORS correctly. Is your API protected now?",
         "options": [
           "No. Scripts and terminals ignore CORS, so it still needs a login check",
           "Yes. Only pages on your own site can call it, so nobody else gets in"
@@ -1033,7 +1039,7 @@
       "explanation": "First find the address, then ask the server, then the answer travels back.",
       "payload": {
         "mode": "trace",
-        "prompt": "You type shop.com and press enter. Tap the stops in order.",
+        "prompt": "You type shop.com and press enter. Tap the boxes in the order the request visits them, there and back.",
         "facts": [
           "The browser needs an address before it can ask",
           "Only the server talks to the database"
@@ -1140,7 +1146,7 @@
       "explanation": "Name to address, then request, then data. Every website starts like this.",
       "payload": {
         "mode": "build",
-        "prompt": "Finish the path so the page can load.",
+        "prompt": "Two parts are missing. Add the one that finds the server's address, and the one that stores the products.",
         "facts": [
           "Visitors type a name, not a number",
           "The products live in the database"
@@ -1427,7 +1433,7 @@
       "explanation": "The cookie holds a random id. The server looks up who it belongs to.",
       "payload": {
         "mode": "trace",
-        "prompt": "Follow a login and the next click. Tap the order.",
+        "prompt": "Someone logs in and then opens another page. Tap the boxes in the order things happen.",
         "facts": [
           "The server must save the session before it replies",
           "The second click goes through the same boxes"
@@ -1519,7 +1525,7 @@
       "explanation": "Anyone can change what a browser sends. The server must look up the role itself.",
       "payload": {
         "mode": "find",
-        "prompt": "Any visitor can become admin. Tap the box that trusts the wrong thing.",
+        "prompt": "The browser says \"I am an admin\", and it is believed without a check. Tap the box that makes this mistake.",
         "nodes": [
           {
             "id": "b",
@@ -1587,7 +1593,7 @@
       "explanation": "A CDN keeps copies near visitors. Paris is only asked when there is no copy.",
       "payload": {
         "mode": "build",
-        "prompt": "Your shop is in Paris. Visitors in Sydney wait 3 seconds for photos. Finish the design.",
+        "prompt": "Your server is in Paris. Photos load slowly in Sydney. Add the part that fixes this.",
         "facts": [
           "Photos rarely change",
           "Visitors are all over the world"
@@ -1698,7 +1704,7 @@
       "explanation": "It serves its copy until the time is up. New name for a new version: banner-v2.png.",
       "payload": {
         "mode": "find",
-        "prompt": "You fixed a typo in the shop's banner image. Sydney still sees the old one. Tap why.",
+        "prompt": "You changed the banner image on your server. Visitors in Sydney still see the old one. Tap the box that still has the old copy.",
         "nodes": [
           {
             "id": "b",
@@ -1766,7 +1772,7 @@
       "explanation": "The API answered both. The browser refused to hand the answer to the page.",
       "payload": {
         "mode": "find",
-        "prompt": "The call works from the terminal and fails in the browser. Tap the box that says no.",
+        "prompt": "The same call works from the terminal but fails in the browser. Tap the box that blocks it.",
         "nodes": [
           {
             "id": "t",
@@ -1832,7 +1838,7 @@
       "explanation": "That first question is called a preflight. If the API says no, the real request is never sent.",
       "payload": {
         "mode": "trace",
-        "prompt": "Before a risky call, the browser asks for permission. Tap the order.",
+        "prompt": "A page wants to delete something on api.com. The browser asks for permission first. Tap the boxes in order.",
         "facts": [
           "DELETE needs a permission check first"
         ],
@@ -1931,7 +1937,7 @@
       "explanation": "The database is quick. Forty photos crossing the world are not.",
       "payload": {
         "mode": "find",
-        "prompt": "Tap the stop that costs the most time.",
+        "prompt": "Opening the shop from Sydney is slow. Use the numbers and tap the slowest stop.",
         "facts": [
           "Each trip to Paris and back: 280 ms"
         ],
@@ -2013,10 +2019,10 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
         }
       ],
-      "explanation": "Shared things from nearby, live things from the source.",
+      "explanation": "Photos are the same for everyone, so copies work. Prices change, so they come from the server.",
       "payload": {
         "mode": "build",
-        "prompt": "Fix it without moving to Australia.",
+        "prompt": "Make the shop fast in Sydney. The server stays in Paris. Add the missing part.",
         "facts": [
           "40 photos per page, same for everyone",
           "Prices change every hour"
@@ -2963,7 +2969,7 @@
       ],
       "explanation": "4xx points at the request. 5xx points at the server.",
       "payload": {
-        "prompt": "Tap the answers that mean \"the request was wrong, not the server\".",
+        "prompt": "Tap the two answers that mean the request was wrong.",
         "spans": [
           {
             "id": "s1",
@@ -3016,7 +3022,7 @@
       ],
       "explanation": "HttpOnly hides the cookie from JavaScript, so an injected script can't steal it.",
       "payload": {
-        "prompt": "Tap the setting that keeps page scripts from reading the cookie.",
+        "prompt": "Tap the part that stops scripts on the page from reading the cookie.",
         "spans": [
           {
             "id": "s1",
