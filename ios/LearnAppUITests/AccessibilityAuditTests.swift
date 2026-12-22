@@ -516,8 +516,15 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(tapPathNode(app, label: "Show lessons of unit 2"))
         XCTAssertTrue(app.buttons["Hide lessons of unit 2"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "path-more-\(suffix)")
-        audit(app, screen: "More to learn, \(size)")
         app.terminate()
+
+        // Audited on their own, at the top of a screen: the audit changes the text size, and on the
+        // path the rows above then push these away, which it reports as text that doesn't grow.
+        let rows = launch(["-UITestScreen", "path-more"], largestText: largestText)
+        XCTAssertTrue(rows.staticTexts["More to learn"].waitForExistence(timeout: 10))
+        keepScreenshot(rows, name: "path-more-rows-\(suffix)")
+        audit(rows, screen: "More to learn, \(size)")
+        rows.terminate()
     }
 
     /// Scrolls the path until a node whose label contains `label` is clear of the bars, and taps it.
