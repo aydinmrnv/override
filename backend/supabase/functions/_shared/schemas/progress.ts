@@ -74,6 +74,25 @@ export const SyncResponseSchema = z.object({
 }).strict();
 export type SyncResponse = z.infer<typeof SyncResponseSchema>;
 
+/**
+ * GET /progress response: what a new device needs to show the account's path (issue #299).
+ * One entry per lesson, its latest completion. Checkpoints are lessons too.
+ */
+export const RestoreResponseSchema = z.object({
+  lessons: z.array(
+    z.object({
+      lessonId: id,
+      completedAt: z.string().datetime(),
+      xp: z.number().int().nonnegative(),
+      accuracy: z.number().min(0).max(1).nullable(),
+    }).strict(),
+  ),
+  streak: SyncResponseSchema.shape.streak,
+  xp: SyncResponseSchema.shape.xp,
+  dailyGoalMinutes: z.number().int().nullable(),
+}).strict();
+export type RestoreResponse = z.infer<typeof RestoreResponseSchema>;
+
 /** The row shape `sync_progress` takes (snake_case, one record per event). */
 export function toSqlEvent(event: ProgressEvent): Record<string, unknown> {
   const common = { kind: event.kind, client_event_id: event.clientEventId, occurred_at: event.occurredAt };

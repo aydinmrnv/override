@@ -1,4 +1,5 @@
 import Foundation
+import Models
 import Observation
 
 /// The learner's account (docs/09-architecture.md, Auth). Injected through
@@ -163,6 +164,24 @@ final class AuthService {
     func progressAPI() -> (any ProgressAPI)? {
         guard let api else { return nil }
         return SessionProgressAPI(api: api) { [self] in try await self.accessToken() }
+    }
+
+    /// The signed-in account's progress, or `nil` when it has none (or the server is older than
+    /// this call). Throws when it could not be read, so nobody starts over by accident.
+    func fetchProgress() async throws -> ProgressSnapshot? {
+        guard let api else { return nil }
+        do {
+            let snapshot = try await api.getProgress(accessToken: accessToken())
+            return snapshot.lessons.isEmpty ? nil : snapshot
+        } catch APIError.server(status: _, code: "NOT_FOUND") {
+            return nil
+        }
+    }
+
+    /// The plan saved on the account, or `nil` when it has none or it can't be read.
+    func fetchPlan() async -> LearningPlan? {
+        guard let api, let token = try? await accessToken() else { return nil }
+        return try? await api.getMyPlan(accessToken: token)
     }
 
     /// The Daily Catch calls with this account's token, or nil in builds without an API.

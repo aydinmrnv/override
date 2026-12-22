@@ -29,6 +29,7 @@ The app maps codes to friendly UI (for example `OUT_OF_SPARKS` → Spark packs /
 | PATCH | `/me` | Update daily goal, timezone, reminder time, the learner's plan |
 | DELETE | `/me` | Deletes the account and all server data (required by Apple). Revokes the Sign in with Apple token. Purchases stay with the Apple ID. |
 | POST | `/progress/sync` | Batch upload: lesson completions, exercise attempts, seen items, XP events. Idempotent via client-generated ids. Returns updated streak, XP, Spark balance. |
+| GET | `/progress` | What a new device needs to show the account's path (issue #299): `{ "lessons": [{ "lessonId", "completedAt", "xp", "accuracy" }], "streak", "xp": { "total" }, "dailyGoalMinutes" }`. One entry per lesson (its latest completion), checkpoints included. |
 | POST | `/progress/merge-guest` | Body `{ "guestAccessToken" }` from the guest the learner just left (S44 "Use that progress"). Moves that guest's synced progress into the signed-in account and deletes the guest. Returns `{ "merged": true, "lessons", "xp" }`. Rules in `docs/decisions/open/2026-12-18-guest-progress-merge.md` (issue #212). |
 
 **`GET /me` response** (decided in issue #2, zod schema in `backend/supabase/functions/_shared/schemas/me.ts`):

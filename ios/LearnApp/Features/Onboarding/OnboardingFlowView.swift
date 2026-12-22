@@ -3,8 +3,8 @@ import Models
 import SwiftUI
 
 /// Onboarding (docs/19-screens.md, S1 to S7): welcome, the first puzzle, the plan questions, the
-/// daily goal, the learner's plan, the notification primer, and the paywall, in one `NavigationStack`. Shown by `RootView` in
-/// place of the tabs until `OnboardingStore.hasOnboarded` is true.
+/// daily goal, the learner's plan, the notification primer, and the paywall, in one
+/// `NavigationStack`. Shown by `RootView` in place of the tabs until `OnboardingStore.hasOnboarded` is true.
 struct OnboardingFlowView: View {
     @Environment(OnboardingStore.self) private var store
     /// Optional so previews run without it; the plan page is then skipped.
@@ -12,6 +12,7 @@ struct OnboardingFlowView: View {
     @Environment(AuthService.self) private var auth: AuthService?
     /// Optional so previews run without purchases; without it the paywall step is skipped.
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
+    @Environment(ProgressStore.self) private var progressStore: ProgressStore?
     @Environment(\.analytics) private var analytics
     @State private var startedAt = Date.now
     @State private var flow: OnboardingFlow
@@ -30,7 +31,9 @@ struct OnboardingFlowView: View {
     var body: some View {
         @Bindable var flow = flow
         NavigationStack(path: $flow.path) {
-            WelcomeView(onStart: { advance(from: .welcome) }, onSignedIn: { advance(from: .welcome) })
+            WelcomeView(onStart: { advance(from: .welcome) }, onSignedIn: {
+                if try await restoreProgress() { finish(from: .welcome) } else { advance(from: .welcome) }
+            })
                 .navigationDestination(for: OnboardingStep.self) { step in
                     destination(for: step)
                         .environment(\.onboardingProgressStart, flow.progress(before: step))
@@ -90,7 +93,14 @@ struct OnboardingFlowView: View {
                 onNotNow: { advance(from: step) }
             )
         case .saveProgress:
-            OnboardingSignInView(progress: flow.progress(at: step)) { advance(from: step) }
+            OnboardingSignInView(progress: flow.progress(at: step)) {
+                Task {
+                    // Signing in to an account with progress brings it here; onboarding is nearly
+                    // done, so it goes on either way.
+                    if auth?.isSignedIn == true { _ = try? await restoreProgress() }
+                    advance(from: step)
+                }
+            }
         case .paywall:
             // Any exit (purchase or "Continue for free") finishes onboarding (S6).
             PaywallScreen(trigger: .onboarding) { advance(from: step) }
@@ -103,6 +113,26 @@ struct OnboardingFlowView: View {
             get: { store.answers.dailyGoal },
             set: { if let goal = $0 { store.answers.dailyGoal = goal } }
         )
+    }
+
+    /// Brings the signed-in account's progress and plan to this device. The account's plan replaces
+    /// one just made here, like its daily goal. A plan that can't be read never stops the restore.
+    /// - Returns: False when the account has none.
+    private func restoreProgress() async throws -> Bool {
+        guard let snapshot = try await auth?.fetchProgress() else { return false }
+        if let plan = await auth?.fetchPlan() { planStore?.save(plan) }
+        let path = PathOrder(
+            units: Array(AppContent.library.units.values), plan: planStore?.plan, topics: planStore?.topics ?? [:]
+        )
+        progressStore?.restore(snapshot, path: path.entries)
+        if let goal = snapshot.dailyGoal { store.answers.dailyGoal = goal }
+        return true
+    }
+
+    /// Ends onboarding early for a returning learner (S1).
+    private func finish(from step: OnboardingStep) {
+        analytics.track(.onboardingStep(step: step.analyticsName, answer: "restored"))
+        store.complete()
     }
 
     private func advance(from step: OnboardingStep) {
