@@ -36,6 +36,8 @@ enum UITestScreens {
             )),
             onContinue: {}, onRetry: {}, onReplay: { _ in }))
         case "checkpoint-failed": AnyView(CheckpointResultView(result: .previewFailed, onContinue: {}, onRetry: {}, onReplay: { _ in }))
+        case "lesson-complete": AnyView(LessonCompleteView(summary: LessonCompletePreview.perfect) {})
+        case "lesson-complete-replay": AnyView(LessonCompleteView(summary: LessonCompletePreview.replay) {})
         default: nil
         }
     }

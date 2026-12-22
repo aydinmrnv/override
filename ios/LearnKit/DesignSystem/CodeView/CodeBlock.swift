@@ -48,6 +48,8 @@ public struct CodeBlock: View {
                     .padding(.horizontal, Spacing.card)
             }
             codeLines
+                // Above this size a phone fits too few characters to read a line (docs/11-design.md).
+                .dynamicTypeSize(...CodeBlockMetrics.largestTextSize)
         }
         .padding(.vertical, Spacing.xs)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -65,7 +67,7 @@ public struct CodeBlock: View {
                         .frame(minWidth: viewportWidth, alignment: .leading)
                 }
             }
-            // Measure the widest line so every row (and its tint or outline) spans the same width.
+            // Measure the widest line so every row (and its tap area) spans the same width.
             .fixedSize(horizontal: true, vertical: false)
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
@@ -75,18 +77,46 @@ public struct CodeBlock: View {
         } action: { _, canScroll in
             canScrollForward = canScroll
         }
-        .overlay(alignment: .trailing) {
-            if canScrollForward {
+        // Fades the code itself, so the row tint and outline behind and around it stay whole.
+        .mask {
+            HStack(spacing: 0) {
+                Rectangle()
                 LinearGradient(
-                    colors: [LearnColor.codeBackground.opacity(0), LearnColor.codeBackground],
+                    colors: [.black, .black.opacity(canScrollForward ? 0 : 1)],
                     startPoint: .leading,
                     endPoint: .trailing
                 )
                 .frame(width: CodeBlockMetrics.fadeEdgeWidth)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
             }
         }
+        .backgroundPreferenceValue(CodeRowChromeKey.self) { rows in
+            chrome(rows) { row, shape in
+                shape.fill(row.tint.opacity(CodeBlockMetrics.rowTintOpacity))
+            }
+        }
+        .overlayPreferenceValue(CodeRowChromeKey.self) { rows in
+            chrome(rows.filter(\.isSelected)) { _, shape in
+                shape.strokeBorder(LearnColor.accent, lineWidth: CodeBlockMetrics.selectionBorderWidth)
+            }
+        }
+    }
+
+    /// Draws something for each tinted row at the width of the block, not of the code, so it
+    /// stays put while long lines scroll sideways.
+    private func chrome(
+        _ rows: [CodeRowChrome],
+        @ViewBuilder content: @escaping (CodeRowChrome, RoundedRectangle) -> some View
+    ) -> some View {
+        GeometryReader { proxy in
+            ForEach(rows) { row in
+                let bounds = proxy[row.bounds]
+                content(row, RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
+                    .frame(width: max(0, proxy.size.width - Spacing.xs * 2), height: bounds.height)
+                    .offset(x: Spacing.xs, y: bounds.minY)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     // MARK: - Rows

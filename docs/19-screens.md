@@ -301,7 +301,7 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 - **Entry:** `LessonStartCard`, `StreakStatusCard`, `OutOfHeartsSheet` ("Practice without hearts"), `CheckpointIntroView`, `BossIntroView`, `learn://lesson/{id}`.
 - **Layout:**
   1. `ProgressHeader`: close button (leading, "xmark"), progress bar (teach cards and exercises both count as steps), hearts (free, mode `.lesson` only; hidden for paid, replay, checkpoint).
-  2. Mode tag under the header when not a normal lesson: "Replay: half XP", "Practice: no hearts", "Checkpoint {n} of {total}".
+  2. Mode tag under the header when not a normal lesson: "Replay: half XP", "Practice: no hearts", "Question {k} of {total}, no hearts" (checkpoint).
   3. Current step view (teach card or exercise view) inside `ExerciseScaffold`.
   4. Bottom: `PrimaryButton` (Check, then Continue in the `ResultBanner`).
 - **Flow rules:**
@@ -523,16 +523,16 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 - **View:** `LessonCompleteView` (inside the lesson cover). Variants: `.lesson`, `.replay`, `.boss`, `.unitComplete` (added when the lesson completes a unit).
 - **Layout (in order, one celebration moment under 2 seconds, tap to skip):**
   1. Title: "Lesson complete" (boss: "Boss level beaten"; unit: "Unit {n} complete").
-  2. Three stat tiles: XP earned (ticks up, includes bonuses with labels "+10 lesson", "+10 perfect"), accuracy ("92%"), time ("4:12").
+  2. Stats: XP earned across the full width (ticks up, includes bonuses with labels "+10 lesson", "+10 perfect" on one line), then accuracy ("92%"), time ("4:12"), and hearts left (when tracked) as tiles of equal height in one row. At accessibility text sizes each is a compact row.
   3. Streak row (only if this lesson met today's goal for the first time): flame animates from {old} to {new}, "Streak: {streak} days".
-  4. Daily goal ring: "Today: 2 of 2 lessons. Goal done."
+  4. Daily goal strip, the same as Home (S8): "Today: 1 of 2 lessons", or a check mark and "Goal done. Streak safe." The ring fills from the old count to the new one (no motion under Reduce Motion).
   5. Unit complete only: "+10 {Sparks}" chip.
   6. AI reaction line with `AIBadge`: perfect "I couldn't sneak a single thing past you."; good "You caught most of my mistakes. I'll try harder."; rough "Tough one. Replays are half XP and free of hearts."
   7. `PrimaryButton` "Continue".
 - **Replay variant:** tag "Replay: half XP"; no perfect bonus; streak and goal still count.
 - **After Continue (in order, each only if it applies):** `StreakMilestoneView` (S46), then `SignInPromptView` (S44, guests, after the 3rd completed lesson, once), then the cover closes and the path scrolls to the next node, which pulses once.
 - **Analytics:** `lesson_complete` (lesson_id, is_replay, accuracy, duration_s, xp), `streak_extended` (length) when the streak grows.
-- **A11y:** one announcement summarizing: "Lesson complete. 120 XP. 92 percent. Streak 8 days." Stat tiles are one combined element each.
+- **A11y:** one announcement summarizing: "Lesson complete. 120 XP. 92 percent. Streak 8 days. Goal done. Streak safe." Stat tiles are one combined element each.
 
 ### S30. Checkpoint intro
 - **View:** `CheckpointStartCard` (sheet, large). Entry: checkpoint node (locked or not).
@@ -543,7 +543,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
   4. Facts row: "About {m} min", "No hearts needed", "Retry any time".
   5. `PrimaryButton` "Start checkpoint"; `SecondaryButton` "Not now".
 - **States:** early access unit (free): never reached (paywall first). Pack not downloaded: Start downloads first (progress in the button).
-- **Run:** `LessonRunnerView` mode `.checkpoint`: progress "Question {k} of {total}", no hearts, `ResultBanner` as normal.
+- **Run:** `LessonRunnerView` mode `.checkpoint`: tag "Question {k} of {total}, no hearts", `ResultBanner` as normal.
 - **Analytics:** none here (result event on S31).
 
 ### S31. Checkpoint result

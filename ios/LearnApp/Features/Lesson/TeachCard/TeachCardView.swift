@@ -66,7 +66,7 @@ struct TeachCardView: View {
             controls
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.xs)
-                .background(LearnColor.background)
+                .softEdgeBar(.bottom)
         }
     }
 

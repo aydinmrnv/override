@@ -11,7 +11,6 @@ struct StreakMilestoneView: View {
     let onContinue: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var celebrate = false
     /// The flame and the number, the largest things on screen. They grow with Dynamic Type.
     @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 96
@@ -77,11 +76,8 @@ struct StreakMilestoneView: View {
     }
 
     /// The Sparks and the freeze as tiles, side by side, or stacked at accessibility sizes.
-    @ViewBuilder private var rewards: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: Spacing.xs))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.xs))
-        layout {
+    private var rewards: some View {
+        StatTileRow {
             if sparksAmount > 0 {
                 let currency = Brand.currencyName(for: sparksAmount)
                 StatTile(
