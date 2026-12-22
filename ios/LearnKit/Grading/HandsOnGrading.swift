@@ -102,3 +102,12 @@ public func grade(_ item: DriveAgent, firstPicks: [Int]) -> AnswerResult {
     }
     return AnswerResult(item, isCorrect: isCorrect, correctAnswer: .text(best ?? ""))
 }
+
+/// Run the Query: the right option in every slot. The pipeline makes sure no other combination
+/// returns the same rows.
+/// - Parameter picks: one option index per slot, in order.
+public func grade(_ item: RunQuery, picks: [Int]) -> AnswerResult {
+    let p = item.payload
+    let isCorrect = !p.answer.isEmpty && picks == p.answer
+    return AnswerResult(item, isCorrect: isCorrect, correctAnswer: .text(p.sql(picks: p.answer).joined(separator: " ")))
+}
