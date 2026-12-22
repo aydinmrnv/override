@@ -19,17 +19,17 @@ struct RubricResultCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                Image(systemName: symbol)
-                    .foregroundStyle(tint)
-                    .accessibilityHidden(true)
-                verdict
-                    .font(LearnFont.headline)
-                    .foregroundStyle(LearnColor.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused($verdictFocused)
-                Spacer(minLength: Spacing.xs)
-                if xp > 0 { XPChip(xp: xp) }
+            ResultTitleRow(xp: xp) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                    Image(systemName: symbol)
+                        .foregroundStyle(tint)
+                        .accessibilityHidden(true)
+                    verdict
+                        .font(LearnFont.headline)
+                        .foregroundStyle(LearnColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityFocused($verdictFocused)
+                }
             }
             if outcome != .pass, let missingIdea {
                 Text("Missing: \(missingIdea)")
@@ -52,6 +52,7 @@ struct RubricResultCard: View {
                 Text("Show a model answer")
                     .font(LearnFont.callout)
                     .foregroundStyle(LearnColor.accent)
+                    .multilineTextAlignment(.leading)
                     .frame(minHeight: Size.minTouchTarget)
             }
             .tint(LearnColor.accent)
@@ -67,10 +68,12 @@ struct RubricResultCard: View {
         }
         .learnCard(LearnColor.surfaceElevated)
         .overlay(alignment: .top) {
-            UnevenRoundedRectangle(topLeadingRadius: Radius.medium, topTrailingRadius: Radius.medium, style: .continuous)
+            Rectangle()
                 .fill(tint)
                 .frame(height: OptionCardMetrics.emphasisBorderWidth)
         }
+        // Keeps the strip inside the card's rounded corners.
+        .clipShape(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
         .onAppear(perform: announce)
     }
 

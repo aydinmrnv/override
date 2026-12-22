@@ -123,7 +123,7 @@ struct PromptDuelView: View {
     @ViewBuilder
     private func reveal(_ response: PromptDuelResponse, gotWhatWanted: Bool) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(alignment: .firstTextBaseline) {
+            ResultTitleRow(xp: xp) {
                 Group {
                     if passedCount == results.count {
                         Text("Everything you asked for. Nice prompt.")
@@ -134,8 +134,6 @@ struct PromptDuelView: View {
                 .font(LearnFont.headline)
                 .foregroundStyle(LearnColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: Spacing.xs)
-                XPChip(xp: xp)
             }
             if let score = response.promptScore {
                 PromptScoreView(score: score)
