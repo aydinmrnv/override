@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s09",
-  "version": 9,
+  "version": 10,
   "tracks": [],
   "units": [
     {
@@ -661,8 +661,8 @@
           "url": "https://www.postgresql.org/docs/current/using-explain.html"
         },
         {
-          "label": "PostgreSQL Docs: Indexes",
-          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+          "label": "PostgreSQL Docs: Indexes on expressions",
+          "url": "https://www.postgresql.org/docs/current/indexes-expressional.html"
         }
       ],
       "explanation": "The index has to match what the query really asks. Change one of the two so they agree.",
@@ -759,12 +759,12 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "PostgreSQL Docs: Transactions",
-          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
-        },
-        {
           "label": "PostgreSQL Docs: Explicit Locking",
           "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
         }
       ],
       "explanation": "Read, think, write leaves a gap. One UPDATE with the check inside has none.",
@@ -857,8 +857,8 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "OWASP: Secrets Management",
-          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+          "label": "OWASP: SQL Injection Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
         }
       ],
       "explanation": "Rights are stronger than instructions. A read-only user cannot delete, whatever it decides.",
@@ -902,8 +902,8 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
-          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+          "label": "GitLab: Postmortem of the January 31 database outage",
+          "url": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/"
         }
       ],
       "explanation": "Nobody needs a backup. People need a restore, so test that.",
@@ -970,7 +970,7 @@
             "choices": [
               {
                 "text": "Load the products and their prices together.",
-                "reply": "2 queries. The page needs 30 ms."
+                "reply": "2 queries instead of 301. One of them is slow."
               },
               {
                 "text": "Show fewer products on the page.",
@@ -987,13 +987,13 @@
             "agent": [
               {
                 "kind": "output",
-                "text": "2 queries\nSeq Scan on prices, 640 ms\nfilter: product_id"
+                "text": "2 queries\nSeq Scan on prices, 640 ms\nfilter: sale_id"
               }
             ],
             "choices": [
               {
-                "text": "Add an index on product_id and show the plan again.",
-                "reply": "Index Scan, 1 ms."
+                "text": "Add an index on sale_id and show the plan again.",
+                "reply": "Index Scan, 1 ms. The page needs 30 ms."
               },
               {
                 "text": "Go back to the 301 small queries, since those were faster.",
@@ -1096,8 +1096,8 @@
       "difficulty": 1,
       "basedOn": [
         {
-          "label": "PostgreSQL Docs: Indexes",
-          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+          "label": "PostgreSQL Docs: Using EXPLAIN",
+          "url": "https://www.postgresql.org/docs/current/using-explain.html"
         }
       ],
       "explanation": "For small tables, reading everything is as fast as using an index. PostgreSQL will often ignore the index.",
@@ -1131,7 +1131,7 @@
         "items": [
           "Ben: finally reads the stock, 0",
           "Ana: SELECT ... FOR UPDATE, stock is 1",
-          "Ana: sets the stock to 0",
+          "Ana: sets the stock to 0 while Ben waits",
           "Ben: SELECT ... FOR UPDATE, waits",
           "Ana: COMMIT"
         ],
@@ -1764,8 +1764,8 @@
       "difficulty": 3,
       "basedOn": [
         {
-          "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
-          "url": "https://www.postgresql.org/docs/current/high-availability.html"
+          "label": "PostgreSQL Docs: Continuous archiving and point-in-time recovery",
+          "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"
         }
       ],
       "explanation": "A replica copies your mistakes. A backup remembers how it was before.",
@@ -2041,8 +2041,8 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "PostgreSQL Docs: Indexes",
-          "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+          "label": "GitLab: Postmortem of the January 31 database outage",
+          "url": "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/"
         }
       ],
       "explanation": "The log shows backups, not restores. Nobody has tested one here.",
@@ -2218,7 +2218,7 @@
             ]
           },
           {
-            "text": "After adding the index, the plan says Index Scan. It goes straight to the 12 rows.",
+            "text": "After adding the index, the plan says Index Scan (or Bitmap Index Scan). It goes straight to the 12 rows.",
             "code": [
               "Index Scan on orders",
               "  rows: 12",
@@ -2329,6 +2329,10 @@
         {
           "label": "PostgreSQL Docs: Explicit Locking",
           "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
         }
       ],
       "payload": {
@@ -2407,13 +2411,14 @@
             ]
           },
           {
-            "text": "Fix 2: lock the row while you work. FOR UPDATE makes others wait until your transaction is done.",
+            "text": "Fix 2: lock the row inside a transaction. Others who use FOR UPDATE or change the row wait until you are done.",
             "code": [
+              "BEGIN;",
               "SELECT stock FROM products",
               "WHERE id = 2 FOR UPDATE;"
             ],
             "highlight": [
-              1
+              2
             ]
           }
         ]
@@ -2438,7 +2443,7 @@
       ],
       "payload": {
         "title": "Guard the data",
-        "body": "Most data is not lost to clever hackers. It is lost to text glued into a query, a password in the code, or a missing backup.",
+        "body": "You can lose data without a clever hacker. Text glued into a query, a password in the code, or a missing backup is enough.",
         "steps": [
           {
             "text": "Text glued into a query can become part of the command. This visitor typed: x' OR '1'='1",
@@ -2606,17 +2611,17 @@
       "language": "javascript",
       "basedOn": [
         {
-          "label": "PostgreSQL Docs: Transactions",
-          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
-        },
-        {
           "label": "PostgreSQL Docs: Explicit Locking",
           "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Transaction Isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
         }
       ],
       "explanation": "It writes a number it read earlier, and others bought in between. Use one UPDATE with \"WHERE stock > 0\".",
       "payload": {
-        "prompt": "Tap the line that sold 40 lamps too many.",
+        "prompt": "The shop sold 40 lamps too many. Tap the line that saves an old number.",
         "code": [
           "const stock = await getStock(id);",
           "if (stock > 0) {",

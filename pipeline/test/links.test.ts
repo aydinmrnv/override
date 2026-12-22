@@ -29,9 +29,20 @@ describe("LinkChecker", () => {
 
   it("fails on non-200 and network errors, naming each URL", async () => {
     const { impl } = fakeFetch((u) => (u.includes("gone") ? 404 : u.includes("down") ? new Error("ECONNREFUSED") : 200));
-    const r = await new LinkChecker({ fetchImpl: impl }).check(["https://ok.test", "https://gone.test", "https://down.test"]);
+    const r = await new LinkChecker({ fetchImpl: impl, retryDelayMs: 0 }).check(["https://ok.test", "https://gone.test", "https://down.test"]);
     expect(r.status).toBe("fail");
     expect(r.message).toBe("https://gone.test returned HTTP 404; https://down.test failed: ECONNREFUSED");
+  });
+
+  it("tries again when the connection fails, but not when the site answers", async () => {
+    let tries = 0;
+    const flaky = fakeFetch(() => (++tries < 3 ? new Error("ETIMEDOUT") : 200));
+    expect((await new LinkChecker({ fetchImpl: flaky.impl, retryDelayMs: 0 }).check(["https://slow.test"])).status).toBe("pass");
+    expect(flaky.calls).toHaveLength(3);
+
+    const missing = fakeFetch(() => 404);
+    expect((await new LinkChecker({ fetchImpl: missing.impl, retryDelayMs: 0 }).check(["https://gone.test"])).status).toBe("fail");
+    expect(missing.calls).toHaveLength(1);
   });
 
   it("treats other 2xx codes as failures (must be exactly 200)", async () => {

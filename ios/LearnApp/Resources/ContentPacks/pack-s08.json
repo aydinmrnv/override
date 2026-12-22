@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s08",
-  "version": 8,
+  "version": 9,
   "tracks": [],
   "units": [
     {
@@ -280,6 +280,10 @@
         {
           "label": "Microsoft Learn: Database normalization description",
           "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
+        },
+        {
+          "label": "Redgate Simple Talk: Denormalization in production",
+          "url": "https://www.red-gate.com/simple-talk/blogs/denormalization-in-production-common-problem-and-solution/"
         }
       ],
       "exercises": [
@@ -514,11 +518,11 @@
           },
           {
             "id": "i5",
-            "title": "product_name",
+            "title": "product_stock",
             "detail": "Copied from products",
             "cost": 1,
             "keep": "cut",
-            "why": "Read it from products through the id."
+            "why": "Changes with every sale. Read it from products through the id."
           },
           {
             "id": "i4",
@@ -565,7 +569,7 @@
             "detail": "Copied from doctors",
             "cost": 1,
             "keep": "cut",
-            "why": "When the doctor moves rooms, old rows are wrong."
+            "why": "When the doctor moves rooms, upcoming visits show the old one."
           },
           {
             "id": "i3",
@@ -642,7 +646,7 @@
             "choices": [
               {
                 "text": "Good, because no two people ever have the same email address.",
-                "reply": "Ana gets a new address. Every order that points to the old one is lost."
+                "reply": "Ana gets a new address. Now every order that points to the old one must change too."
               },
               {
                 "text": "Use the name as the key, it is shorter.",
@@ -761,6 +765,10 @@
         {
           "label": "Microsoft Learn: Database normalization description",
           "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
+        },
+        {
+          "label": "Redgate Simple Talk: Denormalization in production",
+          "url": "https://www.red-gate.com/simple-talk/blogs/denormalization-in-production-common-problem-and-solution/"
         }
       ],
       "explanation": "Two equal numbers can be two different facts: the price today, and the price on that day.",
@@ -857,8 +865,8 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "PostgreSQL Docs: Foreign Keys",
-          "url": "https://www.postgresql.org/docs/current/tutorial-fk.html"
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
         }
       ],
       "explanation": "The error is a question: what about the orders? That is your decision, not the agent's.",
@@ -1213,7 +1221,7 @@
           "url": "https://martinfowler.com/bliki/ParallelChange.html"
         }
       ],
-      "explanation": "At every step, both the old and the new code can run.",
+      "explanation": "Old and new code can both run until the last step. Remove the old column only when nothing reads or writes it.",
       "payload": {
         "prompt": "Rename the column \"name\" to \"full_name\" while the app is live. Put the steps in order.",
         "items": [
@@ -1221,7 +1229,7 @@
           "Add the column full_name",
           "Copy the old names over",
           "Remove the column name",
-          "Read only from full_name"
+          "Read and write only full_name"
         ],
         "correctOrder": [
           1,
@@ -1802,7 +1810,7 @@
       "explanation": "The phone number describes the supplier, not the product. Move it to suppliers.",
       "payload": {
         "mode": "find",
-        "prompt": "A supplier changes their phone number and you must edit 300 rows. Tap the table to fix.",
+        "prompt": "A supplier changes their phone number and you must edit 300 rows. Tap the table that should not hold the phone number.",
         "nodes": [
           {
             "id": "s",
@@ -1984,6 +1992,10 @@
         {
           "label": "Martin Fowler: Parallel Change",
           "url": "https://martinfowler.com/bliki/ParallelChange.html"
+        },
+        {
+          "label": "Django Forum: Test run migrations on a copy of the prod db",
+          "url": "https://forum.djangoproject.com/t/test-run-migrations-on-a-copy-of-the-prod-db/32527"
         }
       ],
       "explanation": "The live database comes last. A mistake on the copy costs nothing.",
@@ -2083,6 +2095,10 @@
         {
           "label": "Martin Fowler: Parallel Change",
           "url": "https://martinfowler.com/bliki/ParallelChange.html"
+        },
+        {
+          "label": "Prisma Docs: Migration histories",
+          "url": "https://www.prisma.io/docs/orm/v7/prisma-migrate/understanding-prisma-migrate/migration-histories"
         }
       ],
       "explanation": "Someone changed the live database by hand. Write it as a migration, so every copy gets it.",
@@ -2274,8 +2290,8 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "Microsoft Learn: Database normalization description",
-          "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
         }
       ],
       "explanation": "Only email says NOT NULL. City may stay empty.",
@@ -2317,7 +2333,7 @@
           },
           {
             "id": "a3",
-            "text": "Nobody under 18 gets in.",
+            "text": "An age of 17 is refused.",
             "role": "ai",
             "supportedBy": [
               "src2"
@@ -2345,8 +2361,8 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "Microsoft Learn: Database normalization description",
-          "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
+          "label": "PostgreSQL Docs: ALTER TABLE",
+          "url": "https://www.postgresql.org/docs/current/sql-altertable.html"
         }
       ],
       "explanation": "It only adds the column. In the old orders the note stays empty.",
@@ -2475,7 +2491,7 @@
             ]
           },
           {
-            "text": "Do not use a name or an email as the key. People change those, and every link to them would break."
+            "text": "Do not use a name or an email as the key. People change those, and then every link to them must change too."
           }
         ]
       }
@@ -2592,6 +2608,10 @@
         {
           "label": "Microsoft Learn: Database normalization description",
           "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
+        },
+        {
+          "label": "Redgate Simple Talk: Denormalization in production",
+          "url": "https://www.red-gate.com/simple-talk/blogs/denormalization-in-production-common-problem-and-solution/"
         }
       ],
       "payload": {
@@ -2773,6 +2793,10 @@
         {
           "label": "Martin Fowler: Parallel Change",
           "url": "https://martinfowler.com/bliki/ParallelChange.html"
+        },
+        {
+          "label": "Prisma Docs: Migration histories",
+          "url": "https://www.prisma.io/docs/orm/v7/prisma-migrate/understanding-prisma-migrate/migration-histories"
         }
       ],
       "payload": {
@@ -2788,7 +2812,7 @@
             ]
           },
           {
-            "text": "Adding a column is safe: old code does not notice it.",
+            "text": "Adding a column that may be empty is safe: old code does not notice it.",
             "flow": {
               "items": [
                 "Old code keeps working",

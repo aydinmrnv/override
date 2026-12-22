@@ -9,6 +9,9 @@ struct PathView: View {
     let onOpen: (PathModel.Node) -> Void
     /// A free learner tapped a node in an early access unit: open the paywall.
     var onEarlyAccess: () -> Void = {}
+    /// Opens the current node's card on its own, once: the end of onboarding (S7).
+    var opensCurrentCard = false
+    var onOpenedCurrentCard: () -> Void = {}
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var popoverNodeId: String?
@@ -23,6 +26,7 @@ struct PathView: View {
             ForEach(PathRow.rows(for: model), content: PathRowView.init(row:))
         }
         .environment(PathActions(popoverNodeId: $popoverNodeId, onSelect: select, onOpen: onOpen))
+        .task { await openCurrentCard() }
         .sheet(item: $sheetNode, onDismiss: openPendingNode) { node in
             ScrollingSheetContent {
                 PathNodeCard(
@@ -45,6 +49,19 @@ struct PathView: View {
         } else {
             popoverNodeId = node.id
         }
+    }
+
+    /// Waits for the switch from onboarding and the scroll to the current node to finish, so the
+    /// card points at the node where it ends up.
+    private func openCurrentCard() async {
+        guard opensCurrentCard else { return }
+        try? await Task.sleep(for: .seconds(Motion.settle))
+        guard !Task.isCancelled else { return }
+        onOpenedCurrentCard()
+        guard popoverNodeId == nil, sheetNode == nil,
+              let current = model.units.flatMap(\.nodes).first(where: { $0.id == model.currentLessonId })
+        else { return }
+        select(current)
     }
 
     private func openPendingNode() {

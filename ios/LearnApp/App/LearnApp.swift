@@ -145,13 +145,15 @@ struct LearnApp: App {
     }
 
     /// UI tests (LearnAppUITests) start from a known state: `-UITestResetOnboarding` shows
-    /// onboarding, `-UITestSkipOnboarding` opens the tabs. Debug builds only.
+    /// onboarding, `-UITestSkipOnboarding` opens the tabs, `-UITestFinishOnboarding` opens
+    /// them as if onboarding just ended. Debug builds only.
     private static func makeOnboardingStore() -> OnboardingStore {
         let store = OnboardingStore()
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("-UITestResetOnboarding") { store.reset() }
         if arguments.contains("-UITestSkipOnboarding") { store.complete() }
+        if arguments.contains("-UITestFinishOnboarding") { store.complete(opensFirstLesson: true) }
         #endif
         return store
     }

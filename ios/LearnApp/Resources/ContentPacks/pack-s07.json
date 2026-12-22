@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s07",
-  "version": 9,
+  "version": 10,
   "tracks": [],
   "units": [
     {
@@ -411,16 +411,8 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "PostgreSQL Docs: Querying a Table",
-          "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
-        },
-        {
-          "label": "PostgreSQL Docs: Deleting Data",
-          "url": "https://www.postgresql.org/docs/current/dml-delete.html"
-        },
-        {
-          "label": "PostgreSQL Docs: Comparison Functions and Operators",
-          "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+          "label": "Claude Cookbook: Text to SQL",
+          "url": "https://platform.claude.com/cookbook/capabilities-text-to-sql-guide"
         }
       ],
       "explanation": "Give it the shape of the data and the meaning of the words. The rows can stay in the database.",
@@ -692,6 +684,10 @@
         {
           "label": "PostgreSQL Docs: Joins Between Tables",
           "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions reference",
+          "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
         }
       ],
       "explanation": "When rows go missing after a join, look for the ones that have no match.",
@@ -713,7 +709,7 @@
             "choices": [
               {
                 "text": "JOIN drops customers without orders. Use LEFT JOIN.",
-                "reply": "Dan is back, with 0 orders."
+                "reply": "Dan is back. Count orders.id instead of *, or he shows 1 order, not 0."
               },
               {
                 "text": "GROUP BY merged two customers who share a name.",
@@ -808,12 +804,12 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "PostgreSQL Docs: Aggregate Functions",
-          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
-        },
-        {
           "label": "PostgreSQL Docs: Comparison Functions and Operators",
           "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions reference",
+          "url": "https://www.postgresql.org/docs/current/functions-aggregate.html"
         }
       ],
       "explanation": "Zero and unknown are different things. Say what a number leaves out.",
@@ -3275,9 +3271,9 @@
           "url": "https://www.postgresql.org/docs/current/queries-order.html"
         }
       ],
-      "explanation": "Group by person, sort by what they spent, biggest first.",
+      "explanation": "Group by name (no two are the same here), sort by what they spent, biggest first.",
       "payload": {
-        "prompt": "Who spent the most? Show the top 2 names, best first.",
+        "prompt": "Who spent the most? Show the top 2 names and how much they spent, best first.",
         "tables": [
           {
             "name": "customers",
@@ -3713,7 +3709,7 @@
       ],
       "explanation": "The column says count, so 230 is a number of orders. Nothing here is about money.",
       "payload": {
-        "task": "What does this result say?",
+        "task": "What does this count of our orders say?",
         "source": [
           {
             "id": "src1",
@@ -3786,6 +3782,10 @@
         {
           "label": "PostgreSQL Docs: Querying a Table",
           "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+        },
+        {
+          "label": "PostgreSQL Docs: LIMIT and OFFSET",
+          "url": "https://www.postgresql.org/docs/current/queries-limit.html"
         }
       ],
       "explanation": "There is no LIMIT, so every match comes back. The 10 is made up.",
@@ -4456,7 +4456,7 @@
       ],
       "explanation": "WHERE holds the conditions about single rows. The average belongs in SELECT.",
       "payload": {
-        "prompt": "A teammate asks: \"What was our average order last week?\" Tap the parts that go into WHERE.",
+        "prompt": "A teammate asks: \"What was the average total last week, only for paid orders?\" Tap the parts that go into WHERE.",
         "spans": [
           {
             "id": "s1",
