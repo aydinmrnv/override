@@ -28,10 +28,9 @@ struct ProgressHeader: View {
             ProgressView(value: fraction)
                 .tint(LearnColor.accent)
                 .animation(reduceMotion ? nil : .easeOut(duration: Motion.quick), value: fraction)
-                // As tall as the row, so VoiceOver has a full-size element to land on.
-                .frame(minHeight: Size.minTouchTarget)
-                .contentShape(Rectangle())
-                .accessibilityElement(children: .ignore)
+                // The bar is a thin line. VoiceOver gets a full size target to land on.
+                .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
+                .contentShape(.accessibility, Rectangle())
                 .accessibilityLabel(Text("Lesson progress"))
                 .accessibilityValue(Text("Step \(currentStep) of \(totalSteps)"))
 
