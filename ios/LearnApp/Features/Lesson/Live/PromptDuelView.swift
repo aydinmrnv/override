@@ -24,6 +24,10 @@ struct PromptDuelView: View {
     @State private var response: PromptDuelResponse?
     /// "Did you get what you wanted?" (not graded).
     @State private var gotWhatWanted: Bool?
+    /// The finished attempt behind a retry. It comes back if the retry fails, so an earned
+    /// result and its XP are never lost.
+    @State private var previous: PromptDuelAttempt?
+    @State private var retryNote: String?
 
     private var results: [RequirementResult] {
         guard let response else { return [] }
@@ -93,6 +97,17 @@ struct PromptDuelView: View {
         }
         VStack(alignment: .leading, spacing: Spacing.xs) {
             ForEach(results) { RequirementRow(result: $0) }
+        }
+        if let retryNote {
+            Label {
+                Text(verbatim: retryNote)
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "info.circle")
+                    .accessibilityHidden(true)
+            }
+            .font(LearnFont.footnote)
+            .foregroundStyle(LearnColor.textSecondary)
         }
         if let gotWhatWanted {
             reveal(response, gotWhatWanted: gotWhatWanted)
@@ -178,15 +193,30 @@ struct PromptDuelView: View {
             do throws(LiveAIFailure) {
                 let answer = try await send(text)
                 response = answer
+                previous = nil
                 onResponse(answer)
                 AccessibilityNotification.Announcement(String(localized: "The AI's answer is ready")).post()
             } catch {
-                onFailure(error)
+                if let previous { restore(previous, after: error) } else { onFailure(error) }
             }
         }
     }
 
+    private func restore(_ attempt: PromptDuelAttempt, after failure: LiveAIFailure) {
+        sentPrompt = attempt.prompt
+        response = attempt.response
+        gotWhatWanted = attempt.gotWhatWanted
+        previous = nil
+        let note = PromptDuelAttempt.retryNote(for: failure)
+        retryNote = note
+        AccessibilityNotification.Announcement(note).post()
+    }
+
     private func tryAgain() {
+        if let response, let gotWhatWanted {
+            previous = PromptDuelAttempt(prompt: sentPrompt, response: response, gotWhatWanted: gotWhatWanted)
+        }
+        retryNote = nil
         response = nil
         gotWhatWanted = nil
     }

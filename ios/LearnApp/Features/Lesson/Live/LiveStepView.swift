@@ -178,6 +178,10 @@ struct LiveStepView: View {
             showsOutOfSparks = true
         case .fallback(let reason):
             mode = .fallback(reason)
+            // High priority: VoiceOver moves to the saved version's prompt, past the note.
+            var announcement = AttributedString(FallbackNote.message(for: reason))
+            announcement.accessibilitySpeechAnnouncementPriority = .high
+            AccessibilityNotification.Announcement(announcement).post()
         }
     }
 }

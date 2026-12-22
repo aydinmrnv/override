@@ -1,7 +1,27 @@
+import Brand
 import DesignSystem
 import Grading
 import Models
 import SwiftUI
+
+/// A finished Prompt Duel attempt, kept while the learner tries again.
+struct PromptDuelAttempt {
+    let prompt: String
+    let response: PromptDuelResponse
+    let gotWhatWanted: Bool
+
+    /// Why the earlier result is back.
+    static func retryNote(for failure: LiveAIFailure) -> String {
+        switch failure.outcome {
+        case .outOfSparks:
+            String(localized: "Not enough \(Brand.currencyName) for another try, so here's your last result.")
+        case .fallback(.offline):
+            String(localized: "You're offline, so here's your last result.")
+        case .fallback:
+            String(localized: "That try didn't go through, so here's your last result.")
+        }
+    }
+}
 
 /// Goal card (S26): the goal, the source if any (collapsed), and the checks the answer must pass.
 struct PromptDuelGoalCard: View {

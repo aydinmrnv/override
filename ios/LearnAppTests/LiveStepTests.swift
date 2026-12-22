@@ -322,3 +322,14 @@ struct ExplainStepTests {
         #expect(object == ["itemId": "sth_s05_0001", "answer": "The source never says it."])
     }
 }
+
+@MainActor
+struct PromptDuelRetryTests {
+    @Test func aFailedRetrySaysWhyTheLastResultIsBack() {
+        let notes = [LiveAIFailure.offline, .server(code: "OUT_OF_SPARKS"), .server(code: "AI_UNAVAILABLE")]
+            .map(PromptDuelAttempt.retryNote(for:))
+        #expect(Set(notes).count == 3)
+        let namesTheLastResult = notes.allSatisfy { $0.hasSuffix("here's your last result.") }
+        #expect(namesTheLastResult)
+    }
+}
