@@ -51,15 +51,36 @@ struct OfflineBanner: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(Spacing.sm)
-            .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                    .strokeBorder(LearnColor.border, lineWidth: Size.borderWidth)
-            )
+            .learnCard(padding: Spacing.sm)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(Text("Offline. \(message)"))
         }
+    }
+}
+
+extension View {
+    /// Speaks `message` once when the device goes offline while this screen is showing (S51),
+    /// for VoiceOver users who are already past the banner.
+    func announcesOffline(_ message: LocalizedStringResource) -> some View {
+        modifier(OfflineAnnouncement(message: message))
+    }
+}
+
+private struct OfflineAnnouncement: ViewModifier {
+    let message: LocalizedStringResource
+
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
+    /// Tabs stay alive in the background, so only the one on screen speaks.
+    @State private var isVisible = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { isVisible = true }
+            .onDisappear { isVisible = false }
+            .onChange(of: network?.isOnline) { _, isOnline in
+                guard isOnline == false, isVisible else { return }
+                AccessibilityNotification.Announcement(String(localized: message)).post()
+            }
     }
 }
 
