@@ -13,6 +13,10 @@
     {
       "label": "PostgreSQL Docs: Explicit Locking",
       "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
     }
   ],
   "payload": {
@@ -91,13 +95,14 @@
         ]
       },
       {
-        "text": "Fix 2: lock the row while you work. FOR UPDATE makes others wait until your transaction is done.",
+        "text": "Fix 2: lock the row inside a transaction. Others who use FOR UPDATE or change the row wait until you are done.",
         "code": [
+          "BEGIN;",
           "SELECT stock FROM products",
           "WHERE id = 2 FOR UPDATE;"
         ],
         "highlight": [
-          1
+          2
         ]
       }
     ]

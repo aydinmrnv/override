@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s16",
-  "version": 3,
+  "version": 4,
   "tracks": [],
   "units": [
     {
@@ -547,8 +547,8 @@
                 "reply": "Right. No reply does not mean nothing happened."
               },
               {
-                "text": "Only the second one counted, since the first got no reply.",
-                "reply": "The first charge worked too. Only its reply got lost."
+                "text": "Nothing bad. No reply means the first charge failed.",
+                "reply": "It may have worked. Maybe only its reply got lost."
               }
             ],
             "answerIndex": 0
@@ -726,6 +726,10 @@
         {
           "label": "MDN: HTTP response status codes",
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        },
+        {
+          "label": "OWASP API4:2023 Unrestricted Resource Consumption",
+          "url": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/"
         }
       ],
       "explanation": "If a call costs you money, someone else can spend it. Set a cap.",
@@ -741,7 +745,7 @@
             ],
             "choices": [
               {
-                "text": "Limit it per user and per day, and stop everything at a total budget.",
+                "text": "Limit it per caller and per day, and stop everything at a total budget.",
                 "reply": "The worst night costs what you decided."
               },
               {
@@ -923,7 +927,7 @@
           "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
         }
       ],
-      "explanation": "A slow dependency can take you down with it. Pick a limit near the normal time.",
+      "explanation": "A slow dependency can take you down with it. Pick a limit a bit above the slowest normal answers.",
       "payload": {
         "prompt": "A service normally answers in 0.1 seconds. Your timeout is 30 seconds. What can go wrong?",
         "options": [
@@ -1999,6 +2003,10 @@
         {
           "label": "Azure Architecture: Queue-Based Load Leveling pattern",
           "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
         }
       ],
       "explanation": "The wait doubled from 1 to 2 seconds. Waiting longer each time gives a tired service room to recover.",
@@ -2073,7 +2081,7 @@
           "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
         }
       ],
-      "explanation": "500 come in and 300 go out, so it grows by 200 a minute. It will never empty without more workers.",
+      "explanation": "500 come in and 300 go out, so it grows by 200 a minute. At this rate it never empties.",
       "payload": {
         "task": "What is happening in this queue?",
         "source": [
@@ -2143,6 +2151,10 @@
         {
           "label": "Azure Architecture: Queue-Based Load Leveling pattern",
           "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Stripe Docs: Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
         }
       ],
       "explanation": "The repeat returned the first result, with no new charge. That is what the key is for.",
@@ -2214,6 +2226,10 @@
         {
           "label": "Azure Architecture: Queue-Based Load Leveling pattern",
           "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "Google SRE Book: Data Integrity",
+          "url": "https://sre.google/sre-book/data-integrity/"
         }
       ],
       "explanation": "The last restore test was never. A backup you have not restored is only a hope.",
@@ -2285,6 +2301,10 @@
         {
           "label": "Azure Architecture: Queue-Based Load Leveling pattern",
           "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+        },
+        {
+          "label": "MDN: Retry-After",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After"
         }
       ],
       "explanation": "A 429 means slow down. Wait 20 seconds and carry on.",
@@ -2449,7 +2469,7 @@
             "text": "To make a payment safe, send a unique key with it. If the server has seen the key, it returns the first result and charges nothing.",
             "code": [
               "POST /charge",
-              "Idempotency-Key: order-5512"
+              "Idempotency-Key: payment-5512"
             ]
           },
           {
@@ -2499,10 +2519,10 @@
           {
             "text": "Wait longer after each try. This gives the other service time to recover.",
             "code": [
-              "try 1: wait 1 s",
-              "try 2: wait 2 s",
-              "try 3: wait 4 s",
-              "then give up"
+              "try 1 fails: wait 1 s",
+              "try 2 fails: wait 2 s",
+              "try 3 fails: wait 4 s",
+              "try 4 fails: give up"
             ]
           },
           {
@@ -2601,7 +2621,7 @@
             "text": "After a pause, it lets one call through to see if the service works again."
           },
           {
-            "text": "Pick a timeout close to the normal time. If answers normally take 0.1 seconds, 30 seconds is far too long."
+            "text": "Pick a timeout a bit above the slowest normal answers. If most take 0.1 seconds, 30 seconds is far too long."
           }
         ]
       }
@@ -2621,6 +2641,10 @@
         {
           "label": "MDN: HTTP response status codes",
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        },
+        {
+          "label": "OWASP API4:2023 Unrestricted Resource Consumption",
+          "url": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/"
         }
       ],
       "payload": {
@@ -2852,8 +2876,8 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "MDN: HTTP response status codes",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+          "label": "MDN: 429 Too Many Requests",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
         }
       ],
       "explanation": "It says what happened and when to come back. A polite client will wait.",

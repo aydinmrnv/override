@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s19",
-  "version": 2,
+  "version": 3,
   "tracks": [],
   "units": [
     {
@@ -510,7 +510,7 @@
           "url": "https://code.claude.com/docs/en/costs"
         }
       ],
-      "explanation": "Tell it the job, what to send back, and what not to touch. It knows nothing else.",
+      "explanation": "Tell it the job, what to send back, and what not to touch. It has not seen your chat.",
       "payload": {
         "prompt": "One helper checks pages 1 to 6. Pick the lines it needs.",
         "unit": "lines",
@@ -772,7 +772,7 @@
             "choices": [
               {
                 "text": "Save the steps as a skill called \"release\".",
-                "reply": "From now on: /release. All 12, every time."
+                "reply": "From now on: /release. All 12 steps are in it, in order."
               },
               {
                 "text": "Paste them again.",
@@ -803,8 +803,8 @@
           "url": "https://code.claude.com/docs/en/sub-agents"
         },
         {
-          "label": "Claude Code Docs: Manage costs",
-          "url": "https://code.claude.com/docs/en/costs"
+          "label": "Claude Code Docs: Best practices",
+          "url": "https://code.claude.com/docs/en/best-practices"
         }
       ],
       "explanation": "Check a helper like you check any agent: ask for the evidence.",
@@ -907,6 +907,10 @@
         {
           "label": "Claude Code Docs: Best practices",
           "url": "https://code.claude.com/docs/en/best-practices"
+        },
+        {
+          "label": "Simon Willison: Embracing the parallel coding agent lifestyle",
+          "url": "https://simonwillison.net/2025/Oct/5/parallel-coding-agents/"
         }
       ],
       "explanation": "The limit is not how many agents you can start. It is how much you can check.",
@@ -1381,7 +1385,7 @@
           "url": "https://code.claude.com/docs/en/hooks-guide"
         }
       ],
-      "explanation": "\"Always\" and \"after every\" are signs of a hook. Code does not forget.",
+      "explanation": "An action that must run at a set moment, like \"after every edit\", needs a hook. Code does not forget.",
       "payload": {
         "mode": "find",
         "prompt": "\"Run the formatter after every edit.\" Tap the place that makes this happen every time.",
@@ -2187,7 +2191,7 @@
           "url": "https://code.claude.com/docs/en/mcp"
         }
       ],
-      "explanation": "Helper C ran out of time, so a third of the site is unchecked.",
+      "explanation": "Helper C ran out of time, so its part of the work may be unchecked.",
       "payload": {
         "task": "What did the helpers report?",
         "source": [
@@ -2240,7 +2244,7 @@
         "hallucinationType": "unsupported-by-source",
         "ai": {
           "claim": "Full sweep, whole site.",
-          "caughtLine": "Two thirds of a sweep."
+          "caughtLine": "One helper never got to the end."
         }
       }
     },
@@ -2405,7 +2409,7 @@
             "text": "Checking 30 pages splits well: each page stands alone. Following one bug through 3 files does not, because each step depends on the last."
           },
           {
-            "text": "A helper knows only what you tell it. Give it the job, the limits, and what to send back.",
+            "text": "A helper does not see your chat. Give it the job, the limits, and what to send back.",
             "note": {
               "label": "Task for one helper",
               "text": "Check every link on pages 1 to 6. Do not change any page. Report: page, link, error code."
@@ -2432,6 +2436,10 @@
         {
           "label": "Claude Code Docs: Best practices",
           "url": "https://code.claude.com/docs/en/best-practices"
+        },
+        {
+          "label": "Simon Willison: Embracing the parallel coding agent lifestyle",
+          "url": "https://simonwillison.net/2025/Oct/5/parallel-coding-agents/"
         }
       ],
       "payload": {
@@ -2472,7 +2480,7 @@
             }
           },
           {
-            "text": "Choose jobs that touch different files. Two agents on the same file will create conflicts."
+            "text": "Choose jobs that touch different files. Two agents on the same file can create conflicts."
           },
           {
             "text": "Do not start more agents than you can review."
@@ -2695,7 +2703,7 @@
           "url": "https://code.claude.com/docs/en/best-practices"
         }
       ],
-      "explanation": "They touch different files. Every overlap comes back as a merge conflict.",
+      "explanation": "They touch different files. Two jobs that change the same lines end in a merge conflict.",
       "payload": {
         "prompt": "Tap the two jobs that can safely run at the same time.",
         "spans": [

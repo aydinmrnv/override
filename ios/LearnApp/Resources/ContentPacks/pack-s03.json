@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s03",
-  "version": 7,
+  "version": 8,
   "tracks": [],
   "units": [
     {
@@ -429,8 +429,8 @@
           },
           {
             "id": "i5",
-            "title": "The whole server log from today",
-            "detail": "40,000 lines, trimmed",
+            "title": "A big part of today's server log",
+            "detail": "Cut down from 40,000 lines",
             "cost": 7000,
             "keep": "cut",
             "why": "Nearly fills the window, and most of it is noise."
@@ -771,7 +771,7 @@
               },
               {
                 "text": "You should remember this. We talked about it for two hours yesterday.",
-                "reply": "It does not. A new session starts empty."
+                "reply": "It does not. A new session does not load yesterday's chat."
               },
               {
                 "text": "Continue where we left off.",
@@ -874,7 +874,7 @@
               },
               {
                 "text": "All 9,000 lines, so that nothing gets lost.",
-                "reply": "8,990 lines say \"ok\". They all take up room."
+                "reply": "The other 8,988 lines say \"ok\". They all take up room."
               }
             ],
             "answerIndex": 0
@@ -1336,9 +1336,9 @@
         "items": [
           "Read the progress notes",
           "Check that the app still works",
-          "Pick one open item",
+          "Build one open item",
           "Update the notes and commit",
-          "Finish it and test it"
+          "Test that item"
         ],
         "correctOrder": [
           0,
@@ -1366,7 +1366,7 @@
       "explanation": "One noisy command can add more text than your whole conversation.",
       "payload": {
         "mode": "find",
-        "prompt": "All of these fill the context window. Tap the one that grows each time the agent runs a command.",
+        "prompt": "Three things feed the context window. Tap the one of the three that grows with every command the agent runs.",
         "nodes": [
           {
             "id": "rules",
@@ -1439,7 +1439,7 @@
           "url": "https://code.claude.com/docs/en/best-practices"
         }
       ],
-      "explanation": "Search first, then open one file. It never loaded the other 299.",
+      "explanation": "Search first, then open one file. The rest of the project stayed out of the window.",
       "payload": {
         "mode": "trace",
         "prompt": "You ask \"Why do refunds fail?\" The agent searches, then opens one file. Tap the boxes in order.",
@@ -1658,6 +1658,10 @@
         {
           "label": "Azure Architecture: Retry pattern",
           "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        },
+        {
+          "label": "Azure Architecture: Competing Consumers pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
         }
       ],
       "explanation": "The worker took the order off the queue, hit an error, and told no one.",
@@ -1912,7 +1916,7 @@
             "text": "If something is not in the window, the AI does not know it. It knows programming in general, but not what you did yesterday."
           },
           {
-            "text": "A new chat starts empty. To continue older work, have it read your notes first.",
+            "text": "A new chat does not load the old one. To continue older work, have it read your notes first.",
             "note": {
               "label": "Start of a new chat",
               "text": "Read NOTES.md from yesterday, then do the next open item."
@@ -1989,7 +1993,7 @@
         "body": "An agent can open files, search your project, and read issues by itself. So give it a pointer: a path, a link, or a number.",
         "steps": [
           {
-            "text": "A path is short, and the agent always gets the latest version of the file.",
+            "text": "A path is short, and the agent opens the file as it is right now, not an old copy.",
             "note": {
               "label": "A pointer",
               "text": "Start at src/orders/refund.js."
@@ -2039,7 +2043,7 @@
       ],
       "payload": {
         "title": "Keep notes for long jobs",
-        "body": "A chat has no memory of earlier chats. On a job that takes days, progress has to live somewhere else: in a file.",
+        "body": "A new chat does not load your earlier chats. On a job that takes days, progress has to live somewhere else: in a file.",
         "steps": [
           {
             "text": "Make a list of the work and mark each item.",
@@ -2140,7 +2144,7 @@
       ],
       "payload": {
         "title": "Something is eating orders",
-        "body": "Since Monday, 1 in 50 orders vanishes. The code is spread over 40 files you did not write. The window is not big enough for all of it."
+        "body": "Since Monday, 1 in 50 orders vanishes. The code is spread over 40 files you did not write. Reading all of it would bury the line that matters."
       }
     },
     {

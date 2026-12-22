@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s17",
-  "version": 2,
+  "version": 3,
   "tracks": [],
   "units": [
     {
@@ -468,7 +468,7 @@
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
         }
       ],
-      "explanation": "Facts and one exact case. Leave your theories out, or mark them as guesses.",
+      "explanation": "Facts and one exact case. Leave your theories out, so it follows the facts.",
       "payload": {
         "prompt": "You report this bug in a new session. Pick the lines that help.",
         "unit": "lines",
@@ -1036,6 +1036,10 @@
         {
           "label": "Claude Code Docs: Automate actions with hooks",
           "url": "https://code.claude.com/docs/en/hooks-guide"
+        },
+        {
+          "label": "Martin Fowler: Continuous Integration",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
         }
       ],
       "explanation": "Each bug that slips through pays for one new test.",
@@ -1115,7 +1119,7 @@
             "agent": [
               {
                 "kind": "output",
-                "text": "220 tests, 3 failing: refunds"
+                "text": "220 tests, 6 failing: refunds"
               },
               {
                 "kind": "says",
@@ -1226,7 +1230,7 @@
       ],
       "explanation": "A skipped test did not run, so it says nothing about the cart.",
       "payload": {
-        "prompt": "Why is \"every cart test ran and passed\" not true?",
+        "prompt": "The log says \"cart: 8 passed, 1 skipped\". Why is \"every cart test ran and passed\" not true?",
         "options": [
           "One cart test was skipped, so it never ran",
           "Only the login tests were run",
@@ -1257,7 +1261,7 @@
       "payload": {
         "prompt": "You get a bug report. Put the steps in order.",
         "items": [
-          "Keep a test for it",
+          "See its test pass, and keep that test",
           "Shrink it to the smallest case",
           "Make it happen yourself",
           "Find the cause",
@@ -1288,6 +1292,10 @@
         {
           "label": "Claude Code Docs: Automate actions with hooks",
           "url": "https://code.claude.com/docs/en/hooks-guide"
+        },
+        {
+          "label": "Martin Fowler: Continuous Integration",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
         }
       ],
       "explanation": "Cheap checks first, so slow ones and people only see what already passed.",
@@ -1564,6 +1572,10 @@
         {
           "label": "Claude Code Docs: Automate actions with hooks",
           "url": "https://code.claude.com/docs/en/hooks-guide"
+        },
+        {
+          "label": "Martin Fowler: Continuous Integration",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
         }
       ],
       "explanation": "A check nobody has to remember is the one that always runs.",
@@ -1715,7 +1727,7 @@
             "id": "s",
             "kind": "server",
             "label": "API",
-            "detail": "sends 100"
+            "detail": "sends $100.00"
           },
           {
             "id": "p",
@@ -2302,6 +2314,10 @@
         {
           "label": "Claude Code Docs: Best practices",
           "url": "https://code.claude.com/docs/en/best-practices"
+        },
+        {
+          "label": "Martin Fowler: Continuous Integration",
+          "url": "https://martinfowler.com/articles/continuousIntegration.html"
         }
       ],
       "payload": {
@@ -2309,7 +2325,7 @@
         "body": "People forget to run tests, and so do agents. A computer can run them on every change. This is called CI, short for continuous integration.",
         "steps": [
           {
-            "text": "You propose a change. CI runs the checks. Only a change that passes can go live.",
+            "text": "You propose a change. CI runs the checks. Set it up so that only a change that passes can go live.",
             "flow": {
               "items": [
                 "Your change",
@@ -2384,7 +2400,7 @@
       ],
       "explanation": "With no items this is 0 divided by 0, which is NaN. Handle the empty cart first.",
       "payload": {
-        "prompt": "The total of an empty cart shows \"NaN\". Tap the line that causes it.",
+        "prompt": "The average price in an empty cart shows \"NaN\". Tap the line that causes it.",
         "code": [
           "function average(items) {",
           "  let sum = 0;",
@@ -2464,7 +2480,7 @@
           "url": "https://code.claude.com/docs/en/best-practices"
         }
       ],
-      "explanation": "A file with the right number of rows can't come from a broken export.",
+      "explanation": "You can open the file and count the rows. The other three are only words.",
       "payload": {
         "prompt": "\"The export works.\" Tap the best proof.",
         "spans": [
