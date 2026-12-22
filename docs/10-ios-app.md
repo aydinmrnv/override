@@ -71,7 +71,7 @@ The full screen-by-screen spec (layout, states, copy, events, accessibility) is 
 ### Onboarding (goal: catch a real AI mistake within 60 seconds)
 1. Welcome: one line ("The AI answers. You catch what it made up."), with `Brand.tagline` under it.
 2. **Immediately** a first Spot the Hallucination (Find mode, very easy, no hearts). Win it.
-3. Quick questions: how often you use AI (every day / a few times a week / now and then / hardly ever), what you use it for most (work / school / writing / coding / everyday stuff), daily goal (1, 2, or 3 lessons). The first two change example wording only, never the path (no placement at launch).
+3. Plan questions: what you have built, how you use AI to write code, what you want most, what you already know, then the daily goal (1, 2, or 3 lessons). They decide the learner's plan (`04-curriculum.md`, Tailored plans), shown on the "Your plan" page.
 4. Notification permission (with a clear reason: streak reminders, the Daily Catch).
 5. Sign in with Apple (skippable: continue as guest).
 6. Paywall with trial (skippable, "Continue for free" clearly visible).

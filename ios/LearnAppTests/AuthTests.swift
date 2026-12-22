@@ -109,6 +109,19 @@ struct AuthServiceTests {
         #expect(transport.requests.isEmpty)
     }
 
+    @Test func thePlanComesFromTheAccount() async throws {
+        let plan = LearningPlan(
+            answers: PlanAnswers(experience: .somethingSmall, aiUse: .chat, goal: .buildApp), units: [.init(unitId: "s01")]
+        )
+        let json = try #require(String(data: JSONEncoder().encode(plan), encoding: .utf8))
+        let transport = StubTransport()
+        let (auth, _) = makeService(stored: session(), transport: transport)
+        // No answer from the server: no plan, and no error.
+        #expect(await auth.fetchPlan() == nil)
+        transport.on("GET /functions/v1/me", .init(status: 200, body: #"{"profile":{"id":"x","learningPlan":"# + json + "}}"))
+        #expect(await auth.fetchPlan() == plan)
+    }
+
     @Test func startOfflineStaysLocal() async {
         let transport = StubTransport()
         transport.goOffline()

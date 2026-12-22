@@ -23,6 +23,11 @@ struct PathNodeView: View {
                         .multilineTextAlignment(.center)
                         .lineLimit(3)
                 }
+                if node.isOptional {
+                    Text("Optional")
+                        .font(LearnFont.caption)
+                        .foregroundStyle(LearnColor.textSecondary)
+                }
             }
             .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget)
             .contentShape(Rectangle())
@@ -113,7 +118,8 @@ struct PathNodeView: View {
         }
         switch node.kind {
         case .lesson(let number):
-            return Text("Lesson \(number), \(node.title), \(state)")
+            let label = Text("Lesson \(number), \(node.title), \(state)")
+            return node.isOptional ? Text("\(label), optional") : label
         case .checkpoint:
             return Text("Checkpoint, \(state)")
         case .boss:

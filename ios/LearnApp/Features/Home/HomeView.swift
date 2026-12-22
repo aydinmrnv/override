@@ -4,11 +4,10 @@ import SwiftUI
 
 /// Learn tab: the learning path (docs/19-screens.md, S8).
 struct HomeView: View {
-    private static let library = ContentLibrary.installed()
-
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
     @Environment(ProgressStore.self) private var progressStore: ProgressStore?
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
+    @Environment(PlanStore.self) private var planStore: PlanStore?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @State private var launch: LessonLaunch?
@@ -71,7 +70,7 @@ struct HomeView: View {
             .fullScreenCover(item: $launch) { launch in
                 LessonRunnerView(
                     lessonId: launch.lessonId,
-                    library: Self.library,
+                    library: AppContent.library,
                     mode: launch.mode,
                     heartsStore: heartsStore,
                     progressStore: progressStore,
@@ -106,18 +105,20 @@ struct HomeView: View {
 
     private var path: PathModel {
         PathModel(
-            library: Self.library,
+            library: AppContent.library,
             completedLessonIds: progressStore?.completedLessonIds ?? [],
             isPaid: purchases?.isPaid ?? false,
             // Early access ends on the learner's own calendar day (DebugClock for testers).
-            today: Models.Unit.day(of: DebugClock.now())
+            today: Models.Unit.day(of: DebugClock.now()),
+            plan: planStore?.plan,
+            topics: planStore?.topics ?? [:]
         )
     }
 
     /// "Practice without hearts": the most recent completed lesson in review mode.
     private var practiceLaunch: LessonLaunch? {
         LessonLaunchRule.practice(mostRecentCompletedLessonId: progressStore?.mostRecentCompletedLessonId)
-            .flatMap { Self.library.lessons[$0.lessonId] == nil ? nil : $0 }
+            .flatMap { AppContent.library.lessons[$0.lessonId] == nil ? nil : $0 }
     }
 
     /// Start with 0 hearts opens `OutOfHeartsSheet` instead of the lesson (S9). Replay never

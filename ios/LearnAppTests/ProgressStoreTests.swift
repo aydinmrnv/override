@@ -84,9 +84,13 @@ struct ProgressStoreTests {
                     checkpointLessonId: "u02-cp", bossLessonId: "u02-boss"),
     ]
 
+    private func path(_ units: [Models.Unit]) -> [PathOrder.Entry] {
+        units.map { PathOrder.Entry(unit: $0, isInPlan: true, topic: nil, optionalLessonIds: []) }
+    }
+
     @Test func restoresAnAccountsProgress() throws {
         let store = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
-        #expect(store.restore(snapshot(["u01-l01"]), units: units))
+        #expect(store.restore(snapshot(["u01-l01"]), path: path(units)))
         #expect(store.completedLessonIds == ["u01-l01"])
         #expect(store.totalXP == 200)
         #expect(store.streakDays == 3)
@@ -98,25 +102,39 @@ struct ProgressStoreTests {
 
     @Test func aRestoredCheckpointMarksEverythingBeforeIt() throws {
         let store = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
-        #expect(store.restore(snapshot(["u02-cp"]), units: units))
+        #expect(store.restore(snapshot(["u02-cp"]), path: path(units)))
         #expect(store.completedLessonIds == ["u01-l01", "u01-l02", "u01-cp", "u02-l01", "u02-l02", "u02-cp"])
         #expect(store.mostRecentCompletedLessonId == nil)
     }
 
     @Test func aRestoredCheckpointFollowsPathOrderNotIds() throws {
         let store = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
-        #expect(store.restore(snapshot(["u02-cp"]), units: units.reversed()))
+        #expect(store.restore(snapshot(["u02-cp"]), path: path(units.reversed())))
         #expect(store.completedLessonIds == ["u02-l01", "u02-l02", "u02-cp"])
+    }
+
+    @Test func aRestoredCheckpointFollowsThePlan() throws {
+        let entries = [
+            PathOrder.Entry(unit: units[1], isInPlan: true, topic: nil, optionalLessonIds: ["u02-l01"]),
+            PathOrder.Entry(unit: units[0], isInPlan: false, topic: .web, optionalLessonIds: []),
+        ]
+        let inPlan = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
+        #expect(inPlan.restore(snapshot(["u02-cp"]), path: entries))
+        #expect(inPlan.completedLessonIds == ["u02-l02", "u02-cp"])
+        // Outside the plan a checkpoint says nothing about the plan's units.
+        let outside = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
+        #expect(outside.restore(snapshot(["u01-cp"]), path: entries))
+        #expect(outside.completedLessonIds == ["u01-l01", "u01-l02", "u01-cp"])
     }
 
     @Test func restoreNeverAddsToADeviceWithProgress() throws {
         let store = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
         complete(store, xp: 30)
-        #expect(!store.restore(snapshot(["u01-l02"]), units: units))
+        #expect(!store.restore(snapshot(["u01-l02"]), path: path(units)))
         #expect(store.completedLessonIds == ["u01-l01"])
         #expect(store.totalXP == 30)
         let empty = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
-        #expect(!empty.restore(snapshot([]), units: units))
+        #expect(!empty.restore(snapshot([]), path: path(units)))
     }
 
     @Test func snapshotDecodesTheServerShape() throws {

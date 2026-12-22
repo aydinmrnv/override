@@ -25,7 +25,7 @@ final class OnboardingUITests: XCTestCase {
         add(attachment)
     }
 
-    /// Plays the first puzzle and the first two questions, and keeps screenshots, scrolled ones
+    /// Plays the first puzzle, answers every question, reaches the plan page, and keeps screenshots, scrolled ones
     /// included, so the progress bar and the result can be looked at.
     private func runOnboarding(largestText: Bool) {
         let suffix = largestText ? "largest" : "default"
@@ -47,7 +47,10 @@ final class OnboardingUITests: XCTestCase {
         keepScreenshot(app, name: "onboarding-puzzle-correct-scrolled-\(suffix)")
         app.buttons["Continue"].tap()
 
-        for (index, answer) in ["Every day", "My own app or side project"].enumerated() {
+        for (index, answer) in [
+            "Something small, for myself or a course", "I copy code from a chat, like ChatGPT or Claude",
+            "Build and launch my own app", "What happens when a browser loads a page", "2 lessons a day (about 10 min)",
+        ].enumerated() {
             let option = app.buttons[answer]
             XCTAssertTrue(option.waitForExistence(timeout: 5))
             XCTAssertEqual(app.progressIndicators.firstMatch.frame.midY, barY, accuracy: 1, "The progress bar moved")
@@ -55,6 +58,10 @@ final class OnboardingUITests: XCTestCase {
             keepScreenshot(app, name: "onboarding-question-\(index + 1)-\(suffix)")
             app.buttons["Continue"].tap()
         }
+        XCTAssertTrue(app.staticTexts["Your plan"].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "onboarding-plan-\(suffix)")
+        app.swipeUp()
+        keepScreenshot(app, name: "onboarding-plan-scrolled-\(suffix)")
         app.terminate()
     }
 
@@ -85,11 +92,24 @@ final class OnboardingUITests: XCTestCase {
         runOnboarding(largestText: true)
     }
 
+    /// Waits (5 seconds at most) until `element` has the same place twice in a row.
+    private func waitUntilStill(_ element: XCUIElement) {
+        var last = element.frame
+        for _ in 0..<10 {
+            Thread.sleep(forTimeInterval: 0.5)
+            let frame = element.frame
+            if frame == last { return }
+            last = frame
+        }
+    }
+
     /// The first lesson's card opens on its own when onboarding ends, and only once (S7).
     func testFirstLessonCardOpensAfterOnboarding() {
         let app = launch(["-UITestFinishOnboarding"], largestText: false)
         let start = app.buttons["Start"]
         XCTAssertTrue(start.waitForExistence(timeout: 10))
+        // The card counts as there while it still opens, and a tap beside it is then ignored.
+        waitUntilStill(start)
         keepScreenshot(app, name: "path-after-onboarding")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
         XCTAssertTrue(start.waitForNonExistence(timeout: 5))

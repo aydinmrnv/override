@@ -21,6 +21,7 @@ function plans(): Plans {
       a: { topic: "web", needs: [], levels: { "a-1": 1, "a-2": 2 } },
       b: { topic: "data", needs: ["a"], levels: { "b-1": 1 } },
     },
+    fromZeroUnitIds: [],
     templates: [
       template("buildApp"),
       template("codeWithAgents"),
@@ -64,6 +65,15 @@ describe("plan tags and templates", () => {
     const p = plans();
     p.templates[0]!.unitIds = ["b", "a"];
     expect(planProblems(p, UNITS)).toContain("template buildApp (full): b needs a before it");
+  });
+
+  it("checks the units that start a beginner's plan", () => {
+    const p = plans();
+    p.fromZeroUnitIds = ["b", "gone"];
+    const problems = planProblems(p, UNITS);
+    expect(problems).toContain("fromZeroUnitIds: b needs a before it");
+    expect(problems).toContain("fromZeroUnitIds has gone, which does not exist");
+    expect(problems).toContain("template buildApp has b, which fromZeroUnitIds already adds");
   });
 
   it("checks the starter version too, where experienced units are left out", () => {

@@ -506,6 +506,34 @@ final class AccessibilityAuditTests: XCTestCase {
         app.terminate()
     }
 
+    /// The path of a learner with a plan: an optional lesson, then "More to learn" with a unit
+    /// that opens.
+    private func runPlanPath(largestText: Bool) {
+        let size = largestText ? "largest text" : "default text"
+        let suffix = largestText ? "largest" : "default"
+        let app = launch(["-UITestSkipOnboarding", "-UITestPlan"], largestText: largestText)
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
+
+        XCTAssertTrue(tapPathNode(app, label: "available, optional"))
+        XCTAssertTrue(app.staticTexts["Optional. Your plan works without it."].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "path-optional-card-\(suffix)")
+        app.terminate()
+
+        app.launch()
+        XCTAssertTrue(tapPathNode(app, label: "Show lessons of unit 2"))
+        XCTAssertTrue(app.buttons["Hide lessons of unit 2"].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "path-more-\(suffix)")
+        app.terminate()
+
+        // Audited on their own, at the top of a screen: the audit changes the text size, and on the
+        // path the rows above then push these away, which it reports as text that doesn't grow.
+        let rows = launch(["-UITestScreen", "path-more"], largestText: largestText)
+        XCTAssertTrue(rows.staticTexts["More to learn"].waitForExistence(timeout: 10))
+        keepScreenshot(rows, name: "path-more-rows-\(suffix)")
+        audit(rows, screen: "More to learn, \(size)")
+        rows.terminate()
+    }
+
     /// Scrolls the path until a node whose label contains `label` is clear of the bars, and taps it.
     private func tapPathNode(_ app: XCUIApplication, label: String) -> Bool {
         let node = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
@@ -544,6 +572,14 @@ final class AccessibilityAuditTests: XCTestCase {
 
     func testPathCardsLargestTextSize() {
         runPathCards(largestText: true)
+    }
+
+    func testPlanPathDefaultTextSize() {
+        runPlanPath(largestText: false)
+    }
+
+    func testPlanPathLargestTextSize() {
+        runPlanPath(largestText: true)
     }
 
     func testHandsOnExercisesDefaultTextSize() {

@@ -4,10 +4,13 @@ import SwiftUI
 
 /// "Unit 3", the unit title, and progress ("2 of 6") above the unit's nodes (S8). A header
 /// for VoiceOver, so the rotor can move unit by unit. "Guides" lists the published guides the
-/// unit is built on.
+/// unit is built on. A unit under "More to learn" also has a button that shows its lessons.
 struct PathUnitHeader: View {
     let unit: PathModel.UnitSection
+    /// Whether the unit's lessons show, or nil when they always do.
+    var isExpanded: Bool?
 
+    @Environment(PathActions.self) private var actions: PathActions?
     @State private var showsGuides = false
 
     var body: some View {
@@ -31,7 +34,8 @@ struct PathUnitHeader: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityText)
             .accessibilityAddTraits(.isHeader)
-            if !unit.guides.isEmpty {
+            if let isExpanded { lessonsButton(isExpanded: isExpanded) }
+            if !unit.guides.isEmpty, isExpanded != false {
                 guidesButton
             }
         }
@@ -41,6 +45,24 @@ struct PathUnitHeader: View {
         .sheet(isPresented: $showsGuides) {
             UnitGuidesView(title: unit.title, guides: unit.guides)
         }
+    }
+
+    private func lessonsButton(isExpanded: Bool) -> some View {
+        Button {
+            actions?.onToggleUnit(unit.id)
+        } label: {
+            Label {
+                isExpanded ? Text("Hide lessons") : Text("Show lessons")
+            } icon: {
+                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+            }
+                .font(LearnFont.callout)
+                .foregroundStyle(LearnColor.accent)
+                .frame(minHeight: Size.minTouchTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isExpanded ? Text("Hide lessons of unit \(unit.number)") : Text("Show lessons of unit \(unit.number)"))
     }
 
     private var guidesButton: some View {
