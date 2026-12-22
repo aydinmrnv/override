@@ -1,0 +1,162 @@
+{
+  "id": "tc_s33_0002",
+  "type": "teachCard",
+  "unitId": "s33",
+  "concepts": [
+    "text-normalization"
+  ],
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Full Text Search, Introduction",
+      "url": "https://www.postgresql.org/docs/current/textsearch-intro.html"
+    },
+    {
+      "label": "PostgreSQL Docs: pg_trgm",
+      "url": "https://www.postgresql.org/docs/current/pgtrgm.html"
+    },
+    {
+      "label": "Elastic Docs: Stemming",
+      "url": "https://www.elastic.co/docs/manage-data/data-store/text-analysis/stemming"
+    }
+  ],
+  "payload": {
+    "title": "One word, many spellings",
+    "body": "A repair site has a guide called \"Repairing BIKES\". A visitor types \"bike repair\". To a computer these are different words, so the text must be cleaned first.",
+    "steps": [
+      {
+        "text": "Step 1: make all letters lowercase. Step 2: cut the endings, so that repairs, repaired, and repairing all become \"repair\". This is called stemming.",
+        "flow": {
+          "items": [
+            "Repairing BIKES",
+            "repairing bikes",
+            "repair bike"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "The guide and the search must go through the same steps. Then both arrive at the same words.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "g",
+              "kind": "file",
+              "label": "Guide",
+              "detail": "Repairing BIKES"
+            },
+            {
+              "id": "q",
+              "kind": "client",
+              "label": "Visitor",
+              "detail": "bike repair"
+            },
+            {
+              "id": "a",
+              "kind": "worker",
+              "label": "Lowercase + stem"
+            },
+            {
+              "id": "b",
+              "kind": "worker",
+              "label": "Lowercase + stem"
+            },
+            {
+              "id": "i",
+              "kind": "folder",
+              "label": "Index",
+              "detail": "repair, bike"
+            }
+          ],
+          "rows": [
+            [
+              "g",
+              "q"
+            ],
+            [
+              "a",
+              "b"
+            ],
+            [
+              "i"
+            ]
+          ],
+          "links": [
+            {
+              "from": "g",
+              "to": "a"
+            },
+            {
+              "from": "q",
+              "to": "b"
+            },
+            {
+              "from": "a",
+              "to": "i"
+            },
+            {
+              "from": "b",
+              "to": "i"
+            }
+          ],
+          "active": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      {
+        "text": "Stemming finds more, but it is a rough tool. Here two words with different meanings become the same.",
+        "table": {
+          "columns": [
+            "Word",
+            "After stemming"
+          ],
+          "rows": [
+            [
+              "repairs",
+              "repair"
+            ],
+            [
+              "repaired",
+              "repair"
+            ],
+            [
+              "organs",
+              "organ"
+            ],
+            [
+              "organization",
+              "organ"
+            ]
+          ]
+        },
+        "highlight": [
+          2,
+          3
+        ]
+      },
+      {
+        "text": "Stemming does not fix typos. For those, cut words into pieces of 3 letters and count the pieces that two words share.",
+        "table": {
+          "columns": [
+            "Word",
+            "Pieces of 3 letters"
+          ],
+          "rows": [
+            [
+              "password",
+              "pas ass ssw swo wor ord"
+            ],
+            [
+              "pasword",
+              "pas asw swo wor ord"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Here 4 pieces are the same: pas, swo, wor, ord. The word in your index that shares the most is a good guess for \"Did you mean password?\""
+      }
+    ]
+  }
+}

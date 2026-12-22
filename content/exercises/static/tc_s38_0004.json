@@ -1,0 +1,140 @@
+{
+  "id": "tc_s38_0004",
+  "type": "teachCard",
+  "unitId": "s38",
+  "concepts": [
+    "page-state"
+  ],
+  "basedOn": [
+    {
+      "label": "React Docs: Choosing the State Structure",
+      "url": "https://react.dev/learn/choosing-the-state-structure"
+    },
+    {
+      "label": "MDN: URLSearchParams",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams"
+    },
+    {
+      "label": "MDN: localStorage",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage"
+    },
+    {
+      "label": "Next.js Docs: Adding Search and Pagination",
+      "url": "https://nextjs.org/learn/dashboard-app/adding-search-and-pagination"
+    }
+  ],
+  "payload": {
+    "title": "Three homes for what the app remembers",
+    "body": "State is everything an app remembers right now: the filter you chose, an open menu, your saved homes. Each piece needs one right place.",
+    "steps": [
+      {
+        "text": "In the URL, the address of the page. After the question mark come names and values. A link to this page shows the same search to someone else.",
+        "code": [
+          "/homes?city=Oslo&rooms=2"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "In the page: memory that is gone after a reload. Good for small things such as an open menu.",
+        "table": {
+          "columns": [
+            "State",
+            "Reload",
+            "Other phone"
+          ],
+          "rows": [
+            [
+              "Open menu",
+              "gone",
+              "no"
+            ],
+            [
+              "Filter in URL",
+              "stays",
+              "with the link"
+            ],
+            [
+              "Saved homes on server",
+              "stays",
+              "after login"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "On the server: what must last and follow the user to every device, such as saved homes.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "client",
+              "label": "Ana's phone"
+            },
+            {
+              "id": "l",
+              "kind": "client",
+              "label": "Ana's laptop"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Server"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Saved homes"
+            }
+          ],
+          "rows": [
+            [
+              "p",
+              "l"
+            ],
+            [
+              "s"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "s"
+            },
+            {
+              "from": "l",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "Do not store what you can work out. If you store the list and also the number of items, the two can disagree.",
+        "code": [
+          "homes = [a, b, c]",
+          "// wrong now",
+          "count = 2",
+          "// fits",
+          "count = homes.length"
+        ],
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Browsers also have localStorage. It stays after a reload, but only in this browser on this device."
+      }
+    ]
+  }
+}

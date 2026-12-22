@@ -1,0 +1,69 @@
+{
+  "id": "drv_s29_0005",
+  "type": "driveAgent",
+  "unitId": "s29",
+  "concepts": [
+    "offline-first"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Android Developers: Build an offline-first app",
+      "url": "https://developer.android.com/topic/architecture/data-layer/offline-first"
+    }
+  ],
+  "explanation": "Save locally first. For counts, send the change, so that two offline phones can both be right.",
+  "payload": {
+    "task": "Rangers use the first version of the app in the forest.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "\"Save\" sends the note to the server and waits for the answer. With no signal, it shows an error."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Save on the phone first, then put it in the outbox.",
+            "reply": "\"Saved\" appears at once. The server gets the note at the gate."
+          },
+          {
+            "text": "Tell the rangers to write on paper first.",
+            "reply": "They do. After a week nobody opens the app."
+          },
+          {
+            "text": "Try again every second until there is a signal.",
+            "reply": "The ranger looks at a spinner for hours, and the battery is empty by noon."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "count before: 12\nAna: +3, sends \"15\"\nBen: +2, sends \"14\"\ncount now: 14"
+          }
+        ],
+        "question": "The right number is 17. What do you ask for?",
+        "choices": [
+          {
+            "text": "Send \"+3\" and \"+2\", not the new total.",
+            "reply": "The server adds both: 12 + 3 + 2 = 17."
+          },
+          {
+            "text": "Let the phone that syncs first win.",
+            "reply": "Then the count is 15. The 2 birds of Ben are missing."
+          },
+          {
+            "text": "Let the bigger number win.",
+            "reply": "Then the count is 15. The 2 birds of Ben are missing."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

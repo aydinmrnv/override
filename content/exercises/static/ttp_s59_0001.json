@@ -1,0 +1,52 @@
+{
+  "id": "ttp_s59_0001",
+  "type": "tapThePart",
+  "unitId": "s59",
+  "concepts": [
+    "chunking"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Chunk large documents for RAG",
+      "url": "https://learn.microsoft.com/azure/search/vector-search-how-to-chunk-documents"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    }
+  ],
+  "explanation": "It names the plan and the price. The other chunks need text that was cut away.",
+  "payload": {
+    "prompt": "A member asks: \"What does the student plan cost?\" Tap the chunk that answers this without any other text.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "\"It costs 19 euros a month.\"",
+        "role": "source"
+      },
+      {
+        "id": "s2",
+        "text": "\"The price above is for students.\"",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "\"Student plan: 19 euros a month.\"",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "\"See the table for this plan.\"",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s3"
+    ],
+    "allowsMultiple": false
+  }
+}

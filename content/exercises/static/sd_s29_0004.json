@@ -1,0 +1,150 @@
+{
+  "id": "sd_s29_0004",
+  "type": "systemDesign",
+  "unitId": "s29",
+  "concepts": [
+    "chunked-upload"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "AWS Docs: Multipart upload overview",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+    }
+  ],
+  "explanation": "Unfinished uploads take up space. A daily job with a clear age limit removes them.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Students upload films to a school site. Finish the design.",
+    "facts": [
+      "Films are up to 4 GB",
+      "Some students never finish an upload"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Student app",
+        "detail": "cuts film into parts"
+      },
+      {
+        "id": "s1",
+        "label": "Takes the parts",
+        "accepted": [
+          "obj"
+        ],
+        "ifWrong": "The parts have no place to wait for the others.",
+        "ifWrongBy": [
+          {
+            "component": "job",
+            "note": "It deletes old parts. It does not store new ones."
+          },
+          {
+            "component": "c",
+            "note": "A cache may drop part 12 while part 300 is still on its way."
+          },
+          {
+            "component": "lb",
+            "note": "It passes requests on. It does not keep parts."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Once a day",
+        "accepted": [
+          "job"
+        ],
+        "ifWrong": "Parts of films nobody finished stay, and cost money every month.",
+        "ifWrongBy": [
+          {
+            "component": "obj",
+            "note": "That is the place where the parts are. Something has to remove the old ones."
+          },
+          {
+            "component": "c",
+            "note": "A cache would not remove anything from the storage."
+          },
+          {
+            "component": "lb",
+            "note": "It spreads requests. It does not delete old parts."
+          }
+        ]
+      },
+      {
+        "id": "u",
+        "kind": "user",
+        "label": "School admin",
+        "detail": "pays for the space"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "u"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s2",
+        "to": "s1"
+      },
+      {
+        "from": "s2",
+        "to": "u"
+      }
+    ],
+    "components": [
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "c",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "obj",
+        "kind": "storage",
+        "label": "Object storage"
+      },
+      {
+        "id": "job",
+        "kind": "worker",
+        "label": "Cleanup job"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Sends 200 of 400 parts, then gives up"
+      },
+      {
+        "node": "s1",
+        "note": "Keeps the 200 parts"
+      },
+      {
+        "node": "s2",
+        "note": "Finds parts older than 7 days, deletes them"
+      },
+      {
+        "node": "u",
+        "note": "Pays only for real films"
+      }
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "id": "sd_s34_0004",
+  "type": "systemDesign",
+  "unitId": "s34",
+  "concepts": [
+    "restore-test"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Data integrity",
+      "url": "https://sre.google/sre-book/data-integrity/"
+    },
+    {
+      "label": "AWS Well-Architected: Secure your backups",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_backing_up_data_secured_backups_data.html"
+    }
+  ],
+  "explanation": "Three copies in one place can be lost together. One copy behind another login stays.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A thief gets into the main account of the dentist and deletes everything in it. Tap the copy that survives.",
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Thief"
+      },
+      {
+        "id": "m",
+        "kind": "folder",
+        "label": "Main account"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Patient records",
+        "detail": "main account"
+      },
+      {
+        "id": "r",
+        "kind": "replica",
+        "label": "Replica",
+        "detail": "main account"
+      },
+      {
+        "id": "b",
+        "kind": "storage",
+        "label": "Backup A",
+        "detail": "main account"
+      },
+      {
+        "id": "o",
+        "kind": "storage",
+        "label": "Backup B",
+        "detail": "other account"
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "m"
+      ],
+      [
+        "d",
+        "r",
+        "b"
+      ],
+      [
+        "o"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "d"
+      },
+      {
+        "from": "m",
+        "to": "r"
+      },
+      {
+        "from": "m",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "o",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "o"
+    ]
+  }
+}

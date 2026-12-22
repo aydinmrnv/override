@@ -1,0 +1,69 @@
+{
+  "id": "drv_s62_0003",
+  "type": "driveAgent",
+  "unitId": "s62",
+  "concepts": [
+    "least-access"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    }
+  ],
+  "explanation": "Pick the smallest access that does the job. Add more later, when a real task needs it.",
+  "payload": {
+    "task": "A florist wants AI answers to the order emails.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I need access to the mailbox. I will use full access: read, send, delete."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Read access only. It writes drafts in our own app.",
+            "reply": "It can read emails and prepare answers. It cannot send or delete."
+          },
+          {
+            "text": "Full access, but tell it never to delete anything.",
+            "reply": "It follows that most of the time. The access still allows it."
+          },
+          {
+            "text": "Fine. Full access saves us from asking again later.",
+            "reply": "A strange email makes it delete the whole inbox."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "It works. Now the shop wants it to look up orders too. I have the database owner's login here."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Use it, but only until next month.",
+            "reply": "Next month nobody remembers. The strong login stays."
+          },
+          {
+            "text": "Make a new login that can only read orders.",
+            "reply": "Ten minutes of work. Nothing can be changed with it."
+          },
+          {
+            "text": "Use it, we need the feature this week.",
+            "reply": "One wrong query, and the orders for Mother's Day are gone."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "drv_s35_0003",
+  "type": "driveAgent",
+  "unitId": "s35",
+  "concepts": [
+    "tcp-udp"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN Glossary: UDP",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/UDP"
+    },
+    {
+      "label": "MDN Glossary: TCP",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/TCP"
+    }
+  ],
+  "explanation": "Live sound can skip a piece. A saved recording needs all of them.",
+  "payload": {
+    "task": "You build an app for live radio interviews by phone.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "2% of packets lost\nsound arrives up to 3 seconds late"
+          },
+          {
+            "kind": "says",
+            "text": "I send the sound over TCP. Each lost packet is sent again, and later sound waits for it."
+          }
+        ],
+        "question": "The two speakers interrupt each other all the time.",
+        "choices": [
+          {
+            "text": "Send every sound three times over TCP, to be safe.",
+            "reply": "Three times the data, and later sound still waits for lost packets."
+          },
+          {
+            "text": "Use UDP and skip lost pieces.",
+            "reply": "You hear a tiny gap now and then. The two can talk normally."
+          },
+          {
+            "text": "Buy a server with more memory, so that it can send faster.",
+            "reply": "The packets get lost on the way, not in the server."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "files.js  +9 -14"
+          },
+          {
+            "kind": "says",
+            "text": "UDP worked so well that I now send the finished recordings with it too."
+          },
+          {
+            "kind": "output",
+            "text": "show-12.mp3: 7 of 900 packets missing"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Send the whole file again until all 900 packets arrive.",
+            "reply": "Each new try loses other packets. It may take many tries."
+          },
+          {
+            "text": "Send the files over TCP.",
+            "reply": "Lost packets are sent again. The recording is complete."
+          },
+          {
+            "text": "Fine. Seven of 900 is less than one percent.",
+            "reply": "The saved show has holes in it, forever."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

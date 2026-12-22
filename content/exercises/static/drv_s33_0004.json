@@ -1,0 +1,85 @@
+{
+  "id": "drv_s33_0004",
+  "type": "driveAgent",
+  "unitId": "s33",
+  "concepts": [
+    "vector-search"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Vector embeddings",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings"
+    },
+    {
+      "label": "pgvector: Vector similarity search for Postgres",
+      "url": "https://github.com/pgvector/pgvector"
+    },
+    {
+      "label": "MongoDB: Shared embedding spaces",
+      "url": "https://mongodb.com/company/blog/technical/moe-shared-embedding-spaces-how-voyage-4-scales-smarter"
+    }
+  ],
+  "explanation": "Numbers from different models usually cannot be compared. And an approximate index pays off when exact search is too slow.",
+  "payload": {
+    "task": "A new embedding model is available. The agent wants to use it.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "search text -> new model\nfilm vectors: unchanged (old model)"
+          },
+          {
+            "kind": "output",
+            "text": "search: funny dog film\n1. Prison Break-In\n2. Tax Law Today"
+          }
+        ],
+        "question": "What went wrong?",
+        "choices": [
+          {
+            "text": "Show 50 results instead of 2.",
+            "reply": "A longer list in a random order. The dog film may be in place 48."
+          },
+          {
+            "text": "The new model is bad. All its vectors are useless.",
+            "reply": "You have not tested it yet. You compared its numbers with those of another model."
+          },
+          {
+            "text": "Films and searches must use the same model.",
+            "reply": "You make all film vectors again with the new model. Then the numbers can be compared."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "3,000 films\nexact search: 6 ms"
+          },
+          {
+            "kind": "says",
+            "text": "I will add an approximate index to make it faster."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Not needed. Exact search is fast enough here.",
+            "reply": "6 ms, and no close film is missed."
+          },
+          {
+            "text": "Yes. Approximate search gives better results.",
+            "reply": "It is made for speed. It can miss close films that exact search finds."
+          },
+          {
+            "text": "Yes, and delete half of the films as well.",
+            "reply": "Now 1,500 films cannot be found at all."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

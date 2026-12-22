@@ -1,0 +1,85 @@
+{
+  "id": "sd_s42_0004",
+  "type": "systemDesign",
+  "unitId": "s42",
+  "concepts": [
+    "golden-signals"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    }
+  ],
+  "explanation": "Nine of ten requests are missing, which also explains the low saturation. People may not reach the app at all, so test it from outside.",
+  "payload": {
+    "mode": "find",
+    "prompt": "It is Tuesday, 14:00. Compare with last Tuesday at 14:00. Tap the number that shows a problem.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "server",
+        "label": "Podcast app"
+      },
+      {
+        "id": "l",
+        "kind": "item",
+        "label": "Latency",
+        "detail": "230 ms, was 240 ms"
+      },
+      {
+        "id": "t",
+        "kind": "item",
+        "label": "Traffic",
+        "detail": "90 a minute, was 900"
+      },
+      {
+        "id": "e",
+        "kind": "item",
+        "label": "Errors",
+        "detail": "0.2%, was 0.2%"
+      },
+      {
+        "id": "s",
+        "kind": "item",
+        "label": "Saturation",
+        "detail": "11%, was 60%"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "l",
+        "t"
+      ],
+      [
+        "e",
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "l"
+      },
+      {
+        "from": "p",
+        "to": "t"
+      },
+      {
+        "from": "p",
+        "to": "e"
+      },
+      {
+        "from": "p",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "t"
+    ]
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "id": "sd_s38_0010",
+  "type": "systemDesign",
+  "unitId": "s38",
+  "concepts": [
+    "first-view"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "web.dev: Rendering on the Web",
+      "url": "https://web.dev/articles/rendering-on-the-web"
+    },
+    {
+      "label": "web.dev: Optimize Largest Contentful Paint",
+      "url": "https://web.dev/articles/optimize-lcp"
+    }
+  ],
+  "explanation": "Finished HTML shows the text early, and the photo comes next. Reviews and chat can wait.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Start with the white screen. Choose who builds the page and what loads first.",
+    "facts": [
+      "Text and photos are the same for everyone",
+      "The page now arrives empty and is built by a script"
+    ],
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "Buyer's phone"
+      },
+      {
+        "id": "s1",
+        "label": "The page itself",
+        "accepted": [
+          "ready"
+        ],
+        "ifWrong": "The phone still waits for a script before it can show a word.",
+        "ifWrongBy": [
+          {
+            "component": "script",
+            "note": "That is the white screen you have today."
+          },
+          {
+            "component": "photo",
+            "note": "The photo is one part of the page. Something has to name it and hold the text."
+          },
+          {
+            "component": "chat",
+            "note": "A chat tool cannot deliver the page."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Loads first",
+        "accepted": [
+          "photo"
+        ],
+        "ifWrong": "The buyer wants to see the helmet.",
+        "ifWrongBy": [
+          {
+            "component": "ready",
+            "note": "The HTML is the page itself. It comes before this step."
+          },
+          {
+            "component": "script",
+            "note": "A script in front of the photo makes the wait longer."
+          },
+          {
+            "component": "chat",
+            "note": "Few people need the chat in the first second. It can load later."
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "kind": "file",
+        "label": "Reviews",
+        "detail": "load on scroll"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2",
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s1",
+        "to": "r",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "ready",
+        "kind": "file",
+        "label": "Finished HTML"
+      },
+      {
+        "id": "photo",
+        "kind": "item",
+        "label": "Helmet photo, right size"
+      },
+      {
+        "id": "script",
+        "kind": "client",
+        "label": "Empty page + script"
+      },
+      {
+        "id": "chat",
+        "kind": "service",
+        "label": "Chat tool"
+      }
+    ],
+    "path": [
+      {
+        "node": "v",
+        "note": "Opens the helmet page"
+      },
+      {
+        "node": "s1",
+        "note": "Text and price are visible at once"
+      },
+      {
+        "node": "s2",
+        "note": "The helmet appears"
+      },
+      {
+        "node": "s1",
+        "note": "The buyer scrolls down"
+      },
+      {
+        "node": "r",
+        "note": "Reviews load now"
+      }
+    ]
+  }
+}

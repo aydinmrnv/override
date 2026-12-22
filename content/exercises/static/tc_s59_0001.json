@@ -1,0 +1,112 @@
+{
+  "id": "tc_s59_0001",
+  "type": "teachCard",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Retrieval",
+      "url": "https://developers.openai.com/api/docs/guides/retrieval"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    }
+  ],
+  "payload": {
+    "title": "Search first, then ask",
+    "body": "A language model has not read your private documents. So your server looks for the right passages and sends them with the question. This is called RAG, short for retrieval-augmented generation.",
+    "steps": [
+      {
+        "text": "A maker of kitchen machines has 300 manuals. Sending them all is far too much text for one question.",
+        "chart": {
+          "kind": "bar",
+          "title": "Text sent for one question",
+          "unit": "tokens",
+          "labels": [
+            "All 300 manuals",
+            "4 passages"
+          ],
+          "series": [
+            {
+              "values": [
+                2400000,
+                1200
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "300 manuals of 8,000 tokens, or 4 passages of 300. Tokens are pieces of words."
+        }
+      },
+      {
+        "text": "Before anyone asks: cut the manuals into passages and put them in a search index. An index is a store that is built for fast search.",
+        "flow": {
+          "items": [
+            "Manuals",
+            "Cut into passages",
+            "Search index"
+          ]
+        }
+      },
+      {
+        "text": "For each question, your server does three things: search, add what it found, ask the model.",
+        "sequence": {
+          "actors": [
+            "Your server",
+            "Search index",
+            "Model"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "dishwasher shows E4"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "4 passages",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "the question and the 4 passages"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "\"E4 means: the filter is blocked.\"",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "When an answer is wrong, look at the passages first. They tell you which half to fix.",
+        "table": {
+          "columns": [
+            "The passages",
+            "Fix this"
+          ],
+          "rows": [
+            [
+              "do not hold the answer",
+              "the search, or add a missing text"
+            ],
+            [
+              "hold the answer",
+              "the request to the model"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "If all your text is small enough to fit in one request, you can send all of it and skip the search. Start there if you can."
+      }
+    ]
+  }
+}

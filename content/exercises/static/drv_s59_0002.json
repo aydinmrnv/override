@@ -1,0 +1,81 @@
+{
+  "id": "drv_s59_0002",
+  "type": "driveAgent",
+  "unitId": "s59",
+  "concepts": [
+    "chunking"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Chunk large documents for RAG",
+      "url": "https://learn.microsoft.com/azure/search/vector-search-how-to-chunk-documents"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    }
+  ],
+  "explanation": "A good chunk makes sense when you read it alone.",
+  "payload": {
+    "task": "You ask an agent to cut the gym's documents.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I cut every 500 letters. It is simple and fast."
+          },
+          {
+            "kind": "output",
+            "text": "chunk 7: \"...cancel any month,\"\nchunk 8: \"except in the first 90 days...\""
+          }
+        ],
+        "choices": [
+          {
+            "text": "Cut every 100 letters, so that each chunk is more precise.",
+            "reply": "More cuts, so even more sentences are split in two."
+          },
+          {
+            "text": "Cut at headings and paragraphs, and only split long ones.",
+            "reply": "The rule and its exception are now in one chunk."
+          },
+          {
+            "text": "Good. The search will return both chunks, so nothing is lost.",
+            "reply": "It may return only chunk 7. Members read that they can cancel any month."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "chunk 21: \"It can be paused for 2 months.\""
+          },
+          {
+            "kind": "says",
+            "text": "Now I get answers about the wrong plan."
+          }
+        ],
+        "question": "What is missing in chunk 21?",
+        "choices": [
+          {
+            "text": "The title and heading it belongs to.",
+            "reply": "\"Gym terms > Family plan > Pause\". The search can now tell the plans apart."
+          },
+          {
+            "text": "The full text of all the plans, in every chunk.",
+            "reply": "Now all chunks look alike, and the search cannot tell them apart."
+          },
+          {
+            "text": "A second copy of the same chunk in the index.",
+            "reply": "Two copies, and neither says which plan it is about."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

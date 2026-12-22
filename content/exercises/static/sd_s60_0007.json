@@ -1,0 +1,81 @@
+{
+  "id": "sd_s60_0007",
+  "type": "systemDesign",
+  "unitId": "s60",
+  "concepts": [
+    "live-quality"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "explanation": "In a random sample, every answer has the same chance. The other groups are useful to look at, but they show only one kind of answer.",
+  "payload": {
+    "mode": "find",
+    "prompt": "You have time to read 50 answers. Tap the group that gives the fairest picture of all answers.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "storage",
+        "label": "All answers today",
+        "detail": "8,000"
+      },
+      {
+        "id": "t",
+        "kind": "item",
+        "label": "With thumbs down",
+        "detail": "30"
+      },
+      {
+        "id": "r",
+        "kind": "item",
+        "label": "Random sample",
+        "detail": "50"
+      },
+      {
+        "id": "l",
+        "kind": "item",
+        "label": "The longest ones",
+        "detail": "50"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "t",
+        "r",
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "t"
+      },
+      {
+        "from": "a",
+        "to": "r"
+      },
+      {
+        "from": "a",
+        "to": "l"
+      }
+    ],
+    "answerNodeIds": [
+      "r"
+    ]
+  }
+}

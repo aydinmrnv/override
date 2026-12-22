@@ -1,0 +1,76 @@
+{
+  "id": "sd_s56_0001",
+  "type": "systemDesign",
+  "unitId": "s56",
+  "concepts": [
+    "small-changes"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Engineering Practices: Small CLs",
+      "url": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+    }
+  ],
+  "explanation": "The other two are built on the settings. Merge from the bottom of the stack upward.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Three pull requests are stacked. All are approved. Tap the one to merge first.",
+    "nodes": [
+      {
+        "id": "m",
+        "kind": "file",
+        "label": "Main code"
+      },
+      {
+        "id": "a",
+        "kind": "file",
+        "label": "Loan settings",
+        "detail": "built on main"
+      },
+      {
+        "id": "b",
+        "kind": "file",
+        "label": "Send messages",
+        "detail": "built on settings"
+      },
+      {
+        "id": "c",
+        "kind": "file",
+        "label": "History page",
+        "detail": "built on messages"
+      }
+    ],
+    "rows": [
+      [
+        "m"
+      ],
+      [
+        "a"
+      ],
+      [
+        "b"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "m",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "a"
+    ]
+  }
+}

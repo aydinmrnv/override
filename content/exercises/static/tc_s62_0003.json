@@ -1,0 +1,175 @@
+{
+  "id": "tc_s62_0003",
+  "type": "teachCard",
+  "unitId": "s62",
+  "concepts": [
+    "least-access"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    },
+    {
+      "label": "OWASP: AI Agent Security",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html"
+    }
+  ],
+  "payload": {
+    "title": "Give it only what the job needs",
+    "body": "You cannot be sure what a model will ask for. So decide what it is able to do. A feature with small powers can only do small damage.",
+    "steps": [
+      {
+        "text": "A swimming club has a chat for members: see my courses, cancel a course. One open tool can do far more than that. Two narrow tools fit the job.",
+        "table": {
+          "columns": [
+            "Tool",
+            "What it can do"
+          ],
+          "rows": [
+            [
+              "run_sql(text)",
+              "Read, change, delete everything"
+            ],
+            [
+              "my_courses()",
+              "List my courses"
+            ],
+            [
+              "cancel_course(id)",
+              "Cancel one of my courses"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "The access behind the tool should be small too. A tool that only lists courses gets a database login that can only read.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "Chat model"
+            },
+            {
+              "id": "t",
+              "kind": "tool",
+              "label": "my_courses"
+            },
+            {
+              "id": "k",
+              "kind": "key",
+              "label": "Login: read only"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Courses"
+            }
+          ],
+          "rows": [
+            [
+              "m"
+            ],
+            [
+              "t"
+            ],
+            [
+              "k"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "m",
+              "to": "t"
+            },
+            {
+              "from": "t",
+              "to": "k"
+            },
+            {
+              "from": "k",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "k"
+          ]
+        }
+      },
+      {
+        "text": "Act as the user: a request runs with the rights of the person who is asking. The course system checks these rights, not the model.",
+        "sequence": {
+          "actors": [
+            "Member Kim",
+            "Chat",
+            "Course system"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Cancel the course of Lou"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "cancel(course 9), as Kim"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "No: this is Lou's course",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "I cannot do that for you",
+              "dashed": true
+            }
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "The opposite is one strong login for everybody. Then the course system sees only \"the chat\", which may do anything.",
+        "sequence": {
+          "actors": [
+            "Member Kim",
+            "Chat",
+            "Course system"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Cancel the course of Lou"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "cancel(course 9), as admin"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "Done",
+              "dashed": true
+            }
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Also limit how often. A tool that can send 5 messages a day cannot send 5,000 when something goes wrong."
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "po_s59_0002",
+  "type": "predictOutput",
+  "unitId": "s59",
+  "concepts": [
+    "citations"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Claude Docs: Citations",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+    }
+  ],
+  "explanation": "\"800 euros\" is in p12. \"48 hours\" is not in p31, which says 24, so the second citation is refused.",
+  "payload": {
+    "code": [
+      "const sent = {",
+      "  p12: \"Bags: up to 800 euros.\",",
+      "  p31: \"Report it within 24 hours.\"",
+      "};",
+      "function ok(c) {",
+      "  const text = sent[c.id];",
+      "  if (!text) return false;",
+      "  return text.includes(c.quote);",
+      "}",
+      "const a = {id:\"p12\", quote:\"800 euros\"};",
+      "const b = {id:\"p31\", quote:\"48 hours\"};",
+      "console.log(ok(a), ok(b));"
+    ],
+    "options": [
+      "true false",
+      "false true",
+      "true true",
+      "false false"
+    ],
+    "answerIndex": 0
+  }
+}

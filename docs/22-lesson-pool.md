@@ -10,7 +10,7 @@ The 20 launch units (`s01` to `s20`, 100 lessons) are in `18-lesson-plan.md`. Th
 - A unit stands on its own except for what its **Needs** column names. It never says "as you saw in the last unit".
 - Levels per lesson: 1 is the basic idea and its words, 2 is everyday use, 3 is the deep or tricky part. They live in `content/plans.json`.
 - A unit joins the app only after its answers pass the pipeline checks and its claims pass the fact check.
-- A unit is in the app when it has a file in `content/units/`. The others are written and wait for their fact check (issue #378).
+- A unit is in the app when it has a file in `content/units/`. All 44 were added on 2026-12-22 (issue #378).
 - Ids never change. New units get the next free id.
 
 ## Topics

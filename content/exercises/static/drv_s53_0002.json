@@ -1,0 +1,77 @@
+{
+  "id": "drv_s53_0002",
+  "type": "driveAgent",
+  "unitId": "s53",
+  "concepts": [
+    "trace-feature"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "label": "Claude Code Docs: Monorepos and large codebases",
+      "url": "https://code.claude.com/docs/en/large-codebases"
+    }
+  ],
+  "explanation": "Follow the feature to find the line. Then look at who else depends on it.",
+  "payload": {
+    "task": "You change the time to cancel from 8 to 12 hours.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "search for \"8\" in all files"
+          },
+          {
+            "kind": "output",
+            "text": "2,317 matches"
+          }
+        ],
+        "question": "What do you ask for instead?",
+        "choices": [
+          {
+            "text": "Add a new check for 12 hours in the button.",
+            "reply": "Now there are two rules. The server still says 8."
+          },
+          {
+            "text": "Trace what happens when someone taps \"Cancel\".",
+            "reply": "It follows four files and finds hoursToCancel() in rules.js."
+          },
+          {
+            "text": "Go through all 2,317 matches and change the ones that fit.",
+            "reply": "It changes an 8 in the price list. A towel now costs 12 euros."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Found it: hoursToCancel() in rules.js returns 8. I will change it to 12."
+          }
+        ],
+        "question": "What do you ask first?",
+        "choices": [
+          {
+            "text": "Is 12 hours a good rule for a gym like ours?",
+            "reply": "That is your decision, and you have already made it."
+          },
+          {
+            "text": "Which other code uses it?",
+            "reply": "Three callers. The reminder email has \"8 hours\" written in its text, so you change that too."
+          },
+          {
+            "text": "Can you rewrite rules.js in a more modern way while you are there?",
+            "reply": "Now 200 lines have changed, and the one that matters is hard to find."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

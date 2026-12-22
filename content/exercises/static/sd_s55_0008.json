@@ -1,0 +1,153 @@
+{
+  "id": "sd_s55_0008",
+  "type": "systemDesign",
+  "unitId": "s55",
+  "concepts": [
+    "boring-technology"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Gregor Hohpe: Don't get locked up into avoiding lock-in",
+      "url": "https://martinfowler.com/articles/oss-lockin.html"
+    },
+    {
+      "label": "GOV.UK: Managing technical lock-in in the cloud",
+      "url": "https://www.gov.uk/guidance/managing-technical-lock-in-in-the-cloud"
+    }
+  ],
+  "explanation": "The school's rule decides where the data is. An export that you have tried once keeps the way out open.",
+  "payload": {
+    "mode": "build",
+    "prompt": "In two years the school may buy a ready-made library system. Finish the design so that the books can move.",
+    "facts": [
+      "Student names stay on the school's server",
+      "The new system can read CSV files"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Classes"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Book app"
+      },
+      {
+        "id": "s1",
+        "label": "Where the data is",
+        "accepted": [
+          "db"
+        ],
+        "ifWrong": "The app needs a place for books and loans.",
+        "ifWrongBy": [
+          {
+            "component": "on",
+            "note": "The names would leave the school's server. That is not allowed."
+          },
+          {
+            "component": "csv",
+            "note": "An export is a copy for moving. The app needs a database for its daily work."
+          },
+          {
+            "component": "pdf",
+            "note": "The app cannot save a new loan in a PDF."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "The way out",
+        "accepted": [
+          "csv"
+        ],
+        "ifWrong": "Without a way out, someone types in all the books again.",
+        "ifWrongBy": [
+          {
+            "component": "db",
+            "note": "That is where the data is now. The new system reads CSV files."
+          },
+          {
+            "component": "on",
+            "note": "It moves the names off the school's server, and the new system still gets no CSV file."
+          },
+          {
+            "component": "pdf",
+            "note": "People can read it, but the new system needs CSV."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "a"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "csv",
+        "kind": "file",
+        "label": "CSV export, tried once"
+      },
+      {
+        "id": "pdf",
+        "kind": "file",
+        "label": "A PDF of all the books"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "SQL database at school"
+      },
+      {
+        "id": "on",
+        "kind": "service",
+        "label": "Online database"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Lend and return books"
+      },
+      {
+        "node": "a",
+        "note": "Checks who has which book"
+      },
+      {
+        "node": "s1",
+        "note": "Stays on the school's server"
+      },
+      {
+        "node": "s2",
+        "note": "One file that the next system can read"
+      }
+    ]
+  }
+}

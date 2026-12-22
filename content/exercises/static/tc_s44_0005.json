@@ -1,0 +1,143 @@
+{
+  "id": "tc_s44_0005",
+  "type": "teachCard",
+  "unitId": "s44",
+  "concepts": [
+    "prove-it"
+  ],
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Performance testing recommendations",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test"
+    },
+    {
+      "label": "Google SRE Book: Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/"
+    },
+    {
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+    }
+  ],
+  "payload": {
+    "title": "Compare fairly",
+    "body": "\"It feels faster\" is not proof. Run the same test before and after, change one thing at a time, and look at more than one number.",
+    "steps": [
+      {
+        "text": "Same test means: same machine, same data, same number of visitors. If the machine is different, you may be measuring the machine.",
+        "table": {
+          "columns": [
+            "What",
+            "Before",
+            "After"
+          ],
+          "rows": [
+            [
+              "Machine",
+              "test server",
+              "test server"
+            ],
+            [
+              "Data",
+              "40,000 rows",
+              "40,000 rows"
+            ],
+            [
+              "Visitors",
+              "200",
+              "200"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Times change a little from run to run, even with the same code. Repeat the test. These results overlap, so they do not show an improvement.",
+        "table": {
+          "columns": [
+            "Run",
+            "Before",
+            "After"
+          ],
+          "rows": [
+            [
+              "1",
+              "410 ms",
+              "440 ms"
+            ],
+            [
+              "2",
+              "450 ms",
+              "400 ms"
+            ],
+            [
+              "3",
+              "430 ms",
+              "420 ms"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "This is a clear result. All runs after the change are far below all runs before it.",
+        "chart": {
+          "kind": "line",
+          "title": "Three runs before and after",
+          "unit": "ms",
+          "labels": [
+            "Run 1",
+            "Run 2",
+            "Run 3"
+          ],
+          "xLabel": "Repeated test",
+          "series": [
+            {
+              "name": "Before",
+              "values": [
+                410,
+                450,
+                430
+              ]
+            },
+            {
+              "name": "After",
+              "values": [
+                210,
+                230,
+                220
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Look at the slow requests too. p50 is the time that half of all requests stay within. p95 is the time that 95 of 100 stay within.",
+        "table": {
+          "columns": [
+            "Name",
+            "Before",
+            "After"
+          ],
+          "rows": [
+            [
+              "p50",
+              "230 ms",
+              "110 ms"
+            ],
+            [
+              "p95",
+              "900 ms",
+              "1,900 ms"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Here at least half wait less, but the p95 more than doubled. The p50 alone would have hidden that. Change one thing at a time, or you will not know which change did it."
+      }
+    ]
+  }
+}

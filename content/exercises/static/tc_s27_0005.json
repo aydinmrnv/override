@@ -1,0 +1,128 @@
+{
+  "id": "tc_s27_0005",
+  "type": "teachCard",
+  "unitId": "s27",
+  "concepts": [
+    "ledger"
+  ],
+  "basedOn": [
+    {
+      "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+      "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+    },
+    {
+      "label": "Stripe Docs: Refund and cancel payments",
+      "url": "https://docs.stripe.com/refunds"
+    }
+  ],
+  "payload": {
+    "title": "Design refunds",
+    "body": "A music school gives money back when a lesson is canceled. Later, somebody will ask: \"Why did we get only $60 from this booking?\" Your data has to answer that.",
+    "steps": [
+      {
+        "text": "If you change 90 to 60, the answer is gone. Nobody can see what was paid, what was returned, or when.",
+        "table": {
+          "name": "bookings",
+          "columns": [
+            "id",
+            "amount"
+          ],
+          "rows": [
+            [
+              "40",
+              "60"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A ledger is a list of money movements where you only add rows. A refund is a new row with a minus. The balance is the sum: 90 - 30 = 60.",
+        "table": {
+          "name": "ledger",
+          "columns": [
+            "id",
+            "booking",
+            "amount",
+            "why"
+          ],
+          "rows": [
+            [
+              "1",
+              "40",
+              "90",
+              "paid"
+            ],
+            [
+              "2",
+              "40",
+              "-30",
+              "lesson_canceled"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "A mistake is not erased either. Add a row that takes it back, then the right one. Here somebody typed 900 instead of 90.",
+        "table": {
+          "name": "ledger",
+          "columns": [
+            "id",
+            "booking",
+            "amount",
+            "why"
+          ],
+          "rows": [
+            [
+              "3",
+              "41",
+              "900",
+              "paid"
+            ],
+            [
+              "4",
+              "41",
+              "-900",
+              "typing_mistake"
+            ],
+            [
+              "5",
+              "41",
+              "90",
+              "paid"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "You can refund a part, and more than once. All refunds together must not be more than the payment.",
+        "chart": {
+          "kind": "parts",
+          "title": "A payment of $90",
+          "labels": [
+            "Refunded",
+            "Can still be refunded"
+          ],
+          "series": [
+            {
+              "values": [
+                30,
+                60
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "90 - 30 = 60"
+        }
+      },
+      {
+        "text": "A refund has states, like a payment. It can take days, and in rare cases it fails, for example when a bank account is closed. A refund request needs its own key too, so that asking twice pays once."
+      }
+    ]
+  }
+}

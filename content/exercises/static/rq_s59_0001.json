@@ -1,0 +1,144 @@
+{
+  "id": "rq_s59_0001",
+  "type": "runQuery",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval-permissions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Document-level access control in Azure AI Search",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview"
+    }
+  ],
+  "explanation": "The filter runs inside the search, so the salary list never leaves the database.",
+  "payload": {
+    "prompt": "Tom is in the team \"it\". He may read what is for \"all\" and for his own team. Complete the search filter.",
+    "tables": [
+      {
+        "name": "chunks",
+        "columns": [
+          "id",
+          "title",
+          "team"
+        ],
+        "rows": [
+          [
+            "1",
+            "Holiday rules",
+            "all"
+          ],
+          [
+            "2",
+            "Salary list",
+            "hr"
+          ],
+          [
+            "3",
+            "Server guide",
+            "it"
+          ],
+          [
+            "4",
+            "Lunch menu",
+            "all"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT title FROM chunks",
+      "WHERE team {{0}}",
+      "ORDER BY id;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "= 'it'",
+          "IS NOT NULL",
+          "<> 'it'",
+          "IN ('all', 'it')"
+        ]
+      }
+    ],
+    "answer": [
+      3
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Server guide"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Holiday rules"
+          ],
+          [
+            "Salary list"
+          ],
+          [
+            "Server guide"
+          ],
+          [
+            "Lunch menu"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Holiday rules"
+          ],
+          [
+            "Salary list"
+          ],
+          [
+            "Lunch menu"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          3
+        ],
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Holiday rules"
+          ],
+          [
+            "Server guide"
+          ],
+          [
+            "Lunch menu"
+          ]
+        ]
+      }
+    ]
+  }
+}

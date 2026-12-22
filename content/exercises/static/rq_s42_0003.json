@@ -1,0 +1,185 @@
+{
+  "id": "rq_s42_0003",
+  "type": "runQuery",
+  "unitId": "s42",
+  "concepts": [
+    "golden-signals"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Logging",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+    },
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    }
+  ],
+  "explanation": "Most failures have one reason: the form does not ask for the country. Named fields turn a pile of errors into one clear task.",
+  "payload": {
+    "prompt": "At 20:40, 2% still fail. Here are 7 log lines. Count the failed donations for each reason. COUNT(*) counts lines, and GROUP BY makes one row per value.",
+    "tables": [
+      {
+        "name": "logs",
+        "columns": [
+          "request_id",
+          "event",
+          "reason"
+        ],
+        "rows": [
+          [
+            "d1",
+            "failed",
+            "card_expired"
+          ],
+          [
+            "d2",
+            "ok",
+            "NULL"
+          ],
+          [
+            "d3",
+            "failed",
+            "no_country"
+          ],
+          [
+            "d4",
+            "failed",
+            "no_country"
+          ],
+          [
+            "d5",
+            "ok",
+            "NULL"
+          ],
+          [
+            "d6",
+            "failed",
+            "no_country"
+          ],
+          [
+            "d7",
+            "ok",
+            "NULL"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT reason, COUNT(*) AS n",
+      "FROM logs",
+      "WHERE event = {{0}}",
+      "GROUP BY {{1}}",
+      "ORDER BY n DESC;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "'failed'",
+          "'ok'"
+        ]
+      },
+      {
+        "options": [
+          "reason, request_id",
+          "reason"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "reason",
+          "n"
+        ],
+        "rows": [
+          [
+            "card_expired",
+            "1"
+          ],
+          [
+            "no_country",
+            "1"
+          ],
+          [
+            "no_country",
+            "1"
+          ],
+          [
+            "no_country",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "reason",
+          "n"
+        ],
+        "rows": [
+          [
+            "no_country",
+            "3"
+          ],
+          [
+            "card_expired",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "reason",
+          "n"
+        ],
+        "rows": [
+          [
+            "NULL",
+            "1"
+          ],
+          [
+            "NULL",
+            "1"
+          ],
+          [
+            "NULL",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "reason",
+          "n"
+        ],
+        "rows": [
+          [
+            "NULL",
+            "3"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "drv_s38_0001",
+  "type": "driveAgent",
+  "unitId": "s38",
+  "concepts": [
+    "rendering-choice"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "web.dev: Rendering on the Web",
+      "url": "https://web.dev/articles/rendering-on-the-web"
+    }
+  ],
+  "explanation": "Finished files are quick to send. The price: you must build them again when the content changes.",
+  "payload": {
+    "task": "The agent plans a cooking site: 300 recipes, the same for everyone, edited about once a week.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I will build every recipe in the browser. That is how modern apps work."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Build them once, as finished files.",
+            "reply": "300 finished pages, ready before the first reader comes."
+          },
+          {
+            "text": "Build each recipe on the server for every visit.",
+            "reply": "Readers see it on the first view. Your server repeats the same work all week."
+          },
+          {
+            "text": "Good. Then we only need one empty page.",
+            "reply": "Every reader now waits for a script before the first ingredient appears."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "build.js  +22 -0"
+          },
+          {
+            "kind": "says",
+            "text": "Done. All 300 recipes are finished files now."
+          }
+        ],
+        "question": "An editor fixes a wrong oven temperature. What has to happen?",
+        "choices": [
+          {
+            "text": "Nothing. The finished files update themselves.",
+            "reply": "A file keeps its old text until something writes it again."
+          },
+          {
+            "text": "Build that page again after each edit.",
+            "reply": "The new file is there a moment after the edit."
+          },
+          {
+            "text": "Ask readers to reload the page.",
+            "reply": "They load the same old file again."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

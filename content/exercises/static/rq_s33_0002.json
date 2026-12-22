@@ -1,0 +1,168 @@
+{
+  "id": "rq_s33_0002",
+  "type": "runQuery",
+  "unitId": "s33",
+  "concepts": [
+    "text-normalization"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: pg_trgm",
+      "url": "https://www.postgresql.org/docs/current/pgtrgm.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    }
+  ],
+  "explanation": "\"wrench\" shares wre and ren, while \"trench\" shares only ren. The highest count is a good guess.",
+  "payload": {
+    "prompt": "A visitor typed \"wrensh\". Find the word in the index that shares the most pieces with it.",
+    "tables": [
+      {
+        "name": "typed",
+        "columns": [
+          "piece"
+        ],
+        "rows": [
+          [
+            "wre"
+          ],
+          [
+            "ren"
+          ],
+          [
+            "ens"
+          ],
+          [
+            "nsh"
+          ]
+        ]
+      },
+      {
+        "name": "pieces",
+        "columns": [
+          "word",
+          "piece"
+        ],
+        "rows": [
+          [
+            "wrench",
+            "wre"
+          ],
+          [
+            "wrench",
+            "ren"
+          ],
+          [
+            "wrench",
+            "enc"
+          ],
+          [
+            "wrench",
+            "nch"
+          ],
+          [
+            "trench",
+            "tre"
+          ],
+          [
+            "trench",
+            "ren"
+          ],
+          [
+            "trench",
+            "enc"
+          ],
+          [
+            "trench",
+            "nch"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT word, COUNT(*) AS shared",
+      "FROM pieces",
+      "JOIN typed ON {{0}}",
+      "GROUP BY word",
+      "ORDER BY shared {{1}}",
+      "LIMIT 1;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "typed.piece = pieces.piece",
+          "typed.piece = pieces.word"
+        ]
+      },
+      {
+        "options": [
+          "ASC",
+          "DESC"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "word",
+          "shared"
+        ],
+        "rows": [
+          [
+            "trench",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "word",
+          "shared"
+        ],
+        "rows": [
+          [
+            "wrench",
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "word",
+          "shared"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "word",
+          "shared"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

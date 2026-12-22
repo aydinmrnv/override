@@ -1,0 +1,161 @@
+{
+  "id": "tc_s59_0005",
+  "type": "teachCard",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval-permissions"
+  ],
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Document-level access control in Azure AI Search",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview"
+    },
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "Microsoft Learn: Delete documents in a search index",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-how-to-delete-documents"
+    },
+    {
+      "label": "OWASP: Vector and Embedding Weaknesses",
+      "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+    },
+    {
+      "label": "OWASP: Sensitive Information Disclosure",
+      "url": "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/"
+    }
+  ],
+  "payload": {
+    "title": "Search with the user's rights",
+    "body": "A company puts all its files in one search index. Not everyone may read everything. If a passage reaches the model, it can reach the user.",
+    "steps": [
+      {
+        "text": "So store with each chunk who may read it.",
+        "table": {
+          "name": "chunks",
+          "columns": [
+            "text",
+            "team"
+          ],
+          "rows": [
+            [
+              "Holiday_rules",
+              "all"
+            ],
+            [
+              "Salary_list",
+              "hr"
+            ],
+            [
+              "Server_guide",
+              "it"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Then search only in what this user may read. Your server takes the user from the login, not from the text of the question.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "u",
+              "kind": "client",
+              "label": "Tom",
+              "detail": "logged in, team: it"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Your server",
+              "detail": "adds the filter"
+            },
+            {
+              "id": "i",
+              "kind": "database",
+              "label": "Search",
+              "detail": "team is all or it"
+            },
+            {
+              "id": "m",
+              "kind": "service",
+              "label": "Model"
+            }
+          ],
+          "rows": [
+            [
+              "u"
+            ],
+            [
+              "s"
+            ],
+            [
+              "i",
+              "m"
+            ]
+          ],
+          "links": [
+            {
+              "from": "u",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "i"
+            },
+            {
+              "from": "s",
+              "to": "m"
+            }
+          ],
+          "active": [
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "A rule in the prompt is not enough. The model has already read the secret, and a user may talk it into telling.",
+        "sequence": {
+          "actors": [
+            "Tom",
+            "Your server",
+            "Model"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "What does Ana earn?"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "question + salary list + \"keep secret\""
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "\"Ana earns ...\"",
+              "dashed": true
+            }
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "The index is a copy, so it gets old. When a file changes, is deleted, or gets new readers, update its chunks.",
+        "flow": {
+          "items": [
+            "File changes",
+            "Old chunks out",
+            "New chunks in"
+          ]
+        }
+      },
+      {
+        "text": "Also run a full comparison now and then, for example every night. It repairs updates that got lost on the way."
+      }
+    ]
+  }
+}

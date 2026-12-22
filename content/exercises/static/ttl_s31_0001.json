@@ -1,0 +1,35 @@
+{
+  "id": "ttl_s31_0001",
+  "type": "tapTheLine",
+  "unitId": "s31",
+  "concepts": [
+    "authoritative-server"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Gabriel Gambetta: Client-Server Game Architecture",
+      "url": "https://www.gabrielgambetta.com/client-server-game-architecture.html"
+    },
+    {
+      "label": "Gabriel Gambetta: Client-Side Prediction",
+      "url": "https://gabrielgambetta.com/client-side-prediction-server-reconciliation.html"
+    }
+  ],
+  "explanation": "The angle is a wish, and the server checks what it hits. The level comes straight from the phone, so anyone can send level 99.",
+  "payload": {
+    "prompt": "Tap the line where the server believes a result from the phone.",
+    "code": [
+      "on(\"throw\", (player, msg) => {",
+      "  if (tooSoon(player)) return;",
+      "  const hit = check(player, msg.angle);",
+      "  if (hit) player.points += 10;",
+      "  player.level = msg.level;",
+      "});"
+    ],
+    "answerLines": [
+      4
+    ]
+  }
+}

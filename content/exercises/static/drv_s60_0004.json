@@ -1,0 +1,81 @@
+{
+  "id": "drv_s60_0004",
+  "type": "driveAgent",
+  "unitId": "s60",
+  "concepts": [
+    "compare-versions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    },
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    }
+  ],
+  "explanation": "A higher total can hide a loss that matters. Look at the important groups one by one.",
+  "payload": {
+    "task": "You test a new prompt for the bank app.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "10 messages\nold: 8 right\nnew: 9 right"
+          },
+          {
+            "kind": "says",
+            "text": "The new prompt is 10 points better!"
+          }
+        ],
+        "question": "What do you answer?",
+        "choices": [
+          {
+            "text": "Run the new prompt again and again until it gets 10 of 10 messages.",
+            "reply": "It gets 10 on the fourth try. It still answers just like the old one."
+          },
+          {
+            "text": "One message is not enough. Use 200, and run each version 3 times.",
+            "reply": "Old: 83%, 82%, 84%. New: 83%, 84%, 82%. There is no difference to see."
+          },
+          {
+            "text": "Great, release it to everyone. 90% is clearly better than 80%.",
+            "reply": "You released luck. The next change is compared with a number that was never true."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "another new prompt, 200 messages\nold: 166 right\nnew: 181 right\nstolen card: old 12 of 12, new 9 of 12"
+          }
+        ],
+        "question": "What now?",
+        "choices": [
+          {
+            "text": "Fix the stolen card cases first, then run all 200 again.",
+            "reply": "You add one line about theft. Stolen card: 12 of 12, total: 184."
+          },
+          {
+            "text": "Throw the new prompt away. It is worse.",
+            "reply": "You lose 18 repaired messages. Most of the new prompt was good."
+          },
+          {
+            "text": "Release it. 15 more right answers is a big step for our users.",
+            "reply": "A stolen card is reported, and the message waits with the loan questions."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

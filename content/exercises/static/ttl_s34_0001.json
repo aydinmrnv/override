@@ -1,0 +1,32 @@
+{
+  "id": "ttl_s34_0001",
+  "type": "tapTheLine",
+  "unitId": "s34",
+  "concepts": [
+    "connection-pool"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "node-postgres Docs: Pooling",
+      "url": "https://node-postgres.com/features/pooling"
+    }
+  ],
+  "explanation": "The return skips db.release(). Put the release in a \"finally\" block, which also runs after an early return or an error.",
+  "payload": {
+    "prompt": "This code borrows a connection. When there are no rows, it does not give it back. Tap the line where it leaves too early.",
+    "code": [
+      "const db = await pool.connect();",
+      "const r = await db.query(sql);",
+      "if (r.rows.length === 0) {",
+      "  return null;",
+      "}",
+      "db.release();",
+      "return r.rows;"
+    ],
+    "answerLines": [
+      3
+    ]
+  }
+}

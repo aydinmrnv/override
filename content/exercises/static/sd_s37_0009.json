@@ -1,0 +1,78 @@
+{
+  "id": "sd_s37_0009",
+  "type": "systemDesign",
+  "unitId": "s37",
+  "concepts": [
+    "api-styles"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Chatty I/O antipattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/chatty-io/"
+    }
+  ],
+  "explanation": "60 calls of 90 ms are 5.4 seconds. Send the station names with the list, and these calls are not needed.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A travel app says your API is slow. It shows 60 stations on a map. Tap the part that costs the most time.",
+    "nodes": [
+      {
+        "id": "t",
+        "kind": "client",
+        "label": "Travel app"
+      },
+      {
+        "id": "l",
+        "kind": "server",
+        "label": "GET /stations",
+        "detail": "1 call, 90 ms"
+      },
+      {
+        "id": "n",
+        "kind": "server",
+        "label": "GET /stations/ID",
+        "detail": "60 calls in a row, 90 ms each"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Stations",
+        "detail": "4 ms a query"
+      }
+    ],
+    "rows": [
+      [
+        "t"
+      ],
+      [
+        "l",
+        "n"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "t",
+        "to": "l"
+      },
+      {
+        "from": "t",
+        "to": "n"
+      },
+      {
+        "from": "l",
+        "to": "d"
+      },
+      {
+        "from": "n",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "n"
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "id": "tc_s56_0003",
+  "type": "teachCard",
+  "unitId": "s56",
+  "concepts": [
+    "layered-review"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Code Review",
+      "url": "https://code.claude.com/docs/en/code-review"
+    },
+    {
+      "label": "GitHub Docs: Responsible use of Copilot code review",
+      "url": "https://docs.github.com/en/copilot/responsible-use/code-review"
+    },
+    {
+      "label": "OpenAI Docs: Building an AI-native engineering team",
+      "url": "https://learn.chatgpt.com/guides/build-ai-native-engineering-team"
+    },
+    {
+      "label": "Google Engineering Practices: What to look for in a code review",
+      "url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html"
+    },
+    {
+      "label": "Claude Code Docs: Claude Approvals",
+      "url": "https://code.claude.com/docs/en/approvals"
+    },
+    {
+      "label": "Rewind: AI approving pull requests safely",
+      "url": "https://rewind.com/blog/ai-approve-pull-requests-safely/"
+    }
+  ],
+  "payload": {
+    "title": "Three kinds of checks",
+    "body": "No single check finds everything. So use several in a row, and keep the most expensive one, a person's attention, for the end.",
+    "steps": [
+      {
+        "text": "Automatic checks and an AI reviewer can answer within minutes. The author fixes what they find. Then a person looks.",
+        "flow": {
+          "items": [
+            "Change",
+            "Automatic checks",
+            "AI review",
+            "Fixes",
+            "Person",
+            "Merge"
+          ]
+        }
+      },
+      {
+        "text": "Each one is good at something else.",
+        "table": {
+          "columns": [
+            "Who",
+            "Often finds"
+          ],
+          "rows": [
+            [
+              "Tests",
+              "a known case that broke"
+            ],
+            [
+              "AI reviewer",
+              "a mistake in the code, like an empty list"
+            ],
+            [
+              "Person",
+              "the right code for the wrong goal"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "An AI reviewer reads the code around a change too. But it can miss real problems, and it can report problems that do not exist.",
+        "sequence": {
+          "actors": [
+            "AI reviewer",
+            "Author"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Line 40: crashes with 0 guests"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "True, fixed",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Line 72: price can be negative"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "No, line 12 stops that",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "So treat each comment as a claim to check. And \"no problems found\" means that this reviewer saw none, not that there are none.",
+        "flow": {
+          "items": [
+            "Comment",
+            "Check it in the code",
+            "Fix it, or say why not"
+          ]
+        }
+      },
+      {
+        "text": "Some teams let an AI approve small, low-risk changes. A good start is that a person who knows the goal has the last word."
+      }
+    ]
+  }
+}

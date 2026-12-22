@@ -1,0 +1,52 @@
+{
+  "id": "ttp_s49_0002",
+  "type": "tapThePart",
+  "unitId": "s49",
+  "concepts": [
+    "graded-response"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Bot Management and Anti-Automation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet"
+    },
+    {
+      "label": "The Santa Clara Principles on content moderation",
+      "url": "https://santaclaraprinciples.org/"
+    }
+  ],
+  "explanation": "It says what is paused, until when, and what to do. The exact numbers belong in your log.",
+  "payload": {
+    "prompt": "Tap the message that helps a real person and does not tell a bot the exact limits.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "\"Error.\"",
+        "role": "source"
+      },
+      {
+        "id": "s2",
+        "text": "\"Blocked: more than 5 messages in 60 minutes from an account under 24 hours old.\"",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "\"Sending is paused until 15:00. Is this a mistake? Write to help@flats.example.\"",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "\"You are a bot.\"",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s3"
+    ],
+    "allowsMultiple": false
+  }
+}

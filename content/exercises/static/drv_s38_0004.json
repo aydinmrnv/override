@@ -1,0 +1,81 @@
+{
+  "id": "drv_s38_0004",
+  "type": "driveAgent",
+  "unitId": "s38",
+  "concepts": [
+    "page-state"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: URLSearchParams",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams"
+    },
+    {
+      "label": "Next.js Docs: Adding Search and Pagination",
+      "url": "https://nextjs.org/learn/dashboard-app/adding-search-and-pagination"
+    }
+  ],
+  "explanation": "Ask two questions: should it survive a reload, and should a link carry it?",
+  "payload": {
+    "task": "Visitors complain: \"When I reload the page, my filters are gone.\"",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "let filters = { city: \"Oslo\" };"
+          },
+          {
+            "kind": "says",
+            "text": "The filters are in the memory of the page."
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Warn people before they reload.",
+            "reply": "They still cannot send their search to a friend, or save it as a bookmark."
+          },
+          {
+            "text": "Put the filters in the page address.",
+            "reply": "A reload, a bookmark, and a shared link now all show the same search."
+          },
+          {
+            "text": "Save each search in the database, one per user.",
+            "reply": "It survives a reload. Visitors without an account lose it, and a link still does not carry it."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "filters.js  +12 -3"
+          },
+          {
+            "kind": "says",
+            "text": "Done. I also put \"menu is open\" in the address."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good, then everything is in one place.",
+            "reply": "Ben opens the link and the menu covers his screen."
+          },
+          {
+            "text": "Leave that in the page. Nobody needs to share it.",
+            "reply": "The address has only the search. The menu starts closed."
+          },
+          {
+            "text": "Move it to the server instead.",
+            "reply": "Every tap on the menu now needs a trip to the server."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

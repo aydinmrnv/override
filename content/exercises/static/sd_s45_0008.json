@@ -1,0 +1,176 @@
+{
+  "id": "sd_s45_0008",
+  "type": "systemDesign",
+  "unitId": "s45",
+  "concepts": [
+    "cost-guardrails"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google Cloud Docs: Budgets and budget alerts",
+      "url": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+    },
+    {
+      "label": "Google Cloud Docs: Set maximum instances for services",
+      "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+    },
+    {
+      "label": "Google Cloud Docs: Instance autoscaling",
+      "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling"
+    }
+  ],
+  "explanation": "The limit keeps a mistake small while you sleep. The alert tells you that there is one.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Now make sure that it cannot happen again. Finish the design.",
+    "facts": [
+      "A mistake may cost a few dollars, not hundreds",
+      "Runs above a limit wait their turn",
+      "The students want to hear about it early"
+    ],
+    "nodes": [
+      {
+        "id": "f",
+        "kind": "folder",
+        "label": "Folder \"slides\""
+      },
+      {
+        "id": "s1",
+        "label": "Before each start",
+        "accepted": [
+          "lim"
+        ],
+        "ifWrong": "The next mistake can start 900 copies again.",
+        "ifWrongBy": [
+          {
+            "component": "al",
+            "note": "It tells you about the cost. It does not hold back a single run."
+          },
+          {
+            "component": "big",
+            "note": "More power lets a mistake run faster."
+          },
+          {
+            "component": "bak",
+            "note": "It protects files. It does not limit runs."
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "kind": "worker",
+        "label": "read-aloud"
+      },
+      {
+        "id": "a",
+        "kind": "folder",
+        "label": "Folder \"audio\""
+      },
+      {
+        "id": "s2",
+        "label": "Watches the cost",
+        "accepted": [
+          "al"
+        ],
+        "ifWrong": "The next surprise arrives with the bill.",
+        "ifWrongBy": [
+          {
+            "component": "lim",
+            "note": "It holds the cost down. It does not send you a message."
+          },
+          {
+            "component": "big",
+            "note": "It does not watch anything."
+          },
+          {
+            "component": "bak",
+            "note": "It protects files. It does not watch the cost."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "f"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "r"
+      ],
+      [
+        "a",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "f",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "r"
+      },
+      {
+        "from": "r",
+        "to": "a"
+      },
+      {
+        "from": "r",
+        "to": "s2",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "lim",
+        "kind": "gateway",
+        "label": "At most 3 at once"
+      },
+      {
+        "id": "big",
+        "kind": "server",
+        "label": "Bigger server"
+      },
+      {
+        "id": "bak",
+        "kind": "storage",
+        "label": "Second backup"
+      },
+      {
+        "id": "al",
+        "kind": "service",
+        "label": "Alert at $10 and $20"
+      }
+    ],
+    "path": [
+      {
+        "node": "f",
+        "note": "40 new slide files arrive"
+      },
+      {
+        "node": "s1",
+        "note": "3 run, 37 wait"
+      },
+      {
+        "node": "r",
+        "note": "Reads them aloud"
+      },
+      {
+        "node": "a",
+        "note": "Stores 40 audio files"
+      },
+      {
+        "node": "r",
+        "note": "All 40 are done"
+      },
+      {
+        "node": "s2",
+        "note": "$9 this month, no message needed"
+      }
+    ]
+  }
+}

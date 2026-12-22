@@ -1,0 +1,82 @@
+{
+  "id": "sd_s28_0007",
+  "type": "systemDesign",
+  "unitId": "s28",
+  "concepts": [
+    "delete-everywhere"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "MDN: HTTP caching",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    },
+    {
+      "label": "AWS Docs: Invalidate files in CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html"
+    }
+  ],
+  "explanation": "The link goes straight to the CDN, which does not ask your database. Block the original file, then delete the copy on the CDN, too.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Eva deleted her photo. The app no longer shows it, but the direct link to the picture still works. Tap the box that still has it.",
+    "nodes": [
+      {
+        "id": "v",
+        "kind": "client",
+        "label": "A friend with the link"
+      },
+      {
+        "id": "c",
+        "kind": "cdn",
+        "label": "CDN",
+        "detail": "photo 88, kept for 30 days"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "App server",
+        "detail": "skips post 88"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Posts",
+        "detail": "88: deleted 14:02"
+      }
+    ],
+    "rows": [
+      [
+        "v"
+      ],
+      [
+        "c",
+        "s"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "v",
+        "to": "c"
+      },
+      {
+        "from": "v",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "id": "sd_s53_0001",
+  "type": "systemDesign",
+  "unitId": "s53",
+  "concepts": [
+    "codebase-tour"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "label": "Claude Code Docs: Monorepos and large codebases",
+      "url": "https://code.claude.com/docs/en/large-codebases"
+    }
+  ],
+  "explanation": "The phone is outside your code. routes.js gets the request first and passes it on to timetable.js.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A passenger opens the timetable. Tap the entry point: the first file of your code that gets the request.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Passenger's phone"
+      },
+      {
+        "id": "r",
+        "kind": "file",
+        "label": "routes.js",
+        "detail": "receives all requests"
+      },
+      {
+        "id": "t",
+        "kind": "file",
+        "label": "timetable.js",
+        "detail": "builds the list"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Departures"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "r"
+      ],
+      [
+        "t"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "r"
+      },
+      {
+        "from": "r",
+        "to": "t"
+      },
+      {
+        "from": "t",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "r"
+    ]
+  }
+}

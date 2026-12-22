@@ -1,0 +1,154 @@
+{
+  "id": "rq_s27_0001",
+  "type": "runQuery",
+  "unitId": "s27",
+  "concepts": [
+    "payment-states"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Process undelivered events",
+      "url": "https://docs.stripe.com/webhooks/process-undelivered-events"
+    }
+  ],
+  "explanation": "<> means \"is different from\". 502 was paid without the school knowing, and 504 has a place without money.",
+  "payload": {
+    "prompt": "It is night. Complete the query that finds payments where the school and the provider disagree.",
+    "tables": [
+      {
+        "name": "school",
+        "columns": [
+          "id",
+          "state"
+        ],
+        "rows": [
+          [
+            "501",
+            "paid"
+          ],
+          [
+            "502",
+            "processing"
+          ],
+          [
+            "503",
+            "failed"
+          ],
+          [
+            "504",
+            "paid"
+          ]
+        ]
+      },
+      {
+        "name": "provider",
+        "columns": [
+          "id",
+          "state"
+        ],
+        "rows": [
+          [
+            "501",
+            "paid"
+          ],
+          [
+            "502",
+            "paid"
+          ],
+          [
+            "503",
+            "failed"
+          ],
+          [
+            "504",
+            "failed"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT school.id, school.state AS school,",
+      "  provider.state AS provider",
+      "FROM school",
+      "JOIN provider ON provider.id = school.id",
+      "WHERE {{0}}",
+      "ORDER BY school.id;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "school.state = 'processing'",
+          "school.state <> provider.state",
+          "school.state = provider.state"
+        ]
+      }
+    ],
+    "answer": [
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "id",
+          "school",
+          "provider"
+        ],
+        "rows": [
+          [
+            "502",
+            "processing",
+            "paid"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "id",
+          "school",
+          "provider"
+        ],
+        "rows": [
+          [
+            "502",
+            "processing",
+            "paid"
+          ],
+          [
+            "504",
+            "paid",
+            "failed"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "id",
+          "school",
+          "provider"
+        ],
+        "rows": [
+          [
+            "501",
+            "paid",
+            "paid"
+          ],
+          [
+            "503",
+            "failed",
+            "failed"
+          ]
+        ]
+      }
+    ]
+  }
+}

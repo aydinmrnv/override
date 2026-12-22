@@ -1,0 +1,79 @@
+{
+  "id": "sd_s49_0004",
+  "type": "systemDesign",
+  "unitId": "s49",
+  "concepts": [
+    "graded-response"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Bot Management and Anti-Automation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet"
+    },
+    {
+      "label": "OWASP: Credential Stuffing Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "An odd browser is a weak signal, and a week is a long time. A code by email would be the most to ask for here.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A real person could not log in for a week. Tap the step that was too hard for a weak signal.",
+    "facts": [
+      "Each box shows a signal and the answer to it"
+    ],
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "server",
+        "label": "Login page"
+      },
+      {
+        "id": "a",
+        "kind": "gateway",
+        "label": "Odd browser",
+        "detail": "block for 7 days"
+      },
+      {
+        "id": "b",
+        "kind": "gateway",
+        "label": "6 wrong passwords",
+        "detail": "wait 1 minute"
+      },
+      {
+        "id": "c",
+        "kind": "gateway",
+        "label": "New device",
+        "detail": "code by email"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "a"
+      },
+      {
+        "from": "l",
+        "to": "b"
+      },
+      {
+        "from": "l",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "a"
+    ]
+  }
+}

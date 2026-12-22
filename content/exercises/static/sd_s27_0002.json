@@ -1,0 +1,79 @@
+{
+  "id": "sd_s27_0002",
+  "type": "systemDesign",
+  "unitId": "s27",
+  "concepts": [
+    "token-bucket"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    },
+    {
+      "label": "AWS Docs: API Gateway request throttling",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+    }
+  ],
+  "explanation": "App B ignores Retry-After and sends 10 times the limit, so most of its requests get 429. It has to wait as told and send fewer.",
+  "payload": {
+    "mode": "find",
+    "prompt": "One customer gets 429 all day long. Tap the box that has to change.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "App A",
+        "detail": "2 requests a second"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "App B",
+        "detail": "50 a second, retries at once after 429"
+      },
+      {
+        "id": "l",
+        "kind": "gateway",
+        "label": "Rate limiter",
+        "detail": "5 a second for each app"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Weather API",
+        "detail": "30% busy"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "l"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "l"
+      },
+      {
+        "from": "b",
+        "to": "l"
+      },
+      {
+        "from": "l",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

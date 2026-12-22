@@ -1,0 +1,91 @@
+{
+  "id": "sd_s62_0003",
+  "type": "systemDesign",
+  "unitId": "s62",
+  "concepts": [
+    "risky-combination"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Simon Willison: The lethal trifecta for AI agents",
+      "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+    },
+    {
+      "label": "OWASP: LLM Prompt Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "Embrace The Red: Bing Chat data exfiltration",
+      "url": "https://embracethered.com/blog/posts/2023/bing-chat-data-exfiltration-poc-and-fix/"
+    }
+  ],
+  "explanation": "If the model writes a picture address with private text in it, the window sends it off. Load pictures only from your own site.",
+  "payload": {
+    "mode": "find",
+    "prompt": "This chat reads private bills and text from customers. It has no email tool. Tap the part that still lets data out.",
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Customer text"
+      },
+      {
+        "id": "b",
+        "kind": "database",
+        "label": "Private bills"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Chat model"
+      },
+      {
+        "id": "w",
+        "kind": "client",
+        "label": "Chat window",
+        "detail": "loads any picture"
+      },
+      {
+        "id": "l",
+        "kind": "storage",
+        "label": "Our log",
+        "detail": "staff only"
+      }
+    ],
+    "rows": [
+      [
+        "c",
+        "b"
+      ],
+      [
+        "m"
+      ],
+      [
+        "w",
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "m"
+      },
+      {
+        "from": "b",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "w"
+      },
+      {
+        "from": "m",
+        "to": "l"
+      }
+    ],
+    "answerNodeIds": [
+      "w"
+    ]
+  }
+}

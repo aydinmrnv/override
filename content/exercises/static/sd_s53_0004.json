@@ -1,0 +1,75 @@
+{
+  "id": "sd_s53_0004",
+  "type": "systemDesign",
+  "unitId": "s53",
+  "concepts": [
+    "characterization-tests"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Eradicating Non-Determinism in Tests",
+      "url": "https://martinfowler.com/articles/nonDeterminism.html"
+    }
+  ],
+  "explanation": "The time on the receipt is new on every run. Give the test a fixed time, or leave that line out when you compare.",
+  "payload": {
+    "mode": "find",
+    "prompt": "You compare new receipts with a saved one. The test fails on every run, although nobody changed the code. Tap the part that causes this.",
+    "nodes": [
+      {
+        "id": "o",
+        "kind": "file",
+        "label": "Test order",
+        "detail": "the same each time"
+      },
+      {
+        "id": "r",
+        "kind": "file",
+        "label": "receipt.js",
+        "detail": "the same each time"
+      },
+      {
+        "id": "k",
+        "kind": "tool",
+        "label": "Clock",
+        "detail": "prints \"14:03:27\" on the receipt"
+      },
+      {
+        "id": "s",
+        "kind": "file",
+        "label": "Saved receipt",
+        "detail": "from yesterday"
+      }
+    ],
+    "rows": [
+      [
+        "o",
+        "k"
+      ],
+      [
+        "r"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "o",
+        "to": "r"
+      },
+      {
+        "from": "k",
+        "to": "r"
+      },
+      {
+        "from": "r",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "k"
+    ]
+  }
+}

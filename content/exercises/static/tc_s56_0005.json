@@ -1,0 +1,147 @@
+{
+  "id": "tc_s56_0005",
+  "type": "teachCard",
+  "unitId": "s56",
+  "concepts": [
+    "ownership"
+  ],
+  "basedOn": [
+    {
+      "label": "GitHub Docs: About code owners",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"
+    },
+    {
+      "label": "Linux Kernel Docs: AI Coding Assistants",
+      "url": "https://docs.kernel.org/process/coding-assistants.html"
+    },
+    {
+      "label": "OpenAI Docs: Building an AI-native engineering team",
+      "url": "https://learn.chatgpt.com/guides/build-ai-native-engineering-team"
+    }
+  ],
+  "payload": {
+    "title": "Someone must know how it works",
+    "body": "An agent can write code that nobody on the team has understood. It works, until it breaks and nobody knows where to look.",
+    "steps": [
+      {
+        "text": "Here is a team after half a year with agents. Invoices work, but no person can explain them.",
+        "chart": {
+          "kind": "bar",
+          "title": "People who can explain this part",
+          "labels": [
+            "Login",
+            "Search",
+            "Invoices",
+            "Reports"
+          ],
+          "series": [
+            {
+              "values": [
+                3,
+                2,
+                0,
+                2
+              ]
+            }
+          ],
+          "basis": "example"
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Give each part an owner: a person or a small team that knows it and decides about it. Many teams keep the list in a file.",
+        "code": [
+          "login/     @ana  @li",
+          "invoices/  @omar @ana",
+          "search/    @li",
+          "reports/   @li"
+        ]
+      },
+      {
+        "text": "A tool can read this list and ask the right owner to review. You can also require the owner's OK before the merge.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "file",
+              "label": "Change in invoices/"
+            },
+            {
+              "id": "l",
+              "kind": "file",
+              "label": "List of owners"
+            },
+            {
+              "id": "o",
+              "kind": "user",
+              "label": "Omar",
+              "detail": "knows invoices"
+            },
+            {
+              "id": "m",
+              "kind": "file",
+              "label": "Main code"
+            }
+          ],
+          "rows": [
+            [
+              "p",
+              "l"
+            ],
+            [
+              "o"
+            ],
+            [
+              "m"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "o"
+            },
+            {
+              "from": "l",
+              "to": "o"
+            },
+            {
+              "from": "o",
+              "to": "m"
+            }
+          ],
+          "active": [
+            "o"
+          ]
+        }
+      },
+      {
+        "text": "Explain before you merge. Whoever submits the change should answer three questions in their own words. If they cannot, they are not done.",
+        "table": {
+          "columns": [
+            "Question",
+            "Example"
+          ],
+          "rows": [
+            [
+              "What does it do?",
+              "sends each invoice once"
+            ],
+            [
+              "What if it fails?",
+              "tries again, then warns Omar"
+            ],
+            [
+              "How do we undo it?",
+              "turn off the setting"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Some projects write down who is responsible. The Linux kernel says that the person who submits AI-written code has to review it, and is fully responsible for it."
+      }
+    ]
+  }
+}

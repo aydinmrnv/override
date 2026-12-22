@@ -1,0 +1,77 @@
+{
+  "id": "drv_s30_0003",
+  "type": "driveAgent",
+  "unitId": "s30",
+  "concepts": [
+    "near-duplicates"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+    }
+  ],
+  "explanation": "A fingerprint finds candidates. Important facts, or a person, decide if it is really the same.",
+  "payload": {
+    "task": "The agent removes repeated flat ads.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I compare a normal hash of each text."
+          },
+          {
+            "kind": "output",
+            "text": "exact copies: 210 found\ncopies with one changed word: 0 found"
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Compare only the first word of each ad.",
+            "reply": "Thousands of ads start with \"Sunny\". They all count as copies now."
+          },
+          {
+            "text": "Use a longer hash, so that it finds more copies.",
+            "reply": "One changed word still changes the whole hash."
+          },
+          {
+            "text": "Add a similarity fingerprint for the almost copies.",
+            "reply": "Similar texts now get similar values, and they can be compared."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "ad 81: \"Flat 3, Lake Street 9, 2 rooms\"\nad 82: \"Flat 4, Lake Street 9, 2 rooms\"\ndifferent positions: 1"
+          },
+          {
+            "kind": "says",
+            "text": "Almost the same. Shall I delete ad 82?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, and delete ad 81 too, to be safe.",
+            "reply": "Now both flats are missing from the site."
+          },
+          {
+            "text": "Yes. Only one position differs, so it is a copy.",
+            "reply": "Flat 4 is a different flat. Its owner gets no calls."
+          },
+          {
+            "text": "No. Compare address and flat number too, and ask if unsure.",
+            "reply": "The numbers 3 and 4 show that these are two flats."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

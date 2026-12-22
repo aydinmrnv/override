@@ -1,0 +1,85 @@
+{
+  "id": "drv_s28_0006",
+  "type": "driveAgent",
+  "unitId": "s28",
+  "concepts": [
+    "mixed-feed"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Cloud: Data deletion",
+      "url": "https://docs.cloud.google.com/docs/security/deletion"
+    },
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "label": "AWS Docs: Invalidate files in CloudFront",
+      "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html"
+    }
+  ],
+  "explanation": "A delete has to stop work that is still running, and it has to reach each copy.",
+  "payload": {
+    "task": "15:00. The actor posts a photo and deletes it two minutes later.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "job: notify 6 million followers\n1.1 million sent\npost: deleted_at 15:02"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Send all 6 million a second message: \"Please ignore\".",
+            "reply": "Now everybody asks what the photo was."
+          },
+          {
+            "text": "Check before each send if the post still exists.",
+            "reply": "The remaining 4.9 million are skipped. The settings are checked at the same moment."
+          },
+          {
+            "text": "Let the job finish. It has already started.",
+            "reply": "4.9 million more people tap on a photo that is gone."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "feed: photo gone\nCDN: photo still there, 30 days left"
+          },
+          {
+            "kind": "says",
+            "text": "The app looks right. Can I close this?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes. The photo is gone from the app, so nobody sees it.",
+            "reply": "The direct link is shared 90,000 times this evening."
+          },
+          {
+            "text": "No. Block the file, clear the CDN, and check the link.",
+            "reply": "The link now shows \"not found\". The copy is gone, and the CDN cannot fetch a new one."
+          },
+          {
+            "text": "No. Erase the row in the database now.",
+            "reply": "The CDN does not ask the database. The link still works."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

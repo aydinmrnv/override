@@ -1,0 +1,73 @@
+{
+  "id": "drv_s42_0006",
+  "type": "driveAgent",
+  "unitId": "s42",
+  "concepts": [
+    "golden-signals"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    }
+  ],
+  "explanation": "The alert said that it was bad, the trace said where. Then one small change made donating fast again.",
+  "payload": {
+    "task": "20:12. The phone rings: \"9% of donations fail, since 20:09.\"",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "time per donation:  9 s, was 1 s\ntraffic:           40x normal\nfailed:            9%"
+          }
+        ],
+        "question": "You want to know which step is slow. What do you open?",
+        "choices": [
+          {
+            "text": "The code of the start page, because everyone lands there.",
+            "reply": "The start page is quick. Donating is slow."
+          },
+          {
+            "text": "The trace of one slow donation.",
+            "reply": "Three steps, each with its time."
+          },
+          {
+            "text": "The number of visitors since the website was started.",
+            "reply": "A big number. It does not say which step is slow."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "donate          9,000 ms\n  save donation     40 ms\n  charge card      900 ms\n  send thank-you 8,000 ms"
+          }
+        ],
+        "question": "What do you ask the agent to do?",
+        "choices": [
+          {
+            "text": "Answer the donor first. Send the thank-you email later.",
+            "reply": "A donation takes 1 second again. The emails arrive a few minutes later."
+          },
+          {
+            "text": "Make \"save donation\" faster, it is the first step.",
+            "reply": "You save 40 of 9,000 ms at most."
+          },
+          {
+            "text": "Remove \"charge card\", because it is an outside service.",
+            "reply": "Fast, and the shelter gets no money."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

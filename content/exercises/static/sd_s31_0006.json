@@ -1,0 +1,84 @@
+{
+  "id": "sd_s31_0006",
+  "type": "systemDesign",
+  "unitId": "s31",
+  "concepts": [
+    "tick-and-delta"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Gabriel Gambetta: Entity Interpolation",
+      "url": "https://gabrielgambetta.com/entity-interpolation.html"
+    },
+    {
+      "label": "Gaffer On Games: Snapshot Compression",
+      "url": "https://gafferongames.com/post/snapshot_compression/"
+    }
+  ],
+  "explanation": "The tick takes 70 ms, but only 50 ms are available. If the server compares only players that are near each other, there is far less to do.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The game runs in slow motion. Tap the part of the tick that takes too long.",
+    "facts": [
+      "20 ticks a second: 50 ms for each tick"
+    ],
+    "nodes": [
+      {
+        "id": "i",
+        "kind": "item",
+        "label": "Read inputs",
+        "detail": "2 ms"
+      },
+      {
+        "id": "m",
+        "kind": "item",
+        "label": "Move players",
+        "detail": "6 ms"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "Compare all pairs",
+        "detail": "58 ms"
+      },
+      {
+        "id": "o",
+        "kind": "item",
+        "label": "Send updates",
+        "detail": "4 ms"
+      }
+    ],
+    "rows": [
+      [
+        "i"
+      ],
+      [
+        "m"
+      ],
+      [
+        "c"
+      ],
+      [
+        "o"
+      ]
+    ],
+    "links": [
+      {
+        "from": "i",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "o"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

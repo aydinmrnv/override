@@ -1,0 +1,168 @@
+{
+  "id": "sd_s37_0008",
+  "type": "systemDesign",
+  "unitId": "s37",
+  "concepts": [
+    "api-styles"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Web API design best practices",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+    },
+    {
+      "label": "Use The Index, Luke: No Offset",
+      "url": "https://use-the-index-luke.com/no-offset"
+    }
+  ],
+  "explanation": "A plain address that anyone can use, a version from day one, and lists in stable pages.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the first version. Developers use it to show free bikes and rent them.",
+    "facts": [
+      "Hundreds of unknown developers, any language",
+      "30,000 bikes, changing all the time. A screen shows about 10."
+    ],
+    "nodes": [
+      {
+        "id": "o",
+        "kind": "client",
+        "label": "Outside apps"
+      },
+      {
+        "id": "s1",
+        "label": "The public door",
+        "accepted": [
+          "rest"
+        ],
+        "ifWrong": "Outside apps have no way in.",
+        "ifWrongBy": [
+          {
+            "component": "raw",
+            "note": "Strangers see all tables, also the names of the riders."
+          },
+          {
+            "component": "cur",
+            "note": "It says how lists are sent. The apps first need an address to call."
+          },
+          {
+            "component": "all",
+            "note": "It says how lists are sent. The apps first need an address to call."
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "kind": "server",
+        "label": "Rental code"
+      },
+      {
+        "id": "s2",
+        "label": "How lists are sent",
+        "accepted": [
+          "cur"
+        ],
+        "ifWrong": "The way to send long lists is not decided.",
+        "ifWrongBy": [
+          {
+            "component": "all",
+            "note": "Each app loads 30,000 bikes to show 10."
+          },
+          {
+            "component": "raw",
+            "note": "The rental code should answer, not hand out a login."
+          },
+          {
+            "component": "rest",
+            "note": "This is the door outside. The question here is how lists are sent."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Bikes"
+      }
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "r"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "o",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "r"
+      },
+      {
+        "from": "r",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "raw",
+        "kind": "database",
+        "label": "Open database login"
+      },
+      {
+        "id": "rest",
+        "kind": "gateway",
+        "label": "REST API, /v1"
+      },
+      {
+        "id": "cur",
+        "kind": "item",
+        "label": "50 bikes and a cursor"
+      },
+      {
+        "id": "all",
+        "kind": "item",
+        "label": "All bikes in one answer"
+      }
+    ],
+    "path": [
+      {
+        "node": "o",
+        "note": "Calls GET /v1/bikes"
+      },
+      {
+        "node": "s1",
+        "note": "A simple address, with a version"
+      },
+      {
+        "node": "r",
+        "note": "Checks the request"
+      },
+      {
+        "node": "s2",
+        "note": "Reads 50, starting at the bookmark"
+      },
+      {
+        "node": "d",
+        "note": "Returns 50 bikes"
+      }
+    ]
+  }
+}

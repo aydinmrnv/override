@@ -1,0 +1,148 @@
+{
+  "id": "rq_s34_0004",
+  "type": "runQuery",
+  "unitId": "s34",
+  "concepts": [
+    "optimistic-locking"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Handling concurrency conflicts",
+      "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+    },
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    }
+  ],
+  "explanation": "Cleo and Dan have the newest version. Ben opened version 3, and event 7 is at version 4 now.",
+  "payload": {
+    "prompt": "Three people press Save. Each form remembers the version it was opened with. Find the saves that are still allowed.",
+    "tables": [
+      {
+        "name": "events",
+        "columns": [
+          "id",
+          "title",
+          "version"
+        ],
+        "rows": [
+          [
+            "7",
+            "Street fair",
+            "4"
+          ],
+          [
+            "8",
+            "Book market",
+            "2"
+          ]
+        ]
+      },
+      {
+        "name": "saves",
+        "columns": [
+          "person",
+          "event_id",
+          "opened_version"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "7",
+            "3"
+          ],
+          [
+            "Cleo",
+            "7",
+            "4"
+          ],
+          [
+            "Dan",
+            "8",
+            "2"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT person, title",
+      "FROM saves",
+      "JOIN events ON events.id = event_id",
+      "WHERE opened_version {{0}} version",
+      "ORDER BY person;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "=",
+          "<=",
+          "<"
+        ]
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "person",
+          "title"
+        ],
+        "rows": [
+          [
+            "Cleo",
+            "Street fair"
+          ],
+          [
+            "Dan",
+            "Book market"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "person",
+          "title"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "Street fair"
+          ],
+          [
+            "Cleo",
+            "Street fair"
+          ],
+          [
+            "Dan",
+            "Book market"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "person",
+          "title"
+        ],
+        "rows": [
+          [
+            "Ben",
+            "Street fair"
+          ]
+        ]
+      }
+    ]
+  }
+}

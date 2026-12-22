@@ -1,0 +1,90 @@
+{
+  "id": "sd_s62_0001",
+  "type": "systemDesign",
+  "unitId": "s62",
+  "concepts": [
+    "untrusted-input"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Prompt Injection",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    },
+    {
+      "label": "OWASP: LLM Prompt Injection Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The database is yours, but the text in it came from a public form. Follow the text back to the person who wrote it.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A model writes a daily report for the boss of a repair shop. One day the report contains an advert. Tap the place where the advert came in.",
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "client",
+        "label": "Web form",
+        "detail": "anyone can send"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Repair jobs",
+        "detail": "our own database"
+      },
+      {
+        "id": "p",
+        "kind": "file",
+        "label": "Report instructions",
+        "detail": "only we edit"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      },
+      {
+        "id": "r",
+        "kind": "file",
+        "label": "Daily report"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "d",
+        "p"
+      ],
+      [
+        "m"
+      ],
+      [
+        "r"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "m"
+      },
+      {
+        "from": "p",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "r"
+      }
+    ],
+    "answerNodeIds": [
+      "w"
+    ]
+  }
+}

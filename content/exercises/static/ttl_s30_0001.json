@@ -1,0 +1,38 @@
+{
+  "id": "ttl_s30_0001",
+  "type": "tapTheLine",
+  "unitId": "s30",
+  "concepts": [
+    "typeahead"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "MDN Glossary: Debounce",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+    },
+    {
+      "label": "Elastic Docs: Search-as-you-type field type",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+    },
+    {
+      "label": "React Docs: Fetching data without race conditions",
+      "url": "https://react.dev/learn/you-might-not-need-an-effect"
+    }
+  ],
+  "explanation": "While the app waited, the text in the box may have changed. Then this reply is for an old text and is thrown away.",
+  "payload": {
+    "prompt": "Old replies sometimes replace the right suggestions. Tap the line that prevents this.",
+    "code": [
+      "async function suggest(text) {",
+      "  const list = await ask(text);",
+      "  if (text !== box.value) return;",
+      "  show(list);",
+      "}"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

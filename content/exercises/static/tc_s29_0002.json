@@ -1,0 +1,130 @@
+{
+  "id": "tc_s29_0002",
+  "type": "teachCard",
+  "unitId": "s29",
+  "concepts": [
+    "chunked-upload"
+  ],
+  "basedOn": [
+    {
+      "label": "AWS Docs: Multipart upload overview",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+    }
+  ],
+  "payload": {
+    "title": "Send it in parts",
+    "body": "A film student uploads a 4,000 MB film over the school Wi-Fi. That takes about half an hour at 2 MB a second. The Wi-Fi often drops.",
+    "steps": [
+      {
+        "text": "In one piece, a break after 3,600 MB means starting again. In parts of 10 MB, sent one after another, a break costs at most one part.",
+        "chart": {
+          "kind": "bar",
+          "title": "MB sent in total, with one break",
+          "unit": "MB",
+          "labels": [
+            "One piece",
+            "10 MB parts"
+          ],
+          "series": [
+            {
+              "values": [
+                7600,
+                4010
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "3,600 lost + 4,000 again. With parts: 4,000 + at most 10 again."
+        }
+      },
+      {
+        "text": "The storage gives the upload an id. The app sends numbered parts with this id. After a break, it sends only the parts that are missing.",
+        "sequence": {
+          "actors": [
+            "App",
+            "Storage"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "start an upload"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "upload id 77",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "77: part 1"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "77: part 2 (Wi-Fi drops)",
+              "lost": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "77: part 2 again"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "77: join all parts"
+            }
+          ]
+        }
+      },
+      {
+        "text": "How do you know a part arrived undamaged? Both sides calculate a checksum: a short value made from the bytes. Damaged bytes almost certainly give a different value.",
+        "table": {
+          "columns": [
+            "Part",
+            "App",
+            "Storage"
+          ],
+          "rows": [
+            [
+              "1",
+              "a91",
+              "a91"
+            ],
+            [
+              "2",
+              "c40",
+              "c4f"
+            ],
+            [
+              "3",
+              "77e",
+              "77e"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Part 2 has two different checksums, so part 2 is sent again. The other parts stay as they are."
+      },
+      {
+        "text": "At the end, the app asks the storage to join the parts into one file. Some people never finish. Their parts still take up space, so delete them after a few days.",
+        "flow": {
+          "items": [
+            "Start",
+            "Send parts",
+            "Join",
+            "Ready to watch"
+          ],
+          "active": 2
+        }
+      }
+    ]
+  }
+}

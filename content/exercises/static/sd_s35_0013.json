@@ -1,0 +1,92 @@
+{
+  "id": "sd_s35_0013",
+  "type": "systemDesign",
+  "unitId": "s35",
+  "concepts": [
+    "dns-records"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: Troubleshoot connecting to an instance",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/TroubleshootingInstancesConnecting.html"
+    },
+    {
+      "label": "MDN: Port",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Port"
+    }
+  ],
+  "explanation": "Port 443 is not on the firewall's list, so requests from outside get no answer. Inside the server, nothing is blocked.",
+  "payload": {
+    "mode": "find",
+    "prompt": "On the server itself, https://swim.example opens. All phones outside get \"timed out\". Tap the box to check first.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phones",
+        "detail": "timed out"
+      },
+      {
+        "id": "d",
+        "kind": "dns",
+        "label": "A record",
+        "detail": "203.0.113.20, correct"
+      },
+      {
+        "id": "f",
+        "kind": "gateway",
+        "label": "Firewall",
+        "detail": "open: 22, 80"
+      },
+      {
+        "id": "r",
+        "kind": "gateway",
+        "label": "Reverse proxy",
+        "detail": "listens on 0.0.0.0:443"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "App",
+        "detail": "running"
+      }
+    ],
+    "rows": [
+      [
+        "p",
+        "d"
+      ],
+      [
+        "f"
+      ],
+      [
+        "r"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "d"
+      },
+      {
+        "from": "p",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "r"
+      },
+      {
+        "from": "r",
+        "to": "a"
+      }
+    ],
+    "answerNodeIds": [
+      "f"
+    ]
+  }
+}

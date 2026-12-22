@@ -1,0 +1,88 @@
+{
+  "id": "sd_s28_0010",
+  "type": "systemDesign",
+  "unitId": "s28",
+  "concepts": [
+    "mixed-feed"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "High Scalability: The architecture Twitter uses to deal with 150M active users",
+      "url": "https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/"
+    }
+  ],
+  "explanation": "Here, even an account with 4 million followers would count as normal, and each of its posts would fill the queue. A lower limit moves it to the big accounts.",
+  "payload": {
+    "mode": "find",
+    "prompt": "16:00. New posts by friends arrive 20 minutes late. The actor's posts are on time. Tap the box with the wrong setting.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "App server",
+        "detail": "25% busy"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue",
+        "detail": "9 million entries waiting"
+      },
+      {
+        "id": "b",
+        "kind": "cache",
+        "label": "Lists of big accounts",
+        "detail": "15% busy"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Feed workers",
+        "detail": "copy up to 5 million followers"
+      },
+      {
+        "id": "l",
+        "kind": "cache",
+        "label": "Ready lists",
+        "detail": "20% busy"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "q",
+        "b"
+      ],
+      [
+        "w"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "q"
+      },
+      {
+        "from": "s",
+        "to": "b"
+      },
+      {
+        "from": "q",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "l"
+      }
+    ],
+    "answerNodeIds": [
+      "w"
+    ]
+  }
+}

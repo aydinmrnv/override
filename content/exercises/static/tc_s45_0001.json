@@ -1,0 +1,138 @@
+{
+  "id": "tc_s45_0001",
+  "type": "teachCard",
+  "unitId": "s45",
+  "concepts": [
+    "cost-drivers"
+  ],
+  "basedOn": [
+    {
+      "label": "AWS Whitepaper: How AWS Pricing Works",
+      "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/how-aws-pricing-works/how-aws-pricing-works.pdf"
+    },
+    {
+      "label": "AWS: Overview of data transfer costs for common architectures",
+      "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+    },
+    {
+      "label": "Troy Hunt: How I got pwned by my cloud costs",
+      "url": "https://www.troyhunt.com/how-i-got-pwned-by-my-cloud-costs/"
+    }
+  ],
+  "payload": {
+    "title": "Read a cloud bill",
+    "body": "Cloud companies rent out computers and services. Most bills have a few parts, so look for the biggest one first. All prices in these examples are made up.",
+    "steps": [
+      {
+        "text": "Compute is the computers you rent, often by the hour. Storage is the space your files take. Data out is what you send to people over the internet.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Server",
+              "detail": "compute: per hour"
+            },
+            {
+              "id": "f",
+              "kind": "storage",
+              "label": "Audio files",
+              "detail": "storage: per GB a month"
+            },
+            {
+              "id": "l",
+              "kind": "client",
+              "label": "Listeners",
+              "detail": "data out: per GB sent"
+            }
+          ],
+          "rows": [
+            [
+              "s",
+              "f"
+            ],
+            [
+              "l"
+            ]
+          ],
+          "links": [
+            {
+              "from": "f",
+              "to": "l"
+            },
+            {
+              "from": "s",
+              "to": "l"
+            }
+          ],
+          "active": [
+            "l"
+          ]
+        }
+      },
+      {
+        "text": "A podcast has small storage and a large bill. Each episode is stored once, and sent thousands of times.",
+        "chart": {
+          "kind": "bar",
+          "title": "Podcast bill for one month",
+          "unit": "$",
+          "labels": [
+            "Data out",
+            "Database",
+            "Server",
+            "Storage"
+          ],
+          "series": [
+            {
+              "values": [
+                90,
+                20,
+                15,
+                4
+              ]
+            }
+          ],
+          "basis": "example"
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "To estimate data out: downloads times file size times price.",
+        "code": [
+          "2,000 downloads x 50 MB = 100 GB",
+          "100 GB x $0.10 = $10"
+        ]
+      },
+      {
+        "text": "The fourth part hides inside the others: idle. That is something you rent and do not use, such as a server from an old test.",
+        "table": {
+          "columns": [
+            "Server",
+            "Visitors",
+            "Cost"
+          ],
+          "rows": [
+            [
+              "podcast",
+              "900 a day",
+              "$15"
+            ],
+            [
+              "old test",
+              "0",
+              "$15"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Sending data into a cloud is often free, and sending it out often costs money. The rules differ, so read the price page of your own provider."
+      }
+    ]
+  }
+}

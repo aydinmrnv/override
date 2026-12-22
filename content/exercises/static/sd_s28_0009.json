@@ -1,0 +1,245 @@
+{
+  "id": "sd_s28_0009",
+  "type": "systemDesign",
+  "unitId": "s28",
+  "concepts": [
+    "mixed-feed"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google Cloud: Data deletion",
+      "url": "https://docs.cloud.google.com/docs/security/deletion"
+    },
+    {
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "label": "High Scalability: The architecture Twitter uses to deal with 150M active users",
+      "url": "https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/"
+    },
+    {
+      "label": "Apple Docs: Sending notification requests to APNs",
+      "url": "https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns"
+    }
+  ],
+  "explanation": "Lists are prepared for normal accounts. Posts of big accounts are added on opening, and the queue keeps the author from waiting.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Design the feed. Fill the three empty places.",
+    "facts": [
+      "Feeds are opened 30 times for each new post",
+      "The author must not wait",
+      "The actor has 6 million followers"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Author"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "App server"
+      },
+      {
+        "id": "s1",
+        "label": "After saving",
+        "accepted": [
+          "q"
+        ],
+        "ifWrong": "The author waits until 200 lists are filled.",
+        "ifWrongBy": [
+          {
+            "component": "own",
+            "note": "That is where the ids end up. Something has to hold the work before that."
+          },
+          {
+            "component": "big",
+            "note": "It keeps posts of big accounts. It does not hand out work."
+          },
+          {
+            "component": "lb",
+            "note": "It passes requests on at once. The author still waits."
+          },
+          {
+            "component": "cdn",
+            "note": "It delivers photos. It does not hold jobs."
+          }
+        ]
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Feed worker"
+      },
+      {
+        "id": "s2",
+        "label": "Friends' posts",
+        "accepted": [
+          "own"
+        ],
+        "ifWrong": "Each open has to look up hundreds of friends.",
+        "ifWrongBy": [
+          {
+            "component": "q",
+            "note": "A queue is a line of jobs. A reader cannot open it as a feed."
+          },
+          {
+            "component": "big",
+            "note": "Then only posts of big accounts are in the feed."
+          },
+          {
+            "component": "lb",
+            "note": "It keeps no posts."
+          },
+          {
+            "component": "cdn",
+            "note": "It keeps files that are the same for all. Each reader has a different list."
+          }
+        ]
+      },
+      {
+        "id": "f",
+        "kind": "server",
+        "label": "Feed server"
+      },
+      {
+        "id": "s3",
+        "label": "The actor's posts",
+        "accepted": [
+          "big"
+        ],
+        "ifWrong": "The actor's posts are missing from the feed.",
+        "ifWrongBy": [
+          {
+            "component": "q",
+            "note": "His post would wait in line, and nobody could read it."
+          },
+          {
+            "component": "own",
+            "note": "Then each post by the actor is written 6 million times."
+          },
+          {
+            "component": "lb",
+            "note": "It keeps no posts."
+          },
+          {
+            "component": "cdn",
+            "note": "It can deliver his photos. The feed needs the ids of his newest posts."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "w"
+      ],
+      [
+        "s2",
+        "s3"
+      ],
+      [
+        "f"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "f"
+      },
+      {
+        "from": "s3",
+        "to": "f"
+      },
+      {
+        "from": "s",
+        "to": "s3"
+      }
+    ],
+    "components": [
+      {
+        "id": "big",
+        "kind": "cache",
+        "label": "List per big account"
+      },
+      {
+        "id": "own",
+        "kind": "cache",
+        "label": "Ready list per reader"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Posts a photo"
+      },
+      {
+        "node": "s",
+        "note": "Saves it and answers \"posted\""
+      },
+      {
+        "node": "s1",
+        "note": "Keeps the job"
+      },
+      {
+        "node": "w",
+        "note": "Adds the id for 200 followers"
+      },
+      {
+        "node": "s2",
+        "note": "One new id in each list"
+      },
+      {
+        "node": "f",
+        "note": "Reads the ready list"
+      },
+      {
+        "node": "s3",
+        "note": "Adds the newest posts of the actor"
+      }
+    ]
+  }
+}

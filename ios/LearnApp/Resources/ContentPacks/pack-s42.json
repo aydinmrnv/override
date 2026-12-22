@@ -1,0 +1,3593 @@
+{
+  "formatVersion": 1,
+  "unitId": "s42",
+  "version": 1,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s42",
+      "order": 390,
+      "title": "Watch it run",
+      "concepts": [
+        "telemetry-kinds",
+        "structured-logs",
+        "golden-signals",
+        "alerting",
+        "tracing"
+      ],
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "OWASP: Logging",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Prometheus Docs: Alerting",
+          "url": "https://prometheus.io/docs/practices/alerting/"
+        },
+        {
+          "label": "Google SRE Book: Being On-Call",
+          "url": "https://sre.google/sre-book/being-on-call/"
+        },
+        {
+          "label": "W3C: Trace Context",
+          "url": "https://www.w3.org/TR/trace-context/"
+        }
+      ],
+      "lessonIds": [
+        "s42-l01",
+        "s42-l02",
+        "s42-l03",
+        "s42-l04",
+        "s42-l05"
+      ],
+      "checkpointLessonId": "s42-cp",
+      "bossLessonId": "s42-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s42-boss",
+      "unitId": "s42",
+      "title": "An app with no monitoring",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Prometheus Docs: Alerting",
+          "url": "https://prometheus.io/docs/practices/alerting/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OWASP: Logging",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s42_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s42_0007"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s42_0006"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s42_0003"
+        }
+      ]
+    },
+    {
+      "id": "s42-cp",
+      "unitId": "s42",
+      "title": "Checkpoint: Watch it run",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "OWASP: Logging",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s42_0002"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s42_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s42_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s42_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s42_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s42_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s42_0005"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s42_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s42_0006"
+        }
+      ]
+    },
+    {
+      "id": "s42-l01",
+      "unitId": "s42",
+      "title": "Three kinds of evidence",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s42_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s42_0001"
+        }
+      ]
+    },
+    {
+      "id": "s42-l02",
+      "unitId": "s42",
+      "title": "Logs you can search",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "OWASP: Logging",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "W3C: Trace Context",
+          "url": "https://www.w3.org/TR/trace-context/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s42_0002"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s42_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s42_0002"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s42_0001"
+        }
+      ]
+    },
+    {
+      "id": "s42-l03",
+      "unitId": "s42",
+      "title": "Four numbers to watch",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s42_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s42_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s42_0003"
+        },
+        {
+          "kind": "static",
+          "id": "po_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s42_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s42_0002"
+        }
+      ]
+    },
+    {
+      "id": "s42-l04",
+      "unitId": "s42",
+      "title": "Alerts worth waking for",
+      "step": "checkAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Prometheus Docs: Alerting",
+          "url": "https://prometheus.io/docs/practices/alerting/"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Google SRE Book: Being On-Call",
+          "url": "https://sre.google/sre-book/being-on-call/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s42_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s42_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s42_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s42_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s42_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s42_0002"
+        }
+      ]
+    },
+    {
+      "id": "s42-l05",
+      "unitId": "s42",
+      "title": "Follow one slow request",
+      "step": "checkAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "W3C: Trace Context",
+          "url": "https://www.w3.org/TR/trace-context/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s42_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s42_0006"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s42_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s42_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s42_0003"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s42_0002"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ctx_s42_0001",
+      "type": "packContext",
+      "unitId": "s42",
+      "concepts": [
+        "golden-signals"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        }
+      ],
+      "explanation": "Latency, traffic, errors, saturation. Four charts that one person can read in a minute.",
+      "payload": {
+        "prompt": "Ask an agent to build a first overview for the podcast app. Pack the request.",
+        "unit": "lines",
+        "budget": 8,
+        "items": [
+          {
+            "id": "i5",
+            "title": "Show the same day last week as a thin line",
+            "detail": "To compare",
+            "cost": 1,
+            "keep": "ok",
+            "why": "Helps you see what is normal for this hour."
+          },
+          {
+            "id": "i6",
+            "title": "Show everything that can be measured",
+            "detail": "A wish",
+            "cost": 4,
+            "keep": "cut",
+            "why": "With 300 charts, it takes long to find the one that matters."
+          },
+          {
+            "id": "i7",
+            "title": "Total downloads since we started",
+            "detail": "A proud number",
+            "cost": 2,
+            "keep": "cut",
+            "why": "It goes up every day, also on the day when the app breaks."
+          },
+          {
+            "id": "i2",
+            "title": "Requests per minute",
+            "detail": "Traffic",
+            "cost": 1,
+            "keep": "must",
+            "why": "You see when listeners are missing."
+          },
+          {
+            "id": "i3",
+            "title": "Failed requests in %, and empty podcast lists",
+            "detail": "Errors",
+            "cost": 1,
+            "keep": "must",
+            "why": "It also counts failures that have no error code."
+          },
+          {
+            "id": "i4",
+            "title": "Database connections in use, of 100",
+            "detail": "Saturation",
+            "cost": 1,
+            "keep": "must",
+            "why": "This is the part closest to its limit."
+          },
+          {
+            "id": "i1",
+            "title": "Time per request: good and failed ones apart",
+            "detail": "Latency",
+            "cost": 1,
+            "keep": "must",
+            "why": "Quick failures cannot hide slow answers."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctx_s42_0002",
+      "type": "packContext",
+      "unitId": "s42",
+      "concepts": [
+        "alerting"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Prometheus Docs: Alerting",
+          "url": "https://prometheus.io/docs/practices/alerting/"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Google SRE Book: Being On-Call",
+          "url": "https://sre.google/sre-book/being-on-call/"
+        }
+      ],
+      "explanation": "What, since when, where to look. The person can start right away.",
+      "payload": {
+        "prompt": "Write the text of the alert for failed bookings. Pack what helps someone who was asleep a minute ago.",
+        "unit": "lines",
+        "budget": 5,
+        "items": [
+          {
+            "id": "i2",
+            "title": "Since 02:41",
+            "detail": "The start",
+            "cost": 1,
+            "keep": "must",
+            "why": "You can look for what happened at 02:41."
+          },
+          {
+            "id": "i5",
+            "title": "WARNING!!! VERY IMPORTANT!!!",
+            "detail": "Shouting",
+            "cost": 1,
+            "keep": "cut",
+            "why": "It takes a line and says nothing about the problem."
+          },
+          {
+            "id": "i4",
+            "title": "Last release: yesterday, 16:00",
+            "detail": "A possible clue",
+            "cost": 1,
+            "keep": "ok",
+            "why": "Useful, and quick to read."
+          },
+          {
+            "id": "i6",
+            "title": "The last 200 log lines",
+            "detail": "Raw data",
+            "cost": 40,
+            "keep": "cut",
+            "why": "Nobody reads that on a phone at 3:00. A link is better."
+          },
+          {
+            "id": "i3",
+            "title": "Chart and log search: two links",
+            "detail": "Where to look first",
+            "cost": 1,
+            "keep": "must",
+            "why": "Saves the first five minutes."
+          },
+          {
+            "id": "i1",
+            "title": "Patients cannot book: 20% of tries fail",
+            "detail": "What users notice",
+            "cost": 1,
+            "keep": "must",
+            "why": "You know at once how bad it is."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s42_0001",
+      "type": "driveAgent",
+      "unitId": "s42",
+      "concepts": [
+        "telemetry-kinds"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        }
+      ],
+      "explanation": "First the size and the start of the problem, then the details of single failures.",
+      "payload": {
+        "task": "It is 10:10, and customers say: \"Unlocking does not work.\"",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I can read the code of the unlock page and look for a mistake."
+              }
+            ],
+            "question": "What do you look at first?",
+            "choices": [
+              {
+                "text": "The trace of one unlock that went well this morning.",
+                "reply": "It shows a healthy unlock. It cannot say how many fail now."
+              },
+              {
+                "text": "The metric: how many unlocks fail, and since when?",
+                "reply": "31 a minute. It started at about 10:05."
+              },
+              {
+                "text": "The code of the page, from the first line to the last.",
+                "reply": "400 lines later, you still do not know how many people have the problem."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "failed unlocks per minute\n10:00   1\n10:05  14\n10:10  31"
+              }
+            ],
+            "question": "Now you want to know why they fail. What do you open?",
+            "choices": [
+              {
+                "text": "The log lines from yesterday evening, for comparison.",
+                "reply": "Yesterday it worked. Those lines show no error."
+              },
+              {
+                "text": "The same metric again, with more colors.",
+                "reply": "A nicer picture of the same 31."
+              },
+              {
+                "text": "The log lines of unlocks that failed after 10:05.",
+                "reply": "\"error=lock_server_not_found\", in almost every line. Now you know where to look."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s42_0002",
+      "type": "driveAgent",
+      "unitId": "s42",
+      "concepts": [
+        "structured-logs"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OWASP: Logging",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "W3C: Trace Context",
+          "url": "https://www.w3.org/TR/trace-context/"
+        }
+      ],
+      "explanation": "Named fields make lines easy to find. One shared id connects them across servers.",
+      "payload": {
+        "task": "Some bookings fail. You ask the agent for help.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "10:02 booking problem\n10:02 booking problem\n10:03 something is wrong"
+              },
+              {
+                "kind": "says",
+                "text": "The log does not say more."
+              }
+            ],
+            "question": "What should it change in the log?",
+            "choices": [
+              {
+                "text": "Write longer and friendlier sentences.",
+                "reply": "\"Oh no, a booking has not worked!\" You still do not know which one."
+              },
+              {
+                "text": "Use fields: event, request_id, lesson, reason.",
+                "reply": "event=booking_failed request_id=r8a1 lesson=77 reason=room_full"
+              },
+              {
+                "text": "Write the whole form of the customer into each line.",
+                "reply": "The form does not hold the reason. But your log now holds 2,000 card numbers."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "app log:   request_id=r8a1\nvideo log: request_id=k220"
+              },
+              {
+                "kind": "says",
+                "text": "The video server makes its own id."
+              }
+            ],
+            "question": "What do you ask for?",
+            "choices": [
+              {
+                "text": "Send r8a1 along, and let the video server log that one.",
+                "reply": "One search for r8a1 now shows both servers."
+              },
+              {
+                "text": "Remove the ids, since they do not match.",
+                "reply": "Now even the lines of one server cannot be matched."
+              },
+              {
+                "text": "Compare the two logs by hand when something fails.",
+                "reply": "It works for one customer on a quiet day. Today there are 60."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s42_0003",
+      "type": "driveAgent",
+      "unitId": "s42",
+      "concepts": [
+        "golden-signals"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        }
+      ],
+      "explanation": "A number that improves for no reason needs a second look. Read latency and errors together.",
+      "payload": {
+        "task": "The agent sends good news.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "average time per request\n09:00  400 ms\n10:00  205 ms"
+              },
+              {
+                "kind": "says",
+                "text": "The app is almost twice as fast since 10:00!"
+              }
+            ],
+            "question": "What do you ask?",
+            "choices": [
+              {
+                "text": "Great. Can you make it even faster?",
+                "reply": "It tunes the code. Meanwhile half of the listeners see an error page."
+              },
+              {
+                "text": "What share of the requests failed, before and after 10:00?",
+                "reply": "0.2% before, 50% after. Failing takes 10 ms, so the average fell."
+              },
+              {
+                "text": "Is the clock on the server right? The chart may be shifted.",
+                "reply": "The clock is fine. The number is real, and it still misleads you."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "since 10:00, 50% of requests fail"
+              },
+              {
+                "kind": "says",
+                "text": "What should the chart show, so that this cannot fool us again?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "One time: the fastest request of each minute, good or failed.",
+                "reply": "10 ms, the fastest failure. It looks wonderful."
+              },
+              {
+                "text": "Two times: one for good answers, one for failed ones.",
+                "reply": "Good answers: still 400 ms. Failed ones: 10 ms. Nobody would call that faster."
+              },
+              {
+                "text": "No times, just the number of listeners.",
+                "reply": "Now you would miss the day when the app really gets slow."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s42_0004",
+      "type": "driveAgent",
+      "unitId": "s42",
+      "concepts": [
+        "alerting"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Prometheus Docs: Alerting",
+          "url": "https://prometheus.io/docs/practices/alerting/"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Google SRE Book: Being On-Call",
+          "url": "https://sre.google/sre-book/being-on-call/"
+        }
+      ],
+      "explanation": "Fewer alerts, each about something users notice, each with something to do.",
+      "payload": {
+        "task": "The clinic gets about 60 alerts a week. The team has started to ignore them.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "41x \"CPU over 80%\"\n15x \"one slow answer\"\n 4x \"bookings fail\""
+              },
+              {
+                "kind": "says",
+                "text": "Only the last 4 needed any action."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Send the alerts to more people, so that somebody reads them.",
+                "reply": "Now 12 people ignore 60 alerts a week."
+              },
+              {
+                "text": "Keep only the booking alert. The rest become charts.",
+                "reply": "4 alerts a week. When one comes, people get up."
+              },
+              {
+                "text": "Turn off all alerts until things are calm again, then see.",
+                "reply": "The next failure is reported by an angry patient."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "The booking alert goes off as soon as one single booking fails."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Good. Every patient is important, so every failure should ring.",
+                "reply": "One patient lost the connection in a tunnel. The phone rings at 3:00."
+              },
+              {
+                "text": "Ring when over 2% fail for 3 minutes.",
+                "reply": "Single failures go to the log. A lasting problem still rings within minutes."
+              },
+              {
+                "text": "Ring when all bookings fail for a whole day.",
+                "reply": "With 90% failing, it stays quiet."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s42_0005",
+      "type": "driveAgent",
+      "unitId": "s42",
+      "concepts": [
+        "tracing"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "W3C: Trace Context",
+          "url": "https://www.w3.org/TR/trace-context/"
+        }
+      ],
+      "explanation": "Look at the shape as well as the longest bar: many short steps in a row add up too.",
+      "payload": {
+        "task": "The page \"My trips\" takes 2 seconds. You open its trace.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "my-trips         2,000 ms\n  get list          40 ms\n  get station       48 ms\n  get station       48 ms\n  ... 38 more like this"
+              }
+            ],
+            "question": "What do you see?",
+            "choices": [
+              {
+                "text": "40 small calls, one after the other. Ask for all at once.",
+                "reply": "One call for 40 stations takes 60 ms. The page needs about 0.15 seconds."
+              },
+              {
+                "text": "Each step is fast, so the trace shows no problem.",
+                "reply": "40 fast steps in a row are 1,920 ms. That is the problem."
+              },
+              {
+                "text": "\"get list\" is the first step, so make that one faster first.",
+                "reply": "You save up to 40 of 2,000 ms. Nobody notices."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "my-trips        140 ms\n  get list         40 ms\n  get stations     60 ms"
+              },
+              {
+                "kind": "says",
+                "text": "Good. Now I will rewrite \"get list\" to save 10 ms."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Leave it. Look at the slowest page next.",
+                "reply": "\"Buy ticket\" takes 4 seconds. That is worth a day."
+              },
+              {
+                "text": "Yes. Every millisecond counts.",
+                "reply": "A day of work for 10 ms that no traveler can feel."
+              },
+              {
+                "text": "Rewrite the whole page in another language.",
+                "reply": "Weeks of work on a page that already answers in 0.14 seconds."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s42_0006",
+      "type": "driveAgent",
+      "unitId": "s42",
+      "concepts": [
+        "golden-signals"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        }
+      ],
+      "explanation": "The alert said that it was bad, the trace said where. Then one small change made donating fast again.",
+      "payload": {
+        "task": "20:12. The phone rings: \"9% of donations fail, since 20:09.\"",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "time per donation:  9 s, was 1 s\ntraffic:           40x normal\nfailed:            9%"
+              }
+            ],
+            "question": "You want to know which step is slow. What do you open?",
+            "choices": [
+              {
+                "text": "The code of the start page, because everyone lands there.",
+                "reply": "The start page is quick. Donating is slow."
+              },
+              {
+                "text": "The trace of one slow donation.",
+                "reply": "Three steps, each with its time."
+              },
+              {
+                "text": "The number of visitors since the website was started.",
+                "reply": "A big number. It does not say which step is slow."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "donate          9,000 ms\n  save donation     40 ms\n  charge card      900 ms\n  send thank-you 8,000 ms"
+              }
+            ],
+            "question": "What do you ask the agent to do?",
+            "choices": [
+              {
+                "text": "Answer the donor first. Send the thank-you email later.",
+                "reply": "A donation takes 1 second again. The emails arrive a few minutes later."
+              },
+              {
+                "text": "Make \"save donation\" faster, it is the first step.",
+                "reply": "You save 40 of 9,000 ms at most."
+              },
+              {
+                "text": "Remove \"charge card\", because it is an outside service.",
+                "reply": "Fast, and the shelter gets no money."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_s42_0001",
+      "type": "fillBlank",
+      "unitId": "s42",
+      "concepts": [
+        "structured-logs"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OWASP: Logging",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        }
+      ],
+      "explanation": "A name tells you what happened, the id tells you to which request. A token in a log can be misused by anyone who reads it.",
+      "payload": {
+        "prompt": "Finish the rule for your agent's instructions.",
+        "text": "Each log line has {{0}}, like booking_failed, and {{1}}, like r7f3. Do not log {{2}}.",
+        "blanks": [
+          {
+            "accepted": [
+              "an event name"
+            ]
+          },
+          {
+            "accepted": [
+              "the request id"
+            ]
+          },
+          {
+            "accepted": [
+              "login tokens"
+            ]
+          }
+        ],
+        "wordBank": [
+          "the request id",
+          "login tokens",
+          "the time of day only",
+          "an event name",
+          "a joke"
+        ]
+      }
+    },
+    {
+      "id": "fb_s42_0002",
+      "type": "fillBlank",
+      "unitId": "s42",
+      "concepts": [
+        "tracing"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "W3C: Trace Context",
+          "url": "https://www.w3.org/TR/trace-context/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        }
+      ],
+      "explanation": "With the same trace id on every call, the pieces from all servers fit into one picture.",
+      "payload": {
+        "prompt": "A trace ends at the price server, although it calls two more. Finish the request to your agent.",
+        "text": "In the price server, read the {{0}} from the incoming call and {{1}}. Then I can see its calls as {{2}} in the same trace.",
+        "blanks": [
+          {
+            "accepted": [
+              "trace id"
+            ]
+          },
+          {
+            "accepted": [
+              "send it with each outgoing call"
+            ]
+          },
+          {
+            "accepted": [
+              "spans"
+            ]
+          }
+        ],
+        "wordBank": [
+          "send it with each outgoing call",
+          "password",
+          "make a new one for each call",
+          "spans",
+          "trace id"
+        ]
+      }
+    },
+    {
+      "id": "mc_s42_0001",
+      "type": "multipleChoice",
+      "unitId": "s42",
+      "concepts": [
+        "telemetry-kinds"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        }
+      ],
+      "explanation": "Metrics are good for comparing amounts over time. The error text is in a log, and the steps of one request are in a trace.",
+      "payload": {
+        "prompt": "Which question can a metric answer quickly?",
+        "options": [
+          "Do more unlocks fail today than yesterday?",
+          "What was the error text for bike 731?",
+          "Which step of Ana's request took longest?"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s42_0002",
+      "type": "multipleChoice",
+      "unitId": "s42",
+      "concepts": [
+        "alerting"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Prometheus Docs: Alerting",
+          "url": "https://prometheus.io/docs/practices/alerting/"
+        }
+      ],
+      "explanation": "A job that does not run writes no errors and uses no CPU. So check that the good result still happens.",
+      "payload": {
+        "prompt": "Every hour, a job copies new appointments to the doctors' calendars. It stopped at noon, and wrote no error. Which alert would notice?",
+        "options": [
+          "The job has written an error to the log",
+          "No copy has finished in the last 3 hours",
+          "The job has used too much CPU"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "mc_s42_0003",
+      "type": "multipleChoice",
+      "unitId": "s42",
+      "concepts": [
+        "tracing"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "W3C: Trace Context",
+          "url": "https://www.w3.org/TR/trace-context/"
+        }
+      ],
+      "explanation": "They run side by side, so you wait for the slower one. Before it was 900 ms, now it is 400 ms.",
+      "payload": {
+        "prompt": "Two steps start at the same time: seats takes 300 ms, weather takes 900 ms. You bring weather down to 400 ms. How long do you wait for both now?",
+        "options": [
+          "1,200 ms",
+          "700 ms",
+          "400 ms"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "po_s42_0001",
+      "type": "predictOutput",
+      "unitId": "s42",
+      "concepts": [
+        "golden-signals"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        }
+      ],
+      "explanation": "30 of 3,000 is 1%, and 30 of 600 is 5%. The same 30 failures are a five times larger share on the quiet day.",
+      "payload": {
+        "code": [
+          "const share = (failed, all) =>",
+          "  failed / all * 100;",
+          "",
+          "console.log(share(30, 3000),",
+          "  share(30, 600));"
+        ],
+        "options": [
+          "30 30",
+          "1 5",
+          "0.01 0.05",
+          "5 1"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "rq_s42_0001",
+      "type": "runQuery",
+      "unitId": "s42",
+      "concepts": [
+        "structured-logs"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OWASP: Logging",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        }
+      ],
+      "explanation": "Started, payment refused, booking failed. The request id collects the story of one customer out of everyone's lines.",
+      "payload": {
+        "prompt": "A customer sends you the code r7f3. Find every log line of that request, oldest first.",
+        "tables": [
+          {
+            "name": "logs",
+            "columns": [
+              "time",
+              "request_id",
+              "event"
+            ],
+            "rows": [
+              [
+                "10:02:03",
+                "r7f3",
+                "payment_refused"
+              ],
+              [
+                "10:02:01",
+                "r7f3",
+                "booking_started"
+              ],
+              [
+                "10:02:02",
+                "r7f4",
+                "booking_started"
+              ],
+              [
+                "10:02:04",
+                "r7f3",
+                "booking_failed"
+              ],
+              [
+                "10:02:05",
+                "r7f4",
+                "booking_ok"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT time, event",
+          "FROM logs",
+          "WHERE {{0}}",
+          "ORDER BY {{1}};"
+        ],
+        "slots": [
+          {
+            "options": [
+              "event = 'booking_failed'",
+              "request_id = 'r7f3'"
+            ]
+          },
+          {
+            "options": [
+              "event",
+              "time"
+            ]
+          }
+        ],
+        "answer": [
+          1,
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "time",
+              "event"
+            ],
+            "rows": [
+              [
+                "10:02:04",
+                "booking_failed"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "time",
+              "event"
+            ],
+            "rows": [
+              [
+                "10:02:04",
+                "booking_failed"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "time",
+              "event"
+            ],
+            "rows": [
+              [
+                "10:02:04",
+                "booking_failed"
+              ],
+              [
+                "10:02:01",
+                "booking_started"
+              ],
+              [
+                "10:02:03",
+                "payment_refused"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "time",
+              "event"
+            ],
+            "rows": [
+              [
+                "10:02:01",
+                "booking_started"
+              ],
+              [
+                "10:02:03",
+                "payment_refused"
+              ],
+              [
+                "10:02:04",
+                "booking_failed"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s42_0002",
+      "type": "runQuery",
+      "unitId": "s42",
+      "concepts": [
+        "tracing"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "W3C: Trace Context",
+          "url": "https://www.w3.org/TR/trace-context/"
+        }
+      ],
+      "explanation": "currency takes 1,600 of the 1,700 ms in prices. Discounts and rounding are not worth your time today.",
+      "payload": {
+        "prompt": "These are the spans of one search. Show the steps inside \"prices\", slowest first. DESC sorts from high to low.",
+        "tables": [
+          {
+            "name": "spans",
+            "columns": [
+              "name",
+              "inside",
+              "ms"
+            ],
+            "rows": [
+              [
+                "login",
+                "search",
+                "100"
+              ],
+              [
+                "trains",
+                "search",
+                "500"
+              ],
+              [
+                "prices",
+                "search",
+                "1700"
+              ],
+              [
+                "currency",
+                "prices",
+                "1600"
+              ],
+              [
+                "discounts",
+                "prices",
+                "60"
+              ],
+              [
+                "rounding",
+                "prices",
+                "10"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT name, ms",
+          "FROM spans",
+          "WHERE inside = {{0}}",
+          "ORDER BY ms {{1}};"
+        ],
+        "slots": [
+          {
+            "options": [
+              "'search'",
+              "'prices'"
+            ]
+          },
+          {
+            "options": [
+              "DESC",
+              "ASC"
+            ]
+          }
+        ],
+        "answer": [
+          1,
+          0
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "name",
+              "ms"
+            ],
+            "rows": [
+              [
+                "prices",
+                "1700"
+              ],
+              [
+                "trains",
+                "500"
+              ],
+              [
+                "login",
+                "100"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "name",
+              "ms"
+            ],
+            "rows": [
+              [
+                "login",
+                "100"
+              ],
+              [
+                "trains",
+                "500"
+              ],
+              [
+                "prices",
+                "1700"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "name",
+              "ms"
+            ],
+            "rows": [
+              [
+                "currency",
+                "1600"
+              ],
+              [
+                "discounts",
+                "60"
+              ],
+              [
+                "rounding",
+                "10"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "name",
+              "ms"
+            ],
+            "rows": [
+              [
+                "rounding",
+                "10"
+              ],
+              [
+                "discounts",
+                "60"
+              ],
+              [
+                "currency",
+                "1600"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s42_0003",
+      "type": "runQuery",
+      "unitId": "s42",
+      "concepts": [
+        "golden-signals"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OWASP: Logging",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        }
+      ],
+      "explanation": "Most failures have one reason: the form does not ask for the country. Named fields turn a pile of errors into one clear task.",
+      "payload": {
+        "prompt": "At 20:40, 2% still fail. Here are 7 log lines. Count the failed donations for each reason. COUNT(*) counts lines, and GROUP BY makes one row per value.",
+        "tables": [
+          {
+            "name": "logs",
+            "columns": [
+              "request_id",
+              "event",
+              "reason"
+            ],
+            "rows": [
+              [
+                "d1",
+                "failed",
+                "card_expired"
+              ],
+              [
+                "d2",
+                "ok",
+                "NULL"
+              ],
+              [
+                "d3",
+                "failed",
+                "no_country"
+              ],
+              [
+                "d4",
+                "failed",
+                "no_country"
+              ],
+              [
+                "d5",
+                "ok",
+                "NULL"
+              ],
+              [
+                "d6",
+                "failed",
+                "no_country"
+              ],
+              [
+                "d7",
+                "ok",
+                "NULL"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT reason, COUNT(*) AS n",
+          "FROM logs",
+          "WHERE event = {{0}}",
+          "GROUP BY {{1}}",
+          "ORDER BY n DESC;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "'failed'",
+              "'ok'"
+            ]
+          },
+          {
+            "options": [
+              "reason, request_id",
+              "reason"
+            ]
+          }
+        ],
+        "answer": [
+          0,
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "reason",
+              "n"
+            ],
+            "rows": [
+              [
+                "card_expired",
+                "1"
+              ],
+              [
+                "no_country",
+                "1"
+              ],
+              [
+                "no_country",
+                "1"
+              ],
+              [
+                "no_country",
+                "1"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "reason",
+              "n"
+            ],
+            "rows": [
+              [
+                "no_country",
+                "3"
+              ],
+              [
+                "card_expired",
+                "1"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "reason",
+              "n"
+            ],
+            "rows": [
+              [
+                "NULL",
+                "1"
+              ],
+              [
+                "NULL",
+                "1"
+              ],
+              [
+                "NULL",
+                "1"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "reason",
+              "n"
+            ],
+            "rows": [
+              [
+                "NULL",
+                "3"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s42_0001",
+      "type": "systemDesign",
+      "unitId": "s42",
+      "concepts": [
+        "telemetry-kinds"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        }
+      ],
+      "explanation": "The trace splits this one request into steps with times. The metric counts all unlocks together, and this log line has no times for the steps.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Ana's unlock took 4 seconds. You want to know which step was slow. Tap the evidence to open.",
+        "nodes": [
+          {
+            "id": "q",
+            "kind": "user",
+            "label": "Which step was slow?"
+          },
+          {
+            "id": "l",
+            "kind": "file",
+            "label": "Log",
+            "detail": "unlock_ok bike=731"
+          },
+          {
+            "id": "m",
+            "kind": "item",
+            "label": "Metric",
+            "detail": "40 unlocks a minute"
+          },
+          {
+            "id": "t",
+            "kind": "item",
+            "label": "Trace",
+            "detail": "each step with its time"
+          }
+        ],
+        "rows": [
+          [
+            "q"
+          ],
+          [
+            "l",
+            "m",
+            "t"
+          ]
+        ],
+        "links": [
+          {
+            "from": "q",
+            "to": "l",
+            "dashed": true
+          },
+          {
+            "from": "q",
+            "to": "m",
+            "dashed": true
+          },
+          {
+            "from": "q",
+            "to": "t",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "t"
+        ]
+      }
+    },
+    {
+      "id": "sd_s42_0002",
+      "type": "systemDesign",
+      "unitId": "s42",
+      "concepts": [
+        "telemetry-kinds"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        }
+      ],
+      "explanation": "The metric counts failures. The log keeps the details of each one.",
+      "payload": {
+        "mode": "build",
+        "prompt": "You can see that unlocks fail, but not which bikes or why. Finish the design.",
+        "facts": [
+          "The metric says: 31 failed unlocks a minute",
+          "You need the bike number and the error text"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Phones"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Bike server"
+          },
+          {
+            "id": "m",
+            "kind": "item",
+            "label": "Metric",
+            "detail": "31 failed a minute"
+          },
+          {
+            "id": "s1",
+            "label": "One record per event",
+            "accepted": [
+              "log"
+            ],
+            "ifWrong": "You still do not know which bikes fail.",
+            "ifWrongBy": [
+              {
+                "component": "bk",
+                "note": "A backup is a copy of your data for bad days. It does not say why an unlock failed."
+              },
+              {
+                "component": "m2",
+                "note": "Now two numbers say that 31 unlocks fail. Neither names a bike or an error."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s"
+          ],
+          [
+            "m",
+            "s1"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "m"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          }
+        ],
+        "components": [
+          {
+            "id": "log",
+            "kind": "file",
+            "label": "Logs"
+          },
+          {
+            "id": "m2",
+            "kind": "item",
+            "label": "A second counter"
+          },
+          {
+            "id": "bk",
+            "kind": "storage",
+            "label": "Backup"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Someone taps \"Unlock\""
+          },
+          {
+            "node": "s",
+            "note": "The lock does not answer"
+          },
+          {
+            "node": "s1",
+            "note": "unlock_failed bike=731 error=battery_empty"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s42_0003",
+      "type": "systemDesign",
+      "unitId": "s42",
+      "concepts": [
+        "structured-logs"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "OWASP: Logging",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "W3C: Trace Context",
+          "url": "https://www.w3.org/TR/trace-context/"
+        }
+      ],
+      "explanation": "One id, made at the entrance and sent along, ties the lines of all servers together.",
+      "payload": {
+        "mode": "build",
+        "prompt": "One booking passes three servers. Their log lines cannot be matched. Finish the design.",
+        "facts": [
+          "Each server writes its own log",
+          "Thousands of bookings happen at the same time"
+        ],
+        "nodes": [
+          {
+            "id": "c",
+            "kind": "client",
+            "label": "Phone"
+          },
+          {
+            "id": "s1",
+            "label": "At the entrance",
+            "accepted": [
+              "rid"
+            ],
+            "ifWrong": "Three logs, and no way to tell which lines belong together.",
+            "ifWrongBy": [
+              {
+                "component": "clk",
+                "note": "Hundreds of bookings share the same second. The time alone does not tell them apart."
+              },
+              {
+                "component": "ca",
+                "note": "It answers repeated questions faster. It does not connect log lines."
+              }
+            ]
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "App server"
+          },
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Payments"
+          },
+          {
+            "id": "v",
+            "kind": "service",
+            "label": "Video rooms"
+          }
+        ],
+        "rows": [
+          [
+            "c"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "a"
+          ],
+          [
+            "p",
+            "v"
+          ]
+        ],
+        "links": [
+          {
+            "from": "c",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "a"
+          },
+          {
+            "from": "a",
+            "to": "p"
+          },
+          {
+            "from": "a",
+            "to": "v"
+          }
+        ],
+        "components": [
+          {
+            "id": "clk",
+            "kind": "tool",
+            "label": "Exact clock"
+          },
+          {
+            "id": "ca",
+            "kind": "cache",
+            "label": "Cache"
+          },
+          {
+            "id": "rid",
+            "kind": "gateway",
+            "label": "Adds a request id"
+          }
+        ],
+        "path": [
+          {
+            "node": "c",
+            "note": "Books lesson 512"
+          },
+          {
+            "node": "s1",
+            "note": "Gives the request the id r7f3"
+          },
+          {
+            "node": "a",
+            "note": "Logs r7f3 and sends it along"
+          },
+          {
+            "node": "p",
+            "note": "Logs r7f3: payment ok"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s42_0004",
+      "type": "systemDesign",
+      "unitId": "s42",
+      "concepts": [
+        "golden-signals"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        }
+      ],
+      "explanation": "Nine of ten requests are missing, which also explains the low saturation. People may not reach the app at all, so test it from outside.",
+      "payload": {
+        "mode": "find",
+        "prompt": "It is Tuesday, 14:00. Compare with last Tuesday at 14:00. Tap the number that shows a problem.",
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "server",
+            "label": "Podcast app"
+          },
+          {
+            "id": "l",
+            "kind": "item",
+            "label": "Latency",
+            "detail": "230 ms, was 240 ms"
+          },
+          {
+            "id": "t",
+            "kind": "item",
+            "label": "Traffic",
+            "detail": "90 a minute, was 900"
+          },
+          {
+            "id": "e",
+            "kind": "item",
+            "label": "Errors",
+            "detail": "0.2%, was 0.2%"
+          },
+          {
+            "id": "s",
+            "kind": "item",
+            "label": "Saturation",
+            "detail": "11%, was 60%"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "l",
+            "t"
+          ],
+          [
+            "e",
+            "s"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "l"
+          },
+          {
+            "from": "p",
+            "to": "t"
+          },
+          {
+            "from": "p",
+            "to": "e"
+          },
+          {
+            "from": "p",
+            "to": "s"
+          }
+        ],
+        "answerNodeIds": [
+          "t"
+        ]
+      }
+    },
+    {
+      "id": "sd_s42_0005",
+      "type": "systemDesign",
+      "unitId": "s42",
+      "concepts": [
+        "alerting"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Prometheus Docs: Alerting",
+          "url": "https://prometheus.io/docs/practices/alerting/"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Google SRE Book: Being On-Call",
+          "url": "https://sre.google/sre-book/being-on-call/"
+        }
+      ],
+      "explanation": "One question sorts the warnings: do users have a problem now that a person has to act on?",
+      "payload": {
+        "mode": "build",
+        "prompt": "Every warning rings the phone of the person on duty, day and night. Finish the design.",
+        "facts": [
+          "Failed bookings must ring at once",
+          "\"Disk full in 12 days\" can wait until morning"
+        ],
+        "nodes": [
+          {
+            "id": "m",
+            "kind": "service",
+            "label": "Monitoring",
+            "detail": "finds both problems"
+          },
+          {
+            "id": "s1",
+            "label": "Where each warning goes",
+            "accepted": [
+              "rule"
+            ],
+            "ifWrong": "The phone rings for everything.",
+            "ifWrongBy": [
+              {
+                "component": "loud",
+                "note": "The disk warning still rings at 3:00, only louder."
+              },
+              {
+                "component": "mail",
+                "note": "The failed bookings arrive in the inbox next Monday."
+              }
+            ]
+          },
+          {
+            "id": "p",
+            "kind": "user",
+            "label": "Person on duty"
+          },
+          {
+            "id": "t",
+            "kind": "file",
+            "label": "Tasks for tomorrow"
+          }
+        ],
+        "rows": [
+          [
+            "m"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "p",
+            "t"
+          ]
+        ],
+        "links": [
+          {
+            "from": "m",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "p"
+          },
+          {
+            "from": "s1",
+            "to": "t"
+          }
+        ],
+        "components": [
+          {
+            "id": "loud",
+            "kind": "service",
+            "label": "Louder ringtone"
+          },
+          {
+            "id": "mail",
+            "kind": "queue",
+            "label": "Weekly email"
+          },
+          {
+            "id": "rule",
+            "kind": "gateway",
+            "label": "Urgent or not?"
+          }
+        ],
+        "path": [
+          {
+            "node": "m",
+            "note": "Sees that bookings fail"
+          },
+          {
+            "node": "s1",
+            "note": "Users are affected now: urgent"
+          },
+          {
+            "node": "p",
+            "note": "The phone rings"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s42_0006",
+      "type": "systemDesign",
+      "unitId": "s42",
+      "concepts": [
+        "tracing"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "W3C: Trace Context",
+          "url": "https://www.w3.org/TR/trace-context/"
+        }
+      ],
+      "explanation": "offers waits for reviews, and reviews waits for its data. Going down the slow path, 2,600 of the 3,000 ms are spent there.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A page with hotel offers takes 3,000 ms. Tap the box where most of the time is really spent.",
+        "nodes": [
+          {
+            "id": "o",
+            "kind": "server",
+            "label": "offers",
+            "detail": "3,000 ms in total"
+          },
+          {
+            "id": "r",
+            "kind": "server",
+            "label": "rooms",
+            "detail": "200 ms"
+          },
+          {
+            "id": "v",
+            "kind": "server",
+            "label": "reviews",
+            "detail": "2,700 ms in total"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "review data",
+            "detail": "2,600 ms"
+          },
+          {
+            "id": "u",
+            "kind": "service",
+            "label": "user photos",
+            "detail": "50 ms"
+          }
+        ],
+        "rows": [
+          [
+            "o"
+          ],
+          [
+            "r",
+            "v"
+          ],
+          [
+            "d",
+            "u"
+          ]
+        ],
+        "links": [
+          {
+            "from": "o",
+            "to": "r"
+          },
+          {
+            "from": "o",
+            "to": "v"
+          },
+          {
+            "from": "v",
+            "to": "d"
+          },
+          {
+            "from": "v",
+            "to": "u"
+          }
+        ],
+        "answerNodeIds": [
+          "d"
+        ]
+      }
+    },
+    {
+      "id": "sd_s42_0007",
+      "type": "systemDesign",
+      "unitId": "s42",
+      "concepts": [
+        "golden-signals"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Prometheus Docs: Alerting",
+          "url": "https://prometheus.io/docs/practices/alerting/"
+        }
+      ],
+      "explanation": "Measure what donors notice, and tell a person when it lasts.",
+      "payload": {
+        "mode": "build",
+        "prompt": "It is 17:00. A volunteer has to learn within minutes when donations fail. Finish the design.",
+        "facts": [
+          "Nobody can watch a screen all evening",
+          "One lost connection should not ring"
+        ],
+        "nodes": [
+          {
+            "id": "d",
+            "kind": "client",
+            "label": "Donors"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Donation site"
+          },
+          {
+            "id": "s1",
+            "label": "Measures every minute",
+            "accepted": [
+              "met"
+            ],
+            "ifWrong": "Nothing is measured, so no rule can say that something is wrong.",
+            "ifWrongBy": [
+              {
+                "component": "bk",
+                "note": "It keeps a copy of the data. It does not count failures."
+              },
+              {
+                "component": "al",
+                "note": "An alert needs a number to look at first."
+              },
+              {
+                "component": "rep",
+                "note": "The TV show is over by then."
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "Over 2% for 3 minutes",
+            "accepted": [
+              "al"
+            ],
+            "ifWrong": "The number goes up, and nobody sees it.",
+            "ifWrongBy": [
+              {
+                "component": "met",
+                "note": "That measures once more. No person hears about it."
+              },
+              {
+                "component": "bk",
+                "note": "A backup does not call anyone."
+              },
+              {
+                "component": "rep",
+                "note": "On Monday you learn what you lost tonight."
+              }
+            ]
+          },
+          {
+            "id": "v",
+            "kind": "user",
+            "label": "Volunteer"
+          }
+        ],
+        "rows": [
+          [
+            "d"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "v"
+          ]
+        ],
+        "links": [
+          {
+            "from": "d",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "v"
+          }
+        ],
+        "components": [
+          {
+            "id": "met",
+            "kind": "item",
+            "label": "Share that fails"
+          },
+          {
+            "id": "bk",
+            "kind": "storage",
+            "label": "Backup"
+          },
+          {
+            "id": "al",
+            "kind": "service",
+            "label": "Alert to a phone"
+          },
+          {
+            "id": "rep",
+            "kind": "file",
+            "label": "Report on Monday"
+          }
+        ],
+        "path": [
+          {
+            "node": "d",
+            "note": "Try to donate"
+          },
+          {
+            "node": "s",
+            "note": "Some tries fail"
+          },
+          {
+            "node": "s1",
+            "note": "6% failed, for the third minute"
+          },
+          {
+            "node": "s2",
+            "note": "Over the limit: ring"
+          },
+          {
+            "node": "v",
+            "note": "Looks at once, not on Monday"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s42_0001",
+      "type": "teachCard",
+      "unitId": "s42",
+      "concepts": [
+        "telemetry-kinds"
+      ],
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        }
+      ],
+      "payload": {
+        "title": "Your app has to leave evidence",
+        "body": "You cannot see your app work on a server. So it has to record what it does. There are three common kinds of evidence, and each answers a different question.",
+        "steps": [
+          {
+            "text": "A city rents out bikes. Ana taps \"Unlock\" on her phone. While the server handles her request, it can record logs, metrics, and traces.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "p",
+                  "kind": "client",
+                  "label": "Ana's phone"
+                },
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Bike server"
+                },
+                {
+                  "id": "l",
+                  "kind": "file",
+                  "label": "Logs",
+                  "detail": "single events"
+                },
+                {
+                  "id": "m",
+                  "kind": "item",
+                  "label": "Metrics",
+                  "detail": "numbers over time"
+                },
+                {
+                  "id": "t",
+                  "kind": "item",
+                  "label": "Traces",
+                  "detail": "one request in steps"
+                }
+              ],
+              "rows": [
+                [
+                  "p"
+                ],
+                [
+                  "s"
+                ],
+                [
+                  "l",
+                  "m",
+                  "t"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "p",
+                  "to": "s"
+                },
+                {
+                  "from": "s",
+                  "to": "l",
+                  "dashed": true
+                },
+                {
+                  "from": "s",
+                  "to": "m",
+                  "dashed": true
+                },
+                {
+                  "from": "s",
+                  "to": "t",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "l",
+                "m",
+                "t"
+              ]
+            }
+          },
+          {
+            "text": "A log is a list of events, each with a time. It answers: what exactly happened?",
+            "code": [
+              "10:02:14 unlock_failed bike=731",
+              "10:02:15 unlock_ok     bike=208"
+            ]
+          },
+          {
+            "text": "A metric is a number that is measured again and again. It answers: how many, and since when?",
+            "chart": {
+              "kind": "line",
+              "title": "Failed unlocks per minute",
+              "labels": [
+                "09:50",
+                "09:55",
+                "10:00",
+                "10:05",
+                "10:10"
+              ],
+              "xLabel": "Time",
+              "series": [
+                {
+                  "values": [
+                    1,
+                    2,
+                    1,
+                    14,
+                    31
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "A trace follows one request and shows how long each step took. It answers: where did the time go?",
+            "chart": {
+              "kind": "bar",
+              "title": "One slow unlock, step by step",
+              "unit": "ms",
+              "labels": [
+                "Check the account",
+                "Find the bike",
+                "Open the lock"
+              ],
+              "series": [
+                {
+                  "values": [
+                    100,
+                    100,
+                    4000
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "They work together. Often a metric shows that something is wrong, a trace shows in which step, and a log shows what went wrong there."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s42_0002",
+      "type": "teachCard",
+      "unitId": "s42",
+      "concepts": [
+        "structured-logs"
+      ],
+      "basedOn": [
+        {
+          "label": "OWASP: Logging",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "W3C: Trace Context",
+          "url": "https://www.w3.org/TR/trace-context/"
+        }
+      ],
+      "payload": {
+        "title": "Give every detail a name",
+        "body": "A log with a million lines helps only if you can find the right ten. So write each event as named fields, not as a sentence. This is called a structured log.",
+        "steps": [
+          {
+            "text": "A language school sells video lessons. The first line is a sentence. The second has fields, so a tool can find every line with reason=slot_taken.",
+            "code": [
+              "Sorry, could not book for Ana",
+              "",
+              "event=booking_failed user=88",
+              "  lesson=512 reason=slot_taken"
+            ],
+            "highlight": [
+              2,
+              3
+            ]
+          },
+          {
+            "text": "One tap can touch several servers. Give the request an id at the start, and send it along with every call. Each server writes it in its log.",
+            "sequence": {
+              "actors": [
+                "Phone",
+                "App server",
+                "Payments"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Book lesson 512"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "Pay, request_id=r7f3"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "Card refused",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "Sorry. Your code: r7f3",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "With all logs collected in one place, one search finds the whole story. Many tools have their own search language, some use SQL. WHERE picks the lines, ORDER BY sorts them.",
+            "code": [
+              "SELECT time, event FROM logs",
+              "WHERE request_id = 'r7f3'",
+              "ORDER BY time;"
+            ],
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "Many people and tools can read logs. Write ids that help you search. Leave out secrets and private data.",
+            "table": {
+              "columns": [
+                "Write",
+                "Leave out"
+              ],
+              "rows": [
+                [
+                  "User id: 88",
+                  "Password"
+                ],
+                [
+                  "Request id: r7f3",
+                  "Login token"
+                ],
+                [
+                  "Reason: card refused",
+                  "Card number"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "A login token is the secret that keeps you logged in. Whoever has it can act as you, so treat it like a password."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s42_0003",
+      "type": "teachCard",
+      "unitId": "s42",
+      "concepts": [
+        "golden-signals"
+      ],
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        }
+      ],
+      "payload": {
+        "title": "Four numbers for a first look",
+        "body": "You could measure hundreds of things. Engineers at Google suggest four numbers to start with for a service that people use.",
+        "steps": [
+          {
+            "text": "Here they are, for a podcast app. The word \"saturation\" means how full the fullest part of your system is.",
+            "table": {
+              "columns": [
+                "Number",
+                "Question",
+                "Now"
+              ],
+              "rows": [
+                [
+                  "Latency",
+                  "How long does an answer take?",
+                  "240 ms"
+                ],
+                [
+                  "Traffic",
+                  "How much is asked of us?",
+                  "900 a minute"
+                ],
+                [
+                  "Errors",
+                  "How many requests fail?",
+                  "0.2%"
+                ],
+                [
+                  "Saturation",
+                  "How full is it?",
+                  "60%"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Look at errors as a share of traffic. 20 failures can be normal on a busy day and bad on a quiet one.",
+            "chart": {
+              "kind": "bar",
+              "title": "Share of requests that fail",
+              "unit": "%",
+              "labels": [
+                "10 of 1,000",
+                "20 of 2,000",
+                "20 of 400"
+              ],
+              "series": [
+                {
+                  "values": [
+                    1,
+                    1,
+                    5
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "Failed requests / all requests x 100"
+            }
+          },
+          {
+            "text": "Measure the time of failed requests separately. Failing can be very quick, and then the average looks better on a bad day.",
+            "chart": {
+              "kind": "bar",
+              "title": "Average time of all requests",
+              "unit": "ms",
+              "labels": [
+                "None fail",
+                "Half of them fail"
+              ],
+              "series": [
+                {
+                  "values": [
+                    400,
+                    205
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "Good answers take 400 ms, failed ones 10 ms. (400 + 10) / 2 = 205"
+            }
+          },
+          {
+            "text": "For saturation, watch the part that is closest to its limit. Many systems get slow before they reach 100%.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "server",
+                  "label": "App server",
+                  "detail": "CPU 35%"
+                },
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Database",
+                  "detail": "60 of 100 connections"
+                },
+                {
+                  "id": "s",
+                  "kind": "storage",
+                  "label": "Audio files",
+                  "detail": "40% full"
+                }
+              ],
+              "rows": [
+                [
+                  "a"
+                ],
+                [
+                  "d",
+                  "s"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "d"
+                },
+                {
+                  "from": "a",
+                  "to": "s"
+                }
+              ],
+              "active": [
+                "d"
+              ]
+            }
+          },
+          {
+            "text": "Not every error has an error code. A podcast list that is empty by mistake, sent with code 200 (OK), is a failure for the listener. Your app has to notice and count such cases itself."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s42_0004",
+      "type": "teachCard",
+      "unitId": "s42",
+      "concepts": [
+        "alerting"
+      ],
+      "basedOn": [
+        {
+          "label": "Prometheus Docs: Alerting",
+          "url": "https://prometheus.io/docs/practices/alerting/"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Google SRE Book: Being On-Call",
+          "url": "https://sre.google/sre-book/being-on-call/"
+        }
+      ],
+      "payload": {
+        "title": "An alert is a request to act",
+        "body": "An alert is a message to a person: something is wrong, please act now. If there is nothing to do, it should not wake anybody.",
+        "steps": [
+          {
+            "text": "A clinic lets patients book online. A symptom is what users notice, and a cause is why it happens. One alert on the symptom covers many causes, also some you did not think of.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "item",
+                  "label": "Server is full",
+                  "detail": "a cause"
+                },
+                {
+                  "id": "b",
+                  "kind": "item",
+                  "label": "Network fault",
+                  "detail": "a cause"
+                },
+                {
+                  "id": "c",
+                  "kind": "item",
+                  "label": "Mistake in the code",
+                  "detail": "a cause"
+                },
+                {
+                  "id": "s",
+                  "kind": "user",
+                  "label": "Patients cannot book",
+                  "detail": "symptom: alert here"
+                }
+              ],
+              "rows": [
+                [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                [
+                  "s"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "s"
+                },
+                {
+                  "from": "b",
+                  "to": "s"
+                },
+                {
+                  "from": "c",
+                  "to": "s"
+                }
+              ],
+              "active": [
+                "s"
+              ]
+            }
+          },
+          {
+            "text": "Set a limit and a time, such as \"over 2% for 3 minutes\". The single bad minute is ignored. The lasting problem is not.",
+            "chart": {
+              "kind": "line",
+              "title": "Failed bookings in %",
+              "labels": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8"
+              ],
+              "xLabel": "Minute",
+              "series": [
+                {
+                  "values": [
+                    0,
+                    6,
+                    0,
+                    0,
+                    7,
+                    8,
+                    9,
+                    8
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "Not every problem is urgent. Decide for each one what should happen.",
+            "table": {
+              "columns": [
+                "What",
+                "What happens"
+              ],
+              "rows": [
+                [
+                  "Patients cannot book",
+                  "Call someone now"
+                ],
+                [
+                  "Disk full in 12 days",
+                  "A task for tomorrow"
+                ],
+                [
+                  "CPU high, all works",
+                  "Just a chart"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Too many alerts make people tired. If 56 of 60 needed no action, the next real one is easy to miss.",
+            "chart": {
+              "kind": "parts",
+              "title": "60 alerts last week",
+              "labels": [
+                "Needed action",
+                "Nothing to do"
+              ],
+              "series": [
+                {
+                  "values": [
+                    4,
+                    56
+                  ]
+                }
+              ],
+              "basis": "example"
+            }
+          },
+          {
+            "text": "A helpful alert says what users notice, since when, and where to look first."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s42_0005",
+      "type": "teachCard",
+      "unitId": "s42",
+      "concepts": [
+        "tracing"
+      ],
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        },
+        {
+          "label": "W3C: Trace Context",
+          "url": "https://www.w3.org/TR/trace-context/"
+        }
+      ],
+      "payload": {
+        "title": "Read a trace from the top",
+        "body": "A trace is the story of one request. It is made of spans. A span is one piece of work with a name, a start, and an end.",
+        "steps": [
+          {
+            "text": "A search for train tickets took 2,400 ms. Each line is a span, and the bar shows when it ran. Three steps ran inside \"search\", one after the other.",
+            "code": [
+              "search |=================| 2400 ms",
+              " login |=                |  100 ms",
+              " trains| ====            |  500 ms",
+              " prices|     ============| 1700 ms"
+            ],
+            "highlight": [
+              3
+            ]
+          },
+          {
+            "text": "The first span covers the whole request. Spans can have smaller spans inside. Follow the slow one down until you find where the time is spent.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "search",
+                  "detail": "2,400 ms"
+                },
+                {
+                  "id": "l",
+                  "kind": "server",
+                  "label": "login",
+                  "detail": "100 ms"
+                },
+                {
+                  "id": "t",
+                  "kind": "server",
+                  "label": "trains",
+                  "detail": "500 ms"
+                },
+                {
+                  "id": "p",
+                  "kind": "server",
+                  "label": "prices",
+                  "detail": "1,700 ms"
+                },
+                {
+                  "id": "c",
+                  "kind": "service",
+                  "label": "currency",
+                  "detail": "1,600 ms"
+                }
+              ],
+              "rows": [
+                [
+                  "s"
+                ],
+                [
+                  "l",
+                  "t",
+                  "p"
+                ],
+                [
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "s",
+                  "to": "l"
+                },
+                {
+                  "from": "s",
+                  "to": "t"
+                },
+                {
+                  "from": "s",
+                  "to": "p"
+                },
+                {
+                  "from": "p",
+                  "to": "c"
+                }
+              ],
+              "active": [
+                "p",
+                "c"
+              ]
+            }
+          },
+          {
+            "text": "To build a trace across servers, each call carries the same trace id. A server that does not pass it on leaves a hole in the picture.",
+            "sequence": {
+              "actors": [
+                "Search",
+                "Prices",
+                "Currency"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Get prices, trace=a91"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "Get rate, trace=a91"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "1 euro = 1.10 dollars",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "12 prices",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "Before you improve a step, check how much it can save. Even if login took no time at all, the search would still need 2,300 ms.",
+            "chart": {
+              "kind": "parts",
+              "title": "Where 2,400 ms went",
+              "unit": "ms",
+              "labels": [
+                "Login",
+                "Trains",
+                "Prices",
+                "Search itself"
+              ],
+              "series": [
+                {
+                  "values": [
+                    100,
+                    500,
+                    1700,
+                    100
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "2,400 - 100 - 500 - 1,700 = 100 ms in the search itself"
+            }
+          },
+          {
+            "text": "Steps can also run side by side. Then their times do not add up: you wait for the slower one."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s42_0006",
+      "type": "teachCard",
+      "unitId": "s42",
+      "concepts": [
+        "golden-signals"
+      ],
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Prometheus Docs: Alerting",
+          "url": "https://prometheus.io/docs/practices/alerting/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OWASP: Logging",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
+      "payload": {
+        "title": "On TV at eight",
+        "body": "An animal shelter collects donations on its website. Tonight at 20:00 it is on TV. The site has no charts, no alerts, and a log that says \"error\" now and then."
+      }
+    },
+    {
+      "id": "ttl_s42_0001",
+      "type": "tapTheLine",
+      "unitId": "s42",
+      "concepts": [
+        "structured-logs"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "OWASP: Logging",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        }
+      ],
+      "explanation": "Logging a whole form is an easy way to leak data. Pick the fields you need, by name.",
+      "payload": {
+        "prompt": "body holds everything the customer typed, with the card number. Tap the line that puts it in the log.",
+        "code": [
+          "log({ event: \"pay_start\", id });",
+          "const body = await req.json();",
+          "log({ event: \"pay_form\", body });",
+          "const ok = await charge(body);",
+          "log({ event: \"pay_done\", id, ok });"
+        ],
+        "answerLines": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "ttp_s42_0001",
+      "type": "tapThePart",
+      "unitId": "s42",
+      "concepts": [
+        "telemetry-kinds"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "OpenTelemetry Docs: Observability primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "label": "OpenTelemetry Docs: Traces",
+          "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+        }
+      ],
+      "explanation": "A metric is one number measured again and again. The first line is a log event, and the third is a trace of one request.",
+      "payload": {
+        "prompt": "Tap the evidence that is a metric.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "10:02:14 unlock_failed bike=731",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Failed unlocks per minute: 1, 2, 1, 14, 31",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Request 5512: account 100 ms, lock 4,000 ms",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "A customer email: \"My bike is stuck\"",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_s42_0002",
+      "type": "tapThePart",
+      "unitId": "s42",
+      "concepts": [
+        "golden-signals"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        }
+      ],
+      "explanation": "Saturation is about how full a part is. The other lines are errors, latency, and traffic.",
+      "payload": {
+        "prompt": "Tap the line that tells you about saturation.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "1.4% of the requests failed.",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "An answer takes 310 ms.",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "The disk is 91% full.",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "1,200 people press Play each minute.",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s3"
+        ],
+        "allowsMultiple": false
+      }
+    },
+    {
+      "id": "ttp_s42_0003",
+      "type": "tapThePart",
+      "unitId": "s42",
+      "concepts": [
+        "alerting"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Prometheus Docs: Alerting",
+          "url": "https://prometheus.io/docs/practices/alerting/"
+        },
+        {
+          "label": "Google SRE Book: Monitoring Distributed Systems",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+        },
+        {
+          "label": "Google SRE Book: Being On-Call",
+          "url": "https://sre.google/sre-book/being-on-call/"
+        }
+      ],
+      "explanation": "Patients are affected now, and it has lasted for minutes. The disk can wait until morning, and the other two need no action.",
+      "payload": {
+        "prompt": "It is 3 in the morning. Tap the alert that is worth waking someone for.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "A server used 85% CPU for one minute.",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "20% of bookings have failed for 5 minutes.",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "The disk will be full in 12 days.",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "A new version was released without problems.",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2"
+        ],
+        "allowsMultiple": false
+      }
+    }
+  ]
+}

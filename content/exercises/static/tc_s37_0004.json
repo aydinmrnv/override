@@ -1,0 +1,95 @@
+{
+  "id": "tc_s37_0004",
+  "type": "teachCard",
+  "unitId": "s37",
+  "concepts": [
+    "api-errors"
+  ],
+  "basedOn": [
+    {
+      "label": "RFC 9457: Problem Details for HTTP APIs",
+      "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+    },
+    {
+      "label": "Stripe Docs: Errors",
+      "url": "https://docs.stripe.com/api/errors"
+    },
+    {
+      "label": "Stripe Docs: Request IDs",
+      "url": "https://docs.stripe.com/api/request_ids"
+    }
+  ],
+  "payload": {
+    "title": "Four parts of a good error",
+    "body": "When something fails, three readers need help: the program, the person in front of it, and the one who has to fix it.",
+    "steps": [
+      {
+        "text": "The status is a number for the kind of problem, and the code names the exact case. The message is for people. The request id belongs to this one request.",
+        "code": [
+          "409 Conflict",
+          "{ \"code\": \"seat_taken\",",
+          "  \"message\": \"Seat 14 is taken.\",",
+          "  \"requestId\": \"req_81f\" }"
+        ]
+      },
+      {
+        "text": "The program decides by the code, not by the message. You may improve or translate the message later. The code stays the same.",
+        "table": {
+          "columns": [
+            "Code",
+            "The app does"
+          ],
+          "rows": [
+            [
+              "seat taken",
+              "show the free seats"
+            ],
+            [
+              "login expired",
+              "open the login page"
+            ],
+            [
+              "too many requests",
+              "wait, then try again"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "If a form has several mistakes, report all of them at once, and name the fields.",
+        "code": [
+          "date:  in_past",
+          "email: missing"
+        ]
+      },
+      {
+        "text": "Inner details, such as table names and file paths, help an attacker. Write them to your log, a private record of events. The request id connects the answer with the log.",
+        "sequence": {
+          "actors": [
+            "App",
+            "API",
+            "Log"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "POST /bookings"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "req_93c: table seats is locked"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "500, server_error, req_93c",
+              "dashed": true
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

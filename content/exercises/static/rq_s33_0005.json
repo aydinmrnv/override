@@ -1,0 +1,164 @@
+{
+  "id": "rq_s33_0005",
+  "type": "runQuery",
+  "unitId": "s33",
+  "concepts": [
+    "search-sync"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Comparison Functions and Operators",
+      "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+    }
+  ],
+  "explanation": "Homes 3 and 5 were deleted in the database, but not in search. A normal JOIN drops exactly the rows you are looking for.",
+  "payload": {
+    "prompt": "Visitors click on homes that no longer exist. Find the ids that are in search but not in the database.",
+    "tables": [
+      {
+        "name": "homes",
+        "columns": [
+          "id",
+          "name"
+        ],
+        "rows": [
+          [
+            "1",
+            "Lake House"
+          ],
+          [
+            "2",
+            "Villa 7B"
+          ],
+          [
+            "4",
+            "Old Mill"
+          ]
+        ]
+      },
+      {
+        "name": "search_copy",
+        "columns": [
+          "home_id"
+        ],
+        "rows": [
+          [
+            "1"
+          ],
+          [
+            "2"
+          ],
+          [
+            "3"
+          ],
+          [
+            "4"
+          ],
+          [
+            "5"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT home_id",
+      "FROM search_copy",
+      "{{0}} homes",
+      "  ON homes.id = home_id",
+      "WHERE homes.id {{1}}",
+      "ORDER BY home_id;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "LEFT JOIN",
+          "JOIN"
+        ]
+      },
+      {
+        "options": [
+          "IS NOT NULL",
+          "IS NULL"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "home_id"
+        ],
+        "rows": [
+          [
+            "1"
+          ],
+          [
+            "2"
+          ],
+          [
+            "4"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "home_id"
+        ],
+        "rows": [
+          [
+            "3"
+          ],
+          [
+            "5"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "home_id"
+        ],
+        "rows": [
+          [
+            "1"
+          ],
+          [
+            "2"
+          ],
+          [
+            "4"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "home_id"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

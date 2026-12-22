@@ -1,0 +1,161 @@
+{
+  "id": "tc_s29_0001",
+  "type": "teachCard",
+  "unitId": "s29",
+  "concepts": [
+    "object-storage"
+  ],
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Amazon S3?",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "label": "Azure Architecture: Claim Check pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/claim-check"
+    }
+  ],
+  "payload": {
+    "title": "The file and the facts",
+    "body": "An animal clinic wants to keep its X-rays. The files are big, and the facts about them are small. A good start is to store the two in different places.",
+    "steps": [
+      {
+        "text": "Numbers first. 40 X-rays a day of 25 MB each are 1 GB a day. The facts about each one, such as the pet and the date, need about 1 KB.",
+        "chart": {
+          "kind": "bar",
+          "title": "One year of X-rays, in MB",
+          "unit": "MB",
+          "labels": [
+            "Files",
+            "Facts"
+          ],
+          "series": [
+            {
+              "values": [
+                365000,
+                14.6
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "40 x 365 = 14,600 X-rays. Each has 25 MB of file and 0.001 MB of facts."
+        }
+      },
+      {
+        "text": "Object storage is a service that keeps whole files. You store a file under a unique name, called a key, and get it back with that key.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "client",
+              "label": "Clinic app"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Server"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Database",
+              "detail": "small facts, easy to search"
+            },
+            {
+              "id": "o",
+              "kind": "storage",
+              "label": "Object storage",
+              "detail": "big files, found by key"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "s"
+            ],
+            [
+              "d",
+              "o"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            },
+            {
+              "from": "s",
+              "to": "o"
+            }
+          ],
+          "active": [
+            "o"
+          ]
+        }
+      },
+      {
+        "text": "The database keeps one row per file. The row holds the key, not the picture itself.",
+        "table": {
+          "name": "xrays",
+          "columns": [
+            "id",
+            "pet",
+            "taken",
+            "file_key"
+          ],
+          "rows": [
+            [
+              "1",
+              "Luna",
+              "May 3",
+              "x/81f.png"
+            ],
+            [
+              "2",
+              "Rex",
+              "May 4",
+              "x/c07.png"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Two places mean two saves, and the second one can fail. Save the file first. Write the row only when the file is safe.",
+        "sequence": {
+          "actors": [
+            "Server",
+            "Object storage",
+            "Database"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "save x/81f.png"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "stored",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "add row: Luna, x/81f.png"
+            }
+          ]
+        }
+      },
+      {
+        "text": "If the row fails, a file is left that no row points to. It costs a little space, and a cleanup job can delete it later. The other way round, a vet would open a row and find no X-ray."
+      }
+    ]
+  }
+}

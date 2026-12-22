@@ -1,0 +1,73 @@
+{
+  "id": "drv_s36_0001",
+  "type": "driveAgent",
+  "unitId": "s36",
+  "concepts": [
+    "polling"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "RFC 6202: Long polling and streaming in HTTP",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6202"
+    }
+  ],
+  "explanation": "Choose by the delay you can accept and by how often there is news.",
+  "payload": {
+    "task": "The laundry app is popular. 30,000 pages are open in many houses.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "30,000 requests a second\n99.8% of answers: \"no change\""
+          },
+          {
+            "kind": "says",
+            "text": "Each page asks every second. The server is at its limit."
+          }
+        ],
+        "question": "A delay of 30 seconds is fine for laundry.",
+        "choices": [
+          {
+            "text": "Ask only when the user reloads.",
+            "reply": "People watch a page that never changes, and their wet clothes stay in the machine."
+          },
+          {
+            "text": "Buy 10 more servers for the load.",
+            "reply": "It works, and you pay for servers that say \"no change\" all day."
+          },
+          {
+            "text": "Ask every 30 seconds instead.",
+            "reply": "Now it is 1,000 requests a second, and the laundry news is still early enough."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. The house in Berlin wants to know within 1 second when the fire alarm rings."
+          }
+        ],
+        "question": "Alarms are rare. What fits?",
+        "choices": [
+          {
+            "text": "Keep a request open that the server answers at an alarm.",
+            "reply": "That is long polling. The page hears about the alarm almost at once."
+          },
+          {
+            "text": "Ask for alarms 10 times a second.",
+            "reply": "Fast enough, but with a flood of requests for something that is rare."
+          },
+          {
+            "text": "Ask for alarms every 30 seconds too.",
+            "reply": "The news about a fire can be 30 seconds late."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

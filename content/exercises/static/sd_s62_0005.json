@@ -1,0 +1,123 @@
+{
+  "id": "sd_s62_0005",
+  "type": "systemDesign",
+  "unitId": "s62",
+  "concepts": [
+    "output-checks"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: Improper Output Handling",
+      "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+    }
+  ],
+  "explanation": "The model chooses from your list and fills in values. Your code checks them and runs a query that you wrote.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A shop owner asks: \"How many mugs did we sell in May?\" The model turns this into numbers from the database. Finish the design.",
+    "facts": [
+      "A strange question must not change any data",
+      "The three common questions are known"
+    ],
+    "nodes": [
+      {
+        "id": "o",
+        "kind": "client",
+        "label": "Shop owner"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model",
+        "detail": "picks question and values"
+      },
+      {
+        "id": "s1",
+        "label": "Between model and data",
+        "accepted": [
+          "fix"
+        ],
+        "ifWrong": "The model has an idea, and nothing gets the numbers.",
+        "ifWrongBy": [
+          {
+            "component": "raw",
+            "note": "One strange question, and the query deletes the sales."
+          },
+          {
+            "component": "ask",
+            "note": "The second model can be fooled as well. Then the query runs."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Sales"
+      }
+    ],
+    "rows": [
+      [
+        "o"
+      ],
+      [
+        "m"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "o",
+        "to": "m"
+      },
+      {
+        "from": "m",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "fix",
+        "kind": "tool",
+        "label": "Fixed queries, checked"
+      },
+      {
+        "id": "ask",
+        "kind": "service",
+        "label": "Second model says \"ok\""
+      },
+      {
+        "id": "raw",
+        "kind": "tool",
+        "label": "Runs any SQL it writes"
+      }
+    ],
+    "path": [
+      {
+        "node": "o",
+        "note": "\"How many mugs in May?\""
+      },
+      {
+        "node": "m",
+        "note": "sold_items: mug, May"
+      },
+      {
+        "node": "s1",
+        "note": "Known question, real month: go"
+      },
+      {
+        "node": "d",
+        "note": "212 mugs"
+      }
+    ]
+  }
+}

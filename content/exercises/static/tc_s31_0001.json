@@ -1,0 +1,129 @@
+{
+  "id": "tc_s31_0001",
+  "type": "teachCard",
+  "unitId": "s31",
+  "concepts": [
+    "authoritative-server"
+  ],
+  "basedOn": [
+    {
+      "label": "Gabriel Gambetta: Client-Server Game Architecture",
+      "url": "https://www.gabrielgambetta.com/client-server-game-architecture.html"
+    },
+    {
+      "label": "Gabriel Gambetta: Client-Side Prediction",
+      "url": "https://gabrielgambetta.com/client-side-prediction-server-reconciliation.html"
+    }
+  ],
+  "payload": {
+    "title": "Who decides what happened?",
+    "body": "In an online snowball game, each player's phone runs the app. A player can change the app on their own phone. So the server cannot simply believe what a phone reports.",
+    "steps": [
+      {
+        "text": "If the phone reports results, a cheater sends any result they like.",
+        "code": [
+          "// from an honest phone",
+          "\"I hit Ben, give me 10 points\"",
+          "// from a changed app",
+          "\"I hit Ben 500 times\""
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "So the phone sends only what the player wants to do. The server applies the rules and tells everyone the result. It is the referee: an authoritative server.",
+        "sequence": {
+          "actors": [
+            "Phone",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "throw left, force 60"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "missed, you have 20 points",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "The answer needs time to travel, for example 100 ms. So the phone shows the player's own move at once, as a guess: this is called prediction. If the server disagrees, the phone corrects the picture.",
+        "sequence": {
+          "actors": [
+            "Phone",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "step right (shown at once)"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "100 ms later: no, there is a wall",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "A cheater can also read everything that the server sends to their phone. So send each phone only what its player may know.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Card game server"
+            },
+            {
+              "id": "a",
+              "kind": "client",
+              "label": "Ana",
+              "detail": "gets her own 5 cards"
+            },
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Ben",
+              "detail": "gets his own 5 cards"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "a"
+            },
+            {
+              "from": "s",
+              "to": "b"
+            }
+          ],
+          "active": [
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "This does not stop every kind of cheating. A program can still aim for the player. But a changed app can no longer invent points or walk through walls."
+      }
+    ]
+  }
+}

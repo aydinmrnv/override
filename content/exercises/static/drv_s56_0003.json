@@ -1,0 +1,49 @@
+{
+  "id": "drv_s56_0003",
+  "type": "driveAgent",
+  "unitId": "s56",
+  "concepts": [
+    "change-descriptions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Engineering Practices: Writing good CL descriptions",
+      "url": "https://google.github.io/eng-practices/review/developer/cl-descriptions.html"
+    }
+  ],
+  "explanation": "The title and description can stay in the history for years. Make them match the final code.",
+  "payload": {
+    "task": "The reviewer asked for a change, and the agent made it.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "title: Block a seat for 15 minutes\ncode: const HOLD_MINUTES = 5;"
+          },
+          {
+            "kind": "says",
+            "text": "The reviewer approved. Ready to merge."
+          }
+        ],
+        "question": "What is still missing?",
+        "choices": [
+          {
+            "text": "Nothing. The code was approved, and the code is what counts.",
+            "reply": "The history now says 15. The next person who looks for a bug believes it."
+          },
+          {
+            "text": "Change the title to 5 minutes, and add why it was changed.",
+            "reply": "In spring someone asks why it is 5. The answer is in the history."
+          },
+          {
+            "text": "Set the code back to 15, so that it fits the title.",
+            "reply": "The reviewer had a good reason for 5. Now that reason is ignored."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

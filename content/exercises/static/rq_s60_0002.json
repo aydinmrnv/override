@@ -1,0 +1,146 @@
+{
+  "id": "rq_s60_0002",
+  "type": "runQuery",
+  "unitId": "s60",
+  "concepts": [
+    "compare-versions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    },
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    }
+  ],
+  "explanation": "Loan and stolen card broke, and new PIN was repaired. The total fell from 3 to 2, but only the list shows that a stolen card is now missed.",
+  "payload": {
+    "prompt": "Count the messages that worked with the old version and fail with the new one.",
+    "tables": [
+      {
+        "name": "results",
+        "columns": [
+          "message",
+          "old",
+          "new"
+        ],
+        "rows": [
+          [
+            "lost card",
+            "1",
+            "1"
+          ],
+          [
+            "loan",
+            "1",
+            "0"
+          ],
+          [
+            "new PIN",
+            "0",
+            "1"
+          ],
+          [
+            "stolen card",
+            "1",
+            "0"
+          ],
+          [
+            "address",
+            "0",
+            "0"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT COUNT(*) AS broken",
+      "FROM results",
+      "WHERE old = {{0}}",
+      "  AND new = {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "options": [
+          "0",
+          "1"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "broken"
+        ],
+        "rows": [
+          [
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "broken"
+        ],
+        "rows": [
+          [
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "broken"
+        ],
+        "rows": [
+          [
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "broken"
+        ],
+        "rows": [
+          [
+            "1"
+          ]
+        ]
+      }
+    ]
+  }
+}

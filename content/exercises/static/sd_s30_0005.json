@@ -1,0 +1,79 @@
+{
+  "id": "sd_s30_0005",
+  "type": "systemDesign",
+  "unitId": "s30",
+  "concepts": [
+    "polite-crawler"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Scrapy Docs: Pausing and resuming crawls",
+      "url": "https://docs.scrapy.org/en/latest/topics/jobs.html"
+    }
+  ],
+  "explanation": "The seen set was only in memory, so the crawler forgot every address. Keep it in a place that survives a restart.",
+  "payload": {
+    "mode": "find",
+    "prompt": "After a restart, the crawler loads pages it already had yesterday. Tap the box that caused this.",
+    "nodes": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "One queue per site",
+        "detail": "saved on disk"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Crawler",
+        "detail": "1 request per 10 s and site"
+      },
+      {
+        "id": "s",
+        "kind": "cache",
+        "label": "Seen set",
+        "detail": "in memory, empty after restart"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Library websites"
+      }
+    ],
+    "rows": [
+      [
+        "q"
+      ],
+      [
+        "w"
+      ],
+      [
+        "s",
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "q",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "s"
+      },
+      {
+        "from": "w",
+        "to": "p"
+      },
+      {
+        "from": "s",
+        "to": "q",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "s"
+    ]
+  }
+}

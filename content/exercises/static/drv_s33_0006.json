@@ -1,0 +1,73 @@
+{
+  "id": "drv_s33_0006",
+  "type": "driveAgent",
+  "unitId": "s33",
+  "concepts": [
+    "search-ranking"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Materialized View pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view"
+    },
+    {
+      "label": "Elastic Docs: How full-text search works",
+      "url": "https://www.elastic.co/docs/solutions/search/full-text/how-full-text-works"
+    }
+  ],
+  "explanation": "Search is a copy that has to follow the database, and its order needs a test list.",
+  "payload": {
+    "task": "One week later, the bank reports a problem, and the agent has news.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "article \"Card fees 2019\"\ndatabase: deleted on Monday\nsearch: still on place 1"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Pass deletes on to search, and compare the ids every night.",
+            "reply": "The old article is gone, and forgotten deletes are found within a day."
+          },
+          {
+            "text": "Write \"old\" into the title of the article.",
+            "reply": "It was deleted from the database. There is no title left to edit there."
+          },
+          {
+            "text": "Give that article a very low score.",
+            "reply": "It moves down the list, but customers can still find wrong fees."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I improved the order. Searches should feel much better now."
+          }
+        ],
+        "question": "What do you ask?",
+        "choices": [
+          {
+            "text": "Good. Put it online for all customers today.",
+            "reply": "The next morning, \"E-204\" is in place 6. Nobody had checked it."
+          },
+          {
+            "text": "Make the font of the first result bigger.",
+            "reply": "It is easier to read, and may still be the wrong article."
+          },
+          {
+            "text": "Run our 40 test searches, before and after.",
+            "reply": "Before: 29 of 40 correct. After: 35. Now you know that it helped."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

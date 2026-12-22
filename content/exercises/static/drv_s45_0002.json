@@ -1,0 +1,81 @@
+{
+  "id": "drv_s45_0002",
+  "type": "driveAgent",
+  "unitId": "s45",
+  "concepts": [
+    "serverless-cost"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Cloud Docs: Cost-optimized Cloud Run services",
+      "url": "https://docs.cloud.google.com/run/docs/tips/services-cost-optimization"
+    },
+    {
+      "label": "AWS Lambda pricing",
+      "url": "https://aws.amazon.com/lambda/pricing/"
+    }
+  ],
+  "explanation": "The right answer changes with the number of runs. Write down the number at which you will look again.",
+  "payload": {
+    "task": "A function makes small versions of photos for a hiking app. The app is growing.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "this month: 40,000 runs x 2 s\npay per use: $8\nserver:      $30"
+          },
+          {
+            "kind": "says",
+            "text": "Shall I move it to a server now, to be ready?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes. A fixed price each month is easier to plan for us.",
+            "reply": "You pay $30 instead of $8, and there is a server to look after."
+          },
+          {
+            "text": "No. Look again when it gets near 300,000 seconds.",
+            "reply": "You stay at $8 and you know the number to watch for."
+          },
+          {
+            "text": "Run both, and compare the two bills.",
+            "reply": "You pay $38 for something you can work out in one line."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "six months later:\n500,000 runs x 2 s, steady all day"
+          },
+          {
+            "kind": "says",
+            "text": "One server can do this work. Now what?"
+          }
+        ],
+        "question": "$0.0001 per second, or $30 a month.",
+        "choices": [
+          {
+            "text": "Move to a server: $30 instead of $100.",
+            "reply": "The work is steady now, so the server is rarely idle."
+          },
+          {
+            "text": "Stay. Pay per use has been the cheap way so far.",
+            "reply": "It was. Now it is 1,000,000 seconds, so $100 a month."
+          },
+          {
+            "text": "Allow only 300,000 seconds, then stop.",
+            "reply": "The cost stays at $30. After about 9 days, new photos have no small version."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

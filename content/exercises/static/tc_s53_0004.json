@@ -1,0 +1,103 @@
+{
+  "id": "tc_s53_0004",
+  "type": "teachCard",
+  "unitId": "s53",
+  "concepts": [
+    "refactor-separately"
+  ],
+  "basedOn": [
+    {
+      "label": "Martin Fowler: Definition of Refactoring",
+      "url": "https://martinfowler.com/bliki/DefinitionOfRefactoring.html"
+    },
+    {
+      "label": "Google Engineering Practices: Small CLs",
+      "url": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+    },
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    }
+  ],
+  "payload": {
+    "title": "Tidy up or change, not both",
+    "body": "Keep two kinds of change apart. Refactoring makes code easier to work with and keeps its results the same. A behavior change gives new results on purpose.",
+    "steps": [
+      {
+        "text": "A charity sends receipts for donations. Look at what the donor would notice.",
+        "table": {
+          "columns": [
+            "Change",
+            "Kind"
+          ],
+          "rows": [
+            [
+              "Split a long function",
+              "refactoring"
+            ],
+            [
+              "Rename \"x2\" to \"total\"",
+              "refactoring"
+            ],
+            [
+              "Add the tax number",
+              "behavior"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Work in a small circle: one change, run the tests, save. If the tests fail, you know which change did it.",
+        "flow": {
+          "items": [
+            "Tests pass",
+            "One small change",
+            "Run the tests",
+            "Save (commit)"
+          ],
+          "active": 1,
+          "loop": true
+        }
+      },
+      {
+        "text": "Keep the two kinds in separate commits. If a total is wrong later, you first check a few lines and not hundreds.",
+        "chart": {
+          "kind": "bar",
+          "title": "Example: lines to check first when a total is wrong",
+          "labels": [
+            "Both in one commit",
+            "Behavior change alone"
+          ],
+          "series": [
+            {
+              "values": [
+                430,
+                12
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Often it helps to tidy up first. Here the sum is in one place, so the new fee needs a change in one line.",
+        "code": [
+          "// commit 1: same results",
+          "const total = sum(gifts);",
+          "",
+          "// commit 2: new result",
+          "const total = sum(gifts) - fee;"
+        ],
+        "highlight": [
+          4
+        ]
+      },
+      {
+        "text": "Say it to the agent: \"Keep the results the same. If you find a bug, tell me, but do not fix it in this step.\""
+      }
+    ]
+  }
+}

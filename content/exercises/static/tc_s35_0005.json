@@ -1,0 +1,229 @@
+{
+  "id": "tc_s35_0005",
+  "type": "teachCard",
+  "unitId": "s35",
+  "concepts": [
+    "proxies-vpn"
+  ],
+  "basedOn": [
+    {
+      "label": "EFF: Choosing the VPN That's Right for You",
+      "url": "https://ssd.eff.org/module/choosing-vpn-thats-right-you"
+    },
+    {
+      "label": "MDN: X-Forwarded-For header",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For"
+    },
+    {
+      "label": "MDN: Proxy servers and tunneling",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling"
+    },
+    {
+      "label": "nginx: Beginner's guide",
+      "url": "https://nginx.org/en/docs/beginners_guide.html"
+    }
+  ],
+  "payload": {
+    "title": "Proxies and VPNs",
+    "body": "Sometimes a request goes through a machine in the middle. To understand it, ask on whose side it works.",
+    "steps": [
+      {
+        "text": "A reverse proxy works for the servers. Visitors see one address, and it passes each request to the right app. It can also handle HTTPS for all of them.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "v",
+              "kind": "client",
+              "label": "Visitor"
+            },
+            {
+              "id": "r",
+              "kind": "gateway",
+              "label": "Reverse proxy",
+              "detail": "one public address"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Shop app",
+              "detail": "/shop"
+            },
+            {
+              "id": "b",
+              "kind": "server",
+              "label": "Help app",
+              "detail": "/help"
+            }
+          ],
+          "rows": [
+            [
+              "v"
+            ],
+            [
+              "r"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "v",
+              "to": "r"
+            },
+            {
+              "from": "r",
+              "to": "a"
+            },
+            {
+              "from": "r",
+              "to": "b"
+            }
+          ],
+          "active": [
+            "r"
+          ]
+        }
+      },
+      {
+        "text": "A forward proxy works for a group of users, such as a school. Requests go out through it, so it can block sites, and websites see its address.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "client",
+              "label": "Laptop 1"
+            },
+            {
+              "id": "b",
+              "kind": "client",
+              "label": "Laptop 2"
+            },
+            {
+              "id": "f",
+              "kind": "gateway",
+              "label": "Forward proxy",
+              "detail": "school rules"
+            },
+            {
+              "id": "w",
+              "kind": "server",
+              "label": "Websites"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "f"
+            ],
+            [
+              "w"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "f"
+            },
+            {
+              "from": "b",
+              "to": "f"
+            },
+            {
+              "from": "f",
+              "to": "w"
+            }
+          ],
+          "active": [
+            "f"
+          ]
+        }
+      },
+      {
+        "text": "A VPN is an encrypted tunnel from your device to another network. Companies use it so that people at home can reach private systems.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "h",
+              "kind": "client",
+              "label": "Laptop at home"
+            },
+            {
+              "id": "v",
+              "kind": "gateway",
+              "label": "VPN server",
+              "detail": "checks the login"
+            },
+            {
+              "id": "p",
+              "kind": "server",
+              "label": "Private files",
+              "detail": "not on the internet"
+            }
+          ],
+          "rows": [
+            [
+              "h"
+            ],
+            [
+              "v"
+            ],
+            [
+              "p"
+            ]
+          ],
+          "links": [
+            {
+              "from": "h",
+              "to": "v"
+            },
+            {
+              "from": "v",
+              "to": "p"
+            }
+          ],
+          "active": [
+            "v"
+          ]
+        }
+      },
+      {
+        "text": "A VPN service for private use hides your traffic from the local Wi-Fi. But now the VPN service sees which sites you visit. You move your trust, you do not remove the need for it.",
+        "table": {
+          "columns": [
+            "Who",
+            "What they can see"
+          ],
+          "rows": [
+            [
+              "Café Wi-Fi",
+              "traffic to the VPN server"
+            ],
+            [
+              "VPN service",
+              "which sites you visit"
+            ],
+            [
+              "Website",
+              "the VPN's address, your login"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "An app behind a proxy sees the proxy's address for every visitor. The proxy can add the visitor's address in a header, a line sent along with the request.",
+        "code": [
+          "from: 10.0.0.2          (the proxy)",
+          "X-Forwarded-For: 198.51.100.8"
+        ],
+        "highlight": [
+          1
+        ]
+      }
+    ]
+  }
+}

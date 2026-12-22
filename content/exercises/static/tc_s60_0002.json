@@ -1,0 +1,150 @@
+{
+  "id": "tc_s60_0002",
+  "type": "teachCard",
+  "unitId": "s60",
+  "concepts": [
+    "test-cases"
+  ],
+  "basedOn": [
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "label": "Claude Docs: Define success criteria and build evaluations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+    },
+    {
+      "label": "Langfuse: PII masking for LLM applications",
+      "url": "https://langfuse.com/resources/engineering/pii-masking-llm-applications"
+    }
+  ],
+  "payload": {
+    "title": "Good cases come from real use",
+    "body": "Your eval is only as good as its cases. If all of them are easy, the number looks great and says little.",
+    "steps": [
+      {
+        "text": "A phone shop has a help chat. Look for cases in what people really wrote, in complaints, and in unusual input that you make up yourself.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "l",
+              "kind": "storage",
+              "label": "Chat logs"
+            },
+            {
+              "id": "c",
+              "kind": "item",
+              "label": "Complaints"
+            },
+            {
+              "id": "y",
+              "kind": "user",
+              "label": "You",
+              "detail": "unusual input"
+            },
+            {
+              "id": "s",
+              "kind": "database",
+              "label": "Set of cases"
+            }
+          ],
+          "rows": [
+            [
+              "l",
+              "c",
+              "y"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "l",
+              "to": "s"
+            },
+            {
+              "from": "c",
+              "to": "s"
+            },
+            {
+              "from": "y",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "An edge case is unusual input that still has to be handled. Models get a lot of it.",
+        "table": {
+          "columns": [
+            "Edge case",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Empty",
+              "(no text)"
+            ],
+            [
+              "Very long",
+              "a copied contract"
+            ],
+            [
+              "Two wishes",
+              "\"cancel it, and where is my case?\""
+            ],
+            [
+              "Off topic",
+              "\"write a poem\""
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Add cases where the right answer is \"no\" or \"I do not know\". Without them, a bot that says yes to everything gets a good score.",
+        "sequence": {
+          "actors": [
+            "Customer",
+            "Help chat"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Can I return it after 2 years?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "No, returns end after 30 days",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "When something goes wrong in real life, turn it into a case. Then you notice if it ever comes back.",
+        "flow": {
+          "items": [
+            "Complaint",
+            "New case",
+            "Fix",
+            "Run all cases"
+          ]
+        }
+      },
+      {
+        "text": "You do not need thousands to begin. Twenty to fifty real tasks are a good start. Take out names, addresses, and other private data before you save them."
+      }
+    ]
+  }
+}

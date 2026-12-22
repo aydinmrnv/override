@@ -1,0 +1,81 @@
+{
+  "id": "drv_s31_0005",
+  "type": "driveAgent",
+  "unitId": "s31",
+  "concepts": [
+    "snapshots"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Event Sourcing pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing"
+    },
+    {
+      "label": "Figma: How multiplayer technology works",
+      "url": "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"
+    },
+    {
+      "label": "Colyseus Docs: Reconnection",
+      "url": "https://docs.colyseus.io/room/reconnection"
+    }
+  ],
+  "explanation": "Keep the seat, know the player, and count each move once.",
+  "payload": {
+    "task": "A quiz team plays on phones. People often lose the network for a short time.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "20:14:05 player 3 disconnected\n20:14:05 player 3 removed\n20:14:20 player 9 joined, 0 points"
+          },
+          {
+            "kind": "says",
+            "text": "Player 9 is the same person as player 3."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Give each new player the average points of the other players.",
+            "reply": "Now it pays to leave and join again."
+          },
+          {
+            "text": "Keep the seat for 2 minutes. A secret code gets it back.",
+            "reply": "After 15 seconds, player 3 is back with all the points."
+          },
+          {
+            "text": "End the game for all when somebody is offline.",
+            "reply": "One tunnel, and all the others cannot play on."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Fixed. But one player bought the same hint twice. The phone sent \"buy hint\" again after the break."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Give all hints away for free.",
+            "reply": "That changes the game, and other moves can still count twice."
+          },
+          {
+            "text": "Number each move, and count each number once.",
+            "reply": "The server has seen move 17 already. It answers \"done\" and takes no more points."
+          },
+          {
+            "text": "Do not let phones send anything twice.",
+            "reply": "If the first message got lost, the hint never arrives."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "id": "tc_s27_0001",
+  "type": "teachCard",
+  "unitId": "s27",
+  "concepts": [
+    "token-bucket"
+  ],
+  "basedOn": [
+    {
+      "label": "MDN: 429 Too Many Requests",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+    },
+    {
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+    },
+    {
+      "label": "AWS Docs: API Gateway request throttling",
+      "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+    },
+    {
+      "label": "Redis Docs: Token bucket rate limiter",
+      "url": "https://redis.io/docs/latest/develop/use-cases/rate-limiter/nodejs/"
+    }
+  ],
+  "payload": {
+    "title": "Design a rate limiter",
+    "body": "You sell weather data to other apps. A rate limiter decides how many requests each customer may send. Start with what it must do.",
+    "steps": [
+      {
+        "text": "Write down the numbers first. A normal app needs short bursts, but one script must not take everything.",
+        "table": {
+          "columns": [
+            "Customer",
+            "Sends"
+          ],
+          "rows": [
+            [
+              "Normal app",
+              "1 or 2 a second"
+            ],
+            [
+              "App just opened",
+              "15 at once"
+            ],
+            [
+              "Broken script",
+              "500 a second"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "Token bucket: each customer has a bucket with up to 20 tokens. A request takes 1 token, and 5 new tokens arrive each second. Here an app sends 15 requests at once, then stops.",
+        "chart": {
+          "kind": "line",
+          "title": "Tokens left after a burst of 15",
+          "labels": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "xLabel": "Seconds after the burst",
+          "series": [
+            {
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                20
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "20 - 15 = 5, then 5 more each second, up to 20"
+        }
+      },
+      {
+        "text": "An empty bucket means: too many requests. Answer with status 429. The header Retry-After says how many seconds to wait.",
+        "sequence": {
+          "actors": [
+            "Script",
+            "Weather API"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "request 21"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "429, Retry-After: 1",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "one second later: request"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "200, the weather",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "You run 4 servers. If each has its own bucket, a customer can get 4 times the limit. So keep the buckets in one shared store.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "Customer"
+            },
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Server A"
+            },
+            {
+              "id": "b",
+              "kind": "server",
+              "label": "Server B"
+            },
+            {
+              "id": "k",
+              "kind": "cache",
+              "label": "Shared store",
+              "detail": "one bucket per customer"
+            }
+          ],
+          "rows": [
+            [
+              "c"
+            ],
+            [
+              "a",
+              "b"
+            ],
+            [
+              "k"
+            ]
+          ],
+          "links": [
+            {
+              "from": "c",
+              "to": "a"
+            },
+            {
+              "from": "c",
+              "to": "b"
+            },
+            {
+              "from": "a",
+              "to": "k"
+            },
+            {
+              "from": "b",
+              "to": "k"
+            }
+          ],
+          "active": [
+            "k"
+          ]
+        }
+      },
+      {
+        "text": "Two servers can ask for the last token at the same moment. So the store must check and take the token in one single step."
+      }
+    ]
+  }
+}

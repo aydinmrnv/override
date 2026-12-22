@@ -1,0 +1,77 @@
+{
+  "id": "drv_s38_0006",
+  "type": "driveAgent",
+  "unitId": "s38",
+  "concepts": [
+    "first-view"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "web.dev: Optimize Cumulative Layout Shift",
+      "url": "https://web.dev/articles/optimize-cls"
+    },
+    {
+      "label": "React Docs: useOptimistic",
+      "url": "https://react.dev/reference/react/useOptimistic"
+    }
+  ],
+  "explanation": "Reserve space for what comes late. When a guess is wrong, take it back and say why.",
+  "payload": {
+    "task": "The page is visible after 1.2 seconds now. Two complaints are left.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "\"I wanted to tap the size, then the text jumped and I hit an ad.\""
+          },
+          {
+            "kind": "output",
+            "text": "<img src=\"helmet.jpg\">\n<img src=\"ad.jpg\">"
+          }
+        ],
+        "question": "What is the fix?",
+        "choices": [
+          {
+            "text": "Give both images a width and a height.",
+            "reply": "The space is free from the start. Nothing moves when an image arrives."
+          },
+          {
+            "text": "Make the text larger, so it is easier to hit.",
+            "reply": "Large text jumps just as far."
+          },
+          {
+            "text": "Load the ad before the helmet.",
+            "reply": "The text still jumps, and now the helmet is late too."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I made \"Add to cart\" optimistic. If the server says \"sold out\", the cart still shows the helmet."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Remove the message \"sold out\" from the server.",
+            "reply": "The shop now sells helmets it does not have."
+          },
+          {
+            "text": "Take it out again and show \"Sold out\".",
+            "reply": "The cart shows the truth a moment later, with a reason."
+          },
+          {
+            "text": "Fine. They will find out when they pay.",
+            "reply": "They fill in their address and card, and only then learn it is sold out."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "sd_s38_0002",
+  "type": "systemDesign",
+  "unitId": "s38",
+  "concepts": [
+    "rendering-choice"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "web.dev: Rendering on the Web",
+      "url": "https://web.dev/articles/rendering-on-the-web"
+    }
+  ],
+  "explanation": "Page, script, data: three trips before the first lane is visible. After that, the planner can react without a new page.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "The lane planner is built in the browser. Tap what happens until Ana sees her lanes.",
+    "facts": [
+      "The page names the script",
+      "The script asks for the data"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Browser"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Web server"
+      },
+      {
+        "id": "j",
+        "kind": "file",
+        "label": "Script"
+      },
+      {
+        "id": "a",
+        "kind": "service",
+        "label": "Lane data"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s",
+        "j"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "j"
+      },
+      {
+        "from": "j",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "b"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Asks for /planner"
+      },
+      {
+        "node": "s",
+        "note": "Sends a nearly empty page"
+      },
+      {
+        "node": "j",
+        "note": "Is downloaded and started"
+      },
+      {
+        "node": "a",
+        "note": "Sends the lanes"
+      },
+      {
+        "node": "b",
+        "note": "Builds the page and shows it"
+      }
+    ]
+  }
+}

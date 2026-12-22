@@ -1,0 +1,53 @@
+{
+  "id": "ttp_s37_0003",
+  "type": "tapThePart",
+  "unitId": "s37",
+  "concepts": [
+    "api-versions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google AIP-180: Backwards compatibility",
+      "url": "https://google.aip.dev/180"
+    },
+    {
+      "label": "Azure Architecture: Web API design best practices",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+    }
+  ],
+  "explanation": "Old programs still read \"email\" and do not send a phone number. The other two only add something.",
+  "payload": {
+    "prompt": "Other companies use your booking API. Tap the changes that can break their programs.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "Add an optional field \"note\"",
+        "role": "user"
+      },
+      {
+        "id": "s2",
+        "text": "Remove the field \"email\" from the answer",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "Add a new address, /v1/reviews",
+        "role": "user",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "Require a phone number for each booking",
+        "role": "user",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s2",
+      "s4"
+    ],
+    "allowsMultiple": true
+  }
+}

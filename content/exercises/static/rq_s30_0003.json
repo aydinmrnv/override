@@ -1,0 +1,225 @@
+{
+  "id": "rq_s30_0003",
+  "type": "runQuery",
+  "unitId": "s30",
+  "concepts": [
+    "near-duplicates"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Aggregate Functions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    }
+  ],
+  "explanation": "GROUP BY puts equal hashes together. HAVING keeps the groups with more than one ad.",
+  "payload": {
+    "prompt": "Find the texts that were posted more than once as exact copies.",
+    "tables": [
+      {
+        "name": "ads",
+        "columns": [
+          "id",
+          "hash"
+        ],
+        "rows": [
+          [
+            "1",
+            "a77"
+          ],
+          [
+            "2",
+            "c40"
+          ],
+          [
+            "3",
+            "a77"
+          ],
+          [
+            "4",
+            "e19"
+          ],
+          [
+            "5",
+            "c40"
+          ],
+          [
+            "6",
+            "a77"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT hash, COUNT(*) AS copies",
+      "FROM ads",
+      "GROUP BY {{0}}",
+      "HAVING {{1}}",
+      "ORDER BY hash"
+    ],
+    "slots": [
+      {
+        "options": [
+          "hash",
+          "id"
+        ]
+      },
+      {
+        "options": [
+          "COUNT(*) >= 1",
+          "COUNT(*) > 1",
+          "COUNT(*) = 1"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "hash",
+          "copies"
+        ],
+        "rows": [
+          [
+            "a77",
+            "3"
+          ],
+          [
+            "c40",
+            "2"
+          ],
+          [
+            "e19",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "hash",
+          "copies"
+        ],
+        "rows": [
+          [
+            "a77",
+            "3"
+          ],
+          [
+            "c40",
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          2
+        ],
+        "columns": [
+          "hash",
+          "copies"
+        ],
+        "rows": [
+          [
+            "e19",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "hash",
+          "copies"
+        ],
+        "rows": [
+          [
+            "a77",
+            "1"
+          ],
+          [
+            "a77",
+            "1"
+          ],
+          [
+            "a77",
+            "1"
+          ],
+          [
+            "c40",
+            "1"
+          ],
+          [
+            "c40",
+            "1"
+          ],
+          [
+            "e19",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "hash",
+          "copies"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          2
+        ],
+        "columns": [
+          "hash",
+          "copies"
+        ],
+        "rows": [
+          [
+            "a77",
+            "1"
+          ],
+          [
+            "a77",
+            "1"
+          ],
+          [
+            "a77",
+            "1"
+          ],
+          [
+            "c40",
+            "1"
+          ],
+          [
+            "c40",
+            "1"
+          ],
+          [
+            "e19",
+            "1"
+          ]
+        ]
+      }
+    ]
+  }
+}

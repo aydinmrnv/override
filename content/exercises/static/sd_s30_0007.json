@@ -1,0 +1,104 @@
+{
+  "id": "sd_s30_0007",
+  "type": "systemDesign",
+  "unitId": "s30",
+  "concepts": [
+    "bloom-filter"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Redis Docs: Bloom filter",
+      "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+    }
+  ],
+  "explanation": "\"Probably\" needs a second look. The database has the exact answer.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A player types \"dan\". The filter says \"probably yes\", but the name is free. Tap the path of the check.",
+    "facts": [
+      "\"Certainly not\" needs no database lookup",
+      "\"Probably yes\" is checked in the database"
+    ],
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Game app"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "f",
+        "kind": "cache",
+        "label": "Bloom filter",
+        "detail": "all 3 positions are 1"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Player names",
+        "detail": "no dan"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "s"
+      ],
+      [
+        "f",
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "f"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "\"Is dan free?\""
+      },
+      {
+        "node": "s",
+        "note": "Asks the small filter first"
+      },
+      {
+        "node": "f",
+        "note": "Probably taken"
+      },
+      {
+        "node": "s",
+        "note": "Not certain, so it checks"
+      },
+      {
+        "node": "d",
+        "note": "There is no dan"
+      },
+      {
+        "node": "s",
+        "note": "The filter was wrong this time"
+      },
+      {
+        "node": "p",
+        "note": "\"dan is free\""
+      }
+    ]
+  }
+}

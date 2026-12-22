@@ -1,0 +1,174 @@
+{
+  "id": "sd_s33_0008",
+  "type": "systemDesign",
+  "unitId": "s33",
+  "concepts": [
+    "search-ranking"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Hybrid search overview",
+      "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview"
+    },
+    {
+      "label": "PostgreSQL Docs: Full Text Search, Introduction",
+      "url": "https://www.postgresql.org/docs/current/textsearch-intro.html"
+    }
+  ],
+  "explanation": "Exact codes need word search. Questions in the customer's own words need search by meaning.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Choose two kinds of search, one for each typical question.",
+    "facts": [
+      "\"error E-204\": the code stands in one article",
+      "\"can't get into my account\": the article says \"Reset your password\""
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Customer"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Help center"
+      },
+      {
+        "id": "s1",
+        "label": "For E-204",
+        "accepted": [
+          "words"
+        ],
+        "ifWrong": "The customer with the error code still finds nothing.",
+        "ifWrongBy": [
+          {
+            "component": "mean",
+            "note": "It looks for similar meaning. A code such as E-204 has little meaning, so E-240 could come first."
+          },
+          {
+            "component": "cdn",
+            "note": "It keeps copies of pages near users. It does not search in them."
+          },
+          {
+            "component": "q",
+            "note": "It holds jobs for later. The customer needs an answer now."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "For \"can't get in\"",
+        "accepted": [
+          "mean"
+        ],
+        "ifWrong": "\"Get into my account\" still does not lead to the right article.",
+        "ifWrongBy": [
+          {
+            "component": "words",
+            "note": "The article says \"password\" and \"reset\". The customer typed neither."
+          },
+          {
+            "component": "cdn",
+            "note": "It can deliver the article quickly, but it cannot find it."
+          },
+          {
+            "component": "q",
+            "note": "It holds jobs for later. It does not find articles."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Merges both lists"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "s2"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "s2"
+      },
+      {
+        "from": "s1",
+        "to": "m"
+      },
+      {
+        "from": "s2",
+        "to": "m"
+      }
+    ],
+    "components": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "words",
+        "kind": "folder",
+        "label": "Word index"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "mean",
+        "kind": "folder",
+        "label": "Vector index"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "Types: can't get into my account"
+      },
+      {
+        "node": "s",
+        "note": "Asks the word index"
+      },
+      {
+        "node": "s1",
+        "note": "Finds \"account\" in 90 articles"
+      },
+      {
+        "node": "s",
+        "note": "Asks the vector index too"
+      },
+      {
+        "node": "s2",
+        "note": "Nearest: Reset your password"
+      },
+      {
+        "node": "m",
+        "note": "Puts that article near the top"
+      }
+    ]
+  }
+}

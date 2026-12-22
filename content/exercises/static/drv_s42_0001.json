@@ -1,0 +1,73 @@
+{
+  "id": "drv_s42_0001",
+  "type": "driveAgent",
+  "unitId": "s42",
+  "concepts": [
+    "telemetry-kinds"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "label": "OpenTelemetry Docs: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    }
+  ],
+  "explanation": "First the size and the start of the problem, then the details of single failures.",
+  "payload": {
+    "task": "It is 10:10, and customers say: \"Unlocking does not work.\"",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I can read the code of the unlock page and look for a mistake."
+          }
+        ],
+        "question": "What do you look at first?",
+        "choices": [
+          {
+            "text": "The trace of one unlock that went well this morning.",
+            "reply": "It shows a healthy unlock. It cannot say how many fail now."
+          },
+          {
+            "text": "The metric: how many unlocks fail, and since when?",
+            "reply": "31 a minute. It started at about 10:05."
+          },
+          {
+            "text": "The code of the page, from the first line to the last.",
+            "reply": "400 lines later, you still do not know how many people have the problem."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "failed unlocks per minute\n10:00   1\n10:05  14\n10:10  31"
+          }
+        ],
+        "question": "Now you want to know why they fail. What do you open?",
+        "choices": [
+          {
+            "text": "The log lines from yesterday evening, for comparison.",
+            "reply": "Yesterday it worked. Those lines show no error."
+          },
+          {
+            "text": "The same metric again, with more colors.",
+            "reply": "A nicer picture of the same 31."
+          },
+          {
+            "text": "The log lines of unlocks that failed after 10:05.",
+            "reply": "\"error=lock_server_not_found\", in almost every line. Now you know where to look."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}
