@@ -8,7 +8,7 @@ struct FirstPuzzleSourceCard: View {
     let session: FirstPuzzleSession
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
             Text("You asked: \(session.puzzle.task)", comment: "First puzzle: the request the learner gave the AI. The argument is the task.")
                 .font(LearnFont.footnote)
                 .foregroundStyle(LearnColor.textSecondary)
@@ -16,13 +16,7 @@ struct FirstPuzzleSourceCard: View {
                 SourceSentenceRow(text: sentence.text, isHighlighted: session.highlights(sourceId: sentence.id))
             }
         }
-        .padding(Spacing.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                .strokeBorder(LearnColor.border, lineWidth: Size.borderWidth)
-        }
+        .learnCard()
     }
 }
 
@@ -74,13 +68,19 @@ struct FirstPuzzleAIHeader: View {
     }
 }
 
-/// The result under the puzzle. Keeps to the result banner's look (S15) but without the
-/// "Answer:" line, because the cards already show the made-up claim.
+/// The result of the puzzle, on a `resultBannerSurface` like the lesson's result banner (S15) but
+/// without the "Answer:" line, because the cards already show the made-up claim.
 struct FirstPuzzleResultPanel: View {
     let isCorrect: Bool
     let explanation: String
     /// The AI owning up, shown only when the learner caught it.
     let caughtLine: String?
+
+    static let scrollId = "first-puzzle-result"
+    static func tint(isCorrect: Bool) -> Color { isCorrect ? LearnColor.success : LearnColor.error }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var bounces = false
 
     static func title(isCorrect: Bool) -> LocalizedStringResource {
         isCorrect
@@ -92,11 +92,13 @@ struct FirstPuzzleResultPanel: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 Image(systemName: isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
-                    .foregroundStyle(isCorrect ? LearnColor.success : LearnColor.error)
+                    .foregroundStyle(Self.tint(isCorrect: isCorrect))
+                    .symbolEffect(.bounce, value: bounces)
                     .accessibilityHidden(true)
                 Text(Self.title(isCorrect: isCorrect))
                     .font(LearnFont.headline)
                     .foregroundStyle(LearnColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
             }
             Text(verbatim: explanation)
@@ -110,12 +112,14 @@ struct FirstPuzzleResultPanel: View {
                     Text(verbatim: caughtLine)
                         .font(LearnFont.callout)
                         .foregroundStyle(LearnColor.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
+        .onAppear { bounces = isCorrect && !reduceMotion }
     }
 }
 

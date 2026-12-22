@@ -180,6 +180,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   - Correct: `ResultBanner` success, the source sentence the AI ignored is highlighted, AI line "Ok fine. I made that up.", Continue.
   - Wrong: banner explains, highlights the right claim, button "Try again" (no heart lost). Second wrong: reveal, Continue.
 - **Actions:** Continue goes to S3.
+  - After a check the page scrolls just enough to keep the made-up claim above the banner. At accessibility text sizes the result follows the claims and scrolls with them, and only the button stays pinned.
 - **Copy:** correct title "Nice. You caught it."; wrong title "Not quite. Check it against the source."
 - **Analytics:** `onboarding_step` (step: `first_puzzle`, answer: `correct`/`wrong`), `exercise_answer` (lesson_id: `onboarding`).
 - **A11y:** same as `SpotHallucinationView` (S22).
