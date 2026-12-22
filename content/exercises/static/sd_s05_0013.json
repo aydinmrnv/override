@@ -1,0 +1,75 @@
+{
+  "id": "sd_s05_0013",
+  "type": "systemDesign",
+  "unitId": "s05",
+  "concepts": [
+    "request-path"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Overview of HTTP",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    },
+    {
+      "label": "MDN: What is a domain name?",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
+    }
+  ],
+  "explanation": "The page opened, so DNS found the address and the server answered. Only the mugs are missing, and the server gets those from the database.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A week later, a new problem. The page opens with your logo and menu, but where the mugs should be it says \"Couldn't load products\". Tap the part you would check.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Browser"
+      },
+      {
+        "id": "d",
+        "kind": "dns",
+        "label": "DNS"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Web server"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "d",
+        "s"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "d"
+      },
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "db"
+      }
+    ],
+    "answerNodeIds": [
+      "db"
+    ]
+  }
+}

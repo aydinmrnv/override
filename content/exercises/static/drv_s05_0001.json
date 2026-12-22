@@ -14,31 +14,67 @@
     {
       "label": "MDN: What is a domain name?",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
+    },
+    {
+      "label": "SiteGround: DNS_PROBE_FINISHED_NXDOMAIN",
+      "url": "https://www.siteground.com/kb/dns_probe_finished_nxdomain"
     }
   ],
-  "explanation": "Find out what's broken before you let the agent change any code. If you check things in the order a request goes through them, you can stop at the first one that fails.",
+  "explanation": "The error message already told you which part to look at. When an agent wants to change code, first ask it for evidence that the code is broken.",
   "payload": {
-    "task": "Your site is down, and you ask your AI agent for help.",
+    "task": "Your shop is down. Customers see \"server IP address could not be found\", and you ask your AI agent to fix it.",
     "steps": [
       {
         "agent": [
           {
             "kind": "says",
-            "text": "I think it's the server. Should I rewrite the code that starts it?"
+            "text": "Your server probably crashed. I'll rewrite the code that starts it, okay?"
           }
         ],
-        "question": "Nobody knows what's broken yet. What do you tell the agent?",
+        "question": "What do you tell the agent?",
         "choices": [
           {
-            "text": "Yes, go ahead. The server is what sends the page, so the problem must be somewhere in the code that starts it.",
-            "reply": "The server was working all along. Your site is still down, and now you have new code to worry about too."
+            "text": "Okay, but keep the changes small, so we can go back to the old code if it doesn't help.",
+            "reply": "The small change works fine, and the shop is still down. Nobody can reach the server to begin with."
           },
           {
-            "text": "Not yet. First check if DNS finds the address, then if the server answers, then if the database does.",
-            "reply": "DNS can't find the address. It turns out the site's name expired yesterday, so the server's code was never the problem."
+            "text": "Wait. The message says the address wasn't found, so check DNS before you change any code.",
+            "reply": "The agent looks up shop.com and finds no address. You just saved yourself a rewrite."
+          },
+          {
+            "text": "Okay, go ahead. If the shop is down, the server has to be the problem.",
+            "reply": "An hour later you have new code, and the shop is still down. The server was never broken."
           }
         ],
         "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "shop.com: no address found\nname expired: yesterday"
+          },
+          {
+            "kind": "says",
+            "text": "You forgot to renew the name shop.com, so DNS has no address for it anymore. Should I still rewrite the server code, just to be safe?"
+          }
+        ],
+        "question": "What do you answer?",
+        "choices": [
+          {
+            "text": "No. I'll renew the name, and then you check that the shop really opens.",
+            "reply": "You renew it, the agent opens the shop, and the page loads. Your customer can buy the mug."
+          },
+          {
+            "text": "No. I'll renew the name and tell the customer that it's fixed.",
+            "reply": "The customer writes back: it still doesn't open. You never checked before you answered."
+          },
+          {
+            "text": "Yes, do both. If the server code has a problem too, we fix it now.",
+            "reply": "Now you have new code to test, and nobody had found anything wrong with the old code."
+          }
+        ],
+        "answerIndex": 0
       }
     ]
   }

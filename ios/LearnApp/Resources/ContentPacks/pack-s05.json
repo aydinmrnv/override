@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s05",
-  "version": 12,
+  "version": 14,
   "tracks": [],
   "units": [
     {
@@ -191,9 +191,9 @@
     {
       "id": "s05-l01",
       "unitId": "s05",
-      "title": "Opening a website",
+      "title": "Your shop won't open",
       "step": "learnIdea",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 5,
       "basedOn": [
         {
           "label": "MDN: Overview of HTTP",
@@ -202,6 +202,10 @@
         {
           "label": "MDN: What is a domain name?",
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
+        },
+        {
+          "label": "SiteGround: DNS_PROBE_FINISHED_NXDOMAIN",
+          "url": "https://www.siteground.com/kb/dns_probe_finished_nxdomain"
         }
       ],
       "exercises": [
@@ -224,6 +228,10 @@
         {
           "kind": "static",
           "id": "drv_s05_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s05_0013"
         }
       ]
     },
@@ -496,31 +504,67 @@
         {
           "label": "MDN: What is a domain name?",
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
+        },
+        {
+          "label": "SiteGround: DNS_PROBE_FINISHED_NXDOMAIN",
+          "url": "https://www.siteground.com/kb/dns_probe_finished_nxdomain"
         }
       ],
-      "explanation": "Find out what's broken before you let the agent change any code. If you check things in the order a request goes through them, you can stop at the first one that fails.",
+      "explanation": "The error message already told you which part to look at. When an agent wants to change code, first ask it for evidence that the code is broken.",
       "payload": {
-        "task": "Your site is down, and you ask your AI agent for help.",
+        "task": "Your shop is down. Customers see \"server IP address could not be found\", and you ask your AI agent to fix it.",
         "steps": [
           {
             "agent": [
               {
                 "kind": "says",
-                "text": "I think it's the server. Should I rewrite the code that starts it?"
+                "text": "Your server probably crashed. I'll rewrite the code that starts it, okay?"
               }
             ],
-            "question": "Nobody knows what's broken yet. What do you tell the agent?",
+            "question": "What do you tell the agent?",
             "choices": [
               {
-                "text": "Yes, go ahead. The server is what sends the page, so the problem must be somewhere in the code that starts it.",
-                "reply": "The server was working all along. Your site is still down, and now you have new code to worry about too."
+                "text": "Okay, but keep the changes small, so we can go back to the old code if it doesn't help.",
+                "reply": "The small change works fine, and the shop is still down. Nobody can reach the server to begin with."
               },
               {
-                "text": "Not yet. First check if DNS finds the address, then if the server answers, then if the database does.",
-                "reply": "DNS can't find the address. It turns out the site's name expired yesterday, so the server's code was never the problem."
+                "text": "Wait. The message says the address wasn't found, so check DNS before you change any code.",
+                "reply": "The agent looks up shop.com and finds no address. You just saved yourself a rewrite."
+              },
+              {
+                "text": "Okay, go ahead. If the shop is down, the server has to be the problem.",
+                "reply": "An hour later you have new code, and the shop is still down. The server was never broken."
               }
             ],
             "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "shop.com: no address found\nname expired: yesterday"
+              },
+              {
+                "kind": "says",
+                "text": "You forgot to renew the name shop.com, so DNS has no address for it anymore. Should I still rewrite the server code, just to be safe?"
+              }
+            ],
+            "question": "What do you answer?",
+            "choices": [
+              {
+                "text": "No. I'll renew the name, and then you check that the shop really opens.",
+                "reply": "You renew it, the agent opens the shop, and the page loads. Your customer can buy the mug."
+              },
+              {
+                "text": "No. I'll renew the name and tell the customer that it's fixed.",
+                "reply": "The customer writes back: it still doesn't open. You never checked before you answered."
+              },
+              {
+                "text": "Yes, do both. If the server code has a problem too, we fix it now.",
+                "reply": "Now you have new code to test, and nobody had found anything wrong with the old code."
+              }
+            ],
+            "answerIndex": 0
           }
         ]
       }
@@ -1045,12 +1089,12 @@
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
         }
       ],
-      "explanation": "The browser has to ask DNS first, because it can't send a request until it knows the server's address. Then the server gets the products from the database and sends the finished page back.",
+      "explanation": "The browser has to visit DNS first, because it can't send a request without an address. And the page passes through the server on its way back, because the browser never talks to the database itself.",
       "payload": {
         "mode": "trace",
-        "prompt": "You type shop.com and press enter. Starting at the browser, tap the boxes in the order things happen, until the page is back on your screen.",
+        "prompt": "Someone types shop.com and presses enter. Follow what happens: tap the boxes in order, starting with the browser, until the page is back on their screen.",
         "facts": [
-          "The browser needs the server's address before it can ask for a page",
+          "The browser can't ask for the page until it has an address",
           "Only the server talks to the database"
         ],
         "nodes": [
@@ -1105,11 +1149,11 @@
         "path": [
           {
             "node": "b",
-            "note": "You typed a name, but it needs an address"
+            "note": "Has the name shop.com, but needs a number"
           },
           {
             "node": "d",
-            "note": "Looks up shop.com and finds 203.0.113.7"
+            "note": "Finds the number: 203.0.113.7"
           },
           {
             "node": "b",
@@ -1121,15 +1165,15 @@
           },
           {
             "node": "db",
-            "note": "Gives the server the products"
+            "note": "Gives the server 20 mugs with prices"
           },
           {
             "node": "s",
-            "note": "Puts the products into the page"
+            "note": "Puts the mugs into the page"
           },
           {
             "node": "b",
-            "note": "Shows you the finished page"
+            "note": "Shows the finished page"
           }
         ]
       }
@@ -1152,13 +1196,13 @@
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
         }
       ],
-      "explanation": "DNS gives the browser the address, and the database gives the server the products. Most online shops are built from these same parts.",
+      "explanation": "Without DNS nobody can find the shop, and without a database the shop has nothing to show. Most online shops are built from these same parts.",
       "payload": {
         "mode": "build",
-        "prompt": "This shop is missing two parts. Add the one that looks up the server's address, and the one that stores the products.",
+        "prompt": "A friend wants a shop like yours and drew this plan, but two parts are missing. Add the one that looks up the address and the one that stores the products.",
         "facts": [
-          "Visitors type a name, but the browser needs an address",
-          "The shop's products have to be stored somewhere"
+          "Visitors will type a name, not a number",
+          "Products and prices change every week"
         ],
         "nodes": [
           {
@@ -1172,11 +1216,11 @@
             "accepted": [
               "dns"
             ],
-            "ifWrong": "The browser still doesn't know the server's address, so it has nowhere to send the request.",
+            "ifWrong": "Visitors can type the name, but their browser still can't find out where the server is.",
             "ifWrongBy": [
               {
                 "component": "cdn",
-                "note": "A CDN keeps copies of files close to visitors so they load faster. It doesn't look up addresses, so the browser is still stuck."
+                "note": "A CDN keeps copies of your files close to visitors, so pages load faster. It can't turn a name into an address."
               }
             ]
           },
@@ -1191,11 +1235,11 @@
             "accepted": [
               "database"
             ],
-            "ifWrong": "The server still has nowhere to get the products from.",
+            "ifWrong": "The server asks for the products, but there's still nothing here that has them.",
             "ifWrongBy": [
               {
                 "component": "queue",
-                "note": "A queue holds jobs that are waiting to be done. The server can't look up products in it."
+                "note": "A queue is a waiting line for jobs. The server can't look up a price in it."
               }
             ]
           }
@@ -1251,7 +1295,7 @@
         "path": [
           {
             "node": "b",
-            "note": "Needs the address of shop.com"
+            "note": "Needs the address of the shop"
           },
           {
             "node": "s1",
@@ -1263,11 +1307,11 @@
           },
           {
             "node": "s",
-            "note": "Needs the products to build the page"
+            "note": "Needs the products for the page"
           },
           {
             "node": "s2",
-            "note": "Gives it 20 products"
+            "note": "Sends back 20 products"
           },
           {
             "node": "s",
@@ -1292,12 +1336,16 @@
         {
           "label": "MDN: What is a domain name?",
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
+        },
+        {
+          "label": "SiteGround: DNS_PROBE_FINISHED_NXDOMAIN",
+          "url": "https://www.siteground.com/kb/dns_probe_finished_nxdomain"
         }
       ],
-      "explanation": "The site's entry in DNS is gone, so browsers can't look up the server's address anymore. The server is working fine, but no requests reach it.",
+      "explanation": "The browser asked DNS for the number and didn't get one, so it had nowhere to send its request. Your server can be running perfectly and customers will still see this message.",
       "payload": {
         "mode": "find",
-        "prompt": "Visitors get the message \"server not found\", even though the server and the database are both running. Tap the part you would check first.",
+        "prompt": "A customer sends you a screenshot. It says: \"shop.com's server IP address could not be found.\" Tap the part where things went wrong.",
         "nodes": [
           {
             "id": "b",
@@ -1307,20 +1355,17 @@
           {
             "id": "d",
             "kind": "dns",
-            "label": "DNS",
-            "detail": "the site's entry was deleted at noon"
+            "label": "DNS"
           },
           {
             "id": "s",
             "kind": "server",
-            "label": "Web server",
-            "detail": "running"
+            "label": "Web server"
           },
           {
             "id": "db",
             "kind": "database",
-            "label": "Database",
-            "detail": "running"
+            "label": "Database"
           }
         ],
         "rows": [
@@ -2141,6 +2186,81 @@
       }
     },
     {
+      "id": "sd_s05_0013",
+      "type": "systemDesign",
+      "unitId": "s05",
+      "concepts": [
+        "request-path"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN: Overview of HTTP",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+        },
+        {
+          "label": "MDN: What is a domain name?",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
+        }
+      ],
+      "explanation": "The page opened, so DNS found the address and the server answered. Only the mugs are missing, and the server gets those from the database.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A week later, a new problem. The page opens with your logo and menu, but where the mugs should be it says \"Couldn't load products\". Tap the part you would check.",
+        "nodes": [
+          {
+            "id": "b",
+            "kind": "client",
+            "label": "Browser"
+          },
+          {
+            "id": "d",
+            "kind": "dns",
+            "label": "DNS"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Web server"
+          },
+          {
+            "id": "db",
+            "kind": "database",
+            "label": "Database"
+          }
+        ],
+        "rows": [
+          [
+            "b"
+          ],
+          [
+            "d",
+            "s"
+          ],
+          [
+            "db"
+          ]
+        ],
+        "links": [
+          {
+            "from": "b",
+            "to": "d"
+          },
+          {
+            "from": "b",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "db"
+          }
+        ],
+        "answerNodeIds": [
+          "db"
+        ]
+      }
+    },
+    {
       "id": "sth_s05_0001",
       "type": "spotHallucination",
       "unitId": "s05",
@@ -2530,11 +2650,11 @@
         }
       ],
       "payload": {
-        "title": "What happens when you open a website",
-        "body": "Say you type shop.com into your browser and press enter. The page shows up a moment later, but a few computers had to work together to get it to you. Let's follow what happens.",
+        "title": "Your shop won't open",
+        "body": "You sell mugs online at shop.com. This morning a customer writes that your site won't open, and you have no idea where to look. So let's follow what happens after someone types your address.",
         "steps": [
           {
-            "text": "First, your browser has to find the computer that runs shop.com. Computers on the internet are reached by a number, called an IP address, so the browser asks DNS for it. DNS works like the contacts on your phone: you look up a name and get the number.",
+            "text": "Your customer types a name, but computers on the internet are reached by a number, called an IP address. So the browser first asks DNS for that number. DNS works like the contacts on your phone: you look up a name and get the number.",
             "diagram": {
               "nodes": [
                 {
@@ -2591,7 +2711,7 @@
             }
           },
           {
-            "text": "Now your browser knows where to go, so it sends a message asking for the page. That message is called a request. The computer that gets it is a web server, and its job is to wait for requests and answer them.",
+            "text": "Now the browser knows where to go. It sends a message to your web server, the computer your shop runs on, and asks for the page. That message is called a request.",
             "diagram": {
               "nodes": [
                 {
@@ -2648,7 +2768,7 @@
             }
           },
           {
-            "text": "The server doesn't have the shop's products itself. They're stored in a database, which is where an app keeps its information. So before it can build the page, the server has to ask the database for them.",
+            "text": "Your mugs and their prices change all the time, so they aren't written into the page. They're kept in a database, which is where your shop stores its information. The server asks the database for them.",
             "diagram": {
               "nodes": [
                 {
@@ -2705,7 +2825,7 @@
             }
           },
           {
-            "text": "Once it has the products, the server puts them into the page and sends it back to your browser. That answer is called the response. Your browser reads it and shows you the shop.",
+            "text": "The server puts the mugs into the page and sends it back. That answer is called the response, and now your customer can see your shop. If any one of these parts fails, your customer sees an error or a broken page.",
             "sequence": {
               "actors": [
                 "Browser",
@@ -2721,12 +2841,12 @@
                 {
                   "from": 1,
                   "to": 2,
-                  "text": "which products are there?"
+                  "text": "which mugs do we sell?"
                 },
                 {
                   "from": 2,
                   "to": 1,
-                  "text": "here are the products",
+                  "text": "20 mugs with prices",
                   "dashed": true
                 },
                 {
@@ -2737,62 +2857,6 @@
                 }
               ],
               "active": 3
-            }
-          },
-          {
-            "text": "Knowing this order helps when a site won't load. Check DNS first, then the server, then the database. If DNS isn't working, requests never even reach the server, so starting with the server would waste your time.",
-            "diagram": {
-              "nodes": [
-                {
-                  "id": "b",
-                  "kind": "client",
-                  "label": "Browser"
-                },
-                {
-                  "id": "dns",
-                  "kind": "dns",
-                  "label": "DNS",
-                  "detail": "check first"
-                },
-                {
-                  "id": "web",
-                  "kind": "server",
-                  "label": "Web server",
-                  "detail": "check second"
-                },
-                {
-                  "id": "db",
-                  "kind": "database",
-                  "label": "Database",
-                  "detail": "check third"
-                }
-              ],
-              "rows": [
-                [
-                  "b"
-                ],
-                [
-                  "dns",
-                  "web"
-                ],
-                [
-                  "db"
-                ]
-              ],
-              "links": [
-                {
-                  "from": "b",
-                  "to": "dns"
-                },
-                {
-                  "from": "b",
-                  "to": "web"
-                },
-                {
-                  "from": "web",
-                  "to": "db"
-                }
-              ]
             }
           }
         ]

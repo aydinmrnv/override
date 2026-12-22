@@ -16,13 +16,13 @@
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
     }
   ],
-  "explanation": "DNS gives the browser the address, and the database gives the server the products. Most online shops are built from these same parts.",
+  "explanation": "Without DNS nobody can find the shop, and without a database the shop has nothing to show. Most online shops are built from these same parts.",
   "payload": {
     "mode": "build",
-    "prompt": "This shop is missing two parts. Add the one that looks up the server's address, and the one that stores the products.",
+    "prompt": "A friend wants a shop like yours and drew this plan, but two parts are missing. Add the one that looks up the address and the one that stores the products.",
     "facts": [
-      "Visitors type a name, but the browser needs an address",
-      "The shop's products have to be stored somewhere"
+      "Visitors will type a name, not a number",
+      "Products and prices change every week"
     ],
     "nodes": [
       {
@@ -36,11 +36,11 @@
         "accepted": [
           "dns"
         ],
-        "ifWrong": "The browser still doesn't know the server's address, so it has nowhere to send the request.",
+        "ifWrong": "Visitors can type the name, but their browser still can't find out where the server is.",
         "ifWrongBy": [
           {
             "component": "cdn",
-            "note": "A CDN keeps copies of files close to visitors so they load faster. It doesn't look up addresses, so the browser is still stuck."
+            "note": "A CDN keeps copies of your files close to visitors, so pages load faster. It can't turn a name into an address."
           }
         ]
       },
@@ -55,11 +55,11 @@
         "accepted": [
           "database"
         ],
-        "ifWrong": "The server still has nowhere to get the products from.",
+        "ifWrong": "The server asks for the products, but there's still nothing here that has them.",
         "ifWrongBy": [
           {
             "component": "queue",
-            "note": "A queue holds jobs that are waiting to be done. The server can't look up products in it."
+            "note": "A queue is a waiting line for jobs. The server can't look up a price in it."
           }
         ]
       }
@@ -115,7 +115,7 @@
     "path": [
       {
         "node": "b",
-        "note": "Needs the address of shop.com"
+        "note": "Needs the address of the shop"
       },
       {
         "node": "s1",
@@ -127,11 +127,11 @@
       },
       {
         "node": "s",
-        "note": "Needs the products to build the page"
+        "note": "Needs the products for the page"
       },
       {
         "node": "s2",
-        "note": "Gives it 20 products"
+        "note": "Sends back 20 products"
       },
       {
         "node": "s",
