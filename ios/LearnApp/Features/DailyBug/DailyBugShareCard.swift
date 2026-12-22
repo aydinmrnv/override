@@ -19,6 +19,32 @@ enum DailyCatchShare {
     static var url: URL? { AppConfig.load()?.websiteURL }
 }
 
+/// Shares a caught Daily Catch: the card image plus the text, or the text alone if the image
+/// cannot be drawn. Used by the result screen and the today card.
+struct DailyCatchShareButton<Style: ButtonStyle>: View {
+    let number: Int
+    let timeMs: Int
+    let topPercent: Int?
+    let style: Style
+
+    var body: some View {
+        let text = DailyCatchShare.text(number: number, timeMs: timeMs, topPercent: topPercent, url: DailyCatchShare.url)
+        Group {
+            if let image = DailyBugShareCard(number: number, timeMs: timeMs, topPercent: topPercent).image() {
+                ShareLink(item: image, message: Text(verbatim: text), preview: SharePreview(Text(verbatim: text), image: image)) { label }
+            } else {
+                ShareLink(item: text) { label }
+            }
+        }
+        .buttonStyle(style)
+    }
+
+    private var label: some View {
+        Label("Share", systemImage: "square.and.arrow.up")
+            .frame(maxWidth: .infinity)
+    }
+}
+
 /// The shareable Daily Catch card (S47), rendered to an image for the share sheet. Always dark,
 /// for contrast in feeds. The blurred lines are a fixed silhouette, never real content.
 struct DailyBugShareCard: View {

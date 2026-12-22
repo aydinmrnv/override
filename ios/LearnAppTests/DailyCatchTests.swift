@@ -131,6 +131,14 @@ struct DailyCatchRoundTests {
         #expect(DailyCatchFormat.clock(ms: 14_000) == "0:14")
     }
 
+    @Test func countdownNamesItsUnits() {
+        let en = Locale(identifier: "en_US")
+        #expect(DailyCatchFormat.countdown(minutes: 502, locale: en) == "8h 22m")
+        #expect(DailyCatchFormat.countdown(minutes: 22, locale: en) == "22m")
+        #expect(DailyCatchFormat.countdown(minutes: 0, locale: en) == "1m")
+        #expect(DailyCatchFormat.countdown(minutes: 502, width: .wide, locale: en) == "8 hours, 22 minutes")
+    }
+
     @Test func shareTextHasNoSpoilers() {
         let text = DailyCatchShare.text(number: 42, timeMs: 14_000, topPercent: 12, url: nil)
         #expect(text.contains("#42: caught in 14s. Top 12%. Can you beat it?"))

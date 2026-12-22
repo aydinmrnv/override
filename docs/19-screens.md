@@ -587,8 +587,9 @@ The {dailyName} rotates by day: Spot the Hallucination (Find mode) and Pick the 
   2. `OfflineBanner` when offline.
   3. Today card:
      - Unsolved: "{dailyName} #{number}", date, the day's kind ("Spot what the AI made up" or "Pick the prompt that wins"), "Everyone gets the same one. How fast can you catch it?", `PrimaryButton` "Start" (timer note: "The clock starts when the puzzle appears."). Started and left: the button says "Keep playing" and the note "Your time keeps running."
-     - Solved: "Caught in {time}", "Top {pct}%" (or "Calculating..." until the backend replies), `SecondaryButton` "Share", "Next one in {hh:mm}" countdown.
-     - Not solved (revealed): "Today's one got away.", "Next one in {hh:mm}", Share hidden.
+     - Solved: "Caught in {time}", "Top {pct}%" (or "Calculating..." until the backend replies), `SecondaryButton` "Share" (the S47 card and text, same as the result screen), `SecondaryButton` "See the answer", "Next one in 8h 22m" countdown ("22m" under an hour).
+     - Not solved (revealed): "Today's one got away.", `SecondaryButton` "See the answer", the same countdown, Share hidden.
+     - "See the answer" opens the result (S36) with the saved outcome: no timer, no XP, nothing changes.
   4. Streak line: "The {dailyName} doesn't count toward your streak. Lessons do." (first visit only, small). *(decision)*
   5. Archive section header "Past puzzles":
      - Paid: last 7 as rows (number, date, your time or "Not played"), "See all" pushes `DailyBugArchiveView`.
@@ -609,17 +610,16 @@ The {dailyName} rotates by day: Spot the Hallucination (Find mode) and Pick the 
 - **Close:** alert "Leave the {dailyName}?" "Your time keeps running." with "Keep playing" and "Leave". *(the timer runs from first view; leaving or quitting the app resets neither the clock nor the wrong taps; the clock stops at 60:00, the longest time the backend takes)*
 - **End:** content transitions to `DailyBugResultView`.
 - **Analytics:** `daily_bug_complete` fires on the result (S36). (Event name kept; it carries `kind`: `hallucination` or `prompt` *(new property)*.)
-- **A11y:** the timer is not announced every second; VoiceOver users hear "Timer started" once. Claims and prompts are buttons; double tap submits. Wrong taps announce "Not that one. 5 seconds added. 2 tries left".
+- **A11y:** the timer is not announced every second; VoiceOver users hear "Timer started" once. Claims and prompts are buttons; double tap submits. Wrong taps announce "Not that one. 5 seconds added. 2 tries left". Archive runs leave out the seconds.
 
 ### S36. {dailyName} result
 - **View:** `DailyBugResultView` (inside the play cover).
 - **Layout:**
-  1. Solved: "Caught in {time}". Not solved: "Got away this time."
+  1. Solved: "Caught in {time}", with "+20 XP" next to it when this run earned it. Not solved: "Got away this time." Archive: "Caught it.", no time.
   2. Percentile: "Top {pct}%" (from `POST /daily-bug/result`), skeleton line while waiting; offline: "We'll rank you when you're back online."
   3. The answer revealed (the made-up claim next to the source, or the recorded outputs of each prompt) + explanation (2 sentences), "Based on" link.
-  4. XP: "+20 XP" (solved only).
-  5. `PrimaryButton` "Share" (solved) opens the share sheet with the share card (S47). Not solved: no share.
-  6. `SecondaryButton` "Done".
+  4. Pinned to the bottom, always on screen: `PrimaryButton` "Share" (solved) opens the share sheet with the share card (S47). Not solved: no share.
+     Below it, `SecondaryButton` "Done".
 - **Analytics:** `daily_bug_complete` (solved, time_ms, percentile), `share_tap` (kind `daily_bug`).
 - **A11y:** announcement "Caught in 14 seconds. Top 12 percent."
 

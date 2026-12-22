@@ -29,7 +29,7 @@ struct DailyBugView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     DailyBugPastSection(isPaid: purchases?.isPaid ?? false, onLocked: { showPaywall = true }) { slot in
-                        run = DailyCatchRun(slot: slot, isArchive: true)
+                        run = DailyCatchRun(slot: slot, mode: .archive)
                     }
                 }
                 .padding(.horizontal, Spacing.screen)
@@ -39,7 +39,7 @@ struct DailyBugView: View {
             .navigationTitle("Daily")
             .refreshable { await store?.refresh() }
             .navigationDestination(for: DailyBugArchiveRoute.self) { _ in
-                DailyBugArchiveView { slot in run = DailyCatchRun(slot: slot, isArchive: true) }
+                DailyBugArchiveView { slot in run = DailyCatchRun(slot: slot, mode: .archive) }
             }
         }
         // A widget or notification asked to play: open today's run unless it is done.
@@ -47,7 +47,7 @@ struct DailyBugView: View {
             guard requested, let store else { return }
             store.playRequested = false
             if let slot = store.today, store.result(for: slot.day) == nil, DailyCatchPuzzle(slot: slot) != nil {
-                run = DailyCatchRun(slot: slot, isArchive: false)
+                run = DailyCatchRun(slot: slot, mode: .timed)
             }
         }
         .onAppear {
@@ -57,7 +57,7 @@ struct DailyBugView: View {
         }
         .fullScreenCover(item: $run) { run in
             if let puzzle = DailyCatchPuzzle(slot: run.slot) {
-                DailyBugPlayView(slot: run.slot, puzzle: puzzle, mode: run.isArchive ? .archive : .timed)
+                DailyBugPlayView(slot: run.slot, puzzle: puzzle, mode: run.mode)
             }
         }
         .fullScreenCover(isPresented: $showPaywall) {
@@ -74,7 +74,9 @@ struct DailyBugView: View {
                 nextPuzzle: store.nextPuzzleDate,
                 isStarted: store.attempt(for: slot) != nil
             ) {
-                run = DailyCatchRun(slot: slot, isArchive: false)
+                run = DailyCatchRun(slot: slot, mode: .timed)
+            } onReview: {
+                run = DailyCatchRun(slot: slot, mode: .review)
             }
         } else {
             ErrorStateCard(
