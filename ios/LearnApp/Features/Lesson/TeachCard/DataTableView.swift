@@ -53,7 +53,8 @@ struct DataTableView: View {
                 }
             }
             ForEach(table.rows.indices, id: \.self) { row in
-                if row == 0 || isStacked {
+                // Stacked rows have no column names above them, so the first needs a line only under a name.
+                if isStacked ? row > 0 || table.name != nil : row == 0 {
                     Divider()
                         .gridCellUnsizedAxes(.horizontal)
                 }
