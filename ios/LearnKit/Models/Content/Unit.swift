@@ -56,20 +56,22 @@ public struct Unit: Codable, Hashable, Sendable, Identifiable {
         return today < freeFrom
     }
 
+    // Days in content and `LocalDay` are Gregorian, whatever calendar the phone uses.
+
     /// `freeFrom` as a date at local midnight in `calendar`, for "Free on {date}".
-    public func freeFromDate(calendar: Calendar = .current) -> Date? {
+    public func freeFromDate(calendar: Calendar = Calendar(identifier: .gregorian)) -> Date? {
         freeFrom.flatMap { Unit.date(fromDay: $0, calendar: calendar) }
     }
 
     /// A `YYYY-MM-DD` day at local midnight in `calendar`, or nil when it does not parse.
-    public static func date(fromDay day: String, calendar: Calendar = .current) -> Date? {
+    public static func date(fromDay day: String, calendar: Calendar = Calendar(identifier: .gregorian)) -> Date? {
         guard isDay(day) else { return nil }
         let parts = day.split(separator: "-").compactMap { Int($0) }
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
     }
 
     /// The learner's local day as `YYYY-MM-DD`.
-    public static func day(of date: Date, calendar: Calendar = .current) -> String {
+    public static func day(of date: Date, calendar: Calendar = Calendar(identifier: .gregorian)) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }

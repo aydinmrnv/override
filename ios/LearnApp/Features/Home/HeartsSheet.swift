@@ -25,7 +25,10 @@ struct HeartsSheet: View {
                 } else {
                     // Ticks for the countdown, and so a heart that comes back shows up.
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
-                        status(hearts: heartsStore?.available ?? Hearts.maximum)
+                        let hearts = heartsStore?.available ?? Hearts.maximum
+                        status(hearts: hearts)
+                            // Stores the heart that came back, so the pill behind shows it too.
+                            .onChange(of: hearts) { heartsStore?.refresh() }
                     }
                     if purchases != nil {
                         PrimaryButton("Get unlimited hearts") { showsPaywall = true }
