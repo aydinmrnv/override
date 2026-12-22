@@ -44,7 +44,7 @@ final class PathActions: Observable {
 /// main actor only then stops the app (issue #361), so `init` is `nonisolated` and takes only the
 /// row. Everything else comes from the environment, which `body` reads on the main thread.
 struct PathRowView: View {
-    let row: PathRow
+    nonisolated let row: PathRow
 
     nonisolated init(row: PathRow) {
         self.row = row
