@@ -8,9 +8,13 @@ public enum PlanTopic: String, Codable, Hashable, Sendable, CaseIterable {
     case data
     case computerScience
     case git
+    case operations
+    case security
+    case aiFeatures
 
-    /// The topics onboarding asks about. `agents` comes from `AICodingUse` instead.
-    public static let askedAbout: [PlanTopic] = allCases.filter { $0 != .agents }
+    /// The topics onboarding asks about, few enough for one screen. `agents` comes from
+    /// `AICodingUse` instead, and the others count as new to the learner.
+    public static let askedAbout: [PlanTopic] = [.web, .systemDesign, .data, .computerScience, .git]
 }
 
 /// "What have you built so far?" (docs/19-screens.md, S3)
