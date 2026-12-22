@@ -33,6 +33,8 @@ export const PlansSchema = z.strictObject({
       levels: z.record(z.string(), z.number().int().min(1).max(3)),
     }),
   ),
+  /** Units that start every plan of a learner who has built nothing yet, in order. */
+  fromZeroUnitIds: z.array(z.string()),
   templates: z.array(
     z.strictObject({
       goal: z.enum(GOALS),
@@ -80,10 +82,19 @@ export function planProblems(plans: Plans, units: PlanUnit[]): string[] {
     const count = plans.templates.filter((t) => t.goal === goal).length;
     if (count !== 1) problems.push(`goal ${goal} has ${count} templates, expected 1`);
   }
+  plans.fromZeroUnitIds.forEach((id, i) => {
+    if (!plans.units[id]) problems.push(`fromZeroUnitIds has ${id}, which does not exist`);
+    for (const need of plans.units[id]?.needs ?? []) {
+      if (!plans.fromZeroUnitIds.slice(0, i).includes(need)) problems.push(`fromZeroUnitIds: ${id} needs ${need} before it`);
+    }
+  });
   for (const t of plans.templates) {
     if (new Set(t.unitIds).size !== t.unitIds.length) problems.push(`template ${t.goal} repeats a unit`);
     for (const id of t.unitIds) {
       if (!plans.units[id]) problems.push(`template ${t.goal} has ${id}, which does not exist`);
+    }
+    for (const id of plans.fromZeroUnitIds) {
+      if (t.unitIds.includes(id)) problems.push(`template ${t.goal} has ${id}, which fromZeroUnitIds already adds`);
     }
     for (const id of t.experiencedUnitIds) {
       if (!t.unitIds.includes(id)) problems.push(`template ${t.goal}: ${id} is in experiencedUnitIds but not in unitIds`);

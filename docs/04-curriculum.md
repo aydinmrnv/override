@@ -101,13 +101,14 @@ Decided 2026-12-22 (`00-decisions.md`). A plan is an ordered list of units from 
 
 - **Units:** a `topic` (`web`, `agents`, `systemDesign`, `data`, `computerScience`, `git`, and for units to come `operations`, `security`, `aiFeatures`) and `needs`, the units that must come earlier.
 - **Lessons:** a `level`. 1 is the basic idea and its words. 2 is using it in everyday work. 3 is the deep or tricky part.
+- **`fromZeroUnitIds`:** the "Start from zero" units. They start every plan of a learner who has built nothing yet, whatever the goal.
 - **Templates:** one per goal, with units in order. `experiencedUnitIds` are the advanced units that only learners who have shipped software get.
 
 A new lesson needs one line here. `pnpm bundle-packs` and the pipeline tests fail with the lesson's id until it has one, and fail when a template puts a unit before something it needs.
 
 ### Rules (in the app, same answers always give the same plan)
 
-1. Take the goal's template. Leave out `experiencedUnitIds` unless the learner has shipped software ("an app or site other people use" or "software is my job").
+1. Take the goal's template. For "nothing yet", put the `fromZeroUnitIds` units in front. Leave out `experiencedUnitIds` unless the learner has shipped software ("an app or site other people use" or "software is my job").
 2. Find the learner's level per topic. Not known: 1. Known: 2, or 3 if they have shipped software. For `agents`, "an agent works in my project" counts as known. A job title alone never counts as knowing a topic.
 3. In each unit, lessons at or above that level are required and the others are optional. The most advanced lessons of a unit always stay required, so every unit teaches something.
 4. Checkpoints are always part of the plan. They cover the whole unit, so they show whether an optional lesson was worth doing. After a fail, the result lists the lessons to go back to.
