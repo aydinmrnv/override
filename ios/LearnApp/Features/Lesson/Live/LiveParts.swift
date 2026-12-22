@@ -198,6 +198,35 @@ struct XPChip: View {
     }
 }
 
+/// The title row of a result card, with the XP earned (if any) at the end of the row.
+struct ResultTitleRow<Title: View>: View {
+    let xp: Int
+    @ViewBuilder let title: Title
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        // Beside the title, large text would leave too little width and break its words.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xs))
+        layout {
+            title
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if xp > 0 { XPChip(xp: xp) }
+        }
+    }
+}
+
+#Preview("Result title, largest type") {
+    ResultTitleRow(xp: 15) {
+        Text("Nailed it.")
+            .font(LearnFont.headline)
+    }
+    .padding()
+    .dynamicTypeSize(.accessibility5)
+}
+
 #Preview("Live parts") {
     VStack(spacing: Spacing.md) {
         FallbackNote(reason: .offline)

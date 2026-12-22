@@ -21,18 +21,16 @@ struct SourceLink: View {
 
     var body: some View {
         Link(destination: url) {
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.xxs) {
-                title
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Image(systemName: "arrow.up.right")
-                    .accessibilityHidden(true)
-            }
-            .font(LearnFont.footnote)
-            .foregroundStyle(LearnColor.accent)
-            .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget, alignment: .leading)
-            .contentShape(Rectangle())
+            // The arrow is part of the text, so it follows the last word when the text wraps.
+            Text("\(title)\u{00A0}\(Image(systemName: "arrow.up.right"))", comment: "A link's text, then an arrow.")
+                .font(LearnFont.footnote)
+                .foregroundStyle(LearnColor.accent)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget, alignment: .leading)
+                .contentShape(Rectangle())
         }
+        .accessibilityLabel(title)
         .accessibilityHint(Text("Opens in your browser"))
     }
 }

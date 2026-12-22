@@ -127,8 +127,14 @@ struct RequirementRow: View {
 struct PromptScoreView: View {
     let score: Int
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack(spacing: Spacing.xs) {
+        // Beside the dots, large text would get only two letters per line.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
+            : AnyLayout(HStackLayout(spacing: Spacing.xs))
+        layout {
             HStack(spacing: Spacing.xxs) {
                 ForEach(1...5, id: \.self) { index in
                     Image(systemName: index <= score ? "circle.fill" : "circle")
@@ -140,6 +146,7 @@ struct PromptScoreView: View {
             Text("Prompt score: \(score) of 5 (advice, not graded)")
                 .font(LearnFont.footnote)
                 .foregroundStyle(LearnColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Prompt score \(score) out of 5, advice"))
@@ -157,4 +164,10 @@ struct PromptScoreView: View {
         }
         .padding()
     }
+}
+
+#Preview("Prompt score, largest type") {
+    PromptScoreView(score: 3)
+        .padding()
+        .dynamicTypeSize(.accessibility5)
 }
