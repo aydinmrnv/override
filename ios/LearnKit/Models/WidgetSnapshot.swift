@@ -7,6 +7,9 @@ import Foundation
 public enum WidgetKeys {
     /// Int: the streak length today.
     public static let streak = "widget.streak"
+    /// String "YYYY-MM-DD": the last day the streak still shows if no lesson is done, counting
+    /// freezes. Missing when there is no streak.
+    public static let streakAliveThrough = "widget.streakAliveThrough"
     /// Bool: today's daily goal is met.
     public static let goalMetToday = "widget.goalMetToday"
     /// String "YYYY-MM-DD": the day `goalMetToday` is about.

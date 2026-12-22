@@ -92,6 +92,13 @@ public struct Streak: Codable, Hashable, Sendable {
         return copy.current
     }
 
+    /// The last day `length(on:)` is above 0 if no goal is met again: the day after the last
+    /// safe day, plus one more per freeze. `nil` when there is no streak.
+    public var aliveThrough: LocalDay? {
+        guard current > 0, let safe = safeThrough else { return nil }
+        return safe.adding(days: freezes + 1)
+    }
+
     /// Accounts for every day missed between the last safe day and `today`. Uses one freeze per
     /// missed day if there are enough; otherwise resets the streak and keeps the freezes.
     /// Calling it again on the same day changes nothing.

@@ -305,13 +305,16 @@ final class ProgressStore {
         let days = streakDays
         let goalMet = goalProgress.isMet
         let day = today.description
+        let aliveThrough = streak.aliveThrough?.description
         let changed = sharedDefaults.object(forKey: Self.widgetStreakKey) as? Int != days
             || sharedDefaults.object(forKey: Self.widgetGoalMetKey) as? Bool != goalMet
             || sharedDefaults.string(forKey: WidgetKeys.goalDay) != day
+            || sharedDefaults.string(forKey: WidgetKeys.streakAliveThrough) != aliveThrough
         guard changed else { return }
         sharedDefaults.set(days, forKey: Self.widgetStreakKey)
         sharedDefaults.set(goalMet, forKey: Self.widgetGoalMetKey)
         sharedDefaults.set(day, forKey: WidgetKeys.goalDay)
+        sharedDefaults.set(aliveThrough, forKey: WidgetKeys.streakAliveThrough)
         WidgetCenter.shared.reloadAllTimelines()
     }
 }
