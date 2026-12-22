@@ -101,6 +101,19 @@ nonisolated enum TeachPicturePreviewData {
         active: ["browser"]
     )
 
+    static let distance = TeachMap(
+        places: [.init(name: "Paris", latitude: 48.86, longitude: 2.35), .init(name: "Sydney", latitude: -33.87, longitude: 151.21)],
+        trip: .init(from: 0, to: 1), active: 1
+    )
+
+    static let copies = TeachMap(
+        places: [
+            .init(name: "Paris", latitude: 48.86, longitude: 2.35), .init(name: "Sydney", latitude: -33.87, longitude: 151.21),
+            .init(name: "Tokyo", latitude: 35.68, longitude: 139.69), .init(name: "New York", latitude: 40.71, longitude: -74.01),
+        ],
+        active: 1
+    )
+
     static let card = TeachCard(
         id: "tc_preview_0004",
         unitId: "s15",
@@ -116,6 +129,7 @@ nonisolated enum TeachPicturePreviewData {
                 TeachStep(text: "After the check, start again.", flow: loop),
                 TeachStep(text: "DNS knows the address of shop.com.", scene: lookup),
                 TeachStep(text: "The browser asks first, and the request waits.", scene: waiting),
+                TeachStep(text: "The photos travel from Paris to Sydney.", map: distance),
             ]
         )
     )

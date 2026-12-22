@@ -69,11 +69,12 @@ Added 2026-12-22 at Aydin's request: a drawing often explains an idea faster tha
 |---|---|
 | `code` | Lines of code, with the ones that matter marked |
 | `table` | Rows of data, or a comparison of a few options |
-| `flow` | 2 to 6 steps in order, one marked. `loop` when the last step leads back to the first |
+| `flow` | 2 to 6 steps in order, one marked. `loop` when the last step leads back to the first: it is drawn as a ring |
 | `note` | Text someone writes, such as a prompt or a memory file |
 | `diagram` | A node graph: parts of a system, a tree, linked tables, branches in Git |
 | `sequence` | Who says what to whom, in order: a request and its response, a login, two agents, two users writing at once |
 | `scene` | A story with real things in it: a browser with the page the visitor sees, a server with the list it looks in, a database with its rows, and what moves between them. Several steps show the same scene, changed a little each time |
+| `map` | Where things are in the world, and how far apart. The app works out the distance |
 | `chart` | Numbers: `bar` to compare, `line` for growth, `parts` for how a whole splits up |
 
 - **Pick the picture by the idea.** If the text says "sends", "answers", or "at the same time", it is a sequence. If it says "is connected to" or "sits in front of", it is a diagram. If it says "faster", "more", or "most of", it is a chart. If a picture only repeats the sentence, leave it out. Draw no arrow to a part that gets no traffic (a crashed server, a blocked folder), and mark a message that never arrives as `lost`.

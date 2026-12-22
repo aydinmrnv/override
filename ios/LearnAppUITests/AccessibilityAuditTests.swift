@@ -367,7 +367,7 @@ final class AccessibilityAuditTests: XCTestCase {
     private func runTeachPictures(largestText: Bool) {
         let size = largestText ? "largest" : "default"
         let app = launch(["-UITestScreen", "teach-pictures"], largestText: largestText)
-        for picture in ["diagram", "sequence", "bars", "parts", "lines", "loop", "scene", "scene-waiting"] {
+        for picture in ["diagram", "sequence", "bars", "parts", "lines", "loop", "scene", "scene-waiting", "map"] {
             let next = app.buttons["Next"]
             XCTAssertTrue(next.waitForExistence(timeout: 10))
             next.tap()

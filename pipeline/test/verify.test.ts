@@ -107,11 +107,12 @@ describe("verifyItem (no Docker)", () => {
       messages: [{ from: "browser", to: "dns" }, { from: "browser", to: "server", text: "GET /mugs", code: true, held: true }],
       active: ["dns"],
     };
+    const map = { places: [{ name: "Paris", latitude: 48.86, longitude: 2.35 }, { name: "Sydney", latitude: -33.87, longitude: 151.21 }], trip: { from: 0, to: 1 }, active: 1 };
     const withStep = (step: object) => verifyItem({ ...card(), payload: { ...card().payload, steps: [{ text: "A.", ...step }] } }, fakeDeps);
 
-    it("accepts diagrams, sequences, charts, scenes, and loops", async () => {
+    it("accepts diagrams, sequences, charts, scenes, maps, and loops", async () => {
       const line = { kind: "line", title: "Steps", xLabel: "Items", labels: ["10", "20"], series: [{ name: "Loop", values: [10, 20] }, { name: "Nested", values: [100, 400] }], basis: "calculated", note: "n and n times n" };
-      const steps = [{ diagram }, { sequence }, { chart, highlight: [1] }, { chart: line, highlight: [1] }, { scene }, { flow: { items: ["a", "b"], loop: true } }];
+      const steps = [{ diagram }, { sequence }, { chart, highlight: [1] }, { chart: line, highlight: [1] }, { scene }, { map }, { flow: { items: ["a", "b"], loop: true } }];
       for (const step of steps) expect((await withStep(step)).filter((r) => r.status === "fail")).toEqual([]);
     });
 
@@ -126,6 +127,8 @@ describe("verifyItem (no Docker)", () => {
       ["a highlight past the last bar", { chart, highlight: [2] }],
       ["a line chart without xLabel", { chart: { ...chart, kind: "line" } }],
       ["two pictures", { chart, sequence }],
+      ["a trip to nowhere", { map: { ...map, trip: { from: 0, to: 2 } } }],
+      ["an active place that does not exist", { map: { ...map, active: 2 } }],
       ["a scene and a chart", { chart, scene }],
       ["a scene part without a place", { scene: { ...scene, rows: [["browser", "dns"], ["server"]] } }],
       ["a message between parts that are not neighbors", { scene: { ...scene, messages: [{ from: "browser", to: "db", text: "Hi" }] } }],

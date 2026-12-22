@@ -73,6 +73,7 @@ public struct TeachStep: Codable, Hashable, Sendable {
         case sequence(TeachSequence)
         case chart(TeachChart, highlighted: [Int])
         case scene(TeachScene)
+        case map(TeachMap)
     }
 
     public static let maxCodeLines = 8
@@ -86,13 +87,14 @@ public struct TeachStep: Codable, Hashable, Sendable {
     public let sequence: TeachSequence?
     public let chart: TeachChart?
     public let scene: TeachScene?
+    public let map: TeachMap?
     /// Zero-based lines of `code`, rows of `table`, or bars, parts, or lines of `chart` to highlight.
     public let highlight: [Int]?
 
     public init(
         text: String, code: [String]? = nil, table: DataTable? = nil, flow: Flow? = nil,
         note: Note? = nil, diagram: TeachDiagram? = nil, sequence: TeachSequence? = nil,
-        chart: TeachChart? = nil, scene: TeachScene? = nil, highlight: [Int]? = nil
+        chart: TeachChart? = nil, scene: TeachScene? = nil, map: TeachMap? = nil, highlight: [Int]? = nil
     ) {
         self.text = text
         self.code = code
@@ -103,6 +105,7 @@ public struct TeachStep: Codable, Hashable, Sendable {
         self.sequence = sequence
         self.chart = chart
         self.scene = scene
+        self.map = map
         self.highlight = highlight
     }
 
@@ -114,6 +117,7 @@ public struct TeachStep: Codable, Hashable, Sendable {
         if let diagram { return .diagram(diagram) }
         if let sequence { return .sequence(sequence) }
         if let scene { return .scene(scene) }
+        if let map { return .map(map) }
         return chart.map { .chart($0, highlighted: highlight ?? []) }
     }
 
@@ -122,6 +126,7 @@ public struct TeachStep: Codable, Hashable, Sendable {
         if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "a step has no text" }
         let pictures = [
             code != nil, table != nil, flow != nil, note != nil, diagram != nil, sequence != nil, chart != nil, scene != nil,
+            map != nil,
         ].filter { $0 }.count
         if pictures > 1 { return "a step shows one picture at most" }
         if let code, !(1...Self.maxCodeLines).contains(code.count) { return "step code has 1 to \(Self.maxCodeLines) lines" }
@@ -129,7 +134,7 @@ public struct TeachStep: Codable, Hashable, Sendable {
             if flow.items.count < 2 { return "a flow has at least 2 items" }
             if let active = flow.active, !flow.items.indices.contains(active) { return "active must point at a flow item" }
         }
-        if let problem = diagram?.problem ?? sequence?.problem ?? chart?.problem ?? scene?.problem { return problem }
+        if let problem = diagram?.problem ?? sequence?.problem ?? chart?.problem ?? scene?.problem ?? map?.problem { return problem }
         let highlightable = code?.count ?? table?.rows.count ?? chart?.highlightable ?? 0
         if let highlight, !highlight.allSatisfy((0..<highlightable).contains) {
             return "highlight must point at a code line, a table row, or a bar, part, or line of a chart"

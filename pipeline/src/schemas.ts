@@ -674,6 +674,17 @@ export const TeachSceneSchema = z
     }
   });
 
+/** Places on a world map. The app works out the distance itself. Matches `TeachMap` in the app. */
+export const TeachMapSchema = z
+  .object({
+    places: z.array(z.object({ name: text.max(20), latitude: z.number().min(-57).max(78), longitude: z.number().min(-180).max(180) }).strict()).min(1).max(10),
+    trip: z.object({ from: z.int().nonnegative(), to: z.int().nonnegative() }).strict().optional(),
+    active: z.int().nonnegative().optional(),
+  })
+  .strict()
+  .refine((m) => !m.trip || (m.trip.from !== m.trip.to && m.trip.from < m.places.length && m.trip.to < m.places.length), { message: "a trip goes from one place to another", path: ["trip"] })
+  .refine((m) => m.active === undefined || m.active < m.places.length, { message: "active must point at a place", path: ["active"] });
+
 /** One tap of a teach card's worked example. Matches `TeachStep` in the app. */
 export const TeachStepSchema = z
   .object({
@@ -686,10 +697,11 @@ export const TeachStepSchema = z
     sequence: TeachSequenceSchema.optional(),
     chart: TeachChartSchema.optional(),
     scene: TeachSceneSchema.optional(),
+    map: TeachMapSchema.optional(),
     highlight: z.array(z.int().nonnegative()).optional(),
   })
   .strict()
-  .refine((s) => [s.code, s.table, s.flow, s.note, s.diagram, s.sequence, s.chart, s.scene].filter((v) => v !== undefined).length <= 1, { message: "a step shows one picture at most" })
+  .refine((s) => [s.code, s.table, s.flow, s.note, s.diagram, s.sequence, s.chart, s.scene, s.map].filter((v) => v !== undefined).length <= 1, { message: "a step shows one picture at most" })
   .refine((s) => s.flow?.active === undefined || s.flow.active < s.flow.items.length, {
     message: "active must point at a flow item",
     path: ["flow"],

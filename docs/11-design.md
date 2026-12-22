@@ -75,7 +75,7 @@ Changing a color value means the check must still pass. Adding a token that carr
 ## Charts and diagrams
 
 - One accent: the marked bar, line, box, or message is `accent`, everything else is `textTertiary` or `border`. No rainbow palettes. Two lines also differ by dash, with a legend.
-- A `scene` is drawn on the dark `stage` in both modes, with the dark values of the text tokens (`.stageCard()`). `stageMark` is only for what moves or matters now: messages, the marked row, the outline of the active part. Parts with nothing to do in a step lose their fill. A browser window stays a light page, because that is what the visitor sees.
+- A `scene`, a `map`, and the ring of a `loop` are drawn on the dark `stage` in both modes, with the dark values of the text tokens (`.stageCard()`). `stageMark` is only for what moves or matters now: messages, the marked row, the outline of the active part. The ring's own arrows are `textSecondary`. Parts with nothing to do in a step lose their fill. A browser window stays a light page, because that is what the visitor sees.
 - Values are written next to the bars, so color and length are never the only label.
 - One scale per chart, starting at zero. Bars are thin with a rounded end. Shares (`%`, or a unit such as `of 50`) are drawn on a track that stands for the whole, so 45% never fills the width.
 - An arrow that skips a row of a diagram runs down the side, never behind a box.
