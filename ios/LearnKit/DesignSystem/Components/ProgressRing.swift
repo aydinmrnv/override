@@ -11,10 +11,10 @@ public struct ProgressRing: View {
     private let dotColor: Color
     private let trackOpacity: Double
 
-    /// Space between two parts, in line widths. The dot fits in it.
-    private static let gap: CGFloat = 2.1
+    /// Space between two parts, in line widths. The dot fits in it without touching them.
+    nonisolated private static let gap: CGFloat = 2.6
     /// The shortest part that still reads as a part, in line widths.
-    private static let shortestPart: CGFloat = 0.6
+    nonisolated private static let shortestPart: CGFloat = 0.6
 
     public init(
         done: Int,

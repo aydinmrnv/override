@@ -55,9 +55,9 @@ struct HomeView: View {
             .announcesOffline(PathStatsBar.offlineMessage)
             .navigationTitle(goalTitle)
             .navigationBarTitleDisplayMode(.inline)
-            // Blue up to the top edge, with a light title and status bar on it.
-            .toolbarBackground(LearnColor.hero, for: .navigationBar)
-            .toolbarBackgroundVisibility(.visible, for: .navigationBar)
+            // The blue of `PathStatsBar` reaches the top edge, with a light title and status bar on it. The
+            // navigation bar can't draw it: its dark color scheme picks the dark blue in light mode too.
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
             // A light tap when a lesson opens, and a buzz when hearts run out.
             .haptic(.impact, trigger: launch?.lessonId) { _, new in new != nil }
@@ -126,6 +126,8 @@ struct HomeView: View {
         .padding(.horizontal, Spacing.screen)
         .padding(.bottom, Spacing.xs)
         .background(LearnColor.hero)
+        // Over the blue that `PathHero` draws above itself.
+        .zIndex(1)
     }
 
     /// The sheets behind the streak and hearts pills (S10, S11).
