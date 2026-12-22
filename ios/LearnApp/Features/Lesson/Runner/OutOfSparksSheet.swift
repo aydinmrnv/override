@@ -32,6 +32,7 @@ struct OutOfSparksSheet: View {
     /// Optional so previews and tests can show the sheet without these services.
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
     @Environment(SparksStore.self) private var sparks: SparksStore?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsPaywall = false
 
     private var isPaid: Bool { purchases?.isPaid ?? false }
@@ -60,10 +61,8 @@ struct OutOfSparksSheet: View {
                 }
                 .multilineTextAlignment(.center)
 
-                if canPayNow {
-                    PrimaryButton("Keep going", action: onKeepGoing)
-                } else {
-                    continueWithoutButton
+                if !dynamicTypeSize.isAccessibilitySize { mainButton }
+                if !canPayNow {
                     if let onGetSparks {
                         SecondaryButton("Get \(Brand.currencyName)", action: onGetSparks)
                     }
@@ -83,9 +82,8 @@ struct OutOfSparksSheet: View {
             }
             .padding(Spacing.screen)
         }
+        .largeTextSheet { mainButton }
         .background(LearnColor.background)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
         // Swiping away would leave the step with no way forward.
         .interactiveDismissDisabled()
         .fullScreenCover(isPresented: $showsPaywall) {
@@ -114,11 +112,16 @@ struct OutOfSparksSheet: View {
         }
     }
 
+    /// Always carries on. Pinned to the bottom at accessibility text sizes.
     @ViewBuilder
-    private var continueWithoutButton: some View {
-        switch context {
-        case .live: PrimaryButton("Use the saved version", action: onContinueWithout)
-        case .pool: PrimaryButton("Skip this one", action: onContinueWithout)
+    private var mainButton: some View {
+        if canPayNow {
+            PrimaryButton("Keep going", action: onKeepGoing)
+        } else {
+            switch context {
+            case .live: PrimaryButton("Use the saved version", action: onContinueWithout)
+            case .pool: PrimaryButton("Skip this one", action: onContinueWithout)
+            }
         }
     }
 }
