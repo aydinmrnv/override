@@ -234,7 +234,7 @@ struct LiveSessionTests {
 
 struct ExplainStepTests {
     private let explainItem = RubricItem(
-        id: "sth_s09_0001",
+        id: "sth_s05_0001",
         question: "Why is that claim a hallucination?",
         referenceExplanation: "The source never says it.",
         keyIdeas: ["the source never says it"],
@@ -243,8 +243,8 @@ struct ExplainStepTests {
     )
 
     private func lesson(explain: Bool) -> Lesson {
-        Lesson(id: "s09-test", unitId: "s09", title: "Test", step: .checkAI, estimatedMinutes: 3,
-               exercises: [.staticExercise(id: "sth_s09_0001", explain: explain)])
+        Lesson(id: "s05-test", unitId: "s05", title: "Test", step: .checkAI, estimatedMinutes: 3,
+               exercises: [.staticExercise(id: "sth_s05_0001", explain: explain)])
     }
 
     private func library() -> ContentLibrary {
@@ -256,13 +256,13 @@ struct ExplainStepTests {
     @Test func explainRefAddsTheLiveStepAfterTheItem() {
         let items = library().playableItems(in: lesson(explain: true))
         #expect(items.count == 2)
-        #expect(items.first?.exercise?.id == "sth_s09_0001")
+        #expect(items.first?.exercise?.id == "sth_s05_0001")
         guard case .live(let step) = items.last else {
             Issue.record("Expected the Explain step")
             return
         }
         #expect(step.isExplain)
-        #expect(step.id == "live.explain.sth_s09_0001")
+        #expect(step.id == "live.explain.sth_s05_0001")
         #expect(step.fallback?.type == .multipleChoice)
     }
 
@@ -270,14 +270,14 @@ struct ExplainStepTests {
         var library = library()
         let authored = RubricItem(
             id: explainItem.id, question: explainItem.question, referenceExplanation: explainItem.referenceExplanation,
-            keyIdeas: explainItem.keyIdeas, misconceptions: explainItem.misconceptions, fallbackId: "mc_s09_0001"
+            keyIdeas: explainItem.keyIdeas, misconceptions: explainItem.misconceptions, fallbackId: "mc_s05_0001"
         )
         library.liveContent = LiveContent(explain: [authored])
         guard case .live(let step) = library.playableItems(in: lesson(explain: true)).last else {
             Issue.record("Expected the Explain step")
             return
         }
-        #expect(step.fallback?.id == "mc_s09_0001")
+        #expect(step.fallback?.id == "mc_s05_0001")
     }
 
     @Test func noExplainWithoutTheFlagOrADefinition() {
@@ -288,7 +288,7 @@ struct ExplainStepTests {
     }
 
     @Test func savedVersionIsPickTheBestExplanation() throws {
-        guard case .multipleChoice(let mc) = ExplainFallback.exercise(for: explainItem, unitId: "s09") else {
+        guard case .multipleChoice(let mc) = ExplainFallback.exercise(for: explainItem, unitId: "s05") else {
             Issue.record("Expected a multiple choice fallback")
             return
         }
@@ -297,14 +297,14 @@ struct ExplainStepTests {
         #expect(Set(mc.payload.options).isSuperset(of: ["it is rounded wrong", "it misread the date"]))
         #expect(grade(mc, answerIndex: mc.payload.answerIndex).isCorrect)
         // Stable across calls.
-        #expect(ExplainFallback.exercise(for: explainItem, unitId: "s09") == ExplainFallback.exercise(for: explainItem, unitId: "s09"))
+        #expect(ExplainFallback.exercise(for: explainItem, unitId: "s05") == ExplainFallback.exercise(for: explainItem, unitId: "s05"))
     }
 
     @MainActor
     @Test func explainNeverCostsAHeartOrXP() {
-        let fallback = ExplainFallback.exercise(for: explainItem, unitId: "s09")
+        let fallback = ExplainFallback.exercise(for: explainItem, unitId: "s05")
         let step = LiveStep(kind: .explain(explainItem), fallback: fallback)
-        let lesson = Lesson(id: "s09-test", unitId: "s09", title: "Test", step: .checkAI, estimatedMinutes: 3, exercises: [])
+        let lesson = Lesson(id: "s05-test", unitId: "s05", title: "Test", step: .checkAI, estimatedMinutes: 3, exercises: [])
         let session = LessonSession(lesson: lesson, items: [.live(step)], hearts: 1)
         guard case .multipleChoice(let mc) = fallback else { return }
         let wrong = grade(mc, answerIndex: (mc.payload.answerIndex + 1) % 3)
@@ -314,8 +314,8 @@ struct ExplainStepTests {
     }
 
     @Test func requestEncodesTheBackendFieldNames() throws {
-        let data = try JSONEncoder().encode(ExplainRequest(itemId: "sth_s09_0001", answer: "The source never says it."))
+        let data = try JSONEncoder().encode(ExplainRequest(itemId: "sth_s05_0001", answer: "The source never says it."))
         let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: String])
-        #expect(object == ["itemId": "sth_s09_0001", "answer": "The source never says it."])
+        #expect(object == ["itemId": "sth_s05_0001", "answer": "The source never says it."])
     }
 }
