@@ -88,15 +88,14 @@ final class AccessibilityAuditTests: XCTestCase {
         // The first lesson: path node, start card, first step.
         tabs.buttons["Learn"].tap()
         let current = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "current")).firstMatch
-        guard current.waitForExistence(timeout: 5) else { return }
+        guard current.waitForExistence(timeout: 5) else { return XCTFail("The current lesson is not a button") }
         current.tap()
         let start = app.buttons["Start"]
-        guard start.waitForExistence(timeout: 5) else { return }
+        guard start.waitForExistence(timeout: 5) else { return XCTFail("The start card did not open") }
         audit(app, screen: "Lesson start card, \(size)")
         start.tap()
-        if app.buttons["Quit lesson"].waitForExistence(timeout: 5) {
-            audit(app, screen: "Lesson first step, \(size)")
-        }
+        guard app.buttons["Quit lesson"].waitForExistence(timeout: 5) else { return XCTFail("The lesson did not open") }
+        audit(app, screen: "Lesson first step, \(size)")
     }
 
     /// Audits the hands-on exercises, plays the System Design run, and keeps a screenshot of
@@ -141,6 +140,7 @@ final class AccessibilityAuditTests: XCTestCase {
         let app = launch(["-UITestSkipOnboarding"], largestText: largestText)
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
 
+        keepScreenshot(app, name: "path-\(suffix)")
         XCTAssertTrue(tapPathNode(app, label: "current"))
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         audit(app, screen: "Lesson card, \(size)")
@@ -169,7 +169,7 @@ final class AccessibilityAuditTests: XCTestCase {
 
     /// Scrolls down the path until a node whose label contains `label` can be tapped, and taps it.
     private func tapPathNode(_ app: XCUIApplication, label: String) -> Bool {
-        let node = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
+        let node = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
         for _ in 0..<15 {
             if node.waitForExistence(timeout: 1), node.isHittable {
                 node.tap()
