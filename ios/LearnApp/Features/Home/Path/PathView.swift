@@ -17,25 +17,12 @@ struct PathView: View {
     @State private var nodeToOpen: PathModel.Node?
 
     var body: some View {
-        // Not lazy: SwiftUI measures a lazy stack on a background thread and calls the inner
-        // `ForEach` closure there, but it is main actor only, so Swift stops the app (issue #361).
-        VStack(spacing: Spacing.md) {
-            ForEach(model.units) { unit in
-                PathUnitHeader(unit: unit)
-                ForEach(Array(unit.nodes.enumerated()), id: \.element.id) { index, node in
-                    nodeView(node, isFirst: index == 0)
-                        .offset(x: zigzagOffset(index))
-                        .id(node.id)
-                }
-            }
-            if model.isEverythingComplete {
-                PlaceholderContent(
-                    systemImage: "checkmark.seal",
-                    title: Text("All done"),
-                    message: Text("You've finished every unit. New ones land soon.")
-                )
-            }
+        // Lazy, so changing the text size only lays out the rows near the screen. The rows must be
+        // built by `PathRowView.init` itself, not by a closure here (see its comment, issue #361).
+        LazyVStack(spacing: Spacing.md) {
+            ForEach(PathRow.rows(for: model), content: PathRowView.init(row:))
         }
+        .environment(PathActions(popoverNodeId: $popoverNodeId, onSelect: select, onOpen: onOpen))
         .sheet(item: $sheetNode, onDismiss: openPendingNode) { node in
             ScrollingSheetContent {
                 PathNodeCard(
@@ -50,21 +37,6 @@ struct PathView: View {
         }
     }
 
-    private func nodeView(_ node: PathModel.Node, isFirst: Bool) -> some View {
-        PathNodeView(node: node) { select(node) }
-            // Below a unit's first node, so the card never covers half of the unit's header.
-            .popover(isPresented: isSelected(node), arrowEdge: isFirst ? .top : .bottom) {
-                PathNodeCard(node: node, onStart: {
-                    popoverNodeId = nil
-                    onOpen(node)
-                })
-                .padding(Spacing.card)
-                // A set width, so the popover knows how tall wrapped text is.
-                .frame(width: Size.popoverWidth, alignment: .leading)
-                .presentationCompactAdaptation(.popover)
-            }
-    }
-
     private func select(_ node: PathModel.Node) {
         if node.isEarlyAccessLocked {
             onEarlyAccess()
@@ -75,24 +47,9 @@ struct PathView: View {
         }
     }
 
-    private func isSelected(_ node: PathModel.Node) -> Binding<Bool> {
-        Binding(
-            get: { popoverNodeId == node.id },
-            set: { if !$0, popoverNodeId == node.id { popoverNodeId = nil } }
-        )
-    }
-
     private func openPendingNode() {
         guard let node = nodeToOpen else { return }
         nodeToOpen = nil
         onOpen(node)
-    }
-
-    /// The zigzag is visual only (reading order stays top to bottom), and straightens out at
-    /// accessibility text sizes so long titles have room.
-    private func zigzagOffset(_ index: Int) -> CGFloat {
-        guard !dynamicTypeSize.isAccessibilitySize else { return 0 }
-        let pattern: [CGFloat] = [0, 1, 0, -1]
-        return pattern[index % pattern.count] * Spacing.xl
     }
 }
