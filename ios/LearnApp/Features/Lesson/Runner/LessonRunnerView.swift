@@ -213,7 +213,8 @@ struct LessonRunnerView: View {
                 CheckpointResultView(
                     result: checkpointResult ?? makeCheckpointResult(of: session),
                     onContinue: continueAfterComplete,
-                    onRetry: { retryCheckpoint(session) }
+                    onRetry: { retryCheckpoint(session) },
+                    onReplay: replayLesson
                 )
                 .transition(stepTransition)
             } else {
@@ -448,7 +449,32 @@ struct LessonRunnerView: View {
     }
 
     private func makeCheckpointResult(of session: LessonSession) -> CheckpointResult {
-        CheckpointResult(correct: session.correctCount, total: session.questionCount, launch: checkpoint)
+        CheckpointResult(
+            correct: session.correctCount, total: session.questionCount, launch: checkpoint,
+            missedLessons: missedLessons(in: session)
+        )
+    }
+
+    /// The unit's lessons the wrong answers came from, to go over after a fail.
+    private func missedLessons(in session: LessonSession) -> [MissedLesson] {
+        guard let library, let unit = library.units[session.lesson.unitId] else { return [] }
+        return MissedLesson.find(
+            missedExerciseIds: session.answers.filter { !$0.isCorrect }.map(\.exerciseId),
+            in: unit,
+            lessons: library.lessons,
+            completedLessonIds: progressStore?.completedLessonIds ?? []
+        )
+    }
+
+    /// Plays a finished lesson again from a failed checkpoint. A replay: half XP, no hearts.
+    private func replayLesson(_ id: String) {
+        guard let library, let lesson = library.lessons[id] else { return }
+        let replay = LessonSession(lesson: lesson, items: library.playableItems(in: lesson), mode: .replay)
+        guard !replay.isEmpty else { return }
+        startedAt = .now
+        completion = nil
+        checkpointResult = nil
+        withAnimation(animation) { session = replay }
     }
 
     /// "Try again" after a failed checkpoint: the same questions from the start.

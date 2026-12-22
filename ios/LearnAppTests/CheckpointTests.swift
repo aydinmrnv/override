@@ -42,6 +42,35 @@ struct CheckpointRulesTests {
         let fail = CheckpointResult(correct: 10, total: 13, launch: launch)
         #expect(!fail.passed && fail.xp == 0 && fail.testOutUnits == nil)
     }
+
+    @Test func aFailNamesTheLessonsMostMissesCameFrom() {
+        let testUnit = unit("u01", lessons: ["l1", "l2", "l3", "l4", "l5"])
+        let exercises = ["l1": ["a1", "a2"], "l2": ["b1", "b2"], "l3": ["c1"], "l4": ["d1"], "l5": ["e1"]]
+        let lessons = exercises.reduce(into: [String: Lesson]()) { all, entry in
+            all[entry.key] = Lesson(id: entry.key, unitId: "u01", title: "Title \(entry.key)", step: .learnIdea,
+                                    estimatedMinutes: 4, exercises: entry.value.map { .staticExercise(id: $0) })
+        }
+        let missed = MissedLesson.find(missedExerciseIds: ["d1", "b1", "a1", "b2", "e1", "unknown"], in: testUnit,
+                                       lessons: lessons, completedLessonIds: ["l1", "l2"])
+        #expect(missed.map(\.id) == ["l2", "l1", "l4"])
+        #expect(missed.map(\.number) == [2, 1, 4])
+        #expect(missed.map(\.canReplay) == [true, true, false])
+        #expect(CheckpointResult(correct: 9, total: 13, launch: nil, missedLessons: missed).missedLessons == missed)
+        #expect(CheckpointResult(correct: 13, total: 13, launch: nil, missedLessons: missed).missedLessons.isEmpty)
+    }
+
+    /// Every question of a bundled checkpoint comes from one of its unit's lessons, so a fail
+    /// always names a lesson.
+    @Test func everyBundledCheckpointQuestionPointsAtALesson() {
+        let library = ContentLibrary.bundled()
+        for unit in library.units.values {
+            guard let checkpoint = unit.checkpointLessonId.flatMap({ library.lessons[$0] }) else { continue }
+            for case .staticExercise(let id, _) in checkpoint.exercises {
+                let found = MissedLesson.find(missedExerciseIds: [id], in: unit, lessons: library.lessons, completedLessonIds: [])
+                #expect(!found.isEmpty, "\(id) is in no lesson of \(unit.id)")
+            }
+        }
+    }
 }
 
 // MARK: - Path
