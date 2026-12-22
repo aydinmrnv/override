@@ -17,6 +17,24 @@ final class AccessibilityAuditTests: XCTestCase {
     /// Findings that come from system UI we can't change. Matched against the element label.
     private static let knownIssues: [String] = []
 
+    /// The code in the Code Review exercise. Code stops growing at `accessibility2` on purpose
+    /// (docs/decisions/open/2026-12-22-code-text-size-cap.md), which the audit reports as
+    /// "partially unsupported". Only that finding, on these lines and their line numbers, is
+    /// expected. `testCodeGrowsWithTheTextSize` checks that code still scales up to the cap.
+    private static let cappedCode: Set<String> = [
+        "async function showWeather(city) {",
+        "const key = \"WEATHER-KEY-123\";",
+        "const res = await fetch(`https://api.example.com/weather?q=${city}&key=${key}`);",
+        "const data = await res.json();",
+        "render(data);",
+        "}",
+    ]
+
+    private static func isCappedCode(_ issue: XCUIAccessibilityAuditIssue, label: String) -> Bool {
+        issue.auditType == .dynamicType && issue.compactDescription.contains("partially unsupported")
+            && (cappedCode.contains(label.trimmingCharacters(in: .whitespaces)) || Int(label) != nil)
+    }
+
     override func setUp() async throws {
         continueAfterFailure = true
     }
@@ -96,7 +114,7 @@ final class AccessibilityAuditTests: XCTestCase {
             let isContrast = issue.auditType == .contrast
             let line = "A11Y-AUDIT [\(screen)]\(isContrast ? " warning" : "") \(issue.auditType): \(issue.compactDescription) | element: \"\(label)\" | \(issue.detailedDescription)"
             print(line)
-            let known = Self.knownIssues.contains { !$0.isEmpty && label.contains($0) }
+            let known = Self.knownIssues.contains { !$0.isEmpty && label.contains($0) } || Self.isCappedCode(issue, label: label)
             if !known && !isContrast { findings.append(Finding(label: label, isDynamicType: issue.auditType == .dynamicType, line: line)) }
             return true
         }
@@ -338,6 +356,19 @@ final class AccessibilityAuditTests: XCTestCase {
 
     func testTeachPicturesLargestTextSize() {
         runTeachPictures(largestText: true)
+    }
+
+    /// Code has a largest size, but it must still grow well past the default.
+    func testCodeGrowsWithTheTextSize() {
+        var heights: [CGFloat] = []
+        for largestText in [false, true] {
+            let app = launch(["-UITestExercise", "codeReview"], largestText: largestText)
+            let line = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Line 1: ")).firstMatch
+            XCTAssertTrue(line.waitForExistence(timeout: 10))
+            heights.append(line.frame.height)
+            app.terminate()
+        }
+        XCTAssertGreaterThan(heights[1], heights[0] * 1.3)
     }
 
     func testTeachCardDefaultTextSize() {

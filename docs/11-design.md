@@ -51,7 +51,7 @@ Changing a color value means the check must still pass. Adding a token that carr
 ## Typography
 
 - **UI:** SF Pro (system). Use text styles (`.title`, `.headline`, `.body`, `.footnote`) so Dynamic Type works.
-- **Code:** SF Mono, scaled with Dynamic Type (relative to `.body`).
+- **Code:** SF Mono, scaled with Dynamic Type (relative to `.body`). In `CodeBlock` it stops growing at `accessibility2` (about twice the default size); prompts and answers keep scaling.
 - Lesson prompts: `.title3` semibold. Explanations: `.body`. Max 2 to 3 short sentences.
 
 ## Spacing and shape
