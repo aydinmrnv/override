@@ -63,8 +63,21 @@ final class RewardScreenTests: XCTestCase {
 
             app.buttons["Accidents fell by half."].tap()
             XCTAssertTrue(timer.waitForNonExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["Share"].isHittable)
+            XCTAssertTrue(app.buttons["Done"].isHittable)
             keepScreenshot(app, "daily-result-\(look.name)")
             app.terminate()
+        }
+    }
+
+    func testDailyCatchPlayedCards() {
+        for look in Self.looks {
+            for screen in ["daily-solved", "daily-missed"] {
+                let app = open(screen, look)
+                XCTAssertTrue(app.buttons["See the answer"].waitForExistence(timeout: 10))
+                keepScreenshot(app, "\(screen)-\(look.name)")
+                app.terminate()
+            }
         }
     }
 }

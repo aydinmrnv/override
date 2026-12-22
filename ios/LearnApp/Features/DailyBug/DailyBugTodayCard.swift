@@ -12,6 +12,8 @@ struct DailyBugTodayCard: View {
     /// The learner opened today's puzzle and left: its clock is still running.
     var isStarted = false
     let onStart: () -> Void
+    /// Opens today's answer and explanation again.
+    var onReview: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -68,27 +70,25 @@ struct DailyBugTodayCard: View {
                     .font(LearnFont.callout)
                     .foregroundStyle(LearnColor.textSecondary)
             }
-            ShareLink(item: DailyCatchShare.text(number: result.number, timeMs: timeMs, topPercent: result.topPercent, url: DailyCatchShare.url)) {
-                Label("Share", systemImage: "square.and.arrow.up")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(SecondaryButtonStyle())
+            DailyCatchShareButton(number: result.number, timeMs: timeMs, topPercent: result.topPercent, style: .learnSecondary)
         } else {
             Text("Today's one got away.")
                 .font(LearnFont.headline)
                 .foregroundStyle(LearnColor.textPrimary)
         }
+        SecondaryButton("See the answer", action: onReview)
         countdown
     }
 
-    /// "Next one in 5:42", refreshed each minute and not announced.
+    /// "Next one in 8h 22m", refreshed each minute and not announced.
     private var countdown: some View {
         TimelineView(.everyMinute) { context in
             let minutes = max(0, Int(nextPuzzle.timeIntervalSince(context.date) / 60))
-            Text("Next one in \(String(format: "%d:%02d", minutes / 60, minutes % 60))")
+            Text("Next one in \(DailyCatchFormat.countdown(minutes: minutes))")
                 .font(LearnFont.callout)
                 .foregroundStyle(LearnColor.textSecondary)
                 .monospacedDigit()
+                .accessibilityLabel(Text("Next one in \(DailyCatchFormat.countdown(minutes: minutes, width: .wide))"))
         }
     }
 }

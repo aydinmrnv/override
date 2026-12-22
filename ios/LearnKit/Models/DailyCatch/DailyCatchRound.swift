@@ -118,6 +118,13 @@ public enum DailyCatchFormat {
         return String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
 
+    /// "8h 22m", or "22m" under an hour, so it never reads as minutes and seconds. `.wide`
+    /// gives "8 hours, 22 minutes" for VoiceOver.
+    public static func countdown(minutes: Int, width: Duration.UnitsFormatStyle.UnitWidth = .narrow, locale: Locale = .autoupdatingCurrent) -> String {
+        Duration.seconds(max(1, minutes) * 60)
+            .formatted(.units(allowed: [.hours, .minutes], width: width).locale(locale))
+    }
+
     /// The clock in the play header: "0:14".
     public static func clock(ms: Int) -> String {
         let seconds = max(0, ms) / 1_000

@@ -5,9 +5,10 @@ import SwiftUI
 
 /// A Daily Catch run (docs/19-screens.md, S35), presented as a full-screen cover. Timed mode
 /// starts the clock when the puzzle first appears (leaving does not reset it), saves the result
-/// once, and gives 20 XP for a catch. Archive mode (S37) is untimed and saves nothing.
+/// once, and gives 20 XP for a catch. Archive mode (S37) is untimed and saves nothing. Review
+/// mode opens on the result of a day already played, and changes nothing.
 struct DailyBugPlayView: View {
-    enum Mode { case timed, archive }
+    enum Mode { case timed, archive, review }
 
     static let solveXP = 20
 
@@ -31,7 +32,7 @@ struct DailyBugPlayView: View {
         _round = State(initialValue: DailyCatchRound(kind: puzzle.kind, answers: puzzle.answers))
     }
 
-    private var isOver: Bool { round.outcome != .playing }
+    private var isOver: Bool { mode == .review || round.outcome != .playing }
 
     var body: some View {
         NavigationStack {
@@ -45,6 +46,11 @@ struct DailyBugPlayView: View {
                 }
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.sm)
+            }
+            // A new scroll view for the result, so it opens at its top.
+            .id(isOver)
+            .safeAreaInset(edge: .bottom) {
+                if isOver { resultButtons }
             }
             .background(LearnColor.background)
             .overlay(alignment: .top) {
@@ -69,7 +75,7 @@ struct DailyBugPlayView: View {
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button {
-                if isOver || mode == .archive { dismiss() } else { confirmingClose = true }
+                if isOver || mode != .timed { dismiss() } else { confirmingClose = true }
             } label: {
                 Image(systemName: "xmark")
                     .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget)
@@ -78,7 +84,7 @@ struct DailyBugPlayView: View {
         }
         ToolbarItem(placement: .principal) {
             // The result's headline gives the time, so the clock leaves with the puzzle.
-            if mode == .archive {
+            if mode != .timed {
                 Text("#\(slot.number)").font(LearnFont.headline)
             } else if !isOver {
                 timer
@@ -104,24 +110,28 @@ struct DailyBugPlayView: View {
         }
     }
 
-    @ViewBuilder private var result: some View {
-        let saved = mode == .timed ? store?.result(for: slot.day) : nil
+    private var result: some View {
         DailyBugResultView(
-            slot: slot,
             puzzle: puzzle,
-            solved: saved?.solved ?? roundTimeMs.solved,
-            timeMs: saved?.timeMs ?? roundTimeMs.timeMs,
-            topPercent: saved?.topPercent,
+            outcome: outcome,
             isOffline: store?.isOffline ?? true,
-            isArchive: mode == .archive,
             xpEarned: xpEarned
-        ) { dismiss() }
+        )
     }
 
-    /// This run's own outcome (the saved result wins when the day was already played).
-    private var roundTimeMs: (solved: Bool, timeMs: Int?) {
-        if case .solved(let time) = round.outcome { return (true, time) }
-        return (false, nil)
+    private var resultButtons: some View {
+        DailyBugResultButtons(number: slot.number, outcome: outcome) { dismiss() }
+    }
+
+    /// What the result says. The saved result wins when the day was already played; an archive
+    /// run is untimed, so it has no time to show.
+    private var outcome: DailyBugOutcome {
+        if mode != .archive, let saved = store?.result(for: slot.day) {
+            if saved.solved, let time = saved.timeMs { return .caught(timeMs: time, topPercent: saved.topPercent) }
+            return .gotAway
+        }
+        guard case .solved(let time) = round.outcome else { return .gotAway }
+        return mode == .archive ? .caughtUntimed : .caught(timeMs: time, topPercent: nil)
     }
 
     private func displayedMs(at date: Date) -> Int {
@@ -147,7 +157,8 @@ struct DailyBugPlayView: View {
         switch outcome {
         case .wrong:
             if mode == .timed { store?.saveWrongTaps(round.wrongTaps, for: slot) }
-            let message = String(localized: "Not that one. 5 seconds added.") + " " + String(localized: "\(round.triesLeft) tries left")
+            let wrong = mode == .timed ? String(localized: "Not that one. 5 seconds added.") : String(localized: "Not that one.")
+            let message = wrong + " " + String(localized: "\(round.triesLeft) tries left")
             AccessibilityNotification.Announcement(message).post()
         case .solved(let time):
             finish(solved: true, timeMs: time)

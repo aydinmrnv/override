@@ -1,54 +1,61 @@
-import Brand
 import DesignSystem
 import Models
 import SwiftUI
 
-/// The Daily Catch result (docs/19-screens.md, S36), inside the play cover. In archive mode it
-/// shows the reveal only: no percentile, no XP, no share.
+/// How a Daily Catch run ended, for the result screen.
+enum DailyBugOutcome: Hashable {
+    /// `topPercent` is nil while waiting for the backend.
+    case caught(timeMs: Int, topPercent: Int?)
+    /// An archive run: no clock, no rank, no share.
+    case caughtUntimed
+    case gotAway
+}
+
+/// The Daily Catch result (docs/19-screens.md, S36), inside the play cover. Its buttons are
+/// `DailyBugResultButtons`, pinned under the scroll view. An archive run shows the reveal only:
+/// no time, no percentile, no XP, no share.
 struct DailyBugResultView: View {
-    let slot: DailyCatchSlot
     let puzzle: DailyCatchPuzzle
-    let solved: Bool
-    let timeMs: Int?
-    /// Nil while waiting for the backend.
-    let topPercent: Int?
+    let outcome: DailyBugOutcome
     let isOffline: Bool
-    let isArchive: Bool
     let xpEarned: Int
-    let onDone: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            headline
-            if !isArchive, solved { percentile }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.sm) { headlineAndXP }
+                VStack(alignment: .leading, spacing: Spacing.xs) { headlineAndXP }
+            }
+            if case .caught(_, let topPercent) = outcome { percentile(topPercent) }
             reveal
-            if !isArchive, solved, xpEarned > 0 {
-                Text("+\(xpEarned) XP")
-                    .font(LearnFont.headline)
-                    .foregroundStyle(LearnColor.textPrimary)
-            }
-            VStack(spacing: Spacing.xs) {
-                if !isArchive, solved, let timeMs { share(timeMs: timeMs) }
-                SecondaryButton("Done", action: onDone)
-            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear(perform: announce)
     }
 
-    private var headline: some View {
+    @ViewBuilder private var headlineAndXP: some View {
         Group {
-            if solved, let timeMs {
-                Text("Caught in \(DailyCatchFormat.time(ms: timeMs))")
-            } else {
-                Text("Got away this time.")
+            switch outcome {
+            case .caught(let timeMs, _): Text("Caught in \(DailyCatchFormat.time(ms: timeMs))")
+            case .caughtUntimed: Text("Caught it.")
+            case .gotAway: Text("Got away this time.")
             }
         }
         .font(LearnFont.largeTitle)
         .foregroundStyle(LearnColor.textPrimary)
         .accessibilityAddTraits(.isHeader)
+        if xpEarned > 0 {
+            Text("+\(xpEarned) XP")
+                .font(LearnFont.headline)
+                .foregroundStyle(LearnColor.textPrimary)
+                .padding(.horizontal, Spacing.sm)
+                .padding(.vertical, Spacing.xs)
+                .background(LearnColor.surface, in: Capsule())
+                .overlay(Capsule().strokeBorder(LearnColor.celebration, lineWidth: Size.borderWidth))
+        }
     }
 
-    @ViewBuilder private var percentile: some View {
+    @ViewBuilder private func percentile(_ topPercent: Int?) -> some View {
         if let topPercent {
             Text("Top \(topPercent)%")
                 .font(LearnFont.title)
@@ -89,64 +96,80 @@ struct DailyBugResultView: View {
             Link(destination: source.url) {
                 Text("Based on: \(source.label)")
                     .font(LearnFont.footnote)
+                    .multilineTextAlignment(.leading)
                     .frame(minHeight: Size.minTouchTarget, alignment: .leading)
             }
         }
     }
 
-    @ViewBuilder
-    private func share(timeMs: Int) -> some View {
-        let text = DailyCatchShare.text(number: slot.number, timeMs: timeMs, topPercent: topPercent, url: DailyCatchShare.url)
-        let card = DailyBugShareCard(number: slot.number, timeMs: timeMs, topPercent: topPercent)
-        if let image = card.image() {
-            ShareLink(item: image, message: Text(verbatim: text), preview: SharePreview(Text(verbatim: text), image: image)) {
-                Label("Share", systemImage: "square.and.arrow.up")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(PrimaryButtonStyle())
-        } else {
-            ShareLink(item: text) {
-                Label("Share", systemImage: "square.and.arrow.up")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(PrimaryButtonStyle())
-        }
-    }
-
+    /// "Caught in 14 seconds. Top 12 percent."
     private func announce() {
         let message: String
-        if solved, let timeMs {
-            let seconds = timeMs / 1_000
-            message = topPercent.map { "Caught in \(seconds) seconds. Top \($0) percent." } ?? "Caught in \(seconds) seconds."
-        } else {
+        switch outcome {
+        case .caught(let timeMs, let topPercent):
+            var text = String(localized: "Caught in \(timeMs / 1_000) seconds.")
+            if let topPercent { text += " " + String(localized: "Top \(topPercent) percent.") }
+            message = text
+        case .caughtUntimed:
+            message = String(localized: "Caught it.")
+        case .gotAway:
             message = String(localized: "Got away this time.")
         }
         AccessibilityNotification.Announcement(message).post()
     }
 }
 
-#Preview("Solved") {
-    ScrollView {
-        DailyBugResultView(
-            slot: DailyCatchSlot(day: LocalDay(year: 2026, month: 12, day: 18), number: 18, kind: .hallucination, itemId: "x"),
-            puzzle: .hallucination(PromptingPreviewData.spotHallucination),
-            solved: true, timeMs: 14_000, topPercent: 12, isOffline: false, isArchive: false, xpEarned: 20
-        ) {}
-        .padding(Spacing.screen)
+/// Share (a timed catch only) and Done, pinned to the bottom of the result.
+struct DailyBugResultButtons: View {
+    let number: Int
+    let outcome: DailyBugOutcome
+    let onDone: () -> Void
+
+    var body: some View {
+        VStack(spacing: Spacing.xs) {
+            if case .caught(let timeMs, let topPercent) = outcome {
+                DailyCatchShareButton(number: number, timeMs: timeMs, topPercent: topPercent, style: .learnPrimary)
+            }
+            SecondaryButton("Done", action: onDone)
+        }
+        .padding(.horizontal, Spacing.screen)
+        .padding(.vertical, Spacing.xs)
+        .background(LearnColor.background)
     }
-    .background(LearnColor.background)
+}
+
+private struct ResultPreview: View {
+    let outcome: DailyBugOutcome
+    var xpEarned = 0
+
+    var body: some View {
+        ScrollView {
+            DailyBugResultView(
+                puzzle: .hallucination(PromptingPreviewData.spotHallucination),
+                outcome: outcome, isOffline: true, xpEarned: xpEarned
+            )
+            .padding(Spacing.screen)
+        }
+        .safeAreaInset(edge: .bottom) { DailyBugResultButtons(number: 18, outcome: outcome) {} }
+        .background(LearnColor.background)
+    }
+}
+
+#Preview("Solved") {
+    ResultPreview(outcome: .caught(timeMs: 14_000, topPercent: 12), xpEarned: 20)
+}
+
+#Preview("Solved, largest type") {
+    ResultPreview(outcome: .caught(timeMs: 84_000, topPercent: nil), xpEarned: 20)
+        .dynamicTypeSize(.accessibility5)
+}
+
+#Preview("Archive") {
+    ResultPreview(outcome: .caughtUntimed)
 }
 
 #Preview("Missed, dark, largest type") {
-    ScrollView {
-        DailyBugResultView(
-            slot: DailyCatchSlot(day: LocalDay(year: 2026, month: 12, day: 18), number: 18, kind: .hallucination, itemId: "x"),
-            puzzle: .hallucination(PromptingPreviewData.spotHallucination),
-            solved: false, timeMs: nil, topPercent: nil, isOffline: true, isArchive: false, xpEarned: 0
-        ) {}
-        .padding(Spacing.screen)
-    }
-    .background(LearnColor.background)
-    .preferredColorScheme(.dark)
-    .dynamicTypeSize(.accessibility5)
+    ResultPreview(outcome: .gotAway)
+        .preferredColorScheme(.dark)
+        .dynamicTypeSize(.accessibility5)
 }
