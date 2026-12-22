@@ -45,6 +45,8 @@ content/
 records/                         # recorded run outputs, one file per item (not in content/, can be large)
 ```
 
+**Plan tags:** `content/plans.json` holds each lesson's level, each unit's topic and prerequisites, and the plan templates (`04-curriculum.md`, Tailored plans). `pnpm bundle-packs` checks it, copies it into the app, and writes the backend's `plan-catalog.json`.
+
 ## Step 1: Generate
 
 - Uses the strong model through the Batch API (50% off).

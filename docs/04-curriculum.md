@@ -24,7 +24,7 @@ Every lesson follows this. A test in the app checks points 1 to 3.
 
 ## Launch path
 
-20 units, 100 lessons. Units unlock in order and can be skipped by passing the checkpoint ("test out").
+20 units, 100 lessons. Units unlock in order (each learner's plan sets the order, see Tailored plans) and can be skipped by passing the checkpoint ("test out").
 
 | # | Unit | What the learner can do after | Main exercise types |
 |---|---|---|---|
@@ -80,7 +80,48 @@ Observability, frontend performance, mobile architecture, and longer system desi
 
 ## Learner adaptation
 
-No placement or learner profiles at launch. Testing out through a checkpoint is the only way to skip.
+Every learner gets a plan built from their onboarding answers. See the next section. Passing a checkpoint early ("test out") still skips ahead for everyone.
+
+## Tailored plans
+
+Decided 2026-12-22 (`00-decisions.md`). A plan is an ordered list of units from the launch path. In each unit some lessons are required, and lessons the learner probably knows are optional.
+
+### What onboarding asks
+
+| Question | Answers | What it changes |
+|---|---|---|
+| What have you built so far? | Nothing yet, something small, an app or site other people use, software is my job | Whether advanced units join the plan, and how much a "yes, I know that" skips |
+| How do you use AI to write code? | Not yet, I copy code from a chat, an agent works in my project | How much of the agent units is required |
+| What do you want most? | Build and launch my own app, get more out of coding agents, design systems that hold up, understand how software works | The template: which units, in which order |
+| Which of these could you explain to a friend? (any number) | Topics in plain words, or none of these | Which lessons become optional |
+
+### Tags and templates: `content/plans.json`
+
+- **Units:** a `topic` (`web`, `agents`, `systemDesign`, `data`, `computerScience`, `git`) and `needs`, the units that must come earlier.
+- **Lessons:** a `level`. 1 is the basic idea and its words. 2 is using it in everyday work. 3 is the deep or tricky part.
+- **Templates:** one per goal, with units in order. `experiencedUnitIds` are the advanced units that only learners who have shipped software get.
+
+A new lesson needs one line here. `pnpm bundle-packs` and the pipeline tests fail with the lesson's id until it has one, and fail when a template puts a unit before something it needs.
+
+### Rules (in the app, same answers always give the same plan)
+
+1. Take the goal's template. Leave out `experiencedUnitIds` unless the learner has shipped software ("an app or site other people use" or "software is my job").
+2. Find the learner's level per topic. Not known: 1. Known: 2, or 3 if they have shipped software. For `agents`, "an agent works in my project" counts as known. A job title alone never counts as knowing a topic.
+3. In each unit, lessons at or above that level are required and the others are optional. The most advanced lessons of a unit always stay required, so every unit teaches something.
+4. Checkpoints are always part of the plan. They cover the whole unit, so they show whether an optional lesson was worth doing. After a fail, the result lists the lessons to go back to.
+5. The units outside the plan follow in their normal order under "More to learn".
+
+### What the AI may change
+
+At most: add 2 units (with the units they need), move 2 units to the front (after what they need), make 5 required lessons of level 1 or 2 optional, and make 5 optional lessons required. It sees the answers, the plan, and an optional note from the learner ("I know React, but databases scare me"). It never writes lessons, never removes a unit, and never grades. Changes that break a rule are dropped.
+
+### Example plans
+
+| Learner | Plan |
+|---|---|
+| Nothing built, no AI yet, wants an app | 10 units, 50 lessons, starting with how the web works |
+| Something small, copies from a chat, knows the web, wants more from agents | 11 units, 51 lessons, starting with driving an agent |
+| Software job, uses an agent, knows web, data, and Git, wants more from agents | 13 units, 35 lessons, mostly the deep ones, plus system design |
 
 ## Claims about models
 
