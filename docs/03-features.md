@@ -23,9 +23,10 @@ Updated 2026-12-17 for the pivot to teaching AI prompting and use. Exercise type
 | Code X-ray | Later | Step through code line by line, watch variables change. Moved to Later on 2026-12-17. |
 | Hand Fix with code keyboard | Later | Short typing exercises with a custom symbols keyboard. Moved to Later on 2026-12-17. |
 | Tap-to-define glossary | MVP | Any underlined term (token, context window, hallucination) opens a short definition sheet. |
-| Test out | MVP | Pass a unit's checkpoint (80%) to skip the unit. The only way to skip at launch: no placement test or learner profiles (decided 2026-12-17). |
+| Test out | MVP | Pass a unit's checkpoint (80%) to skip the unit. Works for every unit, inside or outside the learner's plan. |
+| Tailored plan | MVP | Onboarding answers pick a template and which lessons are optional; the AI may make a few small, checked changes (decided 2026-12-22, `04-curriculum.md`). |
 | Replay | MVP | Replay any completed lesson for half XP. Doubles as review mode at 0 hearts (no hearts lost). |
-| Placement test | Later | Skip several units at once from one test. Dropped from launch with M3b (2026-12-17). |
+| Placement test | Later | Skip several units at once from one test. Tailored plans cover most of this need. |
 | Weak-spot review | V1.1 | Spaced repetition generated from the learner's mistakes. |
 | Boss levels | MVP | One per unit: a 3 to 5 step scenario around one real task ("Write a cover letter without inventing experience") chaining Build the Prompt, Pick the Better Prompt (follow-up mode), Spot the Hallucination, and one Prompt Duel. The AI for Coding boss chains Spot the Bug, Code Review, and Pick the Better Prompt. Paid, free users get a preview. |
 | More job tracks | V1.1 | AI for Studying and AI for Research first, then more AI for Coding units. |
