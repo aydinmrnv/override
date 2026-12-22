@@ -79,6 +79,19 @@ Read it aloud from start to finish. Rewrite every sentence you wouldn't say to a
 - a colon that does the work of "is" or "because"
 - "it", "this", or "that" when it could mean two things
 
+## Pictures
+
+A picture stays, or gets drawn, only if all of this is true:
+
+1. It shows something the sentence can't: where things are, what they hold, what changes, how far, or how long.
+2. It has the form of the real thing: a map for distance, a line of jobs for a queue, a branch line for a branch.
+3. It has real content inside: the address, the row, the cookie, the message.
+4. One picture runs through the lesson and changes with each step.
+5. One color marks what moves or matters now, and nothing else.
+6. Every fact in it is true on its own, also without the text.
+
+If a rewrite drops a step, its picture goes too. Don't write text to fit a picture.
+
 ## Judge a finished lesson
 
 Someone who didn't write the lesson reads it as a learner and gives each line 0, 1, or 2 points. A lesson is ready with at least 14 of 16 and no 0.
@@ -109,5 +122,4 @@ Facts, answers, and sources are checked separately, and they must always be righ
 
 - A rewrite keeps the checked facts and their sources. A new fact needs a source and a check. If an exercise changes so much that its answer changes, give it a new id.
 - At most 3 sentences in a teach card's body or step, and 2 in an explanation. `docs/12-data-models.md` and the pipeline have the other lengths.
-- Pictures: keep one only if the step is harder to understand without it. Don't write text to fit a picture.
 - No em dashes, no emoji, and never the product name.
