@@ -17,8 +17,8 @@ struct DataTableView: View {
                 HStack(spacing: Spacing.xxs) {
                     Image(systemName: "tablecells")
                         .accessibilityHidden(true)
-                    Text(verbatim: name)
-                        .accessibilityLabel(Text("Table \(name)"))
+                    Text("Table \(name)")
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(LearnFont.footnote.weight(.semibold))
                 .foregroundStyle(LearnColor.textSecondary)
