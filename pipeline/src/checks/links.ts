@@ -7,6 +7,8 @@ import { fail, pass, type CheckResult } from "./types.ts";
 
 export const LINK_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 10_000;
+/** Tries per link when the connection itself fails. A status the site sends, such as 404, is final. */
+const ATTEMPTS = 3;
 
 type CacheFile = Record<string, { status: number; checkedAt: string }>;
 
@@ -15,6 +17,8 @@ export interface LinkCheckerOptions {
   cachePath?: string;
   fetchImpl?: typeof fetch;
   now?: () => number;
+  /** Wait before the second try, doubled before the third. */
+  retryDelayMs?: number;
 }
 
 export class LinkChecker {
@@ -24,10 +28,12 @@ export class LinkChecker {
   private inFlight = new Map<string, Promise<number | string>>();
   private readonly fetchImpl: typeof fetch;
   private readonly now: () => number;
+  private readonly retryDelayMs: number;
 
   constructor(private readonly options: LinkCheckerOptions = {}) {
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.now = options.now ?? Date.now;
+    this.retryDelayMs = options.retryDelayMs ?? 1000;
   }
 
   private async load() {
@@ -70,6 +76,16 @@ export class LinkChecker {
   }
 
   private async request(url: string): Promise<number | string> {
+    let result: number | string = "";
+    for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+      if (attempt > 1) await new Promise((resolve) => setTimeout(resolve, this.retryDelayMs * (attempt - 1)));
+      result = await this.requestOnce(url);
+      if (typeof result === "number") break;
+    }
+    return result;
+  }
+
+  private async requestOnce(url: string): Promise<number | string> {
     try {
       const res = await this.fetchImpl(url, {
         method: "GET",
