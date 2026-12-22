@@ -294,7 +294,10 @@ struct ExplainStepTests {
         }
         #expect(mc.payload.options.count == 3)
         #expect(mc.payload.options[mc.payload.answerIndex] == explainItem.referenceExplanation)
-        #expect(Set(mc.payload.options).isSuperset(of: ["it is rounded wrong", "it misread the date"]))
+        #expect(Set(mc.payload.options).isSuperset(of: ["It is rounded wrong.", "It misread the date."]))
+        // Every option is written the same way, so style never gives the answer away.
+        let looksAlike = mc.payload.options.allSatisfy { $0.first?.isUppercase == true && $0.hasSuffix(".") }
+        #expect(looksAlike)
         #expect(grade(mc, answerIndex: mc.payload.answerIndex).isCorrect)
         // Stable across calls.
         #expect(ExplainFallback.exercise(for: explainItem, unitId: "s05") == ExplainFallback.exercise(for: explainItem, unitId: "s05"))

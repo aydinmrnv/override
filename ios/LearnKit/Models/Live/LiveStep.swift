@@ -105,12 +105,20 @@ public enum LiveRules {
 /// reference explanation and up to two stated misconceptions as options. Graded on device by
 /// that fixed key.
 public enum ExplainFallback {
+    /// Capital first letter and closing punctuation, the same for every option, so style never
+    /// gives the answer away. The pipeline's fallback generator does the same (fallbacks.ts).
+    static func sentence(_ text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let last = trimmed.last else { return trimmed }
+        return trimmed.prefix(1).uppercased() + trimmed.dropFirst() + (".!?".contains(last) ? "" : ".")
+    }
+
     public static func exercise(for item: RubricItem, unitId: String) -> Exercise {
-        let wrong = Array(item.misconceptions.prefix(2))
+        let wrong = item.misconceptions.prefix(2).map(sentence)
         // A stable position for the right option, so a replay looks the same.
         let answerIndex = item.id.unicodeScalars.reduce(0) { $0 + Int($1.value) } % (wrong.count + 1)
         var options = wrong
-        options.insert(item.referenceExplanation, at: answerIndex)
+        options.insert(sentence(item.referenceExplanation), at: answerIndex)
         return .multipleChoice(MultipleChoice(
             id: "explain.fallback.\(item.id)",
             unitId: unitId,
