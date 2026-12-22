@@ -64,7 +64,7 @@ All events are snake_case. Properties never contain free text the learner typed.
 | Event | Properties |
 |---|---|
 | `app_open` | `is_first_open` |
-| `onboarding_step` | `step` (`welcome`, `first_puzzle`, `ai_frequency`, `ai_use`, `daily_goal`, `notifications`, `sign_in`), `answer` (option key, for choice steps) |
+| `onboarding_step` | `step` (`welcome`, `first_puzzle`, `built_so_far`, `ai_coding`, `plan_goal`, `known_topics`, `daily_goal`, `plan`, `notifications`, `sign_in`), `answer` (option key, for choice steps) |
 | `onboarding_complete` | `duration_s` |
 | `lesson_start` | `lesson_id`, `is_replay` |
 | `lesson_complete` | `lesson_id`, `is_replay`, `accuracy`, `duration_s`, `xp` |

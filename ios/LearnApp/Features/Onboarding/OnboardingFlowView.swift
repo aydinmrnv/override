@@ -2,11 +2,13 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// Onboarding (docs/19-screens.md, S1 to S7): welcome, the first puzzle, three quick
-/// questions, the notification primer, and the paywall, in one `NavigationStack`. Shown by `RootView` in
-/// place of the tabs until `OnboardingStore.hasOnboarded` is true.
+/// Onboarding (docs/19-screens.md, S1 to S7): welcome, the first puzzle, the plan questions, the
+/// daily goal, the learner's plan, the notification primer, and the paywall, in one
+/// `NavigationStack`. Shown by `RootView` in place of the tabs until `OnboardingStore.hasOnboarded` is true.
 struct OnboardingFlowView: View {
     @Environment(OnboardingStore.self) private var store
+    /// Optional so previews run without it; the plan page is then skipped.
+    @Environment(PlanStore.self) private var planStore: PlanStore?
     @Environment(AuthService.self) private var auth: AuthService?
     /// Optional so previews run without purchases; without it the paywall step is skipped.
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
@@ -64,20 +66,10 @@ struct OnboardingFlowView: View {
                     advance(from: step)
                 }
             }
-        case .frequency:
-            OnboardingQuestionView(
-                question: "How often do you code with AI?",
-                options: OnboardingQuestions.frequency,
-                selection: $store.answers.frequency,
-                progress: flow.progress(at: step)
-            ) { advance(from: step) }
-        case .purpose:
-            OnboardingQuestionView(
-                question: "What do you want to build?",
-                options: OnboardingQuestions.purpose,
-                selection: $store.answers.purpose,
-                progress: flow.progress(at: step)
-            ) { advance(from: step) }
+        case .question(let question):
+            PlanQuestionView(question: question, draft: $store.answers.plan, progress: flow.progress(at: step)) {
+                advance(from: step)
+            }
         case .dailyGoal:
             OnboardingQuestionView(
                 question: "Pick a daily goal.",
@@ -85,6 +77,10 @@ struct OnboardingFlowView: View {
                 selection: dailyGoalSelection,
                 progress: flow.progress(at: step)
             ) { advance(from: step) }
+        case .plan:
+            PlanPageView(progress: flow.progress(at: step), lessonsPerDay: store.answers.dailyGoal.lessons) {
+                PrimaryButton("Continue") { advance(from: step) }
+            }
         case .notifications:
             NotificationPrimerView(
                 progress: flow.progress(at: step),
@@ -119,12 +115,16 @@ struct OnboardingFlowView: View {
         )
     }
 
-    /// Brings the signed-in account's progress to this device.
+    /// Brings the signed-in account's progress and plan to this device. The account's plan replaces
+    /// one just made here, like its daily goal. A plan that can't be read never stops the restore.
     /// - Returns: False when the account has none.
     private func restoreProgress() async throws -> Bool {
         guard let snapshot = try await auth?.fetchProgress() else { return false }
-        let units = ContentLibrary.installed().units.values.sorted(by: Models.Unit.comesBefore)
-        progressStore?.restore(snapshot, units: units)
+        if let plan = await auth?.fetchPlan() { planStore?.save(plan) }
+        let path = PathOrder(
+            units: Array(AppContent.library.units.values), plan: planStore?.plan, topics: planStore?.topics ?? [:]
+        )
+        progressStore?.restore(snapshot, path: path.entries)
         if let goal = snapshot.dailyGoal { store.answers.dailyGoal = goal }
         return true
     }
@@ -137,6 +137,9 @@ struct OnboardingFlowView: View {
 
     private func advance(from step: OnboardingStep) {
         analytics.track(.onboardingStep(step: step.analyticsName, answer: answerKey(for: step)))
+        if step == .dailyGoal {
+            flow.includesPlan = store.answers.plan.answers.map { planStore?.makePlan(for: $0) == true } ?? false
+        }
         if flow.advance(from: step) {
             analytics.track(.onboardingComplete(durationSeconds: Int(Date.now.timeIntervalSince(startedAt))))
             store.complete(opensFirstLesson: true)
@@ -147,8 +150,7 @@ struct OnboardingFlowView: View {
     private func answerKey(for step: OnboardingStep) -> String? {
         switch step {
         case .firstPuzzle: store.answers.solvedFirstPuzzle.map { $0 ? "solved" : "missed" }
-        case .frequency: store.answers.frequency?.rawValue
-        case .purpose: store.answers.purpose?.rawValue
+        case .question(let question): question.answerKey(in: store.answers.plan)
         case .dailyGoal: String(store.answers.dailyGoal.lessons)
         default: nil
         }

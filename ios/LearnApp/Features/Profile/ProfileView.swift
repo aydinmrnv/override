@@ -9,6 +9,8 @@ struct ProfileView: View {
     @State private var plan = PlanSection.Presented()
     @State private var account = AccountSection.Presented()
     @State private var showsSparkStore = false
+    @State private var showsLessonPlan = false
+    @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
 
     var body: some View {
         NavigationStack {
@@ -19,7 +21,7 @@ struct ProfileView: View {
                 ProgressOverviewSection { account.signIn = true }
                 SparksSection { showsSparkStore = true }
                 PlanSection(presented: $plan)
-                LearningSection()
+                LearningSection(showsPlan: $showsLessonPlan)
                 Section {
                     Toggle(isOn: $hapticsEnabled) {
                         VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -63,6 +65,9 @@ struct ProfileView: View {
             .background(LearnColor.background)
             .navigationTitle("Profile")
             .sheet(isPresented: $showsSparkStore) { SparkStoreView() }
+            .sheet(isPresented: $showsLessonPlan) {
+                PlanSetupView(lessonsPerDay: onboarding?.answers.dailyGoal.lessons ?? DailyGoal.default.lessons)
+            }
             .planPresentations($plan)
             .accountPresentations($account)
         }

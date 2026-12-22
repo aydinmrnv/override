@@ -33,10 +33,13 @@ public struct PlanContent: Codable, Hashable, Sendable {
 
     public let version: Int
     public let units: [String: UnitTags]
+    /// Units that start every plan of a learner who has built nothing yet, in order.
+    public let fromZeroUnitIds: [String]
     public let templates: [Template]
 
-    public init(version: Int = 1, units: [String: UnitTags], templates: [Template]) {
+    public init(version: Int = 1, units: [String: UnitTags], fromZeroUnitIds: [String] = [], templates: [Template]) {
         self.version = version
+        self.fromZeroUnitIds = fromZeroUnitIds
         self.units = units
         self.templates = templates
     }

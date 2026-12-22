@@ -39,6 +39,15 @@ struct PlanBuilderTests {
         #expect(plan.optionalLessonIds.isEmpty)
     }
 
+    @Test func onlySomeoneWhoHasBuiltNothingStartsFromZero() {
+        let withStart = PlanContent(units: content.units, fromZeroUnitIds: ["d"], templates: [
+            .init(goal: .buildApp, unitIds: ["a", "b"], experiencedUnitIds: []),
+        ])
+        let starting = PlanBuilder(content: withStart, units: ["a", "b", "d"].map { unit($0) })
+        #expect(starting.plan(for: answers()).unitIds == ["d", "a", "b"])
+        #expect(starting.plan(for: answers(.somethingSmall)).unitIds == ["a", "b"])
+    }
+
     @Test func aSoftwareJobAddsAdvancedUnitsButAssumesNoKnowledge() {
         let plan = builder.plan(for: answers(.softwareJob))
         #expect(plan.unitIds == ["a", "b", "c", "d"])

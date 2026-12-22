@@ -99,15 +99,16 @@ Decided 2026-12-22 (`00-decisions.md`). A plan is an ordered list of units from 
 
 ### Tags and templates: `content/plans.json`
 
-- **Units:** a `topic` (`web`, `agents`, `systemDesign`, `data`, `computerScience`, `git`, and for units to come `operations`, `security`, `aiFeatures`) and `needs`, the units that must come earlier.
+- **Units:** a `topic` (`web`, `agents`, `systemDesign`, `data`, `computerScience`, `git`, `operations`, `security`, `aiFeatures`) and `needs`, the units that must come earlier.
 - **Lessons:** a `level`. 1 is the basic idea and its words. 2 is using it in everyday work. 3 is the deep or tricky part.
+- **`fromZeroUnitIds`:** the "Start from zero" units. They start every plan of a learner who has built nothing yet, whatever the goal.
 - **Templates:** one per goal, with units in order. `experiencedUnitIds` are the advanced units that only learners who have shipped software get.
 
 A new lesson needs one line here. `pnpm bundle-packs` and the pipeline tests fail with the lesson's id until it has one, and fail when a template puts a unit before something it needs.
 
 ### Rules (in the app, same answers always give the same plan)
 
-1. Take the goal's template. Leave out `experiencedUnitIds` unless the learner has shipped software ("an app or site other people use" or "software is my job").
+1. Take the goal's template. For "nothing yet", put the `fromZeroUnitIds` units in front. Leave out `experiencedUnitIds` unless the learner has shipped software ("an app or site other people use" or "software is my job").
 2. Find the learner's level per topic. Not known: 1. Known: 2, or 3 if they have shipped software. For `agents`, "an agent works in my project" counts as known. A job title alone never counts as knowing a topic.
 3. In each unit, lessons at or above that level are required and the others are optional. The most advanced lessons of a unit always stay required, so every unit teaches something.
 4. Checkpoints are always part of the plan. They cover the whole unit, so they show whether an optional lesson was worth doing. After a fail, the result lists the lessons to go back to.
@@ -128,9 +129,9 @@ It uses the same changes as the editor, and code checks every one: the unit or l
 
 | Learner | Plan |
 |---|---|
-| Nothing built, no AI yet, wants an app | 10 units, 50 lessons, starting with how the web works |
-| Something small, copies from a chat, knows the web, wants more from agents | 11 units, 51 lessons, starting with driving an agent |
-| Software job, uses an agent, knows web, data, and Git, wants more from agents | 13 units, 35 lessons, mostly the deep ones, plus system design |
+| Nothing built, no AI yet, wants an app | 17 units, 85 lessons, starting with what code is |
+| Something small, copies from a chat, knows the web, wants more from agents | 15 units, 71 lessons, starting with driving an agent |
+| Software job, uses an agent, knows web, data, and Git, wants more from agents | 19 units, 45 lessons, mostly the deep ones, plus system design |
 
 ## Claims about models
 
