@@ -207,6 +207,7 @@ enum HandsOnPreviewData {
         case "query": .runQuery(query)
         case "buildPrompt": .buildThePrompt(PromptingPreviewData.buildThePrompt)
         case "pickPrompt": .pickBetterPrompt(PromptingPreviewData.pickBetterPrompt)
+        case "tapLine": .tapTheLine(ExercisePreviewData.tapTheLine)
         case "fill": .fillBlank(StepPreviewData.fillBlankText)
         case "fillCode": .fillBlank(StepPreviewData.fillBlankCode)
         case "codeReview": .codeReview(ExercisePreviewData.codeReview)

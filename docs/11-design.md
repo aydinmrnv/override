@@ -63,8 +63,8 @@ Changing a color value means the check must still pass. Adding a token that carr
 ## Code presentation
 
 - SF Mono, line height ~1.4, line numbers in `textTertiary`.
-- Authored for phone width (~38 characters). Horizontal scroll only as fallback, with a fade edge hint.
-- **Tappable lines:** full-width row hit area, clear selected state (accent outline + subtle fill), haptic tick on select.
+- Authored for phone width (~38 characters). Horizontal scroll only as fallback, with a fade at each edge that has more code. The block scrolls by itself to the blank being filled, and back to the start when result icons appear.
+- **Tappable lines:** full-width row hit area, clear selected state (accent outline + subtle fill), haptic tick on select. Rows keep one height (44pt or more) before, during and after an answer.
 - **Highlight states:** bug line (error tint + icon), fixed line (success tint), current execution line in Code X-ray (full-row accent tint).
 - AI-written code carries the AI output header (`AIOutputHeader(.code)`: badge plus "AI wrote this").
 

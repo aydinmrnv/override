@@ -51,7 +51,7 @@ struct CodeReviewExerciseView: ExerciseView {
                     .font(LearnFont.callout.weight(.semibold))
                     .foregroundStyle(LearnColor.textPrimary)
             }
-            CodeBlock(payload.code, language: item.language.codeLanguage, mode: codeMode)
+            CodeBlock(payload.code, language: item.language.codeLanguage, mode: codeMode, rowMinHeight: Size.minTouchTarget)
         } answer: {
             verdictGrid
         }
