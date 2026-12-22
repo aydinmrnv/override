@@ -74,11 +74,14 @@ final class PurchaseService {
     }
 
     /// Re-reads the entitlement, for example when the app returns to the foreground
-    /// (a subscription can expire while the app is closed).
-    func refresh() async {
+    /// (a subscription can expire while the app is closed). `ignoringCache` skips RevenueCat's
+    /// cached answer, for right after the learner changed their subscription.
+    func refresh(ignoringCache: Bool = false) async {
         switch backend {
         case .revenueCat:
-            guard Purchases.isConfigured, let info = try? await Purchases.shared.customerInfo() else { return }
+            guard Purchases.isConfigured,
+                  let info = try? await Purchases.shared.customerInfo(fetchPolicy: ignoringCache ? .fetchCurrent : .default)
+            else { return }
             apply(info)
         case .storeKit:
             entitlement = Entitlement.resolve(await Self.storeKitPurchases(), now: .now)
@@ -112,7 +115,8 @@ final class PurchaseService {
             productID: pro.productIdentifier,
             kind: kind,
             expiresAt: pro.expirationDate,
-            isTrial: pro.periodType == .trial
+            isTrial: pro.periodType == .trial,
+            willRenew: pro.willRenew
         )]
     }
 
@@ -124,11 +128,18 @@ final class PurchaseService {
                 case .verified(let transaction) = result,
                 let kind = StoreCatalog.Product(rawValue: transaction.productID)?.accessKind
             else { continue }
+            // Unknown (offline, or nothing to renew) counts as renewing, the state every
+            // subscription starts in.
+            var willRenew = true
+            if kind == .subscription, case .verified(let renewal)? = await transaction.subscriptionStatus?.renewalInfo {
+                willRenew = renewal.willAutoRenew
+            }
             purchases.append(ActivePurchase(
                 productID: transaction.productID,
                 kind: kind,
                 expiresAt: transaction.expirationDate,
                 isTrial: transaction.offer?.paymentMode == .freeTrial,
+                willRenew: willRenew,
                 isRevoked: transaction.revocationDate != nil
             ))
         }

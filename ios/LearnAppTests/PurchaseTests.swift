@@ -84,6 +84,33 @@ struct EntitlementTests {
         )
         #expect(entitlement.productID == annual)
     }
+
+    @Test(arguments: [true, false])
+    func planCardSaysRenewsOnlyWhenItWillRenew(willRenew: Bool) {
+        let expiresAt = now + 10 * day
+        let entitlement = Entitlement.resolve(
+            [ActivePurchase(productID: monthly, kind: .subscription, expiresAt: expiresAt, willRenew: willRenew)],
+            now: now
+        )
+        #expect(entitlement.isPaid)
+        #expect(entitlement.term == (willRenew ? .renews(expiresAt) : .ends(expiresAt)))
+    }
+
+    @Test(arguments: [true, false])
+    func onlyATrialThatConvertsGetsTheChargeReminder(willRenew: Bool) {
+        let expiresAt = now + 14 * day
+        let entitlement = Entitlement.resolve(
+            [ActivePurchase(productID: annual, kind: .subscription, expiresAt: expiresAt, isTrial: true, willRenew: willRenew)],
+            now: now
+        )
+        #expect(entitlement.term == .trialEnds(expiresAt))
+        #expect(entitlement.trialConvertsAt == (willRenew ? expiresAt : nil))
+    }
+
+    @Test func freeAndLifetimeHaveNoTerm() {
+        #expect(Entitlement.free.term == nil)
+        #expect(Entitlement(plan: .lifetime).term == nil)
+    }
 }
 
 struct StoreCatalogTests {

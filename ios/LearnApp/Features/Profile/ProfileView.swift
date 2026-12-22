@@ -77,4 +77,14 @@ struct ProfileView: View {
         .preferredColorScheme(.dark)
 }
 
+#Preview("Light, cancelled") {
+    ProfileView()
+        .environment(PurchaseService(entitlement: Entitlement(
+            plan: .subscription,
+            productID: StoreCatalog.Product.monthly.rawValue,
+            expiresAt: .now.addingTimeInterval(12 * 24 * 60 * 60),
+            willRenew: false
+        )))
+}
+
 #Preview("Largest Dynamic Type") { ProfileView().environment(PurchaseService()).dynamicTypeSize(.accessibility5) }
