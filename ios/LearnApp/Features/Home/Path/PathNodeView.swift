@@ -9,6 +9,8 @@ struct PathNodeView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulses = false
+    /// Goes up when the node is finished while on screen, for the ring and the tap.
+    @State private var completions = 0
     /// The circle grows with the text size, up to `Size.pathNodeMax`.
     @ScaledMetric(relativeTo: .title2) private var scale: CGFloat = 1
 
@@ -36,6 +38,11 @@ struct PathNodeView: View {
         .accessibilityLabel(accessibilityLabel)
         .accessibilityHint(accessibilityHint)
         .onAppear { pulses = node.state == .current && !reduceMotion }
+        .onChange(of: node.state) { old, new in
+            pulses = new == .current && !reduceMotion
+            if new == .complete, old != .complete { completions += 1 }
+        }
+        .haptic(.impact, trigger: completions)
     }
 
     private var diameter: CGFloat {
@@ -53,6 +60,7 @@ struct PathNodeView: View {
                     .scaleEffect(pulses ? Motion.pulseScale : 1)
                     .animation(pulses ? .easeInOut(duration: Motion.pulse).repeatForever(autoreverses: true) : nil, value: pulses)
             }
+            PathNodeRipple(diameter: diameter, completions: completions)
             Circle()
                 .fill(fill)
                 .frame(width: diameter, height: diameter)
@@ -67,6 +75,7 @@ struct PathNodeView: View {
                 // Stops growing where the circle does, so the glyph stays inside it.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .foregroundStyle(glyphColor)
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
         }
         .accessibilityHidden(true)
     }
@@ -136,6 +145,65 @@ struct PathNodeView: View {
         }
     }
 }
+
+/// A ring that spreads from a node once when its lesson is finished. Still under Reduce Motion.
+private struct PathNodeRipple: View {
+    let diameter: CGFloat
+    let completions: Int
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    nonisolated private struct Frame {
+        var opacity = 0.0
+        var scale: CGFloat = 1
+    }
+
+    var body: some View {
+        let isVisible = !reduceMotion
+        Circle()
+            .stroke(LearnColor.success, lineWidth: Spacing.xxs)
+            .frame(width: diameter, height: diameter)
+            .keyframeAnimator(initialValue: Frame(), trigger: completions) { content, frame in
+                content
+                    .scaleEffect(frame.scale)
+                    .opacity(isVisible ? frame.opacity : 0)
+            } keyframes: { _ in
+                KeyframeTrack(\.opacity) {
+                    MoveKeyframe(1)
+                    LinearKeyframe(0, duration: Motion.settle)
+                }
+                KeyframeTrack(\.scale) {
+                    MoveKeyframe(1)
+                    CubicKeyframe(Motion.rippleScale, duration: Motion.settle)
+                }
+            }
+            .allowsHitTesting(false)
+    }
+}
+
+/// A path whose current lesson can be finished with a tap, to look at the change (previews and
+/// `-UITestScreen path-advance`).
+struct PathAdvancePreview: View {
+    @State private var done = 1
+
+    var body: some View {
+        VStack(spacing: Spacing.lg) {
+            ForEach(1..<5) { number in
+                PathNodeView(node: PathModel.Node(
+                    id: "n\(number)", kind: .lesson(number: number), title: "Lesson \(number)",
+                    state: number <= done ? .complete : number == done + 1 ? .current : .locked,
+                    lessonsInUnit: 4, estimatedMinutes: 5
+                )) {
+                    withAnimation(.spring(duration: Motion.advance, bounce: Motion.advanceBounce)) { done += 1 }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(LearnColor.background)
+    }
+}
+
+#Preview("Finish a lesson") { PathAdvancePreview() }
 
 private struct PathNodePreviewColumn: View {
     var body: some View {
