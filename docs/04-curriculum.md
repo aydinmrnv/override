@@ -129,9 +129,9 @@ It uses the same changes as the editor, and code checks every one: the unit or l
 
 | Learner | Plan |
 |---|---|
-| Nothing built, no AI yet, wants an app | 10 units, 50 lessons, starting with how the web works |
-| Something small, copies from a chat, knows the web, wants more from agents | 11 units, 51 lessons, starting with driving an agent |
-| Software job, uses an agent, knows web, data, and Git, wants more from agents | 13 units, 35 lessons, mostly the deep ones, plus system design |
+| Nothing built, no AI yet, wants an app | 16 units, 80 lessons, starting with what code is |
+| Something small, copies from a chat, knows the web, wants more from agents | 15 units, 71 lessons, starting with driving an agent |
+| Software job, uses an agent, knows web, data, and Git, wants more from agents | 17 units, 41 lessons, mostly the deep ones, plus system design |
 
 ## Claims about models
 

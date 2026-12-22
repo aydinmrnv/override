@@ -82,6 +82,12 @@ final class AuthService {
         return SessionProfileAPI(api: api) { [self] in try await self.accessToken() }
     }
 
+    /// The `POST /ai/plan` call with this account's token, or nil in builds without an API.
+    func planAPI() -> (any PlanAPI)? {
+        guard let api else { return nil }
+        return SessionPlanAPI(api: api) { [self] in try await self.accessToken() }
+    }
+
     /// A valid access token for the product API, refreshing or creating the guest as needed.
     func accessToken() async throws -> String {
         guard let client else { throw AuthError.notConfigured }

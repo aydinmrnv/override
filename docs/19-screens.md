@@ -184,17 +184,30 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **Analytics:** `onboarding_step` (step: `first_puzzle`, answer: `correct`/`wrong`), `exercise_answer` (lesson_id: `onboarding`).
 - **A11y:** same as `SpotHallucinationView` (S22).
 
-### S3. Quick questions
-- **View:** `OnboardingQuestionsView` (three pages, one question each).
-- **Purpose:** collect how often and what for the learner uses AI, plus the daily goal, for `PATCH /me` (queued if offline). The first two answers personalize copy and analytics only; they never change the path (no placement at launch, decided 2026-12-17).
-- **Layout (each page):** progress bar, question in `.title3` semibold, 3 to 5 `OptionCard`s, `PrimaryButton` "Continue" (disabled until a choice). Tapping a card selects it; no auto-advance (avoids accidental taps).
+### S3. Plan questions and daily goal
+- **View:** `PlanQuestionView` (four pages, one question each), then the daily goal page.
+- **Purpose:** find out what the learner has built, how they use AI, what they want, and what they already know. The answers decide the plan (`04-curriculum.md`, Tailored plans). Profile uses the same pages.
+- **Layout (each page):** progress bar, question in `.title3` semibold, 3 to 6 `OptionCard`s, `PrimaryButton` "Continue" (disabled until a choice). Tapping a card selects it; no auto-advance (avoids accidental taps).
 - **Questions:**
-  1. "How often do you code with AI?" "Every day" / "A few times a week" / "Now and then" / "Hardly ever".
-  2. "What do you want to build?" "My own app or side project" / "Software at my job" / "Projects for school or a course" / "Not sure yet, I want to learn". Single choice. Stored as `coding`, `work`, `school`, `everyday`.
-  3. "Pick a daily goal." "1 lesson a day (about 5 min)" / "2 lessons a day (about 10 min)" / "3 lessons a day (about 15 min)". Default selected: 1 lesson.
-- **Personalization:** none at launch. The answers are kept for analytics and later copy.
-- **Analytics:** `onboarding_step` (step: `ai_frequency` / `ai_use` / `daily_goal`, answer: option key).
+  1. "What have you built so far?" "Nothing yet" / "Something small, for myself or a course" / "An app or site that other people use" / "Building software is my job".
+  2. "How do you use AI to write code?" "I don't yet" / "I copy code from a chat, like ChatGPT or Claude" / "An agent works in my project, like Claude Code or Cursor".
+  3. "What do you want most?" "Build and launch my own app" / "Get more out of coding agents" / "Design systems that hold up" / "Understand how software works".
+  4. "Which of these could you explain to a friend?" with "Pick all that fit. Lessons you know become optional." Any number: "What happens when a browser loads a page" (web) / "Why a busy site needs a cache or a load balancer" (system design) / "How to get data out of a database with SQL" (data) / "Why some code gets slow with a lot of data" (computer science) / "What a commit, a branch, and a pull request are" (Git). "None of these yet" clears the others.
+  5. "Pick a daily goal." "1 lesson a day (about 5 min)" / "2 lessons a day (about 10 min)" / "3 lessons a day (about 15 min)". Default selected: 1 lesson.
+- **Analytics:** `onboarding_step` (step: `built_so_far` / `ai_coding` / `plan_goal` / `known_topics` / `daily_goal`, answer: option key, comma separated for `known_topics`).
 - **A11y:** cards are buttons with `.isSelected` trait; the question is a header.
+
+### S3b. Your plan
+- **View:** `PlanPageView`. After the daily goal in onboarding, and in Profile (S39, "Lesson plan").
+- **Purpose:** show that the answers changed something, and let the learner correct it.
+- **Layout:**
+  1. "Your plan", then "{n} lessons in {m} units. At your daily goal, that takes about {d} days."
+  2. A card with the reasons: the goal, the start from zero, how many lessons are optional and why, and that harder units are left out for now. Only the lines that apply.
+  3. "Anything else we should know?": an optional note (300 characters), then "Adjust my plan". The AI proposes small changes (`06-ai-system.md`, Plan AI), the app checks and applies them, and lists what changed in its own words with an `AIBadge`.
+  4. The units in order, with their lessons and how many are optional.
+  5. `PrimaryButton` "Continue" (Profile: "Done", and `SecondaryButton` "Answer the questions again" under the note).
+- **States:** adjusting: progress row, note locked, Continue still works. Failed or offline: "That didn't work. Your plan is saved as it is, and you can try again." No plan could be made: the page is skipped.
+- **Analytics:** `onboarding_step` (step: `plan`). The note is never logged.
 
 ### S4. Notification primer
 - **View:** `NotificationPrimerView`.
@@ -660,6 +673,7 @@ Folder `Features/Profile/`.
 
 | Section | Row | Control | Default | Notes |
 |---|---|---|---|---|
+| Learning | Lesson plan | Button | | Opens the plan (S3b), or the questions (S3) for a learner without one |
 | Learning | Daily goal | Picker: 1, 2, 3 lessons | From onboarding | `PATCH /me` |
 | Reminders | Streak reminder | Toggle | On if permission granted | Fires only if today's goal isn't done |
 | Reminders | Reminder time | Picker: "Automatic" or a custom time | Automatic | Automatic row shows "Around {time}" once learned, else "7:00 PM" |
@@ -892,7 +906,8 @@ Milestone codes below predate the current GitHub milestone numbers in `15-roadma
 |---|---|---|---|---|---|
 | S1 | Welcome | `WelcomeView` | Onboarding | Root swap | M7 |
 | S2 | First puzzle | `FirstPuzzleView` | Onboarding | Push | M7 |
-| S3 | Quick questions | `OnboardingQuestionsView` | Onboarding | Push | M7 |
+| S3 | Plan questions and daily goal | `PlanQuestionView` | Onboarding | Push | M7 |
+| S3b | Your plan | `PlanPageView` | Onboarding, Profile | Push | M7 |
 | S4 | Notification primer | `NotificationPrimerView` | Onboarding | Push | M7 |
 | S5 | Save progress (onboarding) | `OnboardingSignInView` | Onboarding | Push | M7 |
 | S6 | Onboarding paywall | `PaywallView` (trigger `onboarding`) | Onboarding | Push | M7 |

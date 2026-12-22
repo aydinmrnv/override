@@ -32,6 +32,11 @@ actor APIClient {
         try await send("me", method: "PATCH", body: patch, accessToken: accessToken)
     }
 
+    /// `POST /ai/plan`: changes the AI proposes to the learner's plan. Free.
+    func plan(_ body: PlanAIRequest, accessToken: String) async throws -> PlanAIResponse {
+        try await send("ai/plan", method: "POST", body: body, accessToken: accessToken, timeout: Self.liveAITimeout)
+    }
+
     /// `GET /sparks`: balance, allowance, and recent ledger entries.
     func getSparks(accessToken: String) async throws -> SparksSummary {
         try await send("sparks", method: "GET", body: Optional<EmptyRequest>.none, accessToken: accessToken)

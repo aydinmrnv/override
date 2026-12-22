@@ -6,7 +6,7 @@ import Observation
 /// Injected through `@Environment(OnboardingStore.self)`.
 ///
 /// Answers live on the device first; `ProfileSync` sends them to the account with `PATCH /me`
-/// (issue #211). They personalize copy and analytics only, never the path.
+/// (issue #211). The plan questions decide the learner's plan (`PlanStore`).
 @Observable
 final class OnboardingStore {
     static let storageKey = "onboarding.state"
