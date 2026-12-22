@@ -116,6 +116,13 @@ final class AccessibilityAuditTests: XCTestCase {
                 _ = app.staticTexts["Check first: A queue is for work that can wait. The shopper is waiting now."].waitForExistence(timeout: 10)
                 keepScreenshot(app, name: "build-failed-run")
             }
+            if name == "pack" {
+                app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "login.test.ts")).firstMatch.tap()
+                app.buttons["Check"].tap()
+                let missed = app.descendants(matching: .any).matching(NSPredicate(format: "value == %@", "Left out, was needed"))
+                XCTAssertTrue(missed.firstMatch.waitForExistence(timeout: 5))
+                keepScreenshot(app, name: "pack-wrong-\(largestText ? "largest" : "default")")
+            }
             if name == "drive", !largestText {
                 app.buttons["Great, merge it."].tap()
                 app.buttons["Send"].tap()

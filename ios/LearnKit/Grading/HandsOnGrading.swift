@@ -91,6 +91,29 @@ public func grade(_ item: PackContext, includedIds: Set<String>) -> AnswerResult
     return AnswerResult(item, isCorrect: isCorrect, correctAnswer: .text(must.map(\.title).joined(separator: ", ")))
 }
 
+/// How one Pack the Context item turned out, for the reveal.
+public enum PackOutcome: Hashable, Sendable {
+    /// In, and that was fine.
+    case included
+    /// Out, and that was fine.
+    case leftOut
+    /// Out, but it was needed.
+    case missing
+    /// In, but it should be out.
+    case unwanted
+
+    public init(_ keep: PackContextPayload.Keep, isIncluded: Bool) {
+        switch (keep, isIncluded) {
+        case (.must, false): self = .missing
+        case (.cut, true): self = .unwanted
+        case (_, true): self = .included
+        case (_, false): self = .leftOut
+        }
+    }
+
+    public var isRight: Bool { self == .included || self == .leftOut }
+}
+
 /// Drive the Agent: the best move at every step, first try.
 /// - Parameter firstPicks: the first choice made at each step, in order.
 public func grade(_ item: DriveAgent, firstPicks: [Int]) -> AnswerResult {
