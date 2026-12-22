@@ -23,8 +23,12 @@ struct DriveAgentExerciseView: ExerciseView {
     @State private var tried: Set<Int> = []
     @State private var firstPicks: [Int] = []
     @State private var result: AnswerResult?
+    /// Position in the log of what the latest move led to.
+    @State private var latestOutcome: Int?
+    @AccessibilityFocusState private var focusedEntry: Int?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     init(item: DriveAgent, onAnswer: @escaping (AnswerResult) -> Void) {
         self.item = item
@@ -43,22 +47,27 @@ struct DriveAgentExerciseView: ExerciseView {
             canCheck: selection != nil,
             isAnswered: result != nil,
             onCheck: send,
-            checkTitle: "Send"
+            checkTitle: "Send",
+            // The outcome goes to the top, so the new events and choices follow below it.
+            scrollTarget: latestOutcome.map { AnyHashable(entryId($0)) },
+            scrollAnchor: .top
         ) {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 Text("Practice session, move \(min(stepIndex + 1, payload.steps.count)) of \(payload.steps.count)")
                     .font(LearnFont.footnote)
                     .foregroundStyle(LearnColor.textSecondary)
-                ForEach(Array(log.enumerated()), id: \.offset) { _, entry in
+                ForEach(Array(log.enumerated()), id: \.offset) { index, entry in
                     view(for: entry)
+                        .accessibilityFocused($focusedEntry, equals: index)
+                        .id(entryId(index))
                         .transition(.opacity)
                 }
             }
         } answer: {
             if result == nil, let step { choices(step) }
         }
-        // New messages push the session up, like a chat.
-        .defaultScrollAnchor(.bottom, for: .sizeChanges)
+        .task(id: latestOutcome) { await moveVoiceOverToOutcome() }
+        .task(id: result) { await report() }
         .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: log)
         .haptic(.selection, trigger: selection)
         .haptic(.success, trigger: result?.isCorrect == true)
@@ -102,7 +111,7 @@ struct DriveAgentExerciseView: ExerciseView {
         let isBest = pick == step.answerIndex
         log.append(.you(step.choices[pick].text))
         log.append(.outcome(step.choices[pick].reply, isBest: isBest))
-        AccessibilityNotification.Announcement(step.choices[pick].reply).post()
+        latestOutcome = log.count - 1
         selection = nil
         guard isBest else {
             tried.insert(pick)
@@ -113,13 +122,32 @@ struct DriveAgentExerciseView: ExerciseView {
         if let next = self.step {
             log += next.agent.map(Entry.event)
         } else {
-            let graded = grade(item, firstPicks: firstPicks)
-            result = graded
-            onAnswer(graded)
+            result = grade(item, firstPicks: firstPicks)
         }
     }
 
+    /// VoiceOver reads the outcome, and the next swipe reaches the new events in order.
+    private func moveVoiceOverToOutcome() async {
+        guard let latestOutcome else { return }
+        // The new row has to be on screen before it can take focus.
+        try? await Task.sleep(for: .seconds(Motion.quick))
+        if !Task.isCancelled { focusedEntry = latestOutcome }
+    }
+
+    /// Reports the graded answer. With VoiceOver the last outcome is read out first, because the
+    /// result banner takes the focus.
+    private func report() async {
+        guard let result else { return }
+        if voiceOverEnabled, case .outcome(let text, _) = log.last {
+            try? await Task.sleep(for: .seconds(RunPace.voiceOver(for: text)))
+            if Task.isCancelled { return }
+        }
+        onAnswer(result)
+    }
+
     // MARK: Transcript
+
+    private func entryId(_ index: Int) -> String { "log-\(index)" }
 
     @ViewBuilder
     private func view(for entry: Entry) -> some View {
@@ -147,6 +175,7 @@ struct DriveAgentExerciseView: ExerciseView {
             }
             .font(LearnFont.callout)
             .foregroundStyle(LearnColor.textPrimary)
+            .accessibilityElement(children: .combine)
         }
     }
 }

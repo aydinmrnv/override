@@ -19,9 +19,11 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
     let onCheck: () -> Void
     /// The bottom button. "Check" unless the exercise does something livelier, like "Run it".
     var checkTitle: LocalizedStringKey = "Check"
-    /// Id of a view inside the content to bring on screen when it changes, scrolling no more
-    /// than needed. The result banner brings it back, instead of the end of the content.
+    /// Id of a view inside the content to bring on screen when it changes. The result banner
+    /// brings it back, instead of the end of the content.
     var scrollTarget: AnyHashable?
+    /// Where the target lands. `nil` scrolls no more than needed to show it.
+    var scrollAnchor: UnitPoint?
     /// A live line above the bottom button, such as what the request is doing right now.
     var caption: AnyView?
     @ViewBuilder let content: Content
@@ -47,7 +49,7 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
         Task {
             try? await Task.sleep(for: .seconds(Motion.quick))
             withAnimation(reduceMotion ? nil : .easeInOut(duration: Motion.quick)) {
-                reader.scrollTo(target)
+                reader.scrollTo(target, anchor: scrollAnchor)
             }
         }
     }
