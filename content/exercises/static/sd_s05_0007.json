@@ -16,13 +16,13 @@
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
     }
   ],
-  "explanation": "A CDN keeps copies near visitors. Paris is only asked when there is no copy.",
+  "explanation": "Now the photo comes from Sydney, so it doesn't have to cross the world anymore. The server in Paris only has to help when the CDN doesn't have a copy yet.",
   "payload": {
     "mode": "build",
-    "prompt": "Your server is in Paris. Photos load slowly in Sydney. Add the part that fixes this.",
+    "prompt": "Your server is in Paris, and your photos load slowly in Sydney. Add the part that makes them load faster.",
     "facts": [
-      "Photos rarely change",
-      "Visitors are all over the world"
+      "The photos rarely change",
+      "Everyone sees the same photos"
     ],
     "nodes": [
       {
@@ -32,19 +32,19 @@
       },
       {
         "id": "s1",
-        "label": "Close to the visitor",
+        "label": "What goes here?",
         "accepted": [
           "cdn"
         ],
-        "ifWrong": "The photo still travels from Paris.",
+        "ifWrong": "The photo still has to come all the way from Paris.",
         "ifWrongBy": [
           {
             "component": "queue",
-            "note": "The visitor is waiting right now. A queue makes them wait longer."
+            "note": "A queue is a waiting line for jobs. Your customer wants to see the photo now, so waiting in line only makes it worse."
           },
           {
             "component": "database",
-            "note": "The trip is slow, not the lookup. A bigger database in Paris is still in Paris."
+            "note": "The server finds the photo quickly. It's the trip that takes so long, and a bigger database would still be in Paris."
           }
         ]
       },
@@ -96,15 +96,15 @@
     "path": [
       {
         "node": "b",
-        "note": "Asks for a photo"
+        "note": "Asks for a photo of a mug"
       },
       {
         "node": "s1",
-        "note": "Has a copy in Sydney"
+        "note": "Has a copy right there in Sydney"
       },
       {
         "node": "b",
-        "note": "Shows it at once"
+        "note": "Shows the photo almost at once"
       }
     ]
   }

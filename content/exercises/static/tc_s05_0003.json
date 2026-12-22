@@ -12,11 +12,11 @@
     }
   ],
   "payload": {
-    "title": "How a site remembers you",
-    "body": "To a server, every request is new. It does not know that the last one came from you too. Cookies solve that.",
+    "title": "How a site keeps you logged in",
+    "body": "A customer logs in to your shop and opens their orders, and the shop asks them to log in again. That happens because a server treats every request as a new one. It doesn't remember that the same person was here a second ago.",
     "steps": [
       {
-        "text": "You log in. The server saves a session, which is a note that says who you are, under a random id.",
+        "text": "So the server needs a way to recognize people. When someone logs in, it writes down who they are and gives that note a random id, such as a3fWa. The note is called a session.",
         "table": {
           "name": "sessions",
           "columns": [
@@ -26,7 +26,7 @@
           "rows": [
             [
               "a3fWa",
-              "ana"
+              "customer 214"
             ]
           ]
         },
@@ -35,30 +35,10 @@
         ]
       },
       {
-        "text": "The server gives your browser a cookie with that id. A cookie is a small text the browser keeps.",
-        "sequence": {
-          "actors": [
-            "Browser",
-            "Server"
-          ],
-          "messages": [
-            {
-              "from": 0,
-              "to": 1,
-              "text": "log in as Ana"
-            },
-            {
-              "from": 1,
-              "to": 0,
-              "text": "Set-Cookie: id=a3fWa",
-              "dashed": true
-            }
-          ],
-          "active": 1
-        }
+        "text": "Then the server sends the id to the browser in a cookie. A cookie is a small piece of text that the browser stores for one site."
       },
       {
-        "text": "The browser sends the cookie back with every request. The server looks up the id and knows it is you.",
+        "text": "From now on, the browser sends that cookie with every request to your shop. The server looks up a3fWa, sees that it's customer 214, and shows the right orders.",
         "sequence": {
           "actors": [
             "Browser",
@@ -79,30 +59,18 @@
             {
               "from": 2,
               "to": 1,
-              "text": "Ana",
+              "text": "customer 214",
               "dashed": true
             },
             {
               "from": 1,
               "to": 0,
-              "text": "Hello, Ana",
+              "text": "your orders",
               "dashed": true
             }
           ],
           "active": 1
         }
-      },
-      {
-        "text": "HttpOnly means that scripts on the page cannot read the cookie. That makes it harder to steal.",
-        "code": [
-          "Set-Cookie: id=a3fWa; HttpOnly"
-        ],
-        "highlight": [
-          0
-        ]
-      },
-      {
-        "text": "People can change anything their own browser sends. So the server must look up who is an admin, never believe the browser."
       }
     ]
   }

@@ -16,33 +16,33 @@
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
     }
   ],
-  "explanation": "Each request stands alone. A cookie is how the browser says \"me again\".",
+  "explanation": "The server can't remember people by itself, so the browser has to bring something that identifies them every time. A customer number is easy to fake, but nobody can guess a long random id.",
   "payload": {
-    "task": "A user logs in. They click to the next page and are logged out.",
+    "task": "A customer logs in to your shop. When they open their orders, they're logged out again.",
     "steps": [
       {
         "agent": [
           {
             "kind": "says",
-            "text": "HTTP does not remember who you are between requests."
+            "text": "The server doesn't remember anyone from one request to the next. How should I solve that?"
           }
         ],
+        "question": "What do you tell the agent?",
         "choices": [
           {
-            "text": "Ask for the password on every page.",
-            "reply": "Safe, and nobody will ever come back."
+            "text": "Ask for the password again on every page.",
+            "reply": "That works. The customer buys their next mug somewhere else."
           },
           {
-            "text": "Put the user name and password in the page address, so they go along with every click.",
-            "reply": "It is now in the history, the logs, and every shared link."
+            "text": "Save the customer number in a cookie, so the server can read it on every click.",
+            "reply": "It works, until someone changes the number in their cookie. Now they see another customer's orders."
           },
           {
-            "text": "Give the browser a session cookie at login and check it on each request.",
-            "reply": "The browser sends the cookie along every time. Logged in."
+            "text": "Save a session on the server, and put only its random id in a cookie.",
+            "reply": "The browser sends the cookie with every click, and the customer stays logged in."
           }
         ],
-        "answerIndex": 2,
-        "question": "What do you do next?"
+        "answerIndex": 2
       }
     ]
   }

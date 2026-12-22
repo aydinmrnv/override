@@ -16,11 +16,11 @@
     }
   ],
   "payload": {
-    "title": "Keep copies close to the visitor",
-    "body": "Data takes time to cross the world. A CDN is a group of servers in many countries that keep copies of your files.",
+    "title": "How a CDN makes a site faster",
+    "body": "People in Sydney like your mugs, but they say that your photos load slowly. Your server is in Paris, and there's nothing wrong with it. The photos just have a very long way to go.",
     "steps": [
       {
-        "text": "Without a CDN, every photo comes all the way from Paris.",
+        "text": "Data travels through cables, and even at full speed that takes time. From Sydney to Paris and back, it's at least 170 milliseconds, and a page with many photos can need many of these trips.",
         "chart": {
           "kind": "bar",
           "title": "Fastest possible trip there and back",
@@ -45,68 +45,19 @@
         ]
       },
       {
-        "text": "With a CDN, the copy comes from nearby. Paris is asked only when there is no copy yet.",
-        "diagram": {
-          "nodes": [
-            {
-              "id": "v",
-              "kind": "user",
-              "label": "Visitor in Sydney"
-            },
-            {
-              "id": "c",
-              "kind": "cdn",
-              "label": "CDN in Sydney",
-              "detail": "has a copy"
-            },
-            {
-              "id": "p",
-              "kind": "server",
-              "label": "Server in Paris",
-              "detail": "only if there is no copy"
-            }
-          ],
-          "rows": [
-            [
-              "v"
-            ],
-            [
-              "c"
-            ],
-            [
-              "p"
-            ]
-          ],
-          "links": [
-            {
-              "from": "v",
-              "to": "c"
-            },
-            {
-              "from": "c",
-              "to": "p",
-              "dashed": true
-            }
-          ],
-          "active": [
-            "c"
-          ]
-        }
+        "text": "So you keep copies of the photos close to your customers. A CDN does that for you: it has servers in many countries, and they can all keep copies. It only asks your server in Paris when it has no copy, or when its copy is too old."
       },
       {
-        "text": "Cache-Control says how long a copy may be used, in seconds. This number is one year.",
+        "text": "You decide how long the CDN and your visitors' browsers may use a copy. Your server sends that along with each file, in a line called Cache-Control. The number counts seconds, and this one is a whole year.",
         "code": [
           "Cache-Control: max-age=31536000"
         ]
       },
       {
-        "text": "\"no-store\" means: never keep a copy. Use it for private pages, such as an account page.",
+        "text": "Some pages should never be copied. An account page shows a customer's address, and nobody else should ever get to see it. For a page like that, your server sends no-store.",
         "code": [
           "Cache-Control: no-store"
         ]
-      },
-      {
-        "text": "A copy can be out of date. If you change an image, give the new one a new name, such as banner-v2.png."
       }
     ]
   }

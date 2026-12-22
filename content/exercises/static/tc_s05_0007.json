@@ -1,0 +1,46 @@
+{
+  "id": "tc_s05_0007",
+  "type": "teachCard",
+  "unitId": "s05",
+  "concepts": [
+    "sessions"
+  ],
+  "basedOn": [
+    {
+      "label": "MDN: Using HTTP cookies",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+    },
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "payload": {
+    "title": "How to protect the login cookie",
+    "body": "Your customers stay logged in now. But the cookie works like a key to their account, so you have to think about who else could use it.",
+    "steps": [
+      {
+        "text": "If a harmful script gets onto your page, it could read the cookie and send it to a stranger. So you add HttpOnly, a setting that hides the cookie from scripts. The browser still sends it to your server.",
+        "code": [
+          "Set-Cookie: id=a3fWa; HttpOnly"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Two more settings help. Secure means that the cookie only travels over an encrypted connection, so nobody on the way can read it. SameSite limits when it's sent with requests that start on other sites, so it's harder for those sites to do something in your customer's name.",
+        "code": [
+          "Set-Cookie: id=a3fWa;",
+          "  HttpOnly; Secure; SameSite=Lax"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "The cookie tells the server who is asking, but not what that person is allowed to do. The server has to look that up itself. People can change anything their own browser sends, even add a line like admin=true to claim that they run the shop."
+      }
+    ]
+  }
+}

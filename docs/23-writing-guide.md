@@ -2,7 +2,7 @@
 
 Read this before writing or rewriting any lesson. Aydin tried the lessons on 2026-12-22 and said the wording sounds weird and unnatural, doesn't explain well, and is the biggest problem in the app. This guide is the method for fixing that in every unit.
 
-**Status:** the voice is waiting for Aydin's OK on the sample lesson `s05-l01`, "Your shop won't open".
+**Status:** Aydin called the sample lesson `s05-l01` a huge improvement (2026-12-22) and wants to play unit s05 before the other units are rewritten.
 
 ## What was wrong
 
@@ -45,13 +45,18 @@ One situation carries the whole lesson. Each exercise is the next thing that hap
 ### 2. Write the teach card
 
 - The card's body sets up the problem in 2 or 3 sentences.
-- Each step answers the question that the step before it leaves open: the browser has a name but needs a number, so it asks DNS.
+- Each step answers the question that the step before it leaves open: the browser has a name but needs a number, so it has to look it up.
 - Every step says why something happens or what follows from it.
 - Explain a thing first, then name it: "it sends a message and asks for the page. That message is called a request."
+- Don't give people names unless the lesson can't work without them, and never on arrows or inside boxes. "A customer" or "customer 214" is enough. (Aydin, 2026-12-22)
 - One everyday comparison at most, and only if it matches how the thing works.
 - Use 3 or 4 steps. If you need more, add a second card later in the lesson.
 
-### 3. Write the exercises
+### 3. Write the titles
+
+A title says what the lesson or the card explains, in words that make sense to someone who hasn't read it yet. The learner sees the lesson title in the list on Learn, and the card title above every step, so it has to fit all of them. The story belongs in the text: "What happens when you open a website", not "Your shop won't open". If a term is new, the title says what it's good for: "How a CDN makes a site faster". (Aydin, 2026-12-22)
+
+### 4. Write the exercises
 
 - They get harder: first follow it, then build it, then use clues to work out what's wrong.
 - The learner has to think. The clue is in the situation, such as an error message, and never in the label of the right box.
@@ -59,14 +64,14 @@ One situation carries the whole lesson. Each exercise is the next thing that hap
 - In Drive the Agent, the wrong choices are things a sensible person would say. The reply shows what happens next because of that choice.
 - The right choice isn't the longest, the most polite, or always in the same place.
 
-### 4. Write the feedback
+### 5. Write the feedback
 
 - After a question, say why the answer is right, using the clue. Don't repeat the answer.
 - For a wrong part, say what it really does and why that doesn't help here.
 - No blame, no "Refer back to the card", no "Great job!".
 - A little humor is welcome in what happens next, never in an explanation.
 
-### 5. Edit it
+### 6. Edit it
 
 Read it aloud from start to finish. Rewrite every sentence you wouldn't say to a friend. Then look for these habits and remove them:
 
@@ -94,10 +99,11 @@ If a rewrite drops a step, its picture goes too. Don't write text to fit a pictu
 
 ## Judge a finished lesson
 
-Someone who didn't write the lesson reads it as a learner and gives each line 0, 1, or 2 points. A lesson is ready with at least 14 of 16 and no 0.
+Someone who didn't write the lesson reads it as a learner and gives each line 0, 1, or 2 points. A lesson is ready with at least 16 of 18 and no 0.
 
 | Question | 2 points means |
 |---|---|
+| Do the titles make sense? | You know what you'll learn from the list on Learn, and the card's title fits every step |
 | Does it sound like a person talking? | No sentence sounds odd when read aloud |
 | Is there a reason to care? | The first card has a problem that the learner wants to solve |
 | Does it say why? | Every step has a reason or a consequence |
@@ -114,7 +120,7 @@ Facts, answers, and sources are checked separately, and they must always be righ
 | Before | After |
 |---|---|
 | Your browser is the client: the one that asks. Another computer, the server, answers. Here is what happens when you type shop.com. | You sell mugs online at shop.com. This morning a customer writes that your site won't open, and you have no idea where to look. So let's follow what happens after someone types your address. |
-| Computers find each other by number, not by name. DNS turns the name shop.com into the server's address. | Your customer types a name, but computers on the internet are reached by a number, called an IP address. So the browser first asks DNS for that number. DNS works like the contacts on your phone: you look up a name and get the number. |
+| Computers find each other by number, not by name. DNS turns the name shop.com into the server's address. | Your customer types a name, but computers on the internet are reached by a number, called an IP address. So the browser has to look up the number first, the way you look up a friend in your contacts. The service it asks is called DNS. |
 | Visitors see "server not found". The server and database are running fine. Tap the first place to look. (The DNS box says "record deleted at noon".) | A customer sends you a screenshot. It says: "shop.com's server IP address could not be found." Tap the part where things went wrong. |
 | Name to address, then request, then data. | Without DNS nobody can find the shop, and without a database the shop has nothing to show. |
 

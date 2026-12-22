@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s05",
-  "version": 14,
+  "version": 18,
   "tracks": [],
   "units": [
     {
@@ -51,6 +51,10 @@
         {
           "label": "MDN: Cross-Origin Resource Sharing",
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+        },
+        {
+          "label": "MDN: Same-origin policy",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy"
         }
       ],
       "lessonIds": [
@@ -68,7 +72,7 @@
     {
       "id": "s05-boss",
       "unitId": "s05",
-      "title": "Why is it slow in Sydney?",
+      "title": "Find out why a shop is slow",
       "step": "boss",
       "estimatedMinutes": 6,
       "freePreviewSteps": 1,
@@ -191,7 +195,7 @@
     {
       "id": "s05-l01",
       "unitId": "s05",
-      "title": "Your shop won't open",
+      "title": "What happens when you open a website",
       "step": "learnIdea",
       "estimatedMinutes": 5,
       "basedOn": [
@@ -238,7 +242,7 @@
     {
       "id": "s05-l02",
       "unitId": "s05",
-      "title": "Read the status",
+      "title": "What a status code tells you",
       "step": "checkAI",
       "estimatedMinutes": 5,
       "basedOn": [
@@ -258,19 +262,15 @@
         },
         {
           "kind": "static",
-          "id": "sd_s05_0004"
-        },
-        {
-          "kind": "static",
           "id": "fb_s05_0001"
         },
         {
           "kind": "static",
-          "id": "drv_s05_0002"
+          "id": "sd_s05_0004"
         },
         {
           "kind": "static",
-          "id": "ttp_s05_0001"
+          "id": "drv_s05_0002"
         },
         {
           "kind": "static",
@@ -285,7 +285,7 @@
     {
       "id": "s05-l03",
       "unitId": "s05",
-      "title": "Who are you?",
+      "title": "How a site keeps you logged in",
       "step": "learnIdea",
       "estimatedMinutes": 5,
       "basedOn": [
@@ -312,6 +312,10 @@
           "id": "sd_s05_0005"
         },
         {
+          "kind": "teachCard",
+          "id": "tc_s05_0007"
+        },
+        {
           "kind": "static",
           "id": "ttp_s05_0002"
         },
@@ -328,7 +332,7 @@
     {
       "id": "s05-l04",
       "unitId": "s05",
-      "title": "Closer is faster",
+      "title": "How a CDN makes a site faster",
       "step": "learnIdea",
       "estimatedMinutes": 4,
       "basedOn": [
@@ -367,7 +371,7 @@
     {
       "id": "s05-l05",
       "unitId": "s05",
-      "title": "Two sites, one browser",
+      "title": "How one site gets data from another",
       "step": "checkAI",
       "estimatedMinutes": 4,
       "basedOn": [
@@ -378,6 +382,10 @@
         {
           "label": "MDN: Overview of HTTP",
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+        },
+        {
+          "label": "MDN: Same-origin policy",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy"
         }
       ],
       "exercises": [
@@ -387,11 +395,11 @@
         },
         {
           "kind": "static",
-          "id": "drv_s05_0006"
+          "id": "sd_s05_0009"
         },
         {
           "kind": "static",
-          "id": "sd_s05_0009"
+          "id": "drv_s05_0006"
         },
         {
           "kind": "static",
@@ -431,59 +439,59 @@
           "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
         }
       ],
-      "explanation": "Security needs rules you can check, one by one.",
+      "explanation": "You can check afterwards if the agent followed each of these rules. \"Make it super secure\" sounds good, but nobody can check it.",
       "payload": {
-        "prompt": "You ask the agent to add login. Pick the rules it must follow.",
+        "prompt": "Your agent builds a page where only admins can change prices, and they have to log in first. Pick the rules it has to follow.",
         "unit": "lines",
         "budget": 9,
         "items": [
           {
             "id": "i1",
-            "title": "Use the login library we already have",
-            "detail": "session.js",
+            "title": "Use the login code we already have",
+            "detail": "It's in session.js",
             "cost": 2,
             "keep": "must",
-            "why": "Rolling your own login is how leaks happen."
+            "why": "It's easy to make a mistake in a new login, and this one already works."
           },
           {
             "id": "i3",
-            "title": "Check the role on the server",
-            "detail": "Never trust the browser",
+            "title": "Check on the server who is an admin",
+            "detail": "Don't trust what the browser says",
             "cost": 2,
             "keep": "must",
-            "why": "The rule that gets forgotten most."
+            "why": "Without this, anyone can claim to run the shop."
           },
           {
             "id": "i5",
             "title": "Make it super secure",
-            "detail": "A wish",
+            "detail": "No details",
             "cost": 1,
             "keep": "cut",
-            "why": "Sounds right, says nothing."
+            "why": "The agent can't tell what you mean, so it has to guess."
           },
           {
             "id": "i2",
-            "title": "Cookies: HttpOnly, Secure, SameSite",
-            "detail": "The safe settings",
+            "title": "Use HttpOnly, Secure, and SameSite",
+            "detail": "Settings that protect the cookie",
             "cost": 2,
             "keep": "must",
-            "why": "It can check each one."
+            "why": "These are exact settings, so the agent knows what to do."
           },
           {
             "id": "i6",
-            "title": "The history of passwords",
-            "detail": "Background",
-            "cost": 9,
+            "title": "Never log anyone out",
+            "detail": "So nobody has to type a password twice",
+            "cost": 2,
             "keep": "cut",
-            "why": "Interesting, and no help here."
+            "why": "It's convenient, but then a stolen cookie works forever."
           },
           {
             "id": "i4",
-            "title": "Log out must delete the session",
+            "title": "Delete the session when someone logs out",
             "detail": "On the server too",
             "cost": 1,
             "keep": "must",
-            "why": "Otherwise a stolen cookie still works after log out."
+            "why": "If the session stays, a stolen cookie still works after someone logs out."
           }
         ]
       }
@@ -510,30 +518,34 @@
           "url": "https://www.siteground.com/kb/dns_probe_finished_nxdomain"
         }
       ],
-      "explanation": "The error message already told you which part to look at. When an agent wants to change code, first ask it for evidence that the code is broken.",
+      "explanation": "The agent offered two big changes, but the real problem was a name that nobody had renewed. Find out why something broke before you let anyone fix it.",
       "payload": {
-        "task": "Your shop is down. Customers see \"server IP address could not be found\", and you ask your AI agent to fix it.",
+        "task": "Customers see \"server IP address could not be found\" when they open your shop. You ask your AI agent for help.",
         "steps": [
           {
             "agent": [
               {
+                "kind": "output",
+                "text": "shop.com: no address found"
+              },
+              {
                 "kind": "says",
-                "text": "Your server probably crashed. I'll rewrite the code that starts it, okay?"
+                "text": "DNS has no address for your shop. I could move the shop to a new server. Should I?"
               }
             ],
             "question": "What do you tell the agent?",
             "choices": [
               {
-                "text": "Okay, but keep the changes small, so we can go back to the old code if it doesn't help.",
-                "reply": "The small change works fine, and the shop is still down. Nobody can reach the server to begin with."
+                "text": "Yes. A new server gets a new address, so that solves it.",
+                "reply": "The new server runs, but DNS doesn't have its address either. Your shop is still down."
               },
               {
-                "text": "Wait. The message says the address wasn't found, so check DNS before you change any code.",
-                "reply": "The agent looks up shop.com and finds no address. You just saved yourself a rewrite."
+                "text": "No. Find out first why there's no address for the name.",
+                "reply": "The agent checks who owns the name shop.com, and until when."
               },
               {
-                "text": "Okay, go ahead. If the shop is down, the server has to be the problem.",
-                "reply": "An hour later you have new code, and the shop is still down. The server was never broken."
+                "text": "No. Restart the old server, maybe that brings it back.",
+                "reply": "It restarts without a problem, because it was never broken. Your shop is still down."
               }
             ],
             "answerIndex": 1
@@ -542,22 +554,22 @@
             "agent": [
               {
                 "kind": "output",
-                "text": "shop.com: no address found\nname expired: yesterday"
+                "text": "shop.com: expired yesterday"
               },
               {
                 "kind": "says",
-                "text": "You forgot to renew the name shop.com, so DNS has no address for it anymore. Should I still rewrite the server code, just to be safe?"
+                "text": "You forgot to renew the name, so DNS stopped giving out its address. Should I rewrite the server code too, just to be safe?"
               }
             ],
             "question": "What do you answer?",
             "choices": [
               {
-                "text": "No. I'll renew the name, and then you check that the shop really opens.",
-                "reply": "You renew it, the agent opens the shop, and the page loads. Your customer can buy the mug."
+                "text": "No. I'll renew the name, and you keep checking until the shop opens.",
+                "reply": "You renew it, and a few hours later the page loads. Now you can tell your customer."
               },
               {
-                "text": "No. I'll renew the name and tell the customer that it's fixed.",
-                "reply": "The customer writes back: it still doesn't open. You never checked before you answered."
+                "text": "No. I'll renew the name and write to the customer that it's fixed.",
+                "reply": "The customer writes back that it still doesn't open. After you renew a name, it can take a while until everyone gets the address again."
               },
               {
                 "text": "Yes, do both. If the server code has a problem too, we fix it now.",
@@ -587,65 +599,69 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
         }
       ],
-      "explanation": "The number tells you which side to look at. Read it before you change code.",
+      "explanation": "The page showed nothing, but the status code said what was wrong. Look at the code before you start guessing.",
       "payload": {
-        "task": "Users report \"saving does nothing\".",
+        "task": "Customers tap Save on their address, and nothing happens. Your AI agent logs in with a test account, taps Save, and looks at what the server answers.",
         "steps": [
           {
             "agent": [
               {
                 "kind": "runs",
-                "text": "curl -i -X POST https://app.com/api/notes"
+                "text": "log in, add a new address, tap Save"
               },
               {
                 "kind": "output",
-                "text": "HTTP/1.1 401 Unauthorized"
+                "text": "401 Unauthorized"
               }
             ],
-            "question": "What does the 401 tell you?",
+            "question": "What does this answer tell you?",
             "choices": [
               {
-                "text": "The server got it but does not know who is asking. Check how the login is sent.",
-                "reply": "The login cookie is missing on that one call."
+                "text": "The server crashed. Restart it and try again.",
+                "reply": "It restarts and answers 401 again. After a crash, the code would start with 5."
               },
               {
-                "text": "The server crashed. Restart it.",
-                "reply": "It restarts. Still 401. It never crashed."
+                "text": "The server doesn't know who is asking. Check if the button tells it who is logged in.",
+                "reply": "It doesn't. All the other buttons do, so the agent adds the missing line."
               },
               {
-                "text": "The address is wrong. Rename the page.",
-                "reply": "A wrong address would be a 404."
+                "text": "The button sends its request to a page that doesn't exist. Correct the link.",
+                "reply": "The link was right. With a wrong one, you would probably see a 404."
               }
             ],
-            "answerIndex": 0
+            "answerIndex": 1
           },
           {
             "agent": [
               {
                 "kind": "edits",
-                "text": "api.js  +1 -0"
-              },
-              {
-                "kind": "runs",
-                "text": "curl -i -X POST https://app.com/api/notes -b session.txt"
+                "text": "save-button.js  +1 -0"
               },
               {
                 "kind": "output",
-                "text": "HTTP/1.1 201 Created"
-              }
-            ],
-            "choices": [
-              {
-                "text": "Good. Now show users a message when saving fails.",
-                "reply": "Next time they see \"Please log in again\" instead of nothing."
+                "text": "201 Created"
               },
               {
-                "text": "It returns 201 now, so the bug is fixed. Close the ticket.",
-                "reply": "The next failure is just as silent."
+                "kind": "says",
+                "text": "Saving works again. Is there anything else?"
               }
             ],
-            "answerIndex": 0,
-            "question": "What do you do next?"
+            "question": "What do you answer?",
+            "choices": [
+              {
+                "text": "Yes. If saving fails again one day, show the customer a message.",
+                "reply": "Next time, customers read \"Please log in again\" and know what to do."
+              },
+              {
+                "text": "No, that was the problem. We can stop here.",
+                "reply": "A month later, saving fails for another reason. Customers see nothing again, and nobody tells you."
+              },
+              {
+                "text": "Yes. If saving fails again, reload the page.",
+                "reply": "The page reloads, and the address they typed is gone. They still don't know why."
+              }
+            ],
+            "answerIndex": 0
           }
         ]
       }
@@ -668,33 +684,41 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
         }
       ],
-      "explanation": "Status codes are for programs. A 200 with an error inside fools them.",
+      "explanation": "Your page looks at the status code first, and 200 says that everything went well. If there's no such order, the status code has to say that too.",
       "payload": {
-        "task": "The agent built an API for your app.",
+        "task": "Your agent built the part of the shop where customers look up an order.",
         "steps": [
           {
             "agent": [
               {
                 "kind": "runs",
-                "text": "curl -i https://app.com/api/orders/99999"
+                "text": "look up order 99999"
               },
               {
                 "kind": "output",
-                "text": "HTTP/1.1 200 OK\n{\"error\":\"no such order\"}"
-              }
-            ],
-            "question": "The order does not exist, but the API answered 200. What do you say?",
-            "choices": [
-              {
-                "text": "It says 200 for an order that does not exist. Return 404.",
-                "reply": "Now every client can tell without reading the text."
+                "text": "200 OK\n\"error\": \"no such order\""
               },
               {
-                "text": "No, it returns an error message.",
-                "reply": "Your app trusts the 200 and shows an empty order."
+                "kind": "says",
+                "text": "That order doesn't exist, and the server says so. All good?"
               }
             ],
-            "answerIndex": 0
+            "question": "What do you answer?",
+            "choices": [
+              {
+                "text": "Yes, the text explains clearly what's wrong.",
+                "reply": "Your page sees 200, thinks it got an order, and shows the customer an empty one."
+              },
+              {
+                "text": "Almost. Make the error text longer and friendlier.",
+                "reply": "The text is lovely. Your page still sees 200 and never shows it."
+              },
+              {
+                "text": "No. The order wasn't found, so the code should be 404.",
+                "reply": "Now your page sees the 404 and tells the customer that there's no such order."
+              }
+            ],
+            "answerIndex": 2
           }
         ]
       }
@@ -717,33 +741,33 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
         }
       ],
-      "explanation": "Each request stands alone. A cookie is how the browser says \"me again\".",
+      "explanation": "The server can't remember people by itself, so the browser has to bring something that identifies them every time. A customer number is easy to fake, but nobody can guess a long random id.",
       "payload": {
-        "task": "A user logs in. They click to the next page and are logged out.",
+        "task": "A customer logs in to your shop. When they open their orders, they're logged out again.",
         "steps": [
           {
             "agent": [
               {
                 "kind": "says",
-                "text": "HTTP does not remember who you are between requests."
+                "text": "The server doesn't remember anyone from one request to the next. How should I solve that?"
               }
             ],
+            "question": "What do you tell the agent?",
             "choices": [
               {
-                "text": "Ask for the password on every page.",
-                "reply": "Safe, and nobody will ever come back."
+                "text": "Ask for the password again on every page.",
+                "reply": "That works. The customer buys their next mug somewhere else."
               },
               {
-                "text": "Put the user name and password in the page address, so they go along with every click.",
-                "reply": "It is now in the history, the logs, and every shared link."
+                "text": "Save the customer number in a cookie, so the server can read it on every click.",
+                "reply": "It works, until someone changes the number in their cookie. Now they see another customer's orders."
               },
               {
-                "text": "Give the browser a session cookie at login and check it on each request.",
-                "reply": "The browser sends the cookie along every time. Logged in."
+                "text": "Save a session on the server, and put only its random id in a cookie.",
+                "reply": "The browser sends the cookie with every click, and the customer stays logged in."
               }
             ],
-            "answerIndex": 2,
-            "question": "What do you do next?"
+            "answerIndex": 2
           }
         ]
       }
@@ -766,29 +790,33 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
         }
       ],
-      "explanation": "Only share a copy of what is the same for everybody.",
+      "explanation": "A CDN gives its copy to anyone who asks for that page. So only let it keep things that everyone may see.",
       "payload": {
-        "task": "You turned on the CDN for the whole site.",
+        "task": "You asked your agent to speed up the shop with a CDN.",
         "steps": [
           {
             "agent": [
               {
                 "kind": "says",
-                "text": "All pages are cached for one hour now. Very fast!"
+                "text": "Done! The CDN now keeps every page of the shop for one hour, so everything loads fast."
               }
             ],
+            "question": "What do you answer?",
             "choices": [
               {
-                "text": "Not the account pages. Cache only files that are the same for everyone.",
-                "reply": "Photos are fast, and private pages stay private."
+                "text": "Great. Make it a whole day, then it's fast for even more people.",
+                "reply": "A customer opens their account page and sees a stranger's address. The CDN gave them the copy of someone else's page."
               },
               {
-                "text": "Excellent. If one hour is fast, let us make it a whole day for all of the pages.",
-                "reply": "Ben opens his account page and sees Ana's address."
+                "text": "Leave out the account pages. Only keep what's the same for everyone.",
+                "reply": "The photos are fast, and every customer only sees their own account."
+              },
+              {
+                "text": "Make it one minute, so that nobody sees an old page.",
+                "reply": "Two customers open their account pages within the same minute. The second one still sees the first one's address."
               }
             ],
-            "answerIndex": 0,
-            "question": "What do you do next?"
+            "answerIndex": 1
           }
         ]
       }
@@ -811,39 +839,43 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
         }
       ],
-      "explanation": "The API decides which sites may read its answers. Name the ones you mean.",
+      "explanation": "api.com decides who may read its answers, so you fix this on api.com. And a star gives permission to every site, not just to your shop.",
       "payload": {
-        "task": "Your page at app.com calls your own API at api.com. Only your page should read it. It fails.",
+        "task": "Your shop at shop.com asks your own server at api.com for delivery dates, and it fails. Pages on other sites don't need these dates.",
         "steps": [
           {
             "agent": [
               {
                 "kind": "output",
                 "text": "Blocked by CORS policy: no\nAccess-Control-Allow-Origin header"
+              },
+              {
+                "kind": "says",
+                "text": "The page can't read the delivery dates. What should I do?"
               }
             ],
+            "question": "What do you tell the agent?",
             "choices": [
               {
-                "text": "Send the request again.",
-                "reply": "Same answer. The rule did not change."
+                "text": "Try again. Maybe the connection was bad.",
+                "reply": "You get the same error, because api.com still hasn't given permission."
               },
               {
-                "text": "Tell every visitor to turn off browser security.",
-                "reply": "No."
+                "text": "Add the permission to shop.com, because that's where the error shows up.",
+                "reply": "You get the same error. The permission has to come from the site that answers, and that's api.com."
               },
               {
-                "text": "Tell api.com to allow app.com.",
-                "reply": "One header on the API, and the page may read the answer."
+                "text": "Change api.com so that it allows shop.com.",
+                "reply": "api.com adds one line to its answers, and the delivery dates show up."
               }
             ],
-            "answerIndex": 2,
-            "question": "What do you do next?"
+            "answerIndex": 2
           },
           {
             "agent": [
               {
                 "kind": "edits",
-                "text": "api/cors.js"
+                "text": "api.com, cors.js  +1 -0"
               },
               {
                 "kind": "output",
@@ -851,21 +883,25 @@
               },
               {
                 "kind": "says",
-                "text": "Fixed. Any site may call it now."
+                "text": "It works! The delivery dates show up. Are we done?"
               }
             ],
+            "question": "What do you answer?",
             "choices": [
               {
-                "text": "Allow only app.com.",
-                "reply": "Your page works. Other pages can't read the answers."
+                "text": "Not yet. Allow only shop.com instead of using the star.",
+                "reply": "Your shop still works, and pages on other sites can't read the answers."
               },
               {
-                "text": "Fine, it works now. Leave it like that.",
-                "reply": "Now a page on any site can read those answers in its visitors' browsers."
+                "text": "Yes. The dates are there, and that's what we wanted.",
+                "reply": "From now on, a page on any site can read these answers in its visitors' browsers."
+              },
+              {
+                "text": "No. Take the line out again, it's too risky.",
+                "reply": "Now it's safe, and your shop has no delivery dates again."
               }
             ],
-            "answerIndex": 0,
-            "question": "What do you do next?"
+            "answerIndex": 0
           }
         ]
       }
@@ -890,11 +926,15 @@
         {
           "label": "MDN: HTTP caching",
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
         }
       ],
-      "explanation": "Find the slow stop, fix that one, measure again.",
+      "explanation": "You found the slow part, changed only that, and then measured again. You can do the same with any slow page.",
       "payload": {
-        "task": "The agent sets it up.",
+        "task": "Your friend asks their AI agent to set up the CDN.",
         "steps": [
           {
             "agent": [
@@ -904,45 +944,81 @@
               },
               {
                 "kind": "says",
-                "text": "Photos cached for a year. Prices cached for a year too, for speed."
+                "text": "The CDN keeps the photos for a year. I did the same with the prices, so they're fast too."
               }
             ],
+            "question": "What do you tell the agent?",
             "choices": [
               {
-                "text": "Photos yes. Prices no: ask the server each time.",
-                "reply": "Fast photos, right prices."
+                "text": "Good. The faster everything loads, the better.",
+                "reply": "In March, customers in Auckland still see the prices from the January sale."
               },
               {
-                "text": "Faster is better. Keep it.",
-                "reply": "In March, Sydney still sees the January sale."
+                "text": "Keep the photos, but get the prices from the server every time.",
+                "reply": "The photos load fast, and the prices are right."
+              },
+              {
+                "text": "Keep the prices for just one hour, so they're never very old.",
+                "reply": "A price goes up, and for up to an hour, people in Auckland still see the old one."
               }
             ],
-            "answerIndex": 0,
-            "question": "What do you do next?"
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "GET /photos/moon.png  404"
+              },
+              {
+                "kind": "says",
+                "text": "The prices are right now, but one photo is missing. Should I restart the server?"
+              }
+            ],
+            "question": "What do you answer?",
+            "choices": [
+              {
+                "text": "No. The code says that the file isn't there, so check its name.",
+                "reply": "The file is called Moon.png, with a capital M. The agent corrects the link, and the photo shows up."
+              },
+              {
+                "text": "Yes. If a photo is missing, the server has a problem.",
+                "reply": "It restarts, and the photo is still missing. If the server had failed, the code would start with 5."
+              },
+              {
+                "text": "No. Auckland is far away, so just give it more time.",
+                "reply": "You can wait all day. The server already answered, and it has no such file."
+              }
+            ],
+            "answerIndex": 0
           },
           {
             "agent": [
               {
                 "kind": "edits",
-                "text": "cdn.config  +2 -1"
+                "text": "posters.html  +1 -1"
               },
               {
                 "kind": "says",
-                "text": "Changed. Sydney should be fast now."
+                "text": "The link is fixed, and the CDN is running. The shop should be fast in Auckland now."
               }
             ],
-            "question": "The agent says it \"should be\" fast now. What do you ask for?",
+            "question": "What do you do before you write to the customer?",
             "choices": [
               {
-                "text": "Tell the customer it is fixed and close the ticket.",
-                "reply": "It might be."
+                "text": "Nothing. The agent changed what we asked for.",
+                "reply": "It might be fast now. You don't know, and the customer will find out before you do."
               },
               {
-                "text": "Measure it from Sydney, before and after.",
-                "reply": "6.1 s before, 0.9 s after. Now you can tell the customer."
+                "text": "Open the shop in Paris and see how fast it is.",
+                "reply": "It's fast, but in Paris it always was. That says nothing about Auckland."
+              },
+              {
+                "text": "Measure it from Auckland again.",
+                "reply": "It was 6.1 seconds, and now it's 1.4. That's good news for the customer."
               }
             ],
-            "answerIndex": 1
+            "answerIndex": 2
           }
         ]
       }
@@ -965,10 +1041,10 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
         }
       ],
-      "explanation": "3xx look elsewhere, 4xx the request, 5xx the server.",
+      "explanation": "Codes that start with 3 send the browser somewhere else, and codes that start with 4 mean something is wrong with the request. If it starts with 5, the server failed.",
       "payload": {
-        "prompt": "Fill in the right status code for each case.",
-        "text": "Page moved: {{0}}. Not logged in: {{1}}. No such page: {{2}}. Server crashed: {{3}}.",
+        "prompt": "What does your server answer in each case? Fill in the codes.",
+        "text": "The mugs page moved to a new address: {{0}}. A visitor isn't logged in: {{1}}. The page doesn't exist: {{2}}. The server's code crashed: {{3}}.",
         "blanks": [
           {
             "accepted": [
@@ -1019,10 +1095,10 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
         }
       ],
-      "explanation": "A year for the logo. The account page must not be stored at all.",
+      "explanation": "The logo never changes, so browsers and the CDN can keep it for a year. The account page is private, so nobody should keep a copy of it at all.",
       "payload": {
-        "prompt": "Fill in the caching rule for each one.",
-        "text": "Logo that never changes: {{0}}. Account page: {{1}}.",
+        "prompt": "How long may each of these be kept as a copy? Fill in the right rule.",
+        "text": "Your logo, which never changes: {{0}}. A customer's account page: {{1}}.",
         "blanks": [
           {
             "accepted": [
@@ -1038,7 +1114,7 @@
         "wordBank": [
           "no-store",
           "max-age=60",
-          "please cache",
+          "max-age=3600",
           "max-age=31536000"
         ]
       }
@@ -1061,14 +1137,15 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
         }
       ],
-      "explanation": "CORS only guides browsers. Every request still needs its own check.",
+      "explanation": "A copied page would be blocked, but a stranger can send requests without any browser, and then CORS does nothing. So api.com has to check who is asking, every time.",
       "payload": {
-        "prompt": "You set up CORS correctly. Is your API protected now?",
+        "prompt": "api.com now allows only shop.com. Could a stranger still get your customers' orders from it?",
         "options": [
-          "No. Terminals and servers ignore CORS, so it still needs a login check",
-          "Yes. Only pages on your own site can call it, so nobody else gets in"
+          "No. Only pages on shop.com get an answer from api.com now.",
+          "Yes, from a terminal. So api.com still has to check who is logged in.",
+          "Yes, but only if they copy your page to a site of their own."
         ],
-        "answerIndex": 0
+        "answerIndex": 1
       }
     },
     {
@@ -1417,22 +1494,20 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
         }
       ],
-      "explanation": "A 5xx is the server saying \"I failed\". Its log has the reason.",
+      "explanation": "The code starts with 5, so the server failed, and its log says why. The cause can still be somewhere else, for example a database that didn't answer.",
       "payload": {
         "mode": "find",
-        "prompt": "The browser shows 500 on the orders page. Tap the first place to look.",
+        "prompt": "A customer tries to order a mug, and the page shows the code 500. Tap the part whose log you would open first.",
         "nodes": [
           {
             "id": "b",
             "kind": "client",
-            "label": "Browser",
-            "detail": "sent a normal request"
+            "label": "Browser"
           },
           {
             "id": "s",
             "kind": "server",
-            "label": "Server",
-            "detail": "returned 500"
+            "label": "Server"
           },
           {
             "id": "db",
@@ -1484,13 +1559,13 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
         }
       ],
-      "explanation": "The cookie holds a random id. The server looks up who it belongs to.",
+      "explanation": "The browser only keeps the id, and the note about who it belongs to stays on your side. That's why the server has to look up the session on every click.",
       "payload": {
         "mode": "trace",
-        "prompt": "Someone logs in and then opens another page. Tap the boxes in the order things happen.",
+        "prompt": "A customer logs in and then opens their orders. Start with the browser, and tap the boxes in order until the server knows again who is asking.",
         "facts": [
-          "The server must save the session before it replies",
-          "The second click goes through the same boxes"
+          "The server saves the session before it answers",
+          "The next click goes through the same boxes"
         ],
         "nodes": [
           {
@@ -1533,31 +1608,31 @@
         "path": [
           {
             "node": "b",
-            "note": "Sends name and password"
+            "note": "Sends the email and password"
           },
           {
             "node": "s",
-            "note": "Checks them"
+            "note": "Checks if the password is right"
           },
           {
             "node": "db",
-            "note": "Saves a new session"
+            "note": "Saves the session with the id a3fWa"
           },
           {
             "node": "s",
-            "note": "Sends back a cookie"
+            "note": "Sends back a cookie with the id a3fWa"
           },
           {
             "node": "b",
-            "note": "Next click, cookie included"
+            "note": "Asks for the orders and sends the cookie"
           },
           {
             "node": "s",
-            "note": "Reads the cookie"
+            "note": "Reads the id in the cookie"
           },
           {
             "node": "db",
-            "note": "Finds the session: it is Ana"
+            "note": "Finds the session and who it belongs to"
           }
         ]
       }
@@ -1576,10 +1651,10 @@
           "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
         }
       ],
-      "explanation": "Anyone can change what a browser sends. The server must look up the role itself.",
+      "explanation": "You can't stop people from changing what their browser sends. So the server has to check the list of users itself before it lets anyone change a price.",
       "payload": {
         "mode": "find",
-        "prompt": "The browser says \"I am an admin\", and it is believed without a check. Tap the box that makes this mistake.",
+        "prompt": "A visitor makes their browser send admin=true, and suddenly they can change the prices in your shop. Tap the part that you have to fix.",
         "nodes": [
           {
             "id": "b",
@@ -1590,14 +1665,13 @@
           {
             "id": "s",
             "kind": "server",
-            "label": "Server",
-            "detail": "believes it"
+            "label": "Server"
           },
           {
             "id": "db",
             "kind": "database",
             "label": "Users",
-            "detail": "knows who is admin"
+            "detail": "lists who is an admin"
           }
         ],
         "rows": [
@@ -1644,13 +1718,13 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
         }
       ],
-      "explanation": "A CDN keeps copies near visitors. Paris is only asked when there is no copy.",
+      "explanation": "Now the photo comes from Sydney, so it doesn't have to cross the world anymore. The server in Paris only has to help when the CDN doesn't have a copy yet.",
       "payload": {
         "mode": "build",
-        "prompt": "Your server is in Paris. Photos load slowly in Sydney. Add the part that fixes this.",
+        "prompt": "Your server is in Paris, and your photos load slowly in Sydney. Add the part that makes them load faster.",
         "facts": [
-          "Photos rarely change",
-          "Visitors are all over the world"
+          "The photos rarely change",
+          "Everyone sees the same photos"
         ],
         "nodes": [
           {
@@ -1660,19 +1734,19 @@
           },
           {
             "id": "s1",
-            "label": "Close to the visitor",
+            "label": "What goes here?",
             "accepted": [
               "cdn"
             ],
-            "ifWrong": "The photo still travels from Paris.",
+            "ifWrong": "The photo still has to come all the way from Paris.",
             "ifWrongBy": [
               {
                 "component": "queue",
-                "note": "The visitor is waiting right now. A queue makes them wait longer."
+                "note": "A queue is a waiting line for jobs. Your customer wants to see the photo now, so waiting in line only makes it worse."
               },
               {
                 "component": "database",
-                "note": "The trip is slow, not the lookup. A bigger database in Paris is still in Paris."
+                "note": "The server finds the photo quickly. It's the trip that takes so long, and a bigger database would still be in Paris."
               }
             ]
           },
@@ -1724,15 +1798,15 @@
         "path": [
           {
             "node": "b",
-            "note": "Asks for a photo"
+            "note": "Asks for a photo of a mug"
           },
           {
             "node": "s1",
-            "note": "Has a copy in Sydney"
+            "note": "Has a copy right there in Sydney"
           },
           {
             "node": "b",
-            "note": "Shows it at once"
+            "note": "Shows the photo almost at once"
           }
         ]
       }
@@ -1755,28 +1829,26 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
         }
       ],
-      "explanation": "It serves its copy until the time is up. New name for a new version: banner-v2.png.",
+      "explanation": "You allowed the CDN to use its copy for a year, and it doesn't know that you changed the banner. If you give the new one a new name, such as banner-v2.png, there's no old copy of it.",
       "payload": {
         "mode": "find",
-        "prompt": "You changed the banner image on your server. Visitors in Sydney still see the old one. Tap the box that still has the old copy.",
+        "prompt": "You replace the banner on your server, but someone in Sydney who visits for the first time still sees the old one. Tap the part that still has the old copy.",
         "nodes": [
           {
             "id": "b",
             "kind": "client",
             "label": "Sydney visitor",
-            "detail": "first visit, no copies yet"
+            "detail": "first visit"
           },
           {
             "id": "c",
             "kind": "cdn",
-            "label": "CDN",
-            "detail": "keeps copies for 1 year"
+            "label": "CDN"
           },
           {
             "id": "s",
             "kind": "server",
-            "label": "Paris server",
-            "detail": "new banner"
+            "label": "Paris server"
           }
         ],
         "rows": [
@@ -1803,6 +1875,9 @@
         ],
         "answerNodeIds": [
           "c"
+        ],
+        "facts": [
+          "The banner was sent with max-age=31536000"
         ]
       }
     },
@@ -1824,28 +1899,25 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
         }
       ],
-      "explanation": "The API answered both. The browser refused to hand the answer to the page.",
+      "explanation": "api.com answered both times. But only browsers check who may read an answer, so in the terminal you saw it right away.",
       "payload": {
         "mode": "find",
-        "prompt": "The same call works from the terminal but fails in the browser. Tap the box that blocks it.",
+        "prompt": "You ask api.com for the dates in a terminal, where you type commands. It works. Your page gets none, but api.com's log says 200 both times. Tap the part that held them back.",
         "nodes": [
           {
             "id": "t",
             "kind": "tool",
-            "label": "Terminal",
-            "detail": "works"
+            "label": "Terminal"
           },
           {
             "id": "b",
             "kind": "client",
-            "label": "Browser",
-            "detail": "blocked"
+            "label": "Browser"
           },
           {
             "id": "a",
             "kind": "server",
-            "label": "api.com",
-            "detail": "answered 200"
+            "label": "api.com"
           }
         ],
         "rows": [
@@ -1890,12 +1962,12 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
         }
       ],
-      "explanation": "That first question is called a preflight. If the API says no, the real request is never sent.",
+      "explanation": "The browser went to api.com twice, first to ask and then to delete. If api.com had said no, the second request would never have been sent.",
       "payload": {
         "mode": "trace",
-        "prompt": "A page wants to delete something on api.com. The browser asks for permission first. Tap the boxes in order.",
+        "prompt": "A customer cancels order 5, so your page has to delete it on api.com. Tap the boxes in order, starting with the page.",
         "facts": [
-          "DELETE needs a permission check first"
+          "The browser needs permission before it deletes"
         ],
         "nodes": [
           {
@@ -1938,15 +2010,15 @@
         "path": [
           {
             "node": "p",
-            "note": "Wants to DELETE an item"
+            "note": "Tells the browser to delete order 5"
           },
           {
             "node": "b",
-            "note": "Stops and checks first"
+            "note": "Waits, and asks for permission first"
           },
           {
             "node": "a",
-            "note": "Allows app.com to delete"
+            "note": "Answers that shop.com may delete"
           },
           {
             "node": "b",
@@ -1954,15 +2026,15 @@
           },
           {
             "node": "a",
-            "note": "Deletes the item"
+            "note": "Deletes order 5"
           },
           {
             "node": "b",
-            "note": "Reads the answer"
+            "note": "Gets the answer"
           },
           {
             "node": "p",
-            "note": "Shows \"Deleted\""
+            "note": "Shows \"Your order is canceled\""
           }
         ]
       }
@@ -1989,18 +2061,19 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
         }
       ],
-      "explanation": "The database is quick. Forty photos crossing the world are not.",
+      "explanation": "Without the photos the page takes 1 second, so the photos take the other 5. The server isn't slow, but everything it sends has to travel all the way from Paris.",
       "payload": {
         "mode": "find",
-        "prompt": "Opening the shop from Sydney is slow. Use the numbers and tap the slowest stop.",
+        "prompt": "You measured the shop from Auckland, once with photos and once without. Tap the part that sends what takes so long.",
         "facts": [
-          "Each trip to Paris and back: 280 ms"
+          "The page without photos: 1 s",
+          "The page with its 40 photos: 6 s"
         ],
         "nodes": [
           {
             "id": "b",
             "kind": "client",
-            "label": "Sydney visitor"
+            "label": "Auckland visitor"
           },
           {
             "id": "d",
@@ -2011,8 +2084,7 @@
           {
             "id": "s",
             "kind": "server",
-            "label": "Paris server",
-            "detail": "40 photos, 5 s"
+            "label": "Paris server"
           },
           {
             "id": "db",
@@ -2074,35 +2146,35 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
         }
       ],
-      "explanation": "Photos are the same for everyone, so copies work. Prices change, so they come from the server.",
+      "explanation": "The photos are the same for everyone, so a CDN can keep copies near Auckland. The prices change every hour, so they still come from Paris.",
       "payload": {
         "mode": "build",
-        "prompt": "Make the shop fast in Sydney. The server stays in Paris. Add the missing part.",
+        "prompt": "Make the shop fast in Auckland. The server has to stay in Paris. Add the missing part.",
         "facts": [
-          "40 photos per page, same for everyone",
+          "40 photos per page, the same for everyone",
           "Prices change every hour"
         ],
         "nodes": [
           {
             "id": "b",
             "kind": "client",
-            "label": "Sydney visitor"
+            "label": "Auckland visitor"
           },
           {
             "id": "s1",
-            "label": "Serves the photos",
+            "label": "Sends the photos",
             "accepted": [
               "cdn"
             ],
-            "ifWrong": "The photos still come from far away.",
+            "ifWrong": "All 40 photos still come from Paris.",
             "ifWrongBy": [
               {
                 "component": "queue",
-                "note": "Nobody wants their photos \"later\"."
+                "note": "A queue is for jobs that can wait. The visitor wants to see the posters now."
               },
               {
                 "component": "loadBalancer",
-                "note": "Two servers in Paris are both still in Paris."
+                "note": "A load balancer shares visitors between several servers. They would all still be in Paris."
               }
             ]
           },
@@ -2164,23 +2236,27 @@
         "path": [
           {
             "node": "b",
-            "note": "Opens the shop"
-          },
-          {
-            "node": "s1",
-            "note": "40 photos from Sydney"
-          },
-          {
-            "node": "b",
-            "note": "Asks for prices"
+            "note": "Asks for the page"
           },
           {
             "node": "s",
-            "note": "One trip to Paris"
+            "note": "Needs today's prices"
           },
           {
             "node": "db",
-            "note": "Reads the prices"
+            "note": "Looks up the prices"
+          },
+          {
+            "node": "s",
+            "note": "Sends the page with the prices"
+          },
+          {
+            "node": "b",
+            "note": "Sees that the page needs 40 photos"
+          },
+          {
+            "node": "s1",
+            "note": "Sends the photos from nearby"
           }
         ]
       }
@@ -2203,10 +2279,10 @@
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
         }
       ],
-      "explanation": "The page opened, so DNS found the address and the server answered. Only the mugs are missing, and the server gets those from the database.",
+      "explanation": "The page opened, so DNS found the address and the server answered. The server gets the mugs from the database, and that's the part that stayed silent.",
       "payload": {
         "mode": "find",
-        "prompt": "A week later, a new problem. The page opens with your logo and menu, but where the mugs should be it says \"Couldn't load products\". Tap the part you would check.",
+        "prompt": "A week later, the shop opens with your logo and menu. Where the mugs should be, it says: \"The server asked for the products but got no answer.\" Tap the part that didn't answer.",
         "nodes": [
           {
             "id": "b",
@@ -2274,9 +2350,9 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
         }
       ],
-      "explanation": "The log says nothing about where users were. A confident extra line is still a guess.",
+      "explanation": "The log doesn't say where anyone was, so the AI made that up. The sentence sounds just as sure as the others, and that's why you check each one.",
       "payload": {
-        "task": "What does our error log say about last night?",
+        "task": "Your cart had problems last night. You give the AI the log and ask what happened.",
         "source": [
           {
             "id": "src1",
@@ -2308,7 +2384,7 @@
           },
           {
             "id": "a2",
-            "text": "The database did not answer in time.",
+            "text": "Both times, the database took too long to answer.",
             "role": "ai",
             "supportedBy": [
               "src1",
@@ -2317,7 +2393,7 @@
           },
           {
             "id": "a3",
-            "text": "It worked again at 02:15.",
+            "text": "At 02:15, the cart worked again.",
             "role": "ai",
             "supportedBy": [
               "src3"
@@ -2325,7 +2401,7 @@
           },
           {
             "id": "a4",
-            "text": "Users outside Europe were not affected.",
+            "text": "Visitors outside Europe didn't notice anything.",
             "role": "ai",
             "supportedBy": []
           }
@@ -2336,8 +2412,8 @@
         ],
         "hallucinationType": "unsupported-by-source",
         "ai": {
-          "claim": "Here is the whole story.",
-          "caughtLine": "True. The log has no locations in it."
+          "claim": "I read the log. Here's what happened.",
+          "caughtLine": "You're right. The log says nothing about where visitors were."
         }
       }
     },
@@ -2650,11 +2726,11 @@
         }
       ],
       "payload": {
-        "title": "Your shop won't open",
+        "title": "What happens when you open a website",
         "body": "You sell mugs online at shop.com. This morning a customer writes that your site won't open, and you have no idea where to look. So let's follow what happens after someone types your address.",
         "steps": [
           {
-            "text": "Your customer types a name, but computers on the internet are reached by a number, called an IP address. So the browser first asks DNS for that number. DNS works like the contacts on your phone: you look up a name and get the number.",
+            "text": "Your customer types a name, but computers on the internet are reached by a number, called an IP address. So the browser has to look up the number first, the way you look up a friend in your contacts. The service it asks is called DNS.",
             "diagram": {
               "nodes": [
                 {
@@ -2880,11 +2956,11 @@
         }
       ],
       "payload": {
-        "title": "Status codes",
-        "body": "Every answer from a server comes with a three-digit number, the status code. The first digit tells you what kind of answer it is.",
+        "title": "What a status code tells you",
+        "body": "Customers write that the Save button for their address does nothing. The page shows no error, but your server did send an answer. You just have to know where to look.",
         "steps": [
           {
-            "text": "200 means it worked. 201 means something new was created.",
+            "text": "Every response from a server comes with a three-digit number, called the status code. It tells the browser how the request went, and visitors usually don't see it. 200 means that it worked, and 201 means that something new was saved.",
             "table": {
               "columns": [
                 "Code",
@@ -2896,29 +2972,14 @@
                   "OK"
                 ],
                 [
-                  "301",
-                  "Page moved"
-                ],
-                [
-                  "401",
-                  "Not logged in"
-                ],
-                [
-                  "404",
-                  "Not found"
-                ],
-                [
-                  "500",
-                  "Server failed"
+                  "201",
+                  "Created"
                 ]
               ]
-            },
-            "highlight": [
-              0
-            ]
+            }
           },
           {
-            "text": "Codes that start with 3 mostly mean \"look somewhere else\".",
+            "text": "So what if saving didn't work? If the code starts with 4, something is wrong with the request. With 401, the server doesn't know who is asking, and with 404, the thing they asked for doesn't exist.",
             "table": {
               "columns": [
                 "Code",
@@ -2926,102 +2987,35 @@
               ],
               "rows": [
                 [
-                  "200",
-                  "OK"
-                ],
-                [
-                  "301",
-                  "Page moved"
-                ],
-                [
                   "401",
                   "Not logged in"
                 ],
                 [
                   "404",
                   "Not found"
-                ],
-                [
-                  "500",
-                  "Server failed"
                 ]
               ]
-            },
+            }
+          },
+          {
+            "text": "If the code starts with 5, the server itself failed, for example because its code crashed. Servers write down what happens in a list called the log, and that's where you find the reason. In this log, GET means that someone asked for a page, and POST means that they sent something in.",
+            "code": [
+              "09:14 GET  /mugs   200",
+              "09:15 POST /orders 500",
+              "      error: price is missing"
+            ],
             "highlight": [
-              1
+              1,
+              2
             ]
           },
           {
-            "text": "Codes that start with 4 mean the request was wrong. Maybe you are not logged in, or the page does not exist.",
-            "table": {
-              "columns": [
-                "Code",
-                "Meaning"
-              ],
-              "rows": [
-                [
-                  "200",
-                  "OK"
-                ],
-                [
-                  "301",
-                  "Page moved"
-                ],
-                [
-                  "401",
-                  "Not logged in"
-                ],
-                [
-                  "404",
-                  "Not found"
-                ],
-                [
-                  "500",
-                  "Server failed"
-                ]
-              ]
-            },
-            "highlight": [
-              2,
-              3
+            "text": "A code that starts with 3 usually means that the browser has to look somewhere else. Say you move your mugs to a new page. Your server can answer 301 with the new address, so old links still work.",
+            "code": [
+              "GET /cups",
+              "301 Moved Permanently",
+              "new address: /mugs"
             ]
-          },
-          {
-            "text": "Codes that start with 5 mean the server failed. The server's log, its diary of what happened, has the reason.",
-            "table": {
-              "columns": [
-                "Code",
-                "Meaning"
-              ],
-              "rows": [
-                [
-                  "200",
-                  "OK"
-                ],
-                [
-                  "301",
-                  "Page moved"
-                ],
-                [
-                  "401",
-                  "Not logged in"
-                ],
-                [
-                  "404",
-                  "Not found"
-                ],
-                [
-                  "500",
-                  "Server failed"
-                ]
-              ]
-            },
-            "highlight": [
-              4
-            ]
-          },
-          {
-            "text": "So the number tells you where to look before you change any code."
           }
         ]
       }
@@ -3040,11 +3034,11 @@
         }
       ],
       "payload": {
-        "title": "How a site remembers you",
-        "body": "To a server, every request is new. It does not know that the last one came from you too. Cookies solve that.",
+        "title": "How a site keeps you logged in",
+        "body": "A customer logs in to your shop and opens their orders, and the shop asks them to log in again. That happens because a server treats every request as a new one. It doesn't remember that the same person was here a second ago.",
         "steps": [
           {
-            "text": "You log in. The server saves a session, which is a note that says who you are, under a random id.",
+            "text": "So the server needs a way to recognize people. When someone logs in, it writes down who they are and gives that note a random id, such as a3fWa. The note is called a session.",
             "table": {
               "name": "sessions",
               "columns": [
@@ -3054,7 +3048,7 @@
               "rows": [
                 [
                   "a3fWa",
-                  "ana"
+                  "customer 214"
                 ]
               ]
             },
@@ -3063,30 +3057,10 @@
             ]
           },
           {
-            "text": "The server gives your browser a cookie with that id. A cookie is a small text the browser keeps.",
-            "sequence": {
-              "actors": [
-                "Browser",
-                "Server"
-              ],
-              "messages": [
-                {
-                  "from": 0,
-                  "to": 1,
-                  "text": "log in as Ana"
-                },
-                {
-                  "from": 1,
-                  "to": 0,
-                  "text": "Set-Cookie: id=a3fWa",
-                  "dashed": true
-                }
-              ],
-              "active": 1
-            }
+            "text": "Then the server sends the id to the browser in a cookie. A cookie is a small piece of text that the browser stores for one site."
           },
           {
-            "text": "The browser sends the cookie back with every request. The server looks up the id and knows it is you.",
+            "text": "From now on, the browser sends that cookie with every request to your shop. The server looks up a3fWa, sees that it's customer 214, and shows the right orders.",
             "sequence": {
               "actors": [
                 "Browser",
@@ -3107,30 +3081,18 @@
                 {
                   "from": 2,
                   "to": 1,
-                  "text": "Ana",
+                  "text": "customer 214",
                   "dashed": true
                 },
                 {
                   "from": 1,
                   "to": 0,
-                  "text": "Hello, Ana",
+                  "text": "your orders",
                   "dashed": true
                 }
               ],
               "active": 1
             }
-          },
-          {
-            "text": "HttpOnly means that scripts on the page cannot read the cookie. That makes it harder to steal.",
-            "code": [
-              "Set-Cookie: id=a3fWa; HttpOnly"
-            ],
-            "highlight": [
-              0
-            ]
-          },
-          {
-            "text": "People can change anything their own browser sends. So the server must look up who is an admin, never believe the browser."
           }
         ]
       }
@@ -3153,11 +3115,11 @@
         }
       ],
       "payload": {
-        "title": "Keep copies close to the visitor",
-        "body": "Data takes time to cross the world. A CDN is a group of servers in many countries that keep copies of your files.",
+        "title": "How a CDN makes a site faster",
+        "body": "People in Sydney like your mugs, but they say that your photos load slowly. Your server is in Paris, and there's nothing wrong with it. The photos just have a very long way to go.",
         "steps": [
           {
-            "text": "Without a CDN, every photo comes all the way from Paris.",
+            "text": "Data travels through cables, and even at full speed that takes time. From Sydney to Paris and back, it's at least 170 milliseconds, and a page with many photos can need many of these trips.",
             "chart": {
               "kind": "bar",
               "title": "Fastest possible trip there and back",
@@ -3182,68 +3144,19 @@
             ]
           },
           {
-            "text": "With a CDN, the copy comes from nearby. Paris is asked only when there is no copy yet.",
-            "diagram": {
-              "nodes": [
-                {
-                  "id": "v",
-                  "kind": "user",
-                  "label": "Visitor in Sydney"
-                },
-                {
-                  "id": "c",
-                  "kind": "cdn",
-                  "label": "CDN in Sydney",
-                  "detail": "has a copy"
-                },
-                {
-                  "id": "p",
-                  "kind": "server",
-                  "label": "Server in Paris",
-                  "detail": "only if there is no copy"
-                }
-              ],
-              "rows": [
-                [
-                  "v"
-                ],
-                [
-                  "c"
-                ],
-                [
-                  "p"
-                ]
-              ],
-              "links": [
-                {
-                  "from": "v",
-                  "to": "c"
-                },
-                {
-                  "from": "c",
-                  "to": "p",
-                  "dashed": true
-                }
-              ],
-              "active": [
-                "c"
-              ]
-            }
+            "text": "So you keep copies of the photos close to your customers. A CDN does that for you: it has servers in many countries, and they can all keep copies. It only asks your server in Paris when it has no copy, or when its copy is too old."
           },
           {
-            "text": "Cache-Control says how long a copy may be used, in seconds. This number is one year.",
+            "text": "You decide how long the CDN and your visitors' browsers may use a copy. Your server sends that along with each file, in a line called Cache-Control. The number counts seconds, and this one is a whole year.",
             "code": [
               "Cache-Control: max-age=31536000"
             ]
           },
           {
-            "text": "\"no-store\" means: never keep a copy. Use it for private pages, such as an account page.",
+            "text": "Some pages should never be copied. An account page shows a customer's address, and nobody else should ever get to see it. For a page like that, your server sends no-store.",
             "code": [
               "Cache-Control: no-store"
             ]
-          },
-          {
-            "text": "A copy can be out of date. If you change an image, give the new one a new name, such as banner-v2.png."
           }
         ]
       }
@@ -3263,21 +3176,28 @@
         {
           "label": "MDN: Overview of HTTP",
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+        },
+        {
+          "label": "MDN: Same-origin policy",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy"
         }
       ],
       "payload": {
-        "title": "Why the browser blocks some calls",
-        "body": "Your page is at app.com and it wants data from api.com. By default the browser does not let a page read answers from another site.",
+        "title": "How one site gets data from another",
+        "body": "Your shop at shop.com keeps its orders and delivery dates on a second server of yours, at api.com. But when you open the page, there are no dates, only an error: \"Blocked by CORS policy\".",
         "steps": [
           {
-            "text": "The other site can allow it. It adds a line to its answer that names the site that may read it. This is called CORS.",
+            "text": "Your browser did that on purpose. Imagine you're logged in to your email, and in another tab you open a harmful site. Without this protection, a script on that site could ask for your emails and read them."
+          },
+          {
+            "text": "So a page can only read an answer from another site if that site allows it. The other site says so in an extra line of its answer, called a header. This way of giving permission is called CORS.",
             "code": [
               "Access-Control-Allow-Origin:",
-              "  https://app.com"
+              "  https://shop.com"
             ]
           },
           {
-            "text": "A star means every site. Name only the sites you really use.",
+            "text": "A star instead of a name means that pages on every site may read the answer. That's fine for something public, like the weather. For everything else, name the site that you trust.",
             "code": [
               "Access-Control-Allow-Origin: *"
             ],
@@ -3286,7 +3206,7 @@
             ]
           },
           {
-            "text": "Before a risky call, such as a delete, the browser first asks the other site for permission. That question is called a preflight.",
+            "text": "When a page only reads, the browser can check the permission once the answer arrives. With a delete, that's too late, because the order is already gone. So the browser asks the other site first, and that question is called a preflight.",
             "sequence": {
               "actors": [
                 "Page",
@@ -3297,30 +3217,27 @@
                 {
                   "from": 0,
                   "to": 1,
-                  "text": "delete note 5"
+                  "text": "delete order 5"
                 },
                 {
                   "from": 1,
                   "to": 2,
-                  "text": "may app.com delete?"
+                  "text": "may shop.com delete?"
                 },
                 {
                   "from": 2,
                   "to": 1,
-                  "text": "yes, allowed",
+                  "text": "yes, it may",
                   "dashed": true
                 },
                 {
                   "from": 1,
                   "to": 2,
-                  "text": "delete note 5"
+                  "text": "delete order 5"
                 }
               ],
               "active": 1
             }
-          },
-          {
-            "text": "Only browsers follow this rule. A terminal or another server ignores it, so the API still needs a login check."
           }
         ]
       }
@@ -3347,61 +3264,54 @@
         }
       ],
       "payload": {
-        "title": "A real complaint",
-        "body": "\"The shop is fine in Paris. In Sydney it takes 6 seconds.\" You have the numbers below."
+        "title": "Your friend's shop is slow",
+        "body": "Your friend sells posters online, from a server in Paris. A customer in Auckland writes that the shop takes 6 seconds to open. In Paris it opens right away, so your friend has no idea what's wrong."
       }
     },
     {
-      "id": "ttp_s05_0001",
-      "type": "tapThePart",
+      "id": "tc_s05_0007",
+      "type": "teachCard",
       "unitId": "s05",
       "concepts": [
-        "status-codes"
+        "sessions"
       ],
-      "difficulty": 2,
       "basedOn": [
         {
-          "label": "MDN: HTTP response status codes",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+          "label": "MDN: Using HTTP cookies",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
         },
         {
-          "label": "MDN: HTTP request methods",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+          "label": "OWASP: Authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
         }
       ],
-      "explanation": "4xx points at the request. 5xx points at the server.",
       "payload": {
-        "prompt": "Tap the two answers that mean the request was wrong.",
-        "spans": [
+        "title": "How to protect the login cookie",
+        "body": "Your customers stay logged in now. But the cookie works like a key to their account, so you have to think about who else could use it.",
+        "steps": [
           {
-            "id": "s1",
-            "text": "200 OK",
-            "role": "source"
+            "text": "If a harmful script gets onto your page, it could read the cookie and send it to a stranger. So you add HttpOnly, a setting that hides the cookie from scripts. The browser still sends it to your server.",
+            "code": [
+              "Set-Cookie: id=a3fWa; HttpOnly"
+            ],
+            "highlight": [
+              0
+            ]
           },
           {
-            "id": "s2",
-            "text": "400 Bad Request",
-            "role": "source",
-            "break": true
+            "text": "Two more settings help. Secure means that the cookie only travels over an encrypted connection, so nobody on the way can read it. SameSite limits when it's sent with requests that start on other sites, so it's harder for those sites to do something in your customer's name.",
+            "code": [
+              "Set-Cookie: id=a3fWa;",
+              "  HttpOnly; Secure; SameSite=Lax"
+            ],
+            "highlight": [
+              1
+            ]
           },
           {
-            "id": "s3",
-            "text": "404 Not Found",
-            "role": "source",
-            "break": true
-          },
-          {
-            "id": "s4",
-            "text": "503 Service Unavailable",
-            "role": "source",
-            "break": true
+            "text": "The cookie tells the server who is asking, but not what that person is allowed to do. The server has to look that up itself. People can change anything their own browser sends, even add a line like admin=true to claim that they run the shop."
           }
-        ],
-        "answerSpanIds": [
-          "s2",
-          "s3"
-        ],
-        "allowsMultiple": true
+        ]
       }
     },
     {
@@ -3422,9 +3332,9 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
         }
       ],
-      "explanation": "HttpOnly hides the cookie from JavaScript, so an injected script can't steal it.",
+      "explanation": "With HttpOnly, a harmful script on the page can't read the id, so it can't pass it on. Secure protects the cookie on its way to your server instead.",
       "payload": {
-        "prompt": "Tap the part that stops scripts on the page from reading the cookie.",
+        "prompt": "Your server creates the login cookie with this line. Tap the part that keeps scripts from reading it.",
         "spans": [
           {
             "id": "s1",

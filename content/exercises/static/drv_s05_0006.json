@@ -16,39 +16,43 @@
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
     }
   ],
-  "explanation": "The API decides which sites may read its answers. Name the ones you mean.",
+  "explanation": "api.com decides who may read its answers, so you fix this on api.com. And a star gives permission to every site, not just to your shop.",
   "payload": {
-    "task": "Your page at app.com calls your own API at api.com. Only your page should read it. It fails.",
+    "task": "Your shop at shop.com asks your own server at api.com for delivery dates, and it fails. Pages on other sites don't need these dates.",
     "steps": [
       {
         "agent": [
           {
             "kind": "output",
             "text": "Blocked by CORS policy: no\nAccess-Control-Allow-Origin header"
+          },
+          {
+            "kind": "says",
+            "text": "The page can't read the delivery dates. What should I do?"
           }
         ],
+        "question": "What do you tell the agent?",
         "choices": [
           {
-            "text": "Send the request again.",
-            "reply": "Same answer. The rule did not change."
+            "text": "Try again. Maybe the connection was bad.",
+            "reply": "You get the same error, because api.com still hasn't given permission."
           },
           {
-            "text": "Tell every visitor to turn off browser security.",
-            "reply": "No."
+            "text": "Add the permission to shop.com, because that's where the error shows up.",
+            "reply": "You get the same error. The permission has to come from the site that answers, and that's api.com."
           },
           {
-            "text": "Tell api.com to allow app.com.",
-            "reply": "One header on the API, and the page may read the answer."
+            "text": "Change api.com so that it allows shop.com.",
+            "reply": "api.com adds one line to its answers, and the delivery dates show up."
           }
         ],
-        "answerIndex": 2,
-        "question": "What do you do next?"
+        "answerIndex": 2
       },
       {
         "agent": [
           {
             "kind": "edits",
-            "text": "api/cors.js"
+            "text": "api.com, cors.js  +1 -0"
           },
           {
             "kind": "output",
@@ -56,21 +60,25 @@
           },
           {
             "kind": "says",
-            "text": "Fixed. Any site may call it now."
+            "text": "It works! The delivery dates show up. Are we done?"
           }
         ],
+        "question": "What do you answer?",
         "choices": [
           {
-            "text": "Allow only app.com.",
-            "reply": "Your page works. Other pages can't read the answers."
+            "text": "Not yet. Allow only shop.com instead of using the star.",
+            "reply": "Your shop still works, and pages on other sites can't read the answers."
           },
           {
-            "text": "Fine, it works now. Leave it like that.",
-            "reply": "Now a page on any site can read those answers in its visitors' browsers."
+            "text": "Yes. The dates are there, and that's what we wanted.",
+            "reply": "From now on, a page on any site can read these answers in its visitors' browsers."
+          },
+          {
+            "text": "No. Take the line out again, it's too risky.",
+            "reply": "Now it's safe, and your shop has no delivery dates again."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "answerIndex": 0
       }
     ]
   }

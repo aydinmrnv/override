@@ -16,11 +16,11 @@
     }
   ],
   "payload": {
-    "title": "Status codes",
-    "body": "Every answer from a server comes with a three-digit number, the status code. The first digit tells you what kind of answer it is.",
+    "title": "What a status code tells you",
+    "body": "Customers write that the Save button for their address does nothing. The page shows no error, but your server did send an answer. You just have to know where to look.",
     "steps": [
       {
-        "text": "200 means it worked. 201 means something new was created.",
+        "text": "Every response from a server comes with a three-digit number, called the status code. It tells the browser how the request went, and visitors usually don't see it. 200 means that it worked, and 201 means that something new was saved.",
         "table": {
           "columns": [
             "Code",
@@ -32,29 +32,14 @@
               "OK"
             ],
             [
-              "301",
-              "Page moved"
-            ],
-            [
-              "401",
-              "Not logged in"
-            ],
-            [
-              "404",
-              "Not found"
-            ],
-            [
-              "500",
-              "Server failed"
+              "201",
+              "Created"
             ]
           ]
-        },
-        "highlight": [
-          0
-        ]
+        }
       },
       {
-        "text": "Codes that start with 3 mostly mean \"look somewhere else\".",
+        "text": "So what if saving didn't work? If the code starts with 4, something is wrong with the request. With 401, the server doesn't know who is asking, and with 404, the thing they asked for doesn't exist.",
         "table": {
           "columns": [
             "Code",
@@ -62,102 +47,35 @@
           ],
           "rows": [
             [
-              "200",
-              "OK"
-            ],
-            [
-              "301",
-              "Page moved"
-            ],
-            [
               "401",
               "Not logged in"
             ],
             [
               "404",
               "Not found"
-            ],
-            [
-              "500",
-              "Server failed"
             ]
           ]
-        },
+        }
+      },
+      {
+        "text": "If the code starts with 5, the server itself failed, for example because its code crashed. Servers write down what happens in a list called the log, and that's where you find the reason. In this log, GET means that someone asked for a page, and POST means that they sent something in.",
+        "code": [
+          "09:14 GET  /mugs   200",
+          "09:15 POST /orders 500",
+          "      error: price is missing"
+        ],
         "highlight": [
-          1
+          1,
+          2
         ]
       },
       {
-        "text": "Codes that start with 4 mean the request was wrong. Maybe you are not logged in, or the page does not exist.",
-        "table": {
-          "columns": [
-            "Code",
-            "Meaning"
-          ],
-          "rows": [
-            [
-              "200",
-              "OK"
-            ],
-            [
-              "301",
-              "Page moved"
-            ],
-            [
-              "401",
-              "Not logged in"
-            ],
-            [
-              "404",
-              "Not found"
-            ],
-            [
-              "500",
-              "Server failed"
-            ]
-          ]
-        },
-        "highlight": [
-          2,
-          3
+        "text": "A code that starts with 3 usually means that the browser has to look somewhere else. Say you move your mugs to a new page. Your server can answer 301 with the new address, so old links still work.",
+        "code": [
+          "GET /cups",
+          "301 Moved Permanently",
+          "new address: /mugs"
         ]
-      },
-      {
-        "text": "Codes that start with 5 mean the server failed. The server's log, its diary of what happened, has the reason.",
-        "table": {
-          "columns": [
-            "Code",
-            "Meaning"
-          ],
-          "rows": [
-            [
-              "200",
-              "OK"
-            ],
-            [
-              "301",
-              "Page moved"
-            ],
-            [
-              "401",
-              "Not logged in"
-            ],
-            [
-              "404",
-              "Not found"
-            ],
-            [
-              "500",
-              "Server failed"
-            ]
-          ]
-        },
-        "highlight": [
-          4
-        ]
-      },
-      {
-        "text": "So the number tells you where to look before you change any code."
       }
     ]
   }
