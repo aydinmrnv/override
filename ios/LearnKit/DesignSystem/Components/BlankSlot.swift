@@ -49,10 +49,15 @@ public struct BlankSlot: View {
 
     private var slot: some View {
         HStack(spacing: Spacing.xxs) {
-            // A space keeps an empty slot as tall as the text around it.
-            Text(verbatim: token ?? " ")
-                .foregroundStyle(LearnColor.textPrimary)
-                .multilineTextAlignment(.leading)
+            if let token {
+                Text(verbatim: token)
+                    .foregroundStyle(LearnColor.textPrimary)
+                    .multilineTextAlignment(.leading)
+            } else {
+                // Keeps an empty slot as tall as the text around it. Hidden, so it is not
+                // a text of its own for accessibility.
+                Text(verbatim: " ").hidden()
+            }
             if let systemImage {
                 Image(systemName: systemImage)
                     .foregroundStyle(stroke)

@@ -139,8 +139,6 @@ struct CodeLineRow: View {
                     switch segment {
                     case .code(let text):
                         Text(text)
-                            // The gap between two blanks: nothing for VoiceOver to read.
-                            .accessibilityHidden(text.characters.allSatisfy(\.isWhitespace))
                     case .blank(let index):
                         BlankSlot(
                             fills[index],
