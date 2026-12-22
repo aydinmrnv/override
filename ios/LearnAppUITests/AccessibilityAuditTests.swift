@@ -56,10 +56,21 @@ final class AccessibilityAuditTests: XCTestCase {
 
     /// Runs the checks that can fail the test, then contrast on its own. One audit has a fixed
     /// time limit, and contrast (which samples pixels) uses up most of it on a busy CI machine.
-    private func audit(_ app: XCUIApplication, screen: String) {
+    ///
+    /// `reopen` opens the same screen with extra launch arguments. Pass it for a List longer than
+    /// the screen: Dynamic Type findings there are then settled by measuring the text (`TextGrowth`).
+    private func audit(_ app: XCUIApplication, screen: String, reopen: (([String]) -> XCUIApplication)? = nil) {
+        var toMeasure: Set<String> = []
         do {
-            let findings = try runAuditUntilItFinishes(app, for: .all.subtracting(.contrast), screen: screen)
-            XCTAssertTrue(findings.isEmpty, "\(findings.count) accessibility findings on \(screen):\n" + findings.joined(separator: "\n"))
+            var findings = try runAuditUntilItFinishes(app, for: .all.subtracting(.contrast), screen: screen)
+            if reopen != nil {
+                let fonts = findings.filter(\.isDynamicType)
+                findings.removeAll(where: \.isDynamicType)
+                toMeasure = Set(fonts.map(\.label))
+                // A finding without an element could be any text here, so all of it must grow.
+                if toMeasure.remove("") != nil { toMeasure.formUnion(TextGrowth.labels(in: app)) }
+            }
+            XCTAssertTrue(findings.isEmpty, "\(findings.count) accessibility findings on \(screen):\n" + findings.map(\.line).joined(separator: "\n"))
         } catch {
             XCTFail("Audit could not run on \(screen): \(error)")
         }
@@ -69,11 +80,21 @@ final class AccessibilityAuditTests: XCTestCase {
             // Contrast findings are only ever warnings, so a missing contrast audit is one too.
             print("A11Y-AUDIT [\(screen)] warning: contrast audit could not run: \(error)")
         }
+        if let reopen, !toMeasure.isEmpty {
+            let fixed = TextGrowth.labelsThatDoNotGrow(toMeasure, open: reopen)
+            XCTAssertTrue(fixed.isEmpty, "Text on \(screen) does not grow with Dynamic Type: \(fixed)")
+        }
+    }
+
+    private struct Finding {
+        let label: String
+        let isDynamicType: Bool
+        let line: String
     }
 
     /// An audit that runs out of time checked nothing, so it runs again after a pause: a CI
     /// simulator is slow for a while after it starts. The last timeout throws.
-    private func runAuditUntilItFinishes(_ app: XCUIApplication, for types: XCUIAccessibilityAuditType, screen: String) throws -> [String] {
+    private func runAuditUntilItFinishes(_ app: XCUIApplication, for types: XCUIAccessibilityAuditType, screen: String) throws -> [Finding] {
         for attempt in 1..<Self.auditAttempts {
             do {
                 return try runAudit(app, for: types, screen: screen)
@@ -91,15 +112,15 @@ final class AccessibilityAuditTests: XCTestCase {
     private static let auditTimedOut = -56
 
     /// Audits the screen once and returns the findings that fail the test.
-    private func runAudit(_ app: XCUIApplication, for types: XCUIAccessibilityAuditType, screen: String) throws -> [String] {
-        var findings: [String] = []
+    private func runAudit(_ app: XCUIApplication, for types: XCUIAccessibilityAuditType, screen: String) throws -> [Finding] {
+        var findings: [Finding] = []
         try app.performAccessibilityAudit(for: types) { issue in
             let label = issue.element?.label ?? ""
             let isContrast = issue.auditType == .contrast
             let line = "A11Y-AUDIT [\(screen)]\(isContrast ? " warning" : "") \(issue.auditType): \(issue.compactDescription) | element: \"\(label)\" | \(issue.detailedDescription)"
             print(line)
             let known = Self.knownIssues.contains { !$0.isEmpty && label.contains($0) } || Self.isCappedCode(issue, label: label)
-            if !known && !isContrast { findings.append(line) }
+            if !known && !isContrast { findings.append(Finding(label: label, isDynamicType: issue.auditType == .dynamicType, line: line)) }
             return true
         }
         return findings
@@ -122,7 +143,15 @@ final class AccessibilityAuditTests: XCTestCase {
         tabs.buttons["Daily"].tap()
         audit(app, screen: "Daily, \(size)")
         tabs.buttons["Profile"].tap()
-        audit(app, screen: "Profile, \(size)")
+        audit(app, screen: "Profile, \(size)") { arguments in
+            let profile = XCUIApplication()
+            profile.launchArguments = ["-UITestSkipOnboarding"] + arguments
+            profile.launch()
+            let tab = profile.tabBars.firstMatch.buttons["Profile"]
+            XCTAssertTrue(tab.waitForExistence(timeout: 10))
+            tab.tap()
+            return profile
+        }
         app.terminate()
 
         // The first lesson: path node, start card, first step. A fresh launch opens on Learn: in CI
@@ -144,7 +173,10 @@ final class AccessibilityAuditTests: XCTestCase {
     private func runHandsOn(largestText: Bool) {
         let size = largestText ? "largest text" : "default text"
         for name in ["build", "trace", "find", "pack", "memory", "drive", "query", "hallucination", "buildPrompt", "pickPrompt", "codeReview", "fill", "fillCode"] {
-            let app = launch(["-UITestExercise", name], largestText: largestText)
+            // The wrong build plays four stops. At the normal pace that is over in about 4 seconds,
+            // which a busy CI machine can miss.
+            let pace = name == "build" ? ["-UITestRunPace", "4"] : []
+            let app = launch(["-UITestExercise", name] + pace, largestText: largestText)
             XCTAssertTrue(app.scrollViews.firstMatch.waitForExistence(timeout: 10))
             audit(app, screen: "Exercise \(name), \(size)")
             keepScreenshot(app, name: "\(name)-\(largestText ? "largest" : "default")")
@@ -158,10 +190,11 @@ final class AccessibilityAuditTests: XCTestCase {
                 app.buttons["Load balancer"].firstMatch.tap()
                 app.buttons["Queue"].firstMatch.tap()
                 keepScreenshot(app, name: "build-filled")
+                XCTAssertTrue(app.buttons["Run it"].isEnabled, "Both parts should be placed")
                 app.buttons["Run it"].tap()
-                XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5))
+                XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5), "The run did not start, or was over already")
                 keepScreenshot(app, name: "build-running")
-                XCTAssertTrue(app.buttons["Skip"].waitForNonExistence(timeout: 15))
+                XCTAssertTrue(app.buttons["Skip"].waitForNonExistence(timeout: 30))
                 keepScreenshot(app, name: "build-failed-run")
             }
             if name == "trace", !largestText {

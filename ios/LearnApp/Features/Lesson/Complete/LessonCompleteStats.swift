@@ -9,12 +9,15 @@ struct LessonCompleteStats: View {
     let summary: LessonCompleteSummary
     /// XP on screen. Animates from 0 to `summary.xp.total` during the celebration.
     let displayedXP: Double
+    /// Turns true when the screen appears: the stats come in one after another.
+    let isShown: Bool
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: Spacing.xs) {
             xp
+                .modifier(StaggeredEntrance(isShown: isShown, order: 0))
             StatTileRow { tiles }
         }
     }
@@ -78,6 +81,7 @@ struct LessonCompleteStats: View {
         } detail: {
             EmptyView()
         }
+        .modifier(StaggeredEntrance(isShown: isShown, order: 1))
         StatTile(
             systemImage: "clock.fill",
             tint: LearnColor.accent,
@@ -88,6 +92,7 @@ struct LessonCompleteStats: View {
         } detail: {
             EmptyView()
         }
+        .modifier(StaggeredEntrance(isShown: isShown, order: 2))
         if let hearts = summary.heartsLeft {
             StatTile(
                 systemImage: "heart.fill",
@@ -99,6 +104,7 @@ struct LessonCompleteStats: View {
             } detail: {
                 EmptyView()
             }
+            .modifier(StaggeredEntrance(isShown: isShown, order: 3))
         }
     }
 
