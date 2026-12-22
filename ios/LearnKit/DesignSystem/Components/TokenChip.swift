@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A tappable word-bank chip (docs/19-screens.md, `TokenChip`): Fill the Blank word banks and
-/// Order the Steps pools. A used chip stays in place, quieter and dashed but still readable,
+/// the parts to place in System Design. A used chip stays in place, quieter and dashed but still readable,
 /// so the bank never reflows under the learner's finger.
 public struct TokenChip: View {
     public enum Style: Sendable {
