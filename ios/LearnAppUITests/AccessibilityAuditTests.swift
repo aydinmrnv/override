@@ -17,7 +17,7 @@ final class AccessibilityAuditTests: XCTestCase {
     /// Findings that come from system UI we can't change. Matched against the element label.
     private static let knownIssues: [String] = []
 
-    /// The code in the Code Review exercise. Code stops growing at `accessibility2` on purpose
+    /// The code in the Code Review and Fill the Blank exercises. Code stops growing at `accessibility2` on purpose
     /// (docs/decisions/open/2026-12-22-code-text-size-cap.md), which the audit reports as
     /// "partially unsupported". Only that finding, on these lines and their line numbers, is
     /// expected. `testCodeGrowsWithTheTextSize` checks that code still scales up to the cap.
@@ -28,6 +28,11 @@ final class AccessibilityAuditTests: XCTestCase {
         "const data = await res.json();",
         "render(data);",
         "}",
+        // Fill the Blank in code, split at its blank.
+        "let total = 0;",
+        "for (let i = 0; i",
+        "items.length; i++) {",
+        "total += items[i];",
     ]
 
     private static func isCappedCode(_ issue: XCUIAccessibilityAuditIssue, label: String) -> Bool {
