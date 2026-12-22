@@ -73,6 +73,23 @@ extension CodeToken.Kind {
     }
 }
 
+/// Where a highlighted or selected row is, so `CodeBlock` can draw its tint and outline.
+struct CodeRowChrome: Identifiable, Sendable {
+    /// The line number.
+    let id: Int
+    let bounds: Anchor<CGRect>
+    let tint: Color
+    let isSelected: Bool
+}
+
+struct CodeRowChromeKey: PreferenceKey {
+    static var defaultValue: [CodeRowChrome] { [] }
+
+    static func reduce(value: inout [CodeRowChrome], nextValue: () -> [CodeRowChrome]) {
+        value += nextValue()
+    }
+}
+
 /// The visual parts of one code line: gutter, optional marker icon, and code with blanks.
 /// Accessibility is applied by `CodeBlock`, which knows the mode.
 struct CodeLineRow: View {
@@ -132,20 +149,16 @@ struct CodeLineRow: View {
         .padding(.horizontal, Spacing.xs)
         .frame(minHeight: minHeight)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(background, in: shape)
-        .overlay {
-            if isSelected {
-                shape.strokeBorder(LearnColor.accent, lineWidth: CodeBlockMetrics.selectionBorderWidth)
-            }
+        // `CodeBlock` draws the tint and outline, so they don't scroll or fade with the code.
+        .anchorPreference(key: CodeRowChromeKey.self, value: .bounds) { bounds in
+            tint.map { [CodeRowChrome(id: number, bounds: bounds, tint: $0, isSelected: isSelected)] } ?? []
         }
         .contentShape(shape)
         .padding(.horizontal, Spacing.xs)
     }
 
-    private var background: Color {
-        if let highlight { return highlight.tint.opacity(CodeBlockMetrics.rowTintOpacity) }
-        if isSelected { return LearnColor.accent.opacity(CodeBlockMetrics.rowTintOpacity) }
-        return LearnColor.codeBackground.opacity(0)
+    private var tint: Color? {
+        highlight?.tint ?? (isSelected ? LearnColor.accent : nil)
     }
 
     private var paddedNumber: String {
