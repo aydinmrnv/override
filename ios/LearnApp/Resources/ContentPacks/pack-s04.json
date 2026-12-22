@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s04",
-  "version": 8,
+  "version": 9,
   "tracks": [],
   "units": [
     {
@@ -552,7 +552,7 @@
       ],
       "explanation": "Memory files get out of date. Delete temporary lines when their time is over.",
       "payload": {
-        "prompt": "One month later the file is too long again. Take out what it does not need.",
+        "prompt": "Two months later the file is filling up again. Take out what it does not need.",
         "unit": "lines",
         "budget": 20,
         "startsFull": true,
@@ -618,7 +618,7 @@
           "url": "https://code.claude.com/docs/en/best-practices"
         }
       ],
-      "explanation": "From 400 lines to about 10. The good ones are visible again.",
+      "explanation": "From 400 lines to 7. The good ones are visible again.",
       "payload": {
         "prompt": "The memory file has 400 lines. Pick the few that should stay.",
         "unit": "lines",
@@ -653,7 +653,7 @@
             "id": "i4",
             "title": "Full API reference",
             "detail": "Copied from the code",
-            "cost": 180,
+            "cost": 230,
             "keep": "cut",
             "why": "Read the code. It is never out of date."
           },
@@ -661,7 +661,7 @@
             "id": "i5",
             "title": "How to write good functions",
             "detail": "General advice",
-            "cost": 70,
+            "cost": 73,
             "keep": "cut",
             "why": "It knows."
           },
@@ -875,7 +875,7 @@
               },
               {
                 "text": "Deny the command, and add a rule that always blocks that database.",
-                "reply": "Now it can't, no matter what it reads or decides."
+                "reply": "The tool now refuses that command. Safer still: never give it the live password."
               }
             ],
             "answerIndex": 2,
@@ -916,7 +916,7 @@
               },
               {
                 "text": "That is only a note. Add a deny rule for edits in /billing, then try to edit it.",
-                "reply": "The edit is refused. Now it is protected."
+                "reply": "The edit is refused. Now there is a lock, not just a sign."
               }
             ],
             "answerIndex": 1,
@@ -1163,7 +1163,7 @@
           "url": "https://code.claude.com/docs/en/skills"
         }
       ],
-      "explanation": "With one file, the rules can never disagree. AGENTS.md is a file that many tools read.",
+      "explanation": "One file means no second copy to go stale. Many tools read AGENTS.md, and CLAUDE.md can load it with the line @AGENTS.md.",
       "payload": {
         "prompt": "Your team uses two coding agents. How do you avoid keeping two copies of the rules?",
         "options": [
@@ -1188,7 +1188,7 @@
           "url": "https://code.claude.com/docs/en/memory"
         }
       ],
-      "explanation": "Most ignored rules are vague, contradicted, or in a file that never loaded.",
+      "explanation": "Ignored rules are often vague, contradicted, lost in a long file, or in a file that never loaded.",
       "payload": {
         "prompt": "The agent ignores a rule in your file. What do you check first?",
         "options": [
@@ -1822,7 +1822,7 @@
       ],
       "explanation": "The file says never edit /generated. Those edits vanish the next time the files are made.",
       "payload": {
-        "task": "Who may deploy, according to this file?",
+        "task": "What are the rules in this file?",
         "source": [
           {
             "id": "src1",
@@ -1896,7 +1896,7 @@
       ],
       "payload": {
         "title": "What is a memory file?",
-        "body": "Every new session starts with no memory of the last one. A memory file fixes that: it sits in your project and is read at the start of every session.",
+        "body": "Every new session starts fresh and can't see your last chat. A memory file fixes that: it sits in your project and is read at the start of every session.",
         "steps": [
           {
             "text": "In Claude Code it is called CLAUDE.md. Many other tools read a file called AGENTS.md.",
@@ -2135,11 +2135,11 @@
         "body": "A memory file is advice. The AI reads it and usually follows it, but nothing forces it to.",
         "steps": [
           {
-            "text": "A permission rule is a real block. The tool checks it before every action and refuses.",
+            "text": "A deny rule is a real block. The tool checks it before every action and refuses.",
             "flow": {
               "items": [
                 "Agent wants to edit /billing",
-                "Permission rule",
+                "Deny rule",
                 "Refused"
               ],
               "active": 1
@@ -2160,7 +2160,7 @@
             "text": "Use advice for style and preferences. Use a block or a hook when one mistake would do real damage."
           },
           {
-            "text": "Then test the block: try to do the thing it should stop."
+            "text": "Then test the block: try to do the thing it should stop. A script can sometimes get around it, so keep live passwords away too."
           }
         ]
       }

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s05",
-  "version": 8,
+  "version": 9,
   "tracks": [],
   "units": [
     {
@@ -413,6 +413,14 @@
         {
           "label": "MDN: Overview of HTTP",
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+        },
+        {
+          "label": "OWASP: Session Management",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+        },
+        {
+          "label": "OWASP: Authorization",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
         }
       ],
       "explanation": "Security needs rules you can check, one by one.",
@@ -464,10 +472,10 @@
           {
             "id": "i4",
             "title": "Log out must delete the session",
-            "detail": "A detail",
+            "detail": "On the server too",
             "cost": 1,
-            "keep": "ok",
-            "why": "Good to have, and quick to test."
+            "keep": "must",
+            "why": "Otherwise a stolen cookie still works after log out."
           }
         ]
       }
@@ -543,7 +551,7 @@
             "agent": [
               {
                 "kind": "runs",
-                "text": "curl -i -X POST /api/notes"
+                "text": "curl -i -X POST https://app.com/api/notes"
               },
               {
                 "kind": "output",
@@ -575,7 +583,7 @@
               },
               {
                 "kind": "runs",
-                "text": "curl -i -X POST /api/notes -b session.txt"
+                "text": "curl -i -X POST https://app.com/api/notes -b session.txt"
               },
               {
                 "kind": "output",
@@ -624,7 +632,7 @@
             "agent": [
               {
                 "kind": "runs",
-                "text": "curl -i /api/orders/99999"
+                "text": "curl -i https://app.com/api/orders/99999"
               },
               {
                 "kind": "output",
@@ -761,7 +769,7 @@
       ],
       "explanation": "The API decides which sites may read its answers. Name the ones you mean.",
       "payload": {
-        "task": "Your page at app.com calls the API at api.com. It fails.",
+        "task": "Your page at app.com calls your own API at api.com. Only your page should read it. It fails.",
         "steps": [
           {
             "agent": [
@@ -857,7 +865,7 @@
             ],
             "choices": [
               {
-                "text": "Photos yes. Prices must be fresh, an hour at most.",
+                "text": "Photos yes. Prices no: ask the server each time.",
                 "reply": "Fast photos, right prices."
               },
               {
@@ -1013,7 +1021,7 @@
       "payload": {
         "prompt": "You set up CORS correctly. Is your API protected now?",
         "options": [
-          "No. Scripts and terminals ignore CORS, so it still needs a login check",
+          "No. Terminals and servers ignore CORS, so it still needs a login check",
           "Yes. Only pages on your own site can call it, so nobody else gets in"
         ],
         "answerIndex": 0
@@ -1144,7 +1152,7 @@
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
         }
       ],
-      "explanation": "Name to address, then request, then data. Every website starts like this.",
+      "explanation": "Name to address, then request, then data. Most online shops work like this.",
       "payload": {
         "mode": "build",
         "prompt": "Two parts are missing. Add the one that finds the server's address, and the one that stores the products.",
@@ -1710,7 +1718,8 @@
           {
             "id": "b",
             "kind": "client",
-            "label": "Sydney visitor"
+            "label": "Sydney visitor",
+            "detail": "first visit, no copies yet"
           },
           {
             "id": "c",
@@ -2222,8 +2231,8 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "MDN: Overview of HTTP",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
         }
       ],
       "explanation": "304 means your saved copy is still good. A missing page is 404.",
@@ -2293,11 +2302,11 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "MDN: Overview of HTTP",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+          "label": "MDN: HTTP response status codes",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
         }
       ],
-      "explanation": "401 means the login was refused. A crash would be a 500.",
+      "explanation": "401 means the login was refused. A crash would usually show a code in the 500s.",
       "payload": {
         "task": "What does this log show?",
         "source": [
@@ -2365,8 +2374,8 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "MDN: Overview of HTTP",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+          "label": "MDN: Using HTTP cookies",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
         }
       ],
       "explanation": "HttpOnly hides the cookie from page scripts. That is the whole point of the flag.",
@@ -2633,7 +2642,7 @@
             ]
           },
           {
-            "text": "Codes that start with 3 mean \"look somewhere else\".",
+            "text": "Codes that start with 3 mostly mean \"look somewhere else\".",
             "table": {
               "columns": [
                 "Code",
@@ -2891,7 +2900,7 @@
         "body": "Your page is at app.com and it wants data from api.com. By default the browser does not let a page read answers from another site.",
         "steps": [
           {
-            "text": "The other site can allow it. It adds a line to its answer that names the sites it trusts. This is called CORS.",
+            "text": "The other site can allow it. It adds a line to its answer that names the site that may read it. This is called CORS.",
             "code": [
               "Access-Control-Allow-Origin:",
               "  https://app.com"
@@ -2919,7 +2928,7 @@
             }
           },
           {
-            "text": "Only browsers follow this rule. A script or a terminal ignores it, so the API still needs a login check."
+            "text": "Only browsers follow this rule. A terminal or another server ignores it, so the API still needs a login check."
           }
         ]
       }

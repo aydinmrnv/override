@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s10",
-  "version": 9,
+  "version": 10,
   "tracks": [],
   "units": [
     {
@@ -772,8 +772,8 @@
                 "reply": "Now some customers get no receipt at all."
               },
               {
-                "text": "Mark the receipt as sent, and check that before sending.",
-                "reply": "The second run sees \"sent\" and stops."
+                "text": "Mark it as sent right away, and check that before sending.",
+                "reply": "The next run sees \"sent\" and stops. A double email is now rare."
               },
               {
                 "text": "Say sorry for the extra emails at the bottom.",
@@ -1008,8 +1008,8 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "OWASP: Input Validation",
-          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+          "label": "OWASP: File Upload",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"
         }
       ],
       "explanation": "Limit the type and the size, and never use a file name from outside.",
@@ -1054,6 +1054,10 @@
         {
           "label": "The Twelve-Factor App: Config",
           "url": "https://12factor.net/config"
+        },
+        {
+          "label": "DEV: Make your app crash at startup, not in production",
+          "url": "https://dev.to/chintanshah35/make-your-app-crash-at-startup-not-in-production-45je"
         }
       ],
       "explanation": "Better to stop at once than to fail later with a strange error.",
@@ -1152,9 +1156,9 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
         }
       ],
-      "explanation": "Cheap checks come first, so bad requests never reach the database.",
+      "explanation": "All checks come before the work, so a bad request never saves anything.",
       "payload": {
-        "prompt": "A request to create an order arrives. Put the steps in order.",
+        "prompt": "A request to create an order arrives. Put the steps in the order from the card.",
         "items": [
           "Save the order in the database",
           "Check that the input is complete",
@@ -1451,7 +1455,7 @@
           "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
         }
       ],
-      "explanation": "Deleting the cookie only cleans one browser. The session has to end on the server.",
+      "explanation": "The log out code must also delete the session on the server. Deleting the cookie only cleans one browser.",
       "payload": {
         "mode": "find",
         "prompt": "Users press \"Log out\", but an old copied cookie still works. Tap the part to fix.",
@@ -1496,7 +1500,7 @@
           }
         ],
         "answerNodeIds": [
-          "k"
+          "s"
         ]
       }
     },
@@ -1930,7 +1934,7 @@
           },
           {
             "id": "src4",
-            "text": "workers: 4",
+            "text": "workers: 4, all busy",
             "role": "source",
             "break": true
           }
@@ -1941,7 +1945,6 @@
             "text": "Every worker is busy.",
             "role": "ai",
             "supportedBy": [
-              "src2",
               "src4"
             ]
           },
@@ -2359,7 +2362,7 @@
           "url": "https://12factor.net/config"
         }
       ],
-      "explanation": "Everyone who can see the code has the key now. Move it to an environment variable and get a new key.",
+      "explanation": "Everyone who can see the code has the key now. Get a new key, and keep it in an environment variable or a secret store.",
       "payload": {
         "prompt": "Tap the line that should not be in your code.",
         "code": [

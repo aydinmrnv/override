@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s06",
-  "version": 8,
+  "version": 9,
   "tracks": [],
   "units": [
     {
@@ -480,6 +480,10 @@
         {
           "label": "PostgreSQL Docs: Transactions",
           "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        },
+        {
+          "label": "Microsoft: Database design basics",
+          "url": "https://support.microsoft.com/en-US/Access/database-design-basics"
         }
       ],
       "explanation": "Store the ids of the guest and the room. Their details already live in their own tables.",
@@ -604,6 +608,10 @@
         {
           "label": "MDN: HTTP response status codes",
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        },
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
         }
       ],
       "explanation": "You can update your server today. You can't update everyone's phone.",
@@ -786,7 +794,7 @@
           "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
         }
       ],
-      "explanation": "A transaction covers your own database. Emails and charges can't be undone, so do them after.",
+      "explanation": "A transaction covers your own database, not emails or charges, so do them after. If the card is declined, cancel the order and put the stock back.",
       "payload": {
         "task": "The agent wrote your checkout.",
         "steps": [
@@ -847,7 +855,7 @@
             "agent": [
               {
                 "kind": "runs",
-                "text": "curl /api/invoices/812 -b ana.txt"
+                "text": "curl https://app.com/api/invoices/812 -b ana.txt"
               },
               {
                 "kind": "output",
@@ -886,6 +894,10 @@
         {
           "label": "OWASP: Authorization",
           "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "label": "OWASP API3:2023 Broken Object Property Level Authorization",
+          "url": "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/"
         }
       ],
       "explanation": "What you send is public to whoever asked, shown or not.",
@@ -896,7 +908,7 @@
             "agent": [
               {
                 "kind": "runs",
-                "text": "curl /api/users/3"
+                "text": "curl https://app.com/api/users/3"
               },
               {
                 "kind": "output",
@@ -1136,6 +1148,10 @@
         {
           "label": "PostgreSQL Docs: Transactions",
           "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+        },
+        {
+          "label": "Microsoft: Database design basics",
+          "url": "https://support.microsoft.com/en-US/Access/database-design-basics"
         }
       ],
       "explanation": "Keep the current address in one place and let orders point to the customer. Copy it only to record where an order was sent.",
@@ -1638,7 +1654,7 @@
           "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
         }
       ],
-      "explanation": "The database is the only place that sees both, so the rule lives there.",
+      "explanation": "Every booking ends up in this table, whichever server saved it, so the rule lives there.",
       "payload": {
         "mode": "build",
         "prompt": "Two guests want room 4 tonight, in the same second. Add the part that lets only one of them win.",
@@ -1763,7 +1779,7 @@
       "explanation": "An index on \"night\" lets it jump straight to the date.",
       "payload": {
         "mode": "find",
-        "prompt": "Searching bookings by date is slow. Tap the part that needs an index.",
+        "prompt": "The hotel is now a chain with 5 million bookings. Searching them by date is slow. Tap the part that needs an index.",
         "nodes": [
           {
             "id": "b",
@@ -1968,8 +1984,8 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "MDN: HTTP request methods",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+          "label": "PostgreSQL Docs: Constraints",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
         }
       ],
       "explanation": "The email column is unique, so the database refuses a second one.",
@@ -2045,11 +2061,11 @@
       "difficulty": 2,
       "basedOn": [
         {
-          "label": "MDN: HTTP request methods",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+          "label": "PostgreSQL Docs: Using EXPLAIN",
+          "url": "https://www.postgresql.org/docs/current/using-explain.html"
         }
       ],
-      "explanation": "Seq Scan means it read every row. With an index it would go straight to the 12.",
+      "explanation": "Seq Scan means it went through the table row by row. The right index could lead it straight to the 12.",
       "payload": {
         "task": "Why was this query slow?",
         "source": [
@@ -2103,7 +2119,7 @@
         "hallucinationType": "unsupported-by-source",
         "ai": {
           "claim": "Index in place, all good.",
-          "caughtLine": "There was no index. That was the problem."
+          "caughtLine": "It used no index. That was the problem."
         }
       }
     },
@@ -2152,7 +2168,7 @@
           },
           {
             "id": "a2",
-            "text": "Prices now come with a currency.",
+            "text": "There is a new currency field.",
             "role": "ai",
             "supportedBy": [
               "src1"
@@ -2189,6 +2205,10 @@
         {
           "label": "MDN: HTTP request methods",
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+        },
+        {
+          "label": "Google AIP-180: Backwards compatibility",
+          "url": "https://google.aip.dev/180"
         }
       ],
       "payload": {
@@ -2247,6 +2267,10 @@
         {
           "label": "PostgreSQL Docs: Constraints",
           "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+        },
+        {
+          "label": "Microsoft: Database design basics",
+          "url": "https://support.microsoft.com/en-US/Access/database-design-basics"
         }
       ],
       "payload": {
@@ -2329,6 +2353,10 @@
         {
           "label": "PostgreSQL Docs: Indexes",
           "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        },
+        {
+          "label": "Django Docs: Database access optimization",
+          "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
         }
       ],
       "payload": {
@@ -2336,7 +2364,7 @@
         "body": "A query is a question to the database. Without help, the database reads every row in the table to find the ones you want.",
         "steps": [
           {
-            "text": "With 2 million customers, that takes seconds. The database calls it a sequential scan, or \"Seq Scan\".",
+            "text": "With 2 million customers, that can take seconds. The database calls it a sequential scan, or \"Seq Scan\".",
             "code": [
               "Seq Scan on customers",
               "rows read: 2,000,000"
@@ -2442,10 +2470,10 @@
             ]
           },
           {
-            "text": "If a step fails before COMMIT, the database undoes all of them. That is called a rollback."
+            "text": "If a step fails before COMMIT, send ROLLBACK and the database undoes all of them. After a power cut it does this by itself."
           },
           {
-            "text": "A transaction only covers your own database. An email or a card payment cannot be undone, so do those after it worked."
+            "text": "A transaction only covers your own database. A rollback can't unsend an email or take back a card payment, so do those after it worked."
           }
         ]
       }
@@ -2465,6 +2493,10 @@
         {
           "label": "OWASP: SQL Injection Prevention",
           "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        },
+        {
+          "label": "OWASP API3:2023 Broken Object Property Level Authorization",
+          "url": "https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/"
         }
       ],
       "payload": {
@@ -2551,6 +2583,10 @@
         {
           "label": "PostgreSQL Docs: Indexes",
           "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+        },
+        {
+          "label": "Django Docs: Database access optimization",
+          "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
         }
       ],
       "explanation": "One query per order adds up. Ask for all the users at once.",
@@ -2616,7 +2652,7 @@
           "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
         }
       ],
-      "explanation": "Two requests can both see \"free\". Only the database can refuse the second one.",
+      "explanation": "Two requests can both see \"free\". The rule in the table still refuses the second one.",
       "payload": {
         "prompt": "Two guests book the same room at the same moment. Tap the line that always stops the second booking.",
         "spans": [
