@@ -48,11 +48,8 @@ struct RunQueryExerciseView: ExerciseView {
                 .accessibilityAddTraits(.isHeader)
             ForEach(payload.query.indices, id: \.self) { index in
                 let pieces = RunQueryPayload.pieces(of: payload.query[index])
-                // Side by side when it fits, stacked at large text sizes.
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 0) { line(pieces) }
-                    VStack(alignment: .leading, spacing: Spacing.xxs) { line(pieces) }
-                }
+                // Wraps when a line does not fit, such as at large text sizes.
+                FlowLayout(spacing: 0, lineSpacing: Spacing.xxs) { line(pieces) }
             }
         }
         .padding(Spacing.card)
