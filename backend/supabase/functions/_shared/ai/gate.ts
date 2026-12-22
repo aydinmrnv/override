@@ -116,9 +116,10 @@ export interface GateRequest {
   userId: string;
   /** Use case id for rate-limit bookkeeping, for example "prompt_duel". */
   useCase: string;
-  /** Sparks charged on success (docs/06: Prompt Duel 1, Teach It Back 1, Explain 1). */
+  /** Sparks charged on success (docs/06: Prompt Duel 1, Teach It Back 1, Explain 1, plan AI 0). */
   cost: number;
-  reason: SpendReason;
+  /** The ledger reason. Null only for free requests. */
+  reason: SpendReason | null;
   /** Exercise or attempt id written to the ledger row. */
   refId: string | null;
 }
@@ -141,6 +142,8 @@ export async function withAIGate<T>(
   work: (tier: Tier) => Promise<T>,
 ): Promise<GateResult<T>> {
   if (!Number.isInteger(req.cost) || req.cost < 0) throw new Error("Spark cost must be a whole number >= 0");
+  const { reason } = req;
+  if (req.cost > 0 && reason === null) throw new Error("A request that costs Sparks needs a ledger reason");
   const { store, config } = deps;
   const tier = await store.tierOf(req.userId);
   const admitted = await store.admit({
@@ -159,9 +162,9 @@ export async function withAIGate<T>(
 
   let balance = admitted.balance;
   let charged = 0;
-  if (req.cost > 0) {
+  if (req.cost > 0 && reason !== null) {
     try {
-      balance = await store.spend(req.userId, req.cost, req.reason, req.refId);
+      balance = await store.spend(req.userId, req.cost, reason, req.refId);
       charged = req.cost;
     } catch (err) {
       // Two requests raced past the balance check. The work is done and paid for, so the

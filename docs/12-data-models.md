@@ -459,11 +459,29 @@ Database tables and Spark reasons keep their names (`daily_bugs`, `daily_bug_res
 ```
 As built (issue #73), the response also has `referenceExplanation` (the stored reference, `null` on pass), `promptVersion`, and `sparksRemaining`. `result` is computed in code from the grader's per-item marks; `missingIdea` is the first stored key idea the answer missed (`null` on pass); `correction` is the grader's one sentence of advice and never changes `result`. Prompting items can put a prompt or AI answer in an optional `context` string instead of `code`.
 
+## Learning plan
+
+Built in the app (`LearningPlan` in LearnKit), stored in `profiles.learning_plan`. Zod schema: `_shared/schemas/plan.ts`. Rules: `04-curriculum.md`, Tailored plans.
+
+```json
+{
+  "answers": { "experience": "usedByOthers", "aiUse": "agent", "goal": "buildApp", "knownTopics": ["web", "git"] },
+  "units": [
+    { "unitId": "s05", "optionalLessonIds": ["s05-l01", "s05-l02"] },
+    { "unitId": "s06", "optionalLessonIds": [] }
+  ]
+}
+```
+
+- `experience`: `nothingYet`, `somethingSmall`, `usedByOthers`, `softwareJob`. `aiUse`: `notYet`, `chat`, `agent`. `goal`: `buildApp`, `codeWithAgents`, `designSystems`, `learnFoundations`.
+- `units` is the plan in order. Lessons not listed as optional are required. Units not listed come after the plan.
+- A stored plan in another shape reads as `null`, and the app makes a new one.
+
 ## User data (Postgres)
 
 | Table | Key columns |
 |---|---|
-| `profiles` | `id (uuid, = auth.users.id)`, `display_name`, `experience_level`, `goal`, `daily_goal_minutes`, `timezone`, `reminder_time`, `reminder_auto (bool)`, `created_at` |
+| `profiles` | `id (uuid, = auth.users.id)`, `display_name`, `experience_level`, `goal`, `daily_goal_minutes`, `timezone`, `reminder_time`, `reminder_auto (bool)`, `created_at`, `learning_plan (jsonb, nullable)` |
 | `lesson_progress` | `user_id`, `lesson_id`, `completed_at`, `xp`, `accuracy`, `is_replay` |
 | `unit_progress` | `user_id`, `unit_id`, `checkpoint_passed_at`, `tested_out (bool)`, `boss_steps_passed` |
 | `exercise_attempts` | `user_id`, `exercise_id`, `type`, `correct`, `time_ms`, `created_at` |
