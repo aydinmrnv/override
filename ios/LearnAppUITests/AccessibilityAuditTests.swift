@@ -220,6 +220,7 @@ final class AccessibilityAuditTests: XCTestCase {
         let outcome = app.staticTexts["16 passed. The coupon applies once."]
         let title = app.staticTexts["Not quite."]
         XCTAssertTrue(outcome.exists && title.exists)
+        XCTAssertTrue(app.staticTexts["Move 1: Run the cart tests and show me the output."].exists)
         XCTAssertLessThanOrEqual(outcome.frame.maxY, title.frame.minY)
         app.terminate()
     }

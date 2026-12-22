@@ -178,6 +178,8 @@ enum ResultBannerCopy {
             return "Answer: lines \(numbers)"
         case .text(let text):
             return "Answer: \(text)"
+        case .move(let number, let text):
+            return "Move \(number): \(text)"
         case .allSupported:
             return "Answer: every claim is in the source."
         }

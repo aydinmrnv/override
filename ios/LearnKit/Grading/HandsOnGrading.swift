@@ -128,11 +128,15 @@ public enum PackOutcome: Hashable, Sendable {
 public func grade(_ item: DriveAgent, firstPicks: [Int]) -> AnswerResult {
     let steps = item.payload.steps
     let isCorrect = !steps.isEmpty && firstPicks == steps.map(\.answerIndex)
-    let missed = zip(steps, firstPicks).first { $0.answerIndex != $1 }?.0 ?? steps.first
-    let best = missed.flatMap { step in
-        step.choices.indices.contains(step.answerIndex) ? step.choices[step.answerIndex].text : nil
+    let missed = zip(steps, firstPicks).enumerated().first { $1.0.answerIndex != $1.1 }?.offset
+    let shown = missed ?? 0
+    let best = steps.indices.contains(shown) && steps[shown].choices.indices.contains(steps[shown].answerIndex)
+        ? steps[shown].choices[steps[shown].answerIndex].text : ""
+    // With several moves the reveal says which one it belongs to.
+    if let missed, steps.count > 1 {
+        return AnswerResult(item, isCorrect: isCorrect, correctAnswer: .move(number: missed + 1, text: best))
     }
-    return AnswerResult(item, isCorrect: isCorrect, correctAnswer: .text(best ?? ""))
+    return AnswerResult(item, isCorrect: isCorrect, correctAnswer: .text(best))
 }
 
 /// Run the Query: the right option in every slot. The pipeline makes sure no other combination
