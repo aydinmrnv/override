@@ -66,7 +66,7 @@ Global: SignInPromptView (sheet, medium), share sheet (system ShareLink), Offlin
 ## 1.2 Global UI rules
 
 ### Top bar stats (Learn tab only)
-- `HomeView` shows three `StatPill`s in the toolbar area, leading to trailing: streak, {Sparks}, hearts. They wrap to a column at accessibility sizes (existing `ViewThatFits` pattern).
+- `HomeView` shows three `StatPill`s in the toolbar area, leading to trailing: streak, {Sparks}, hearts. They stay pinned under the navigation bar while the path scrolls. Their text stops growing at the first accessibility size (touch and hold shows the large content viewer), and they wrap to a column if they still don't fit.
 - Hearts pill: free shows `0...5`; paid shows the infinity symbol and the label "Unlimited hearts".
 - Tap targets: streak pill opens `StreakDetailSheet`, {Sparks} pill opens `SparkStoreView`, hearts pill opens `HeartsSheet`.
 - The lesson runner does not show the top bar; it shows `ProgressHeader` (progress, close, hearts).
@@ -250,7 +250,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 
 - **States:**
   - First time: auto-scroll to the current node; `LessonStartCard` opens once (S7).
-  - Returning: scroll to the current node on appear, not on every tab switch.
+  - Returning: scroll to the current node on appear, not on every tab switch. The first two nodes of the path scroll only as far as needed.
   - Offline + unit not downloaded: tapping shows "Connect to download this unit." on the node popover.
   - Pack download failed: unit header shows "Couldn't download. Tap to retry."
   - 0 hearts (free): nodes stay tappable; Start opens `OutOfHeartsSheet` instead of the lesson. Replay is always allowed.

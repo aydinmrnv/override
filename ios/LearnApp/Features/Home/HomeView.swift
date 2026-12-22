@@ -1,4 +1,3 @@
-import Brand
 import DesignSystem
 import Models
 import SwiftUI
@@ -8,7 +7,6 @@ struct HomeView: View {
     private static let library = ContentLibrary.installed()
 
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
-    @Environment(SparksStore.self) private var sparksStore: SparksStore?
     @Environment(ProgressStore.self) private var progressStore: ProgressStore?
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
     @State private var launch: LessonLaunch?
@@ -26,8 +24,6 @@ struct HomeView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Spacing.md) {
-                        OfflineBanner(message: Text("You're offline. Lessons still work, and your progress saves on this device."))
-                        stats
                         if let progressStore {
                             DailyGoalStrip(progress: progressStore.goalProgress)
                         }
@@ -48,11 +44,17 @@ struct HomeView: View {
                 .onAppear {
                     guard !hasScrolledToCurrent, let current = path.currentLessonId else { return }
                     hasScrolledToCurrent = true
-                    proxy.scrollTo(current, anchor: .center)
+                    // The first nodes need no scroll, or only a short one, so the top of the
+                    // path stays in view.
+                    proxy.scrollTo(current, anchor: path.isCurrentNearTop ? nil : .center)
                 }
+            }
+            .safeAreaBar(edge: .top, spacing: 0) {
+                PathStatsBar(onSparks: { showsSparkStore = true })
             }
             .background(LearnColor.background)
             .navigationTitle("Learn")
+            .navigationBarTitleDisplayMode(.inline)
             // A light tap when a lesson opens, and a buzz when hearts run out.
             .haptic(.impact, trigger: launch?.lessonId) { _, new in new != nil }
             .haptic(.error, trigger: showsOutOfHearts) { _, new in new }
@@ -131,45 +133,6 @@ struct HomeView: View {
         guard let pending = launchAfterSheet else { return }
         launchAfterSheet = nil
         launch = pending
-    }
-
-    private var stats: some View {
-        // Wraps to a column at large Dynamic Type sizes.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Spacing.xs) { pills }
-            VStack(alignment: .leading, spacing: Spacing.xs) { pills }
-        }
-    }
-
-    @ViewBuilder
-    private var pills: some View {
-        let streak = progressStore?.streakDays ?? 0
-        StatPill(.streak, value: streak, accessibilityLabel: Text("\(streak) day streak"))
-        let sparks = sparksStore?.balance ?? 0
-        // Opens the Spark store (S41).
-        Button {
-            showsSparkStore = true
-        } label: {
-            StatPill(
-                .sparks,
-                value: sparks,
-                accessibilityLabel: Text("\(sparks) \(Brand.currencyName(for: sparks))")
-            )
-            .frame(minHeight: Size.minTouchTarget)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(Text("Opens the \(Brand.currencyName) store"))
-        if heartsStore?.hasUnlimitedHearts == true {
-            // Paid learners (docs/08-monetization.md).
-            StatPill(unlimited: .hearts, accessibilityLabel: Text("Unlimited hearts"))
-        } else {
-            // Refreshes each minute so refilled hearts show up.
-            TimelineView(.everyMinute) { _ in
-                let hearts = heartsStore?.available ?? Hearts.maximum
-                StatPill(.hearts, value: hearts, accessibilityLabel: Text("\(hearts) hearts"))
-            }
-        }
     }
 }
 

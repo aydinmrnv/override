@@ -84,6 +84,12 @@ nonisolated struct PathModel: Hashable {
     /// The lesson or checkpoint to scroll to and start next, or `nil` when everything playable is done.
     let currentLessonId: String?
 
+    /// Whether the current node is one of the first two of the path, so it is on screen (or
+    /// close to it) without scrolling.
+    var isCurrentNearTop: Bool {
+        units.first?.nodes.prefix(2).contains { $0.id == currentLessonId } ?? false
+    }
+
     /// True when every playable lesson is complete.
     var isEverythingComplete: Bool {
         currentLessonId == nil && units.contains { $0.nodes.contains { $0.state == .complete } }
