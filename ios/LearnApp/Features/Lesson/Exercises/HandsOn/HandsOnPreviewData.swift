@@ -205,6 +205,9 @@ enum HandsOnPreviewData {
         case "memory": .packContext(memory)
         case "drive": .driveAgent(drive)
         case "query": .runQuery(query)
+        case "buildPrompt": .buildThePrompt(PromptingPreviewData.buildThePrompt)
+        case "pickPrompt": .pickBetterPrompt(PromptingPreviewData.pickBetterPrompt)
+        case "codeReview": .codeReview(ExercisePreviewData.codeReview)
         case "hallucination": .spotHallucination(PromptingPreviewData.spotHallucination)
         default: nil
         }

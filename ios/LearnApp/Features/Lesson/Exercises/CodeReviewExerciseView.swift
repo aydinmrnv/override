@@ -27,6 +27,12 @@ struct CodeReviewExerciseView: ExerciseView {
     /// Descriptions longer than this (in characters) start collapsed with "Show more".
     private static let longDescription = 120
 
+    /// Cut to 3 lines only where "Show more" is offered. At accessibility sizes even a short
+    /// description passes 3 lines, so it always shows in full there.
+    private var isDescriptionCut: Bool {
+        !showsFullDescription && !dynamicTypeSize.isAccessibilitySize && payload.prDescription.count > Self.longDescription
+    }
+
     private var canCheck: Bool {
         guard let verdict else { return false }
         return !verdict.needsLine || !selection.isEmpty
@@ -76,23 +82,19 @@ struct CodeReviewExerciseView: ExerciseView {
             Text(verbatim: payload.prDescription)
                 .font(LearnFont.body)
                 .foregroundStyle(LearnColor.textPrimary)
-                .lineLimit(showsFullDescription ? nil : 3)
+                .lineLimit(isDescriptionCut ? 3 : nil)
                 .fixedSize(horizontal: false, vertical: true)
-            if !showsFullDescription, payload.prDescription.count > Self.longDescription {
+            if isDescriptionCut {
                 Button("Show more") { showsFullDescription = true }
                     .font(LearnFont.callout)
                     .foregroundStyle(LearnColor.accent)
                     .frame(minHeight: Size.minTouchTarget)
             }
             if let fileName = payload.fileName {
-                Label {
-                    Text(verbatim: fileName)
-                } icon: {
-                    Image(systemName: "doc.text")
-                        .accessibilityHidden(true)
-                }
-                .font(LearnFont.codeLineNumber)
-                .foregroundStyle(LearnColor.textSecondary)
+                Text("File: \(fileName)", comment: "Code Review: the name of the file the AI changed.")
+                    .font(LearnFont.codeLineNumber)
+                    .foregroundStyle(LearnColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(Spacing.card)

@@ -163,6 +163,14 @@ struct SpotHallucinationGradingTests {
 struct BuildThePromptGradingTests {
     private var item: BuildThePrompt { PromptingPreviewData.buildThePrompt }
 
+    @Test func readyOnlyWhenEveryRequiredSlotHasAChip() {
+        let payload = item.payload
+        #expect(!payload.isReady([:]))
+        #expect(!payload.isReady(["goal": "c1"]))
+        #expect(!payload.isReady(["constraints": "c3"]))
+        #expect(payload.isReady(["goal": "c1", "audience": "c5", "format": "c4"]))
+    }
+
     @Test func requiredSlotsFilledWithAcceptedChips() {
         #expect(grade(item, placements: ["goal": "c1", "audience": "c2", "format": "c4"]).isCorrect)
         #expect(grade(item, placements: ["goal": "c1", "audience": "c2", "constraints": "c3", "format": "c4"]).isCorrect)

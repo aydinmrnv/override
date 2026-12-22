@@ -28,7 +28,7 @@ struct PickBetterPromptExerciseView: ExerciseView {
             onCheck: check
         ) {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                goal
+                TextPanel(kind: .prompt, text: payload.goal, title: Text("Goal"))
                 if let conversation = payload.conversation {
                     ForEach(Array(conversation.enumerated()), id: \.offset) { _, turn in
                         TextPanel(kind: turn.role == .ai ? .ai : .prompt, text: turn.text, title: turn.role == .ai ? nil : Text("You"))
@@ -52,19 +52,6 @@ struct PickBetterPromptExerciseView: ExerciseView {
         .haptic(.selection, trigger: selection)
         .haptic(.success, trigger: result?.isCorrect == true)
         .haptic(.error, trigger: result?.isCorrect == false)
-    }
-
-    private var goal: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text("Goal")
-                .font(LearnFont.footnote.weight(.semibold))
-                .foregroundStyle(LearnColor.textSecondary)
-            Text(verbatim: payload.goal)
-                .font(LearnFont.body)
-                .foregroundStyle(LearnColor.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
     }
 
     private func check() {

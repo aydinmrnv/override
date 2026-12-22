@@ -120,7 +120,7 @@ final class AccessibilityAuditTests: XCTestCase {
     /// each screen in the test results (CI uploads them, so a change can be looked at).
     private func runHandsOn(largestText: Bool) {
         let size = largestText ? "largest text" : "default text"
-        for name in ["build", "trace", "find", "pack", "memory", "drive", "query", "hallucination"] {
+        for name in ["build", "trace", "find", "pack", "memory", "drive", "query", "hallucination", "buildPrompt", "pickPrompt", "codeReview"] {
             let app = launch(["-UITestExercise", name], largestText: largestText)
             XCTAssertTrue(app.scrollViews.firstMatch.waitForExistence(timeout: 10))
             audit(app, screen: "Exercise \(name), \(size)")
