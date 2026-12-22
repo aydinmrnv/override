@@ -1,0 +1,60 @@
+import XCTest
+
+/// Opens the Daily Catch and reward screens with preview data (`-UITestScreen <name>`), checks
+/// what must be on screen, and keeps screenshots in the test results (CI uploads them).
+@MainActor
+final class RewardScreenTests: XCTestCase {
+    private struct Look {
+        let name: String
+        let dark: Bool
+        let largestText: Bool
+    }
+
+    private static let looks = [
+        Look(name: "light", dark: false, largestText: false),
+        Look(name: "dark-largest", dark: true, largestText: true),
+    ]
+
+    override func setUp() async throws {
+        continueAfterFailure = true
+    }
+
+    override func tearDown() async throws {
+        XCUIDevice.shared.appearance = .light
+    }
+
+    private func open(_ screen: String, _ look: Look) -> XCUIApplication {
+        XCUIDevice.shared.appearance = look.dark ? .dark : .light
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestScreen", screen]
+        if look.largestText {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        }
+        app.launch()
+        return app
+    }
+
+    private func keepScreenshot(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    func testDailyCatchPlay() {
+        for look in Self.looks {
+            let app = open("daily-play", look)
+            let timer = app.descendants(matching: .any)["Timer"].firstMatch
+            XCTAssertTrue(timer.waitForExistence(timeout: 10))
+            XCTAssertTrue(app.staticTexts["3 tries left"].exists)
+            keepScreenshot(app, "daily-play-\(look.name)")
+            app.buttons["The city added 12 bike lanes."].tap()
+            keepScreenshot(app, "daily-play-wrong-\(look.name)")
+            XCTAssertTrue(app.staticTexts["2 tries left"].waitForExistence(timeout: 5))
+            app.buttons["Accidents fell by half."].tap()
+            XCTAssertTrue(timer.waitForNonExistence(timeout: 5))
+            keepScreenshot(app, "daily-result-\(look.name)")
+            app.terminate()
+        }
+    }
+}

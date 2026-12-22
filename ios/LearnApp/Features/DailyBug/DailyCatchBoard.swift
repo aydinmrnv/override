@@ -35,9 +35,11 @@ struct DailyCatchBoard: View {
         Text("The AI's answer, one claim per card:")
             .font(LearnFont.callout)
             .foregroundStyle(LearnColor.textSecondary)
+        triesLeft
         ForEach(payload.answer) { claim in
             OptionCard(claim.text, status: status(of: claim.id)) { onTap(claim.id) }
                 .disabled(isOver || round.wrongTaps.contains(claim.id))
+                .modifier(WrongTapShake(isWrong: round.wrongTaps.contains(claim.id)))
         }
     }
 
@@ -58,12 +60,21 @@ struct DailyCatchBoard: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
+        triesLeft
         ForEach(Array(payload.options.enumerated()), id: \.offset) { index, option in
             OptionCard(option, marker: Self.markers.indices.contains(index) ? Self.markers[index] : nil, status: status(of: String(index))) {
                 onTap(String(index))
             }
             .disabled(isOver)
         }
+    }
+
+    /// Says when the run ends, so the last wrong tap is no surprise.
+    private var triesLeft: some View {
+        Text("\(round.triesLeft) tries left")
+            .font(LearnFont.footnote)
+            .foregroundStyle(LearnColor.textSecondary)
+            .monospacedDigit()
     }
 
     /// Wrong taps stay marked; when the run ends the answer shows.
