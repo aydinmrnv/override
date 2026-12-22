@@ -1,0 +1,73 @@
+{
+  "id": "drv_s12_0012",
+  "type": "driveAgent",
+  "unitId": "s12",
+  "concepts": [
+    "big-o"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
+    },
+    {
+      "label": "NIST: Memoization",
+      "url": "https://xlinux.nist.gov/dads/HTML/memoize.html"
+    }
+  ],
+  "explanation": "First look for loops inside loops, then for work that is repeated for nothing.",
+  "payload": {
+    "task": "You read the code with the agent.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "for each new contact\n  for each old contact\n    same email? skip"
+          }
+        ],
+        "question": "Where is the time going?",
+        "choices": [
+          {
+            "text": "Into the computer. It needs to be a more modern one.",
+            "reply": "A computer twice as fast needs half of forever."
+          },
+          {
+            "text": "Into the loop in a loop. Put the old emails in a set.",
+            "reply": "80,000 quick checks instead of billions."
+          },
+          {
+            "text": "Into the upload. The file with the contacts is too big.",
+            "reply": "The file arrived after 3 seconds."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "load country list from the web\n(runs for each contact, 90 ms)"
+          }
+        ],
+        "question": "Better, but it still takes 2 hours. And now?",
+        "choices": [
+          {
+            "text": "Leave out the country, hardly anybody looks at it.",
+            "reply": "The customer does. They sell to 30 countries."
+          },
+          {
+            "text": "Load the list once, before the loop.",
+            "reply": "1 request instead of 80,000."
+          },
+          {
+            "text": "Split the file in two and import them one by one.",
+            "reply": "Twice one hour is still 2 hours."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

@@ -3,73 +3,70 @@
   "type": "systemDesign",
   "unitId": "s13",
   "concepts": [
-    "evidence"
+    "memory-model"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Anthropic: Effective harnesses for long-running agents",
-      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+      "label": "MDN: Memory management",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
     }
   ],
-  "explanation": "A 200 only means it was accepted. The message counts when it lands in the inbox.",
+  "explanation": "The cache points to every page it has ever seen. Give it a maximum size, so old pages can be cleaned up.",
   "payload": {
     "mode": "find",
-    "prompt": "You want to be sure that messages from the contact form arrive. Tap the box to check.",
+    "prompt": "Memory grows all day, and the server crashes at night. Tap the box that never lets go.",
     "nodes": [
       {
-        "id": "f",
+        "id": "v",
         "kind": "client",
-        "label": "Contact form"
+        "label": "Visitors"
       },
       {
-        "id": "a",
+        "id": "s",
         "kind": "server",
-        "label": "API",
-        "detail": "says 200"
+        "label": "Server"
       },
       {
-        "id": "q",
-        "kind": "queue",
-        "label": "Queue"
+        "id": "c",
+        "kind": "cache",
+        "label": "Cache",
+        "detail": "keeps every page, no limit"
       },
       {
-        "id": "m",
-        "kind": "service",
-        "label": "Inbox",
-        "detail": "where you read it"
+        "id": "d",
+        "kind": "database",
+        "label": "Database"
       }
     ],
     "rows": [
       [
-        "f"
+        "v"
       ],
       [
-        "a"
+        "s"
       ],
       [
-        "q"
-      ],
-      [
-        "m"
+        "c",
+        "d"
       ]
     ],
     "links": [
       {
-        "from": "f",
-        "to": "a"
+        "from": "v",
+        "to": "s"
       },
       {
-        "from": "a",
-        "to": "q"
+        "from": "s",
+        "to": "c"
       },
       {
-        "from": "q",
-        "to": "m"
+        "from": "s",
+        "to": "d"
       }
     ],
     "answerNodeIds": [
-      "m"
+      "c"
     ]
   }
 }

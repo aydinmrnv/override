@@ -1,0 +1,45 @@
+{
+  "id": "drv_s13_0011",
+  "type": "driveAgent",
+  "unitId": "s13",
+  "concepts": [
+    "race-conditions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    }
+  ],
+  "explanation": "The screen can lower the chance. Only the server sees both requests and can stop the second.",
+  "payload": {
+    "task": "People tap \"Pay\" twice, and some pay twice.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I will make the button gray after the first tap."
+          }
+        ],
+        "question": "Is that enough?",
+        "choices": [
+          {
+            "text": "Yes, because a gray button cannot be tapped a second time.",
+            "reply": "With a slow phone or two open tabs, it still happens."
+          },
+          {
+            "text": "No. Remove the button and let people pay by email.",
+            "reply": "Nobody pays twice. Nobody pays."
+          },
+          {
+            "text": "It helps. The server must also refuse the second payment.",
+            "reply": "Each order has one key. The second payment is ignored."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

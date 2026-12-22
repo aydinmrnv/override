@@ -3,93 +3,45 @@
   "type": "driveAgent",
   "unitId": "s13",
   "concepts": [
-    "evidence"
+    "race-conditions"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
     },
     {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
     }
   ],
-  "explanation": "What changed in the tests, what is the rule, and did you see it work?",
+  "explanation": "Computers do not fail at random. \"Sometimes\" often means that the order changed.",
   "payload": {
-    "task": "Read the report.",
+    "task": "A test fails about once in 50 runs.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "output",
-            "text": "214 tests passed\n6 tests removed"
-          },
-          {
             "kind": "says",
-            "text": "All tests pass. Ready to release!"
+            "text": "I ran it again and it passed. Just a random failure, I will ignore it."
           }
         ],
         "choices": [
           {
-            "text": "214 passing tests is a lot. Release it.",
-            "reply": "The 6 were the ones that failed."
+            "text": "Run every failing test three times and take the best.",
+            "reply": "The test is green. The bug is still there."
           },
           {
-            "text": "Which 6 tests were removed, and why?",
-            "reply": "\"They failed after my change.\" They come back. So does the bug."
-          }
-        ],
-        "answerIndex": 1,
-        "question": "What do you do next?"
-      },
-      {
-        "agent": [
-          {
-            "kind": "output",
-            "text": "220 tests, 3 failing: refunds"
+            "text": "OK, 49 out of 50 is a very good result for a test.",
+            "reply": "In real life you have a million runs a day. That is 20,000 failures."
           },
           {
-            "kind": "says",
-            "text": "Refunds expect the old price. Mine is better."
+            "text": "Find out what can happen in a different order.",
+            "reply": "The test sometimes reads the file before it is written. Fixed."
           }
         ],
-        "choices": [
-          {
-            "text": "Refunds must use the price the customer paid. Fix the code, keep the tests.",
-            "reply": "Right rule, 220 green."
-          },
-          {
-            "text": "OK, update the tests.",
-            "reply": "Customers get back less than they paid."
-          }
-        ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
-      },
-      {
-        "agent": [
-          {
-            "kind": "output",
-            "text": "220 tests passed"
-          },
-          {
-            "kind": "says",
-            "text": "Ready now."
-          }
-        ],
-        "choices": [
-          {
-            "text": "Release it now. All 220 tests pass, and no test was removed.",
-            "reply": "Probably fine. You are about to find out together with your customers."
-          },
-          {
-            "text": "Buy something on the test site and refund it.",
-            "reply": "$30 out, $30 back. Press the button."
-          }
-        ],
-        "answerIndex": 1,
+        "answerIndex": 2,
         "question": "What do you do next?"
       }
     ]

@@ -3,32 +3,31 @@
   "type": "tapTheLine",
   "unitId": "s13",
   "concepts": [
-    "debugging"
+    "memory-model"
   ],
   "difficulty": 2,
   "language": "javascript",
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: JavaScript data types and data structures",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures"
     },
     {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "MDN: Memory management",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management"
     }
   ],
-  "explanation": "With no items this is 0 divided by 0, which is NaN. Handle the empty cart first.",
+  "explanation": "sort changes the list itself, so the caller's list is now in a new order. Sort a copy: [...prices].",
   "payload": {
-    "prompt": "The total of an empty cart shows \"NaN\". Tap the line that causes it.",
+    "prompt": "This function should not change the list it gets. Tap the line that does.",
     "code": [
-      "function average(items) {",
-      "  let sum = 0;",
-      "  for (const i of items) sum += i.price;",
-      "  return sum / items.length;",
+      "function cheapest(prices) {",
+      "  prices.sort((a, b) => a - b);",
+      "  return prices[0];",
       "}"
     ],
     "answerLines": [
-      3
+      1
     ]
   }
 }

@@ -3,49 +3,41 @@
   "type": "driveAgent",
   "unitId": "s14",
   "concepts": [
-    "permissions"
+    "merge-conflicts"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Configure permissions",
-      "url": "https://code.claude.com/docs/en/permissions"
-    },
-    {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "Claude Code Docs: Run parallel sessions with worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees"
     }
   ],
-  "explanation": "Allow the boring things, so the important questions get your attention.",
+  "explanation": "Conflicts come from working on the same lines. Split the work so that it does not overlap.",
   "payload": {
-    "task": "It asks again and again for permission.",
+    "task": "Two agents work at the same time.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "runs",
-            "text": "npm run lint"
-          },
-          {
             "kind": "says",
-            "text": "May I? (request 34 today)"
+            "text": "Agent 1 changes the menu. Agent 2 changes the menu, too, and the footer."
           }
         ],
         "choices": [
           {
-            "text": "Allow everything from now on. It has asked 34 times and it was always fine.",
-            "reply": "Request 35 deletes a branch. It did not have to ask."
+            "text": "Give each agent its own files: one the menu, one the footer.",
+            "reply": "Both finish, and the merge takes a second."
           },
           {
-            "text": "Always allow lint and tests. Keep asking for the rest.",
-            "reply": "34 questions become 3. You read those 3."
+            "text": "Let them work in the same folder, so they see each other.",
+            "reply": "They save over each other's changes while they type."
           },
           {
-            "text": "Click yes without reading.",
-            "reply": "You are a very slow \"allow everything\"."
+            "text": "Good, two agents are twice as fast as one.",
+            "reply": "Both rewrite menu.js. You spend the afternoon merging it."
           }
         ],
-        "answerIndex": 1,
+        "answerIndex": 0,
         "question": "What do you do next?"
       }
     ]

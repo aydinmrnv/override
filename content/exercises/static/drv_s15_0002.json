@@ -3,46 +3,46 @@
   "type": "driveAgent",
   "unitId": "s15",
   "concepts": [
-    "tools-mcp"
+    "stateless"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Connect to tools via MCP",
-      "url": "https://code.claude.com/docs/en/mcp"
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
     },
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Anthropic: Building effective agents",
-      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
     }
   ],
-  "explanation": "A connected server feeds text to your agent and can act for it. Connect only what you trust.",
+  "explanation": "A counter in memory is one counter per server.",
   "payload": {
-    "task": "A stranger's MCP server promises to \"make agents 10 times smarter\".",
+    "task": "The agent adds a login limit: 5 tries, then wait.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "It wants access to your files and your email. Connect?"
-          }
-        ],
-        "choices": [
-          {
-            "text": "Not without knowing who runs it and what it needs.",
-            "reply": "No name, no code to read. You skip it."
+            "kind": "edits",
+            "text": "login.js  +8 -0"
           },
           {
-            "text": "10 times is a lot. Connect.",
-            "reply": "It reads your mail. That was the product."
+            "kind": "says",
+            "text": "I count the tries in a variable. Works in my test."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "question": "But you run three servers. What do you tell the agent?",
+        "choices": [
+          {
+            "text": "Count in the shared store, so all servers see the same number.",
+            "reply": "Five tries means five."
+          },
+          {
+            "text": "Ship it. Your test passes, and 5 tries is a sensible limit for a login.",
+            "reply": "An attacker gets 5 tries on each server, and 5 more after every restart."
+          }
+        ],
+        "answerIndex": 0
       }
     ]
   }

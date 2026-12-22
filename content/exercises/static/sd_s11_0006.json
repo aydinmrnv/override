@@ -3,109 +3,109 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "caching"
+    "graphs"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "MIT 6.006: Breadth-First Search",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec9/"
     },
     {
-      "label": "MDN: HTTP caching",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "Read often, changed rarely, a little old is fine. That is what caches are for.",
+  "explanation": "Through the station there is one stop in between. The other way has three.",
   "payload": {
-    "mode": "build",
-    "prompt": "The product page asks for the same 20 products 1,000 times a minute. Add the part that saves the database this work.",
-    "facts": [
-      "1,000 reads for every change",
-      "A price may be 1 minute old"
-    ],
+    "mode": "trace",
+    "prompt": "Which way from Home to Work has the fewest stops? Tap it.",
     "nodes": [
       {
-        "id": "s",
-        "kind": "server",
-        "label": "Server"
+        "id": "h",
+        "kind": "item",
+        "label": "Home"
       },
       {
-        "id": "s1",
-        "label": "Ask here first",
-        "accepted": [
-          "cache"
-        ],
-        "ifWrong": "Every read still hits the database.",
-        "ifWrongBy": [
-          {
-            "component": "queue",
-            "note": "The shopper is waiting now. A line does not answer faster."
-          },
-          {
-            "component": "lb",
-            "note": "More servers would ask the same database even more often."
-          }
-        ]
+        "id": "a",
+        "kind": "item",
+        "label": "Park"
       },
       {
-        "id": "db",
-        "kind": "database",
-        "label": "Database",
-        "detail": "95% busy"
+        "id": "b",
+        "kind": "item",
+        "label": "Station"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "Market"
+      },
+      {
+        "id": "d",
+        "kind": "item",
+        "label": "School"
+      },
+      {
+        "id": "w",
+        "kind": "item",
+        "label": "Work"
       }
     ],
     "rows": [
       [
-        "s"
+        "h"
       ],
       [
-        "s1"
+        "a",
+        "b"
       ],
       [
-        "db"
+        "c",
+        "d"
+      ],
+      [
+        "w"
       ]
     ],
     "links": [
       {
-        "from": "s",
-        "to": "s1"
+        "from": "h",
+        "to": "a"
       },
       {
-        "from": "s1",
-        "to": "db",
-        "dashed": true
-      }
-    ],
-    "components": [
-      {
-        "id": "lb",
-        "kind": "loadBalancer",
-        "label": "Load balancer"
+        "from": "h",
+        "to": "b"
       },
       {
-        "id": "queue",
-        "kind": "queue",
-        "label": "Queue"
+        "from": "a",
+        "to": "c"
       },
       {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Cache"
+        "from": "c",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "w"
+      },
+      {
+        "from": "b",
+        "to": "w"
       }
     ],
     "path": [
       {
-        "node": "s",
-        "note": "Needs product 42"
+        "node": "h",
+        "note": "Start here"
       },
       {
-        "node": "s1",
-        "note": "Has it in memory: 1 ms"
+        "node": "b",
+        "note": "One stop"
       },
       {
-        "node": "s",
-        "note": "Sends the page"
+        "node": "w",
+        "note": "You are there"
       }
     ]
   }

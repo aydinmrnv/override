@@ -1,0 +1,64 @@
+{
+  "id": "tc_s18_0001",
+  "type": "teachCard",
+  "unitId": "s18",
+  "concepts": [
+    "reading-diffs"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Secure Code Review",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+    },
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "payload": {
+    "title": "How to read a change",
+    "body": "Agents write code quickly, but you are responsible for what you accept. You do not have to read every line with the same care.",
+    "steps": [
+      {
+        "text": "Start with the goal: what was this change supposed to do?",
+        "flow": {
+          "items": [
+            "The goal",
+            "Unexpected files",
+            "Risky parts",
+            "The rest"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "Then look for files that should not have changed. Why would a new button color touch the login file?",
+        "code": [
+          "button.css   +2 -2",
+          "auth.js      +14 -9"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Read the risky parts slowly: money, login, permissions, and anything that deletes data.",
+        "flow": {
+          "items": [
+            "The goal",
+            "Unexpected files",
+            "Risky parts",
+            "The rest"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Size is not risk. Three lines that decide who is an admin matter more than 300 lines of help text."
+      },
+      {
+        "text": "If a change is too big to follow, ask the agent to split it."
+      }
+    ]
+  }
+}

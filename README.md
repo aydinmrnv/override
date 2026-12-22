@@ -52,7 +52,7 @@ Read in order if you are new to the project.
 | [docs/15-roadmap.md](docs/15-roadmap.md) | Phases, milestones, validation, launch, metrics |
 | [docs/16-marketing.md](docs/16-marketing.md) | Faceless puzzle videos, launch plan, growth |
 | [docs/17-operations.md](docs/17-operations.md) | Hosting, owner's server, analytics events, privacy, CI, backups, launch checklist |
-| [docs/18-lesson-plan.md](docs/18-lesson-plan.md) | Lesson-by-lesson plan for the 16 launch units (goals, sources, and exercise sequences) |
+| [docs/18-lesson-plan.md](docs/18-lesson-plan.md) | Lesson-by-lesson plan for the 20 launch units (goals, sources, and exercise sequences) |
 | [docs/19-screens.md](docs/19-screens.md) | Screen-by-screen spec: layout, states, copy, events, accessibility |
 | [docs/20-app-store-submission.md](docs/20-app-store-submission.md) | App Privacy labels, age rating answers, App Review notes |
 | [docs/21-owner-setup.md](docs/21-owner-setup.md) | Owner checklist: accounts, keys, and secrets that switch each feature on |

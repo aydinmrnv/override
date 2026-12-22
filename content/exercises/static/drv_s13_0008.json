@@ -3,41 +3,45 @@
   "type": "driveAgent",
   "unitId": "s13",
   "concepts": [
-    "ci"
+    "threads"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
     }
   ],
-  "explanation": "A skipped test protects nobody. Find out what it is telling you.",
+  "explanation": "Work can be split only if the parts do not wait for each other.",
   "payload": {
-    "task": "The automatic check has been red since Tuesday.",
+    "task": "The agent wants to make your calculation faster.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "output",
-            "text": "login.test.js  FAILED"
-          },
-          {
             "kind": "says",
-            "text": "This test is flaky. I can skip it so we can release."
+            "text": "Each step needs the result of the step before. I will start 8 threads."
           }
         ],
         "choices": [
           {
-            "text": "Find out why it fails first. Do not skip it.",
-            "reply": "It fails when the clock passes midnight. So does the real login."
+            "text": "Good, 8 threads means that it will be 8 times faster.",
+            "reply": "7 threads wait for the first one. The time is the same."
           },
           {
-            "text": "Skip it for now. We can look at it after the release.",
-            "reply": "Login is really broken for some users. The test was the only one saying so."
+            "text": "Start 100 threads, some of them will surely be faster.",
+            "reply": "99 threads are waiting now."
+          },
+          {
+            "text": "That cannot be split. Make each step cheaper.",
+            "reply": "One slow step was done twice. Without it, half the time."
           }
         ],
-        "answerIndex": 0,
+        "answerIndex": 2,
         "question": "What do you do next?"
       }
     ]

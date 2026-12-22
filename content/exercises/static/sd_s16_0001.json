@@ -3,65 +3,60 @@
   "type": "systemDesign",
   "unitId": "s16",
   "concepts": [
-    "design-shortener"
+    "queues"
   ],
   "difficulty": 3,
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
     },
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
-    },
-    {
-      "label": "PostgreSQL Docs: Indexes",
-      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
     }
   ],
-  "explanation": "Few links, many clicks: keep the popular ones in memory.",
+  "explanation": "Do now what the user waits for. Put the rest in a queue.",
   "payload": {
     "mode": "build",
-    "prompt": "A few popular links get most of the clicks. Add the part that makes them fast.",
+    "prompt": "Sign-up is slow because it also makes a welcome video. Add the part that lets the video wait.",
     "facts": [
-      "100 reads for every write",
-      "Redirect in under 100 ms"
+      "The user only needs to know they are in",
+      "The video can arrive in a minute"
     ],
     "nodes": [
       {
         "id": "u",
         "kind": "client",
-        "label": "Visitor"
+        "label": "New user"
       },
       {
         "id": "s",
         "kind": "server",
-        "label": "Redirect server"
+        "label": "Sign-up"
       },
       {
         "id": "s1",
-        "label": "Popular links",
+        "label": "Holds the job",
         "accepted": [
-          "cache"
+          "q"
         ],
-        "ifWrong": "Every click goes to the database, and most ask for the same 50 links.",
+        "ifWrong": "Sign-up still waits for the video.",
         "ifWrongBy": [
           {
-            "component": "queue",
-            "note": "The visitor is waiting for the page."
+            "component": "cache",
+            "note": "A new user has a new video. There is nothing to reuse."
           },
           {
-            "component": "gateway",
-            "note": "Anyone may click a short link. There is nobody to log in."
+            "component": "lb",
+            "note": "It hands over requests that wait for an answer. You want nobody to wait."
           }
         ]
       },
       {
-        "id": "db",
-        "kind": "database",
-        "label": "All links",
-        "detail": "indexed by code"
+        "id": "w",
+        "kind": "worker",
+        "label": "Video worker"
       }
     ],
     "rows": [
@@ -72,8 +67,10 @@
         "s"
       ],
       [
-        "s1",
-        "db"
+        "s1"
+      ],
+      [
+        "w"
       ]
     ],
     "links": [
@@ -86,48 +83,59 @@
         "to": "s1"
       },
       {
-        "from": "s",
-        "to": "db",
-        "dashed": true
+        "from": "s1",
+        "to": "w"
       }
     ],
     "components": [
       {
-        "id": "queue",
-        "kind": "queue",
-        "label": "Queue"
-      },
-      {
-        "id": "gateway",
-        "kind": "gateway",
-        "label": "Login check"
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
       },
       {
         "id": "cache",
         "kind": "cache",
         "label": "Cache"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
       }
     ],
     "path": [
       {
         "node": "u",
-        "note": "Opens go.to/x7f"
+        "note": "Signs up"
       },
       {
         "node": "s",
-        "note": "Needs the long address"
+        "note": "Saves the account"
       },
       {
         "node": "s1",
-        "note": "Popular one: right here"
+        "note": "\"Make a video for Ana\""
       },
       {
         "node": "s",
-        "note": "Sends the visitor on"
+        "note": "Replies in 0.2 s"
       },
       {
         "node": "u",
-        "note": "Arrives in 20 ms"
+        "note": "Is in"
+      },
+      {
+        "node": "s",
+        "note": "Meanwhile, elsewhere"
+      },
+      {
+        "node": "s1",
+        "note": "Passes the job on"
+      },
+      {
+        "node": "w",
+        "note": "Makes the video"
       }
     ]
   }

@@ -3,74 +3,124 @@
   "type": "systemDesign",
   "unitId": "s14",
   "concepts": [
-    "prompt-injection"
+    "ci"
   ],
-  "difficulty": 2,
+  "difficulty": 3,
   "basedOn": [
     {
-      "label": "OWASP: LLM Prompt Injection Prevention",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+      "label": "GitHub Docs: GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow"
     },
     {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "GitHub Docs: About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
     }
   ],
-  "explanation": "Strangers write that text, and the bot reads it. Treat every email as untrusted.",
+  "explanation": "A rule that a machine checks does not depend on anyone remembering it.",
   "payload": {
-    "mode": "find",
-    "prompt": "Your support bot reads emails from customers. Tap where a stranger could slip in fake instructions.",
+    "mode": "build",
+    "prompt": "Broken code keeps landing on main. Finish the design.",
+    "facts": [
+      "Six people and two agents push code",
+      "Nobody remembers to run the tests"
+    ],
     "nodes": [
-      {
-        "id": "m",
-        "kind": "client",
-        "label": "Email",
-        "detail": "anyone can write one"
-      },
       {
         "id": "a",
         "kind": "agent",
-        "label": "Support bot"
+        "label": "People and agents"
       },
       {
-        "id": "o",
-        "kind": "tool",
-        "label": "Order lookup"
+        "id": "p",
+        "kind": "file",
+        "label": "Pull request"
       },
       {
-        "id": "r",
-        "kind": "tool",
-        "label": "Refund tool"
+        "id": "s1",
+        "label": "Must be green",
+        "accepted": [
+          "ci"
+        ],
+        "ifWrong": "Broken code lands on main again.",
+        "ifWrongBy": [
+          {
+            "component": "n",
+            "note": "\"Please run the tests!\" Everybody agrees. Nobody does."
+          },
+          {
+            "component": "b",
+            "note": "You can go back to yesterday. The broken code still gets in."
+          }
+        ]
+      },
+      {
+        "id": "m",
+        "kind": "file",
+        "label": "main"
       }
     ],
     "rows": [
       [
-        "m"
-      ],
-      [
         "a"
       ],
       [
-        "o",
-        "r"
+        "p"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "m"
       ]
     ],
     "links": [
       {
-        "from": "m",
-        "to": "a"
+        "from": "a",
+        "to": "p"
       },
       {
-        "from": "a",
-        "to": "o"
+        "from": "p",
+        "to": "s1"
       },
       {
-        "from": "a",
-        "to": "r"
+        "from": "s1",
+        "to": "m"
       }
     ],
-    "answerNodeIds": [
-      "m"
+    "components": [
+      {
+        "id": "n",
+        "kind": "service",
+        "label": "Message to the team"
+      },
+      {
+        "id": "b",
+        "kind": "storage",
+        "label": "Backup of main"
+      },
+      {
+        "id": "ci",
+        "kind": "worker",
+        "label": "Automatic checks"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Push a change"
+      },
+      {
+        "node": "p",
+        "note": "Opens for review"
+      },
+      {
+        "node": "s1",
+        "note": "Runs 400 tests: 1 is red"
+      },
+      {
+        "node": "p",
+        "note": "Stays closed until it is fixed"
+      }
     ]
   }
 }

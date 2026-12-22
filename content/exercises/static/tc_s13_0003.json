@@ -3,77 +3,60 @@
   "type": "teachCard",
   "unitId": "s13",
   "concepts": [
-    "debugging"
+    "async"
   ],
   "language": "javascript",
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "MDN: JavaScript execution model",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
     },
     {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "MDN: Promise.all",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
     }
   ],
   "payload": {
-    "title": "How to find a bug",
-    "body": "Do not start by changing code. First make the bug happen on purpose, so you can see when it is gone.",
+    "title": "Async code",
+    "body": "A program often waits: for a file, the network, a database. A good one does something else in the meantime.",
     "steps": [
       {
-        "text": "Make it happen, then shrink it to the smallest case that still fails.",
+        "text": "Think of a cook. The soup needs 20 minutes. The cook does not stare at the pot, but cuts the salad.",
         "flow": {
           "items": [
-            "Make it happen",
-            "Make it small",
-            "Find the cause",
-            "Fix it",
-            "Keep a test"
+            "Start soup",
+            "Cut salad",
+            "Soup is ready",
+            "Serve"
           ],
           "active": 1
         }
       },
       {
-        "text": "Collect real cases and ask what they share. Here, both wrong orders used a gift card.",
-        "table": {
-          "name": "wrong orders",
-          "columns": [
-            "id",
-            "total",
-            "gift_card"
-          ],
-          "rows": [
-            [
-              "5512",
-              "99.00",
-              "yes"
-            ],
-            [
-              "5530",
-              "49.00",
-              "yes"
-            ]
-          ]
-        },
-        "highlight": [
-          0,
-          1
+        "text": "In code, await means: come back here when it is ready. Others can run while you wait.",
+        "code": [
+          "const user = await loadUser(7);",
+          "show(user.name);"
         ]
       },
       {
-        "text": "Fix the cause, not the symptom. This code only hides the error, and the bug is still there.",
+        "text": "Forget the await and you do not get the user. You get a promise: \"user will come later\".",
         "code": [
-          "try { show(user) } catch {}"
+          "const user = loadUser(7);",
+          "show(user.name);   // undefined"
         ],
         "highlight": [
           0
         ]
       },
       {
-        "text": "Watch for empty data. The average of zero items is 0 divided by 0, and the computer calls that NaN: not a number.",
+        "text": "Three things that do not need each other can start together. You wait for the slowest one, not for the sum.",
         "code": [
-          "0 / 0   // NaN"
+          "await Promise.all([a(), b(), c()]);"
         ]
+      },
+      {
+        "text": "The danger is long math. While it runs, the program cannot do anything else, and the app freezes."
       }
     ]
   }

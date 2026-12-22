@@ -1,0 +1,80 @@
+{
+  "id": "tc_s17_0003",
+  "type": "teachCard",
+  "unitId": "s17",
+  "concepts": [
+    "debugging"
+  ],
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Docs: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "payload": {
+    "title": "How to find a bug",
+    "body": "Do not start by changing code. First make the bug happen on purpose, so you can see when it is gone.",
+    "steps": [
+      {
+        "text": "Make it happen, then shrink it to the smallest case that still fails.",
+        "flow": {
+          "items": [
+            "Make it happen",
+            "Make it small",
+            "Find the cause",
+            "Fix it",
+            "Keep a test"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Collect real cases and ask what they share. Here, both wrong orders used a gift card.",
+        "table": {
+          "name": "wrong orders",
+          "columns": [
+            "id",
+            "total",
+            "gift_card"
+          ],
+          "rows": [
+            [
+              "5512",
+              "99.00",
+              "yes"
+            ],
+            [
+              "5530",
+              "49.00",
+              "yes"
+            ]
+          ]
+        },
+        "highlight": [
+          0,
+          1
+        ]
+      },
+      {
+        "text": "Fix the cause, not the symptom. This code only hides the error, and the bug is still there.",
+        "code": [
+          "try { show(user) } catch {}"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Watch for empty data. The average of zero items is 0 divided by 0, and the computer calls that NaN: not a number.",
+        "code": [
+          "0 / 0   // NaN"
+        ]
+      }
+    ]
+  }
+}

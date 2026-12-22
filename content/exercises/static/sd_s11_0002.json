@@ -3,87 +3,112 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "load-balancing"
+    "hash-maps"
   ],
-  "difficulty": 2,
+  "difficulty": 3,
   "basedOn": [
     {
-      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
-      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+      "label": "MDN: Keyed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections"
+    },
+    {
+      "label": "MIT 6.006: Hashing",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec4/"
     }
   ],
-  "explanation": "There are two servers and two balancers, but only one database. It is the single point of failure.",
+  "explanation": "\"Is it in there?\" is exactly the question a set answers quickly.",
   "payload": {
-    "mode": "find",
-    "prompt": "Tap the part that would take the whole site down if it failed.",
+    "mode": "build",
+    "prompt": "Finish the design: show \"already used\" the moment someone types a username.",
+    "facts": [
+      "2 million usernames",
+      "The answer must come at once"
+    ],
     "nodes": [
       {
-        "id": "u",
+        "id": "p",
         "kind": "client",
-        "label": "Visitors"
+        "label": "Sign-up form"
       },
       {
-        "id": "l",
-        "kind": "loadBalancer",
-        "label": "Load balancer",
-        "detail": "a pair"
-      },
-      {
-        "id": "a",
+        "id": "s",
         "kind": "server",
-        "label": "Server A"
+        "label": "Server"
       },
       {
-        "id": "b",
-        "kind": "server",
-        "label": "Server B"
-      },
-      {
-        "id": "db",
-        "kind": "database",
-        "label": "Database",
-        "detail": "only one"
+        "id": "s1",
+        "label": "Holds the names",
+        "accepted": [
+          "set"
+        ],
+        "ifWrong": "There is nothing to check the name against.",
+        "ifWrongBy": [
+          {
+            "component": "list",
+            "note": "It reads up to 2 million names for each letter you type."
+          },
+          {
+            "component": "stack",
+            "note": "A stack only shows the last name that was added."
+          }
+        ]
       }
     ],
     "rows": [
       [
-        "u"
+        "p"
       ],
       [
-        "l"
+        "s"
       ],
       [
-        "a",
-        "b"
-      ],
-      [
-        "db"
+        "s1"
       ]
     ],
     "links": [
       {
-        "from": "u",
-        "to": "l"
+        "from": "p",
+        "to": "s"
       },
       {
-        "from": "l",
-        "to": "a"
-      },
-      {
-        "from": "l",
-        "to": "b"
-      },
-      {
-        "from": "a",
-        "to": "db"
-      },
-      {
-        "from": "b",
-        "to": "db"
+        "from": "s",
+        "to": "s1"
       }
     ],
-    "answerNodeIds": [
-      "db"
+    "components": [
+      {
+        "id": "stack",
+        "kind": "queue",
+        "label": "Stack"
+      },
+      {
+        "id": "set",
+        "kind": "cache",
+        "label": "Set of names"
+      },
+      {
+        "id": "list",
+        "kind": "file",
+        "label": "Unsorted list"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Someone types \"ana\""
+      },
+      {
+        "node": "s",
+        "note": "Asks: is it in the set?"
+      },
+      {
+        "node": "s1",
+        "note": "One step: yes"
+      },
+      {
+        "node": "s",
+        "note": "Shows \"already used\""
+      }
     ]
   }
 }

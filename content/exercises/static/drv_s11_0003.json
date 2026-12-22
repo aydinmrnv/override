@@ -3,42 +3,42 @@
   "type": "driveAgent",
   "unitId": "s11",
   "concepts": [
-    "caching"
+    "hash-maps"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "MDN: Keyed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections"
     },
     {
-      "label": "MDN: HTTP caching",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+      "label": "MIT 6.006: Hashing",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec4/"
     }
   ],
-  "explanation": "Clear on change, plus an expiry in case the clearing fails.",
+  "explanation": "Build the map once, then every lookup takes about one step.",
   "payload": {
-    "task": "You changed a price. The site still shows the old one.",
+    "task": "Each message needs the name of its sender. Searching the list of 50,000 users is slow.",
     "steps": [
       {
         "agent": [
           {
             "kind": "says",
-            "text": "The cache keeps prices for 24 hours."
+            "text": "I could sort the users, buy a faster server, or build a map from id to user."
           }
         ],
         "choices": [
           {
-            "text": "Ask customers to wait a day.",
-            "reply": "They screenshot the old price and want it."
+            "text": "Sort the users by id, so the search ends a bit earlier.",
+            "reply": "Better than before. It still searches for every single message."
           },
           {
-            "text": "Clear that product from the cache when its price changes, and keep a short limit as backup.",
-            "reply": "The new price shows at once. If a clear is ever missed, it fixes itself."
+            "text": "Build the map once, then look up each sender by id.",
+            "reply": "500 messages, 500 quick lookups."
           },
           {
-            "text": "Remove the cache.",
-            "reply": "Right prices, and the database is at 95% again."
+            "text": "Get the faster server, that helps every part of the app.",
+            "reply": "Twice the price, and the same millions of steps."
           }
         ],
         "answerIndex": 1,

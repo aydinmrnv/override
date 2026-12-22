@@ -3,62 +3,69 @@
   "type": "teachCard",
   "unitId": "s12",
   "concepts": [
-    "idempotency"
+    "binary-search"
   ],
   "basedOn": [
     {
-      "label": "MDN Glossary: Idempotent",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+      "label": "NIST: Binary search",
+      "url": "https://xlinux.nist.gov/dads/HTML/binarySearch.html"
     },
     {
-      "label": "Stripe Docs: Idempotent requests",
-      "url": "https://docs.stripe.com/api/idempotent_requests"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
   "payload": {
-    "title": "Safe to do twice",
-    "body": "Networks drop. Your app sends a payment, gets no answer, and tries again. Did the first one go through?",
+    "title": "Binary search",
+    "body": "How do you find a name in a paper phone book? You open it in the middle and see which half to keep. Computers do the same.",
     "steps": [
       {
-        "text": "It may have. The server charged the card, but its answer got lost. A second try charges again.",
+        "text": "You are looking for 71 in a sorted list. Look at the middle: 40. Too small, so the left half is out.",
         "code": [
-          "POST /charge   (no reply)",
-          "POST /charge   200 OK"
-        ],
-        "highlight": [
-          0,
-          1
+          "3  12  25  40  58  71  90"
         ]
       },
       {
-        "text": "Some actions are safe to repeat: \"set the light to on\" ends the same way every time. \"Flip the light\" does not. The safe kind is called idempotent."
-      },
-      {
-        "text": "To make a payment safe, send a unique key with it. If the server has seen the key, it returns the first result and charges nothing.",
+        "text": "Middle of what is left (58, 71, 90): 71. Found in 2 steps.",
         "code": [
-          "POST /charge",
-          "Idempotency-Key: order-5512"
+          "58  71  90"
         ]
       },
       {
-        "text": "The same works for messages that arrive twice: write down each id you handled, and skip an id you already have.",
+        "text": "Every step cuts the rest in half. So even huge lists need few steps. This is O(log n).",
         "table": {
-          "name": "handled",
           "columns": [
-            "message_id"
+            "items",
+            "steps at most"
           ],
           "rows": [
             [
-              "91"
+              "1000",
+              "10"
             ],
             [
-              "92"
+              "1000000",
+              "20"
+            ],
+            [
+              "1000000000",
+              "30"
             ]
           ]
-        },
-        "highlight": [
-          0
-        ]
+        }
+      },
+      {
+        "text": "It only works if the list is sorted. Otherwise, \"too small\" does not tell you which half to drop.",
+        "flow": {
+          "items": [
+            "Sort once",
+            "Search many times"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "The same trick finds bugs: if it worked in version 1 and fails in version 100, test version 50 first."
       }
     ]
   }

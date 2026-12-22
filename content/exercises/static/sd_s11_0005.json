@@ -3,142 +3,95 @@
   "type": "systemDesign",
   "unitId": "s11",
   "concepts": [
-    "stateless"
+    "trees"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "The Twelve-Factor App: Processes",
-      "url": "https://12factor.net/processes"
+      "label": "MIT 6.006: Binary Trees",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec6/"
     },
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "Keep state in a shared place, and any server can take any request.",
+  "explanation": "beach.jpg is in Trips, and Trips is in Photos. Everything below a deleted item goes with it.",
   "payload": {
-    "mode": "build",
-    "prompt": "Add the part that lets every server see the same cart.",
-    "facts": [
-      "Any server may get any click",
-      "A restart must not empty the carts"
-    ],
+    "mode": "find",
+    "prompt": "Someone deletes the folder Photos, with everything in it. Which file is gone too? Tap it.",
     "nodes": [
       {
-        "id": "u",
-        "kind": "client",
-        "label": "Shopper"
+        "id": "r",
+        "kind": "item",
+        "label": "Documents"
       },
       {
-        "id": "l",
-        "kind": "loadBalancer",
-        "label": "Load balancer"
+        "id": "w",
+        "kind": "item",
+        "label": "Work"
       },
       {
-        "id": "a",
-        "kind": "server",
-        "label": "Server A"
+        "id": "p",
+        "kind": "item",
+        "label": "Photos"
       },
       {
-        "id": "b",
-        "kind": "server",
-        "label": "Server B"
+        "id": "t",
+        "kind": "item",
+        "label": "Trips"
       },
       {
-        "id": "s1",
-        "label": "Shared by all servers",
-        "accepted": [
-          "kv"
-        ],
-        "ifWrong": "Server B has no way to see the cart.",
-        "ifWrongBy": [
-          {
-            "component": "note",
-            "note": "Server B can't read a file on server A."
-          },
-          {
-            "component": "cdn",
-            "note": "A CDN shares the same file with everyone. A cart belongs to one person."
-          }
-        ]
+        "id": "x",
+        "kind": "file",
+        "label": "report.pdf"
+      },
+      {
+        "id": "y",
+        "kind": "file",
+        "label": "beach.jpg"
       }
     ],
     "rows": [
       [
-        "u"
+        "r"
       ],
       [
-        "l"
+        "w",
+        "p"
       ],
       [
-        "a",
-        "b"
+        "x",
+        "t"
       ],
       [
-        "s1"
+        "y"
       ]
     ],
     "links": [
       {
-        "from": "u",
-        "to": "l"
+        "from": "r",
+        "to": "w"
       },
       {
-        "from": "l",
-        "to": "a"
+        "from": "r",
+        "to": "p"
       },
       {
-        "from": "l",
-        "to": "b"
+        "from": "w",
+        "to": "x"
       },
       {
-        "from": "a",
-        "to": "s1"
+        "from": "p",
+        "to": "t"
       },
       {
-        "from": "b",
-        "to": "s1"
+        "from": "t",
+        "to": "y"
       }
     ],
-    "components": [
-      {
-        "id": "note",
-        "kind": "file",
-        "label": "File on server A"
-      },
-      {
-        "id": "cdn",
-        "kind": "cdn",
-        "label": "CDN"
-      },
-      {
-        "id": "kv",
-        "kind": "cache",
-        "label": "Shared cart store"
-      }
-    ],
-    "path": [
-      {
-        "node": "u",
-        "note": "Adds a hat"
-      },
-      {
-        "node": "l",
-        "note": "Picks A"
-      },
-      {
-        "node": "a",
-        "note": "Saves the cart outside itself"
-      },
-      {
-        "node": "s1",
-        "note": "Cart: 1 hat"
-      },
-      {
-        "node": "b",
-        "note": "Next click: finds the hat here"
-      }
+    "answerNodeIds": [
+      "y"
     ]
   }
 }

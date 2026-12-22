@@ -3,76 +3,87 @@
   "type": "systemDesign",
   "unitId": "s15",
   "concepts": [
-    "skills"
+    "load-balancing"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: How Claude remembers your project",
-      "url": "https://code.claude.com/docs/en/memory"
-    },
-    {
-      "label": "Claude Code Docs: Extend Claude with skills",
-      "url": "https://code.claude.com/docs/en/skills"
+      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
     }
   ],
-  "explanation": "It is a short fact every session needs. Steps go in skills, and must-happen actions go in hooks.",
+  "explanation": "There are two servers and two balancers, but only one database. It is the single point of failure.",
   "payload": {
     "mode": "find",
-    "prompt": "\"Prices are always whole cents.\" Tap the place for this short fact.",
+    "prompt": "Tap the part that would take the whole site down if it failed.",
     "nodes": [
       {
-        "id": "s",
-        "kind": "agent",
-        "label": "Session"
+        "id": "u",
+        "kind": "client",
+        "label": "Visitors"
       },
       {
-        "id": "c",
-        "kind": "file",
-        "label": "CLAUDE.md",
-        "detail": "facts, always loaded"
+        "id": "l",
+        "kind": "loadBalancer",
+        "label": "Load balancer",
+        "detail": "a pair"
       },
       {
-        "id": "k",
-        "kind": "file",
-        "label": "Skill",
-        "detail": "steps, on demand"
+        "id": "a",
+        "kind": "server",
+        "label": "Server A"
       },
       {
-        "id": "h",
-        "kind": "tool",
-        "label": "Hook",
-        "detail": "runs code"
+        "id": "b",
+        "kind": "server",
+        "label": "Server B"
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database",
+        "detail": "only one"
       }
     ],
     "rows": [
       [
-        "s"
+        "u"
       ],
       [
-        "c",
-        "k",
-        "h"
+        "l"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "db"
       ]
     ],
     "links": [
       {
-        "from": "s",
-        "to": "c"
+        "from": "u",
+        "to": "l"
       },
       {
-        "from": "s",
-        "to": "k",
-        "dashed": true
+        "from": "l",
+        "to": "a"
       },
       {
-        "from": "s",
-        "to": "h",
-        "dashed": true
+        "from": "l",
+        "to": "b"
+      },
+      {
+        "from": "a",
+        "to": "db"
+      },
+      {
+        "from": "b",
+        "to": "db"
       }
     ],
     "answerNodeIds": [
-      "c"
+      "db"
     ]
   }
 }

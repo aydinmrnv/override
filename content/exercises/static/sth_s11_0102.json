@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s11",
   "concepts": [
-    "load-balancing"
+    "trees"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
     }
   ],
-  "explanation": "app-3 is failing. Users don't notice, which is exactly why you should.",
+  "explanation": "120 plus 45 is 165. Add the numbers yourself when it matters.",
   "payload": {
-    "task": "What is the load balancer doing?",
+    "task": "Describe this folder.",
     "source": [
       {
         "id": "src1",
-        "text": "app-1: healthy, 50%",
+        "text": "Trips/",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "app-2: healthy, 50%",
+        "text": "  Rome/ 120 photos",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "app-3: failing, 0%",
+        "text": "  Oslo/ 45 photos",
         "role": "source",
         "break": true
       }
@@ -37,36 +37,38 @@
     "answer": [
       {
         "id": "a1",
-        "text": "Two servers share the traffic.",
+        "text": "Trips has two folders.",
         "role": "ai",
         "supportedBy": [
           "src1",
-          "src2"
+          "src2",
+          "src3"
         ]
       },
       {
         "id": "a2",
-        "text": "All three are healthy.",
+        "text": "Rome has the most photos.",
         "role": "ai",
-        "supportedBy": []
+        "supportedBy": [
+          "src2",
+          "src3"
+        ]
       },
       {
         "id": "a3",
-        "text": "app-3 gets no requests.",
+        "text": "There are 175 photos in total.",
         "role": "ai",
-        "supportedBy": [
-          "src3"
-        ]
+        "supportedBy": []
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a2"
+      "a3"
     ],
-    "hallucinationType": "unsupported-by-source",
+    "hallucinationType": "math-error",
     "ai": {
-      "claim": "Full team on the field.",
-      "caughtLine": "One of them is on the bench."
+      "claim": "175 beautiful memories.",
+      "caughtLine": "165. I counted ten that do not exist."
     }
   }
 }

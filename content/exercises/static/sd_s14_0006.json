@@ -3,75 +3,70 @@
   "type": "systemDesign",
   "unitId": "s14",
   "concepts": [
-    "dependencies"
+    "releases"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
-    },
-    {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
     }
   ],
-  "explanation": "The new owner shipped a bad version, and your build picked it up. Pin versions and read what updates.",
+  "explanation": "Errors are 50 times higher than in the old version. The other two are fine, and that does not make up for it.",
   "payload": {
     "mode": "find",
-    "prompt": "Your app was hacked, but your own code has no problem. Use the notes and tap where the attack came in.",
+    "prompt": "It is out to 1% of users. Tap the number that tells you to stop.",
     "nodes": [
       {
-        "id": "y",
-        "kind": "file",
-        "label": "Your code",
-        "detail": "reviewed"
+        "id": "r",
+        "kind": "server",
+        "label": "New version"
       },
       {
-        "id": "p",
-        "kind": "service",
-        "label": "214 packages",
-        "detail": "1 changed owner"
+        "id": "a",
+        "kind": "file",
+        "label": "Errors",
+        "detail": "old 0.1%, new 5%"
       },
       {
         "id": "b",
-        "kind": "tool",
-        "label": "Build"
+        "kind": "file",
+        "label": "Speed",
+        "detail": "old 80 ms, new 78 ms"
       },
       {
-        "id": "l",
-        "kind": "server",
-        "label": "Live app"
+        "id": "c",
+        "kind": "file",
+        "label": "Visitors",
+        "detail": "same as yesterday"
       }
     ],
     "rows": [
       [
-        "y",
-        "p"
+        "r"
       ],
       [
-        "b"
-      ],
-      [
-        "l"
+        "a",
+        "b",
+        "c"
       ]
     ],
     "links": [
       {
-        "from": "y",
+        "from": "r",
+        "to": "a"
+      },
+      {
+        "from": "r",
         "to": "b"
       },
       {
-        "from": "p",
-        "to": "b"
-      },
-      {
-        "from": "b",
-        "to": "l"
+        "from": "r",
+        "to": "c"
       }
     ],
     "answerNodeIds": [
-      "p"
+      "a"
     ]
   }
 }

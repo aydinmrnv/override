@@ -3,136 +3,75 @@
   "type": "systemDesign",
   "unitId": "s16",
   "concepts": [
-    "design-shortener"
+    "queues"
   ],
-  "difficulty": 3,
+  "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
     }
   ],
-  "explanation": "The visitor is gone in milliseconds. The counting happens behind them.",
+  "explanation": "The line is long because one worker can't keep up. More workers, shorter line.",
   "payload": {
-    "mode": "build",
-    "prompt": "You want to count every click without slowing down the visitor. Add the missing part.",
-    "facts": [
-      "A count may be a minute late",
-      "Redirects must stay fast"
-    ],
+    "mode": "find",
+    "prompt": "Receipts arrive 3 hours late because the queue is long. Tap the part you need more of.",
     "nodes": [
-      {
-        "id": "u",
-        "kind": "client",
-        "label": "Visitor"
-      },
       {
         "id": "s",
         "kind": "server",
-        "label": "Redirect server"
+        "label": "Shop",
+        "detail": "20% busy"
       },
       {
-        "id": "s1",
-        "label": "Clicks to count",
-        "accepted": [
-          "queue"
-        ],
-        "ifWrong": "Each click waits until the count is saved.",
-        "ifWrongBy": [
-          {
-            "component": "cdn",
-            "note": "It would answer without telling you. No count at all."
-          },
-          {
-            "component": "lb",
-            "note": "It spreads clicks. It does not write them down for later."
-          }
-        ]
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue",
+        "detail": "40,000 jobs waiting"
       },
       {
         "id": "w",
         "kind": "worker",
-        "label": "Counter"
+        "label": "Email worker",
+        "detail": "1, always busy"
       },
       {
-        "id": "db",
-        "kind": "database",
-        "label": "Click totals"
+        "id": "m",
+        "kind": "service",
+        "label": "Mail service",
+        "detail": "fine"
       }
     ],
     "rows": [
       [
-        "u"
-      ],
-      [
         "s"
       ],
       [
-        "s1"
+        "q"
       ],
       [
         "w"
       ],
       [
-        "db"
+        "m"
       ]
     ],
     "links": [
       {
-        "from": "u",
-        "to": "s"
-      },
-      {
         "from": "s",
-        "to": "s1"
+        "to": "q"
       },
       {
-        "from": "s1",
+        "from": "q",
         "to": "w"
       },
       {
         "from": "w",
-        "to": "db"
+        "to": "m"
       }
     ],
-    "components": [
-      {
-        "id": "cdn",
-        "kind": "cdn",
-        "label": "CDN"
-      },
-      {
-        "id": "queue",
-        "kind": "queue",
-        "label": "Queue"
-      },
-      {
-        "id": "lb",
-        "kind": "loadBalancer",
-        "label": "Load balancer"
-      }
-    ],
-    "path": [
-      {
-        "node": "u",
-        "note": "Clicks"
-      },
-      {
-        "node": "s",
-        "note": "Redirects at once"
-      },
-      {
-        "node": "s1",
-        "note": "\"One click on x7f\""
-      },
-      {
-        "node": "w",
-        "note": "Adds up 500 clicks"
-      },
-      {
-        "node": "db",
-        "note": "Saves once, not 500 times"
-      }
+    "answerNodeIds": [
+      "w"
     ]
   }
 }

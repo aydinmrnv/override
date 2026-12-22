@@ -1,0 +1,48 @@
+{
+  "id": "ttp_s16_0004",
+  "type": "tapThePart",
+  "unitId": "s16",
+  "concepts": [
+    "rate-limits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+    }
+  ],
+  "explanation": "It says what happened and when to come back. A polite client will wait.",
+  "payload": {
+    "prompt": "A caller sends too many requests. Tap the answer that tells them what to do.",
+    "spans": [
+      {
+        "id": "s1",
+        "text": "500 Server Error",
+        "role": "source"
+      },
+      {
+        "id": "s2",
+        "text": "No answer at all",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s3",
+        "text": "429 Too Many Requests, Retry-After: 30",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "s4",
+        "text": "200 OK, with an empty list",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answerSpanIds": [
+      "s3"
+    ],
+    "allowsMultiple": false
+  }
+}

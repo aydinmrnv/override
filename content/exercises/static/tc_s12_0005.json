@@ -3,45 +3,74 @@
   "type": "teachCard",
   "unitId": "s12",
   "concepts": [
-    "rate-limits"
+    "memoization"
   ],
+  "language": "javascript",
   "basedOn": [
     {
-      "label": "Azure Architecture: Throttling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+      "label": "NIST: Memoization",
+      "url": "https://xlinux.nist.gov/dads/HTML/memoize.html"
     },
     {
-      "label": "MDN: HTTP response status codes",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
   "payload": {
-    "title": "Limit each caller",
-    "body": "Your API is shared by everyone. One script that sends thousands of requests can slow it down for all the others.",
+    "title": "Remember the answer",
+    "body": "The fastest work is the work you skip. If you need the same answer again, keep it.",
     "steps": [
       {
-        "text": "A rate limiter counts the requests of each caller. Above the limit, it says no.",
-        "flow": {
-          "items": [
-            "Caller",
-            "Rate limiter",
-            "API"
-          ],
-          "active": 1
-        }
-      },
-      {
-        "text": "It answers with status 429 and says when to come back.",
+        "text": "This function is slow, and it is called with the same city again and again.",
         "code": [
-          "429 Too Many Requests",
-          "Retry-After: 30"
+          "getWeather(\"Oslo\");  // 800 ms",
+          "getWeather(\"Oslo\");  // 800 ms",
+          "getWeather(\"Rome\");  // 800 ms"
         ]
       },
       {
-        "text": "With several servers, keep the count in a shared store. Otherwise each server counts on its own."
+        "text": "Keep a map of the answers you already have. This is called memoization.",
+        "code": [
+          "if (known.has(city)) {",
+          "  return known.get(city);",
+          "}"
+        ],
+        "highlight": [
+          1
+        ]
       },
       {
-        "text": "If each call costs you money, such as a paid AI service, also set a limit per day and a total budget."
+        "text": "Now only the first call is slow.",
+        "table": {
+          "columns": [
+            "call",
+            "time"
+          ],
+          "rows": [
+            [
+              "Oslo",
+              "800 ms"
+            ],
+            [
+              "Oslo",
+              "0 ms"
+            ],
+            [
+              "Rome",
+              "800 ms"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "It is only safe if the same question always has the same answer. For weather, the answer gets old, so throw it away after some minutes.",
+        "note": {
+          "label": "Ask yourself",
+          "text": "Can this answer change? Who tells us when it does?"
+        }
+      },
+      {
+        "text": "Look for the same waste in loops: move work that never changes out of the loop."
       }
     ]
   }

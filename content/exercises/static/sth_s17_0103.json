@@ -1,0 +1,71 @@
+{
+  "id": "sth_s17_0103",
+  "type": "spotHallucination",
+  "unitId": "s17",
+  "concepts": [
+    "debugging"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "The whole user is undefined, not only the name. An empty name would show up as blank text.",
+  "payload": {
+    "task": "What does this error say?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "TypeError: cannot read \"name\" of undefined",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "at showUser (profile.js:12)",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "at main (app.js:3)",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "It failed in profile.js.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "It happened on line 12.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The user's name is empty.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Someone forgot to type a name.",
+      "caughtLine": "There was no user at all."
+    }
+  }
+}

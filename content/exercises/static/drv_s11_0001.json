@@ -3,42 +3,50 @@
   "type": "driveAgent",
   "unitId": "s11",
   "concepts": [
-    "load-balancing"
+    "lists"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "The Twelve-Factor App: Processes",
-      "url": "https://12factor.net/processes"
+      "label": "MDN: Indexed collections",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
+    },
+    {
+      "label": "NIST: Dictionary of Algorithms and Data Structures",
+      "url": "https://xlinux.nist.gov/dads/"
     }
   ],
-  "explanation": "With several servers, nothing important may live on just one of them.",
+  "explanation": "Adding at the front moves everything else. Adding at the end moves nothing.",
   "payload": {
-    "task": "You want to go from one server to three.",
+    "task": "Your chat app shows the newest message at the top.",
     "steps": [
       {
         "agent": [
           {
+            "kind": "output",
+            "text": "messages.unshift(newMessage);"
+          },
+          {
             "kind": "says",
-            "text": "Uploaded photos are saved in a folder on the server. OK?"
+            "text": "unshift adds the message at the front of the list."
           }
         ],
+        "question": "The list has 200,000 messages and typing feels slow. What do you ask for?",
         "choices": [
           {
-            "text": "No. Put them in shared storage that all servers can reach.",
-            "reply": "Any server can show any photo."
+            "text": "Keep it, adding one message is only one line of code.",
+            "reply": "One line, and 200,000 messages move over each time."
           },
           {
-            "text": "Sure, it works today.",
-            "reply": "A photo lands on server A. Two out of three visits do not find it."
+            "text": "Delete the old messages so the list stays short enough.",
+            "reply": "People scroll up and their history is gone."
           },
           {
-            "text": "Copy the folder to all three every night.",
-            "reply": "Until tonight, two servers show a broken image."
+            "text": "Add at the end, and show the list in reverse.",
+            "reply": "Nothing has to move. Typing is smooth again."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "answerIndex": 2
       }
     ]
   }

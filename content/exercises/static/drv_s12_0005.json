@@ -3,46 +3,50 @@
   "type": "driveAgent",
   "unitId": "s12",
   "concepts": [
-    "rate-limits"
+    "sorting"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Throttling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
+      "label": "MDN: Array sort",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
     },
     {
-      "label": "MDN: HTTP response status codes",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+      "label": "MIT 6.006: Introduction to Algorithms, lecture notes",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/"
     }
   ],
-  "explanation": "If a call costs you money, someone else can spend it. Set a cap.",
+  "explanation": "As text, \"9\" beats \"1\", whatever comes after it. Compare numbers as numbers.",
   "payload": {
-    "task": "Your app calls a paid AI service. Each call costs money.",
+    "task": "The scoreboard looks wrong.",
     "steps": [
       {
         "agent": [
           {
+            "kind": "output",
+            "text": "1. Ana   950\n2. Ben   87\n3. Cleo  1200"
+          },
+          {
             "kind": "says",
-            "text": "I added an \"Explain this\" button. It is public, no login."
+            "text": "Sorted by score, highest first."
           }
         ],
+        "question": "What do you think happened?",
         "choices": [
           {
-            "text": "Limit it per user and per day, and stop everything at a total budget.",
-            "reply": "The worst night costs what you decided."
+            "text": "The scores were compared as text, not as numbers.",
+            "reply": "950, 87, 1200: sorted by the first digit. With numbers, Cleo wins."
           },
           {
-            "text": "Hide the button.",
-            "reply": "The address behind it still works."
+            "text": "Cleo joined later, so she has to be at the bottom.",
+            "reply": "The board should only care about points."
           },
           {
-            "text": "Great. The more people use it, the better. We can look at the cost at the end of the month.",
-            "reply": "Someone finds it overnight. The bill is $4,000."
+            "text": "The sort stopped too early because the list is long.",
+            "reply": "There are 3 players."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "answerIndex": 0
       }
     ]
   }
