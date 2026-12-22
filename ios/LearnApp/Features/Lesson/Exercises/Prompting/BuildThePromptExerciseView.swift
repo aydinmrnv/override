@@ -22,7 +22,7 @@ struct BuildThePromptExerciseView: ExerciseView {
     var body: some View {
         ExerciseScaffold(
             prompt: Text("Build a prompt for this goal."),
-            canCheck: !placements.isEmpty,
+            canCheck: payload.isReady(placements),
             isAnswered: result != nil,
             onCheck: check
         ) {
@@ -38,7 +38,8 @@ struct BuildThePromptExerciseView: ExerciseView {
                     PickerRow(
                         text: slot.label,
                         choiceLabel: placements[slot.id].flatMap(payload.chip(id:))?.text,
-                        placeholder: slot.required ? Text("Choose") : Text("Optional"),
+                        isRequired: slot.required,
+                        isGraded: result != nil,
                         outcome: outcome(of: slot)
                     ) {
                         ForEach(payload.chips) { chip in
@@ -57,7 +58,6 @@ struct BuildThePromptExerciseView: ExerciseView {
                     TextPanel(kind: .ai, text: output, title: Text("What this prompt got"))
                 }
             }
-            .disabled(result != nil)
         }
         .haptic(.selection, trigger: placements)
         .haptic(.success, trigger: result?.isCorrect == true)
@@ -83,7 +83,7 @@ struct BuildThePromptExerciseView: ExerciseView {
     }
 
     private func check() {
-        guard result == nil else { return }
+        guard result == nil, payload.isReady(placements) else { return }
         let graded = grade(item, placements: placements)
         result = graded
         onAnswer(graded)

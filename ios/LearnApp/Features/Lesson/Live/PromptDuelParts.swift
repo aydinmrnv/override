@@ -23,17 +23,21 @@ struct PromptDuelAttempt {
     }
 }
 
-/// Goal card (S26): the goal, the source if any (collapsed), and the checks the answer must pass.
+/// Goal card (S26), the same one as in the other prompting exercises, then the source if any
+/// (collapsed) and the checks the answer must pass.
 struct PromptDuelGoalCard: View {
     let goal: PromptDuelGoal
     @State private var showsSource = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("Goal: \(goal.goal)")
-                .font(LearnFont.headline)
-                .foregroundStyle(LearnColor.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
+            TextPanel(kind: .prompt, text: goal.goal, title: Text("Goal"))
+            details
+        }
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
             if let source = goal.source, !source.isEmpty {
                 DisclosureGroup(isExpanded: $showsSource) {
                     Text(verbatim: source.joinedText)

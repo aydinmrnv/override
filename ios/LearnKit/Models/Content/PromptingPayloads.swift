@@ -191,6 +191,12 @@ public struct BuildThePromptPayload: ExercisePayload {
     }
 
     public func chip(id: String) -> Chip? { chips.first { $0.id == id } }
+
+    /// Every required slot holds a chip, so the answer is ready to check.
+    /// - Parameter placements: slot id to chip id.
+    public func isReady(_ placements: [String: String]) -> Bool {
+        !placements.isEmpty && slots.filter(\.required).allSatisfy { placements[$0.id] != nil }
+    }
 }
 
 /// A real recorded model response.
