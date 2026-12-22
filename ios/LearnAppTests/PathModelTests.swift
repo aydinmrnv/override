@@ -157,3 +157,22 @@ struct PathNodeCardTests {
         }
     }
 }
+
+@MainActor
+struct PathRowTests {
+    @Test func rowsFollowThePathOrder() {
+        let rows = PathRow.rows(for: model())
+        #expect(rows.prefix(6).map(\.id) == ["u01", "u01-l01", "u01-l02", "u01-l03", "u01-cp", "u01-boss"])
+        #expect(Set(rows.map(\.id)).count == rows.count)
+        #expect(!rows.contains { $0.kind == .allDone })
+        let done = model(completed: ["u01-l01", "u01-l02", "u01-l03", "u02-l01", "u02-l02"])
+        #expect(PathRow.rows(for: done).last?.kind == .allDone)
+    }
+
+    /// SwiftUI can build a lazy stack's rows on a background thread (issue #361).
+    @Test func rowViewsCanBeBuiltOffTheMainThread() async {
+        let rows = PathRow.rows(for: model())
+        let ids = await Task.detached { rows.map(PathRowView.init(row:)).map(\.row.id) }.value
+        #expect(ids == rows.map(\.id))
+    }
+}
