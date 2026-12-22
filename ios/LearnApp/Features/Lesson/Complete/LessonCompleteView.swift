@@ -15,6 +15,7 @@ struct LessonCompleteView: View {
     @State private var displayedXP: Double = 0
     @State private var displayedStreak: Double = 0
     @State private var displayedGoal: Double = 0
+    @State private var isTodayFilled = false
     @State private var isCelebrating = false
     /// Set by a tap during the celebration. The counting views take it as their identity, so
     /// flipping it drops the running count-up and shows the final numbers at once.
@@ -91,8 +92,19 @@ struct LessonCompleteView: View {
     }
 
     /// Streak row (S29, item 3). Only shown when this lesson grew the streak; the flame counts
-    /// from the old value to the new one, but never shows 0 days.
+    /// from the old value to the new one, but never shows 0 days, and today fills in on the week.
     private func streakRow(_ streak: LessonCompleteSummary.StreakChange) -> some View {
+        VStack(spacing: Spacing.sm) {
+            streakCount(streak)
+            if let week = summary.week {
+                StreakWeekRow(week: week, isTodayFilled: isTodayFilled)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .learnCard()
+    }
+
+    private func streakCount(_ streak: LessonCompleteSummary.StreakChange) -> some View {
         HStack(spacing: Spacing.xs) {
             Image(systemName: "flame.fill")
                 .foregroundStyle(LearnColor.celebration)
@@ -142,11 +154,16 @@ struct LessonCompleteView: View {
             displayedXP = finalXP
             displayedStreak = finalStreak
             displayedGoal = finalGoal
+            isTodayFilled = true
         } else {
             withAnimation(.easeOut(duration: CelebrationTiming.xpCount)) {
                 displayedXP = finalXP
                 displayedStreak = finalStreak
                 displayedGoal = finalGoal
+            }
+            // Lands with the end of the count.
+            withAnimation(.spring(duration: Motion.quick * 2, bounce: 0.4).delay(CelebrationTiming.todayDelay)) {
+                isTodayFilled = true
             }
         }
         AccessibilityNotification.Announcement(announcement).post()
@@ -160,6 +177,7 @@ struct LessonCompleteView: View {
         withTransaction(transaction) {
             isCelebrating = false
             isSkipped = true
+            isTodayFilled = true
             displayedXP = Double(summary.xp.total)
             displayedStreak = Double(summary.streak?.to ?? 0)
             displayedGoal = summary.goal?.fraction ?? 0
@@ -226,6 +244,7 @@ enum LessonCompletePreview {
         heartsLeft: 5,
         isReplay: false,
         streak: .init(from: 7, to: 8),
+        week: week(streakDays: 8),
         goal: DailyGoal(lessonsPerDay: 2).progress(lessonsDone: 2)
     )
 
@@ -239,6 +258,11 @@ enum LessonCompletePreview {
         goal: DailyGoal(lessonsPerDay: 3).progress(lessonsDone: 1)
     )
 
+    private static func week(streakDays: Int) -> StreakWeek {
+        let today = LocalDay(year: 2026, month: 12, day: 22)
+        return StreakWeek(streak: Streak(current: streakDays, longest: streakDays, lastActiveDay: today), goalDays: [], today: today)
+    }
+
     /// The last lesson of a unit, on the first day of a streak.
     static let unit = LessonCompleteSummary(
         xp: XPRules.lesson(exerciseXP: [10, 10, 0, 10], mistakes: 1, isReplay: false),
@@ -248,6 +272,7 @@ enum LessonCompletePreview {
         heartsLeft: 4,
         isReplay: false,
         streak: .init(from: 0, to: 1),
+        week: week(streakDays: 1),
         goal: DailyGoal(lessonsPerDay: 1).progress(lessonsDone: 1),
         completedUnit: 3
     )

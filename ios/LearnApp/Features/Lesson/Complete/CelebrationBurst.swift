@@ -89,6 +89,8 @@ nonisolated enum CelebrationTiming {
     static let fade: Double = 0.4
     /// XP ticking up from 0.
     static let xpCount: Double = 1.2
+    /// When today fills in on the week.
+    static let todayDelay: Double = 0.9
     /// Between one stat tile and the next coming in.
     static let tileStagger: Double = 0.08
     /// When the celebration is over and a tap no longer means "skip".

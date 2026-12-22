@@ -60,6 +60,23 @@ private func playedSession(_ answers: [Bool], mode: LessonSession.Mode = .lesson
     return session
 }
 
+struct LessonCompleteWeekTests {
+    private func withWeek(streak: LessonCompleteSummary.StreakChange?) -> LessonCompleteSummary {
+        let today = LocalDay(year: 2026, month: 12, day: 22)
+        return LessonCompleteSummary(
+            xp: XPRules.lesson(exerciseXP: [10], mistakes: 0, isReplay: false),
+            correctCount: 1, answerCount: 1, duration: 60, heartsLeft: 5, isReplay: false, streak: streak,
+            week: StreakWeek(streak: Streak(current: 2, longest: 2, lastActiveDay: today), goalDays: [], today: today)
+        )
+    }
+
+    @Test func theWeekShowsOnlyWhenTheStreakGrew() {
+        #expect(withWeek(streak: .init(from: 1, to: 2)).week?.days.last?.status == .done)
+        #expect(withWeek(streak: .init(from: 2, to: 2)).week == nil)
+        #expect(withWeek(streak: nil).week == nil)
+    }
+}
+
 struct LessonCompleteAccuracyTests {
     @Test func allRightIsOneHundred() {
         #expect(summary(correct: 6, of: 6).accuracyPercent == 100)
