@@ -121,7 +121,10 @@ final class AccessibilityAuditTests: XCTestCase {
     private func runHandsOn(largestText: Bool) {
         let size = largestText ? "largest text" : "default text"
         for name in ["build", "trace", "find", "pack", "memory", "drive", "query", "hallucination", "buildPrompt", "pickPrompt", "codeReview"] {
-            let app = launch(["-UITestExercise", name], largestText: largestText)
+            // The wrong build plays four stops. At the normal pace that is over in about 4 seconds,
+            // which a busy CI machine can miss.
+            let pace = name == "build" ? ["-UITestRunPace", "4"] : []
+            let app = launch(["-UITestExercise", name] + pace, largestText: largestText)
             XCTAssertTrue(app.scrollViews.firstMatch.waitForExistence(timeout: 10))
             audit(app, screen: "Exercise \(name), \(size)")
             keepScreenshot(app, name: "\(name)-\(largestText ? "largest" : "default")")
@@ -135,10 +138,11 @@ final class AccessibilityAuditTests: XCTestCase {
                 app.buttons["Load balancer"].firstMatch.tap()
                 app.buttons["Queue"].firstMatch.tap()
                 keepScreenshot(app, name: "build-filled")
+                XCTAssertTrue(app.buttons["Run it"].isEnabled, "Both parts should be placed")
                 app.buttons["Run it"].tap()
-                XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5))
+                XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5), "The run did not start, or was over already")
                 keepScreenshot(app, name: "build-running")
-                XCTAssertTrue(app.buttons["Skip"].waitForNonExistence(timeout: 15))
+                XCTAssertTrue(app.buttons["Skip"].waitForNonExistence(timeout: 30))
                 keepScreenshot(app, name: "build-failed-run")
             }
             if name == "trace", !largestText {
