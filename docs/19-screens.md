@@ -269,13 +269,13 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **A11y:** popover gets focus on open; Start is the last element.
 
 ### S10. Streak detail
-- **View:** `StreakDetailSheet` (medium detent). Entry: streak pill, Profile streak card.
-- **Layout:** big number "{streak} day streak", line "Longest: {longest}", this week as 7 day dots (done, frozen, missed, today), freezes "Streak freezes: {n}" with explanation, next milestone "Next milestone: 30 days".
+- **View:** `StreakDetailSheet` (medium, can expand to large). Entry: streak pill, Profile streak card.
+- **Layout:** big number "{streak} day streak", line "Longest: {longest}", the last 7 days as dots (done, frozen, missed, today), freezes "Streak freezes: {n}" with explanation, next milestone "Next milestone: 30 days".
 - **Copy (freezes):** free: "You earn a freeze at 7 and 30 days. A freeze saves your streak on a missed day."; paid: "You get 2 freezes every month. They're used automatically."
 - **A11y:** each day dot reads "Monday, done" / "Tuesday, frozen".
 
 ### S11. Hearts info
-- **View:** `HeartsSheet` (medium). Entry: hearts pill.
+- **View:** `HeartsSheet` (medium, can expand to large). Entry: hearts pill.
 - **Layout (free):** 5 heart glyphs filled to the current count, "Next heart in {mm:ss}" (live countdown), "You lose a heart for each wrong answer. One comes back every 4 hours.", `PrimaryButton` "Get unlimited hearts" (paywall, trigger `hearts`), text button "Practice without hearts" (only if a completed lesson exists; opens the most recent completed lesson as replay).
 - **Layout (paid):** infinity glyph, "Unlimited hearts. Mistakes are free." No buttons.
 - **Full hearts (free):** "All 5 hearts ready." No countdown.

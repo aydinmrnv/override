@@ -506,6 +506,34 @@ final class AccessibilityAuditTests: XCTestCase {
         app.terminate()
     }
 
+    /// Opens the streak and hearts sheets from their pills, audits them, and keeps screenshots.
+    private func runStatSheets(largestText: Bool) {
+        let size = largestText ? "largest text" : "default text"
+        let suffix = largestText ? "largest" : "default"
+        let app = launch(["-UITestSkipOnboarding"], largestText: largestText)
+        for (pill, name) in [("day streak", "streak"), ("heart", "hearts")] {
+            let button = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", pill)).firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 10), "The \(name) pill is not a button")
+            button.tap()
+            let close = app.buttons["Close"]
+            XCTAssertTrue(close.waitForExistence(timeout: 5))
+            keepScreenshot(app, name: "\(name)-sheet-\(suffix)")
+            if !largestText {
+                // iOS draws a half height sheet at 96% of its size, which the audit reports as
+                // clipped text. Pull it up to full height, like a learner can, and audit that.
+                let top = close.frame.minY
+                app.swipeUp()
+                keepScreenshot(app, name: "\(name)-sheet-full-\(suffix)")
+                XCTAssertLessThan(close.frame.minY, top, "The \(name) sheet did not open to full height")
+            }
+            audit(app, screen: "\(name) sheet, \(size)")
+            for _ in 0..<5 where !close.isHittable { app.swipeUp() }
+            close.tap()
+            XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+        }
+        app.terminate()
+    }
+
     /// Scrolls the path until a node whose label contains `label` is clear of the bars, and taps it.
     private func tapPathNode(_ app: XCUIApplication, label: String) -> Bool {
         let node = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
@@ -536,6 +564,14 @@ final class AccessibilityAuditTests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    func testStatSheetsDefaultTextSize() {
+        runStatSheets(largestText: false)
+    }
+
+    func testStatSheetsLargestTextSize() {
+        runStatSheets(largestText: true)
     }
 
     func testPathCardsDefaultTextSize() {

@@ -11,7 +11,9 @@ import SwiftUI
 struct PathStatsBar: View {
     static let offlineMessage: LocalizedStringResource = "You're offline. Lessons still work, and your progress saves on this device."
 
+    let onStreak: () -> Void
     let onSparks: () -> Void
+    let onHearts: () -> Void
 
     @Environment(HeartsStore.self) private var heartsStore: HeartsStore?
     @Environment(SparksStore.self) private var sparksStore: SparksStore?
@@ -49,49 +51,66 @@ struct PathStatsBar: View {
     @ViewBuilder
     private var pills: some View {
         let streak = progressStore?.streakDays ?? 0
-        StatPill(.streak, value: streak, accessibilityLabel: Text("\(streak) day streak"))
-        let sparks = sparksStore?.balance ?? 0
-        // Opens the Spark store (S41).
-        Button(action: onSparks) {
-            StatPill(
-                .sparks,
-                value: sparks,
-                accessibilityLabel: Text("\(sparks) \(Brand.currencyName(for: sparks))")
-            )
-            .frame(minHeight: Size.minTouchTarget)
-            .contentShape(Rectangle())
+        // Opens the streak sheet (S10).
+        pillButton(Text("\(streak) day streak"), hint: Text("Shows your streak"), action: onStreak) {
+            StatPill(.streak, value: streak, accessibilityLabel: Text("\(streak) day streak"))
         }
-        .buttonStyle(.plain)
-        .accessibilityHint(Text("Opens the \(Brand.currencyName) store"))
+        let sparks = sparksStore?.balance ?? 0
+        let sparksLabel = Text("\(sparks) \(Brand.currencyName(for: sparks))")
+        // Opens the Spark store (S41).
+        pillButton(sparksLabel, hint: Text("Opens the \(Brand.currencyName) store"), action: onSparks) {
+            StatPill(.sparks, value: sparks, accessibilityLabel: sparksLabel)
+        }
+        // Opens the hearts sheet (S11).
         if heartsStore?.hasUnlimitedHearts == true {
             // Paid learners (docs/08-monetization.md).
-            StatPill(unlimited: .hearts, accessibilityLabel: Text("Unlimited hearts"))
+            pillButton(Text("Unlimited hearts"), hint: Text("Shows your hearts"), action: onHearts) {
+                StatPill(unlimited: .hearts, accessibilityLabel: Text("Unlimited hearts"))
+            }
         } else {
             // Refreshes each minute so refilled hearts show up.
             TimelineView(.everyMinute) { _ in
                 let hearts = heartsStore?.available ?? Hearts.maximum
-                StatPill(.hearts, value: hearts, accessibilityLabel: Text("\(hearts) hearts"))
+                pillButton(Text("\(hearts) hearts"), hint: Text("Shows your hearts"), action: onHearts) {
+                    StatPill(.hearts, value: hearts, accessibilityLabel: Text("\(hearts) hearts"))
+                }
             }
         }
+    }
+
+    private func pillButton(
+        _ label: Text,
+        hint: Text,
+        action: @escaping () -> Void,
+        @ViewBuilder pill: () -> some View
+    ) -> some View {
+        Button(action: action) {
+            pill()
+                .frame(minHeight: Size.minTouchTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityHint(hint)
     }
 }
 
 #Preview("Light, offline") {
-    PathStatsBar(onSparks: {})
+    PathStatsBar(onStreak: {}, onSparks: {}, onHearts: {})
         .environment(HeartsStore(defaults: UserDefaults()))
         .environment(ProgressStore.preview())
         .environment(NetworkMonitor(isOnline: false))
 }
 
 #Preview("Dark, paid") {
-    PathStatsBar(onSparks: {})
+    PathStatsBar(onStreak: {}, onSparks: {}, onHearts: {})
         .environment(HeartsStore(defaults: UserDefaults(), hasUnlimitedHearts: true))
         .environment(ProgressStore.preview())
         .preferredColorScheme(.dark)
 }
 
 #Preview("Largest Dynamic Type, offline") {
-    PathStatsBar(onSparks: {})
+    PathStatsBar(onStreak: {}, onSparks: {}, onHearts: {})
         .environment(ProgressStore.preview())
         .environment(NetworkMonitor(isOnline: false))
         .dynamicTypeSize(.accessibility5)

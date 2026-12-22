@@ -40,6 +40,8 @@ final class ProgressStore {
     /// Days with at least one finished lesson, for the streak calendar on Profile.
     private(set) var practiceDays: Set<LocalDay> = []
     private(set) var totalXP = 0
+    /// Lessons done on each day, for the streak sheet's week.
+    private var lessonsByDay: [String: Int] = [:]
     /// Lessons finished at least once, passed checkpoints, and lessons marked by a test out.
     private(set) var completedLessonIds: Set<String> = []
     /// The most recent completed lesson (never a checkpoint), for "Practice without hearts".
@@ -102,6 +104,12 @@ final class ProgressStore {
 
     /// The streak length today: 0 when a missed day is not covered by freezes.
     var streakDays: Int { streak.length(on: today) }
+
+    /// The last 7 days, for the streak sheet (S10).
+    var streakWeek: StreakWeek {
+        let goalDays = lessonsByDay.filter { dailyGoal.progress(lessonsDone: $0.value).isMet }.keys
+        return StreakWeek(streak: streak, goalDays: Set(goalDays.compactMap { LocalDay($0) }), today: today)
+    }
 
     var goalProgress: DailyGoal.DayProgress { dailyGoal.progress(lessonsDone: lessonsToday) }
 
@@ -338,7 +346,8 @@ final class ProgressStore {
         let completions = (try? context.fetch(FetchDescriptor<LessonCompletionRecord>(
             sortBy: [SortDescriptor(\.completedAt)]
         ))) ?? []
-        lessonsToday = completions.filter { $0.day == todayKey }.count
+        lessonsByDay = completions.reduce(into: [:]) { $0[$1.day, default: 0] += 1 }
+        lessonsToday = lessonsByDay[todayKey] ?? 0
         practiceDays = Set(Set(completions.map(\.day)).compactMap { LocalDay($0) })
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone()
