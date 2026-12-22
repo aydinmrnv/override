@@ -177,6 +177,14 @@ enum HandsOnPreviewData {
         )
     )
 
+    /// A lesson that holds only `exercise`.
+    static func lesson(with exercise: Exercise) -> Lesson {
+        Lesson(
+            id: "preview_\(exercise.id)", unitId: "s01", title: "Preview", step: .learnByHand,
+            estimatedMinutes: 1, exercises: [.staticExercise(id: exercise.id)]
+        )
+    }
+
     /// Items the UI tests open on their own with `-UITestExercise <name>`.
     static func exercise(named name: String) -> Exercise? {
         switch name {

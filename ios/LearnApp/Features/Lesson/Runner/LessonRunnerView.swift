@@ -33,6 +33,8 @@ struct LessonRunnerView: View {
     /// Set when this lesson reached a streak milestone: S46 shows after Continue.
     @State private var milestone: Streak.Growth?
     @State private var showsMilestone = false
+    /// Height of the step area, to cap the result banner.
+    @State private var stepHeight: CGFloat = .infinity
 
     private let library: ContentLibrary?
     private let heartsStore: HeartsStore?
@@ -122,6 +124,7 @@ struct LessonRunnerView: View {
             }
             stepContent(session)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stepHeight = $0 }
         }
         .confirmationDialog("Quit this lesson?", isPresented: $confirmsQuit, titleVisibility: .visible) {
             Button("Quit", role: .destructive) { quit(session) }
@@ -169,7 +172,7 @@ struct LessonRunnerView: View {
                 StaticExerciseView(exercise: exercise) { answered($0, type: exercise.type, session: session) }
                     .id(step.id)
                     .transition(stepTransition)
-                    .overlay(alignment: .bottom) { bannerOverlay(session) }
+                    .safeAreaInset(edge: .bottom, spacing: 0) { bannerInset(session) }
                     .animation(animation, value: session.currentResult)
             } else if let step = session.currentStep, let live = step.live {
                 LiveStepView(
@@ -181,7 +184,7 @@ struct LessonRunnerView: View {
                 )
                 .id(step.id)
                 .transition(stepTransition)
-                .overlay(alignment: .bottom) { bannerOverlay(session) }
+                .safeAreaInset(edge: .bottom, spacing: 0) { bannerInset(session) }
                 .animation(animation, value: session.currentResult)
             }
         case .previewEnded:
@@ -218,26 +221,27 @@ struct LessonRunnerView: View {
         }
     }
 
-    /// The result banner. A live step's own result (tiers B and C) shows its result card with
-    /// Continue inside the live view, so no banner covers it; its saved version gets the banner.
+    /// The result banner, as a safe area inset so the exercise can scroll fully above it. A live
+    /// step's own result (tiers B and C) shows its result card with Continue inside the live
+    /// view, so it has no banner; its saved version gets the banner.
     @ViewBuilder
-    private func bannerOverlay(_ session: LessonSession) -> some View {
+    private func bannerInset(_ session: LessonSession) -> some View {
         if let result = session.currentResult, result.exerciseId != session.currentStep?.live?.id {
             banner(result, session: session)
                 .transition(bannerTransition)
         }
     }
 
-    /// The banner fits at default sizes. At the largest sizes it scrolls so Continue stays reachable.
     private func banner(_ result: AnswerResult, session: LessonSession) -> some View {
         let card = session.reviewableTeachCard
         let reviewIdea: (() -> Void)? = card.map { card in { reviewedCard = card } }
-        return ViewThatFits(in: .vertical) {
-            ResultBanner(result: result, variant: session.answers.count - 1, source: session.currentSource, onReviewIdea: reviewIdea) { advance(session) }
-            ScrollView {
-                ResultBanner(result: result, variant: session.answers.count - 1, source: session.currentSource, onReviewIdea: reviewIdea) { advance(session) }
-            }
-        }
+        return ResultBanner(
+            result: result,
+            variant: session.answers.count - 1,
+            source: session.currentSource,
+            onReviewIdea: reviewIdea,
+            maxHeight: stepHeight * ResultBanner.maxShareOfStep
+        ) { advance(session) }
     }
 
     private func endState(systemImage: String, title: Text, message: Text, button: LocalizedStringKey) -> some View {
