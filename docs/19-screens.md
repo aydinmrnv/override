@@ -158,7 +158,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   5. Text button "I already have an account".
 - **States:**
   - Default.
-  - Returning user taps "I already have an account": Sign in with Apple sheet (system). Success with existing progress: restore progress, mark onboarded, go to `HomeView`. Success with no server progress: continue onboarding at S2. Failure or cancel: stay.
+  - Returning user taps "I already have an account": Sign in with Apple sheet (system). Success with existing progress: restore progress and the account's plan, mark onboarded, go to `HomeView`. Success with no server progress: continue onboarding at S2. Failure or cancel: stay.
   - Offline: "I already have an account" shows inline "Connect to sign in." Start works offline.
 - **Actions:** Start goes to S2. Sign in as above.
 - **Analytics:** `app_open` (is_first_open), `onboarding_step` (step: `welcome`).

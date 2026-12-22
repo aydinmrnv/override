@@ -57,6 +57,7 @@ struct ConnectToSignInNote: View {
         Text("Connect to sign in.", comment: "Sign in is not possible while offline.")
             .font(LearnFont.callout)
             .foregroundStyle(LearnColor.textSecondary)
+            .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

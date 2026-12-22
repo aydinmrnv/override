@@ -157,3 +157,55 @@ public struct ProgressSyncResponse: Codable, Equatable, Sendable {
         self.sparks = sparks
     }
 }
+
+/// `GET /progress` response (`RestoreResponseSchema`): the account's progress, for a device
+/// that has none yet.
+public struct ProgressSnapshot: Decodable, Equatable, Sendable {
+    /// The latest completion of one lesson or checkpoint.
+    public struct Lesson: Decodable, Equatable, Sendable {
+        public let lessonId: String
+        public let completedAt: Date
+        public let xp: Int
+        /// 0 to 1.
+        public let accuracy: Double?
+
+        public init(lessonId: String, completedAt: Date, xp: Int, accuracy: Double?) {
+            self.lessonId = lessonId
+            self.completedAt = completedAt
+            self.xp = xp
+            self.accuracy = accuracy
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case lessonId, completedAt, xp, accuracy
+        }
+
+        public init(from decoder: any Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            lessonId = try c.decode(String.self, forKey: .lessonId)
+            guard let date = ProgressEvent.parse(try c.decode(String.self, forKey: .completedAt)) else {
+                throw DecodingError.dataCorruptedError(forKey: .completedAt, in: c, debugDescription: "Not ISO 8601")
+            }
+            completedAt = date
+            xp = try c.decode(Int.self, forKey: .xp)
+            accuracy = try c.decodeIfPresent(Double.self, forKey: .accuracy)
+        }
+    }
+
+    public let lessons: [Lesson]
+    public let streak: StreakSummary
+    public let xp: ProgressSyncResponse.Total
+    public let dailyGoalMinutes: Int?
+
+    public init(lessons: [Lesson], streak: StreakSummary, xp: ProgressSyncResponse.Total, dailyGoalMinutes: Int?) {
+        self.lessons = lessons
+        self.streak = streak
+        self.xp = xp
+        self.dailyGoalMinutes = dailyGoalMinutes
+    }
+
+    /// The account's daily goal (5 minutes per lesson), or `nil` when it never set one.
+    public var dailyGoal: DailyGoal? {
+        dailyGoalMinutes.map { DailyGoal(lessonsPerDay: $0 / DailyGoal.default.minutes) }
+    }
+}

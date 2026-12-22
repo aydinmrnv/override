@@ -225,6 +225,12 @@ struct OnboardingFlowTests {
         #expect(flow.next(after: .notifications) == .paywall)
     }
 
+    @Test func signingInOnTheSignInStepStillLeadsToThePaywall() {
+        let flow = OnboardingFlow()
+        flow.includesSignIn = false
+        #expect(flow.next(after: .saveProgress) == .paywall)
+    }
+
     @Test func paywallIsTheLastStep() {
         let flow = OnboardingFlow()
         #expect(flow.next(after: .paywall) == nil)

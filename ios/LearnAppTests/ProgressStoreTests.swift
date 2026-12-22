@@ -66,6 +66,88 @@ struct ProgressStoreTests {
         #expect(store.practiceDays.isEmpty)
     }
 
+    private func snapshot(_ ids: [String], xp: Int = 200) -> ProgressSnapshot {
+        ProgressSnapshot(
+            lessons: ids.map {
+                .init(lessonId: $0, completedAt: Date(timeIntervalSince1970: 1_797_494_400), xp: 60, accuracy: 0.8)
+            },
+            streak: StreakSummary(current: 3, longest: 8, lastActiveDate: "2026-12-17", freezes: 1),
+            xp: .init(total: xp),
+            dailyGoalMinutes: 10
+        )
+    }
+
+    private let units = [
+        Models.Unit(id: "u01", title: "One", concepts: [], basedOn: [], lessonIds: ["u01-l01", "u01-l02"],
+                    checkpointLessonId: "u01-cp", bossLessonId: "u01-boss"),
+        Models.Unit(id: "u02", title: "Two", concepts: [], basedOn: [], lessonIds: ["u02-l01", "u02-l02"],
+                    checkpointLessonId: "u02-cp", bossLessonId: "u02-boss"),
+    ]
+
+    private func path(_ units: [Models.Unit]) -> [PathOrder.Entry] {
+        units.map { PathOrder.Entry(unit: $0, isInPlan: true, topic: nil, optionalLessonIds: []) }
+    }
+
+    @Test func restoresAnAccountsProgress() throws {
+        let store = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
+        #expect(store.restore(snapshot(["u01-l01"]), path: path(units)))
+        #expect(store.completedLessonIds == ["u01-l01"])
+        #expect(store.totalXP == 200)
+        #expect(store.streakDays == 3)
+        #expect(store.streak.longest == 8)
+        #expect(store.streak.freezes == 1)
+        #expect(store.mostRecentCompletedLessonId == "u01-l01")
+        #expect(snapshot([]).dailyGoal == .two)
+    }
+
+    @Test func aRestoredCheckpointMarksEverythingBeforeIt() throws {
+        let store = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
+        #expect(store.restore(snapshot(["u02-cp"]), path: path(units)))
+        #expect(store.completedLessonIds == ["u01-l01", "u01-l02", "u01-cp", "u02-l01", "u02-l02", "u02-cp"])
+        #expect(store.mostRecentCompletedLessonId == nil)
+    }
+
+    @Test func aRestoredCheckpointFollowsPathOrderNotIds() throws {
+        let store = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
+        #expect(store.restore(snapshot(["u02-cp"]), path: path(units.reversed())))
+        #expect(store.completedLessonIds == ["u02-l01", "u02-l02", "u02-cp"])
+    }
+
+    @Test func aRestoredCheckpointFollowsThePlan() throws {
+        let entries = [
+            PathOrder.Entry(unit: units[1], isInPlan: true, topic: nil, optionalLessonIds: ["u02-l01"]),
+            PathOrder.Entry(unit: units[0], isInPlan: false, topic: .web, optionalLessonIds: []),
+        ]
+        let inPlan = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
+        #expect(inPlan.restore(snapshot(["u02-cp"]), path: entries))
+        #expect(inPlan.completedLessonIds == ["u02-l02", "u02-cp"])
+        // Outside the plan a checkpoint says nothing about the plan's units.
+        let outside = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
+        #expect(outside.restore(snapshot(["u01-cp"]), path: entries))
+        #expect(outside.completedLessonIds == ["u01-l01", "u01-l02", "u01-cp"])
+    }
+
+    @Test func restoreNeverAddsToADeviceWithProgress() throws {
+        let store = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
+        complete(store, xp: 30)
+        #expect(!store.restore(snapshot(["u01-l02"]), path: path(units)))
+        #expect(store.completedLessonIds == ["u01-l01"])
+        #expect(store.totalXP == 30)
+        let empty = try makeStore(clock: ProgressClock("2026-12-18T09:00:00-08:00"))
+        #expect(!empty.restore(snapshot([]), path: path(units)))
+    }
+
+    @Test func snapshotDecodesTheServerShape() throws {
+        let json = """
+        {"lessons":[{"lessonId":"u01-l01","completedAt":"2026-12-17T08:00:00.000Z","xp":60,"accuracy":null}],
+         "streak":{"current":1,"longest":1,"lastActiveDate":"2026-12-17","freezes":0},
+         "xp":{"total":60},"dailyGoalMinutes":null}
+        """
+        let decoded = try JSONDecoder().decode(ProgressSnapshot.self, from: Data(json.utf8))
+        #expect(decoded.lessons.first?.completedAt == Date(timeIntervalSince1970: 1_797_494_400))
+        #expect(decoded.dailyGoal == nil)
+    }
+
     @Test func startsEmpty() throws {
         let store = try makeStore(clock: ProgressClock("2026-12-17T09:00:00-08:00"))
         #expect(store.streakDays == 0)
