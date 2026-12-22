@@ -99,7 +99,7 @@ struct ContentFolderTests {
         let prefixes: [ExerciseType: String] = [
             .predictOutput: "po", .tapTheLine: "ttl", .multipleChoice: "mc", .tapThePart: "ttp",
             .pickBetterPrompt: "pbp", .buildThePrompt: "btp", .predictAISays: "pws", .spotHallucination: "sth",
-            .fillBlank: "fb", .orderSteps: "ord", .systemDesign: "sd", .packContext: "ctx", .driveAgent: "drv",
+            .fillBlank: "fb", .orderSteps: "ord", .systemDesign: "sd", .packContext: "ctx", .driveAgent: "drv", .runQuery: "rq",
         ]
         for card in library.teachCards.values {
             #expect(card.id.hasPrefix("tc_"), "\(card.id) prefix")
@@ -126,7 +126,7 @@ struct ContentFolderTests {
     /// docs/04-curriculum.md, "Lesson recipe": lessons are played, not read.
     @Test func lessonsAreMostlyHandsOn() {
         let library = ContentLibrary.load(from: repoContent)
-        let handsOn: Set<ExerciseType> = [.systemDesign, .packContext, .driveAgent]
+        let handsOn: Set<ExerciseType> = [.systemDesign, .packContext, .driveAgent, .runQuery]
         for unit in library.units.values {
             for lesson in unit.lessonIds.compactMap({ library.lessons[$0] }) {
                 let exercises = library.playableExercises(in: lesson)

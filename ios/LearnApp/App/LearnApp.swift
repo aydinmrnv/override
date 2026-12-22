@@ -9,7 +9,7 @@ struct LearnApp: App {
     @State private var heartsStore = HeartsStore(now: DebugClock.now)
     @State private var progressStore = ProgressStore.live(now: DebugClock.now)
     @State private var onboardingStore: OnboardingStore
-    @State private var authService = AuthService.live()
+    @State private var authService = Self.makeAuthService()
     // Its API follows the account (see `.onChange(of: authService.userId)` below).
     @State private var sparksStore = SparksStore()
     // Its API follows the account too.
@@ -156,6 +156,27 @@ struct LearnApp: App {
         if arguments.contains("-UITestSkipOnboarding") { store.complete() }
         #endif
         return store
+    }
+
+    /// `-UITestGuest` and `-UITestSignedIn` show the account rows in builds without an API key
+    /// (CI). Nothing is stored in the Keychain and no server answers. Debug builds only.
+    private static func makeAuthService() -> AuthService {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        let signedIn = arguments.contains("-UITestSignedIn")
+        if signedIn || arguments.contains("-UITestGuest"), let url = URL(string: "http://127.0.0.1:9/auth/v1") {
+            let session = AuthSession(
+                accessToken: "ui-test", refreshToken: "ui-test", expiresAt: .distantFuture,
+                userId: "ui-test", isAnonymous: !signedIn
+            )
+            return AuthService(
+                client: AuthClient(authURL: url, anonKey: "ui-test", transport: URLSessionTransport()),
+                api: nil,
+                store: InMemorySessionStore(session)
+            )
+        }
+        #endif
+        return .live()
     }
 
     /// Replaces pending reminders from the learner's state now (docs/19-screens.md, Notifications).

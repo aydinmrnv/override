@@ -70,7 +70,7 @@ Changing a color value means the check must still pass. Adding a token that carr
 
 ## Key components (design system)
 
-- `PrimaryButton` (Check / Continue), `SecondaryButton`
+- `PrimaryButton` (Check / Continue), `SecondaryButton`. Disabled: `surfaceElevated` fill, `border` hairline, `textTertiary` label (never faded with opacity). `Button(role: .destructive)` with the primary style: `error` fill, for actions that can't be undone.
 - `TextBlock` (prompt, AI answer, and source styles; read-only, tappable spans, and highlight modes for Tap the Part and Spot the Hallucination; shares selection rules with `CodeBlock`)
 - `CodeBlock` (modes described in `10-ios-app.md`)
 - `OptionCard` (multiple choice, diagnosis, verdicts)

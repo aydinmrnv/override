@@ -45,6 +45,7 @@ func storedAnswerGradesCorrect(_ exercise: Exercise) -> Bool {
     case .packContext(let item):
         grade(item, includedIds: Set(item.payload.items.filter { $0.keep == .must }.map(\.id))).isCorrect
     case .driveAgent(let item): grade(item, firstPicks: item.payload.steps.map(\.answerIndex)).isCorrect
+    case .runQuery(let item): grade(item, picks: item.payload.answer).isCorrect
     }
 }
 

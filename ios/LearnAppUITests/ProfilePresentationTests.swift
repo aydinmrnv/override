@@ -1,0 +1,84 @@
+import XCTest
+
+/// Sheets and dialogs opened from Profile rows must stay open until the learner closes them
+/// (issue #310). A presentation attached to a List `Section` is applied to every row, and it
+/// closed itself, so these tests look again a moment after the tap.
+@MainActor
+final class ProfilePresentationTests: XCTestCase {
+    /// Long enough for a presentation that dismisses itself to be gone.
+    private static let settleTime: TimeInterval = 2
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+    }
+
+    override func tearDown() async throws {
+        XCUIDevice.shared.appearance = .light
+    }
+
+    /// Opens Profile. `account` is `-UITestGuest` or `-UITestSignedIn`, which show the Account rows.
+    private func openProfile(account: String? = nil, dark: Bool = false, largestText: Bool = false) -> XCUIApplication {
+        XCUIDevice.shared.appearance = dark ? .dark : .light
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestSkipOnboarding"]
+        if let account { app.launchArguments.append(account) }
+        if largestText {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        }
+        app.launch()
+        let tab = app.tabBars.firstMatch.buttons["Profile"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10))
+        tab.tap()
+        return app
+    }
+
+    /// Scrolls until the button is above the tab bar, then taps it.
+    private func tapRow(_ label: String, in app: XCUIApplication) {
+        let row = app.buttons[label].firstMatch
+        let tabBarTop = app.tabBars.firstMatch.frame.minY
+        for _ in 0..<20 where !(row.exists && row.isHittable && row.frame.maxY < tabBarTop) {
+            app.swipeUp(velocity: .slow)
+        }
+        XCTAssertTrue(row.exists, "No \(label) row on Profile")
+        row.tap()
+    }
+
+    private func assertStays(_ element: XCUIElement, _ what: String, in app: XCUIApplication, screenshot: String) {
+        let appeared = element.waitForExistence(timeout: 10)
+        Thread.sleep(forTimeInterval: Self.settleTime)
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = screenshot
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        if !element.exists { print(app.debugDescription) }
+        XCTAssertTrue(appeared, "\(what) never appeared")
+        XCTAssertTrue(element.exists, "\(what) closed itself")
+    }
+
+    func testSeePlansKeepsThePaywallOpen() {
+        let app = openProfile()
+        tapRow("See plans", in: app)
+        let close = app.buttons["Close"].firstMatch
+        assertStays(close, "The paywall", in: app, screenshot: "profile-paywall")
+        close.tap()
+        XCTAssertTrue(app.buttons["See plans"].waitForExistence(timeout: 5), "Close didn't return to Profile")
+    }
+
+    func testSignInPromptStaysOpen() {
+        let app = openProfile(account: "-UITestGuest")
+        tapRow("Sign in with Apple", in: app)
+        assertStays(app.staticTexts["Save your progress"], "The sign in prompt", in: app, screenshot: "profile-sign-in")
+    }
+
+    func testSignInPromptStaysOpenInDarkWithLargestText() {
+        let app = openProfile(account: "-UITestGuest", dark: true, largestText: true)
+        tapRow("Sign in with Apple", in: app)
+        assertStays(app.staticTexts["Save your progress"], "The sign in prompt", in: app, screenshot: "profile-sign-in-dark-largest")
+    }
+
+    func testSignOutDialogStaysOpen() {
+        let app = openProfile(account: "-UITestSignedIn")
+        tapRow("Sign out", in: app)
+        assertStays(app.staticTexts["Sign out?"], "The sign out dialog", in: app, screenshot: "profile-sign-out")
+    }
+}

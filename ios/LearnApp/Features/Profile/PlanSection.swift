@@ -8,16 +8,22 @@ import SwiftUI
 struct PlanSection: View {
     @Environment(PurchaseService.self) private var purchases
 
-    @State private var showPaywall = false
-    @State private var showManage = false
+    /// Owned by `ProfileView`, which presents it with `planPresentations`.
+    @Binding var presented: Presented
     @State private var isRestoring = false
-    @State private var restoreMessage: LocalizedStringKey?
+
+    /// What the plan rows can open.
+    struct Presented {
+        var paywall = false
+        var manage = false
+        var restoreMessage: LocalizedStringKey?
+    }
 
     var body: some View {
         Section {
             planCard
             if purchases.entitlement.plan == .subscription {
-                Button("Manage subscription") { showManage = true }
+                Button("Manage subscription") { presented.manage = true }
                     .frame(minHeight: Size.minTouchTarget)
             }
             Button {
@@ -35,19 +41,6 @@ struct PlanSection: View {
             Text(verbatim: Brand.paidPlanName)
         }
         .listRowBackground(LearnColor.surface)
-        .fullScreenCover(isPresented: $showPaywall) {
-            PaywallScreen(trigger: .profile)
-        }
-        .manageSubscriptionsSheet(isPresented: $showManage)
-        .alert(
-            restoreMessage ?? "",
-            isPresented: Binding(
-                get: { restoreMessage != nil },
-                set: { if !$0 { restoreMessage = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) {}
-        }
     }
 
     @ViewBuilder
@@ -59,7 +52,7 @@ struct PlanSection: View {
                 Text("\(Brand.appName) \(Brand.paidPlanName): unlimited hearts, more \(Brand.currencyName), boss levels.")
                     .font(LearnFont.body)
                     .foregroundStyle(LearnColor.textPrimary)
-                PrimaryButton("See plans") { showPaywall = true }
+                PrimaryButton("See plans") { presented.paywall = true }
             case .subscription:
                 Text("\(Brand.appName) \(Brand.paidPlanName)")
                     .font(LearnFont.headline)
@@ -92,9 +85,29 @@ struct PlanSection: View {
         defer { isRestoring = false }
         do {
             let isPaid = try await purchases.restore()
-            restoreMessage = isPaid ? "Purchases restored." : "No purchases found for this Apple ID."
+            presented.restoreMessage = isPaid ? "Purchases restored." : "No purchases found for this Apple ID."
         } catch {
-            restoreMessage = "Purchases couldn't be restored. Check your connection and try again."
+            presented.restoreMessage = "Purchases couldn't be restored. Check your connection and try again."
+        }
+    }
+}
+
+extension View {
+    /// Presents what `PlanSection` opens. Attach it to the List, never to a Section or a row:
+    /// SwiftUI applies a Section's modifiers to every row, and the paywall then closes itself.
+    func planPresentations(_ presented: Binding<PlanSection.Presented>) -> some View {
+        fullScreenCover(isPresented: presented.paywall) {
+            PaywallScreen(trigger: .profile)
+        }
+        .manageSubscriptionsSheet(isPresented: presented.manage)
+        .alert(
+            presented.wrappedValue.restoreMessage ?? "",
+            isPresented: Binding(
+                get: { presented.wrappedValue.restoreMessage != nil },
+                set: { if !$0 { presented.wrappedValue.restoreMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {}
         }
     }
 }

@@ -54,6 +54,7 @@ export const ExerciseTypeSchema = z.enum([
   "systemDesign",
   "packContext",
   "driveAgent",
+  "runQuery",
 ]);
 export type ExerciseType = z.infer<typeof ExerciseTypeSchema>;
 
@@ -456,6 +457,52 @@ export const DriveAgentPayloadSchema = z
   .strict();
 export type DriveAgentPayload = z.infer<typeof DriveAgentPayloadSchema>;
 
+/** A small table of data. Matches `DataTable` in the app. */
+export const DataTableSchema = z
+  .object({
+    name: z.string().min(1).optional(),
+    columns: z.array(z.string().min(1)).min(1).max(5),
+    rows: z.array(z.array(z.string())).max(8),
+  })
+  .strict()
+  .refine((t) => t.rows.every((r) => r.length === t.columns.length), { message: "every row needs one cell per column", path: ["rows"] });
+export type DataTable = z.infer<typeof DataTableSchema>;
+
+/**
+ * `runQuery` payload: tables, a query with parts to choose, and what each combination returns.
+ * `checks/runQuery.ts` runs all of them on a real database.
+ */
+export const RunQueryPayloadSchema = z
+  .object({
+    prompt: text.max(160),
+    tables: z.array(DataTableSchema).min(1).max(3),
+    query: z.array(z.string().min(1).max(60)).min(1).max(8),
+    slots: z.array(z.object({ options: z.array(text.max(48)).min(2).max(4) }).strict()).min(1).max(3),
+    answer: z.array(z.int().nonnegative()),
+    results: z.array(
+      z
+        .object({ picks: z.array(z.int().nonnegative()), columns: z.array(z.string()).min(1).max(5).optional(), rows: z.array(z.array(z.string())).max(8).optional(), error: text.optional() })
+        .strict()
+        .refine((r) => (r.error === undefined) === (r.columns !== undefined && r.rows !== undefined), { message: "a result has rows or an error" }),
+    ),
+  })
+  .strict()
+  .refine((p) => p.tables.every((t) => t.name) && unique(p.tables.map((t) => t.name!)), { message: "tables need distinct names", path: ["tables"] })
+  .refine((p) => p.slots.every((s) => unique(s.options)), { message: "options must be distinct", path: ["slots"] })
+  .refine((p) => p.answer.length === p.slots.length && p.answer.every((a, i) => a < p.slots[i]!.options.length), {
+    message: "answer needs one option index per slot",
+    path: ["answer"],
+  })
+  .refine(
+    (p) => {
+      const used = p.query.map((line) => [...line.matchAll(/\{\{(\d+)\}\}/g)].map((m) => Number(m[1])));
+      return used.every((l) => l.length <= 1) && JSON.stringify(used.flat()) === JSON.stringify(p.slots.map((_, i) => i));
+    },
+    { message: "each slot appears once, in order, one per line", path: ["query"] },
+  )
+  .refine((p) => p.results.length === p.slots.reduce((n, s) => n * s.options.length, 1), { message: "one result per combination", path: ["results"] });
+export type RunQueryPayload = z.infer<typeof RunQueryPayloadSchema>;
+
 /** Payload schemas for the types the pipeline can verify today. */
 export const PAYLOAD_SCHEMAS = {
   predictOutput: PredictOutputPayloadSchema,
@@ -471,6 +518,7 @@ export const PAYLOAD_SCHEMAS = {
   systemDesign: SystemDesignPayloadSchema,
   packContext: PackContextPayloadSchema,
   driveAgent: DriveAgentPayloadSchema,
+  runQuery: RunQueryPayloadSchema,
 } as const satisfies Partial<Record<ExerciseType, z.ZodType>>;
 
 export type VerifiableType = keyof typeof PAYLOAD_SCHEMAS;
@@ -500,6 +548,7 @@ export const ExerciseSchema = z.discriminatedUnion("type", [
   ExerciseEnvelopeSchema.extend({ type: z.literal("systemDesign"), payload: SystemDesignPayloadSchema }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("packContext"), payload: PackContextPayloadSchema }),
   ExerciseEnvelopeSchema.extend({ type: z.literal("driveAgent"), payload: DriveAgentPayloadSchema }),
+  ExerciseEnvelopeSchema.extend({ type: z.literal("runQuery"), payload: RunQueryPayloadSchema }),
 ]);
 export type Exercise = z.infer<typeof ExerciseSchema>;
 
@@ -507,16 +556,6 @@ export type Exercise = z.infer<typeof ExerciseSchema>;
 export const TEACH_CARD_MAX_CODE_LINES = 6;
 
 const nonBlank = z.string().refine((s) => s.trim().length > 0, { message: "must not be blank" });
-
-/** A small table of data. Matches `DataTable` in the app. */
-export const DataTableSchema = z
-  .object({
-    name: z.string().min(1).optional(),
-    columns: z.array(z.string().min(1)).min(1).max(5),
-    rows: z.array(z.array(z.string())).max(8),
-  })
-  .strict()
-  .refine((t) => t.rows.every((r) => r.length === t.columns.length), { message: "every row needs one cell per column", path: ["rows"] });
 
 /** One tap of a teach card's worked example. Matches `TeachStep` in the app. */
 export const TeachStepSchema = z
