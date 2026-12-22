@@ -2,9 +2,8 @@ import DesignSystem
 import SwiftUI
 
 /// The scrolling path (docs/19-screens.md, S8 item 5): each unit's header, then its nodes in
-/// a gentle zigzag. Tapping a node opens its popover: the start card for current and complete
-/// lessons, the checkpoint card (S30) for checkpoints, the boss card (S32) for boss levels, a
-/// short note otherwise. `onOpen` starts (or replays) the lesson.
+/// a gentle zigzag. Tapping a node opens its `PathNodeCard`, in a popover or a sheet. `onOpen`
+/// starts (or replays) the lesson.
 struct PathView: View {
     let model: PathModel
     let onOpen: (PathModel.Node) -> Void
@@ -12,7 +11,10 @@ struct PathView: View {
     var onEarlyAccess: () -> Void = {}
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var selectedNodeId: String?
+    @State private var popoverNodeId: String?
+    @State private var sheetNode: PathModel.Node?
+    /// Opened once the sheet is gone, so a cover never opens over a sheet.
+    @State private var nodeToOpen: PathModel.Node?
 
     var body: some View {
         LazyVStack(spacing: Spacing.md) {
@@ -32,46 +34,55 @@ struct PathView: View {
                 )
             }
         }
+        .sheet(item: $sheetNode, onDismiss: openPendingNode) { node in
+            ScrollingSheetContent {
+                PathNodeCard(
+                    node: node,
+                    onStart: {
+                        nodeToOpen = node
+                        sheetNode = nil
+                    },
+                    onClose: { sheetNode = nil }
+                )
+            }
+        }
     }
 
     private func nodeView(_ node: PathModel.Node) -> some View {
-        PathNodeView(node: node) {
-            if node.isEarlyAccessLocked {
-                onEarlyAccess()
-            } else {
-                selectedNodeId = node.id
-            }
-        }
+        PathNodeView(node: node) { select(node) }
             .popover(isPresented: isSelected(node)) {
-                Group {
-                    if node.kind == .checkpoint, node.isPlayable {
-                        CheckpointStartCard(node: node) {
-                            selectedNodeId = nil
-                            onOpen(node)
-                        }
-                    } else if node.kind == .boss, node.isPlayable {
-                        BossStartCard(node: node) {
-                            selectedNodeId = nil
-                            onOpen(node)
-                        }
-                    } else if node.isPlayable {
-                        LessonStartCard(node: node) {
-                            selectedNodeId = nil
-                            onOpen(node)
-                        }
-                    } else {
-                        PathNodeNote(node: node)
-                    }
-                }
+                PathNodeCard(node: node, onStart: {
+                    popoverNodeId = nil
+                    onOpen(node)
+                })
+                .padding(Spacing.card)
+                // A set width, so the popover knows how tall wrapped text is.
+                .frame(width: Size.popoverWidth, alignment: .leading)
                 .presentationCompactAdaptation(.popover)
             }
     }
 
+    private func select(_ node: PathModel.Node) {
+        if node.isEarlyAccessLocked {
+            onEarlyAccess()
+        } else if PathNodeCard.opensAsSheet(node, isAccessibilitySize: dynamicTypeSize.isAccessibilitySize) {
+            sheetNode = node
+        } else {
+            popoverNodeId = node.id
+        }
+    }
+
     private func isSelected(_ node: PathModel.Node) -> Binding<Bool> {
         Binding(
-            get: { selectedNodeId == node.id },
-            set: { if !$0, selectedNodeId == node.id { selectedNodeId = nil } }
+            get: { popoverNodeId == node.id },
+            set: { if !$0, popoverNodeId == node.id { popoverNodeId = nil } }
         )
+    }
+
+    private func openPendingNode() {
+        guard let node = nodeToOpen else { return }
+        nodeToOpen = nil
+        onOpen(node)
     }
 
     /// The zigzag is visual only (reading order stays top to bottom), and straightens out at
