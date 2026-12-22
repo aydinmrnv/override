@@ -100,7 +100,7 @@ Demo account: not needed, because guest mode reaches every feature without sign-
 ## Before submitting
 
 - [ ] Privacy policy URL and support URL set in App Store Connect (`web/` built with `pnpm build:release`).
-- [ ] `WEBSITE_BASE_URL` set in `ios/Config/Base.xcconfig`, so the StoreKit paywall shows our Terms and Privacy links (without it, Terms falls back to Apple's standard EULA and Privacy is hidden). The RevenueCat Paywall has Terms and Privacy links set in the dashboard.
+- [ ] `WEBSITE_BASE_URL` set in `ios/Config/Base.xcconfig`, so Profile and the StoreKit paywall show our Privacy policy, Terms and Support links (without it, Terms falls back to Apple's standard EULA, and Privacy policy and Support are hidden, which App Review rejects). The RevenueCat Paywall has Terms and Privacy links set in the dashboard.
 - [ ] Privacy labels entered as above, then checked against the published privacy policy.
 - [ ] Age rating questionnaire answered, overridden to 13+.
 - [ ] Review notes pasted with the brackets filled in.

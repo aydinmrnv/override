@@ -456,10 +456,11 @@ XP and hearts follow `14-gamification.md` unless a section says otherwise: only 
 
 ### S56. Hands-on exercises
 Added 2026-12-21. They replace Sort It, which is removed. Behavior and grading are in `05-exercise-types.md`, "Hands-on types".
-- **Views:** `SystemDesignExerciseView`, `PackContextExerciseView`, `DriveAgentExerciseView`.
+- **Views:** `SystemDesignExerciseView`, `PackContextExerciseView`, `DriveAgentExerciseView`, `RunQueryExerciseView`.
 - **System Design:** prompt, the diagram in rows with arrows, then a tray of parts (build) or a hint (trace, find). Check reads "Run it" in build mode. The request travels stop by stop before the result banner.
 - **Pack the Context:** task card, budget meter, and a list of items with their size. Over budget disables Check and says by how much.
 - **Drive the Agent:** a session transcript labeled "Practice session", then 2 or 3 choices. Each choice plays out; a miss offers "Rewind".
+- **Run the Query:** the tables, the query with a menu for each part, and the rows it returns, updated on every choice. Check turns on once every part has a choice.
 
 ---
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DriveAgentPayloadSchema, PackContextPayloadSchema, SystemDesignPayloadSchema } from "../src/schemas.ts";
+import { buildQuery, checkRunQuery, combinations, runQuery } from "../src/checks/runQuery.ts";
+import { DriveAgentPayloadSchema, PackContextPayloadSchema, RunQueryPayloadSchema, SystemDesignPayloadSchema } from "../src/schemas.ts";
 
 const build = () => ({
   mode: "build",
@@ -74,5 +75,45 @@ describe("driveAgent", () => {
   it("accepts a session and rejects a key that points nowhere", () => {
     expect(DriveAgentPayloadSchema.safeParse({ task: "Fix it", steps: [step] }).error).toBeUndefined();
     expect(ok(DriveAgentPayloadSchema.safeParse({ task: "Fix it", steps: [{ ...step, answerIndex: 2 }] }))).toBe(false);
+  });
+});
+
+describe("runQuery", () => {
+  const base = {
+    prompt: "Show customers in Oslo.",
+    tables: [{ name: "customers", columns: ["id", "name", "city"], rows: [["1", "Ana", "Oslo"], ["2", "Ben", "Rome"], ["3", "Cy", "NULL"]] }],
+    query: ["SELECT name FROM customers", "WHERE {{0}};"],
+    slots: [{ options: ["city = 'Oslo'", "city IS NULL", "town = 'Oslo'"] }],
+    answer: [0],
+  };
+  const withResults = (p: typeof base) => ({
+    ...p,
+    results: combinations(p.slots).map((picks) => ({ picks, ...runQuery(p.tables, buildQuery(p, picks)) })),
+  });
+  const failed = (p: ReturnType<typeof withResults>) => checkRunQuery(p).filter((r) => r.status === "fail").map((r) => r.id);
+
+  it("runs every combination on a real database", () => {
+    const item = withResults(base);
+    expect(item.results).toEqual([
+      { picks: [0], columns: ["name"], rows: [["Ana"]] },
+      { picks: [1], columns: ["name"], rows: [["Cy"]] },
+      { picks: [2], error: "no such column: town" },
+    ]);
+    expect(RunQueryPayloadSchema.safeParse(item).error).toBeUndefined();
+    expect(failed(item)).toEqual([]);
+  });
+  it("fails stored rows the database does not return", () => {
+    const item = withResults(base);
+    item.results[1] = { picks: [1], columns: ["name"], rows: [["Ben"]] };
+    expect(failed(item)).toEqual(["query-results"]);
+  });
+  it("fails when a second combination returns the same rows, or the answer is an error", () => {
+    expect(failed(withResults({ ...base, slots: [{ options: ["city = 'Oslo'", "id = 1"] }] }))).toEqual(["query-key"]);
+    expect(failed(withResults({ ...base, answer: [2] }))).toEqual(["query-key"]);
+  });
+  it("rejects a missing result or slot", () => {
+    const item = withResults(base);
+    expect(ok(RunQueryPayloadSchema.safeParse({ ...item, results: item.results.slice(1) }))).toBe(false);
+    expect(ok(RunQueryPayloadSchema.safeParse({ ...item, query: ["SELECT name FROM customers;"] }))).toBe(false);
   });
 });

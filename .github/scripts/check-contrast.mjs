@@ -18,7 +18,10 @@ const SURFACES = ["background", "surface", "surfaceElevated", "codeBackground"];
 // [foreground tokens, background tokens, minimum ratio]
 const RULES = [
   [["textPrimary", "textSecondary", "textTertiary", "accent", "success", "error", "warning"], SURFACES, TEXT],
-  [["textOnAccent"], ["accent"], TEXT],
+  // Filled buttons: primary and destructive.
+  [["textOnAccent"], ["accent", "error"], TEXT],
+  // Disabled buttons (ButtonStyles.swift).
+  [["textTertiary"], ["surfaceElevated"], TEXT],
   [["codeKeyword", "codeString", "codeNumber", "codeComment", "codeFunction", "codePunctuation"], ["codeBackground"], TEXT],
   [["celebration"], ["background", "surface", "surfaceElevated"], GRAPHIC],
 ];

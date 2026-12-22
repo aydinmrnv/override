@@ -164,6 +164,7 @@ struct AppConfigWebsiteTests {
         let config = try #require(AppConfig(infoDictionary: info))
         #expect(config.termsURL?.absoluteString == "https://example.invalid/terms/")
         #expect(config.privacyURL?.absoluteString == "https://example.invalid/privacy/")
+        #expect(config.supportURL?.absoluteString == "https://example.invalid/support/")
     }
 
     @Test(arguments: ["", "$(WEBSITE_BASE_URL)", "http://example.invalid/", "not a url"])
@@ -174,6 +175,7 @@ struct AppConfigWebsiteTests {
         #expect(config.websiteURL == nil)
         #expect(config.termsURL == nil)
         #expect(config.privacyURL == nil)
+        #expect(config.supportURL == nil)
     }
 
     @Test func paywallTermsUseTheWebsiteWhenSet() throws {
@@ -194,5 +196,11 @@ struct AppConfigWebsiteTests {
 
     @Test func paywallTermsWithoutAnyConfig() {
         #expect(AppConfig.paywallTermsURL(for: nil) == AppConfig.appleStandardEULA)
+    }
+
+    @Test func versionTextShowsVersionAndBuild() {
+        let info = ["CFBundleShortVersionString": "1.2", "CFBundleVersion": "34"]
+        #expect(AppConfig.versionText(infoDictionary: info) == "1.2 (34)")
+        #expect(AppConfig.versionText(infoDictionary: [:]) == nil)
     }
 }
