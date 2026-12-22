@@ -1,11 +1,13 @@
 import DesignSystem
 import SwiftUI
 
-/// The popover from a checkpoint node (docs/19-screens.md, S30): what the checkpoint is, the
+/// The sheet from a checkpoint node (docs/19-screens.md, S30): what the checkpoint is, the
 /// 80% mark, and Start. A locked checkpoint is a test out: passing skips ahead.
 struct CheckpointStartCard: View {
     let node: PathModel.Node
     let onStart: () -> Void
+    /// Set when the card is in a sheet: adds "Not now".
+    var onNotNow: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -13,6 +15,7 @@ struct CheckpointStartCard: View {
                 Text(verbatim: node.title)
                     .font(LearnFont.headline)
                     .foregroundStyle(LearnColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Group {
                     if node.state == .locked {
@@ -31,9 +34,8 @@ struct CheckpointStartCard: View {
             } else {
                 PrimaryButton("Start checkpoint", action: onStart)
             }
+            if let onNotNow { SecondaryButton("Not now", action: onNotNow) }
         }
-        .padding(Spacing.card)
-        .frame(minWidth: Size.popoverMinWidth)
     }
 
     private var facts: some View {
@@ -50,27 +52,36 @@ struct CheckpointStartCard: View {
 }
 
 #Preview("Test out") {
-    CheckpointStartCard(
-        node: PathModel.Node(id: "u06-cp", kind: .checkpoint, title: "Unit 6 checkpoint", state: .locked,
-                             lessonsInUnit: 6, estimatedMinutes: 8, questionCount: 13),
-        onStart: {}
-    )
+    FittedSheetContent {
+        CheckpointStartCard(
+            node: PathModel.Node(id: "u06-cp", kind: .checkpoint, title: "Unit 6 checkpoint", state: .locked,
+                                 lessonsInUnit: 6, estimatedMinutes: 8, questionCount: 13),
+            onStart: {},
+            onNotNow: {}
+        )
+    }
 }
 
 #Preview("Current, dark") {
-    CheckpointStartCard(
-        node: PathModel.Node(id: "u06-cp", kind: .checkpoint, title: "Unit 6 checkpoint", state: .current,
-                             lessonsInUnit: 6, estimatedMinutes: 8, questionCount: 13),
-        onStart: {}
-    )
+    FittedSheetContent {
+        CheckpointStartCard(
+            node: PathModel.Node(id: "u06-cp", kind: .checkpoint, title: "Unit 6 checkpoint", state: .current,
+                                 lessonsInUnit: 6, estimatedMinutes: 8, questionCount: 13),
+            onStart: {},
+            onNotNow: {}
+        )
+    }
     .preferredColorScheme(.dark)
 }
 
 #Preview("Largest Dynamic Type") {
-    CheckpointStartCard(
-        node: PathModel.Node(id: "u06-cp", kind: .checkpoint, title: "Unit 6 checkpoint", state: .complete,
-                             lessonsInUnit: 6, estimatedMinutes: 8, questionCount: 13),
-        onStart: {}
-    )
+    FittedSheetContent {
+        CheckpointStartCard(
+            node: PathModel.Node(id: "u06-cp", kind: .checkpoint, title: "Unit 6 checkpoint", state: .complete,
+                                 lessonsInUnit: 6, estimatedMinutes: 8, questionCount: 13),
+            onStart: {},
+            onNotNow: {}
+        )
+    }
     .dynamicTypeSize(.accessibility5)
 }
