@@ -25,13 +25,47 @@
     "steps": [
       {
         "text": "A deny rule is a real block. The tool checks it before every action and refuses.",
-        "flow": {
-          "items": [
-            "Agent wants to edit /billing",
-            "Deny rule",
-            "Refused"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "agent",
+              "label": "Agent",
+              "detail": "wants to edit /billing"
+            },
+            {
+              "id": "r",
+              "kind": "gateway",
+              "label": "Deny rule",
+              "detail": "says no"
+            },
+            {
+              "id": "f",
+              "kind": "folder",
+              "label": "billing folder",
+              "detail": "stays as it is"
+            }
           ],
-          "active": 1
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "r"
+            ],
+            [
+              "f"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "r"
+            }
+          ],
+          "active": [
+            "r"
+          ]
         }
       },
       {

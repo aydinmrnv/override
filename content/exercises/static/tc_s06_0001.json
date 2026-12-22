@@ -44,15 +44,49 @@
       },
       {
         "text": "This reads note 5. GET must never change anything, because browsers and bots repeat it freely.",
-        "code": [
-          "GET /notes/5"
-        ]
+        "sequence": {
+          "actors": [
+            "App",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET /notes/5"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "200, here is note 5",
+              "dashed": true
+            }
+          ],
+          "active": 0
+        }
       },
       {
         "text": "Same address, different method: this removes note 5.",
-        "code": [
-          "DELETE /notes/5"
-        ]
+        "sequence": {
+          "actors": [
+            "App",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "DELETE /notes/5"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "204, note 5 is gone",
+              "dashed": true
+            }
+          ],
+          "active": 0
+        }
       },
       {
         "text": "Once other apps use your API, a change can break them. Adding a field is usually safe. Renaming or removing one is not."

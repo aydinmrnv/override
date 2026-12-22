@@ -29,30 +29,30 @@
       },
       {
         "text": "With 100 orders that is 101 queries: 1 for the list and N for the rows. That is why it is called N+1.",
-        "table": {
-          "columns": [
-            "orders",
-            "queries",
-            "time"
+        "chart": {
+          "kind": "bar",
+          "title": "Time to load the page",
+          "unit": "ms",
+          "labels": [
+            "10 orders",
+            "100 orders",
+            "1,000 orders"
           ],
-          "rows": [
-            [
-              "10",
-              "11",
-              "55 ms"
-            ],
-            [
-              "100",
-              "101",
-              "505 ms"
-            ],
-            [
-              "1000",
-              "1001",
-              "5 s"
-            ]
-          ]
-        }
+          "series": [
+            {
+              "values": [
+                55,
+                505,
+                5005
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "5 ms per query, one query per order plus one for the list"
+        },
+        "highlight": [
+          2
+        ]
       },
       {
         "text": "Fix 1: let the database join them. One query.",

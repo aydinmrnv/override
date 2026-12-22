@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s11",
-  "version": 10,
+  "version": 11,
   "tracks": [],
   "units": [
     {
@@ -2224,7 +2224,29 @@
             ]
           },
           {
-            "text": "So ask what you do most often: jump to an index, search, or add. That tells you if a list is the right choice."
+            "text": "So ask what you do most often: jump to an index, search, or add. That tells you if a list is the right choice.",
+            "chart": {
+              "kind": "bar",
+              "title": "Steps in a list of 1,000 songs, at worst",
+              "labels": [
+                "Jump to an index",
+                "Add at the end",
+                "Search by name",
+                "Add at the front"
+              ],
+              "series": [
+                {
+                  "values": [
+                    1,
+                    1,
+                    1000,
+                    1000
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "a search looks into each box, adding in front moves each one"
+            }
           }
         ]
       }
@@ -2277,14 +2299,63 @@
           },
           {
             "text": "It turns the key into a box number with a small calculation, called a hash. Then it goes straight to that box.",
-            "flow": {
-              "items": [
-                "\"ben\"",
-                "hash",
-                "box 5",
-                "25"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "k",
+                  "kind": "key",
+                  "label": "\"ben\""
+                },
+                {
+                  "id": "h",
+                  "kind": "tool",
+                  "label": "Hash",
+                  "detail": "a small calculation"
+                },
+                {
+                  "id": "b4",
+                  "kind": "item",
+                  "label": "Box 4"
+                },
+                {
+                  "id": "b5",
+                  "kind": "item",
+                  "label": "Box 5",
+                  "detail": "ben: 25"
+                },
+                {
+                  "id": "b6",
+                  "kind": "item",
+                  "label": "Box 6"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "k"
+                ],
+                [
+                  "h"
+                ],
+                [
+                  "b4",
+                  "b5",
+                  "b6"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "k",
+                  "to": "h"
+                },
+                {
+                  "from": "h",
+                  "to": "b5"
+                }
+              ],
+              "active": [
+                "h",
+                "b5"
+              ]
             }
           },
           {
@@ -2418,13 +2489,69 @@
         "steps": [
           {
             "text": "A tree starts with one item at the top, the root. Each item can have children below it.",
-            "flow": {
-              "items": [
-                "Documents",
-                "Work",
-                "report.pdf"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "d",
+                  "kind": "folder",
+                  "label": "Documents",
+                  "detail": "the root"
+                },
+                {
+                  "id": "w",
+                  "kind": "folder",
+                  "label": "Work"
+                },
+                {
+                  "id": "p",
+                  "kind": "folder",
+                  "label": "Photos"
+                },
+                {
+                  "id": "r",
+                  "kind": "file",
+                  "label": "report.pdf"
+                },
+                {
+                  "id": "c",
+                  "kind": "file",
+                  "label": "beach.jpg"
+                }
               ],
-              "active": 0
+              "rows": [
+                [
+                  "d"
+                ],
+                [
+                  "w",
+                  "p"
+                ],
+                [
+                  "r",
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "d",
+                  "to": "w"
+                },
+                {
+                  "from": "d",
+                  "to": "p"
+                },
+                {
+                  "from": "w",
+                  "to": "r"
+                },
+                {
+                  "from": "p",
+                  "to": "c"
+                }
+              ],
+              "active": [
+                "d"
+              ]
             }
           },
           {
@@ -2462,28 +2589,185 @@
           },
           {
             "text": "A search tree is a sorted tree. Smaller values go left, bigger values go right.",
-            "flow": {
-              "items": [
-                "50",
-                "smaller: 30",
-                "bigger: 40"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "n50",
+                  "kind": "item",
+                  "label": "50"
+                },
+                {
+                  "id": "n30",
+                  "kind": "item",
+                  "label": "30",
+                  "detail": "smaller, so left"
+                },
+                {
+                  "id": "n70",
+                  "kind": "item",
+                  "label": "70",
+                  "detail": "bigger, so right"
+                },
+                {
+                  "id": "n20",
+                  "kind": "item",
+                  "label": "20"
+                },
+                {
+                  "id": "n40",
+                  "kind": "item",
+                  "label": "40"
+                },
+                {
+                  "id": "n90",
+                  "kind": "item",
+                  "label": "90"
+                }
               ],
-              "active": 0
+              "rows": [
+                [
+                  "n50"
+                ],
+                [
+                  "n30",
+                  "n70"
+                ],
+                [
+                  "n20",
+                  "n40",
+                  "n90"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "n50",
+                  "to": "n30"
+                },
+                {
+                  "from": "n50",
+                  "to": "n70"
+                },
+                {
+                  "from": "n30",
+                  "to": "n20"
+                },
+                {
+                  "from": "n30",
+                  "to": "n40"
+                },
+                {
+                  "from": "n70",
+                  "to": "n90"
+                }
+              ],
+              "active": [
+                "n50"
+              ]
             }
           },
           {
             "text": "To find 40: it is less than 50, go left. More than 30, go right. Each step skips a whole side.",
-            "flow": {
-              "items": [
-                "50",
-                "30",
-                "40"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "n50",
+                  "kind": "item",
+                  "label": "50"
+                },
+                {
+                  "id": "n30",
+                  "kind": "item",
+                  "label": "30",
+                  "detail": "smaller, so left"
+                },
+                {
+                  "id": "n70",
+                  "kind": "item",
+                  "label": "70",
+                  "detail": "bigger, so right"
+                },
+                {
+                  "id": "n20",
+                  "kind": "item",
+                  "label": "20"
+                },
+                {
+                  "id": "n40",
+                  "kind": "item",
+                  "label": "40"
+                },
+                {
+                  "id": "n90",
+                  "kind": "item",
+                  "label": "90"
+                }
               ],
-              "active": 2
+              "rows": [
+                [
+                  "n50"
+                ],
+                [
+                  "n30",
+                  "n70"
+                ],
+                [
+                  "n20",
+                  "n40",
+                  "n90"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "n50",
+                  "to": "n30"
+                },
+                {
+                  "from": "n50",
+                  "to": "n70"
+                },
+                {
+                  "from": "n30",
+                  "to": "n20"
+                },
+                {
+                  "from": "n30",
+                  "to": "n40"
+                },
+                {
+                  "from": "n70",
+                  "to": "n90"
+                }
+              ],
+              "active": [
+                "n50",
+                "n30",
+                "n40"
+              ]
             }
           },
           {
-            "text": "With a million sorted values, a balanced tree needs only about 20 steps. Database indexes work on the same idea."
+            "text": "With a million sorted values, a balanced tree needs only about 20 steps. Database indexes work on the same idea.",
+            "chart": {
+              "kind": "bar",
+              "title": "Steps to find 1 value in 1 million, at worst",
+              "labels": [
+                "Look at each one",
+                "Balanced search tree"
+              ],
+              "series": [
+                {
+                  "values": [
+                    1000000,
+                    20
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "each step in the tree halves what is left"
+            },
+            "highlight": [
+              1
+            ]
           }
         ]
       }
@@ -2512,9 +2796,84 @@
         "steps": [
           {
             "text": "The items are called nodes. The connections are called edges.",
-            "code": [
-              "Eva -- Ana -- Ben -- Cleo -- Dan"
-            ]
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "ana",
+                  "kind": "user",
+                  "label": "Ana"
+                },
+                {
+                  "id": "ben",
+                  "kind": "user",
+                  "label": "Ben"
+                },
+                {
+                  "id": "eva",
+                  "kind": "user",
+                  "label": "Eva"
+                },
+                {
+                  "id": "cleo",
+                  "kind": "user",
+                  "label": "Cleo"
+                },
+                {
+                  "id": "dan",
+                  "kind": "user",
+                  "label": "Dan"
+                }
+              ],
+              "rows": [
+                [
+                  "ana"
+                ],
+                [
+                  "ben",
+                  "eva"
+                ],
+                [
+                  "cleo"
+                ],
+                [
+                  "dan"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "ana",
+                  "to": "ben"
+                },
+                {
+                  "from": "ben",
+                  "to": "ana"
+                },
+                {
+                  "from": "ana",
+                  "to": "eva"
+                },
+                {
+                  "from": "eva",
+                  "to": "ana"
+                },
+                {
+                  "from": "ben",
+                  "to": "cleo"
+                },
+                {
+                  "from": "cleo",
+                  "to": "ben"
+                },
+                {
+                  "from": "cleo",
+                  "to": "dan"
+                },
+                {
+                  "from": "dan",
+                  "to": "cleo"
+                }
+              ]
+            }
           },
           {
             "text": "A simple way to store it: for each item, a list of its neighbors.",
@@ -2542,14 +2901,87 @@
           },
           {
             "text": "To find the shortest way, look at all direct neighbors first, then at their neighbors, and so on. This is called breadth-first search.",
-            "flow": {
-              "items": [
-                "Ana",
-                "Ben, Eva",
-                "Cleo",
-                "Dan"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "ana",
+                  "kind": "user",
+                  "label": "Ana"
+                },
+                {
+                  "id": "ben",
+                  "kind": "user",
+                  "label": "Ben"
+                },
+                {
+                  "id": "eva",
+                  "kind": "user",
+                  "label": "Eva"
+                },
+                {
+                  "id": "cleo",
+                  "kind": "user",
+                  "label": "Cleo"
+                },
+                {
+                  "id": "dan",
+                  "kind": "user",
+                  "label": "Dan"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "ana"
+                ],
+                [
+                  "ben",
+                  "eva"
+                ],
+                [
+                  "cleo"
+                ],
+                [
+                  "dan"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "ana",
+                  "to": "ben"
+                },
+                {
+                  "from": "ben",
+                  "to": "ana"
+                },
+                {
+                  "from": "ana",
+                  "to": "eva"
+                },
+                {
+                  "from": "eva",
+                  "to": "ana"
+                },
+                {
+                  "from": "ben",
+                  "to": "cleo"
+                },
+                {
+                  "from": "cleo",
+                  "to": "ben"
+                },
+                {
+                  "from": "cleo",
+                  "to": "dan"
+                },
+                {
+                  "from": "dan",
+                  "to": "cleo"
+                }
+              ],
+              "active": [
+                "ben",
+                "eva"
+              ]
             }
           },
           {

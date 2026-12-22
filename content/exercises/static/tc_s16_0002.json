@@ -21,14 +21,38 @@
     "steps": [
       {
         "text": "It may have. The server charged the card, but its answer got lost. A second try charges again.",
-        "code": [
-          "POST /charge   (no reply)",
-          "POST /charge   200 OK"
-        ],
-        "highlight": [
-          0,
-          1
-        ]
+        "sequence": {
+          "actors": [
+            "App",
+            "Payments"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "charge $40"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "paid (this gets lost)",
+              "dashed": true,
+              "lost": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "charge $40"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "paid, a second time",
+              "dashed": true
+            }
+          ],
+          "active": 2
+        }
       },
       {
         "text": "Some actions are safe to repeat: \"set the light to on\" ends the same way every time. \"Flip the light\" does not. The safe kind is called idempotent."

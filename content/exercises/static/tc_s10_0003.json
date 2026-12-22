@@ -62,21 +62,64 @@
         ]
       },
       {
-        "text": "Use a slow hash made for passwords, such as Argon2id or bcrypt. A slow one makes guessing billions of passwords too expensive.",
-        "note": {
-          "label": "Ask the agent",
-          "text": "Use Argon2id from a well-known library. Do not write your own."
-        }
+        "text": "Use a slow hash made for passwords, such as Argon2id or bcrypt. A slow one makes guessing billions of passwords too expensive. Use a well-known library, never your own version.",
+        "chart": {
+          "kind": "bar",
+          "title": "Guesses per second, one RTX 4090 card (bcrypt at cost 5)",
+          "labels": [
+            "MD5, a fast hash",
+            "bcrypt, a slow hash"
+          ],
+          "series": [
+            {
+              "values": [
+                164100000000,
+                184000
+              ]
+            }
+          ],
+          "basis": "source",
+          "source": {
+            "label": "Hashcat benchmark, RTX 4090",
+            "url": "https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd"
+          }
+        },
+        "highlight": [
+          1
+        ]
       },
       {
         "text": "After login, the server creates a session: a long random id. The browser keeps it in a cookie and sends it every time.",
-        "flow": {
-          "items": [
-            "Password OK",
-            "New session id",
-            "Cookie",
-            "Next request"
-          ]
+        "sequence": {
+          "actors": [
+            "Browser",
+            "Server",
+            "Sessions"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "email and password"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "save new id 9fK2"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Cookie: 9fK2",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "next request, with 9fK2"
+            }
+          ],
+          "active": 2
         }
       },
       {

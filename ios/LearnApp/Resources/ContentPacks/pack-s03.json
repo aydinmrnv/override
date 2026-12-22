@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s03",
-  "version": 8,
+  "version": 9,
   "tracks": [],
   "units": [
     {
@@ -1900,13 +1900,27 @@
         "steps": [
           {
             "text": "Your prompt goes in. So does the chat so far, every file the agent opens, and everything its commands print.",
-            "flow": {
-              "items": [
+            "chart": {
+              "kind": "parts",
+              "title": "What fills the context window",
+              "unit": "%",
+              "labels": [
                 "Your prompt",
                 "Files it opened",
                 "Command output",
                 "The chat so far"
-              ]
+              ],
+              "series": [
+                {
+                  "values": [
+                    5,
+                    30,
+                    45,
+                    20
+                  ]
+                }
+              ],
+              "basis": "example"
             }
           },
           {
@@ -1955,18 +1969,52 @@
           },
           {
             "text": "Keep long output out. If one test failed, you need that one error, not 9,000 lines.",
-            "code": [
-              "9,000 lines of test output",
-              "FAIL cart.test.js",
-              "  expected 20, got 19.99"
-            ],
+            "chart": {
+              "kind": "bar",
+              "title": "Lines that go into the window",
+              "labels": [
+                "All of the test output",
+                "The one error you need"
+              ],
+              "series": [
+                {
+                  "values": [
+                    9000,
+                    3
+                  ]
+                }
+              ],
+              "basis": "example"
+            },
             "highlight": [
-              1,
-              2
+              1
             ]
           },
           {
-            "text": "Old attempts at a different bug also take up room. Start a new chat when you switch tasks."
+            "text": "Old attempts at a different bug also take up room. Start a new chat when you switch tasks.",
+            "chart": {
+              "kind": "parts",
+              "title": "The window after you switch tasks",
+              "unit": "%",
+              "labels": [
+                "Attempts at the old bug",
+                "The new task",
+                "Free room"
+              ],
+              "series": [
+                {
+                  "values": [
+                    60,
+                    10,
+                    30
+                  ]
+                }
+              ],
+              "basis": "example"
+            },
+            "highlight": [
+              0
+            ]
           }
         ]
       }
@@ -2001,12 +2049,40 @@
           },
           {
             "text": "If it does not know the file name, it searches first and then opens one file. The rest of the project stays out of the window.",
-            "flow": {
-              "items": [
-                "Question",
-                "Search",
-                "Open refund.js",
-                "Answer"
+            "sequence": {
+              "actors": [
+                "You",
+                "Agent",
+                "Project"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "Why do refunds fail?"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "search: refund"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "found refund.js",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "open refund.js"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "the answer",
+                  "dashed": true
+                }
               ],
               "active": 1
             }
@@ -2062,7 +2138,8 @@
                 "Test it",
                 "Update the notes"
               ],
-              "active": 0
+              "active": 0,
+              "loop": true
             }
           },
           {
@@ -2097,23 +2174,89 @@
         "steps": [
           {
             "text": "Say the answer to one question is somewhere in 200 files. If the main agent reads them all, its window fills up.",
-            "flow": {
-              "items": [
-                "Main agent",
-                "200 files"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "main",
+                  "kind": "agent",
+                  "label": "Main agent",
+                  "detail": "its window fills up"
+                },
+                {
+                  "id": "files",
+                  "kind": "file",
+                  "label": "200 files"
+                }
               ],
-              "active": 0
+              "rows": [
+                [
+                  "main"
+                ],
+                [
+                  "files"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "main",
+                  "to": "files"
+                }
+              ],
+              "active": [
+                "main"
+              ]
             }
           },
           {
             "text": "A helper can read them instead. Only its short answer comes back to the main window.",
-            "flow": {
-              "items": [
-                "Main agent",
-                "Helper",
-                "200 files"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "main",
+                  "kind": "agent",
+                  "label": "Main agent",
+                  "detail": "gets a short answer"
+                },
+                {
+                  "id": "help",
+                  "kind": "agent",
+                  "label": "Helper",
+                  "detail": "reads in its own window"
+                },
+                {
+                  "id": "files",
+                  "kind": "file",
+                  "label": "200 files"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "main"
+                ],
+                [
+                  "help"
+                ],
+                [
+                  "files"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "main",
+                  "to": "help"
+                },
+                {
+                  "from": "help",
+                  "to": "main"
+                },
+                {
+                  "from": "help",
+                  "to": "files"
+                }
+              ],
+              "active": [
+                "help"
+              ]
             }
           },
           {

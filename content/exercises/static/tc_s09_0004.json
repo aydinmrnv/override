@@ -43,38 +43,36 @@
       },
       {
         "text": "Both requests read the stock and see 1. Both write 0, and you have sold two lamps.",
-        "table": {
-          "columns": [
-            "step",
+        "sequence": {
+          "actors": [
             "Ana",
+            "Database",
             "Ben"
           ],
-          "rows": [
-            [
-              "1",
-              "reads 1",
-              ""
-            ],
-            [
-              "2",
-              "",
-              "reads 1"
-            ],
-            [
-              "3",
-              "writes 0",
-              ""
-            ],
-            [
-              "4",
-              "",
-              "writes 0"
-            ]
-          ]
-        },
-        "highlight": [
-          1
-        ]
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "read stock: 1"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "read stock: 1"
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "write stock: 0"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "write stock: 0"
+            }
+          ],
+          "active": 3
+        }
       },
       {
         "text": "Fix 1: do it in one step. The database changes the row for one person at a time, and checks the stock each time.",

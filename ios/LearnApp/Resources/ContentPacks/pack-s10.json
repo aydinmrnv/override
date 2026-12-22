@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s10",
-  "version": 10,
+  "version": 11,
   "tracks": [],
   "units": [
     {
@@ -2029,9 +2029,38 @@
           },
           {
             "text": "Last, the answer: a status code and some data. 201 means \"created\".",
-            "code": [
-              "res.status(201).json(order);"
-            ]
+            "sequence": {
+              "actors": [
+                "Browser",
+                "Server",
+                "Database"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "POST /orders"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "save the order"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "saved, id 88",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "201, order 88",
+                  "dashed": true
+                }
+              ],
+              "active": 3
+            }
           }
         ]
       }
@@ -2151,21 +2180,64 @@
             ]
           },
           {
-            "text": "Use a slow hash made for passwords, such as Argon2id or bcrypt. A slow one makes guessing billions of passwords too expensive.",
-            "note": {
-              "label": "Ask the agent",
-              "text": "Use Argon2id from a well-known library. Do not write your own."
-            }
+            "text": "Use a slow hash made for passwords, such as Argon2id or bcrypt. A slow one makes guessing billions of passwords too expensive. Use a well-known library, never your own version.",
+            "chart": {
+              "kind": "bar",
+              "title": "Guesses per second, one RTX 4090 card (bcrypt at cost 5)",
+              "labels": [
+                "MD5, a fast hash",
+                "bcrypt, a slow hash"
+              ],
+              "series": [
+                {
+                  "values": [
+                    164100000000,
+                    184000
+                  ]
+                }
+              ],
+              "basis": "source",
+              "source": {
+                "label": "Hashcat benchmark, RTX 4090",
+                "url": "https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd"
+              }
+            },
+            "highlight": [
+              1
+            ]
           },
           {
             "text": "After login, the server creates a session: a long random id. The browser keeps it in a cookie and sends it every time.",
-            "flow": {
-              "items": [
-                "Password OK",
-                "New session id",
-                "Cookie",
-                "Next request"
-              ]
+            "sequence": {
+              "actors": [
+                "Browser",
+                "Server",
+                "Sessions"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "email and password"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "save new id 9fK2"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "Cookie: 9fK2",
+                  "dashed": true
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "next request, with 9fK2"
+                }
+              ],
+              "active": 2
             }
           },
           {
@@ -2196,37 +2268,123 @@
         "body": "Some work is slow: sending an email, resizing a photo, making a PDF. A visitor should not have to wait for it.",
         "steps": [
           {
-            "text": "If you do everything inside the request, the visitor waits for the slowest part.",
-            "flow": {
-              "items": [
-                "Save order",
-                "Make PDF",
-                "Send email",
-                "Answer"
+            "text": "If you do everything inside the request, the visitor waits for every step, also the slow ones.",
+            "chart": {
+              "kind": "parts",
+              "title": "What the visitor waits for",
+              "unit": "ms",
+              "labels": [
+                "Save the order",
+                "Make the PDF",
+                "Send the email"
+              ],
+              "series": [
+                {
+                  "values": [
+                    50,
+                    900,
+                    1200
+                  ]
+                }
+              ],
+              "basis": "example"
+            },
+            "highlight": [
+              2
+            ]
+          },
+          {
+            "text": "Instead, save the order and write a note: \"send the email for order 88\". Then answer right away.",
+            "sequence": {
+              "actors": [
+                "Visitor",
+                "Server",
+                "Database"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "buy"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "save order 88"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "job: send the email"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "thank you",
+                  "dashed": true
+                }
               ],
               "active": 2
             }
           },
           {
-            "text": "Instead, save the order and write a note: \"send the email for order 88\". Then answer right away.",
-            "flow": {
-              "items": [
-                "Save order",
-                "Write a note",
-                "Answer"
-              ],
-              "active": 1
-            }
-          },
-          {
             "text": "That note is called a job. Another program, the worker, picks up jobs one by one.",
-            "flow": {
-              "items": [
-                "Jobs",
-                "Worker",
-                "Email sent"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Server"
+                },
+                {
+                  "id": "q",
+                  "kind": "queue",
+                  "label": "Jobs",
+                  "detail": "email 88, photo 12"
+                },
+                {
+                  "id": "w",
+                  "kind": "worker",
+                  "label": "Worker",
+                  "detail": "one job at a time"
+                },
+                {
+                  "id": "e",
+                  "kind": "service",
+                  "label": "Email service"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "s"
+                ],
+                [
+                  "q"
+                ],
+                [
+                  "w"
+                ],
+                [
+                  "e"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "s",
+                  "to": "q"
+                },
+                {
+                  "from": "q",
+                  "to": "w"
+                },
+                {
+                  "from": "w",
+                  "to": "e"
+                }
+              ],
+              "active": [
+                "w"
+              ]
             }
           },
           {

@@ -44,47 +44,121 @@
       },
       {
         "text": "A thread is a worker inside a process. All threads in one process share the same memory.",
-        "flow": {
-          "items": [
-            "Process",
-            "Thread 1, Thread 2",
-            "Shared memory"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "t1",
+              "kind": "worker",
+              "label": "Thread 1"
+            },
+            {
+              "id": "t2",
+              "kind": "worker",
+              "label": "Thread 2"
+            },
+            {
+              "id": "m",
+              "kind": "storage",
+              "label": "Shared memory",
+              "detail": "of one process"
+            }
           ],
-          "active": 2
+          "rows": [
+            [
+              "t1",
+              "t2"
+            ],
+            [
+              "m"
+            ]
+          ],
+          "links": [
+            {
+              "from": "t1",
+              "to": "m"
+            },
+            {
+              "from": "t2",
+              "to": "m"
+            }
+          ],
+          "active": [
+            "m"
+          ]
         }
       },
       {
         "text": "Sharing is fast and risky: two threads can change the same thing at the same time. You will see how that goes wrong in the next lesson.",
-        "flow": {
-          "items": [
-            "Thread 1 and thread 2",
-            "Same counter"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "t1",
+              "kind": "worker",
+              "label": "Thread 1",
+              "detail": "adds 1"
+            },
+            {
+              "id": "t2",
+              "kind": "worker",
+              "label": "Thread 2",
+              "detail": "adds 1"
+            },
+            {
+              "id": "c",
+              "kind": "item",
+              "label": "Same counter"
+            }
           ],
-          "active": 1
+          "rows": [
+            [
+              "t1",
+              "t2"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "t1",
+              "to": "c"
+            },
+            {
+              "from": "t2",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "c"
+          ]
         }
       },
       {
         "text": "Splitting helps if the parts do not need each other. 8 cores can resize 8 photos at once.",
-        "table": {
-          "columns": [
-            "cores",
-            "80 photos"
+        "chart": {
+          "kind": "bar",
+          "title": "Time to resize 80 photos",
+          "unit": "s",
+          "labels": [
+            "1 core",
+            "4 cores",
+            "8 cores"
           ],
-          "rows": [
-            [
-              "1",
-              "80 s"
-            ],
-            [
-              "4",
-              "20 s"
-            ],
-            [
-              "8",
-              "10 s"
-            ]
-          ]
-        }
+          "series": [
+            {
+              "values": [
+                80,
+                20,
+                10
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "1 second per photo, split evenly"
+        },
+        "highlight": [
+          2
+        ]
       },
       {
         "text": "If the work is mostly waiting for a network, you do not need more cores. Async code is enough."
