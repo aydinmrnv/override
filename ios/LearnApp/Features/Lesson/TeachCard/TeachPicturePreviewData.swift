@@ -61,12 +61,12 @@ nonisolated enum TeachPicturePreviewData {
             title: "Pictures",
             body: "Every kind of picture, one per step.",
             steps: [
-                TeachStep(text: "A diagram.", diagram: system),
-                TeachStep(text: "Messages.", sequence: login),
-                TeachStep(text: "Bars.", chart: bars, highlight: [1]),
-                TeachStep(text: "Parts.", chart: parts, highlight: [2]),
-                TeachStep(text: "Lines.", chart: lines, highlight: [1]),
-                TeachStep(text: "A loop.", flow: loop),
+                TeachStep(text: "The load balancer sits in front of two servers.", diagram: system),
+                TeachStep(text: "The server answers with a cookie.", sequence: login),
+                TeachStep(text: "With an index, the database reads one row.", chart: bars, highlight: [1]),
+                TeachStep(text: "Command output takes the most space.", chart: parts, highlight: [2]),
+                TeachStep(text: "A loop in a loop grows much faster.", chart: lines, highlight: [1]),
+                TeachStep(text: "After the check, start again.", flow: loop),
             ]
         )
     )

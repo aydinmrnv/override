@@ -321,6 +321,12 @@ final class AccessibilityAuditTests: XCTestCase {
             Thread.sleep(forTimeInterval: 1)
             audit(app, screen: "Teach picture \(picture), \(size)")
             keepScreenshot(app, name: "teach-picture-\(picture)-\(size)")
+            if largestText {
+                app.swipeUp()
+                keepScreenshot(app, name: "teach-picture-\(picture)-largest-scrolled")
+                app.swipeUp()
+                keepScreenshot(app, name: "teach-picture-\(picture)-largest-end")
+            }
         }
         XCTAssertTrue(app.buttons["Got it"].exists)
         app.terminate()

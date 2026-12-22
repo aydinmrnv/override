@@ -34,7 +34,7 @@ struct TeachSequenceView: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .combine)
             ForEach(sequence.messages.indices, id: \.self) { index in
                 message(index)
             }
@@ -72,13 +72,10 @@ struct TeachSequenceView: View {
                     // Hides the line of an actor the message passes.
                     .background(LearnColor.surface)
             }
-            SequenceArrow(from: message.from, to: message.to, count: sequence.actors.count)
+            SequenceArrow(from: message.from, to: message.to, count: sequence.actors.count, dashed: message.dashed == true)
                 .stroke(
                     isActive ? LearnColor.accent : LearnColor.textTertiary,
-                    style: StrokeStyle(
-                        lineWidth: OptionCardMetrics.emphasisBorderWidth, lineCap: .round, lineJoin: .round,
-                        dash: message.dashed == true ? [Spacing.xxs, Spacing.xs] : []
-                    )
+                    style: StrokeStyle(lineWidth: OptionCardMetrics.emphasisBorderWidth, lineCap: .round, lineJoin: .round)
                 )
                 .frame(height: Spacing.sm)
         }
@@ -175,19 +172,24 @@ private nonisolated struct SequenceLifelines: Shape {
     }
 }
 
-/// An arrow from one actor to another.
+/// An arrow from one actor to another. Only the line is dashed: dashes break up the arrowhead.
 private nonisolated struct SequenceArrow: Shape {
     let from: Int
     let to: Int
     let count: Int
+    let dashed: Bool
 
     func path(in rect: CGRect) -> Path {
         let direction: CGFloat = to > from ? 1 : -1
         let start = CGPoint(x: SequenceColumns.center(from, of: count, in: rect) + direction * Spacing.xxs, y: rect.midY)
         let end = CGPoint(x: SequenceColumns.center(to, of: count, in: rect) - direction * Spacing.xxs, y: rect.midY)
         var path = Path()
-        path.move(to: start)
-        path.addLine(to: end)
+        let length = abs(end.x - start.x)
+        let dash = dashed ? Spacing.xxs : length
+        for offset in stride(from: 0, to: length, by: dash + Spacing.xs) {
+            path.move(to: CGPoint(x: start.x + direction * offset, y: start.y))
+            path.addLine(to: CGPoint(x: start.x + direction * min(offset + dash, length), y: start.y))
+        }
         for side in [CGFloat(-1), 1] {
             path.move(to: end)
             path.addLine(to: CGPoint(x: end.x - direction * Spacing.xs, y: end.y + side * Spacing.xs * 0.6))

@@ -24,8 +24,6 @@ struct TeachLineChart: View {
                         )
                         .foregroundStyle(color(series))
                         .lineStyle(stroke(series))
-                        .accessibilityLabel(Text(verbatim: [chart.series[series].name, chart.labels[index]].compactMap(\.self).joined(separator: ", ")))
-                        .accessibilityValue(Text(verbatim: chart.text(for: chart.series[series].values[index])))
                     }
                 }
             }
@@ -67,7 +65,6 @@ struct TeachLineChart: View {
                     LegendLine()
                         .stroke(color(series), style: stroke(series))
                         .frame(width: Spacing.md, height: Spacing.xs)
-                        .accessibilityHidden(true)
                     Text(verbatim: chart.series[series].name ?? "")
                         .font(LearnFont.footnote.weight(highlighted.contains(series) ? .semibold : .regular))
                         .foregroundStyle(LearnColor.textPrimary)

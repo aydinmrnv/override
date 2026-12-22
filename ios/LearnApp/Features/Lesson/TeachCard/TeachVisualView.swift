@@ -81,6 +81,7 @@ private struct TeachFlowView: View {
             .font(LearnFont.callout)
             .foregroundStyle(LearnColor.textPrimary)
             .multilineTextAlignment(.center)
+            .padding(.vertical, Spacing.xs)
             .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
             .padding(.horizontal, Spacing.sm)
             .background(LearnColor.surface, in: shape)

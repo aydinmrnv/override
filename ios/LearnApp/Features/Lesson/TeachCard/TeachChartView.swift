@@ -25,6 +25,7 @@ struct TeachChartView: View {
                 valueList
             case .line:
                 TeachLineChart(chart: chart, highlighted: highlighted)
+                    .accessibilityRepresentation { spokenPoints }
             }
             basis
         }
@@ -58,20 +59,19 @@ struct TeachChartView: View {
         }
     }
 
-    /// The label and its value side by side, or stacked when they don't fit.
+    /// The label and its value side by side, or stacked at accessibility text sizes.
     private func rowText(label: String, value: String, isMarked: Bool) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Spacing.xs) {
-                Text(verbatim: label).lineLimit(1)
-                Spacer(minLength: Spacing.xs)
-                Text(verbatim: value).lineLimit(1).monospacedDigit()
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: label)
-                Text(verbatim: value).monospacedDigit()
-            }
-            .fixedSize(horizontal: false, vertical: true)
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: Spacing.sm))
+        return layout {
+            Text(verbatim: label)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(verbatim: value)
+                .monospacedDigit()
+                .layoutPriority(1)
         }
+        .fixedSize(horizontal: false, vertical: true)
         .font(LearnFont.callout.weight(isMarked ? .semibold : .regular))
         .foregroundStyle(LearnColor.textPrimary)
     }
@@ -82,11 +82,10 @@ struct TeachChartView: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             ForEach(chart.labels.indices, id: \.self) { index in
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(verbatim: [chart.xLabel, chart.labels[index]].compactMap(\.self).joined(separator: ": "))
+                    Text(verbatim: pointText(index))
                         .foregroundStyle(LearnColor.textSecondary)
                     ForEach(chart.series.indices, id: \.self) { series in
-                        let value = chart.text(for: chart.series[series].values[index])
-                        Text(verbatim: [chart.series[series].name, value].compactMap(\.self).joined(separator: ": "))
+                        Text(verbatim: valueText(series, at: index))
                             .foregroundStyle(LearnColor.textPrimary)
                             .fontWeight(highlighted.contains(series) ? .semibold : nil)
                     }
@@ -96,6 +95,25 @@ struct TeachChartView: View {
                 .accessibilityElement(children: .combine)
             }
         }
+    }
+
+    /// The plot for VoiceOver: one column per point along the bottom, read with every line's value.
+    private var spokenPoints: some View {
+        HStack(spacing: 0) {
+            ForEach(chart.labels.indices, id: \.self) { index in
+                Color.clear
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: ([pointText(index)] + chart.series.indices.map { valueText($0, at: index) }).joined(separator: ", ")))
+            }
+        }
+    }
+
+    private func pointText(_ index: Int) -> String {
+        [chart.xLabel, chart.labels[index]].compactMap(\.self).joined(separator: ": ")
+    }
+
+    private func valueText(_ series: Int, at index: Int) -> String {
+        [chart.series[series].name, chart.text(for: chart.series[series].values[index])].compactMap(\.self).joined(separator: ": ")
     }
 
     // MARK: Where the numbers come from
