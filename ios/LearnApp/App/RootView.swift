@@ -14,8 +14,8 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if let exercise = Self.uiTestExercise {
-                LessonRunnerView(session: LessonSession(lesson: HandsOnPreviewData.lesson(with: exercise), exercises: [exercise], hearts: 5))
+            if let item = Self.uiTestItem {
+                LessonRunnerView(session: LessonSession(lesson: HandsOnPreviewData.lesson(with: item), items: [item], hearts: 5))
             } else if let screen = Self.uiTestScreen {
                 screen
             } else if onboarding.hasOnboarded {
@@ -27,11 +27,11 @@ struct RootView: View {
         .animation(reduceMotion ? nil : .easeInOut, value: onboarding.hasOnboarded)
     }
 
-    /// `-UITestExercise <name>` opens a lesson with one hands-on exercise, so UI tests reach it
+    /// `-UITestExercise <name>` opens a lesson with one hands-on exercise or teach card, so UI tests reach it
     /// and its result banner without playing a lesson. Debug builds only.
-    private static var uiTestExercise: Exercise? {
+    private static var uiTestItem: LessonItem? {
         #if DEBUG
-        UserDefaults.standard.string(forKey: "UITestExercise").flatMap(HandsOnPreviewData.exercise(named:))
+        UserDefaults.standard.string(forKey: "UITestExercise").flatMap(HandsOnPreviewData.item(named:))
         #else
         nil
         #endif

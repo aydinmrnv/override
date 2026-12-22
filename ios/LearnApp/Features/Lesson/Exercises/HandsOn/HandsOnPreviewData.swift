@@ -177,12 +177,22 @@ enum HandsOnPreviewData {
         )
     )
 
-    /// A lesson that holds only `exercise`.
-    static func lesson(with exercise: Exercise) -> Lesson {
-        Lesson(
-            id: "preview_\(exercise.id)", unitId: "s01", title: "Preview", step: .learnByHand,
-            estimatedMinutes: 1, exercises: [.staticExercise(id: exercise.id)]
+    /// A lesson that holds only `item`.
+    static func lesson(with item: LessonItem) -> Lesson {
+        let ref: LessonExerciseRef = switch item {
+        case .teachCard(let card): .teachCard(id: card.id)
+        case .exercise(let exercise): .staticExercise(id: exercise.id)
+        case .live(let step): .staticExercise(id: step.id)
+        }
+        return Lesson(
+            id: "preview", unitId: "s01", title: "Preview", step: .learnByHand,
+            estimatedMinutes: 1, exercises: [ref]
         )
+    }
+
+    /// `exercise(named:)`, or "teach" for a worked example card.
+    static func item(named name: String) -> LessonItem? {
+        name == "teach" ? .teachCard(TeachCardPreviewData.workedExample) : exercise(named: name).map(LessonItem.exercise)
     }
 
     /// Items the UI tests open on their own with `-UITestExercise <name>`.
