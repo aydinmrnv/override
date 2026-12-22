@@ -2,13 +2,17 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// Profile's "Lesson plan" sheet: the current plan with "Answer the questions again", or the
-/// questions right away for a learner without one. A new plan replaces the old one only after
-/// the last question. Finished lessons stay finished.
+/// Profile's "Lesson plan" sheet: the current plan with the ways to change it, or the
+/// questions right away for a learner without one. A new plan replaces the old one only after the
+/// last question. Finished lessons stay finished.
 struct PlanSetupView: View {
     private enum Step: Hashable {
         case question(PlanQuestion)
         case plan
+        case chat
+        case editor
+        case unit(String)
+        case addUnits
     }
 
     let lessonsPerDay: Int
@@ -40,10 +44,22 @@ struct PlanSetupView: View {
             case .plan:
                 PlanPageView(
                     progress: nil, lessonsPerDay: lessonsPerDay,
-                    onAnswerAgain: path.isEmpty ? { path = [.question(.experience)] } : nil
+                    tools: PlanTools(
+                        onChat: { path.append(.chat) },
+                        onEdit: { path.append(.editor) },
+                        onAnswerAgain: { path.append(.question(.experience)) }
+                    )
                 ) { PrimaryButton("Done") { dismiss() } }
                 // Going back would show answers that already made this plan.
-                .navigationBarBackButtonHidden(!path.isEmpty)
+                .navigationBarBackButtonHidden()
+            case .chat:
+                PlanChatView()
+            case .editor:
+                PlanEditorView(onOpen: { path.append(.unit($0)) }, onAdd: { path.append(.addUnits) })
+            case .unit(let id):
+                PlanUnitEditor(unitId: id)
+            case .addUnits:
+                PlanAddUnitsView()
             }
         }
         .toolbar {

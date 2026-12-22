@@ -81,13 +81,28 @@ struct PlanChangeList: View {
                 }
                 .font(LearnFont.callout.weight(.semibold))
             }
-            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                line.font(LearnFont.callout)
-            }
+            PlanChangeLines(changes: changes)
         }
         .foregroundStyle(LearnColor.textPrimary)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One line per change, with unit and lesson titles.
+struct PlanChangeLines: View {
+    let changes: PlanChanges
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                line
+                    .font(LearnFont.callout)
+                    .foregroundStyle(LearnColor.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
         .accessibilityElement(children: .combine)
     }
 

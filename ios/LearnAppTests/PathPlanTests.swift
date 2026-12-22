@@ -137,9 +137,12 @@ struct PathPlanRowTests {
 
 nonisolated private struct StubPlanAPI: PlanAPI {
     let changes: PlanChanges
+    var reply: String?
+    var error: APIError?
 
     func plan(_ request: PlanAIRequest) async throws -> PlanAIResponse {
-        PlanAIResponse(reply: nil, changes: changes)
+        if let error { throw error }
+        return PlanAIResponse(reply: reply, changes: changes)
     }
 }
 
@@ -195,6 +198,49 @@ struct PlanStoreTests {
         let store = try makeStore()
         store.makePlan(for: answers)
         await #expect(throws: APIError.network) { try await store.adjust(note: "Hi") }
+        #expect(store.plan?.unitIds == ["a", "b"])
+    }
+
+    @Test func theChatChangesThePlanOnlyAfterApply() async throws {
+        let store = try makeStore(api: StubPlanAPI(changes: PlanChanges(removeUnitIds: ["a", "gone"]), reply: "Then skip it."))
+        store.makePlan(for: answers)
+        let chat = PlanChatModel()
+        chat.draft = " Skip the web. "
+        await chat.send(to: store)
+        #expect(chat.messages.map(\.text) == ["Skip the web.", "Then skip it."])
+        #expect(chat.draft.isEmpty)
+        #expect(store.plan?.unitIds == ["a", "b"])
+
+        let answer = try #require(chat.messages.last)
+        #expect(answer.proposal == PlanChanges(removeUnitIds: ["a"]))
+        #expect(chat.canApply(answer))
+        chat.apply(answer, to: store)
+        #expect(store.plan?.unitIds == ["b"])
+        let applied = try #require(chat.messages.last)
+        #expect(applied.isApplied)
+        #expect(!chat.canApply(applied))
+    }
+
+    @Test func aFailedChatMessageStaysInTheField() async throws {
+        let store = try makeStore(api: StubPlanAPI(
+            changes: PlanChanges(), error: .server(status: 429, code: "DAILY_CAP_REACHED")
+        ))
+        store.makePlan(for: answers)
+        let chat = PlanChatModel()
+        chat.draft = "Hi"
+        await chat.send(to: store)
+        #expect(chat.failure == .limit)
+        #expect(chat.draft == "Hi")
+        #expect(chat.messages.isEmpty)
+    }
+
+    @Test func startingOverDropsTheLearnersEdits() throws {
+        let store = try makeStore()
+        store.makePlan(for: answers)
+        #expect(store.apply(PlanChanges(firstUnitIds: ["b", "a"])) == PlanChanges(firstUnitIds: ["b", "a"]))
+        store.apply(PlanChanges(removeUnitIds: ["a"]))
+        #expect(store.plan?.unitIds == ["b"])
+        store.startOver()
         #expect(store.plan?.unitIds == ["a", "b"])
     }
 

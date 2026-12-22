@@ -12,10 +12,22 @@ nonisolated struct PlanAIRequest: Encodable, Hashable, Sendable {
         case onboarding, chat
     }
 
+    /// An earlier message of the plan chat.
+    nonisolated struct Turn: Encodable, Hashable, Sendable {
+        nonisolated enum Sender: String, Encodable, Sendable {
+            case learner, ai
+        }
+
+        let from: Sender
+        let text: String
+    }
+
     let mode: Mode
     let plan: LearningPlan
     /// What the learner typed.
     var message: String?
+    /// Oldest first. The server keeps nothing between messages.
+    var history: [Turn]?
 }
 
 /// The parts of the response the app reads (`PlanResponseSchema`).

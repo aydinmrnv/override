@@ -562,6 +562,23 @@ final class AccessibilityAuditTests: XCTestCase {
         rows.terminate()
     }
 
+    /// The plan editor and the plan chat, with preview data.
+    private func runPlanChanges(largestText: Bool) {
+        let size = largestText ? "largest text" : "default text"
+        let suffix = largestText ? "largest" : "default"
+        let editor = launch(["-UITestScreen", "plan-editor"], largestText: largestText)
+        XCTAssertTrue(editor.navigationBars["Edit your plan"].waitForExistence(timeout: 10))
+        keepScreenshot(editor, name: "plan-editor-\(suffix)")
+        audit(editor, screen: "Plan editor, \(size)")
+        editor.terminate()
+
+        let chat = launch(["-UITestScreen", "plan-chat"], largestText: largestText)
+        XCTAssertTrue(chat.buttons["Apply"].waitForExistence(timeout: 10))
+        keepScreenshot(chat, name: "plan-chat-\(suffix)")
+        audit(chat, screen: "Plan chat, \(size)")
+        chat.terminate()
+    }
+
     /// Scrolls the path until a node whose label contains `label` is clear of the bars, and taps it.
     private func tapPathNode(_ app: XCUIApplication, label: String) -> Bool {
         let node = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
@@ -608,6 +625,14 @@ final class AccessibilityAuditTests: XCTestCase {
 
     func testPathCardsLargestTextSize() {
         runPathCards(largestText: true)
+    }
+
+    func testPlanChangesDefaultTextSize() {
+        runPlanChanges(largestText: false)
+    }
+
+    func testPlanChangesLargestTextSize() {
+        runPlanChanges(largestText: true)
     }
 
     func testPlanPathDefaultTextSize() {
