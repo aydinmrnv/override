@@ -84,6 +84,19 @@ final class RewardScreenTests: XCTestCase {
         }
     }
 
+    /// Finishing a lesson turns its node into a done one and opens the next one (S8).
+    func testPathNodeFillsInAfterItsLesson() {
+        let app = open("path-advance", Self.looks[0])
+        let current = app.buttons["Lesson 2, Lesson 2, current"]
+        XCTAssertTrue(current.waitForExistence(timeout: 10))
+        keepScreenshot(app, "path-advance-before")
+        current.tap()
+        XCTAssertTrue(app.buttons["Lesson 2, Lesson 2, complete"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Lesson 3, Lesson 3, current"].exists)
+        keepScreenshot(app, "path-advance-after")
+        app.terminate()
+    }
+
     func testStreakMilestones() {
         for look in Self.looks {
             for screen in ["milestone-7", "milestone-100"] {

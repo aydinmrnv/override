@@ -62,6 +62,11 @@ public enum Motion {
     /// The current path node's ring: how far it grows and one breath in seconds.
     public static let pulseScale: CGFloat = 1.08
     public static let pulse: Double = 1.2
+    /// A path node filling in after its lesson, and how much it bounces.
+    public static let advance: Double = 0.5
+    public static let advanceBounce: Double = 0.35
+    /// The ring that spreads from a finished node: how far it grows.
+    public static let rippleScale: CGFloat = 1.6
     /// How long to let a screen change and its scrolling finish before opening something on it.
     public static let settle: Double = 0.6
 }

@@ -9,6 +9,7 @@ struct HomeView: View {
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
     @Environment(PlanStore.self) private var planStore: PlanStore?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @State private var launch: LessonLaunch?
     @State private var showsOutOfHearts = false
@@ -17,6 +18,9 @@ struct HomeView: View {
     /// The lesson whose Start opened `OutOfHeartsSheet`, for "Keep going".
     @State private var blockedLessonId: String?
     @State private var hasScrolledToCurrent = false
+    @State private var reveal = PathReveal()
+    /// Goes up each time a lesson has closed and the path is on screen again.
+    @State private var lessonsClosed = 0
     @State private var showsSparkStore = false
     @State private var statDetail: StatDetail?
     @State private var showsEarlyAccessPaywall = false
@@ -58,6 +62,7 @@ struct HomeView: View {
                     // path stays in view.
                     proxy.scrollTo(current, anchor: path.isCurrentNearTop ? nil : .center)
                 }
+                .task(id: lessonsClosed) { await showProgress(proxy) }
             }
             .safeAreaBar(edge: .top, spacing: 0) {
                 PathStatsBar(
@@ -73,7 +78,10 @@ struct HomeView: View {
             // A light tap when a lesson opens, and a buzz when hearts run out.
             .haptic(.impact, trigger: launch?.lessonId) { _, new in new != nil }
             .haptic(.error, trigger: showsOutOfHearts) { _, new in new }
-            .fullScreenCover(item: $launch) { launch in
+            .onChange(of: launch?.id) { _, new in
+                if new != nil { reveal.hold(completed: completedLessonIds) }
+            }
+            .fullScreenCover(item: $launch, onDismiss: { lessonsClosed += 1 }) { launch in
                 LessonRunnerView(
                     lessonId: launch.lessonId,
                     library: AppContent.library,
@@ -144,16 +152,45 @@ struct HomeView: View {
         }
     }
 
-    private var path: PathModel {
+    private var completedLessonIds: Set<String> { progressStore?.completedLessonIds ?? [] }
+
+    private var path: PathModel { path(completed: reveal.shown(completed: completedLessonIds)) }
+
+    private func path(completed: Set<String>) -> PathModel {
         PathModel(
             library: AppContent.library,
-            completedLessonIds: progressStore?.completedLessonIds ?? [],
+            completedLessonIds: completed,
             isPaid: purchases?.isPaid ?? false,
             // Early access ends on the learner's own calendar day (DebugClock for testers).
             today: Models.Unit.day(of: DebugClock.now()),
             plan: planStore?.plan,
             topics: planStore?.topics ?? [:]
         )
+    }
+
+    /// After a lesson: its node fills in and the next one opens, then the path moves to the next
+    /// one (S8, "After a lesson"). Under Reduce Motion both happen at once.
+    private func showProgress(_ proxy: ScrollViewProxy) async {
+        // Also runs when the tab appears, when there is nothing to show.
+        guard launch == nil, reveal.heldIds != nil else { return }
+        let completed = completedLessonIds
+        guard reveal.hasNews(completed: completed) else {
+            reveal.release()
+            return
+        }
+        let before = path.currentLessonId
+        let after = path(completed: completed)
+        withAnimation(reduceMotion ? nil : .spring(duration: Motion.advance, bounce: Motion.advanceBounce)) {
+            reveal.release()
+        }
+        guard let current = after.currentLessonId, current != before else { return }
+        if !reduceMotion {
+            try? await Task.sleep(for: .seconds(Motion.advance))
+            guard !Task.isCancelled, launch == nil else { return }
+        }
+        withAnimation(reduceMotion ? nil : .smooth(duration: Motion.settle)) {
+            proxy.scrollTo(current, anchor: after.isCurrentNearTop ? nil : .center)
+        }
     }
 
     /// "Practice without hearts": the most recent completed lesson in review mode.

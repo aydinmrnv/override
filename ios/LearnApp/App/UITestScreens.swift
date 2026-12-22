@@ -36,6 +36,7 @@ enum UITestScreens {
             onContinue: {}, onRetry: {}, onReplay: { _ in }))
         case "checkpoint-failed": AnyView(CheckpointResultView(result: .previewFailed, onContinue: {}, onRetry: {}, onReplay: { _ in }))
         case "path-more": AnyView(PathMorePreview())
+        case "path-advance": AnyView(PathAdvancePreview())
         case "plan-editor": AnyView(PlanEditorPreview())
         case "plan-chat": AnyView(PlanChatPreview())
         case "teach-pictures": AnyView(TeachCardView(card: TeachPicturePreviewData.card) {})

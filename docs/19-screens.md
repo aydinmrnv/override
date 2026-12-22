@@ -273,6 +273,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   - Pack download failed: unit header shows "Couldn't download. Tap to retry."
   - 0 hearts (free): nodes stay tappable; Start opens `OutOfHeartsSheet` instead of the lesson. Replay is always allowed.
   - Everything complete: last node is followed by "You've finished every unit. New ones land soon." (`PlaceholderContent`).
+- **After a lesson:** the path stays as the learner left it until the lesson has closed. Then the finished node fills in with a check mark and one ring spreads from it, the unit's count and bar move up, the next node opens, and the path scrolls to it. Under Reduce Motion it all changes at once. Quitting a lesson changes nothing.
 - **`StreakStatusCard` copy:**
   - Freeze used: "A streak freeze saved your {streak} day streak."
   - Streak lost: "Your streak reset. Start a new one today." Button "Start a lesson" (opens current node).
