@@ -91,15 +91,10 @@ struct CodeReviewExerciseView: ExerciseView {
                     .frame(minHeight: Size.minTouchTarget)
             }
             if let fileName = payload.fileName {
-                Label {
-                    Text(verbatim: fileName)
-                        .accessibilityLabel(Text("File: \(fileName)", comment: "VoiceOver: the name of the file the AI changed."))
-                } icon: {
-                    Image(systemName: "doc.text")
-                        .accessibilityHidden(true)
-                }
-                .font(LearnFont.codeLineNumber)
-                .foregroundStyle(LearnColor.textSecondary)
+                Text("File: \(fileName)", comment: "Code Review: the name of the file the AI changed.")
+                    .font(LearnFont.codeLineNumber)
+                    .foregroundStyle(LearnColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(Spacing.card)
