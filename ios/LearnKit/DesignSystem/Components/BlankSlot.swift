@@ -35,15 +35,15 @@ public struct BlankSlot: View {
     }
 
     public var body: some View {
+        // The same height empty, filled and checked, so a line of code never jumps.
+        let target = slot
+            .frame(minHeight: Size.minTouchTarget)
+            .contentShape(Rectangle())
         if let onTap {
-            Button(action: onTap) {
-                slot
-                    .frame(minHeight: Size.minTouchTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            Button(action: onTap) { target }
+                .buttonStyle(.plain)
         } else {
-            slot
+            target
         }
     }
 

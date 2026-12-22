@@ -397,7 +397,47 @@ final class AccessibilityAuditTests: XCTestCase {
             heights.append(line.frame.height)
             app.terminate()
         }
-        XCTAssertGreaterThan(heights[1], heights[0] * 1.3)
+        // Rows are at least 44 pt tall at the default size, which already has room to spare.
+        XCTAssertGreaterThan(heights[1], heights[0] * 1.15)
+    }
+
+    /// Code rows keep their height when a blank is filled, a verdict is picked, and on Check.
+    func testCodeRowsDoNotJump() {
+        for (name, choice) in [("tapLine", "Line 2: "), ("codeReview", "Bug"), ("fillCode", "Insert <=")] {
+            let app = launch(["-UITestExercise", name], largestText: false)
+            let line = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Line 2: ")).firstMatch
+            XCTAssertTrue(line.waitForExistence(timeout: 10))
+            let height = line.frame.height
+            let option = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", choice)).firstMatch
+            for _ in 0..<4 where !option.isHittable { app.swipeUp(velocity: .slow) }
+            option.tap()
+            Thread.sleep(forTimeInterval: 1)
+            XCTAssertEqual(line.frame.height, height, accuracy: 0.5, "\(name) moved after a pick")
+            if name != "codeReview" {
+                app.buttons["Check"].tap()
+                XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+                XCTAssertEqual(line.frame.height, height, accuracy: 0.5, "\(name) moved on Check")
+            }
+            keepScreenshot(app, name: "rows-\(name)")
+            app.terminate()
+        }
+    }
+
+    /// At the largest size the blank starts past the edge of the screen, so the code scrolls to it.
+    /// A code line is one element, so the blank's position can only be seen in the screenshots.
+    func testFillingABlankInCodeAtTheLargestTextSize() {
+        let app = launch(["-UITestExercise", "fillCode"], largestText: true)
+        XCTAssertTrue(app.scrollViews.firstMatch.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot(app, name: "fillCode-largest-empty")
+        let chip = app.buttons["Insert <="]
+        for _ in 0..<6 where !chip.isHittable { app.swipeUp(velocity: .slow) }
+        chip.tap()
+        app.buttons["Check"].tap()
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot(app, name: "fillCode-largest-graded")
+        app.terminate()
     }
 
     func testTeachCardDefaultTextSize() {
@@ -476,8 +516,15 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(tapPathNode(app, label: "Show lessons of unit 2"))
         XCTAssertTrue(app.buttons["Hide lessons of unit 2"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "path-more-\(suffix)")
-        audit(app, screen: "More to learn, \(size)")
         app.terminate()
+
+        // Audited on their own, at the top of a screen: the audit changes the text size, and on the
+        // path the rows above then push these away, which it reports as text that doesn't grow.
+        let rows = launch(["-UITestScreen", "path-more"], largestText: largestText)
+        XCTAssertTrue(rows.staticTexts["More to learn"].waitForExistence(timeout: 10))
+        keepScreenshot(rows, name: "path-more-rows-\(suffix)")
+        audit(rows, screen: "More to learn, \(size)")
+        rows.terminate()
     }
 
     /// Scrolls the path until a node whose label contains `label` is clear of the bars, and taps it.

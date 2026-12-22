@@ -50,7 +50,8 @@ extension PlanTopic {
     }
 }
 
-private struct PathMorePreview: View {
+/// The rows on their own, for previews and the accessibility audit (`-UITestScreen path-more`).
+struct PathMorePreview: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.md) {
