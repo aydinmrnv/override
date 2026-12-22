@@ -84,11 +84,13 @@ final class AccessibilityAuditTests: XCTestCase {
         audit(app, screen: "Daily, \(size)")
         tabs.buttons["Profile"].tap()
         audit(app, screen: "Profile, \(size)")
+        app.terminate()
 
-        // The first lesson: path node, start card, first step.
-        tabs.buttons["Learn"].tap()
+        // The first lesson: path node, start card, first step. A fresh launch opens on Learn: in CI
+        // a tap on the Learn tab right after the Profile audit had no effect.
+        app.launch()
         let current = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "current")).firstMatch
-        guard current.waitForExistence(timeout: 5) else { return XCTFail("The current lesson is not a button") }
+        guard current.waitForExistence(timeout: 10) else { return XCTFail("The current lesson is not a button") }
         current.tap()
         let start = app.buttons["Start"]
         guard start.waitForExistence(timeout: 5) else { return XCTFail("The start card did not open") }
