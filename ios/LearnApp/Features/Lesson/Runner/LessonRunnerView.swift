@@ -358,6 +358,12 @@ struct LessonRunnerView: View {
             lessonId: session.lesson.id, isReplay: base.isReplay, accuracy: base.accuracyPercent,
             durationSeconds: Int(base.duration), xp: base.xp.total
         ))
+        let completedUnit = progressStore.flatMap { store in
+            LessonCompleteSummary.unitCompleted(
+                by: session.lesson.id, completedBefore: store.completedLessonIds,
+                units: library.map { Array($0.units.values) } ?? []
+            )
+        }
         let recorded = progressStore?.recordLessonCompletion(
             lessonId: session.lesson.id,
             xp: base.xp.total,
@@ -374,7 +380,8 @@ struct LessonRunnerView: View {
             session: session,
             duration: base.duration,
             streak: growth.map { LessonCompleteSummary.StreakChange(from: $0.from, to: $0.to) },
-            goal: recorded?.goalProgress
+            goal: recorded?.goalProgress,
+            completedUnit: completedUnit
         )
     }
 

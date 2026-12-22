@@ -25,7 +25,7 @@ struct LessonCompleteView: View {
         ScrollView {
             VStack(spacing: Spacing.sm) {
                 header
-                LessonCompleteStats(summary: summary, displayedXP: displayedXP)
+                LessonCompleteStats(summary: summary, displayedXP: displayedXP, isShown: hasAppeared)
                     .id(isSkipped)
                 if let streak = summary.streak {
                     streakRow(streak)
@@ -46,10 +46,6 @@ struct LessonCompleteView: View {
                 .padding(.bottom, Spacing.xs)
                 .background(LearnColor.background)
         }
-        .overlay(alignment: .top) {
-            CelebrationBurst(isActive: isCelebrating)
-                .padding(.top, Spacing.xl)
-        }
         .contentShape(Rectangle())
         .onTapGesture { skipCelebration() }
         .background(LearnColor.background)
@@ -69,10 +65,14 @@ struct LessonCompleteView: View {
             Image(systemName: "checkmark.seal.fill")
                 .font(LearnFont.largeTitle)
                 .foregroundStyle(LearnColor.celebration)
+                .symbolEffect(.bounce, value: hasAppeared && !reduceMotion)
+                .background { CelebrationBurst(isActive: isCelebrating) }
                 .accessibilityHidden(true)
             Group {
                 if summary.isBoss {
                     Text("Boss level beaten")
+                } else if let unit = summary.completedUnit {
+                    Text("Unit \(unit) complete")
                 } else {
                     Text("Lesson complete")
                 }
@@ -91,11 +91,12 @@ struct LessonCompleteView: View {
     }
 
     /// Streak row (S29, item 3). Only shown when this lesson grew the streak; the flame counts
-    /// from the old value to the new one.
+    /// from the old value to the new one, but never shows 0 days.
     private func streakRow(_ streak: LessonCompleteSummary.StreakChange) -> some View {
         HStack(spacing: Spacing.xs) {
             Image(systemName: "flame.fill")
                 .foregroundStyle(LearnColor.celebration)
+                .symbolEffect(.bounce, value: hasAppeared && !reduceMotion)
             StreakCountText(value: displayedStreak)
                 .monospacedDigit()
         }
@@ -130,7 +131,7 @@ struct LessonCompleteView: View {
     private func celebrate() {
         guard !hasAppeared else { return }
         hasAppeared = true
-        displayedStreak = Double(summary.streak?.from ?? 0)
+        displayedStreak = Double(summary.streak?.countsFrom ?? 0)
         displayedGoal = summary.goalFractionBefore
         let finalXP = Double(summary.xp.total)
         let finalStreak = Double(summary.streak?.to ?? 0)
@@ -168,6 +169,9 @@ struct LessonCompleteView: View {
     /// "Lesson complete. 120 XP. 92 percent. Streak 8 days. Goal done. Streak safe." (S29, A11y)
     private var announcement: String {
         var text = String(localized: "Lesson complete. \(summary.xp.total) XP. \(summary.accuracyPercent) percent.")
+        if let unit = summary.completedUnit {
+            text = String(localized: "Unit \(unit) complete. \(summary.xp.total) XP. \(summary.accuracyPercent) percent.")
+        }
         if let streak = summary.streak {
             text += " " + String(localized: "Streak \(streak.to) days.")
         }
@@ -196,6 +200,10 @@ private struct StreakCountText: View, Animatable {
 
 #Preview("Light") {
     LessonCompleteView(summary: LessonCompletePreview.perfect) {}
+}
+
+#Preview("Unit complete") {
+    LessonCompleteView(summary: LessonCompletePreview.unit) {}
 }
 
 #Preview("Dark, replay") {
@@ -229,5 +237,18 @@ enum LessonCompletePreview {
         heartsLeft: nil,
         isReplay: true,
         goal: DailyGoal(lessonsPerDay: 3).progress(lessonsDone: 1)
+    )
+
+    /// The last lesson of a unit, on the first day of a streak.
+    static let unit = LessonCompleteSummary(
+        xp: XPRules.lesson(exerciseXP: [10, 10, 0, 10], mistakes: 1, isReplay: false),
+        correctCount: 3,
+        answerCount: 4,
+        duration: 136,
+        heartsLeft: 4,
+        isReplay: false,
+        streak: .init(from: 0, to: 1),
+        goal: DailyGoal(lessonsPerDay: 1).progress(lessonsDone: 1),
+        completedUnit: 3
     )
 }
