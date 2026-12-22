@@ -94,7 +94,7 @@ describe("verifyItem (no Docker)", () => {
     });
 
     const diagram = { nodes: [{ id: "a", kind: "client", label: "Phone" }, { id: "b", kind: "server", label: "Server" }], rows: [["a"], ["b"]], links: [{ from: "a", to: "b" }], active: ["b"] };
-    const sequence = { actors: ["Browser", "Server"], messages: [{ from: 0, to: 1, text: "GET /notes" }, { from: 1, to: 0, text: "200 OK", dashed: true }], active: 1 };
+    const sequence = { actors: ["Browser", "Server"], messages: [{ from: 0, to: 1, text: "GET /notes" }, { from: 1, to: 0, text: "200 OK", dashed: true, lost: true }], active: 1 };
     const chart = { kind: "bar", title: "Rows read", labels: ["No index", "Index"], series: [{ values: [2000000, 1] }], basis: "example" };
     const withStep = (step: object) => verifyItem({ ...card(), payload: { ...card().payload, steps: [{ text: "A.", ...step }] } }, fakeDeps);
 

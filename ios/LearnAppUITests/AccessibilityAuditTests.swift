@@ -324,6 +324,11 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertTrue(app.buttons["Got it"].waitForExistence(timeout: 5))
         audit(app, screen: "Teach card table, \(size)")
         keepScreenshot(app, name: "teach-3-\(size)")
+        // The audit can't tell that a table shows no rows, so look for the last one.
+        let lastCell = app.staticTexts["Highlighted: item: Lamp"]
+        for _ in 0..<4 where !lastCell.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(lastCell.isHittable, "The table's last row is not on screen at \(size) text")
+        keepScreenshot(app, name: "teach-3-\(size)-end")
         app.terminate()
     }
 

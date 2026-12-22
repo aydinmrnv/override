@@ -80,6 +80,8 @@ struct TeachBarTests {
         #expect(chart(.bar, [1, 2], unit: "x").text(for: 4) == "4x")
         #expect(chart(.bar, [1, 2], unit: "$").text(for: 40) == "$40")
         #expect(chart(.bar, [1, 2], unit: "ms").text(for: 80) == "80 ms")
+        #expect(chart(.bar, [1, 2]).text(for: 164_100_000_000) == "\(164.1.formatted()) billion")
+        #expect(chart(.bar, [1, 2]).text(for: 1_000_000_000_000) == "1 trillion")
     }
 
     @Test func actorsStandInTheMiddleOfEqualColumns() {
