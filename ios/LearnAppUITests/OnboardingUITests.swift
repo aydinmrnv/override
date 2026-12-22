@@ -84,4 +84,17 @@ final class OnboardingUITests: XCTestCase {
     func testOnboardingLargestTextSize() {
         runOnboarding(largestText: true)
     }
+
+    /// The first lesson's card opens on its own when onboarding ends, and only once (S7).
+    func testFirstLessonCardOpensAfterOnboarding() {
+        let app = launch(["-UITestFinishOnboarding"], largestText: false)
+        let start = app.buttons["Start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        keepScreenshot(app, name: "path-after-onboarding")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
+        XCTAssertTrue(start.waitForNonExistence(timeout: 5))
+        app.tabBars.buttons["Daily"].tap()
+        app.tabBars.buttons["Learn"].tap()
+        XCTAssertFalse(start.waitForExistence(timeout: 3))
+    }
 }
