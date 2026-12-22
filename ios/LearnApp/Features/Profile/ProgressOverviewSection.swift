@@ -9,8 +9,6 @@ struct ProgressOverviewSection: View {
     /// Opens `SignInPromptView`.
     let onSaveProgress: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     private var isGuest: Bool {
         guard let auth else { return false }
         return auth.isAvailable && !auth.isSignedIn
@@ -19,30 +17,23 @@ struct ProgressOverviewSection: View {
     var body: some View {
         if let progress {
             Section {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    if isGuest { guestHeader }
-                    statRow {
+                if isGuest { guestHeader }
+                VStack(spacing: Spacing.xs) {
+                    StatTileRow {
                         currentStreak(progress.streakDays)
                         longestStreak(progress.streak.longest)
                     }
-                    statRow {
+                    StatTileRow {
                         totalXP(progress.totalXP)
                         lessons(progress.completedLessonIds.count)
                     }
-                    freezes(progress.streak.freezes)
                 }
+                freezes(progress.streak.freezes)
             }
             .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
         }
-    }
-
-    /// Two tiles side by side, or one column at accessibility text sizes.
-    private func statRow(@ViewBuilder _ tiles: () -> some View) -> some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: Spacing.xs))
-            : AnyLayout(HStackLayout(spacing: Spacing.xs))
-        return layout { tiles() }
     }
 
     private var guestHeader: some View {
@@ -109,17 +100,16 @@ struct ProgressOverviewSection: View {
     }
 
     private func freezes(_ count: Int) -> some View {
-        Label {
-            Text("\(count) streak freezes ready.")
-                .foregroundStyle(LearnColor.textSecondary)
-        } icon: {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
             Image(systemName: "snowflake")
                 .foregroundStyle(LearnColor.accent)
                 .accessibilityHidden(true)
+            Text("\(count) streak freezes ready.")
+                .foregroundStyle(LearnColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .font(LearnFont.footnote)
-        .padding(.top, Spacing.xxs)
-        .accessibilityElement(children: .combine)
+        .padding(.vertical, Spacing.xs)
     }
 }
 

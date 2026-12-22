@@ -14,19 +14,19 @@ struct SparksSection: View {
         if let sparks {
             Section {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Label {
-                        balanceText(sparks.balance)
-                            .foregroundStyle(LearnColor.textPrimary)
-                    } icon: {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                         Image(systemName: "bolt.fill")
                             .foregroundStyle(LearnColor.accent)
                             .accessibilityHidden(true)
+                        balanceText(sparks.balance)
+                            .foregroundStyle(LearnColor.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .font(LearnFont.headline)
-                    .accessibilityElement(children: .combine)
                     allowanceText(sparks.allowance)
                         .font(LearnFont.footnote)
                         .foregroundStyle(LearnColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     SecondaryButton("Get more", action: onGetMore)
                         .accessibilityLabel(Text("Get more \(Brand.currencyName)"))
                 }
@@ -43,8 +43,7 @@ struct SparksSection: View {
         if let balance {
             Text("\(balance.formatted()) \(Brand.currencyName(for: balance))")
         } else {
-            Text("- \(Brand.currencyName)")
-                .accessibilityLabel(Text("Balance unavailable"))
+            Text("Balance unavailable")
         }
     }
 
