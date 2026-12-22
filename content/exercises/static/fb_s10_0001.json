@@ -3,40 +3,42 @@
   "type": "fillBlank",
   "unitId": "s10",
   "concepts": [
-    "secrets"
+    "input-validation"
   ],
   "difficulty": 2,
-  "language": "javascript",
   "basedOn": [
     {
-      "label": "The Twelve-Factor App: Config",
-      "url": "https://12factor.net/config"
+      "label": "OWASP: Input Validation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
     }
   ],
-  "explanation": "Read it by name, and stop early if it is missing. Never print it.",
+  "explanation": "Limit the type and the size, and never use a file name from outside.",
   "payload": {
-    "prompt": "Fill in the blanks to read the key safely.",
-    "code": [
-      "const key = process.env.{{0}};",
-      "if (!key) {{1}};"
-    ],
+    "prompt": "Finish the rule for an uploaded profile picture.",
+    "text": "Accept only {{0}}, up to {{1}}, and give the file {{2}}.",
     "blanks": [
       {
         "accepted": [
-          "PAY_KEY"
+          "JPEG or PNG"
         ]
       },
       {
         "accepted": [
-          "throw new Error(\"no key\")"
+          "5 MB"
+        ]
+      },
+      {
+        "accepted": [
+          "a new name from us"
         ]
       }
     ],
     "wordBank": [
-      "\"sk_live_9aF\"",
-      "throw new Error(\"no key\")",
-      "console.log(key)",
-      "PAY_KEY"
+      "the name it came with",
+      "a new name from us",
+      "5 MB",
+      "any file",
+      "JPEG or PNG"
     ]
   }
 }

@@ -3,33 +3,33 @@
   "type": "spotHallucination",
   "unitId": "s09",
   "concepts": [
-    "evidence"
+    "db-safety"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
     }
   ],
-  "explanation": "There is no reset test in the list. Passing tests only speak for what they test.",
+  "explanation": "The log shows backups, not restores. Nobody has tested one here.",
   "payload": {
-    "task": "What do these tests cover?",
+    "task": "How are our backups doing?",
     "source": [
       {
         "id": "src1",
-        "text": "login with a good password: pass",
+        "text": "Mon 02:00 backup ok, 4.1 GB",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "login with a wrong password: pass",
+        "text": "Tue 02:00 backup ok, 4.1 GB",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "2 tests, 2 passed",
+        "text": "Wed 02:00 backup failed: disk full",
         "role": "source",
         "break": true
       }
@@ -37,24 +37,25 @@
     "answer": [
       {
         "id": "a1",
-        "text": "Both tests passed.",
+        "text": "Monday and Tuesday worked.",
         "role": "ai",
         "supportedBy": [
-          "src3"
+          "src1",
+          "src2"
         ]
       },
       {
         "id": "a2",
-        "text": "Password reset is covered.",
+        "text": "We tested a restore on Tuesday.",
         "role": "ai",
         "supportedBy": []
       },
       {
         "id": "a3",
-        "text": "A wrong password is tested.",
+        "text": "Wednesday failed because the disk was full.",
         "role": "ai",
         "supportedBy": [
-          "src2"
+          "src3"
         ]
       }
     ],
@@ -62,10 +63,10 @@
     "hallucinationSpanIds": [
       "a2"
     ],
-    "hallucinationType": "unsupported-by-source",
+    "hallucinationType": "invented-fact",
     "ai": {
-      "claim": "Login is covered from every angle.",
-      "caughtLine": "Two angles. Reset is not one of them."
+      "claim": "All tested and safe.",
+      "caughtLine": "Saved is not the same as tested. Good eye."
     }
   }
 }

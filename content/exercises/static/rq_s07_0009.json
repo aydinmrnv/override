@@ -1,0 +1,165 @@
+{
+  "id": "rq_s07_0009",
+  "type": "runQuery",
+  "unitId": "s07",
+  "concepts": [
+    "sql-join"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    }
+  ],
+  "explanation": "customer_id is the pointer. Matching on orders.id returns names that look right and are wrong.",
+  "payload": {
+    "prompt": "Show each order with the name of the customer who placed it.",
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          "id",
+          "name",
+          "city"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana",
+            "Oslo"
+          ],
+          [
+            "2",
+            "Ben",
+            "Rome"
+          ],
+          [
+            "3",
+            "Cleo",
+            "Oslo"
+          ],
+          [
+            "4",
+            "Dan",
+            "NULL"
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          "id",
+          "customer_id",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "1",
+            "40"
+          ],
+          [
+            "2",
+            "2",
+            "15"
+          ],
+          [
+            "3",
+            "1",
+            "25"
+          ],
+          [
+            "4",
+            "3",
+            "60"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name, total",
+      "FROM orders",
+      "JOIN customers",
+      "ON customers.id = {{0}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "orders.customer_id",
+          "orders.total",
+          "orders.id"
+        ]
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "name",
+          "total"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "40"
+          ],
+          [
+            "Ben",
+            "15"
+          ],
+          [
+            "Ana",
+            "25"
+          ],
+          [
+            "Cleo",
+            "60"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "name",
+          "total"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "name",
+          "total"
+        ],
+        "rows": [
+          [
+            "Ana",
+            "40"
+          ],
+          [
+            "Ben",
+            "15"
+          ],
+          [
+            "Cleo",
+            "25"
+          ],
+          [
+            "Dan",
+            "60"
+          ]
+        ]
+      }
+    ]
+  }
+}

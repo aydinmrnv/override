@@ -1,0 +1,103 @@
+{
+  "id": "rq_s09_0002",
+  "type": "runQuery",
+  "unitId": "s09",
+  "concepts": [
+    "db-concurrency"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+    }
+  ],
+  "explanation": "The same check belongs in the UPDATE: only subtract 2 where the stock is at least 2.",
+  "payload": {
+    "prompt": "Which products can someone still buy 2 of?",
+    "tables": [
+      {
+        "name": "products",
+        "columns": [
+          "id",
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "1",
+            "Red mug",
+            "3"
+          ],
+          [
+            "2",
+            "Lamp",
+            "1"
+          ],
+          [
+            "3",
+            "Notebook",
+            "0"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name",
+      "FROM products",
+      "WHERE stock {{0}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "> 0",
+          "= 2",
+          ">= 2"
+        ]
+      }
+    ],
+    "answer": [
+      2
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Red mug"
+          ],
+          [
+            "Lamp"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Red mug"
+          ]
+        ]
+      }
+    ]
+  }
+}

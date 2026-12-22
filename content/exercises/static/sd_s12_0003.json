@@ -3,115 +3,115 @@
   "type": "systemDesign",
   "unitId": "s12",
   "concepts": [
-    "design-chat"
+    "idempotency"
   ],
-  "difficulty": 2,
+  "difficulty": 3,
   "basedOn": [
     {
-      "label": "MDN: Overview of HTTP",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
-    },
-    {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "PostgreSQL Docs: Constraints",
-      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
     }
   ],
-  "explanation": "Save first, then deliver. If the push fails, the message is still there when Ben opens the app.",
+  "explanation": "Write down each id you handled. If it is there, do nothing.",
   "payload": {
-    "mode": "trace",
-    "prompt": "Ana sends \"hi\" to Ben, whose app is closed. Tap the boxes in order, until his phone shows it.",
+    "mode": "build",
+    "prompt": "The payment service may send \"paid\" twice. Add the part that makes sure the order ships once.",
     "facts": [
-      "Nothing is delivered before it is saved"
+      "Each message has an id",
+      "The same message can arrive again"
     ],
     "nodes": [
       {
-        "id": "a",
-        "kind": "client",
-        "label": "Ana"
+        "id": "b",
+        "kind": "service",
+        "label": "Payment service"
       },
       {
         "id": "s",
         "kind": "server",
-        "label": "Chat server"
+        "label": "Your webhook"
       },
       {
-        "id": "db",
-        "kind": "database",
-        "label": "Messages"
+        "id": "s1",
+        "label": "Check before acting",
+        "accepted": [
+          "seen"
+        ],
+        "ifWrong": "The second message ships a second hat.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "A CDN serves copies of files. It has no idea which orders shipped."
+          },
+          {
+            "component": "lb",
+            "note": "Now two servers each ship one hat."
+          }
+        ]
       },
       {
-        "id": "p",
-        "kind": "service",
-        "label": "Push service"
-      },
-      {
-        "id": "b",
-        "kind": "client",
-        "label": "Ben",
-        "detail": "app closed"
+        "id": "w",
+        "kind": "worker",
+        "label": "Shipping"
       }
     ],
     "rows": [
       [
-        "a"
+        "b"
       ],
       [
         "s"
       ],
       [
-        "db",
-        "p"
+        "s1"
       ],
       [
-        "b"
+        "w"
       ]
     ],
     "links": [
       {
-        "from": "a",
+        "from": "b",
         "to": "s"
       },
       {
         "from": "s",
-        "to": "db"
+        "to": "s1"
       },
       {
-        "from": "s",
-        "to": "p"
+        "from": "s1",
+        "to": "w"
+      }
+    ],
+    "components": [
+      {
+        "id": "seen",
+        "kind": "database",
+        "label": "Table of seen ids"
       },
       {
-        "from": "p",
-        "to": "b"
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "cache",
+        "kind": "cdn",
+        "label": "CDN"
       }
     ],
     "path": [
       {
-        "node": "a",
-        "note": "Sends \"hi\""
-      },
-      {
-        "node": "s",
-        "note": "Checks they share a chat"
-      },
-      {
-        "node": "db",
-        "note": "Saves it first"
-      },
-      {
-        "node": "s",
-        "note": "Ben is offline"
-      },
-      {
-        "node": "p",
-        "note": "Gets a note for Ben"
-      },
-      {
         "node": "b",
-        "note": "Buzz"
+        "note": "\"Order 7 paid\", id 91"
+      },
+      {
+        "node": "s",
+        "note": "Receives it, again"
+      },
+      {
+        "node": "s1",
+        "note": "91 is already in the table: stop"
       }
     ]
   }

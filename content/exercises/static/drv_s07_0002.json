@@ -3,46 +3,46 @@
   "type": "driveAgent",
   "unitId": "s07",
   "concepts": [
-    "stateless"
+    "sql-order"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "The Twelve-Factor App: Processes",
-      "url": "https://12factor.net/processes"
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
     },
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+      "label": "PostgreSQL Docs: LIMIT and OFFSET",
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html"
     }
   ],
-  "explanation": "A counter in memory is one counter per server.",
+  "explanation": "LIMIT takes the first rows it finds. Sort first, so the first rows are the ones you want.",
   "payload": {
-    "task": "The agent adds a login limit: 5 tries, then wait.",
+    "task": "The home page shows the \"5 newest products\". Today it shows 5 random ones.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "edits",
-            "text": "login.js  +8 -0"
-          },
-          {
-            "kind": "says",
-            "text": "I count the tries in a variable. Works in my test."
+            "kind": "output",
+            "text": "SELECT name FROM products\nLIMIT 5;"
           }
         ],
-        "question": "But you run three servers. What do you tell the agent?",
+        "question": "What is missing?",
         "choices": [
           {
-            "text": "Count in the shared store, so all servers see the same number.",
-            "reply": "Five tries means five."
+            "text": "A bigger LIMIT, so the new ones are included.",
+            "reply": "Now it shows 50 random ones."
           },
           {
-            "text": "Ship it. Your test passes, and 5 tries is a sensible limit for a login.",
-            "reply": "An attacker gets 5 tries on each server, and 5 more after every restart."
+            "text": "ORDER BY created_at DESC, before the LIMIT.",
+            "reply": "Newest first, then the first five."
+          },
+          {
+            "text": "WHERE new = true, so only new ones match.",
+            "reply": "There is no such column. Someone would have to update it every day."
           }
         ],
-        "answerIndex": 0
+        "answerIndex": 1
       }
     ]
   }

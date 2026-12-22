@@ -3,38 +3,62 @@
   "type": "driveAgent",
   "unitId": "s09",
   "concepts": [
-    "evidence"
+    "explain"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "PostgreSQL Docs: Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
     }
   ],
-  "explanation": "\"Looks correct\" means nobody ran it.",
+  "explanation": "Measure, change one thing, measure again.",
   "payload": {
-    "task": "You get a list of claims after a long run.",
+    "task": "A page is slow. You ask the agent to find out why.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "output",
-            "text": "login: tested\nsearch: tested\nupload: \"looks correct\""
-          },
-          {
             "kind": "says",
-            "text": "All three features are finished."
+            "text": "Probably the network. I will add a loading animation."
           }
         ],
         "choices": [
           {
-            "text": "Great. Two are tested and the third was checked by reading it. Good enough.",
-            "reply": "Two out of three. Read that last line again."
+            "text": "Try a few changes at once and see if one of them helps.",
+            "reply": "Six changes later it is still slow, and nobody knows why."
           },
           {
-            "text": "Upload has no test behind it. Upload a real file and show me.",
-            "reply": "Files over 1 MB fail. Good that you asked."
+            "text": "Good idea, waiting feels shorter that way.",
+            "reply": "Now people watch a nice animation for 3 seconds."
+          },
+          {
+            "text": "Do not guess. Run EXPLAIN ANALYZE and show me the plan.",
+            "reply": "Seq Scan on orders, 2,900 ms. The network takes 30."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "Seq Scan on orders\nrows removed by filter: 4,999,988\ntime: 2,900 ms"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Delete old orders until the table is small.",
+            "reply": "Your customers would like to keep their history."
+          },
+          {
+            "text": "Add an index for this filter, then show the plan again.",
+            "reply": "Index Scan, 0.4 ms. Proof, not hope."
+          },
+          {
+            "text": "Raise the time limit, so that the page does not fail anymore.",
+            "reply": "It is still slow. It just gives up later."
           }
         ],
         "answerIndex": 1,

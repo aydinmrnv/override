@@ -3,72 +3,120 @@
   "type": "systemDesign",
   "unitId": "s10",
   "concepts": [
-    "reading-diffs"
+    "request-lifecycle"
   ],
-  "difficulty": 2,
+  "difficulty": 3,
   "basedOn": [
     {
-      "label": "OWASP: Secrets Management",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
     }
   ],
-  "explanation": "Passwords now sit in plain text in the logs. Log what happened, not what was typed.",
+  "explanation": "The rule in the database decides, however many servers you run.",
   "payload": {
-    "mode": "find",
-    "prompt": "One change writes every request to the logs, passwords included. Tap where the passwords now end up.",
+    "mode": "build",
+    "prompt": "Two people click seat B12 in the same second. Finish the design.",
+    "facts": [
+      "Both see it as free",
+      "One seat, one ticket"
+    ],
     "nodes": [
       {
-        "id": "u",
+        "id": "p",
         "kind": "client",
-        "label": "User",
-        "detail": "sends password"
+        "label": "Two visitors"
       },
       {
-        "id": "a",
+        "id": "s",
         "kind": "server",
-        "label": "Login API"
+        "label": "Ticket server"
       },
       {
-        "id": "l",
-        "kind": "storage",
-        "label": "Log files",
-        "detail": "everyone can read"
+        "id": "s1",
+        "label": "One ticket per seat",
+        "accepted": [
+          "uniq"
+        ],
+        "ifWrong": "Two people, one chair.",
+        "ifWrongBy": [
+          {
+            "component": "queue",
+            "note": "They are served one after the other. Both get B12."
+          },
+          {
+            "component": "log",
+            "note": "The log now shows clearly that you sold it twice."
+          }
+        ]
       },
       {
         "id": "d",
         "kind": "database",
-        "label": "Users",
-        "detail": "hashed"
+        "label": "tickets"
       }
     ],
     "rows": [
       [
-        "u"
+        "p"
       ],
       [
-        "a"
+        "s"
       ],
       [
-        "l",
+        "s1"
+      ],
+      [
         "d"
       ]
     ],
     "links": [
       {
-        "from": "u",
-        "to": "a"
+        "from": "p",
+        "to": "s"
       },
       {
-        "from": "a",
-        "to": "l"
+        "from": "s",
+        "to": "s1"
       },
       {
-        "from": "a",
+        "from": "s1",
         "to": "d"
       }
     ],
-    "answerNodeIds": [
-      "l"
+    "components": [
+      {
+        "id": "uniq",
+        "kind": "gateway",
+        "label": "Unique rule"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "log",
+        "kind": "file",
+        "label": "Log line"
+      }
+    ],
+    "path": [
+      {
+        "node": "p",
+        "note": "Both click B12"
+      },
+      {
+        "node": "s",
+        "note": "Tries to save both"
+      },
+      {
+        "node": "s1",
+        "note": "The second one is refused"
+      },
+      {
+        "node": "s",
+        "note": "Says: just taken, try B13"
+      }
     ]
   }
 }

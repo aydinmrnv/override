@@ -3,37 +3,45 @@
   "type": "driveAgent",
   "unitId": "s08",
   "concepts": [
-    "queues"
+    "db-tables"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Competing Consumers pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+      "label": "Microsoft Learn: Database normalization description",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/office/access/database-normalization-description"
+    },
+    {
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
     }
   ],
-  "explanation": "Remove a job when it is finished, not when you start. Otherwise a crash loses it.",
+  "explanation": "A key should never change and should mean nothing. Facts about a person do change.",
   "payload": {
-    "task": "A worker crashes halfway through a job.",
+    "task": "The agent designs the table for your users.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "The worker removes a job from the queue, then does it."
+            "kind": "output",
+            "text": "users\n  email  primary key\n  name   text\n  city   text"
           }
         ],
         "choices": [
           {
-            "text": "Remove it only after the work is done.",
-            "reply": "It crashes, the job comes back, another worker does it."
+            "text": "Good, because no two people ever have the same email address.",
+            "reply": "Ana gets a new address. Every order that points to the old one is lost."
           },
           {
-            "text": "Good. That way no other worker can pick up the same job.",
-            "reply": "It crashes in the middle. The job is gone and nobody knows."
+            "text": "Use the name as the key, it is shorter.",
+            "reply": "The second Ben cannot sign up."
+          },
+          {
+            "text": "Add an id as the key, and keep email as a unique column.",
+            "reply": "Emails can change now. The id never does."
           }
         ],
-        "answerIndex": 0,
+        "answerIndex": 2,
         "question": "What do you do next?"
       }
     ]

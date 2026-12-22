@@ -3,72 +3,97 @@
   "type": "systemDesign",
   "unitId": "s08",
   "concepts": [
-    "timeouts"
+    "db-migrations"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
-      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+      "label": "PostgreSQL Docs: Modifying Tables",
+      "url": "https://www.postgresql.org/docs/current/ddl-alter.html"
+    },
+    {
+      "label": "Martin Fowler: Parallel Change",
+      "url": "https://martinfowler.com/bliki/ParallelChange.html"
     }
   ],
-  "explanation": "It waits forever for a service it does not even need. Set a timeout.",
+  "explanation": "The live database comes last. A mistake on the copy costs nothing.",
   "payload": {
-    "mode": "find",
-    "prompt": "Checkout hangs for minutes. Tap the part that waits without a time limit.",
+    "mode": "trace",
+    "prompt": "A migration goes to your users. Tap the path it should take.",
     "nodes": [
       {
-        "id": "u",
-        "kind": "client",
-        "label": "Shopper"
+        "id": "a",
+        "kind": "agent",
+        "label": "Agent",
+        "detail": "writes the file"
       },
       {
-        "id": "s",
-        "kind": "server",
-        "label": "Checkout",
-        "detail": "waits forever for a reply"
+        "id": "t",
+        "kind": "database",
+        "label": "Test copy"
       },
       {
         "id": "r",
-        "kind": "service",
-        "label": "Tips service",
-        "detail": "not answering"
+        "kind": "client",
+        "label": "You",
+        "detail": "read and approve"
       },
       {
         "id": "p",
-        "kind": "service",
-        "label": "Payments",
-        "detail": "fine"
+        "kind": "database",
+        "label": "Live database"
       }
     ],
     "rows": [
       [
-        "u"
+        "a"
       ],
       [
-        "s"
+        "t"
       ],
       [
-        "r",
+        "r"
+      ],
+      [
         "p"
       ]
     ],
     "links": [
       {
-        "from": "u",
-        "to": "s"
+        "from": "a",
+        "to": "t"
       },
       {
-        "from": "s",
+        "from": "t",
         "to": "r"
       },
       {
-        "from": "s",
+        "from": "r",
         "to": "p"
+      },
+      {
+        "from": "a",
+        "to": "p",
+        "dashed": true
       }
     ],
-    "answerNodeIds": [
-      "s"
+    "path": [
+      {
+        "node": "a",
+        "note": "Writes 015_add_index.sql"
+      },
+      {
+        "node": "t",
+        "note": "Runs it on a copy first"
+      },
+      {
+        "node": "r",
+        "note": "You check the result"
+      },
+      {
+        "node": "p",
+        "note": "Then it runs for real"
+      }
     ]
   }
 }

@@ -3,42 +3,46 @@
   "type": "driveAgent",
   "unitId": "s09",
   "concepts": [
-    "evidence"
+    "index-choice"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
     }
   ],
-  "explanation": "Ask for evidence, not for confidence.",
+  "explanation": "Reads get faster and writes get slower. A table that is mostly written needs few indexes.",
   "payload": {
-    "task": "The agent finished your contact form.",
+    "task": "The agent looks at your log table.",
     "steps": [
       {
         "agent": [
           {
+            "kind": "output",
+            "text": "table events\n9,000 new rows per second\nread once a week\n11 indexes"
+          },
+          {
             "kind": "says",
-            "text": "Done! The form works perfectly."
+            "text": "Saving events is slow."
           }
         ],
+        "question": "The agent found the cause. What do you ask for?",
         "choices": [
           {
-            "text": "Thanks!",
-            "reply": "Messages go nowhere for nine days."
+            "text": "Remove the indexes that no query uses.",
+            "reply": "9 of them were never used. Saving is quick again."
           },
           {
-            "text": "Does it really work? Are you completely sure about that?",
-            "reply": "\"Yes!\" You are both very sure, and there is still no message."
+            "text": "Another index, so that saving gets faster.",
+            "reply": "An index never makes saving faster. It is one more thing to update."
           },
           {
-            "text": "Send a test message and show me where it arrived.",
-            "reply": "\"Hm. It was never sent.\" It finds the missing setting."
+            "text": "A bigger server with twice the memory.",
+            "reply": "It costs more and still updates 11 indexes for each event."
           }
         ],
-        "answerIndex": 2,
-        "question": "What do you do next?"
+        "answerIndex": 0
       }
     ]
   }

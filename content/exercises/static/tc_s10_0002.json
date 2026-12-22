@@ -3,54 +3,48 @@
   "type": "teachCard",
   "unitId": "s10",
   "concepts": [
-    "secrets"
+    "input-validation"
   ],
-  "language": "javascript",
   "basedOn": [
     {
-      "label": "OWASP: Secrets Management",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
-    },
-    {
-      "label": "The Twelve-Factor App: Config",
-      "url": "https://12factor.net/config"
+      "label": "OWASP: Input Validation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
     }
   ],
   "payload": {
-    "title": "Keep secrets out of the code",
-    "body": "A secret is a password or a key, such as the one for your payment service. Whoever has it can use it as if they were you.",
+    "title": "Check everything that comes in",
+    "body": "Your app sends nice, clean data. But anyone can send a request to your server without your app, with anything in it.",
     "steps": [
       {
-        "text": "This key is written in the code. Everyone who can read the project now has it.",
+        "text": "You expect this:",
         "code": [
-          "const key = \"sk_live_9aF27xQ\";"
+          "{ \"product\": 7, \"quantity\": 2 }"
+        ]
+      },
+      {
+        "text": "One day you get this. If you do not check it, you pay the customer 40.",
+        "code": [
+          "{ \"product\": 7, \"quantity\": -2 }"
         ],
         "highlight": [
           0
         ]
       },
       {
-        "text": "Keep the value outside the code, in an environment variable. The code knows only its name.",
+        "text": "Describe what is allowed: which fields, which type, which range. Refuse everything else.",
         "code": [
-          "const key = process.env.PAY_KEY;"
-        ],
-        "highlight": [
-          0
+          "product: whole number",
+          "quantity: whole number, 1 to 20"
         ]
       },
       {
-        "text": "An app on a phone cannot hide a secret, because people can take the app apart. Keep the key on your server.",
-        "flow": {
-          "items": [
-            "Phone app",
-            "Your server has the key",
-            "Paid service"
-          ],
-          "active": 1
-        }
+        "text": "Answer 400 and say what is wrong, so a normal user can fix it.",
+        "code": [
+          "400 { \"error\": \"quantity: 1 to 20\" }"
+        ]
       },
       {
-        "text": "If a key leaks, cancel it first and make a new one. Deleting the line is not enough, because old versions of the code still contain it."
+        "text": "Some values should never come from outside at all, such as the price. Look those up yourself."
       }
     ]
   }

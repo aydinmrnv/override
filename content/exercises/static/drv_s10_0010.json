@@ -3,41 +3,69 @@
   "type": "driveAgent",
   "unitId": "s10",
   "concepts": [
-    "dependencies"
+    "request-lifecycle"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
+      "label": "OWASP: Input Validation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
     },
     {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
     }
   ],
-  "explanation": "Small jobs do not need a new dependency.",
+  "explanation": "Take little from outside, and do the slow part later.",
   "payload": {
-    "task": "You are asked to choose.",
+    "task": "You read through the backend.",
     "steps": [
       {
         "agent": [
           {
+            "kind": "output",
+            "text": "POST /tickets\n{\"seat\": \"B12\", \"price\": 45,\n \"userId\": 17}"
+          }
+        ],
+        "question": "The server uses all three values. What do you change?",
+        "choices": [
+          {
+            "text": "Check that the price is a positive number.",
+            "reply": "$1 is a positive number."
+          },
+          {
+            "text": "Take only the seat. Price and user come from the server.",
+            "reply": "No $1 tickets, and no buying as someone else."
+          },
+          {
+            "text": "Nothing. All the information that we need is there already.",
+            "reply": "Someone buys B12 for $1, in the name of user 18."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
             "kind": "says",
-            "text": "To add spaces on the left of a text I can use a package or 1 line of code."
+            "text": "After paying, I make the PDF ticket and email it. Then the page says \"Done\". It takes 14 seconds."
           }
         ],
         "choices": [
           {
-            "text": "The one line.",
-            "reply": "Nothing to update, nothing to trust."
+            "text": "Show a spinner with a nice message, 14 seconds is not that long.",
+            "reply": "People press Pay again after 5 seconds."
           },
           {
-            "text": "The package, others wrote it.",
-            "reply": "One more thing that can break, for one line."
+            "text": "Save the ticket, answer, and send the PDF from a job.",
+            "reply": "\"Done\" after half a second. The email comes a moment later."
+          },
+          {
+            "text": "Skip the PDF, people can take a screenshot.",
+            "reply": "The hall wants to scan real tickets at the door."
           }
         ],
-        "answerIndex": 0,
+        "answerIndex": 1,
         "question": "What do you do next?"
       }
     ]

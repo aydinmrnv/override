@@ -3,139 +3,107 @@
   "type": "systemDesign",
   "unitId": "s08",
   "concepts": [
-    "queues"
+    "db-relations"
   ],
   "difficulty": 3,
   "basedOn": [
     {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+      "label": "PostgreSQL Docs: Foreign Keys",
+      "url": "https://www.postgresql.org/docs/current/tutorial-fk.html"
     },
     {
-      "label": "Azure Architecture: Competing Consumers pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
     }
   ],
-  "explanation": "Do now what the user waits for. Put the rest in a queue.",
+  "explanation": "Many to many needs a table in between, with one row for each link.",
   "payload": {
     "mode": "build",
-    "prompt": "Sign-up is slow because it also makes a welcome video. Add the part that lets the video wait.",
+    "prompt": "A student takes many courses, and a course has many students. Finish the design.",
     "facts": [
-      "The user only needs to know they are in",
-      "The video can arrive in a minute"
+      "Ana takes Math and Art",
+      "Math has 30 students"
     ],
     "nodes": [
       {
-        "id": "u",
-        "kind": "client",
-        "label": "New user"
-      },
-      {
-        "id": "s",
-        "kind": "server",
-        "label": "Sign-up"
+        "id": "a",
+        "kind": "database",
+        "label": "students"
       },
       {
         "id": "s1",
-        "label": "Holds the job",
+        "label": "Connects them",
         "accepted": [
-          "q"
+          "mid"
         ],
-        "ifWrong": "Sign-up still waits for the video.",
+        "ifWrong": "Nothing says who takes what.",
         "ifWrongBy": [
           {
-            "component": "cache",
-            "note": "A new user has a new video. There is nothing to reuse."
+            "component": "col",
+            "note": "A list inside a text column. \"Who takes Math?\" now means reading every student."
           },
           {
-            "component": "lb",
-            "note": "It hands over requests that wait for an answer. You want nobody to wait."
+            "component": "copy",
+            "note": "A second student list. It still does not say who takes Math."
           }
         ]
       },
       {
-        "id": "w",
-        "kind": "worker",
-        "label": "Video worker"
+        "id": "b",
+        "kind": "database",
+        "label": "courses"
       }
     ],
     "rows": [
       [
-        "u"
-      ],
-      [
-        "s"
+        "a"
       ],
       [
         "s1"
       ],
       [
-        "w"
+        "b"
       ]
     ],
     "links": [
       {
-        "from": "u",
-        "to": "s"
-      },
-      {
-        "from": "s",
-        "to": "s1"
+        "from": "s1",
+        "to": "a"
       },
       {
         "from": "s1",
-        "to": "w"
+        "to": "b"
       }
     ],
     "components": [
       {
-        "id": "lb",
-        "kind": "loadBalancer",
-        "label": "Load balancer"
+        "id": "copy",
+        "kind": "file",
+        "label": "students_copy"
       },
       {
-        "id": "cache",
-        "kind": "cache",
-        "label": "Cache"
+        "id": "mid",
+        "kind": "database",
+        "label": "enrollments"
       },
       {
-        "id": "q",
-        "kind": "queue",
-        "label": "Queue"
+        "id": "col",
+        "kind": "file",
+        "label": "course_ids text"
       }
     ],
     "path": [
       {
-        "node": "u",
-        "note": "Signs up"
-      },
-      {
-        "node": "s",
-        "note": "Saves the account"
+        "node": "a",
+        "note": "Ana has id 1"
       },
       {
         "node": "s1",
-        "note": "\"Make a video for Ana\""
+        "note": "One row: student 1, course 5"
       },
       {
-        "node": "s",
-        "note": "Replies in 0.2 s"
-      },
-      {
-        "node": "u",
-        "note": "Is in"
-      },
-      {
-        "node": "s",
-        "note": "Meanwhile, elsewhere"
-      },
-      {
-        "node": "s1",
-        "note": "Passes the job on"
-      },
-      {
-        "node": "w",
-        "note": "Makes the video"
+        "node": "b",
+        "note": "Course 5 is Math"
       }
     ]
   }

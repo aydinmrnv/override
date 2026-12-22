@@ -3,51 +3,40 @@
   "type": "tapThePart",
   "unitId": "s09",
   "concepts": [
-    "test-first"
+    "index-choice"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "PostgreSQL Docs: Multicolumn Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
     }
   ],
-  "explanation": "Bugs live at the edge. $20 and $500 pass either way.",
+  "explanation": "The list is sorted by country first. Without a country, the cities are spread all over it.",
   "payload": {
-    "prompt": "Discounts start at $100. Tap the two test values closest to that edge.",
+    "prompt": "There is an index on (country, city). Tap the search it helps the least.",
     "spans": [
       {
         "id": "s1",
-        "text": "$20",
+        "text": "WHERE city = 'Rome'",
         "role": "user"
       },
       {
         "id": "s2",
-        "text": "$99.99",
+        "text": "WHERE country = 'Italy'",
         "role": "user",
         "break": true
       },
       {
         "id": "s3",
-        "text": "$100",
-        "role": "user",
-        "break": true
-      },
-      {
-        "id": "s4",
-        "text": "$500",
+        "text": "WHERE country = 'Italy' AND city = 'Rome'",
         "role": "user",
         "break": true
       }
     ],
     "answerSpanIds": [
-      "s2",
-      "s3"
+      "s1"
     ],
-    "allowsMultiple": true
+    "allowsMultiple": false
   }
 }

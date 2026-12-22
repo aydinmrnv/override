@@ -3,76 +3,64 @@
   "type": "packContext",
   "unitId": "s12",
   "concepts": [
-    "design-shortener"
+    "rate-limits"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Azure Architecture: Cache-Aside pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      "label": "Azure Architecture: Throttling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling"
     },
     {
-      "label": "AWS Docs: What is Elastic Load Balancing?",
-      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
-    },
-    {
-      "label": "PostgreSQL Docs: Indexes",
-      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
     }
   ],
-  "explanation": "You need the number of clicks, the speed, what must always be true, and what may be late.",
+  "explanation": "A number, a place to count, and a test.",
   "payload": {
-    "prompt": "You are designing a link shortener. Pick the facts that shape the design.",
+    "prompt": "You ask the agent for a rate limiter. Pick the lines it needs.",
     "unit": "lines",
-    "budget": 9,
+    "budget": 7,
     "items": [
       {
-        "id": "i6",
-        "title": "List every shortener ever made",
-        "detail": "Research",
-        "cost": 12,
-        "keep": "cut",
-        "why": "You need your numbers, not their names."
-      },
-      {
-        "id": "i3",
-        "title": "A link must never point to the wrong page",
-        "detail": "Must hold",
-        "cost": 1,
+        "id": "i2",
+        "title": "Count in the shared store",
+        "detail": "We run 3 servers",
+        "cost": 2,
         "keep": "must",
-        "why": "The one thing you can't get wrong."
+        "why": "Otherwise the real limit is 30."
       },
       {
         "id": "i1",
-        "title": "100 clicks for every new link",
-        "detail": "Load",
-        "cost": 1,
+        "title": "10 a second per user, 429 above that",
+        "detail": "The rule",
+        "cost": 2,
         "keep": "must",
-        "why": "Mostly reading. That decides the design."
+        "why": "Exact, and easy to test."
       },
       {
-        "id": "i2",
-        "title": "A click must redirect in under 100 ms",
-        "detail": "Speed",
-        "cost": 1,
+        "id": "i3",
+        "title": "Test: 11 calls in a second, the last gets 429",
+        "detail": "The check",
+        "cost": 2,
         "keep": "must",
-        "why": "A number to design for and to test."
+        "why": "Proves it works."
       },
       {
         "id": "i5",
-        "title": "It should be web scale",
-        "detail": "A wish",
-        "cost": 1,
+        "title": "The script's 5,000 log lines",
+        "detail": "Evidence",
+        "cost": 8,
         "keep": "cut",
-        "why": "How many is that?"
+        "why": "You already know what they say."
       },
       {
         "id": "i4",
-        "title": "Count clicks, a minute late is fine",
-        "detail": "A softer rule",
+        "title": "Block bad people",
+        "detail": "A wish",
         "cost": 1,
-        "keep": "ok",
-        "why": "\"Late is fine\" allows a queue."
+        "keep": "cut",
+        "why": "It can't tell who is bad. It can count."
       }
     ]
   }

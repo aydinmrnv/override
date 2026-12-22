@@ -3,37 +3,41 @@
   "type": "driveAgent",
   "unitId": "s11",
   "concepts": [
-    "tools-mcp"
+    "load-balancing"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Anthropic: Effective context engineering for AI agents",
-      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
     }
   ],
-  "explanation": "Overlapping tools make for bad choices. Start with a small set.",
+  "explanation": "With several servers, nothing important may live on just one of them.",
   "payload": {
-    "task": "You connect everything you can find.",
+    "task": "You want to go from one server to three.",
     "steps": [
       {
         "agent": [
           {
             "kind": "says",
-            "text": "I now have 140 tools from 12 servers."
+            "text": "Uploaded photos are saved in a folder on the server. OK?"
           }
         ],
         "choices": [
           {
-            "text": "Good. The more tools it has, the more it can do for you by itself.",
-            "reply": "It picks the wrong search tool, again and again."
+            "text": "No. Put them in shared storage that all servers can reach.",
+            "reply": "Any server can show any photo."
           },
           {
-            "text": "Keep the few this project uses. Turn off the rest.",
-            "reply": "6 tools. It picks the right one."
+            "text": "Sure, it works today.",
+            "reply": "A photo lands on server A. Two out of three visits do not find it."
+          },
+          {
+            "text": "Copy the folder to all three every night.",
+            "reply": "Until tonight, two servers show a broken image."
           }
         ],
-        "answerIndex": 1,
+        "answerIndex": 0,
         "question": "What do you do next?"
       }
     ]

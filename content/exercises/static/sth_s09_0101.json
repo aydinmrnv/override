@@ -3,33 +3,39 @@
   "type": "spotHallucination",
   "unitId": "s09",
   "concepts": [
-    "evidence"
+    "explain"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "PostgreSQL Docs: Indexes",
+      "url": "https://www.postgresql.org/docs/current/indexes-intro.html"
     }
   ],
-  "explanation": "It was tested with one item. Ask for two items, and for an empty cart.",
+  "explanation": "A Seq Scan reads every row. An Index Scan would say so in the plan.",
   "payload": {
-    "task": "Is the bug fixed?",
+    "task": "Read this query plan for me.",
     "source": [
       {
         "id": "src1",
-        "text": "Before: total shows $0",
+        "text": "Seq Scan on orders",
         "role": "source"
       },
       {
         "id": "src2",
-        "text": "After: total shows $42",
+        "text": "rows removed by filter: 899,990",
         "role": "source",
         "break": true
       },
       {
         "id": "src3",
-        "text": "Tested with: one item in the cart",
+        "text": "rows: 10",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src4",
+        "text": "time: 840 ms",
         "role": "source",
         "break": true
       }
@@ -37,35 +43,35 @@
     "answer": [
       {
         "id": "a1",
-        "text": "The total now shows $42.",
-        "role": "ai",
-        "supportedBy": [
-          "src2"
-        ]
-      },
-      {
-        "id": "a2",
-        "text": "It works with any number of items.",
+        "text": "It used an index.",
         "role": "ai",
         "supportedBy": []
       },
       {
-        "id": "a3",
-        "text": "It was $0 before.",
+        "id": "a2",
+        "text": "It read the whole table.",
         "role": "ai",
         "supportedBy": [
           "src1"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Only 10 rows were needed.",
+        "role": "ai",
+        "supportedBy": [
+          "src3"
         ]
       }
     ],
     "hasHallucination": true,
     "hallucinationSpanIds": [
-      "a2"
+      "a1"
     ],
-    "hallucinationType": "overgeneralized",
+    "hallucinationType": "unsupported-by-source",
     "ai": {
-      "claim": "Works for every cart there is.",
-      "caughtLine": "Works for the one cart I tried."
+      "claim": "Fast and indexed, as always.",
+      "caughtLine": "It says Seq Scan. No index anywhere."
     }
   }
 }

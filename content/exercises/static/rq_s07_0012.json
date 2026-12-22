@@ -1,0 +1,121 @@
+{
+  "id": "rq_s07_0012",
+  "type": "runQuery",
+  "unitId": "s07",
+  "concepts": [
+    "sql-review"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Comparison Functions and Operators",
+      "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+    }
+  ],
+  "explanation": "Nothing is ever equal to NULL, so \"= NULL\" finds no rows. IS NULL asks the right question.",
+  "payload": {
+    "prompt": "Find the customers whose city is missing.",
+    "tables": [
+      {
+        "name": "customers",
+        "columns": [
+          "id",
+          "name",
+          "city"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana",
+            "Oslo"
+          ],
+          [
+            "2",
+            "Ben",
+            "Rome"
+          ],
+          [
+            "3",
+            "Cleo",
+            "Oslo"
+          ],
+          [
+            "4",
+            "Dan",
+            "NULL"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT name",
+      "FROM customers",
+      "WHERE city {{0}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "IS NULL",
+          "= ''",
+          "= NULL",
+          "IS NOT NULL"
+        ]
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Dan"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          3
+        ],
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Ana"
+          ],
+          [
+            "Ben"
+          ],
+          [
+            "Cleo"
+          ]
+        ]
+      }
+    ]
+  }
+}

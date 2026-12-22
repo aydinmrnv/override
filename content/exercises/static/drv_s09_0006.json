@@ -3,46 +3,46 @@
   "type": "driveAgent",
   "unitId": "s09",
   "concepts": [
-    "fresh-review"
+    "db-concurrency"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
+      "label": "PostgreSQL Docs: Transactions",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
     },
     {
-      "label": "Claude Code Docs: Create custom subagents",
-      "url": "https://code.claude.com/docs/en/sub-agents"
+      "label": "PostgreSQL Docs: Explicit Locking",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
     }
   ],
-  "explanation": "You decide which findings matter. Fix what breaks, skip taste.",
+  "explanation": "Read, think, write leaves a gap. One UPDATE with the check inside has none.",
   "payload": {
-    "task": "The review comes back.",
+    "task": "The agent writes the code for the Buy button.",
     "steps": [
       {
         "agent": [
           {
             "kind": "output",
-            "text": "1 crash when list is empty\n2 rename x to index\n3 add an options system"
+            "text": "const p = await getProduct(id);\nif (p.stock > 0)\n  await setStock(id, p.stock - 1);"
           },
           {
             "kind": "says",
-            "text": "Shall I do all three?"
+            "text": "It checks the stock first, so we never sell too many."
           }
         ],
         "choices": [
           {
-            "text": "None. The code works.",
-            "reply": "Until someone has an empty list."
+            "text": "Check the stock a second time just before saving, to be sure.",
+            "reply": "The gap is smaller, and on sale day it still happens."
           },
           {
-            "text": "Only 1. It is a real bug. Skip the other two.",
-            "reply": "One line, one test."
+            "text": "Let one UPDATE check and subtract at the same time.",
+            "reply": "The second buyer changes 0 rows and sees \"Sold out\"."
           },
           {
-            "text": "Yes, all of them.",
-            "reply": "The crash is fixed, inside a brand new options system."
+            "text": "Good, the check comes before the sale.",
+            "reply": "Two people pass the check in the same moment. You owe someone a lamp."
           }
         ],
         "answerIndex": 1,

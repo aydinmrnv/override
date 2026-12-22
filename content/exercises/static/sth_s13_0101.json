@@ -1,0 +1,71 @@
+{
+  "id": "sth_s13_0101",
+  "type": "spotHallucination",
+  "unitId": "s13",
+  "concepts": [
+    "evidence"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
+  "explanation": "It was tested with one item. Ask for two items, and for an empty cart.",
+  "payload": {
+    "task": "Is the bug fixed?",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Before: total shows $0",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "After: total shows $42",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Tested with: one item in the cart",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "The total now shows $42.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "It works with any number of items.",
+        "role": "ai",
+        "supportedBy": []
+      },
+      {
+        "id": "a3",
+        "text": "It was $0 before.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a2"
+    ],
+    "hallucinationType": "overgeneralized",
+    "ai": {
+      "claim": "Works for every cart there is.",
+      "caughtLine": "Works for the one cart I tried."
+    }
+  }
+}

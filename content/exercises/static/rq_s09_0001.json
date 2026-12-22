@@ -1,0 +1,156 @@
+{
+  "id": "rq_s09_0001",
+  "type": "runQuery",
+  "unitId": "s09",
+  "concepts": [
+    "n-plus-one"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    }
+  ],
+  "explanation": "One JOIN replaces a query for every order. \"ON true\" would pair every order with every user.",
+  "payload": {
+    "prompt": "Get every order with its customer name in one query.",
+    "tables": [
+      {
+        "name": "users",
+        "columns": [
+          "id",
+          "name"
+        ],
+        "rows": [
+          [
+            "3",
+            "Ana"
+          ],
+          [
+            "7",
+            "Ben"
+          ]
+        ]
+      },
+      {
+        "name": "orders",
+        "columns": [
+          "id",
+          "user_id",
+          "total"
+        ],
+        "rows": [
+          [
+            "1",
+            "3",
+            "40"
+          ],
+          [
+            "2",
+            "7",
+            "15"
+          ],
+          [
+            "3",
+            "3",
+            "25"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT orders.id, name",
+      "FROM orders",
+      "{{0}}",
+      "ORDER BY orders.id;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "JOIN users ON users.id = user_id",
+          "JOIN users ON users.id = orders.id",
+          "JOIN users ON true"
+        ]
+      }
+    ],
+    "answer": [
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0
+        ],
+        "columns": [
+          "id",
+          "name"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana"
+          ],
+          [
+            "2",
+            "Ben"
+          ],
+          [
+            "3",
+            "Ana"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1
+        ],
+        "columns": [
+          "id",
+          "name"
+        ],
+        "rows": [
+          [
+            "3",
+            "Ana"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2
+        ],
+        "columns": [
+          "id",
+          "name"
+        ],
+        "rows": [
+          [
+            "1",
+            "Ana"
+          ],
+          [
+            "1",
+            "Ben"
+          ],
+          [
+            "2",
+            "Ana"
+          ],
+          [
+            "2",
+            "Ben"
+          ],
+          [
+            "3",
+            "Ana"
+          ],
+          [
+            "3",
+            "Ben"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "sth_s11_0104",
+  "type": "spotHallucination",
+  "unitId": "s11",
+  "concepts": [
+    "replicas"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    }
+  ],
+  "explanation": "The replica runs about 2 seconds behind. Someone who just saved a change may not see it.",
+  "payload": {
+    "task": "Explain the database setup.",
+    "source": [
+      {
+        "id": "src1",
+        "text": "Primary: takes all writes",
+        "role": "source"
+      },
+      {
+        "id": "src2",
+        "text": "Replica: read only",
+        "role": "source",
+        "break": true
+      },
+      {
+        "id": "src3",
+        "text": "Replica lag: about 2 s",
+        "role": "source",
+        "break": true
+      }
+    ],
+    "answer": [
+      {
+        "id": "a1",
+        "text": "Writes go to the primary.",
+        "role": "ai",
+        "supportedBy": [
+          "src1"
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The replica only serves reads.",
+        "role": "ai",
+        "supportedBy": [
+          "src2"
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The replica is always up to date.",
+        "role": "ai",
+        "supportedBy": []
+      }
+    ],
+    "hasHallucination": true,
+    "hallucinationSpanIds": [
+      "a3"
+    ],
+    "hallucinationType": "unsupported-by-source",
+    "ai": {
+      "claim": "Perfect copies, always.",
+      "caughtLine": "Two seconds from perfect."
+    }
+  }
+}

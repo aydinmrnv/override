@@ -1,0 +1,68 @@
+{
+  "id": "sd_s13_0004",
+  "type": "systemDesign",
+  "unitId": "s13",
+  "concepts": [
+    "evidence"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "label": "Claude Docs: Prompting best practices",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+    }
+  ],
+  "explanation": "It is right up to the API. The page divides by 100, as if it were cents.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The amount is right in the database and wrong on the page. Tap the part with the bug.",
+    "nodes": [
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Orders",
+        "detail": "$100.00"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "API",
+        "detail": "sends 100"
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Bill page",
+        "detail": "shows $1.00"
+      }
+    ],
+    "rows": [
+      [
+        "db"
+      ],
+      [
+        "s"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "db",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "p"
+      }
+    ],
+    "answerNodeIds": [
+      "p"
+    ]
+  }
+}

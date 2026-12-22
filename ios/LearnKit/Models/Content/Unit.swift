@@ -1,6 +1,6 @@
 import Foundation
 
-/// A unit of the path (docs/12-data-models.md, Unit). Ids are `s01` to `s12`.
+/// A unit of the path (docs/12-data-models.md, Unit). Ids are `s01` to `s16`.
 public struct Unit: Codable, Hashable, Sendable, Identifiable {
     public let id: String
     /// Present in the older track-based examples. Launch units have no track.

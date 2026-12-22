@@ -1,0 +1,61 @@
+{
+  "id": "tc_s16_0003",
+  "type": "teachCard",
+  "unitId": "s16",
+  "concepts": [
+    "design-upload"
+  ],
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Valet Key pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/valet-key"
+    },
+    {
+      "label": "MDN: CDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    }
+  ],
+  "payload": {
+    "title": "How photo upload works",
+    "body": "Photos are big. If each one passes through your server, the server is soon busy with nothing else.",
+    "steps": [
+      {
+        "text": "Instead, the phone asks your server for permission. The server gives it a pass for one file, for a few minutes.",
+        "flow": {
+          "items": [
+            "Phone",
+            "Your server gives a pass",
+            "Phone uploads to storage"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "With that pass, the phone sends the photo straight to file storage.",
+        "flow": {
+          "items": [
+            "Phone",
+            "Your server gives a pass",
+            "Phone uploads to storage"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Then a worker makes a small version, with a queue in between.",
+        "flow": {
+          "items": [
+            "Storage",
+            "Queue",
+            "Worker makes a small copy",
+            "CDN"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Check every upload: who sends it, whether it is really a photo, and how big it is."
+      }
+    ]
+  }
+}

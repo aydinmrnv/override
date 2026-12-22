@@ -3,50 +3,42 @@
   "type": "driveAgent",
   "unitId": "s10",
   "concepts": [
-    "dependencies"
+    "config-logs"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secure Code Review",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html"
-    },
-    {
-      "label": "Claude Code Docs: Security",
-      "url": "https://code.claude.com/docs/en/security"
+      "label": "OWASP: Logging",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
     }
   ],
-  "explanation": "Every package is code from a stranger running with your rights.",
+  "explanation": "A log line should answer: what happened, to which thing, and why.",
   "payload": {
-    "task": "The agent adds a package you do not know.",
+    "task": "A customer says: \"I paid, but I have no order.\"",
     "steps": [
       {
         "agent": [
           {
-            "kind": "runs",
-            "text": "npm install fast-date-pro"
-          },
-          {
             "kind": "output",
-            "text": "added 1 package"
-          },
-          {
-            "kind": "says",
-            "text": "This makes dates easy."
+            "text": "14:02 error\n14:02 something failed\n14:03 error"
           }
         ],
+        "question": "The log does not help. What do you ask the agent to add?",
         "choices": [
           {
-            "text": "Look it up: who makes it, how old is it, who uses it? Do we need it at all?",
-            "reply": "Turns out the language already does this. No package needed."
+            "text": "The full card number, so that we can look up the payment.",
+            "reply": "Now your log is worth stealing."
           },
           {
-            "text": "Sounds useful. Dates are hard, and it is better to use code that somebody else has already tested.",
-            "reply": "It has 12 downloads and was made yesterday. It also reads your keys."
+            "text": "The order id, the step, and the error text in each line.",
+            "reply": "\"14:02 save_order id=88 error=timeout\". Found it."
+          },
+          {
+            "text": "More lines, one for every line of code.",
+            "reply": "200,000 lines a day, and none says which order."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "answerIndex": 1
       }
     ]
   }

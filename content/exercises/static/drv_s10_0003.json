@@ -3,46 +3,42 @@
   "type": "driveAgent",
   "unitId": "s10",
   "concepts": [
-    "secrets"
+    "input-validation"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "OWASP: Secrets Management",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
-    },
-    {
-      "label": "The Twelve-Factor App: Config",
-      "url": "https://12factor.net/config"
+      "label": "OWASP: Input Validation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
     }
   ],
-  "explanation": "A leaked key is no longer yours. Replace it first, tidy up after.",
+  "explanation": "Test what should not work. Attackers do.",
   "payload": {
-    "task": "You find a live key in last month's commit.",
+    "task": "The agent shows its check for the quantity.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "I can delete that line and commit again."
+            "kind": "output",
+            "text": "if (quantity !== 0) save();"
           }
         ],
+        "question": "Which values would you test?",
         "choices": [
           {
-            "text": "Good, gone.",
-            "reply": "It is still in the history. Everybody's copy has it."
+            "text": "-1, 1.5, \"two\", and 1000000.",
+            "reply": "All four get through. The check needs a type and a range."
           },
           {
-            "text": "Nobody saw it.",
-            "reply": "Bots look through public code for keys all day."
+            "text": "0, because that is what the check is about.",
+            "reply": "It is refused, as planned. Everything else gets in."
           },
           {
-            "text": "First cancel the key and make a new one. Then clean up.",
-            "reply": "The old key is dead, wherever it is."
+            "text": "1, 2, and 3. Those are what people order.",
+            "reply": "All three work. So does -5."
           }
         ],
-        "answerIndex": 2,
-        "question": "What do you do next?"
+        "answerIndex": 0
       }
     ]
   }

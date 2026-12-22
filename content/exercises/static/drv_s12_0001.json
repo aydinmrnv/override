@@ -3,37 +3,37 @@
   "type": "driveAgent",
   "unitId": "s12",
   "concepts": [
-    "design-shortener"
+    "queues"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "PostgreSQL Docs: Constraints",
-      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
     }
   ],
-  "explanation": "Go back to what must hold, and check the design against it.",
+  "explanation": "Remove a job when it is finished, not when you start. Otherwise a crash loses it.",
   "payload": {
-    "task": "The agent builds it.",
+    "task": "A worker crashes halfway through a job.",
     "steps": [
       {
         "agent": [
           {
             "kind": "says",
-            "text": "Codes are random. If one is taken, I overwrite it."
+            "text": "The worker removes a job from the queue, then does it."
           }
         ],
         "choices": [
           {
-            "text": "Fine. With random codes that almost never happens, and it keeps the code nice and simple for us.",
-            "reply": "Rare times a million links. Someone's wedding page now shows a shoe store."
+            "text": "Remove it only after the work is done.",
+            "reply": "It crashes, the job comes back, another worker does it."
           },
           {
-            "text": "Never overwrite. Make codes unique in the database, and try a new one if it is taken.",
-            "reply": "The rule you wrote down first is now enforced."
+            "text": "Good. That way no other worker can pick up the same job.",
+            "reply": "It crashes in the middle. The job is gone and nobody knows."
           }
         ],
-        "answerIndex": 1,
+        "answerIndex": 0,
         "question": "What do you do next?"
       }
     ]

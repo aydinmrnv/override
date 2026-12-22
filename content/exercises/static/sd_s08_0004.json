@@ -3,57 +3,67 @@
   "type": "systemDesign",
   "unitId": "s08",
   "concepts": [
-    "retries"
+    "db-constraints"
   ],
-  "difficulty": 2,
+  "difficulty": 3,
   "basedOn": [
     {
-      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
-      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
-    },
-    {
-      "label": "Azure Architecture: Retry pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+      "label": "PostgreSQL Docs: Constraints",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
     }
   ],
-  "explanation": "3 times 3 times 3 is 27 calls for one click. Retry at one level only.",
+  "explanation": "Checking first leaves a small gap. The rule in the database closes it.",
   "payload": {
-    "mode": "find",
-    "prompt": "Each service tries 3 times. Tap the box where one click turns into 27 calls.",
+    "mode": "build",
+    "prompt": "Two people sign up with the same email in the same second. Finish the design.",
+    "facts": [
+      "Both requests ask \"is it free?\" and hear yes",
+      "Only one account may exist"
+    ],
     "nodes": [
       {
-        "id": "a",
+        "id": "u",
         "kind": "client",
-        "label": "App",
-        "detail": "no retries"
+        "label": "Two people"
       },
       {
-        "id": "g",
-        "kind": "gateway",
-        "label": "Gateway",
-        "detail": "no retries"
-      },
-      {
-        "id": "o",
+        "id": "s",
         "kind": "server",
-        "label": "Three services in a row",
-        "detail": "each tries 3 times"
+        "label": "Sign-up"
+      },
+      {
+        "id": "s1",
+        "label": "Has the last word",
+        "accepted": [
+          "uniq"
+        ],
+        "ifWrong": "Two accounts, one email.",
+        "ifWrongBy": [
+          {
+            "component": "btn",
+            "note": "The button turns gray for each person. There are two people."
+          },
+          {
+            "component": "cache",
+            "note": "The cache says \"free\" twice, very quickly."
+          }
+        ]
       },
       {
         "id": "d",
         "kind": "database",
-        "label": "Slow database"
+        "label": "users"
       }
     ],
     "rows": [
       [
-        "a"
+        "u"
       ],
       [
-        "g"
+        "s"
       ],
       [
-        "o"
+        "s1"
       ],
       [
         "d"
@@ -61,20 +71,52 @@
     ],
     "links": [
       {
-        "from": "a",
-        "to": "g"
+        "from": "u",
+        "to": "s"
       },
       {
-        "from": "g",
-        "to": "o"
+        "from": "s",
+        "to": "s1"
       },
       {
-        "from": "o",
+        "from": "s1",
         "to": "d"
       }
     ],
-    "answerNodeIds": [
-      "o"
+    "components": [
+      {
+        "id": "btn",
+        "kind": "file",
+        "label": "Gray button"
+      },
+      {
+        "id": "uniq",
+        "kind": "gateway",
+        "label": "Unique rule"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Both press Sign up"
+      },
+      {
+        "node": "s",
+        "note": "Tries to save both"
+      },
+      {
+        "node": "s1",
+        "note": "The second one breaks the rule"
+      },
+      {
+        "node": "s",
+        "note": "Says: email already in use"
+      }
     ]
   }
 }

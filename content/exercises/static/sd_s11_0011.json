@@ -1,0 +1,187 @@
+{
+  "id": "sd_s11_0011",
+  "type": "systemDesign",
+  "unitId": "s11",
+  "concepts": [
+    "tradeoffs"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Elastic Load Balancing?",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    },
+    {
+      "label": "The Twelve-Factor App: Processes",
+      "url": "https://12factor.net/processes"
+    },
+    {
+      "label": "Azure Architecture: Cache-Aside pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+      "label": "PostgreSQL Docs: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html"
+    }
+  ],
+  "explanation": "Two servers share the crowd, one cache shields the database.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Tomorrow brings 20 times more visitors. Add the part that shares them out and the part that remembers answers.",
+    "facts": [
+      "20 times the normal visitors",
+      "Mostly people reading the same pages"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Visitors"
+      },
+      {
+        "id": "s1",
+        "label": "Shares the work",
+        "accepted": [
+          "lb"
+        ],
+        "ifWrong": "Everyone lands on server A. It is down at 9:01.",
+        "ifWrongBy": [
+          {
+            "component": "cache",
+            "note": "It remembers answers. It does not split a crowd."
+          },
+          {
+            "component": "queue",
+            "note": "A visitor in a queue is a visitor who leaves."
+          },
+          {
+            "component": "dns",
+            "note": "DNS gives out addresses. It does not notice quickly when server A dies."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Server A"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Server B"
+      },
+      {
+        "id": "s2",
+        "label": "Remembers answers",
+        "accepted": [
+          "cache"
+        ],
+        "ifWrong": "Both servers ask the database the same thing, 20 times as often.",
+        "ifWrongBy": [
+          {
+            "component": "queue",
+            "note": "The page needs the answer now."
+          },
+          {
+            "component": "lb",
+            "note": "There is one database behind it, so there is nothing to balance."
+          },
+          {
+            "component": "dns",
+            "note": "It finds addresses, not answers."
+          }
+        ]
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "label": "Database"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "db"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      },
+      {
+        "from": "s1",
+        "to": "b"
+      },
+      {
+        "from": "a",
+        "to": "s2"
+      },
+      {
+        "from": "b",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "db",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "dns",
+        "kind": "dns",
+        "label": "DNS"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "Clicks the front page link"
+      },
+      {
+        "node": "s1",
+        "note": "Picks a server"
+      },
+      {
+        "node": "b",
+        "note": "Builds the page"
+      },
+      {
+        "node": "s2",
+        "note": "Answer already here"
+      }
+    ]
+  }
+}

@@ -3,100 +3,121 @@
   "type": "systemDesign",
   "unitId": "s12",
   "concepts": [
-    "design-upload"
+    "timeouts"
   ],
-  "difficulty": 2,
+  "difficulty": 3,
   "basedOn": [
     {
-      "label": "Azure Architecture: Valet Key pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/valet-key"
-    },
-    {
-      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
-      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
-    },
-    {
-      "label": "MDN: CDN",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+      "label": "Azure Architecture: Circuit Breaker pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
     }
   ],
-  "explanation": "Storage announces it, a worker picks it up, the small copy goes next to the original.",
+  "explanation": "It fails fast, uses the last good rate, and gives the service room to recover.",
   "payload": {
-    "mode": "trace",
-    "prompt": "A new photo needs a small version. Tap the boxes in the order things happen.",
+    "mode": "build",
+    "prompt": "The exchange rates service is down and every call hangs. Add the part that stops calling it for a while.",
     "facts": [
-      "Small copies are stored with the originals"
+      "Old rates are fine for an hour",
+      "Shoppers must not wait"
     ],
     "nodes": [
       {
+        "id": "u",
+        "kind": "client",
+        "label": "Shopper"
+      },
+      {
         "id": "s",
-        "kind": "storage",
-        "label": "Storage"
+        "kind": "server",
+        "label": "Shop"
       },
       {
-        "id": "q",
-        "kind": "queue",
-        "label": "Queue"
+        "id": "s1",
+        "label": "Between you and them",
+        "accepted": [
+          "brk"
+        ],
+        "ifWrong": "Every page hangs on a service that is down.",
+        "ifWrongBy": [
+          {
+            "component": "queue",
+            "note": "The rate is needed to show the price now."
+          },
+          {
+            "component": "lb",
+            "note": "There is no healthy one to send the call to."
+          }
+        ]
       },
       {
-        "id": "w",
-        "kind": "worker",
-        "label": "Resizer"
-      },
-      {
-        "id": "c",
-        "kind": "cdn",
-        "label": "CDN"
+        "id": "r",
+        "kind": "service",
+        "label": "Rates service",
+        "detail": "down"
       }
     ],
     "rows": [
       [
+        "u"
+      ],
+      [
         "s"
       ],
       [
-        "q"
+        "s1"
       ],
       [
-        "w"
-      ],
-      [
-        "c"
+        "r"
       ]
     ],
     "links": [
       {
-        "from": "s",
-        "to": "q"
-      },
-      {
-        "from": "q",
-        "to": "w"
-      },
-      {
-        "from": "w",
+        "from": "u",
         "to": "s"
       },
       {
-        "from": "w",
-        "to": "c"
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "r",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "brk",
+        "kind": "gateway",
+        "label": "Circuit breaker"
+      },
+      {
+        "id": "queue",
+        "kind": "queue",
+        "label": "Queue"
       }
     ],
     "path": [
       {
-        "node": "s",
-        "note": "New photo arrived"
-      },
-      {
-        "node": "q",
-        "note": "\"Resize photo 88\""
-      },
-      {
-        "node": "w",
-        "note": "Makes a small copy"
+        "node": "u",
+        "note": "Opens a product"
       },
       {
         "node": "s",
-        "note": "Stores the small copy"
+        "note": "Needs today's rate"
+      },
+      {
+        "node": "s1",
+        "note": "Circuit is open: use the saved rate"
+      },
+      {
+        "node": "s",
+        "note": "Shows the price at once"
       }
     ]
   }

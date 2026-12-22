@@ -3,46 +3,51 @@
   "type": "tapThePart",
   "unitId": "s12",
   "concepts": [
-    "design-chat"
+    "queues"
   ],
   "difficulty": 2,
   "basedOn": [
     {
-      "label": "MDN Glossary: Idempotent",
-      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+      "label": "Azure Architecture: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    },
+    {
+      "label": "Azure Architecture: Competing Consumers pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
     }
   ],
-  "explanation": "The retry carries the same id, so the server knows it already has it.",
+  "explanation": "If someone is staring at the screen for the answer, do it now. The rest can wait.",
   "payload": {
-    "prompt": "A bad signal makes the phone send \"hi\" twice. Tap the fix that saves it only once.",
+    "prompt": "Tap the two jobs that can wait and go in a queue.",
     "spans": [
       {
         "id": "s1",
-        "text": "Hide the second one on the screen",
+        "text": "Is this password right?",
         "role": "user"
       },
       {
         "id": "s2",
-        "text": "Each message gets an id on the phone, and the server saves each id once",
+        "text": "Resize the uploaded photo",
         "role": "user",
         "break": true
       },
       {
         "id": "s3",
-        "text": "Slow down typing",
+        "text": "What is in my cart?",
         "role": "user",
         "break": true
       },
       {
         "id": "s4",
-        "text": "Ask the user to check",
+        "text": "Send the receipt by email",
         "role": "user",
         "break": true
       }
     ],
     "answerSpanIds": [
-      "s2"
+      "s2",
+      "s4"
     ],
-    "allowsMultiple": false
+    "allowsMultiple": true
   }
 }

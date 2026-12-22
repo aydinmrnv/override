@@ -3,32 +3,27 @@
   "type": "tapTheLine",
   "unitId": "s09",
   "concepts": [
-    "debugging"
+    "explain"
   ],
   "difficulty": 2,
   "language": "javascript",
   "basedOn": [
     {
-      "label": "Claude Code Docs: Best practices",
-      "url": "https://code.claude.com/docs/en/best-practices"
-    },
-    {
-      "label": "Claude Docs: Prompting best practices",
-      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      "label": "PostgreSQL Docs: Using EXPLAIN",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
     }
   ],
-  "explanation": "With no items this is 0 divided by 0, which is NaN. Handle the empty cart first.",
+  "explanation": "It read 2 million users to find one. An index on email fixes that.",
   "payload": {
-    "prompt": "The total of an empty cart shows \"NaN\". Tap the line that causes it.",
+    "prompt": "Tap the line in this plan that shows the wasted work.",
     "code": [
-      "function average(items) {",
-      "  let sum = 0;",
-      "  for (const i of items) sum += i.price;",
-      "  return sum / items.length;",
-      "}"
+      "Seq Scan on users",
+      "  filter: email = 'ana@mail.com'",
+      "  rows removed by filter: 1,999,999",
+      "  rows: 1"
     ],
     "answerLines": [
-      3
+      2
     ]
   }
 }
