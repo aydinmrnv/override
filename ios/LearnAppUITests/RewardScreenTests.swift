@@ -71,6 +71,19 @@ final class RewardScreenTests: XCTestCase {
         }
     }
 
+    /// The main button of both sheets shows without scrolling, at every text size.
+    func testOutOfHeartsAndSparksSheets() {
+        for look in Self.looks {
+            for (screen, button) in [("out-of-hearts", "Get unlimited hearts"), ("out-of-sparks", "Use the saved version")] {
+                let app = open(screen, look)
+                XCTAssertTrue(app.buttons[button].waitForExistence(timeout: 10))
+                XCTAssertTrue(app.buttons[button].isHittable)
+                keepScreenshot(app, "\(screen)-\(look.name)")
+                app.terminate()
+            }
+        }
+    }
+
     func testDailyCatchArchive() {
         for look in Self.looks {
             let app = open("daily-archive", look)

@@ -20,6 +20,14 @@ enum UITestScreens {
             result: DailyCatchResult(day: dailySlot.day, number: 18, kind: .hallucination, solved: false, timeMs: nil),
             isOffline: false, nextPuzzle: .now.addingTimeInterval(1_350)) {})
         case "daily-archive": AnyView(NavigationStack { DailyBugArchiveView { _ in } })
+        case "out-of-hearts": AnyView(Color.clear.sheet(isPresented: .constant(true)) {
+            OutOfHeartsSheet(context: .path, nextRefill: .now.addingTimeInterval(11_000), canPractice: true,
+                             onKeepGoing: {}, onPractice: {}, onClose: {})
+        })
+        case "out-of-sparks": AnyView(Color.clear.sheet(isPresented: .constant(true)) {
+            OutOfSparksSheet(context: .live, cost: 1, onContinueWithout: {}, onKeepGoing: {}, onGetSparks: {})
+                .environment(SparksStore(defaults: UserDefaults(suiteName: "uitest.sparks.empty") ?? .standard))
+        })
         default: nil
         }
     }

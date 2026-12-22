@@ -730,7 +730,7 @@ Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03)
 - **A11y:** price buttons read "Buy 500 {Sparks} for 2 dollars 99".
 
 ### S42. Out of hearts
-- **View:** `OutOfHeartsSheet` (sheet, medium). Entry: losing the last heart (on Continue), Start with 0 hearts.
+- **View:** `OutOfHeartsSheet` (sheet, medium; at accessibility text sizes large, with the main button pinned to the bottom). Entry: losing the last heart (on Continue), Start with 0 hearts.
 - **Layout:**
   1. Empty heart glyph, title "Out of hearts".
   2. "Next heart in {mm:ss}." (live countdown)
@@ -742,7 +742,7 @@ Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03)
 - **A11y:** countdown is a static label refreshed each minute for VoiceOver (no per-second announcements).
 
 ### S43. Out of Sparks
-- **View:** `OutOfSparksSheet` (sheet, medium). Entry: a live step or a pool item (Spot the Hallucination; Spot the Bug and Code Review in AI for Coding: 1 {Spark} for free users) appears and the balance is below its cost, or a call returns `OUT_OF_SPARKS`.
+- **View:** `OutOfSparksSheet` (sheet, medium; at accessibility text sizes large, with the main button pinned to the bottom). Entry: a live step or a pool item (Spot the Hallucination; Spot the Bug and Code Review in AI for Coding: 1 {Spark} for free users) appears and the balance is below its cost, or a call returns `OUT_OF_SPARKS`.
 - **Layout:**
   1. Bolt glyph, title "Out of {Sparks}".
   2. Body: "The AI is out of energy for today. Get more {Sparks} or come back tomorrow." (paid: "You've used this month's {Sparks}. Get a pack or wait for {date}.")
