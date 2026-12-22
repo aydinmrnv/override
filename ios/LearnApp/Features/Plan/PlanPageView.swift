@@ -70,9 +70,7 @@ struct PlanReasons: View {
                 row("tray", Text("Harder units are left out for now. Find them under \"More to learn\", after your plan."))
             }
         }
-        .padding(Spacing.card)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+        .learnCard()
     }
 
     private func row(_ symbol: String, _ text: Text) -> some View {
