@@ -104,14 +104,15 @@ Funnels to build first: onboarding (open → first AI mistake caught → onboard
 
 | Job | Runner | Trigger | Does |
 |---|---|---|---|
-| `ios` | GitHub Actions, macOS | Every PR, push to `main` | Build `LearnApp` and `LearnWidgets`, run Swift Testing |
+| `ios` | GitHub Actions, macOS | Every PR, push to `main` | Build `LearnApp` and `LearnWidgets`, run Swift Testing and the accessibility audit UI tests |
+| `ios-screens` | GitHub Actions, macOS | Every PR, push to `main` | Same build, run every other UI test |
 | `pipeline` | GitHub Actions, Ubuntu | PRs touching `pipeline/` or `content/` | `pnpm test`, schema checks, `pnpm content verify` on changed content (Docker available on Ubuntu runners) |
 | `backend` | GitHub Actions, Ubuntu | PRs touching `backend/` | Deno lint and tests for Edge Functions, migration lint |
 | `web` | GitHub Actions, Ubuntu | PRs touching `web/` or `server/` | Build the static site, check links, scan for em dashes in copy |
 | TestFlight | Xcode Cloud | Tag `v*` or manual | Archive, sign, upload to TestFlight |
 
-- Private repo: GitHub Actions macOS minutes are limited (10x multiplier). Keep the iOS job fast and cache SwiftPM. If minutes run out, move the iOS test job to Xcode Cloud (25 free hours/month).
-- Required checks on `main`: `ios`, plus `pipeline`/`backend`/`web` when their paths change.
+- The repo is public, so standard GitHub Actions runners cost nothing, but only 5 macOS jobs run at a time. If it goes private again, macOS minutes are limited (10x multiplier): then put the iOS tests back in one job, or move them to Xcode Cloud (25 free hours/month).
+- Required checks on `main`: `ios` and `ios-screens`, plus `pipeline`/`backend`/`web` when their paths change.
 
 ## Environments and secrets
 

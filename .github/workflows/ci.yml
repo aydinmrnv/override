@@ -1,8 +1,8 @@
 # CI for every PR and every push to main. See docs/17-operations.md (CI).
 #
-# One workflow, five jobs. `changes` decides which area jobs run; a job whose area did not
+# One workflow, six jobs. `changes` decides which area jobs run; a job whose area did not
 # change is skipped, and GitHub treats a skipped job as passing, so it can stay a required
-# check without blocking unrelated PRs. `ios` always runs.
+# check without blocking unrelated PRs. `ios` and `ios-screens` always run.
 name: CI
 
 on:
@@ -73,19 +73,37 @@ jobs:
           fi
           echo "content_files=$files" >> "$GITHUB_OUTPUT"
 
+  # Two jobs that build the same app and share its tests, because one job took up to 38 minutes.
+  # `ios-screens` skips exactly what `ios` picks, so a new test class always runs in one of them.
+  # GitHub runs at most 5 macOS jobs at a time for the whole account, so more parts would mostly
+  # add waiting. To rebalance, move a class: the log prints how long each UI test took.
   ios:
-    name: ios
+    name: ${{ matrix.name }}
     runs-on: macos-26
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ios
+            tests: -only-testing:LearnAppTests -only-testing:LearnAppUITests/AccessibilityAuditTests
+          - name: ios-screens
+            tests: -skip-testing:LearnAppTests -skip-testing:LearnAppUITests/AccessibilityAuditTests
     env:
       DERIVED_DATA: ${{ github.workspace }}/.dd
-      DESTINATION: platform=iOS Simulator,name=iPhone 17 Pro
     steps:
       - uses: actions/checkout@v4
-      - name: Show Xcode
+      # The simulator starts while the app builds, so the tests don't wait for it afterwards. The list
+      # is oldest iOS first: take the newest, as `name=iPhone 17 Pro` would.
+      - name: Show Xcode and start the simulator
         run: |
+          set -euo pipefail
           xcodebuild -version
-          xcrun simctl list devices available | grep -E 'iPhone 17 Pro' || true
+          devices="$(xcrun simctl list devices available)"
+          grep -E '^-- iOS|iPhone 17 Pro \(' <<< "$devices"
+          id="$(grep -E 'iPhone 17 Pro \(' <<< "$devices" | tail -n 1 | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}')"
+          echo "DESTINATION=platform=iOS Simulator,id=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
       - name: Cache SwiftPM
         uses: actions/cache@v4
         with:
@@ -100,8 +118,10 @@ jobs:
         run: node .github/scripts/check-contrast.mjs ios/LearnKit/DesignSystem/Resources/Colors.xcassets
       # LearnApp embeds LearnWidgets, so building the app scheme builds both targets.
       # Simulator builds need no signing and no secrets (Secrets.*.xcconfig are optional includes).
-      - name: Build and test (LearnApp, LearnWidgets, LearnAppTests, LearnAppUITests)
+      - name: Build and test (LearnApp, LearnWidgets, and this job's tests)
         working-directory: ios
+        env:
+          TESTS: ${{ matrix.tests }}
         run: |
           set -o pipefail
           xcodebuild test \
@@ -112,8 +132,9 @@ jobs:
             -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
             -skipPackagePluginValidation \
             -skipMacroValidation \
+            $TESTS \
             CODE_SIGNING_ALLOWED=NO \
-            | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E '(error|warning: .*deprecated|Test run|✔|✘|A11Y-AUDIT|\*\* (BUILD|TEST))' || true
+            | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E '(error|warning: .*deprecated|Test run|Test [Cc]ase .*(passed|failed)|✔|✘|A11Y-AUDIT|\*\* (BUILD|TEST))' || true
           grep -q '\*\* TEST SUCCEEDED \*\*' "$RUNNER_TEMP/xcodebuild.log"
       # The filtered log above drops the reason when a UI test crashes or loses the app, so print it.
       - name: Why tests failed
@@ -129,7 +150,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.name }}
           path: ${{ runner.temp }}/screenshots
           if-no-files-found: ignore
           retention-days: 7
@@ -137,7 +158,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: xcodebuild-log
+          name: xcodebuild-log-${{ matrix.name }}
           path: ${{ runner.temp }}/xcodebuild.log
           retention-days: 7
 
