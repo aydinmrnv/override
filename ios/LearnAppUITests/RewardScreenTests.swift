@@ -47,6 +47,7 @@ final class RewardScreenTests: XCTestCase {
             let timer = app.descendants(matching: .any)["Timer"].firstMatch
             XCTAssertTrue(timer.waitForExistence(timeout: 10))
             XCTAssertTrue(app.staticTexts["3 tries left"].exists)
+            XCTAssertTrue(app.descendants(matching: .any)["AI said this"].exists)
             keepScreenshot(app, "daily-play-\(look.name)")
             app.buttons["The city added 12 bike lanes."].tap()
             keepScreenshot(app, "daily-play-wrong-\(look.name)")
@@ -66,6 +67,15 @@ final class RewardScreenTests: XCTestCase {
             XCTAssertTrue(app.buttons["Share"].isHittable)
             XCTAssertTrue(app.buttons["Done"].isHittable)
             keepScreenshot(app, "daily-result-\(look.name)")
+            app.terminate()
+        }
+    }
+
+    func testDailyCatchArchive() {
+        for look in Self.looks {
+            let app = open("daily-archive", look)
+            XCTAssertTrue(app.navigationBars["Past puzzles"].waitForExistence(timeout: 10))
+            keepScreenshot(app, "daily-archive-\(look.name)")
             app.terminate()
         }
     }
