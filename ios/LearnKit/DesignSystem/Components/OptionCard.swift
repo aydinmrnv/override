@@ -13,7 +13,7 @@ public struct OptionCard: View {
         case selected
         /// The correct answer, after checking (success tint and checkmark).
         case correct
-        /// The learner's wrong choice, after checking (error tint and xmark).
+        /// The learner's wrong choice, after checking (error tint, xmark, and one short shake).
         case incorrect
     }
 
@@ -82,6 +82,7 @@ public struct OptionCard: View {
         }
         .buttonStyle(OptionCardButtonStyle(reduceMotion: reduceMotion))
         .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: status)
+        .shake(whenWrong: status == .incorrect)
         .accessibilityLabel(accessibilityLabel ?? Text(verbatim: text))
         .accessibilityValue(accessibilityValue)
         .accessibilityAddTraits(status == .selected ? .isSelected : [])

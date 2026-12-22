@@ -81,8 +81,8 @@ Changing a color value means the check must still pass. Adding a token that carr
 - `.learnText` button style: text-only actions with a real 44pt tap area
 - `TextBlock` (prompt, AI answer, and source styles; read-only, tappable spans, and highlight modes for Tap the Part and Spot the Hallucination; shares selection rules with `CodeBlock`)
 - `CodeBlock` (modes described in `10-ios-app.md`)
-- `OptionCard` (multiple choice, diagnosis, verdicts)
-- `TokenChip` (fill the blank, prompt builder)
+- `OptionCard` (multiple choice, diagnosis, verdicts). Shakes once when it turns wrong; other views use `.shake(whenWrong:)`
+- `TokenChip` (fill the blank, prompt builder). Used: `textTertiary` text in a dashed outline, in the same place, so the bank never moves
 - `ResultBanner` (correct/incorrect sheet from bottom)
 - `PathNode` (locked, available, current, complete, checkpoint)
 - `StatPill` (streak, Sparks, hearts)

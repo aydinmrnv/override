@@ -435,15 +435,27 @@ final class AccessibilityAuditTests: XCTestCase {
         app.terminate()
     }
 
-    /// Scrolls down the path until a node whose label contains `label` can be tapped, and taps it.
+    /// Scrolls the path until a node whose label contains `label` is clear of the bars, and taps it.
     private func tapPathNode(_ app: XCUIApplication, label: String) -> Bool {
         let node = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
-        for _ in 0..<15 {
-            if node.waitForExistence(timeout: 1), node.isHittable {
-                node.tap()
-                return true
+        let screen = app.frame
+        // A node behind a bar can count as hittable, but the tap lands on the bar.
+        let clear = (screen.height * 0.25)..<app.tabBars.firstMatch.frame.minY
+        for _ in 0..<25 {
+            // The path is lazy: a node far below the screen doesn't exist yet, so scroll down.
+            var step: CGFloat = 0.35
+            if node.waitForExistence(timeout: 1) {
+                let middle = node.frame.midY
+                if node.isHittable, clear.contains(middle) {
+                    node.tap()
+                    return true
+                }
+                step = min(max((middle - screen.midY) / screen.height, -0.35), 0.35)
             }
-            app.swipeUp(velocity: .slow)
+            // The drag ends with a hold, so the path doesn't glide past the node, and it runs
+            // along the edge, beside the nodes.
+            let edge = { (y: CGFloat) in app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: y)) }
+            edge(0.5 + step / 2).press(forDuration: 0.05, thenDragTo: edge(0.5 - step / 2), withVelocity: .slow, thenHoldForDuration: 0.2)
         }
         return false
     }
