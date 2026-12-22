@@ -24,32 +24,32 @@ Every lesson follows this. A test in the app checks points 1 to 3.
 
 ## Launch path
 
-20 units, 100 lessons. Units unlock in order (each learner's plan sets the order, see Tailored plans) and can be skipped by passing the checkpoint ("test out").
+20 units, 100 lessons. System design and the foundations come first, then building software with AI, then deeper data and computer science (Aydin, 2026-12-22). A unit's place comes from its `order` value, never from its id. Units unlock in order (each learner's plan sets the order, see Tailored plans) and can be skipped by passing the checkpoint ("test out").
 
-| # | Unit | What the learner can do after | Main exercise types |
-|---|---|---|---|
-| 1 | Drive a coding agent | Run explore, plan, code, check, commit, and step in when it drifts | Drive the Agent, Pack the Context |
-| 2 | Prompts that ship code | Name the file, the pattern, the limits, and the check | Drive the Agent, Tap the Part, Fill the Blank |
-| 3 | Context: what the AI can see | Choose what goes in the window and keep long jobs on track | Pack the Context, Drive the Agent |
-| 4 | CLAUDE.md and memory files | Write a short memory file and keep it useful | Pack the Context, Drive the Agent |
-| 5 | How the web works | Trace a request from browser to database and back | System Design |
-| 6 | APIs and data | Design endpoints, tables, and queries an agent can build | System Design, Drive the Agent |
-| 7 | Ask questions with SQL | Read and write everyday queries, and catch a wrong one | Run the Query |
-| 8 | Design a database | Turn an idea into tables, links, and rules, and change them safely | Drive the Agent, System Design, Pack the Context |
-| 9 | Fast and safe data | Find out why a query is slow, and keep data correct under load | Drive the Agent, System Design, Run the Query |
-| 10 | Backend basics | Know what a server does with a request, from checks to background jobs | Drive the Agent, System Design |
-| 11 | Data structures | Pick a list, map, set, stack, queue, tree, or graph for the job | Drive the Agent, System Design |
-| 12 | Algorithms and speed | See when code gets slow with more data, and fix it | Drive the Agent, Predict Output, Tap the Line |
-| 13 | How programs run | Explain bugs with memory, numbers, waiting, threads, and races | Drive the Agent, System Design, Tap the Line |
-| 14 | Git and shipping | Save, branch, merge, check, release, and take back changes | Drive the Agent, System Design |
-| 15 | System design: building blocks | Use load balancers, caches, replicas, and queues where they help | System Design |
-| 16 | System design: when things fail | Design for timeouts, retries, limits, and lost machines | System Design, Drive the Agent |
-| 17 | Make it prove it | Get tests, logs, and evidence before accepting work | Drive the Agent, Predict Output |
-| 18 | Review AI code and keep it safe | Find bugs and holes in a diff, limit what an agent can touch | Spot the Bug, Tap the Part, System Design |
-| 19 | Agents and tools at scale | Add tools, skills, hooks, and more agents only when they pay off | System Design, Drive the Agent |
-| 20 | Design real systems with AI | Take an idea from requirements to a reviewed design | System Design, Drive the Agent, Pack the Context |
+| # | Id | Unit | What the learner can do after | Main exercise types |
+|---|---|---|---|---|
+| 1 | s05 | How the web works | Trace a request from browser to database and back | System Design |
+| 2 | s06 | APIs and data | Design endpoints, tables, and queries an agent can build | System Design, Drive the Agent |
+| 3 | s15 | System design: building blocks | Use load balancers, caches, replicas, and queues where they help | System Design |
+| 4 | s16 | System design: when things fail | Design for timeouts, retries, limits, and lost machines | System Design, Drive the Agent |
+| 5 | s10 | Backend basics | Know what a server does with a request, from checks to background jobs | Drive the Agent, System Design |
+| 6 | s01 | Drive a coding agent | Run explore, plan, code, check, commit, and step in when it drifts | Drive the Agent, Pack the Context |
+| 7 | s02 | Prompts that ship code | Name the file, the pattern, the limits, and the check | Drive the Agent, Tap the Part, Fill the Blank |
+| 8 | s03 | Context: what the AI can see | Choose what goes in the window and keep long jobs on track | Pack the Context, Drive the Agent |
+| 9 | s04 | CLAUDE.md and memory files | Write a short memory file and keep it useful | Pack the Context, Drive the Agent |
+| 10 | s14 | Git and shipping | Save, branch, merge, check, release, and take back changes | Drive the Agent, System Design |
+| 11 | s17 | Make it prove it | Get tests, logs, and evidence before accepting work | Drive the Agent, Predict Output |
+| 12 | s18 | Review AI code and keep it safe | Find bugs and holes in a diff, limit what an agent can touch | Spot the Bug, Tap the Part, System Design |
+| 13 | s19 | Agents and tools at scale | Add tools, skills, hooks, and more agents only when they pay off | System Design, Drive the Agent |
+| 14 | s20 | Design real systems with AI | Take an idea from requirements to a reviewed design | System Design, Drive the Agent, Pack the Context |
+| 15 | s07 | Ask questions with SQL | Read and write everyday queries, and catch a wrong one | Run the Query |
+| 16 | s08 | Design a database | Turn an idea into tables, links, and rules, and change them safely | Drive the Agent, System Design, Pack the Context |
+| 17 | s09 | Fast and safe data | Find out why a query is slow, and keep data correct under load | Drive the Agent, System Design, Run the Query |
+| 18 | s11 | Data structures | Pick a list, map, set, stack, queue, tree, or graph for the job | Drive the Agent, System Design |
+| 19 | s12 | Algorithms and speed | See when code gets slow with more data, and fix it | Drive the Agent, Predict Output, Tap the Line |
+| 20 | s13 | How programs run | Explain bugs with memory, numbers, waiting, threads, and races | Drive the Agent, System Design, Tap the Line |
 
-System design is three full units (15, 16, 20) and runs through 5, 6, 8, 9, 10, 18, and 19. Data and the backend are four (7 to 10), computer science and shipping are four (11 to 14).
+System design is three full units (`s15`, `s16`, `s20`) and runs through `s05`, `s06`, `s08`, `s09`, `s10`, `s18`, and `s19`. Building with AI is nine units (positions 6 to 14). Data and the backend are four (`s07` to `s10`), computer science and shipping are four (`s11` to `s14`).
 
 ## Sources
 

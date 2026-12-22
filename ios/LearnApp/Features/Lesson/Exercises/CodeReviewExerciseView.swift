@@ -122,18 +122,34 @@ struct CodeReviewExerciseView: ExerciseView {
 
     // MARK: Verdicts
 
+    /// Two columns, or one at accessibility sizes. Not a lazy grid, which can call its closures
+    /// off the main thread and crash (issue #361).
     private var verdictGrid: some View {
-        let columns = dynamicTypeSize.isAccessibilitySize
-            ? [GridItem(.flexible())]
-            : [GridItem(.flexible(), spacing: Spacing.xs), GridItem(.flexible())]
-        return LazyVGrid(columns: columns, spacing: Spacing.xs) {
-            ForEach(Verdict.allCases, id: \.self) { option in
-                OptionCard(label(for: option), status: status(for: option)) {
-                    verdict = option
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: Spacing.xs) {
+                    ForEach(Verdict.allCases, id: \.self) { verdictCard($0) }
+                }
+            } else {
+                Grid(horizontalSpacing: Spacing.xs, verticalSpacing: Spacing.xs) {
+                    GridRow {
+                        verdictCard(.approve)
+                        verdictCard(.bug)
+                    }
+                    GridRow {
+                        verdictCard(.security)
+                        verdictCard(.overcomplicated)
+                    }
                 }
             }
         }
         .disabled(result != nil)
+    }
+
+    private func verdictCard(_ option: Verdict) -> some View {
+        OptionCard(label(for: option), status: status(for: option)) {
+            verdict = option
+        }
     }
 
     private func label(for verdict: Verdict) -> String {

@@ -157,6 +157,16 @@ describe("content packs", () => {
     expect(() => bundle(content, undefined, NOW)).toThrow(/s01-typo/);
   });
 
+  it("rejects a unit with no place in the path, or a place another unit has", async () => {
+    const missing = clone(await readAuthoredContent(CONTENT));
+    delete missing.units.get("s01")!.order;
+    expect(() => bundle(missing, undefined, NOW)).toThrow(/s01: order/);
+
+    const twice = clone(await readAuthoredContent(CONTENT));
+    twice.units.get("s01")!.order = twice.units.get("s02")!.order;
+    expect(() => bundle(twice, undefined, NOW)).toThrow(/same order/);
+  });
+
   it("the packs bundled in the iOS app are up to date with content/", async () => {
     const { stale } = await bundleContent(CONTENT, BUNDLED, { check: true });
     expect(stale, "run `pnpm bundle-packs` in pipeline/").toEqual([]);
