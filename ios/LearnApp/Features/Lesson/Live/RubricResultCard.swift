@@ -67,10 +67,12 @@ struct RubricResultCard: View {
         }
         .learnCard(LearnColor.surfaceElevated)
         .overlay(alignment: .top) {
-            UnevenRoundedRectangle(topLeadingRadius: Radius.medium, topTrailingRadius: Radius.medium, style: .continuous)
+            Rectangle()
                 .fill(tint)
                 .frame(height: OptionCardMetrics.emphasisBorderWidth)
         }
+        // Keeps the strip inside the card's rounded corners.
+        .clipShape(RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
         .onAppear(perform: announce)
     }
 
