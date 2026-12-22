@@ -49,6 +49,7 @@ One situation carries the whole lesson. Each exercise is the next thing that hap
 - Every step says why something happens or what follows from it.
 - Explain a thing first, then name it: "it sends a message and asks for the page. That message is called a request."
 - Don't give people names unless the lesson can't work without them, and never on arrows or inside boxes. "A customer" or "customer 214" is enough. (Aydin, 2026-12-22)
+- Leave out text the learner doesn't need: a remark, a repeated fact, a second example, a clarification nobody asked for. Take each sentence away and see if anything gets harder to understand. If not, it goes. The reason why something happens stays. Two sentences are enough for most steps, and one for most explanations. (Aydin, 2026-12-22)
 - One everyday comparison at most, and only if it matches how the thing works.
 - Use 3 or 4 steps. If you need more, add a second card later in the lesson.
 
@@ -99,13 +100,14 @@ If a rewrite drops a step, its picture goes too. Don't write text to fit a pictu
 
 ## Judge a finished lesson
 
-Someone who didn't write the lesson reads it as a learner and gives each line 0, 1, or 2 points. A lesson is ready with at least 16 of 18 and no 0.
+Someone who didn't write the lesson reads it as a learner and gives each line 0, 1, or 2 points. A lesson is ready with at least 18 of 20 and no 0.
 
 | Question | 2 points means |
 |---|---|
 | Do the titles make sense? | You know what you'll learn from the list on Learn, and the card's title fits every step |
 | Does it sound like a person talking? | No sentence sounds odd when read aloud |
 | Is there a reason to care? | The first card has a problem that the learner wants to solve |
+| Is every sentence needed? | Nothing can be taken away without making it harder to understand |
 | Does it say why? | Every step has a reason or a consequence |
 | Is every term explained before it's used? | Including the terms in answers, notes, and replies |
 | Do the exercises make you think? | No right answer can be picked from its label, length, or place |
@@ -119,9 +121,9 @@ Facts, answers, and sources are checked separately, and they must always be righ
 
 | Before | After |
 |---|---|
-| Your browser is the client: the one that asks. Another computer, the server, answers. Here is what happens when you type shop.com. | You sell mugs online at shop.com. This morning a customer writes that your site won't open, and you have no idea where to look. So let's follow what happens after someone types your address. |
-| Computers find each other by number, not by name. DNS turns the name shop.com into the server's address. | Your customer types a name, but computers on the internet are reached by a number, called an IP address. So the browser has to look up the number first, the way you look up a friend in your contacts. The service it asks is called DNS. |
-| Visitors see "server not found". The server and database are running fine. Tap the first place to look. (The DNS box says "record deleted at noon".) | A customer sends you a screenshot. It says: "shop.com's server IP address could not be found." Tap the part where things went wrong. |
+| Your browser is the client: the one that asks. Another computer, the server, answers. Here is what happens when you type shop.com. | You sell mugs online at shop.com. This morning a customer writes that your site won't open. To find out why, let's follow what happens after someone types your address. |
+| Computers find each other by number, not by name. DNS turns the name shop.com into the server's address. | Computers on the internet are reached by a number, called an IP address. So the browser first has to look up the number for shop.com, and the service it asks is called DNS. |
+| Visitors see "server not found". The server and database are running fine. Tap the first place to look. (The DNS box says "record deleted at noon".) | A customer sees "shop.com's server IP address could not be found." Tap the part where things went wrong. |
 | Name to address, then request, then data. | Without DNS nobody can find the shop, and without a database the shop has nothing to show. |
 
 ## Limits and rules
