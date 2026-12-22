@@ -1,0 +1,81 @@
+{
+  "id": "drv_s30_0001",
+  "type": "driveAgent",
+  "unitId": "s30",
+  "concepts": [
+    "typeahead"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN Glossary: Debounce",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+    },
+    {
+      "label": "Elastic Docs: Search-as-you-type field type",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+    },
+    {
+      "label": "Ajit Singh: Search autocomplete system design",
+      "url": "https://singhajit.com/search-autocomplete-system-design/"
+    }
+  ],
+  "explanation": "Ask less often, and prepare the answers before they are needed.",
+  "payload": {
+    "task": "The first version of the suggestions is slow and the servers are busy.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "typed \"beat it\": 7 requests in 0.9 s"
+          },
+          {
+            "kind": "says",
+            "text": "I send a request after every letter."
+          }
+        ],
+        "question": "What do you ask the agent to change?",
+        "choices": [
+          {
+            "text": "Wait until nobody typed for 200 ms, then ask.",
+            "reply": "A person who types quickly now sends one request."
+          },
+          {
+            "text": "Send the request twice, in case one is slow.",
+            "reply": "Now it is 14 requests for one title."
+          },
+          {
+            "text": "Ask only when the person presses Enter.",
+            "reply": "Few requests, but there are no suggestions while typing."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Done. The table of suggestions was built once, in January."
+          }
+        ],
+        "question": "It is June. What is missing?",
+        "choices": [
+          {
+            "text": "A job that rebuilds the table every hour.",
+            "reply": "A new hit appears within about an hour."
+          },
+          {
+            "text": "Count all searches again each time a letter is typed.",
+            "reply": "The slow work is back at the worst moment."
+          },
+          {
+            "text": "Nothing. Popular songs do not change much.",
+            "reply": "The hit of the summer never appears in the suggestions."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

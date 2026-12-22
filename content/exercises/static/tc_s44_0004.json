@@ -1,0 +1,94 @@
+{
+  "id": "tc_s44_0004",
+  "type": "teachCard",
+  "unitId": "s44",
+  "concepts": [
+    "biggest-slice"
+  ],
+  "basedOn": [
+    {
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+    }
+  ],
+  "payload": {
+    "title": "Big slice first",
+    "body": "You know where the time goes. Now choose. A small gain in a big slice is often worth more than a perfect fix in a small one.",
+    "steps": [
+      {
+        "text": "A recipe page takes 2,000 ms: database 1,400, sending 400, building 200. Here is the total if you make one slice twice as fast.",
+        "chart": {
+          "kind": "bar",
+          "title": "Total after halving one slice",
+          "unit": "ms",
+          "labels": [
+            "Now",
+            "Building",
+            "Sending",
+            "Database"
+          ],
+          "series": [
+            {
+              "values": [
+                2000,
+                1900,
+                1800,
+                1300
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "2,000 minus half of 200, 400, or 1,400"
+        }
+      },
+      {
+        "text": "Database slice: look for queries that read far more rows than needed, and for many small queries that could be one.",
+        "flow": {
+          "items": [
+            "Slow query",
+            "Read less",
+            "Ask once"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Sending slice: the data that travels is called the payload. A list with 50 recipes needs names and minutes, not every full text.",
+        "chart": {
+          "kind": "bar",
+          "title": "Payload for 50 recipes",
+          "unit": "KB",
+          "labels": [
+            "Everything",
+            "Only what the list shows"
+          ],
+          "series": [
+            {
+              "values": [
+                2000,
+                50
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "50 x 40 KB, against 50 x 1 KB"
+        }
+      },
+      {
+        "text": "Building slice: look for work that is repeated for nothing, such as sorting the same list again for every row.",
+        "code": [
+          "for (const r of recipes) {",
+          "  const top = sortByStars(recipes);",
+          "  show(r, top[0]);",
+          "}"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "After each fix, measure again. The biggest slice may now be a different one."
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "drv_s34_0005",
+  "type": "driveAgent",
+  "unitId": "s34",
+  "concepts": [
+    "optimistic-locking"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Handling concurrency conflicts",
+      "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+    }
+  ],
+  "explanation": "When a person edited the text, a person has to decide. Trying again with a new number just hides the conflict.",
+  "payload": {
+    "task": "The agent builds the Save button for the event page.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "UPDATE events SET ...\nWHERE id = 7 AND version = 3\n\nrows changed: 0"
+          },
+          {
+            "kind": "says",
+            "text": "No error, so I will show \"Saved\"."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Remove the version check, so that it changes 1 row.",
+            "reply": "Ben's form is saved. Ana's new time is gone."
+          },
+          {
+            "text": "0 rows means a conflict. Tell the user.",
+            "reply": "Ben sees that Ana was faster, and nothing disappears in silence."
+          },
+          {
+            "text": "Good. If there is no error, it has worked.",
+            "reply": "Ben reads \"Saved\" and goes home. His new address was not saved."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "if 0 rows changed:\n  load the newest version number\n  save the form again with it"
+          },
+          {
+            "kind": "says",
+            "text": "Now the user never sees a conflict."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Great, that solves it without any extra click for the user.",
+            "reply": "It writes the old time over the new one again. The version check has become useless."
+          },
+          {
+            "text": "Let it try three times, in case it fails again.",
+            "reply": "The first try already writes over Ana's change."
+          },
+          {
+            "text": "No. That overwrites Ana's change. Show both versions.",
+            "reply": "Ben keeps the new time and adds his address. Both changes are in version 5."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

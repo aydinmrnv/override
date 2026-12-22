@@ -1,0 +1,81 @@
+{
+  "id": "drv_s42_0004",
+  "type": "driveAgent",
+  "unitId": "s42",
+  "concepts": [
+    "alerting"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Prometheus Docs: Alerting",
+      "url": "https://prometheus.io/docs/practices/alerting/"
+    },
+    {
+      "label": "Google SRE Book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    },
+    {
+      "label": "Google SRE Book: Being On-Call",
+      "url": "https://sre.google/sre-book/being-on-call/"
+    }
+  ],
+  "explanation": "Fewer alerts, each about something users notice, each with something to do.",
+  "payload": {
+    "task": "The clinic gets about 60 alerts a week. The team has started to ignore them.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "41x \"CPU over 80%\"\n15x \"one slow answer\"\n 4x \"bookings fail\""
+          },
+          {
+            "kind": "says",
+            "text": "Only the last 4 needed any action."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Send the alerts to more people, so that somebody reads them.",
+            "reply": "Now 12 people ignore 60 alerts a week."
+          },
+          {
+            "text": "Keep only the booking alert. The rest become charts.",
+            "reply": "4 alerts a week. When one comes, people get up."
+          },
+          {
+            "text": "Turn off all alerts until things are calm again, then see.",
+            "reply": "The next failure is reported by an angry patient."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The booking alert goes off as soon as one single booking fails."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. Every patient is important, so every failure should ring.",
+            "reply": "One patient lost the connection in a tunnel. The phone rings at 3:00."
+          },
+          {
+            "text": "Ring when over 2% fail for 3 minutes.",
+            "reply": "Single failures go to the log. A lasting problem still rings within minutes."
+          },
+          {
+            "text": "Ring when all bookings fail for a whole day.",
+            "reply": "With 90% failing, it stays quiet."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

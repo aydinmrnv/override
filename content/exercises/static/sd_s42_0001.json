@@ -1,0 +1,79 @@
+{
+  "id": "sd_s42_0001",
+  "type": "systemDesign",
+  "unitId": "s42",
+  "concepts": [
+    "telemetry-kinds"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "label": "OpenTelemetry Docs: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    }
+  ],
+  "explanation": "The trace splits this one request into steps with times. The metric counts all unlocks together, and this log line has no times for the steps.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Ana's unlock took 4 seconds. You want to know which step was slow. Tap the evidence to open.",
+    "nodes": [
+      {
+        "id": "q",
+        "kind": "user",
+        "label": "Which step was slow?"
+      },
+      {
+        "id": "l",
+        "kind": "file",
+        "label": "Log",
+        "detail": "unlock_ok bike=731"
+      },
+      {
+        "id": "m",
+        "kind": "item",
+        "label": "Metric",
+        "detail": "40 unlocks a minute"
+      },
+      {
+        "id": "t",
+        "kind": "item",
+        "label": "Trace",
+        "detail": "each step with its time"
+      }
+    ],
+    "rows": [
+      [
+        "q"
+      ],
+      [
+        "l",
+        "m",
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "q",
+        "to": "l",
+        "dashed": true
+      },
+      {
+        "from": "q",
+        "to": "m",
+        "dashed": true
+      },
+      {
+        "from": "q",
+        "to": "t",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "t"
+    ]
+  }
+}

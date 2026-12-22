@@ -1,0 +1,69 @@
+{
+  "id": "drv_s27_0004",
+  "type": "driveAgent",
+  "unitId": "s27",
+  "concepts": [
+    "waiting-room"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Architecture Blog: Build a virtual waiting room",
+      "url": "https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek"
+    }
+  ],
+  "explanation": "A closed door behind the line, and one number per account. Without both, the line is easy to cheat.",
+  "payload": {
+    "task": "A test of the waiting room with real people.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "inside: 4,300 people\nfrom the waiting room: 500\nfrom a shared link: 3,800"
+          }
+        ],
+        "question": "What do you ask the agent to change?",
+        "choices": [
+          {
+            "text": "Let the waiting room send in fewer people.",
+            "reply": "The 3,800 from the link are still inside. Now honest people wait longer."
+          },
+          {
+            "text": "Refuse booking requests that have no valid pass.",
+            "reply": "The shared link now leads back to the waiting room."
+          },
+          {
+            "text": "Change the address of the booking page each hour.",
+            "reply": "The new address is shared in a parents' chat after two minutes."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "The room opens at 8:00. One script has joined 10,000 times already."
+          }
+        ],
+        "choices": [
+          {
+            "text": "One number per account, then a random order at 9:00.",
+            "reply": "This account now has 1 number, like each parent. Fake accounts need a check of their own."
+          },
+          {
+            "text": "First come, first served. The script was early.",
+            "reply": "The script gets the first 10,000 numbers. There are 3,000 places."
+          },
+          {
+            "text": "Open the waiting room at 6:00, so parents can be early too.",
+            "reply": "Parents get up at 6:00, and the script is still faster."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

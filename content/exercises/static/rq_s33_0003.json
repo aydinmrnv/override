@@ -1,0 +1,220 @@
+{
+  "id": "rq_s33_0003",
+  "type": "runQuery",
+  "unitId": "s33",
+  "concepts": [
+    "search-ranking"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Controlling Text Search",
+      "url": "https://www.postgresql.org/docs/current/textsearch-controls.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    }
+  ],
+  "explanation": "Volcano diary gets 3 + 3 = 6 and passes Travel news with 5. Without the boost, it would have 4 and lose.",
+  "payload": {
+    "prompt": "Show the best match first. A match in the title counts 3 times, a match in the text counts once.",
+    "tables": [
+      {
+        "name": "matches",
+        "columns": [
+          "episode",
+          "in_title",
+          "in_text"
+        ],
+        "rows": [
+          [
+            "Volcano diary",
+            "1",
+            "3"
+          ],
+          [
+            "Travel news",
+            "0",
+            "5"
+          ],
+          [
+            "Island life",
+            "0",
+            "2"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT episode, {{0}} AS score",
+      "FROM matches",
+      "ORDER BY score {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "in_title + 3 * in_text",
+          "in_title + in_text",
+          "3 * in_title + in_text"
+        ]
+      },
+      {
+        "options": [
+          "ASC",
+          "DESC"
+        ]
+      }
+    ],
+    "answer": [
+      2,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "episode",
+          "score"
+        ],
+        "rows": [
+          [
+            "Island life",
+            "6"
+          ],
+          [
+            "Volcano diary",
+            "10"
+          ],
+          [
+            "Travel news",
+            "15"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "episode",
+          "score"
+        ],
+        "rows": [
+          [
+            "Travel news",
+            "15"
+          ],
+          [
+            "Volcano diary",
+            "10"
+          ],
+          [
+            "Island life",
+            "6"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "episode",
+          "score"
+        ],
+        "rows": [
+          [
+            "Island life",
+            "2"
+          ],
+          [
+            "Volcano diary",
+            "4"
+          ],
+          [
+            "Travel news",
+            "5"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "episode",
+          "score"
+        ],
+        "rows": [
+          [
+            "Travel news",
+            "5"
+          ],
+          [
+            "Volcano diary",
+            "4"
+          ],
+          [
+            "Island life",
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "episode",
+          "score"
+        ],
+        "rows": [
+          [
+            "Island life",
+            "2"
+          ],
+          [
+            "Travel news",
+            "5"
+          ],
+          [
+            "Volcano diary",
+            "6"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "episode",
+          "score"
+        ],
+        "rows": [
+          [
+            "Volcano diary",
+            "6"
+          ],
+          [
+            "Travel news",
+            "5"
+          ],
+          [
+            "Island life",
+            "2"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "sd_s36_0002",
+  "type": "systemDesign",
+  "unitId": "s36",
+  "concepts": [
+    "polling"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "RFC 6202: Long polling and streaming in HTTP",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6202"
+    }
+  ],
+  "explanation": "The proxy gives up at 60 seconds, before the server answers at 90. If the server answers after 30 seconds, the request ends normally.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Long polling fails: when nothing happens for 60 seconds, the page shows an error. Tap the box that closes the request.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Browser",
+        "detail": "waits up to 5 minutes"
+      },
+      {
+        "id": "p",
+        "kind": "gateway",
+        "label": "Proxy",
+        "detail": "closes quiet requests at 60 s"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server",
+        "detail": "says \"nothing new\" at 90 s"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Washing machines"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "p"
+      ],
+      [
+        "s"
+      ],
+      [
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "p"
+      },
+      {
+        "from": "p",
+        "to": "s"
+      },
+      {
+        "from": "m",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "p"
+    ]
+  }
+}

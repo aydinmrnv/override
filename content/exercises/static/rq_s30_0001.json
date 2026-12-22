@@ -1,0 +1,189 @@
+{
+  "id": "rq_s30_0001",
+  "type": "runQuery",
+  "unitId": "s30",
+  "concepts": [
+    "typeahead"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Elastic Docs: Search-as-you-type field type",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+    },
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    },
+    {
+      "label": "PostgreSQL Docs: Pattern Matching",
+      "url": "https://www.postgresql.org/docs/current/functions-matching.html"
+    }
+  ],
+  "explanation": "'be%' means: starts with be, then anything. '%be%' would also find abbey road.",
+  "payload": {
+    "prompt": "Prepare the row for the prefix \"be\": the 3 most played titles that start with it.",
+    "tables": [
+      {
+        "name": "songs",
+        "columns": [
+          "title",
+          "plays"
+        ],
+        "rows": [
+          [
+            "beat it",
+            "900"
+          ],
+          [
+            "bella",
+            "650"
+          ],
+          [
+            "abbey road",
+            "990"
+          ],
+          [
+            "be my baby",
+            "700"
+          ],
+          [
+            "beast",
+            "300"
+          ],
+          [
+            "hey jude",
+            "950"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT title FROM songs",
+      "WHERE title LIKE {{0}}",
+      "ORDER BY plays {{1}}",
+      "LIMIT 3"
+    ],
+    "slots": [
+      {
+        "options": [
+          "'%be'",
+          "'be%'",
+          "'%be%'"
+        ]
+      },
+      {
+        "options": [
+          "ASC",
+          "DESC"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "title"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "title"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "beast"
+          ],
+          [
+            "bella"
+          ],
+          [
+            "be my baby"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "beat it"
+          ],
+          [
+            "be my baby"
+          ],
+          [
+            "bella"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "beast"
+          ],
+          [
+            "bella"
+          ],
+          [
+            "be my baby"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "abbey road"
+          ],
+          [
+            "beat it"
+          ],
+          [
+            "be my baby"
+          ]
+        ]
+      }
+    ]
+  }
+}

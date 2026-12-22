@@ -1,0 +1,136 @@
+{
+  "id": "tc_s35_0001",
+  "type": "teachCard",
+  "unitId": "s35",
+  "concepts": [
+    "dns-records"
+  ],
+  "basedOn": [
+    {
+      "label": "Cloudflare Docs: Time to Live (TTL)",
+      "url": "https://developers.cloudflare.com/dns/manage-dns-records/reference/ttl/"
+    },
+    {
+      "label": "MDN: What is a domain name?",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
+    },
+    {
+      "label": "Google Cloud Docs: DNS records overview",
+      "url": "https://docs.cloud.google.com/dns/docs/records-overview"
+    },
+    {
+      "label": "Google Cloud Docs: Verifying your domain",
+      "url": "https://docs.cloud.google.com/identity/docs/how-to/verify-domain"
+    }
+  ],
+  "payload": {
+    "title": "A name is a set of records",
+    "body": "People type a name, but computers connect to an address such as 203.0.113.7. DNS is the system that turns one into the other.",
+    "steps": [
+      {
+        "text": "Your domain has a list of records. Each record type answers a different question.",
+        "table": {
+          "columns": [
+            "Record",
+            "What it says"
+          ],
+          "rows": [
+            [
+              "A",
+              "the address of the website"
+            ],
+            [
+              "CNAME",
+              "this name is another name for that one"
+            ],
+            [
+              "MX",
+              "the server that takes our email"
+            ],
+            [
+              "TXT",
+              "a text, often to prove who owns the name"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A phone asks a resolver, a server that looks up names for many people. The resolver asks your name server, which holds the records.",
+        "sequence": {
+          "actors": [
+            "Phone",
+            "Resolver",
+            "Name server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Where is choir.example?"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Where is choir.example?"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "203.0.113.7, TTL 3600",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "203.0.113.7",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "TTL means \"time to live\". It says how many seconds the resolver may reuse the answer. So after a change, old answers fade out step by step.",
+        "chart": {
+          "kind": "line",
+          "title": "Resolvers that still have the old address",
+          "unit": "%",
+          "labels": [
+            "0",
+            "15",
+            "30",
+            "45",
+            "60"
+          ],
+          "xLabel": "Minutes after the change",
+          "series": [
+            {
+              "values": [
+                100,
+                75,
+                50,
+                25,
+                0
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "TTL 60 minutes, copies saved at evenly spread times"
+        }
+      },
+      {
+        "text": "Planning a move? Lower the TTL first, and wait until copies with the old, long TTL are gone. Then change the address.",
+        "flow": {
+          "items": [
+            "Lower the TTL",
+            "Wait the old TTL",
+            "Change address",
+            "Later: old server off"
+          ]
+        }
+      },
+      {
+        "text": "Some devices keep an answer longer than the TTL says. Leave the old server running until its visitors are gone."
+      }
+    ]
+  }
+}

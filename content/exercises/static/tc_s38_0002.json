@@ -1,0 +1,92 @@
+{
+  "id": "tc_s38_0002",
+  "type": "teachCard",
+  "unitId": "s38",
+  "concepts": [
+    "first-view"
+  ],
+  "basedOn": [
+    {
+      "label": "web.dev: Optimize Largest Contentful Paint",
+      "url": "https://web.dev/articles/optimize-lcp"
+    },
+    {
+      "label": "MDN: The script element",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script"
+    },
+    {
+      "label": "MDN: font-display",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display"
+    }
+  ],
+  "payload": {
+    "title": "Why a visitor stares at nothing",
+    "body": "To show a page, the browser first downloads the HTML. Then it needs other files: images, scripts, and fonts. Four common mistakes can make the first view late.",
+    "steps": [
+      {
+        "text": "A photo that is far too large. This one is 4,000 x 3,000 dots, but the page shows it at 800 x 600. That is 25 times more dots than needed.",
+        "chart": {
+          "kind": "bar",
+          "title": "Dots in the photo, in millions",
+          "labels": [
+            "In the file",
+            "Shown on the page"
+          ],
+          "series": [
+            {
+              "values": [
+                12.0,
+                0.48
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "4,000 x 3,000 = 12 million, 800 x 600 = 0.48 million"
+        }
+      },
+      {
+        "text": "A larger file takes longer to download. Phones with very sharp screens need more dots, so offer the photo in a few sizes.",
+        "chart": {
+          "kind": "bar",
+          "title": "Download time on a slow phone",
+          "unit": "s",
+          "labels": [
+            "5 MB photo",
+            "1 MB photo",
+            "0.25 MB photo"
+          ],
+          "series": [
+            {
+              "values": [
+                5.0,
+                1.0,
+                0.25
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "Connection of 8 megabits, which is 1 MB, per second"
+        }
+      },
+      {
+        "text": "A plain script at the top of the page. The browser stops reading the page until that script is downloaded and has run. The word \"defer\" lets it run later.",
+        "code": [
+          "<script src=\"chat.js\">",
+          "<script defer src=\"chat.js\">"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "A font file that is not there yet. The browser may hide the text for a moment. The rule \"swap\" shows the text in another font almost at once.",
+        "code": [
+          "font-display: swap;"
+        ]
+      },
+      {
+        "text": "Lazy loading means: load an image when the visitor scrolls near it. Use it for images further down. For the big photo at the top, it only adds a delay."
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "sd_s33_0006",
+  "type": "systemDesign",
+  "unitId": "s33",
+  "concepts": [
+    "vector-search"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Vector embeddings",
+      "url": "https://developers.openai.com/api/docs/guides/embeddings"
+    }
+  ],
+  "explanation": "0.24 is the smallest distance, so \"Goodbye, old puppy\" comes first. The other two share a word with the search, but not its meaning.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The search is \"a sad story about a dog\". The site searches by meaning and measured these distances. Tap the film it shows first.",
+    "nodes": [
+      {
+        "id": "q",
+        "kind": "client",
+        "label": "Search",
+        "detail": "a sad story about a dog"
+      },
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "Dog show photo tips",
+        "detail": "distance 0.61"
+      },
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "Goodbye, old puppy",
+        "detail": "distance 0.24"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "A happy bakery story",
+        "detail": "distance 0.70"
+      }
+    ],
+    "rows": [
+      [
+        "q"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "q",
+        "to": "a"
+      },
+      {
+        "from": "q",
+        "to": "b"
+      },
+      {
+        "from": "q",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ],
+    "facts": [
+      "A smaller distance means a closer meaning",
+      "The distances are made up for this example"
+    ]
+  }
+}

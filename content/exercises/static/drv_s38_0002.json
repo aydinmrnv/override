@@ -1,0 +1,73 @@
+{
+  "id": "drv_s38_0002",
+  "type": "driveAgent",
+  "unitId": "s38",
+  "concepts": [
+    "first-view"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "web.dev: Optimize Largest Contentful Paint",
+      "url": "https://web.dev/articles/optimize-lcp"
+    }
+  ],
+  "explanation": "First: load what the visitor sees, and leave the rest for later. Then make that first file small.",
+  "payload": {
+    "task": "A hotel page has one big photo at the top and 30 photos further down.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "31 photos, 24 MB\ntop photo visible after 7.0 s"
+          },
+          {
+            "kind": "says",
+            "text": "I will lazy load all 31 photos."
+          }
+        ],
+        "choices": [
+          {
+            "text": "No, load all 31 photos at once, as the page does now.",
+            "reply": "The visitor pays for 24 MB, and the top photo shares the connection with 30 others."
+          },
+          {
+            "text": "Yes, treat them all the same.",
+            "reply": "The photo at the top now waits even longer before it starts to load."
+          },
+          {
+            "text": "Only the 30 further down, not the top one.",
+            "reply": "The 30 wait until someone scrolls. The top photo starts first."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "top photo visible after 3.1 s\ntop photo: 4000 x 3000, 3 MB\nshown at: 800 x 600"
+          }
+        ],
+        "question": "What next?",
+        "choices": [
+          {
+            "text": "Hide the photo until all of it has arrived, then show it.",
+            "reply": "It takes the same time, and now the space is empty."
+          },
+          {
+            "text": "Cut the photo in half and load two parts.",
+            "reply": "Both halves together are still 3 MB."
+          },
+          {
+            "text": "Send a version close to the size it is shown at.",
+            "reply": "About 0.2 MB. The photo is visible after 0.4 s."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

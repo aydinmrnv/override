@@ -1,0 +1,73 @@
+{
+  "id": "drv_s30_0004",
+  "type": "driveAgent",
+  "unitId": "s30",
+  "concepts": [
+    "polite-crawler"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stanford IR Book: The URL frontier",
+      "url": "https://nlp.stanford.edu/IR-book/html/htmledition/the-url-frontier-1.html"
+    },
+    {
+      "label": "Stanford IR Book: Crawler architecture",
+      "url": "https://nlp.stanford.edu/IR-book/html/htmledition/crawler-architecture-1.html"
+    }
+  ],
+  "explanation": "Slow down when a site struggles, and set limits, because some sites never run out of pages.",
+  "payload": {
+    "task": "The crawler runs for the first time.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "small-library.example\n200 requests a second\nanswers: 503, 503, 503"
+          }
+        ],
+        "question": "503 means the server can't answer right now. What do you do?",
+        "choices": [
+          {
+            "text": "Send the failed requests again at once.",
+            "reply": "A site that is overloaded now gets even more requests."
+          },
+          {
+            "text": "Visit it from 5 other computers, to share the work.",
+            "reply": "For the library it is the same 200 requests a second."
+          },
+          {
+            "text": "Stop, then continue with one request every 10 s.",
+            "reply": "The site recovers, and you still get all its pages, only later."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "city-library.example\n/calendar/7109-03\n/calendar/7109-04\n61,000 pages, still going"
+          }
+        ],
+        "question": "What do you ask the agent to add?",
+        "choices": [
+          {
+            "text": "A bigger disk, so that all the pages fit.",
+            "reply": "The calendar never ends. The next disk fills up too."
+          },
+          {
+            "text": "A limit of pages per site, and skip /calendar.",
+            "reply": "The crawler moves on. The opening hours were on the first pages."
+          },
+          {
+            "text": "A second crawler to finish the calendar sooner.",
+            "reply": "Two crawlers now walk through a calendar without an end."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

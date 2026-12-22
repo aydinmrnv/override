@@ -1,0 +1,175 @@
+{
+  "id": "tc_s42_0005",
+  "type": "teachCard",
+  "unitId": "s42",
+  "concepts": [
+    "tracing"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "label": "OpenTelemetry Docs: Traces",
+      "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+    },
+    {
+      "label": "W3C: Trace Context",
+      "url": "https://www.w3.org/TR/trace-context/"
+    }
+  ],
+  "payload": {
+    "title": "Read a trace from the top",
+    "body": "A trace is the story of one request. It is made of spans. A span is one piece of work with a name, a start, and an end.",
+    "steps": [
+      {
+        "text": "A search for train tickets took 2,400 ms. Each line is a span, and the bar shows when it ran. Three steps ran inside \"search\", one after the other.",
+        "code": [
+          "search |=================| 2400 ms",
+          " login |=                |  100 ms",
+          " trains| ====            |  500 ms",
+          " prices|     ============| 1700 ms"
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "The first span covers the whole request. Spans can have smaller spans inside. Follow the slow one down until you find where the time is spent.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "search",
+              "detail": "2,400 ms"
+            },
+            {
+              "id": "l",
+              "kind": "server",
+              "label": "login",
+              "detail": "100 ms"
+            },
+            {
+              "id": "t",
+              "kind": "server",
+              "label": "trains",
+              "detail": "500 ms"
+            },
+            {
+              "id": "p",
+              "kind": "server",
+              "label": "prices",
+              "detail": "1,700 ms"
+            },
+            {
+              "id": "c",
+              "kind": "service",
+              "label": "currency",
+              "detail": "1,600 ms"
+            }
+          ],
+          "rows": [
+            [
+              "s"
+            ],
+            [
+              "l",
+              "t",
+              "p"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "s",
+              "to": "l"
+            },
+            {
+              "from": "s",
+              "to": "t"
+            },
+            {
+              "from": "s",
+              "to": "p"
+            },
+            {
+              "from": "p",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "p",
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "To build a trace across servers, each call carries the same trace id. A server that does not pass it on leaves a hole in the picture.",
+        "sequence": {
+          "actors": [
+            "Search",
+            "Prices",
+            "Currency"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Get prices, trace=a91"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Get rate, trace=a91"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "1 euro = 1.10 dollars",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "12 prices",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Before you improve a step, check how much it can save. Even if login took no time at all, the search would still need 2,300 ms.",
+        "chart": {
+          "kind": "parts",
+          "title": "Where 2,400 ms went",
+          "unit": "ms",
+          "labels": [
+            "Login",
+            "Trains",
+            "Prices",
+            "Search itself"
+          ],
+          "series": [
+            {
+              "values": [
+                100,
+                500,
+                1700,
+                100
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "2,400 - 100 - 500 - 1,700 = 100 ms in the search itself"
+        }
+      },
+      {
+        "text": "Steps can also run side by side. Then their times do not add up: you wait for the slower one."
+      }
+    ]
+  }
+}

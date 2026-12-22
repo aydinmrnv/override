@@ -1,0 +1,3692 @@
+{
+  "formatVersion": 1,
+  "unitId": "s45",
+  "version": 1,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s45",
+      "order": 420,
+      "title": "Keep the bill small",
+      "concepts": [
+        "cost-drivers",
+        "serverless-cost",
+        "cost-guardrails",
+        "rightsizing",
+        "false-savings"
+      ],
+      "basedOn": [
+        {
+          "label": "AWS Whitepaper: How AWS Pricing Works",
+          "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/how-aws-pricing-works/how-aws-pricing-works.pdf"
+        },
+        {
+          "label": "AWS: Overview of data transfer costs for common architectures",
+          "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+        },
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        },
+        {
+          "label": "Azure Well-Architected: Optimizing component costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs"
+        },
+        {
+          "label": "Google Cloud Docs: Cost-optimized Cloud Run services",
+          "url": "https://docs.cloud.google.com/run/docs/tips/services-cost-optimization"
+        },
+        {
+          "label": "AWS Lambda pricing",
+          "url": "https://aws.amazon.com/lambda/pricing/"
+        },
+        {
+          "label": "Google Cloud Docs: Budgets and budget alerts",
+          "url": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+        },
+        {
+          "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+          "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+        },
+        {
+          "label": "Google Cloud Docs: Set maximum instances for services",
+          "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        },
+        {
+          "label": "AWS Well-Architected: Cost Optimization Pillar",
+          "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.pdf"
+        },
+        {
+          "label": "AWS Well-Architected: Manage the lifecycle of resources",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03.html"
+        },
+        {
+          "label": "AWS Docs: Amazon EC2 instance state changes",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Querying a Table",
+          "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+        },
+        {
+          "label": "AWS Well-Architected: Select the correct resource type, size, and number",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost06.html"
+        },
+        {
+          "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+        },
+        {
+          "label": "PostgreSQL Docs: Sorting Rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        },
+        {
+          "label": "PostgreSQL Docs: LIMIT and OFFSET",
+          "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+        },
+        {
+          "label": "Troy Hunt: How I got pwned by my cloud costs",
+          "url": "https://www.troyhunt.com/how-i-got-pwned-by-my-cloud-costs/"
+        }
+      ],
+      "lessonIds": [
+        "s45-l01",
+        "s45-l02",
+        "s45-l03",
+        "s45-l04",
+        "s45-l05"
+      ],
+      "checkpointLessonId": "s45-cp",
+      "bossLessonId": "s45-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s45-boss",
+      "unitId": "s45",
+      "title": "A student project gets a large bill",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Budgets and budget alerts",
+          "url": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+        },
+        {
+          "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+          "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+        },
+        {
+          "label": "AWS Well-Architected: Cost Optimization Pillar",
+          "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.pdf"
+        },
+        {
+          "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s45_0006"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s45_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s45_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s45_0008"
+        }
+      ]
+    },
+    {
+      "id": "s45-cp",
+      "unitId": "s45",
+      "title": "Checkpoint: Keep the bill small",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "AWS Whitepaper: How AWS Pricing Works",
+          "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/how-aws-pricing-works/how-aws-pricing-works.pdf"
+        },
+        {
+          "label": "AWS: Overview of data transfer costs for common architectures",
+          "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+        },
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        },
+        {
+          "label": "Azure Well-Architected: Optimizing component costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "po_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s45_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s45_0003"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s45_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s45_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s45_0003"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s45_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s45_0007"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s45_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s45_0006"
+        }
+      ]
+    },
+    {
+      "id": "s45-l01",
+      "unitId": "s45",
+      "title": "What you pay for",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "AWS Whitepaper: How AWS Pricing Works",
+          "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/how-aws-pricing-works/how-aws-pricing-works.pdf"
+        },
+        {
+          "label": "AWS: Overview of data transfer costs for common architectures",
+          "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+        },
+        {
+          "label": "Troy Hunt: How I got pwned by my cloud costs",
+          "url": "https://www.troyhunt.com/how-i-got-pwned-by-my-cloud-costs/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s45_0001"
+        }
+      ]
+    },
+    {
+      "id": "s45-l02",
+      "unitId": "s45",
+      "title": "Pay per call or per hour",
+      "step": "learnIdea",
+      "estimatedMinutes": 5,
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Cost-optimized Cloud Run services",
+          "url": "https://docs.cloud.google.com/run/docs/tips/services-cost-optimization"
+        },
+        {
+          "label": "AWS Lambda pricing",
+          "url": "https://aws.amazon.com/lambda/pricing/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s45_0002"
+        },
+        {
+          "kind": "static",
+          "id": "po_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s45_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s45_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s45_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s45_0001"
+        }
+      ]
+    },
+    {
+      "id": "s45-l03",
+      "unitId": "s45",
+      "title": "The surprise bill",
+      "step": "fixFollowUp",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Budgets and budget alerts",
+          "url": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+        },
+        {
+          "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+          "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+        },
+        {
+          "label": "Google Cloud Docs: Set maximum instances for services",
+          "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s45_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s45_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s45_0005"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s45_0003"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s45_0002"
+        },
+        {
+          "kind": "static",
+          "id": "fb_s45_0001"
+        }
+      ]
+    },
+    {
+      "id": "s45-l04",
+      "unitId": "s45",
+      "title": "Shrink what sits idle",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Optimizing component costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs"
+        },
+        {
+          "label": "AWS Well-Architected: Cost Optimization Pillar",
+          "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.pdf"
+        },
+        {
+          "label": "AWS Well-Architected: Manage the lifecycle of resources",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03.html"
+        },
+        {
+          "label": "AWS Docs: Amazon EC2 instance state changes",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s45_0004"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s45_0002"
+        },
+        {
+          "kind": "static",
+          "id": "ord_s45_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s45_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ctx_s45_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s45_0003"
+        }
+      ]
+    },
+    {
+      "id": "s45-l05",
+      "unitId": "s45",
+      "title": "Cheap that costs you",
+      "step": "checkAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+        },
+        {
+          "label": "AWS Well-Architected: Cost Optimization Pillar",
+          "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.pdf"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s45_0005"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s45_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s45_0006"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s45_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s45_0007"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s45_0004"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ctx_s45_0001",
+      "type": "packContext",
+      "unitId": "s45",
+      "concepts": [
+        "serverless-cost"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Cost-optimized Cloud Run services",
+          "url": "https://docs.cloud.google.com/run/docs/tips/services-cost-optimization"
+        },
+        {
+          "label": "AWS Lambda pricing",
+          "url": "https://aws.amazon.com/lambda/pricing/"
+        }
+      ],
+      "explanation": "How much work, when, and at what price. The rest is arithmetic.",
+      "payload": {
+        "prompt": "Ask an agent: should this job run as a function or on a server? Pack the facts it needs.",
+        "unit": "lines",
+        "budget": 7,
+        "items": [
+          {
+            "id": "i4",
+            "title": "A slow first answer is fine here",
+            "detail": "What is acceptable",
+            "cost": 1,
+            "keep": "ok",
+            "why": "Then code that was asleep is no problem."
+          },
+          {
+            "id": "i6",
+            "title": "The names of all our customers",
+            "detail": "Private data",
+            "cost": 4,
+            "keep": "cut",
+            "why": "The number of runs matters, not who they are."
+          },
+          {
+            "id": "i2",
+            "title": "Nearly all runs between 8:00 and 9:00",
+            "detail": "When",
+            "cost": 1,
+            "keep": "must",
+            "why": "It shows the size of the rush, and the long quiet time."
+          },
+          {
+            "id": "i5",
+            "title": "Choose the modern way",
+            "detail": "A wish",
+            "cost": 1,
+            "keep": "cut",
+            "why": "Modern is not a price."
+          },
+          {
+            "id": "i1",
+            "title": "20,000 runs a day, 3 seconds each",
+            "detail": "Amount of work",
+            "cost": 1,
+            "keep": "must",
+            "why": "Runs times seconds is the base of the whole comparison."
+          },
+          {
+            "id": "i3",
+            "title": "The current price page of our provider",
+            "detail": "Prices",
+            "cost": 2,
+            "keep": "must",
+            "why": "Prices change, and it may remember old ones."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ctx_s45_0002",
+      "type": "packContext",
+      "unitId": "s45",
+      "concepts": [
+        "rightsizing"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Optimizing component costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs"
+        },
+        {
+          "label": "AWS Well-Architected: Manage the lifecycle of resources",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03.html"
+        }
+      ],
+      "explanation": "Give it the numbers and the exceptions, and keep the delete button for yourself.",
+      "payload": {
+        "prompt": "Ask an agent for a list of things you could turn off. Pack what makes the list safe.",
+        "unit": "lines",
+        "budget": 6,
+        "items": [
+          {
+            "id": "i2",
+            "title": "Peak use of the last 30 days, not averages",
+            "detail": "How to measure",
+            "cost": 1,
+            "keep": "must",
+            "why": "A monthly job looks idle on most days."
+          },
+          {
+            "id": "i3",
+            "title": "Bill of last month, with all lines",
+            "detail": "The numbers",
+            "cost": 3,
+            "keep": "must",
+            "why": "It shows what each thing costs."
+          },
+          {
+            "id": "i4",
+            "title": "\"tax-export\" runs once a year. Keep it",
+            "detail": "An exception",
+            "cost": 1,
+            "keep": "ok",
+            "why": "It looks unused in a list of the last 30 days."
+          },
+          {
+            "id": "i5",
+            "title": "Admin password of the live system",
+            "detail": "Too much power",
+            "cost": 1,
+            "keep": "cut",
+            "why": "Reading a bill needs no right to delete."
+          },
+          {
+            "id": "i6",
+            "title": "Save as much as possible",
+            "detail": "A wish",
+            "cost": 1,
+            "keep": "cut",
+            "why": "The largest saving is to turn off everything."
+          },
+          {
+            "id": "i1",
+            "title": "Only make a list. Do not delete anything",
+            "detail": "The limit",
+            "cost": 1,
+            "keep": "must",
+            "why": "You decide after you have seen the list."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s45_0001",
+      "type": "driveAgent",
+      "unitId": "s45",
+      "concepts": [
+        "cost-drivers"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS: Overview of data transfer costs for common architectures",
+          "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+        },
+        {
+          "label": "Azure Well-Architected: Optimizing component costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs"
+        }
+      ],
+      "explanation": "First the biggest line, then the things nobody uses.",
+      "payload": {
+        "task": "Your podcast pays $90 a month for data out, and $4 for storage.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "90 episodes, 100 MB each\n9,000 downloads a month = 900 GB"
+              },
+              {
+                "kind": "says",
+                "text": "How should we save?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Make the files smaller. 50 MB is enough for speech.",
+                "reply": "Half the data for each download. Data out falls to about $45."
+              },
+              {
+                "text": "Delete all episodes older than a year.",
+                "reply": "Storage falls from $4 to $2. Few people downloaded the old ones, so data out hardly changes."
+              },
+              {
+                "text": "Rent a stronger server for the downloads.",
+                "reply": "The server costs more, and the same 900 GB are sent."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "server \"test-old\": $15 a month\nlast request: 7 months ago"
+              },
+              {
+                "kind": "says",
+                "text": "I found this. What about it?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Move the podcast to it, so both are used.",
+                "reply": "You still pay for two servers, and now both have work for one."
+              },
+              {
+                "text": "Find out whose it is, then turn it off.",
+                "reply": "It was yours, from a test in spring. That saves $15 a month."
+              },
+              {
+                "text": "Keep it. It has no visitors, so it is free.",
+                "reply": "You pay for the hours it runs, with or without visitors."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s45_0002",
+      "type": "driveAgent",
+      "unitId": "s45",
+      "concepts": [
+        "serverless-cost"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Cost-optimized Cloud Run services",
+          "url": "https://docs.cloud.google.com/run/docs/tips/services-cost-optimization"
+        },
+        {
+          "label": "AWS Lambda pricing",
+          "url": "https://aws.amazon.com/lambda/pricing/"
+        }
+      ],
+      "explanation": "The right answer changes with the number of runs. Write down the number at which you will look again.",
+      "payload": {
+        "task": "A function makes small versions of photos for a hiking app. The app is growing.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "this month: 40,000 runs x 2 s\npay per use: $8\nserver:      $30"
+              },
+              {
+                "kind": "says",
+                "text": "Shall I move it to a server now, to be ready?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes. A fixed price each month is easier to plan for us.",
+                "reply": "You pay $30 instead of $8, and there is a server to look after."
+              },
+              {
+                "text": "No. Look again when it gets near 300,000 seconds.",
+                "reply": "You stay at $8 and you know the number to watch for."
+              },
+              {
+                "text": "Run both, and compare the two bills.",
+                "reply": "You pay $38 for something you can work out in one line."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "six months later:\n500,000 runs x 2 s, steady all day"
+              },
+              {
+                "kind": "says",
+                "text": "One server can do this work. Now what?"
+              }
+            ],
+            "question": "$0.0001 per second, or $30 a month.",
+            "choices": [
+              {
+                "text": "Move to a server: $30 instead of $100.",
+                "reply": "The work is steady now, so the server is rarely idle."
+              },
+              {
+                "text": "Stay. Pay per use has been the cheap way so far.",
+                "reply": "It was. Now it is 1,000,000 seconds, so $100 a month."
+              },
+              {
+                "text": "Allow only 300,000 seconds, then stop.",
+                "reply": "The cost stays at $30. After about 9 days, new photos have no small version."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s45_0003",
+      "type": "driveAgent",
+      "unitId": "s45",
+      "concepts": [
+        "cost-guardrails"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+          "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+        },
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        }
+      ],
+      "explanation": "Stop first, understand second. Then give every repeat an end.",
+      "payload": {
+        "task": "Saturday, 09:00. A message: \"90% of your monthly budget is used.\" It is the 4th of the month.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "normal: 2,000 runs a day\ntoday:  3,100,000 runs since 02:00"
+              },
+              {
+                "kind": "says",
+                "text": "I am reading the code to find the cause."
+              }
+            ],
+            "question": "What comes first?",
+            "choices": [
+              {
+                "text": "Raise the budget, so that the messages stop.",
+                "reply": "The messages stop. The runs do not."
+              },
+              {
+                "text": "Good. Find the cause before you touch anything else.",
+                "reply": "It takes 40 minutes. In that time, you pay for about 300,000 more runs."
+              },
+              {
+                "text": "Stop the function, then look for the cause.",
+                "reply": "Runs: 0. New photos wait for an hour, and the cost stands still."
+              }
+            ],
+            "answerIndex": 2
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Found it. When saving fails, the function tries again at once, forever. Storage went down at 02:00."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Storage works again, so start the function exactly as it was before.",
+                "reply": "It is fine until the next time storage is down."
+              },
+              {
+                "text": "Try 3 times, wait longer each time, then give up and report.",
+                "reply": "A bad night costs a few more runs, and you get a list of the failed photos."
+              },
+              {
+                "text": "Remove the second try completely.",
+                "reply": "No loop. But now one short problem loses a photo."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s45_0004",
+      "type": "driveAgent",
+      "unitId": "s45",
+      "concepts": [
+        "rightsizing"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Optimizing component costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs"
+        },
+        {
+          "label": "AWS Well-Architected: Cost Optimization Pillar",
+          "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.pdf"
+        },
+        {
+          "label": "AWS Well-Architected: Manage the lifecycle of resources",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03.html"
+        },
+        {
+          "label": "AWS Docs: Amazon EC2 instance state changes",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html"
+        },
+        {
+          "label": "AWS Well-Architected: Select the correct resource type, size, and number",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost06.html"
+        }
+      ],
+      "explanation": "Check processor and memory at the peak. Then ask at what hours somebody needs it.",
+      "payload": {
+        "task": "A chess club runs three servers: live, test, and one for reports.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "live server, last 30 days\nprocessor: average 5%, peak 18%\nmemory:    average 81%, peak 88%"
+              },
+              {
+                "kind": "says",
+                "text": "The processor has little to do. I will take a server with a quarter of the size."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes. Even the peak of 18% fits into a quarter of the size.",
+                "reply": "A quarter of the memory is not enough. The app stops with \"out of memory\"."
+              },
+              {
+                "text": "No. Memory is nearly full. Find a type with a smaller processor.",
+                "reply": "Same memory, half the processors, and a lower price."
+              },
+              {
+                "text": "No. Never change a server that works.",
+                "reply": "It works, and you pay for processors that do nothing."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "test server: $84 a month\nused Mon to Fri, 08:00 to 18:00"
+              }
+            ],
+            "question": "What do you ask for?",
+            "choices": [
+              {
+                "text": "Make it as big as the live server, to be fair.",
+                "reply": "It costs more, and still nobody uses it at night."
+              },
+              {
+                "text": "Delete it. Test on the live server.",
+                "reply": "$84 less. The first test deletes a real tournament."
+              },
+              {
+                "text": "Turn it on at 8:00 and off at 18:00, on weekdays.",
+                "reply": "50 of 168 hours, so about $25 plus the disk."
+              }
+            ],
+            "answerIndex": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s45_0005",
+      "type": "driveAgent",
+      "unitId": "s45",
+      "concepts": [
+        "false-savings"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+        },
+        {
+          "label": "AWS Well-Architected: Cost Optimization Pillar",
+          "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.pdf"
+        }
+      ],
+      "explanation": "Make protection smaller, do not remove it. Sign long contracts for needs you have measured.",
+      "payload": {
+        "task": "An agent looks for savings in a music school's booking system.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Backups cost $6 a month. We never used one in two years. Shall I stop them?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Keep them all, and make two a day.",
+                "reply": "$12 a month. You did not need more copies, just fewer old ones."
+              },
+              {
+                "text": "Yes. Two years without a problem is proof.",
+                "reply": "In month 25, a wrong update empties the table of lessons."
+              },
+              {
+                "text": "No. Keep them, but only the last 30 days.",
+                "reply": "$2 a month, and you can still go back to any night of the last month."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "A 3-year contract makes the server 40% cheaper."
+              },
+              {
+                "kind": "output",
+                "text": "new server: rented 3 weeks ago\nserver size changed twice since then"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Not yet. First we need a steady size.",
+                "reply": "In autumn you know what you need, and sign for that."
+              },
+              {
+                "text": "Sign for a server twice as big, to be safe.",
+                "reply": "You pay for three years for something you only guessed."
+              },
+              {
+                "text": "Good. 40% is the biggest saving on the list.",
+                "reply": "In June you need another type of server, and pay for both."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s45_0006",
+      "type": "driveAgent",
+      "unitId": "s45",
+      "concepts": [
+        "cost-guardrails"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+          "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+        },
+        {
+          "label": "Azure Well-Architected: Optimizing component costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs"
+        },
+        {
+          "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+        },
+        {
+          "label": "AWS Docs: Lambda recursive loop detection",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html"
+        }
+      ],
+      "explanation": "Stop, repair the cause, and then save on what nobody uses. Also write to the provider: asking about the bill costs nothing.",
+      "payload": {
+        "task": "The function \"read-aloud\" starts for each new file in the folder \"slides\".",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "running now: 900 copies\neach run saves audio to \"slides\""
+              }
+            ],
+            "question": "What do you do first?",
+            "choices": [
+              {
+                "text": "Delete the project and everything in it.",
+                "reply": "The cost stops. So does everything else, and the students' slides are gone."
+              },
+              {
+                "text": "Stop the function. The slides stay where they are.",
+                "reply": "0 copies running. The website still works, without new audio."
+              },
+              {
+                "text": "Set a budget alert for $450.",
+                "reply": "At $450 a message arrives. 900 copies are still running."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "It is stopped. How do I repair it?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Save the audio in \"slides\" under a different name.",
+                "reply": "It is still a new file in \"slides\", so the function starts again."
+              },
+              {
+                "text": "Start it again, and watch the bill each morning.",
+                "reply": "The loop is back with the next slide file. You see it the next day."
+              },
+              {
+                "text": "Save audio in its own folder, \"audio\".",
+                "reply": "New audio starts nothing. One slide file, one run."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Fixed. To get the $412 back, I would stop the backups. That saves $1 a month."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Leave them. Turn off the old demo server.",
+                "reply": "$15 a month saved, and the slides still have a backup."
+              },
+              {
+                "text": "Stop the backups, but just until summer.",
+                "reply": "Exams are before summer. That is when the slides matter most."
+              },
+              {
+                "text": "OK. Every dollar counts for students.",
+                "reply": "$1 a month saved. One wrong delete now takes all the slides."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_s45_0001",
+      "type": "fillBlank",
+      "unitId": "s45",
+      "concepts": [
+        "cost-guardrails"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Azure Architecture: Retry pattern",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+        }
+      ],
+      "explanation": "\"n <= 3\" allows three tries, and \"return\" ends the work after a success. \"n > 0\" would stay true as n grows.",
+      "payload": {
+        "prompt": "Finish the loop: try at most three times, and stop after the first success.",
+        "code": [
+          "for (let n = 1; {{0}}; n++) {",
+          "  if (await save(photo)) {{1}};",
+          "  await wait(n * 1000);",
+          "}"
+        ],
+        "blanks": [
+          {
+            "accepted": [
+              "n <= 3"
+            ]
+          },
+          {
+            "accepted": [
+              "return"
+            ]
+          }
+        ],
+        "wordBank": [
+          "return",
+          "continue",
+          "n <= 3",
+          "n > 0"
+        ]
+      }
+    },
+    {
+      "id": "mc_s45_0001",
+      "type": "multipleChoice",
+      "unitId": "s45",
+      "concepts": [
+        "cost-drivers"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "AWS Whitepaper: How AWS Pricing Works",
+          "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/how-aws-pricing-works/how-aws-pricing-works.pdf"
+        },
+        {
+          "label": "AWS: Overview of data transfer costs for common architectures",
+          "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+        }
+      ],
+      "explanation": "3,000 x 200 MB is 600,000 MB, so 600 GB. At $0.10 for each GB, that is $60.",
+      "payload": {
+        "prompt": "3,000 people each download a 200 MB map. Sending 1 GB costs $0.10 in this example. What do the downloads cost? (1 GB = 1,000 MB)",
+        "options": [
+          "$6",
+          "$600",
+          "$60"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "mc_s45_0002",
+      "type": "multipleChoice",
+      "unitId": "s45",
+      "concepts": [
+        "cost-guardrails"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Budgets and budget alerts",
+          "url": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+        }
+      ],
+      "explanation": "An alert informs you. To hold the cost down, you also need limits or a spending cap.",
+      "payload": {
+        "prompt": "You set a budget of $20 with an alert, and nothing else. On Sunday, the cost passes $20. What happens?",
+        "options": [
+          "You get a message, and the services keep running",
+          "The provider pays everything above $20",
+          "All services stop until next month"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s45_0003",
+      "type": "multipleChoice",
+      "unitId": "s45",
+      "concepts": [
+        "rightsizing"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "AWS Docs: Amazon EC2 instance state changes",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html"
+        }
+      ],
+      "explanation": "24 of 168 hours is one seventh, and $70 / 7 = $10. The disk can still cost a little extra.",
+      "payload": {
+        "prompt": "A test server costs $70 a month when it runs all the time. You now run it 24 hours a week instead of 168. What does the running time cost?",
+        "options": [
+          "$24",
+          "$10",
+          "$35"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "mc_s45_0004",
+      "type": "multipleChoice",
+      "unitId": "s45",
+      "concepts": [
+        "false-savings"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+        }
+      ],
+      "explanation": "Compare the same time span. The spare costs $240 a year and prevents about $100 of damage.",
+      "payload": {
+        "prompt": "A failure costs a club $50 and happens about twice a year. A spare server costs $20 a month. Is it worth it, if only money counts?",
+        "options": [
+          "Yes: $20 a month against $100 a month",
+          "No: $240 a year against about $100",
+          "Yes: $20 is less than $50"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "ord_s45_0001",
+      "type": "orderSteps",
+      "unitId": "s45",
+      "concepts": [
+        "rightsizing"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Well-Architected: Manage the lifecycle of resources",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03.html"
+        },
+        {
+          "label": "Azure Well-Architected: Optimizing component costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs"
+        }
+      ],
+      "explanation": "While it is off, a mistake is easy to repair: just turn it on. After deleting, only the copy is left.",
+      "payload": {
+        "prompt": "An old server costs $25 a month, and nobody knows what it does. Put the steps in a careful order.",
+        "items": [
+          "Nobody missed it: save a last copy of the disk",
+          "Wait two weeks: does anybody miss it?",
+          "Ask the team who owns it",
+          "Delete the server and its disk",
+          "Turn it off, but keep the disk"
+        ],
+        "correctOrder": [
+          2,
+          4,
+          1,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "id": "po_s45_0001",
+      "type": "predictOutput",
+      "unitId": "s45",
+      "concepts": [
+        "serverless-cost"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Cost-optimized Cloud Run services",
+          "url": "https://docs.cloud.google.com/run/docs/tips/services-cost-optimization"
+        }
+      ],
+      "explanation": "60,000 x 3 is 180,000 seconds, and that costs about $18. This is less than $30, so the comparison gives true.",
+      "payload": {
+        "code": [
+          "const runs = 60000;",
+          "const seconds = 3;",
+          "const pricePerSecond = 0.0001;",
+          "const server = 30;",
+          "const perUse =",
+          "  runs * seconds * pricePerSecond;",
+          "console.log(perUse < server);"
+        ],
+        "options": [
+          "18",
+          "false",
+          "true"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "rq_s45_0001",
+      "type": "runQuery",
+      "unitId": "s45",
+      "concepts": [
+        "cost-drivers"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        },
+        {
+          "label": "AWS Whitepaper: How AWS Pricing Works",
+          "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/how-aws-pricing-works/how-aws-pricing-works.pdf"
+        }
+      ],
+      "explanation": "Data out is $90, compute is $30, storage is $7. Start with the $90.",
+      "payload": {
+        "prompt": "This is a bill with single lines. Add up the cost for each kind, with the most expensive kind first.",
+        "tables": [
+          {
+            "name": "bill",
+            "columns": [
+              "item",
+              "kind",
+              "cost"
+            ],
+            "rows": [
+              [
+                "web server",
+                "compute",
+                "15"
+              ],
+              [
+                "old server",
+                "compute",
+                "15"
+              ],
+              [
+                "audio files",
+                "storage",
+                "4"
+              ],
+              [
+                "backups",
+                "storage",
+                "3"
+              ],
+              [
+                "episodes sent",
+                "data out",
+                "90"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT kind, {{0}} AS total",
+          "FROM bill",
+          "GROUP BY {{1}}",
+          "ORDER BY total DESC;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "SUM(cost)",
+              "MAX(cost)",
+              "COUNT(*)"
+            ]
+          },
+          {
+            "options": [
+              "kind",
+              "kind, item"
+            ]
+          }
+        ],
+        "answer": [
+          0,
+          0
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "kind",
+              "total"
+            ],
+            "rows": [
+              [
+                "data out",
+                "90"
+              ],
+              [
+                "compute",
+                "30"
+              ],
+              [
+                "storage",
+                "7"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "kind",
+              "total"
+            ],
+            "rows": [
+              [
+                "data out",
+                "90"
+              ],
+              [
+                "compute",
+                "15"
+              ],
+              [
+                "compute",
+                "15"
+              ],
+              [
+                "storage",
+                "4"
+              ],
+              [
+                "storage",
+                "3"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "kind",
+              "total"
+            ],
+            "rows": [
+              [
+                "data out",
+                "90"
+              ],
+              [
+                "compute",
+                "15"
+              ],
+              [
+                "storage",
+                "4"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "kind",
+              "total"
+            ],
+            "rows": [
+              [
+                "data out",
+                "90"
+              ],
+              [
+                "compute",
+                "15"
+              ],
+              [
+                "compute",
+                "15"
+              ],
+              [
+                "storage",
+                "4"
+              ],
+              [
+                "storage",
+                "3"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              0
+            ],
+            "columns": [
+              "kind",
+              "total"
+            ],
+            "rows": [
+              [
+                "storage",
+                "2"
+              ],
+              [
+                "compute",
+                "2"
+              ],
+              [
+                "data out",
+                "1"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              1
+            ],
+            "columns": [
+              "kind",
+              "total"
+            ],
+            "rows": [
+              [
+                "compute",
+                "1"
+              ],
+              [
+                "compute",
+                "1"
+              ],
+              [
+                "data out",
+                "1"
+              ],
+              [
+                "storage",
+                "1"
+              ],
+              [
+                "storage",
+                "1"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s45_0002",
+      "type": "runQuery",
+      "unitId": "s45",
+      "concepts": [
+        "rightsizing"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Querying a Table",
+          "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+        },
+        {
+          "label": "AWS Well-Architected: Select the correct resource type, size, and number",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost06.html"
+        }
+      ],
+      "explanation": "Blog and wiki have room even at their peak. \"reports\" has a tiny average, but needs almost everything in its busiest hour.",
+      "payload": {
+        "prompt": "Find servers that could be smaller: even in their busiest hour, they use less than 25%.",
+        "tables": [
+          {
+            "name": "servers",
+            "columns": [
+              "name",
+              "avg_busy",
+              "max_busy"
+            ],
+            "rows": [
+              [
+                "shop",
+                "12",
+                "85"
+              ],
+              [
+                "blog",
+                "4",
+                "9"
+              ],
+              [
+                "reports",
+                "3",
+                "96"
+              ],
+              [
+                "wiki",
+                "8",
+                "21"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT name",
+          "FROM servers",
+          "WHERE {{0}}",
+          "  < {{1}};"
+        ],
+        "slots": [
+          {
+            "options": [
+              "max_busy",
+              "avg_busy"
+            ]
+          },
+          {
+            "options": [
+              "90",
+              "25"
+            ]
+          }
+        ],
+        "answer": [
+          0,
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "name"
+            ],
+            "rows": [
+              [
+                "shop"
+              ],
+              [
+                "blog"
+              ],
+              [
+                "wiki"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "name"
+            ],
+            "rows": [
+              [
+                "blog"
+              ],
+              [
+                "wiki"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "name"
+            ],
+            "rows": [
+              [
+                "shop"
+              ],
+              [
+                "blog"
+              ],
+              [
+                "reports"
+              ],
+              [
+                "wiki"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "name"
+            ],
+            "rows": [
+              [
+                "shop"
+              ],
+              [
+                "blog"
+              ],
+              [
+                "reports"
+              ],
+              [
+                "wiki"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s45_0003",
+      "type": "runQuery",
+      "unitId": "s45",
+      "concepts": [
+        "cost-guardrails"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Sorting Rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        },
+        {
+          "label": "PostgreSQL Docs: LIMIT and OFFSET",
+          "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+        }
+      ],
+      "explanation": "\"read-aloud\" ran 4.1 million times and makes up $389 of $412. The old demo server is waste too, but it can wait.",
+      "payload": {
+        "prompt": "Find the cause. Show the single most expensive line of the bill.",
+        "tables": [
+          {
+            "name": "bill",
+            "columns": [
+              "item",
+              "runs",
+              "cost"
+            ],
+            "rows": [
+              [
+                "website",
+                "21000",
+                "2"
+              ],
+              [
+                "read-aloud",
+                "4100000",
+                "389"
+              ],
+              [
+                "database",
+                "0",
+                "6"
+              ],
+              [
+                "old demo server",
+                "0",
+                "15"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT item, runs, cost",
+          "FROM bill",
+          "ORDER BY {{0}}",
+          "  {{1}}",
+          "LIMIT 1;"
+        ],
+        "slots": [
+          {
+            "options": [
+              "item",
+              "cost"
+            ]
+          },
+          {
+            "options": [
+              "ASC",
+              "DESC"
+            ]
+          }
+        ],
+        "answer": [
+          1,
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "item",
+              "runs",
+              "cost"
+            ],
+            "rows": [
+              [
+                "database",
+                "0",
+                "6"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "item",
+              "runs",
+              "cost"
+            ],
+            "rows": [
+              [
+                "website",
+                "21000",
+                "2"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "item",
+              "runs",
+              "cost"
+            ],
+            "rows": [
+              [
+                "website",
+                "21000",
+                "2"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "item",
+              "runs",
+              "cost"
+            ],
+            "rows": [
+              [
+                "read-aloud",
+                "4100000",
+                "389"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s45_0001",
+      "type": "systemDesign",
+      "unitId": "s45",
+      "concepts": [
+        "cost-drivers"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS: Overview of data transfer costs for common architectures",
+          "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+        },
+        {
+          "label": "Troy Hunt: How I got pwned by my cloud costs",
+          "url": "https://www.troyhunt.com/how-i-got-pwned-by-my-cloud-costs/"
+        }
+      ],
+      "explanation": "$180 of $240 is data sent out. Even a free server would save only $20.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A video course site pays $240 a month. Tap the part where saving helps most.",
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server",
+            "detail": "$20"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "$25"
+          },
+          {
+            "id": "f",
+            "kind": "storage",
+            "label": "Video files stored",
+            "detail": "$15"
+          },
+          {
+            "id": "o",
+            "kind": "item",
+            "label": "Videos sent to students",
+            "detail": "$180"
+          }
+        ],
+        "rows": [
+          [
+            "s"
+          ],
+          [
+            "d",
+            "f"
+          ],
+          [
+            "o"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "d"
+          },
+          {
+            "from": "s",
+            "to": "f"
+          },
+          {
+            "from": "f",
+            "to": "o"
+          }
+        ],
+        "answerNodeIds": [
+          "o"
+        ]
+      }
+    },
+    {
+      "id": "sd_s45_0002",
+      "type": "systemDesign",
+      "unitId": "s45",
+      "concepts": [
+        "serverless-cost"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Cost-optimized Cloud Run services",
+          "url": "https://docs.cloud.google.com/run/docs/tips/services-cost-optimization"
+        },
+        {
+          "label": "AWS Lambda pricing",
+          "url": "https://aws.amazon.com/lambda/pricing/"
+        }
+      ],
+      "explanation": "Rare work: $1.80 instead of $30. Steady work: $30 instead of $150.",
+      "payload": {
+        "mode": "build",
+        "prompt": "A bus company has two jobs. Choose the cheaper home for each. Seconds cost $0.0001, a server costs $30 a month.",
+        "facts": [
+          "Night report: 30 runs a month, 600 seconds each",
+          "Live map: steady all day, 1,500,000 seconds a month",
+          "The map needs one whole server for itself"
+        ],
+        "nodes": [
+          {
+            "id": "n",
+            "kind": "tool",
+            "label": "Timer: every night"
+          },
+          {
+            "id": "s1",
+            "label": "Makes the report",
+            "accepted": [
+              "fn"
+            ],
+            "ifWrong": "Nothing makes the report.",
+            "ifWrongBy": [
+              {
+                "component": "srv",
+                "note": "$30 for a computer that works 5 hours in the whole month. Per use, it is $1.80."
+              },
+              {
+                "component": "cdn",
+                "note": "It sends files to visitors. It does not make reports."
+              }
+            ]
+          },
+          {
+            "id": "m",
+            "kind": "client",
+            "label": "Bus riders"
+          },
+          {
+            "id": "s2",
+            "label": "Answers map requests",
+            "accepted": [
+              "srv"
+            ],
+            "ifWrong": "Nothing answers the riders.",
+            "ifWrongBy": [
+              {
+                "component": "fn",
+                "note": "1,500,000 seconds cost $150 in a month. The server costs $30."
+              },
+              {
+                "component": "cdn",
+                "note": "It sends stored files. The live positions change all the time."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Bus data"
+          }
+        ],
+        "rows": [
+          [
+            "n",
+            "m"
+          ],
+          [
+            "s1",
+            "s2"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "n",
+            "to": "s1"
+          },
+          {
+            "from": "m",
+            "to": "s2"
+          },
+          {
+            "from": "s1",
+            "to": "d"
+          },
+          {
+            "from": "s2",
+            "to": "d"
+          }
+        ],
+        "components": [
+          {
+            "id": "cdn",
+            "kind": "cdn",
+            "label": "CDN for files"
+          },
+          {
+            "id": "srv",
+            "kind": "server",
+            "label": "Always-on server"
+          },
+          {
+            "id": "fn",
+            "kind": "worker",
+            "label": "Function, pay per use"
+          }
+        ],
+        "path": [
+          {
+            "node": "n",
+            "note": "It is 02:00"
+          },
+          {
+            "node": "s1",
+            "note": "Works for 10 minutes, then stops"
+          },
+          {
+            "node": "d",
+            "note": "Gives it yesterday's trips"
+          },
+          {
+            "node": "s2",
+            "note": "Reads bus positions here, all day"
+          },
+          {
+            "node": "m",
+            "note": "See the live map"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s45_0003",
+      "type": "systemDesign",
+      "unitId": "s45",
+      "concepts": [
+        "serverless-cost"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Cost-optimized Cloud Run services",
+          "url": "https://docs.cloud.google.com/run/docs/tips/services-cost-optimization"
+        },
+        {
+          "label": "AWS Lambda pricing",
+          "url": "https://aws.amazon.com/lambda/pricing/"
+        }
+      ],
+      "explanation": "The PDF server works 4 of 1,440 minutes a day. As a function, you would pay for those 4 minutes.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Four things run for a small bakery. Tap the one that is paid by the hour and mostly waits.",
+        "nodes": [
+          {
+            "id": "o",
+            "kind": "worker",
+            "label": "Order function",
+            "detail": "paid per run"
+          },
+          {
+            "id": "p",
+            "kind": "server",
+            "label": "PDF server",
+            "detail": "$30, works 4 minutes a day"
+          },
+          {
+            "id": "w",
+            "kind": "server",
+            "label": "Web server",
+            "detail": "$30, busy all day"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Database",
+            "detail": "busy all day"
+          }
+        ],
+        "rows": [
+          [
+            "o",
+            "p",
+            "w"
+          ],
+          [
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "o",
+            "to": "d"
+          },
+          {
+            "from": "p",
+            "to": "d"
+          },
+          {
+            "from": "w",
+            "to": "d"
+          }
+        ],
+        "answerNodeIds": [
+          "p"
+        ]
+      }
+    },
+    {
+      "id": "sd_s45_0004",
+      "type": "systemDesign",
+      "unitId": "s45",
+      "concepts": [
+        "cost-guardrails"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+          "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+        }
+      ],
+      "explanation": "The function reacts to its own result. Nothing in this circle ever says stop.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "One uploaded photo starts an endless loop. Tap the way around, until the function starts a second time.",
+        "facts": [
+          "Each new file in \"photos\" starts the function"
+        ],
+        "nodes": [
+          {
+            "id": "u",
+            "kind": "client",
+            "label": "Visitor"
+          },
+          {
+            "id": "p",
+            "kind": "folder",
+            "label": "Folder \"photos\"",
+            "detail": "each new file starts it"
+          },
+          {
+            "id": "f",
+            "kind": "worker",
+            "label": "Function",
+            "detail": "saves the copy in \"photos\""
+          }
+        ],
+        "rows": [
+          [
+            "u"
+          ],
+          [
+            "p"
+          ],
+          [
+            "f"
+          ]
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "p"
+          },
+          {
+            "from": "p",
+            "to": "f"
+          },
+          {
+            "from": "f",
+            "to": "p"
+          }
+        ],
+        "path": [
+          {
+            "node": "u",
+            "note": "Uploads one photo"
+          },
+          {
+            "node": "p",
+            "note": "New file: start the function"
+          },
+          {
+            "node": "f",
+            "note": "Makes a small copy, saves it"
+          },
+          {
+            "node": "p",
+            "note": "New file: start the function"
+          },
+          {
+            "node": "f",
+            "note": "Runs again, for its own copy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s45_0005",
+      "type": "systemDesign",
+      "unitId": "s45",
+      "concepts": [
+        "cost-guardrails"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+          "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+        },
+        {
+          "label": "Google Cloud Docs: Set maximum instances for services",
+          "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+        },
+        {
+          "label": "Google Cloud Docs: Instance autoscaling",
+          "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling"
+        }
+      ],
+      "explanation": "The second folder ends this loop. The limit keeps the next mistake cheap.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Repair the photo loop, and make sure that the next mistake stays small.",
+        "facts": [
+          "New files in \"photos\" start the function",
+          "A mistake must not start 1,000 copies at once",
+          "Runs above a limit wait their turn"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "folder",
+            "label": "Folder \"photos\""
+          },
+          {
+            "id": "s1",
+            "label": "Before the function",
+            "accepted": [
+              "lim"
+            ],
+            "ifWrong": "Nothing holds back a rush of runs.",
+            "ifWrongBy": [
+              {
+                "component": "other",
+                "note": "A folder does not limit how many runs start."
+              },
+              {
+                "component": "mail",
+                "note": "It tells you, perhaps hours later. It holds nothing back."
+              },
+              {
+                "component": "sub",
+                "note": "A folder does not limit how many runs start."
+              }
+            ]
+          },
+          {
+            "id": "f",
+            "kind": "worker",
+            "label": "Function",
+            "detail": "makes a small copy"
+          },
+          {
+            "id": "s2",
+            "label": "Where the copy goes",
+            "accepted": [
+              "other"
+            ],
+            "ifWrong": "The copy has no place.",
+            "ifWrongBy": [
+              {
+                "component": "lim",
+                "note": "A limit holds no files."
+              },
+              {
+                "component": "mail",
+                "note": "It sends messages. It does not store photos."
+              },
+              {
+                "component": "sub",
+                "note": "A new name is still a new file in \"photos\". The loop goes on."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "f"
+          ],
+          [
+            "s2"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "f"
+          },
+          {
+            "from": "f",
+            "to": "s2"
+          }
+        ],
+        "components": [
+          {
+            "id": "sub",
+            "kind": "folder",
+            "label": "Same folder, new name"
+          },
+          {
+            "id": "mail",
+            "kind": "service",
+            "label": "Budget alert"
+          },
+          {
+            "id": "other",
+            "kind": "folder",
+            "label": "Another folder: \"small\""
+          },
+          {
+            "id": "lim",
+            "kind": "gateway",
+            "label": "At most 5 at once"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Gets a new photo"
+          },
+          {
+            "node": "s1",
+            "note": "Lets 5 run, the rest wait"
+          },
+          {
+            "node": "f",
+            "note": "Makes one small copy"
+          },
+          {
+            "node": "s2",
+            "note": "Starts nothing. The loop is gone."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s45_0006",
+      "type": "systemDesign",
+      "unitId": "s45",
+      "concepts": [
+        "false-savings"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+        }
+      ],
+      "explanation": "A second server covers a failure, and a backup covers a mistake in the data. One does not replace the other.",
+      "payload": {
+        "mode": "build",
+        "prompt": "A ticket shop loses $200 for every hour offline. Spend a little money in the right two places.",
+        "facts": [
+          "Server failures happen about once a year",
+          "A wrong command could delete the orders"
+        ],
+        "nodes": [
+          {
+            "id": "c",
+            "kind": "client",
+            "label": "Buyers"
+          },
+          {
+            "id": "l",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "a",
+            "kind": "server",
+            "label": "Server A"
+          },
+          {
+            "id": "s1",
+            "label": "If A fails",
+            "accepted": [
+              "spare"
+            ],
+            "ifWrong": "If A fails, buyers see an error for hours.",
+            "ifWrongBy": [
+              {
+                "component": "bak",
+                "note": "It keeps old orders. It does not answer buyers."
+              },
+              {
+                "component": "log",
+                "note": "They tell you when A failed. They do not sell tickets."
+              },
+              {
+                "component": "big",
+                "note": "One bigger server is still one server, and it can fail too."
+              }
+            ]
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Orders"
+          },
+          {
+            "id": "s2",
+            "label": "If orders are deleted",
+            "accepted": [
+              "bak"
+            ],
+            "ifWrong": "One wrong command, and all orders are gone.",
+            "ifWrongBy": [
+              {
+                "component": "spare",
+                "note": "Server B uses the same database. It sees the same empty table."
+              },
+              {
+                "component": "log",
+                "note": "They may show who did it. The orders are still gone."
+              },
+              {
+                "component": "big",
+                "note": "A bigger server does not bring back orders."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "c"
+          ],
+          [
+            "l"
+          ],
+          [
+            "a",
+            "s1"
+          ],
+          [
+            "d"
+          ],
+          [
+            "s2"
+          ]
+        ],
+        "links": [
+          {
+            "from": "c",
+            "to": "l"
+          },
+          {
+            "from": "l",
+            "to": "a"
+          },
+          {
+            "from": "l",
+            "to": "s1"
+          },
+          {
+            "from": "a",
+            "to": "d"
+          },
+          {
+            "from": "s1",
+            "to": "d"
+          },
+          {
+            "from": "d",
+            "to": "s2"
+          }
+        ],
+        "components": [
+          {
+            "id": "bak",
+            "kind": "storage",
+            "label": "Backup, other place"
+          },
+          {
+            "id": "log",
+            "kind": "file",
+            "label": "Longer logs"
+          },
+          {
+            "id": "big",
+            "kind": "server",
+            "label": "Server A, double size"
+          },
+          {
+            "id": "spare",
+            "kind": "server",
+            "label": "Server B"
+          }
+        ],
+        "path": [
+          {
+            "node": "c",
+            "note": "Want tickets"
+          },
+          {
+            "node": "l",
+            "note": "Server A does not answer, use B"
+          },
+          {
+            "node": "s1",
+            "note": "Takes over"
+          },
+          {
+            "node": "d",
+            "note": "Keeps the orders"
+          },
+          {
+            "node": "s2",
+            "note": "Has last night's copy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s45_0007",
+      "type": "systemDesign",
+      "unitId": "s45",
+      "concepts": [
+        "false-savings"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+        },
+        {
+          "label": "NCSC: Offline backups in an online world",
+          "url": "https://www.ncsc.gov.uk/blog-post/offline-backups-in-an-online-world"
+        }
+      ],
+      "explanation": "If the disk breaks, the database and backup 1 are gone. Backup 2 is up to a week old, but it is still there.",
+      "payload": {
+        "mode": "find",
+        "prompt": "This shop tried to save money. Tap the part that would be lost together with the server.",
+        "nodes": [
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server",
+            "detail": "shop and database"
+          },
+          {
+            "id": "a",
+            "kind": "storage",
+            "label": "Backup 1",
+            "detail": "on the disk of the server"
+          },
+          {
+            "id": "b",
+            "kind": "storage",
+            "label": "Backup 2",
+            "detail": "other city, weekly"
+          },
+          {
+            "id": "m",
+            "kind": "service",
+            "label": "Alerts",
+            "detail": "other company"
+          }
+        ],
+        "rows": [
+          [
+            "s"
+          ],
+          [
+            "a",
+            "b",
+            "m"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "a"
+          },
+          {
+            "from": "s",
+            "to": "b"
+          },
+          {
+            "from": "s",
+            "to": "m"
+          }
+        ],
+        "answerNodeIds": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "sd_s45_0008",
+      "type": "systemDesign",
+      "unitId": "s45",
+      "concepts": [
+        "cost-guardrails"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Budgets and budget alerts",
+          "url": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+        },
+        {
+          "label": "Google Cloud Docs: Set maximum instances for services",
+          "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+        },
+        {
+          "label": "Google Cloud Docs: Instance autoscaling",
+          "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling"
+        }
+      ],
+      "explanation": "The limit keeps a mistake small while you sleep. The alert tells you that there is one.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Now make sure that it cannot happen again. Finish the design.",
+        "facts": [
+          "A mistake may cost a few dollars, not hundreds",
+          "Runs above a limit wait their turn",
+          "The students want to hear about it early"
+        ],
+        "nodes": [
+          {
+            "id": "f",
+            "kind": "folder",
+            "label": "Folder \"slides\""
+          },
+          {
+            "id": "s1",
+            "label": "Before each start",
+            "accepted": [
+              "lim"
+            ],
+            "ifWrong": "The next mistake can start 900 copies again.",
+            "ifWrongBy": [
+              {
+                "component": "al",
+                "note": "It tells you about the cost. It does not hold back a single run."
+              },
+              {
+                "component": "big",
+                "note": "More power lets a mistake run faster."
+              },
+              {
+                "component": "bak",
+                "note": "It protects files. It does not limit runs."
+              }
+            ]
+          },
+          {
+            "id": "r",
+            "kind": "worker",
+            "label": "read-aloud"
+          },
+          {
+            "id": "a",
+            "kind": "folder",
+            "label": "Folder \"audio\""
+          },
+          {
+            "id": "s2",
+            "label": "Watches the cost",
+            "accepted": [
+              "al"
+            ],
+            "ifWrong": "The next surprise arrives with the bill.",
+            "ifWrongBy": [
+              {
+                "component": "lim",
+                "note": "It holds the cost down. It does not send you a message."
+              },
+              {
+                "component": "big",
+                "note": "It does not watch anything."
+              },
+              {
+                "component": "bak",
+                "note": "It protects files. It does not watch the cost."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "f"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "r"
+          ],
+          [
+            "a",
+            "s2"
+          ]
+        ],
+        "links": [
+          {
+            "from": "f",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "r"
+          },
+          {
+            "from": "r",
+            "to": "a"
+          },
+          {
+            "from": "r",
+            "to": "s2",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "lim",
+            "kind": "gateway",
+            "label": "At most 3 at once"
+          },
+          {
+            "id": "big",
+            "kind": "server",
+            "label": "Bigger server"
+          },
+          {
+            "id": "bak",
+            "kind": "storage",
+            "label": "Second backup"
+          },
+          {
+            "id": "al",
+            "kind": "service",
+            "label": "Alert at $10 and $20"
+          }
+        ],
+        "path": [
+          {
+            "node": "f",
+            "note": "40 new slide files arrive"
+          },
+          {
+            "node": "s1",
+            "note": "3 run, 37 wait"
+          },
+          {
+            "node": "r",
+            "note": "Reads them aloud"
+          },
+          {
+            "node": "a",
+            "note": "Stores 40 audio files"
+          },
+          {
+            "node": "r",
+            "note": "All 40 are done"
+          },
+          {
+            "node": "s2",
+            "note": "$9 this month, no message needed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s45_0001",
+      "type": "teachCard",
+      "unitId": "s45",
+      "concepts": [
+        "cost-drivers"
+      ],
+      "basedOn": [
+        {
+          "label": "AWS Whitepaper: How AWS Pricing Works",
+          "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/how-aws-pricing-works/how-aws-pricing-works.pdf"
+        },
+        {
+          "label": "AWS: Overview of data transfer costs for common architectures",
+          "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
+        },
+        {
+          "label": "Troy Hunt: How I got pwned by my cloud costs",
+          "url": "https://www.troyhunt.com/how-i-got-pwned-by-my-cloud-costs/"
+        }
+      ],
+      "payload": {
+        "title": "Read a cloud bill",
+        "body": "Cloud companies rent out computers and services. Most bills have a few parts, so look for the biggest one first. All prices in these examples are made up.",
+        "steps": [
+          {
+            "text": "Compute is the computers you rent, often by the hour. Storage is the space your files take. Data out is what you send to people over the internet.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Server",
+                  "detail": "compute: per hour"
+                },
+                {
+                  "id": "f",
+                  "kind": "storage",
+                  "label": "Audio files",
+                  "detail": "storage: per GB a month"
+                },
+                {
+                  "id": "l",
+                  "kind": "client",
+                  "label": "Listeners",
+                  "detail": "data out: per GB sent"
+                }
+              ],
+              "rows": [
+                [
+                  "s",
+                  "f"
+                ],
+                [
+                  "l"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "f",
+                  "to": "l"
+                },
+                {
+                  "from": "s",
+                  "to": "l"
+                }
+              ],
+              "active": [
+                "l"
+              ]
+            }
+          },
+          {
+            "text": "A podcast has small storage and a large bill. Each episode is stored once, and sent thousands of times.",
+            "chart": {
+              "kind": "bar",
+              "title": "Podcast bill for one month",
+              "unit": "$",
+              "labels": [
+                "Data out",
+                "Database",
+                "Server",
+                "Storage"
+              ],
+              "series": [
+                {
+                  "values": [
+                    90,
+                    20,
+                    15,
+                    4
+                  ]
+                }
+              ],
+              "basis": "example"
+            },
+            "highlight": [
+              0
+            ]
+          },
+          {
+            "text": "To estimate data out: downloads times file size times price.",
+            "code": [
+              "2,000 downloads x 50 MB = 100 GB",
+              "100 GB x $0.10 = $10"
+            ]
+          },
+          {
+            "text": "The fourth part hides inside the others: idle. That is something you rent and do not use, such as a server from an old test.",
+            "table": {
+              "columns": [
+                "Server",
+                "Visitors",
+                "Cost"
+              ],
+              "rows": [
+                [
+                  "podcast",
+                  "900 a day",
+                  "$15"
+                ],
+                [
+                  "old test",
+                  "0",
+                  "$15"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "Sending data into a cloud is often free, and sending it out often costs money. The rules differ, so read the price page of your own provider."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s45_0002",
+      "type": "teachCard",
+      "unitId": "s45",
+      "concepts": [
+        "serverless-cost"
+      ],
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Cost-optimized Cloud Run services",
+          "url": "https://docs.cloud.google.com/run/docs/tips/services-cost-optimization"
+        },
+        {
+          "label": "AWS Lambda pricing",
+          "url": "https://aws.amazon.com/lambda/pricing/"
+        }
+      ],
+      "payload": {
+        "title": "A taxi or your own car",
+        "body": "Serverless means: the provider runs your code when a request comes, and you often pay only for the time it works. An always-on server costs the same each hour, busy or not. It is like a taxi against your own car.",
+        "steps": [
+          {
+            "text": "A photo tool works 20 minutes a day. With a server, you pay for all 24 hours.",
+            "chart": {
+              "kind": "parts",
+              "title": "One day of an always-on server",
+              "unit": "min",
+              "labels": [
+                "Working",
+                "Waiting"
+              ],
+              "series": [
+                {
+                  "values": [
+                    20,
+                    1420
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "24 hours are 1,440 minutes. 20 of them are work."
+            }
+          },
+          {
+            "text": "Compare with the same unit: seconds of work in a month. Runs times seconds per run.",
+            "code": [
+              "90,000 runs x 2 s = 180,000 s",
+              "180,000 s x $0.0001 = $18"
+            ]
+          },
+          {
+            "text": "In this example a server costs $30 a month. Below 300,000 seconds of work, pay per use is cheaper. Above it, the server is.",
+            "chart": {
+              "kind": "line",
+              "title": "Cost in a month",
+              "unit": "$",
+              "labels": [
+                "0",
+                "100",
+                "200",
+                "300",
+                "400",
+                "500"
+              ],
+              "xLabel": "Thousand seconds of work",
+              "series": [
+                {
+                  "name": "Pay per use",
+                  "values": [
+                    0,
+                    10,
+                    20,
+                    30,
+                    40,
+                    50
+                  ]
+                },
+                {
+                  "name": "Server",
+                  "values": [
+                    30,
+                    30,
+                    30,
+                    30,
+                    30,
+                    30
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "Made-up prices: $0.0001 per second, or $30 a month"
+            }
+          },
+          {
+            "text": "A few busy hours and long quiet times fit pay per use. Steady work, day and night, fits a server.",
+            "table": {
+              "columns": [
+                "Work",
+                "Often fits"
+              ],
+              "rows": [
+                [
+                  "Report once a night",
+                  "pay per use"
+                ],
+                [
+                  "Rush after a TV show",
+                  "pay per use"
+                ],
+                [
+                  "Same load all day",
+                  "server"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "Real price pages often add a fee per run, and charge more if the code needs more memory. Also check: code that was asleep can answer the first request more slowly."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s45_0003",
+      "type": "teachCard",
+      "unitId": "s45",
+      "concepts": [
+        "cost-guardrails"
+      ],
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Budgets and budget alerts",
+          "url": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+        },
+        {
+          "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+          "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+        },
+        {
+          "label": "Google Cloud Docs: Set maximum instances for services",
+          "url": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+        },
+        {
+          "label": "AWS Docs: Lambda recursive loop detection",
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html"
+        },
+        {
+          "label": "Google Cloud Docs: Instance autoscaling",
+          "url": "https://docs.cloud.google.com/run/docs/about-instance-autoscaling"
+        }
+      ],
+      "payload": {
+        "title": "Why bills explode",
+        "body": "Pay per use has a risk: if something runs a million times by mistake, you pay a million times. Three things protect you: an alert, a limit, and code that cannot start itself.",
+        "steps": [
+          {
+            "text": "A classic mistake is a loop: a function starts for each new photo, and saves a small copy in the same folder. The copy is a new photo, so it starts again. Some clouds can stop such a loop, but do not count on it.",
+            "flow": {
+              "items": [
+                "New photo",
+                "Function runs",
+                "Saves a copy",
+                "Copy is a new photo"
+              ],
+              "active": 3,
+              "loop": true
+            }
+          },
+          {
+            "text": "If each run saves two copies, the number of runs doubles every round. After 20 rounds, the next one has about a million runs.",
+            "chart": {
+              "kind": "line",
+              "title": "Runs started by one photo",
+              "labels": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+              ],
+              "xLabel": "Round",
+              "series": [
+                {
+                  "values": [
+                    1,
+                    2,
+                    4,
+                    8,
+                    16,
+                    32
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "Twice as many in each round"
+            }
+          },
+          {
+            "text": "A budget alert is a message when the cost passes a line you set. It does not usually stop anything, and cost numbers can arrive hours late.",
+            "sequence": {
+              "actors": [
+                "Cloud",
+                "You"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "50% of your budget is used"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "90% of your budget is used"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "100%. Still running."
+                }
+              ]
+            }
+          },
+          {
+            "text": "A limit holds things back: at most 5 copies of the function at once (the rest wait or get an error), or at most 3 tries for each job. The first one slows a loop down, but does not end it.",
+            "table": {
+              "columns": [
+                "Protection",
+                "What it does"
+              ],
+              "rows": [
+                [
+                  "Budget alert",
+                  "tells you"
+                ],
+                [
+                  "Limit",
+                  "holds the cost down"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "Some providers also offer a spending cap that pauses services. Pausing protects your money and takes your app offline, so choose the line with care."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s45_0004",
+      "type": "teachCard",
+      "unitId": "s45",
+      "concepts": [
+        "rightsizing"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Optimizing component costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs"
+        },
+        {
+          "label": "AWS Well-Architected: Cost Optimization Pillar",
+          "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.pdf"
+        },
+        {
+          "label": "AWS Well-Architected: Manage the lifecycle of resources",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03.html"
+        },
+        {
+          "label": "AWS Docs: Amazon EC2 instance state changes",
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html"
+        },
+        {
+          "label": "Microsoft Learn: States and billing of Azure virtual machines",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing"
+        },
+        {
+          "label": "DigitalOcean Docs: Droplet pricing",
+          "url": "https://docs.digitalocean.com/products/droplets/details/pricing/"
+        },
+        {
+          "label": "AWS Well-Architected: Select the correct resource type, size, and number",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost06.html"
+        }
+      ],
+      "payload": {
+        "title": "Three ways to pay less",
+        "body": "Many bills contain things that are too big, or that nobody uses. You can often save there without changing the app.",
+        "steps": [
+          {
+            "text": "Right size: rent what you need, not what you guessed. Look at the busiest moment of some weeks, not at the average, and leave some room.",
+            "chart": {
+              "kind": "bar",
+              "title": "How busy the server is",
+              "unit": "%",
+              "labels": [
+                "Average",
+                "Busiest hour",
+                "Full"
+              ],
+              "series": [
+                {
+                  "values": [
+                    6,
+                    22,
+                    100
+                  ]
+                }
+              ],
+              "basis": "example"
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "Turn it off when nobody needs it. A test server used 10 hours a day, 5 days a week, sits unused for the other 118 hours.",
+            "chart": {
+              "kind": "parts",
+              "title": "One week of a test server",
+              "unit": "h",
+              "labels": [
+                "Used",
+                "Not used"
+              ],
+              "series": [
+                {
+                  "values": [
+                    50,
+                    118
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "A week has 168 hours. 5 days x 10 hours are 50."
+            }
+          },
+          {
+            "text": "A server that is off often still costs something, because its disk is kept for you. Some providers even charge the full price until you delete it, so check. If you do not need it again, delete the disk too.",
+            "table": {
+              "columns": [
+                "Part",
+                "Running",
+                "Off",
+                "Deleted"
+              ],
+              "rows": [
+                [
+                  "Compute",
+                  "paid",
+                  "often free",
+                  "free"
+                ],
+                [
+                  "Disk",
+                  "paid",
+                  "paid",
+                  "free"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "Old copies grow quietly. Write a rule once, and let the storage service follow it.",
+            "code": [
+              "nightly copies: keep 14 days",
+              "monthly copies: keep 12 months",
+              "older: delete"
+            ]
+          },
+          {
+            "text": "Deleting cannot always be undone. A careful order is: find the owner, turn it off, wait, and then delete."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s45_0005",
+      "type": "teachCard",
+      "unitId": "s45",
+      "concepts": [
+        "false-savings"
+      ],
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+        },
+        {
+          "label": "AWS Well-Architected: Cost Optimization Pillar",
+          "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.pdf"
+        },
+        {
+          "label": "NCSC: Offline backups in an online world",
+          "url": "https://www.ncsc.gov.uk/blog-post/offline-backups-in-an-online-world"
+        }
+      ],
+      "payload": {
+        "title": "Some costs are protection",
+        "body": "Backups, a spare server, and alerts look useless on a good day. You pay a little for them so that a bad day stays small.",
+        "steps": [
+          {
+            "text": "Compare the yearly price with the likely damage: hours offline, times loss per hour, times how often per year.",
+            "code": [
+              "spare server: $30 x 12 = $360",
+              "one failure a year:",
+              "5 hours x $200 an hour = $1,000"
+            ],
+            "highlight": [
+              2
+            ]
+          },
+          {
+            "text": "For this ticket shop, the spare is worth it. For a hobby page that loses nothing in 5 hours, it is not.",
+            "chart": {
+              "kind": "bar",
+              "title": "Ticket shop, one year",
+              "unit": "$",
+              "labels": [
+                "Spare server",
+                "Failure without it"
+              ],
+              "series": [
+                {
+                  "values": [
+                    360,
+                    1000
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "$30 x 12, and one failure of 5 hours at $200 an hour"
+            }
+          },
+          {
+            "text": "A backup in the same place as the original is cheap, but both can get lost together. Keep one copy somewhere else.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "d",
+                  "kind": "database",
+                  "label": "Orders"
+                },
+                {
+                  "id": "a",
+                  "kind": "storage",
+                  "label": "Copy, same server",
+                  "detail": "lost together"
+                },
+                {
+                  "id": "b",
+                  "kind": "storage",
+                  "label": "Copy, other place",
+                  "detail": "still there"
+                }
+              ],
+              "rows": [
+                [
+                  "d"
+                ],
+                [
+                  "a",
+                  "b"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "d",
+                  "to": "a"
+                },
+                {
+                  "from": "d",
+                  "to": "b"
+                }
+              ],
+              "active": [
+                "b"
+              ]
+            }
+          },
+          {
+            "text": "A discount for a long contract is a bet. It saves money if you still need the same thing in a year.",
+            "table": {
+              "columns": [
+                "Your app",
+                "Long contract?"
+              ],
+              "rows": [
+                [
+                  "Same load for a year",
+                  "worth a look"
+                ],
+                [
+                  "Launched two weeks ago",
+                  "too early"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "You can often make protection cheaper without losing it: keep fewer old copies, or keep detailed logs for 7 days and errors for 90."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s45_0006",
+      "type": "teachCard",
+      "unitId": "s45",
+      "concepts": [
+        "cost-guardrails"
+      ],
+      "basedOn": [
+        {
+          "label": "Google Cloud Docs: Budgets and budget alerts",
+          "url": "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+        },
+        {
+          "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+          "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+        },
+        {
+          "label": "AWS Well-Architected: Cost Optimization Pillar",
+          "url": "https://docs.aws.amazon.com/pdfs/wellarchitected/latest/cost-optimization-pillar/wellarchitected-cost-optimization-pillar.pdf"
+        },
+        {
+          "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+        }
+      ],
+      "payload": {
+        "title": "$412 instead of $24",
+        "body": "Two students built an app that reads lecture slides aloud. It normally costs $24 a month. Today they got a bill for $412, and it is still growing."
+      }
+    },
+    {
+      "id": "ttp_s45_0001",
+      "type": "tapThePart",
+      "unitId": "s45",
+      "concepts": [
+        "cost-drivers"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "AWS Whitepaper: How AWS Pricing Works",
+          "url": "https://docs.aws.amazon.com/pdfs/whitepapers/latest/how-aws-pricing-works/how-aws-pricing-works.pdf"
+        }
+      ],
+      "explanation": "Running servers and stored files cost money without visitors. No visitors means no pages sent and no paid requests.",
+      "payload": {
+        "prompt": "It is August, and nobody opens your school app. Tap the costs that go on anyway.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "A server that runs day and night",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Sending pages to visitors",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Storage for 80 GB of photos",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "A function that is paid per request",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s1",
+          "s3"
+        ],
+        "allowsMultiple": true
+      }
+    },
+    {
+      "id": "ttp_s45_0002",
+      "type": "tapThePart",
+      "unitId": "s45",
+      "concepts": [
+        "false-savings"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Azure Well-Architected: Cost Optimization tradeoffs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/tradeoffs"
+        }
+      ],
+      "explanation": "Without a backup, lost bookings stay lost. Without the alert, patients notice a failure before you do.",
+      "payload": {
+        "prompt": "A dentist's booking site must save money. Tap the two cuts that would hurt on a bad day.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "Smaller pictures on the start page",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "Stop the nightly backup",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Turn off the test server at night",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "Turn off the alert for failed bookings",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s2",
+          "s4"
+        ],
+        "allowsMultiple": true
+      }
+    }
+  ]
+}

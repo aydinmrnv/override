@@ -1,0 +1,81 @@
+{
+  "id": "drv_s35_0006",
+  "type": "driveAgent",
+  "unitId": "s35",
+  "concepts": [
+    "dns-records"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN Glossary: TLS",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/TLS"
+    },
+    {
+      "label": "Cloudflare Docs: Time to Live (TTL)",
+      "url": "https://developers.cloudflare.com/dns/manage-dns-records/reference/ttl/"
+    },
+    {
+      "label": "Mozilla Support: Your connection is not secure",
+      "url": "https://support.mozilla.org/en-US/kb/what-does-your-connection-is-not-secure-mean"
+    }
+  ],
+  "explanation": "Each name needs a certificate that covers it. For a move, shorten the TTL before you change the address.",
+  "payload": {
+    "task": "Tuesday: the site is open. Two complaints arrive.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "swim.example: OK\nwww.swim.example: certificate warning"
+          },
+          {
+            "kind": "says",
+            "text": "The certificate is only for swim.example. Visitors can click the warning away."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Right. Write \"please ignore the warning\" on the site.",
+            "reply": "Parents learn to ignore warnings, also the real ones."
+          },
+          {
+            "text": "Get a certificate for both names.",
+            "reply": "Both names open without a warning."
+          },
+          {
+            "text": "Send the www visitors to plain HTTP instead.",
+            "reply": "Their passwords now travel in readable form."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Next week we move to a faster server with a new address. The TTL of the A record is 86400."
+          }
+        ],
+        "question": "86400 seconds are 24 hours. What do you do first?",
+        "choices": [
+          {
+            "text": "Change the address now, so that the copies have time.",
+            "reply": "The new server is not ready. Parents land on an empty page."
+          },
+          {
+            "text": "Buy a second name for the new server, and tell all the parents.",
+            "reply": "Half of them keep using the old name."
+          },
+          {
+            "text": "Lower the TTL now, and wait more than a day.",
+            "reply": "On moving day, the change reaches most parents in minutes."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

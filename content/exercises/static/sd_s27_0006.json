@@ -1,0 +1,77 @@
+{
+  "id": "sd_s27_0006",
+  "type": "systemDesign",
+  "unitId": "s27",
+  "concepts": [
+    "waiting-room"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: Virtual Waiting Room, design considerations",
+      "url": "https://docs.aws.amazon.com/solutions/latest/virtual-waiting-room-on-aws/design-considerations.html"
+    }
+  ],
+  "explanation": "About 100 people leave each minute, but 300 enter. The number inside keeps growing until the entry rate goes down.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The booking site gets slower each minute. About 100 people a minute finish and leave. Tap the box with the wrong setting.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Parents",
+        "detail": "40,000 waiting"
+      },
+      {
+        "id": "w",
+        "kind": "queue",
+        "label": "Waiting room",
+        "detail": "lets in 300 a minute"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Booking site",
+        "detail": "made for 500, 1,100 inside"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Places",
+        "detail": "90% busy"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "w"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "w"
+    ]
+  }
+}

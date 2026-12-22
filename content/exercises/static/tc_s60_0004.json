@@ -1,0 +1,110 @@
+{
+  "id": "tc_s60_0004",
+  "type": "teachCard",
+  "unitId": "s60",
+  "concepts": [
+    "compare-versions"
+  ],
+  "basedOn": [
+    {
+      "label": "Anthropic: A statistical approach to model evaluations",
+      "url": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+    },
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    }
+  ],
+  "payload": {
+    "title": "Better, or just lucky?",
+    "body": "You have a new prompt or a new model. Is it better than the old one? Change one thing at a time, and use the same cases for both.",
+    "steps": [
+      {
+        "text": "A bank app sorts messages, such as \"lost card\" or \"loan\". On the same 50 messages, the old version gets 40 right, and the new one 43.",
+        "chart": {
+          "kind": "bar",
+          "title": "Right out of 50 messages",
+          "labels": [
+            "Old version",
+            "New version"
+          ],
+          "series": [
+            {
+              "values": [
+                40,
+                43
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Now look below the total. The new version repaired 5 messages and broke 2 that used to work. Read those 2.",
+        "table": {
+          "name": "changes",
+          "columns": [
+            "message",
+            "old",
+            "new"
+          ],
+          "rows": [
+            [
+              "lost_card",
+              "wrong",
+              "right"
+            ],
+            [
+              "loan",
+              "right",
+              "wrong"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "With few cases, luck counts a lot. In a set of 10, one single case moves the result by 10 points. In a set of 200, by half a point.",
+        "chart": {
+          "kind": "bar",
+          "title": "What one case changes",
+          "unit": "points",
+          "labels": [
+            "10 cases",
+            "50 cases",
+            "200 cases"
+          ],
+          "series": [
+            {
+              "values": [
+                10,
+                2,
+                0.5
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "100 divided by the number of cases"
+        }
+      },
+      {
+        "text": "Answers also vary between runs. Run each version several times. If the old one swings between 38 and 43 by itself, a 43 is no proof.",
+        "flow": {
+          "items": [
+            "Same cases",
+            "Several runs each",
+            "Compare",
+            "Read what broke"
+          ],
+          "active": 2
+        }
+      },
+      {
+        "text": "Some failures weigh more than others. A version that misses fewer loan questions but overlooks a stolen card is not better."
+      }
+    ]
+  }
+}

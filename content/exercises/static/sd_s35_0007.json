@@ -1,0 +1,84 @@
+{
+  "id": "sd_s35_0007",
+  "type": "systemDesign",
+  "unitId": "s35",
+  "concepts": [
+    "ports-firewall"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Node.js Docs: Net",
+      "url": "https://nodejs.org/api/net.html"
+    },
+    {
+      "label": "Docker Docs: Port publishing",
+      "url": "https://docs.docker.com/engine/network/port-publishing/"
+    },
+    {
+      "label": "Linux manual: connect(2)",
+      "url": "https://man7.org/linux/man-pages/man2/connect.2.html"
+    }
+  ],
+  "explanation": "On 127.0.0.1 the app accepts only connections from its own machine. It must listen on an address that the office network can reach.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Your test app runs. Kim sits in the same office and gets \"connection refused\" on port 4000. Tap the box to change.",
+    "nodes": [
+      {
+        "id": "k",
+        "kind": "client",
+        "label": "Kim's laptop"
+      },
+      {
+        "id": "f",
+        "kind": "gateway",
+        "label": "Office firewall",
+        "detail": "port 4000 open"
+      },
+      {
+        "id": "a",
+        "kind": "server",
+        "label": "Test app",
+        "detail": "listens on 127.0.0.1:4000"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Test data",
+        "detail": "running"
+      }
+    ],
+    "rows": [
+      [
+        "k"
+      ],
+      [
+        "f"
+      ],
+      [
+        "a"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "k",
+        "to": "f"
+      },
+      {
+        "from": "f",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "a"
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "sd_s34_0007",
+  "type": "systemDesign",
+  "unitId": "s34",
+  "concepts": [
+    "optimistic-locking"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Handling concurrency conflicts",
+      "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"
+    }
+  ],
+  "explanation": "The database compares and saves in one step. No other save can slip in between.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Ben opened the event at version 3. Ana has saved since then. Tap the path of Ben's save.",
+    "facts": [
+      "The version is checked in the UPDATE itself"
+    ],
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ben's form",
+        "detail": "opened version 3"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "City website"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Event 7",
+        "detail": "version 4"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "path": [
+      {
+        "node": "b",
+        "note": "Sends: new address, version 3"
+      },
+      {
+        "node": "s",
+        "note": "Update only if version is still 3"
+      },
+      {
+        "node": "d",
+        "note": "It is 4, so 0 rows change"
+      },
+      {
+        "node": "s",
+        "note": "Notices: 0 rows"
+      },
+      {
+        "node": "b",
+        "note": "Sees Ana's change, then decides"
+      }
+    ]
+  }
+}

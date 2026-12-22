@@ -1,0 +1,101 @@
+{
+  "id": "drv_s59_0006",
+  "type": "driveAgent",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Chunk large documents for RAG",
+      "url": "https://learn.microsoft.com/azure/search/vector-search-how-to-chunk-documents"
+    },
+    {
+      "label": "Claude Docs: Reduce hallucinations",
+      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    }
+  ],
+  "explanation": "Exact names need keywords, rules need their exceptions, and a missing rule needs an honest answer.",
+  "payload": {
+    "task": "The first test week.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "question: Form T-7?\nfound: forms T-1, T-2, T-9\nsearch: by meaning only"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Send all 900 pages with each question.",
+            "reply": "Slow and expensive, and it includes chapter 9."
+          },
+          {
+            "text": "Ask people to describe the form in their own words.",
+            "reply": "They know the name \"T-7\". That is why they typed it."
+          },
+          {
+            "text": "Add a keyword search and merge both lists.",
+            "reply": "\"T-7\" is now found by its exact name."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "page 61: \"28 days off. In the first year: 14.\"\nchunk 210: \"28 days off.\"\nanswer: \"You get 28 days off.\""
+          }
+        ],
+        "question": "A new employee got this answer. What do you fix?",
+        "choices": [
+          {
+            "text": "The model. It should know the usual rules for new people.",
+            "reply": "This rule is special to your company. It stands on page 61."
+          },
+          {
+            "text": "The cutting. Keep a rule and its exception in one chunk.",
+            "reply": "The new chunk says 28 days, and 14 in the first year."
+          },
+          {
+            "text": "The search. It should return more chunks about holidays.",
+            "reply": "It might find the exception. The next cut rule has the same problem."
+          }
+        ],
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "question: Can I bring my dog?\nfound: nothing about pets\nanswer: \"Yes, dogs are welcome!\""
+          }
+        ],
+        "choices": [
+          {
+            "text": "Say \"not in the handbook\", and name who to ask.",
+            "reply": "\"I cannot find this. Please ask the office team.\" They then add a rule."
+          },
+          {
+            "text": "Show the answer. It is friendly, and it is probably right.",
+            "reply": "On Monday there are three dogs in the office, and one allergic colleague."
+          },
+          {
+            "text": "Lower the bar, so that the search always finds something.",
+            "reply": "It finds a page about printers. The model still has no rule about dogs."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

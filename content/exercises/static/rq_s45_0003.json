@@ -1,0 +1,154 @@
+{
+  "id": "rq_s45_0003",
+  "type": "runQuery",
+  "unitId": "s45",
+  "concepts": [
+    "cost-guardrails"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Sorting Rows",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    },
+    {
+      "label": "PostgreSQL Docs: LIMIT and OFFSET",
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+    }
+  ],
+  "explanation": "\"read-aloud\" ran 4.1 million times and makes up $389 of $412. The old demo server is waste too, but it can wait.",
+  "payload": {
+    "prompt": "Find the cause. Show the single most expensive line of the bill.",
+    "tables": [
+      {
+        "name": "bill",
+        "columns": [
+          "item",
+          "runs",
+          "cost"
+        ],
+        "rows": [
+          [
+            "website",
+            "21000",
+            "2"
+          ],
+          [
+            "read-aloud",
+            "4100000",
+            "389"
+          ],
+          [
+            "database",
+            "0",
+            "6"
+          ],
+          [
+            "old demo server",
+            "0",
+            "15"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT item, runs, cost",
+      "FROM bill",
+      "ORDER BY {{0}}",
+      "  {{1}}",
+      "LIMIT 1;"
+    ],
+    "slots": [
+      {
+        "options": [
+          "item",
+          "cost"
+        ]
+      },
+      {
+        "options": [
+          "ASC",
+          "DESC"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "item",
+          "runs",
+          "cost"
+        ],
+        "rows": [
+          [
+            "database",
+            "0",
+            "6"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "item",
+          "runs",
+          "cost"
+        ],
+        "rows": [
+          [
+            "website",
+            "21000",
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "item",
+          "runs",
+          "cost"
+        ],
+        "rows": [
+          [
+            "website",
+            "21000",
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "item",
+          "runs",
+          "cost"
+        ],
+        "rows": [
+          [
+            "read-aloud",
+            "4100000",
+            "389"
+          ]
+        ]
+      }
+    ]
+  }
+}

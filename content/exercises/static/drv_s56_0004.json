@@ -1,0 +1,81 @@
+{
+  "id": "drv_s56_0004",
+  "type": "driveAgent",
+  "unitId": "s56",
+  "concepts": [
+    "layered-review"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Code Review",
+      "url": "https://code.claude.com/docs/en/code-review"
+    },
+    {
+      "label": "GitHub Docs: Responsible use of Copilot code review",
+      "url": "https://docs.github.com/en/copilot/responsible-use/code-review"
+    },
+    {
+      "label": "OpenAI Docs: Building an AI-native engineering team",
+      "url": "https://learn.chatgpt.com/guides/build-ai-native-engineering-team"
+    },
+    {
+      "label": "Google Engineering Practices: What to look for in a code review",
+      "url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html"
+    }
+  ],
+  "explanation": "Check the comments before you act on them. Then let a person compare the change with the goal.",
+  "payload": {
+    "task": "The AI reviewer left two comments on the booking code.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "1. visits.js line 18:\n   two people can book the same slot\n2. visits.js line 55:\n   \"date\" may be empty here"
+          }
+        ],
+        "question": "What do you ask the agent to do?",
+        "choices": [
+          {
+            "text": "Close both comments, because the tests are green.",
+            "reply": "On Monday, two patients sit in the waiting room for the same slot."
+          },
+          {
+            "text": "Fix both right away. The reviewer has looked at the code.",
+            "reply": "For comment 2 it adds a check that can never be reached. More code, no gain."
+          },
+          {
+            "text": "Check each one first: show me how it can happen.",
+            "reply": "1 happens with two quick clicks. 2 cannot: line 9 refuses empty dates."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I fixed comment 1. The new AI review reports no problems."
+          }
+        ],
+        "question": "Is it ready to merge?",
+        "choices": [
+          {
+            "text": "Run the AI review five more times, to be sure that it is clean.",
+            "reply": "It does not know the rule of the clinic in run six either."
+          },
+          {
+            "text": "Not yet. A person who knows the clinic looks at it now.",
+            "reply": "\"Doctors must still be able to add urgent visits.\" Good catch."
+          },
+          {
+            "text": "Yes. No problems found means that there are none left.",
+            "reply": "The slot is now blocked for the doctor too. No reviewer knew that rule."
+          }
+        ],
+        "answerIndex": 1
+      }
+    ]
+  }
+}

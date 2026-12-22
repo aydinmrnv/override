@@ -1,0 +1,86 @@
+{
+  "id": "tc_s59_0002",
+  "type": "teachCard",
+  "unitId": "s59",
+  "concepts": [
+    "chunking"
+  ],
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Chunk large documents for RAG",
+      "url": "https://learn.microsoft.com/azure/search/vector-search-how-to-chunk-documents"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    }
+  ],
+  "payload": {
+    "title": "One passage, one idea",
+    "body": "A piece of a document in a search index is called a chunk. The search returns chunks, so a badly cut chunk can lead to a bad answer.",
+    "steps": [
+      {
+        "text": "A gym puts its terms online. A cut after a fixed number of letters can split a rule from its exception.",
+        "code": [
+          "chunk 7: \"You can cancel any month,\"",
+          "chunk 8: \"except in the first 90 days\""
+        ],
+        "highlight": [
+          0,
+          1
+        ]
+      },
+      {
+        "text": "Size is a trade-off. A few hundred tokens is a common start. Then test with real questions.",
+        "table": {
+          "columns": [
+            "Size",
+            "What goes wrong"
+          ],
+          "rows": [
+            [
+              "one sentence",
+              "the context is missing"
+            ],
+            [
+              "ten pages",
+              "many topics in one chunk"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Better places to cut are headings and the ends of paragraphs. Then a rule and its exception stay together more often.",
+        "flow": {
+          "items": [
+            "Cut at headings",
+            "Then paragraphs",
+            "Then sentences"
+          ]
+        }
+      },
+      {
+        "text": "Overlap means that the end of one chunk is repeated at the start of the next. It helps when a cut falls in a bad place.",
+        "code": [
+          "chunk 1: words   1 to 400",
+          "chunk 2: words 301 to 700",
+          "chunk 3: words 601 to 1000"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "A chunk from the middle does not say what it is about. So put the title and the heading in front of its text.",
+        "code": [
+          "Gym terms > Student plan > Cancel",
+          "\"You can cancel any month, except",
+          "in the first 90 days.\""
+        ],
+        "highlight": [
+          0
+        ]
+      }
+    ]
+  }
+}

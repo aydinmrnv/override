@@ -1,0 +1,99 @@
+{
+  "id": "sd_s28_0003",
+  "type": "systemDesign",
+  "unitId": "s28",
+  "concepts": [
+    "mixed-feed"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "High Scalability: The architecture Twitter uses to deal with 150M active users",
+      "url": "https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/"
+    }
+  ],
+  "explanation": "30 million / 50,000 a second = 600 seconds. Ana's post stands behind the club's entries for 10 minutes.",
+  "payload": {
+    "mode": "find",
+    "prompt": "At 12:00 a football club with 30 million followers posts. A moment later Ana posts, and her friends see it 10 minutes later. Tap the box where her post waits.",
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Football club"
+      },
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Ana"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "App server",
+        "detail": "20% busy"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue",
+        "detail": "30 million entries in line"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Feed workers",
+        "detail": "50,000 lists a second"
+      },
+      {
+        "id": "l",
+        "kind": "cache",
+        "label": "Feed lists",
+        "detail": "30% busy"
+      }
+    ],
+    "rows": [
+      [
+        "c",
+        "a"
+      ],
+      [
+        "s"
+      ],
+      [
+        "q"
+      ],
+      [
+        "w"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "s"
+      },
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "q"
+      },
+      {
+        "from": "q",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "l"
+      }
+    ],
+    "answerNodeIds": [
+      "q"
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "sd_s36_0008",
+  "type": "systemDesign",
+  "unitId": "s36",
+  "concepts": [
+    "webhooks"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
+    }
+  ],
+  "explanation": "The code does not match, so the call may be forged or changed. Call 4 is a real repeat: answer 200 and skip the work.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Four calls arrived at your webhook address. Tap the call that you must reject.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "Call 1",
+        "detail": "code matches, event 910"
+      },
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "Call 2",
+        "detail": "code does not match, event 911"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "Call 3",
+        "detail": "code matches, event 912"
+      },
+      {
+        "id": "d",
+        "kind": "item",
+        "label": "Call 4",
+        "detail": "code matches, event 910 again"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "c",
+        "d"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "c",
+        "to": "s"
+      },
+      {
+        "from": "d",
+        "to": "s"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "id": "tc_s37_0001",
+  "type": "teachCard",
+  "unitId": "s37",
+  "concepts": [
+    "api-styles"
+  ],
+  "basedOn": [
+    {
+      "label": "Microsoft Learn: Compare gRPC services with HTTP APIs",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/grpc/comparison"
+    },
+    {
+      "label": "AWS: GraphQL and REST compared",
+      "url": "https://aws.amazon.com/compare/the-difference-between-graphql-and-rest/"
+    },
+    {
+      "label": "Azure Architecture: Web API design best practices",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+    },
+    {
+      "label": "GraphQL Docs: Queries",
+      "url": "https://graphql.org/learn/queries/"
+    },
+    {
+      "label": "GraphQL: Performance",
+      "url": "https://graphql.org/learn/performance/"
+    }
+  ],
+  "payload": {
+    "title": "Three styles of API",
+    "body": "An API is how one program asks another for data or work. REST, GraphQL, and gRPC are three common styles. Each fits a different job.",
+    "steps": [
+      {
+        "text": "REST: each thing has its own address, and the server decides what the answer contains. Nearly any tool that speaks HTTP can use it.",
+        "sequence": {
+          "actors": [
+            "App",
+            "REST API"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "GET /trips/7"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "title, price, photos, reviews",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "GraphQL: usually one address. The app lists the fields it wants and gets only those.",
+        "code": [
+          "query { trip(id: 7) { title price } }",
+          "",
+          "{ \"data\": { \"trip\": {",
+          "  \"title\": \"Fjord tour\",",
+          "  \"price\": 90 } } }"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "gRPC: a program calls a function in another program. Both use the same contract, a file that describes each function. The messages are small.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "o",
+              "kind": "server",
+              "label": "Order service"
+            },
+            {
+              "id": "c",
+              "kind": "file",
+              "label": "Contract",
+              "detail": "Reserve(item, count)"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Stock service"
+            }
+          ],
+          "rows": [
+            [
+              "o"
+            ],
+            [
+              "c"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "o",
+              "to": "c"
+            },
+            {
+              "from": "c",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "c"
+          ]
+        }
+      },
+      {
+        "text": "A starting point for choosing. It is not a law, and one company can use all three.",
+        "table": {
+          "columns": [
+            "Situation",
+            "Often a good fit"
+          ],
+          "rows": [
+            [
+              "Outside developers, simple needs",
+              "REST"
+            ],
+            [
+              "Many screens, each needs other fields",
+              "GraphQL"
+            ],
+            [
+              "Your own services, many quick calls",
+              "gRPC"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "Each has a price. A GraphQL server must limit very large queries. A web page cannot call plain gRPC directly and needs a helper in between."
+      }
+    ]
+  }
+}

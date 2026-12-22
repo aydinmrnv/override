@@ -1,0 +1,81 @@
+{
+  "id": "sd_s55_0005",
+  "type": "systemDesign",
+  "unitId": "s55",
+  "concepts": [
+    "lock-in"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Gregor Hohpe: Don't get locked up into avoiding lock-in",
+      "url": "https://martinfowler.com/articles/oss-lockin.html"
+    },
+    {
+      "label": "GOV.UK: Managing technical lock-in in the cloud",
+      "url": "https://www.gov.uk/guidance/managing-technical-lock-in-in-the-cloud"
+    },
+    {
+      "label": "GOV.UK: Make use of open standards",
+      "url": "https://www.gov.uk/guidance/make-use-of-open-standards"
+    }
+  ],
+  "explanation": "Without an export, someone may have to copy the lesson plans by hand. The other parts use formats that many tools can read.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A music school wants to be able to change its tools. Tap the part that would be the hardest to leave.",
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "server",
+        "label": "Website",
+        "detail": "plain HTML files"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "uses standard SQL"
+      },
+      {
+        "id": "l",
+        "kind": "service",
+        "label": "Lesson planner",
+        "detail": "no export, private format"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Email service",
+        "detail": "list saved as CSV"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "d",
+        "l",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "d"
+      },
+      {
+        "from": "w",
+        "to": "l"
+      },
+      {
+        "from": "w",
+        "to": "m"
+      }
+    ],
+    "answerNodeIds": [
+      "l"
+    ]
+  }
+}

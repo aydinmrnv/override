@@ -1,0 +1,139 @@
+{
+  "id": "tc_s60_0003",
+  "type": "teachCard",
+  "unitId": "s60",
+  "concepts": [
+    "grading"
+  ],
+  "basedOn": [
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    {
+      "label": "Zheng et al.: Judging LLM-as-a-Judge",
+      "url": "https://arxiv.org/abs/2306.05685"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    },
+    {
+      "label": "Hamel Husain: Your AI product needs evals",
+      "url": "https://hamel.dev/blog/posts/evals/"
+    }
+  ],
+  "payload": {
+    "title": "Three ways to score an answer",
+    "body": "Somebody or something has to decide if an answer passes. Use the simplest way that can really decide it.",
+    "steps": [
+      {
+        "text": "An app turns doctor visits into short notes for the patient. Some rules can be checked by code. That is quick, cheap, and gives the same result each time.",
+        "code": [
+          "note.length <= 600",
+          "note.includes(visit.nextDate)",
+          "!note.includes(visit.doctorPhone)"
+        ]
+      },
+      {
+        "text": "Other rules need reading. Write a rubric: a short list of yes or no questions. Then two readers can come to the same result.",
+        "table": {
+          "columns": [
+            "Vague",
+            "Rubric question"
+          ],
+          "rows": [
+            [
+              "Is it good?",
+              "Does it say how to take the medicine?"
+            ],
+            [
+              "Is it clear?",
+              "Does it explain each medical word?"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A second model call can read the answer and fill in the rubric. This is called an AI judge. It can score thousands of answers.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "file",
+              "label": "Note"
+            },
+            {
+              "id": "r",
+              "kind": "file",
+              "label": "Rubric"
+            },
+            {
+              "id": "j",
+              "kind": "agent",
+              "label": "AI judge"
+            },
+            {
+              "id": "s",
+              "kind": "file",
+              "label": "Scores"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "r"
+            ],
+            [
+              "j"
+            ],
+            [
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "j"
+            },
+            {
+              "from": "r",
+              "to": "j"
+            },
+            {
+              "from": "j",
+              "to": "s"
+            }
+          ],
+          "active": [
+            "j"
+          ]
+        }
+      },
+      {
+        "text": "But a judge is a model too. Studies found that judges can prefer longer answers, or the one they read first. So compare its scores with a person's.",
+        "chart": {
+          "kind": "parts",
+          "title": "50 notes: judge and person",
+          "unit": "notes",
+          "labels": [
+            "Same score",
+            "Different score"
+          ],
+          "series": [
+            {
+              "values": [
+                45,
+                5
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Agree on 45 of 50? Read the other 5. If the judge is wrong, make the rubric question clearer, and compare again."
+      }
+    ]
+  }
+}

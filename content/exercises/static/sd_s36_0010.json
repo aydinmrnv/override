@@ -1,0 +1,77 @@
+{
+  "id": "sd_s36_0010",
+  "type": "systemDesign",
+  "unitId": "s36",
+  "concepts": [
+    "reconnect"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "MDN: Writing WebSocket servers",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API/Writing_WebSocket_servers"
+    },
+    {
+      "label": "MDN: Using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    }
+  ],
+  "explanation": "Screen B may still look normal, but its line is dead. A missing heartbeat is how it can notice.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Every server sends a heartbeat every 15 seconds. Tap the screen that should connect again.",
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Airport server"
+      },
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Screen A",
+        "detail": "last heartbeat: 9 s ago"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Screen B",
+        "detail": "last heartbeat: 4 min ago"
+      },
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Screen C",
+        "detail": "last heartbeat: 14 s ago"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "a"
+      },
+      {
+        "from": "s",
+        "to": "b",
+        "dashed": true
+      },
+      {
+        "from": "s",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

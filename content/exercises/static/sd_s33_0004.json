@@ -1,0 +1,73 @@
+{
+  "id": "sd_s33_0004",
+  "type": "systemDesign",
+  "unitId": "s33",
+  "concepts": [
+    "search-ranking"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stanford IR Book: Inverse document frequency",
+      "url": "https://nlp.stanford.edu/IR-book/html/htmledition/inverse-document-frequency-1.html"
+    }
+  ],
+  "explanation": "Only 7 episodes contain \"beekeeper\", so it says the most about what this person wants. \"With\" is in nearly all of them.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Someone searches \"interview with a beekeeper\". Tap the word that should count the most.",
+    "nodes": [
+      {
+        "id": "q",
+        "kind": "client",
+        "label": "Search",
+        "detail": "in 10,000 episodes"
+      },
+      {
+        "id": "a",
+        "kind": "item",
+        "label": "interview",
+        "detail": "in 4,000 episodes"
+      },
+      {
+        "id": "b",
+        "kind": "item",
+        "label": "with",
+        "detail": "in 9,900 episodes"
+      },
+      {
+        "id": "c",
+        "kind": "item",
+        "label": "beekeeper",
+        "detail": "in 7 episodes"
+      }
+    ],
+    "rows": [
+      [
+        "q"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "q",
+        "to": "a"
+      },
+      {
+        "from": "q",
+        "to": "b"
+      },
+      {
+        "from": "q",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "c"
+    ]
+  }
+}

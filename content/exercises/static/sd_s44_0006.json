@@ -1,0 +1,76 @@
+{
+  "id": "sd_s44_0006",
+  "type": "systemDesign",
+  "unitId": "s44",
+  "concepts": [
+    "biggest-slice"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+    }
+  ],
+  "explanation": "Even if building took no time at all, you would save 80 ms. Halving the database part saves 400 ms.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A page for bus lines takes 1,000 ms. Tap the slice where a fix can save the most.",
+    "nodes": [
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phone"
+      },
+      {
+        "id": "n",
+        "kind": "item",
+        "label": "Sending",
+        "detail": "120 ms"
+      },
+      {
+        "id": "b",
+        "kind": "server",
+        "label": "Building the page",
+        "detail": "80 ms"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "800 ms"
+      }
+    ],
+    "rows": [
+      [
+        "p"
+      ],
+      [
+        "n"
+      ],
+      [
+        "b"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "p",
+        "to": "n"
+      },
+      {
+        "from": "n",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

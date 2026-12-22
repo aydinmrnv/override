@@ -1,0 +1,112 @@
+{
+  "id": "tc_s42_0002",
+  "type": "teachCard",
+  "unitId": "s42",
+  "concepts": [
+    "structured-logs"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Logging",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+    },
+    {
+      "label": "OpenTelemetry Docs: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "label": "W3C: Trace Context",
+      "url": "https://www.w3.org/TR/trace-context/"
+    }
+  ],
+  "payload": {
+    "title": "Give every detail a name",
+    "body": "A log with a million lines helps only if you can find the right ten. So write each event as named fields, not as a sentence. This is called a structured log.",
+    "steps": [
+      {
+        "text": "A language school sells video lessons. The first line is a sentence. The second has fields, so a tool can find every line with reason=slot_taken.",
+        "code": [
+          "Sorry, could not book for Ana",
+          "",
+          "event=booking_failed user=88",
+          "  lesson=512 reason=slot_taken"
+        ],
+        "highlight": [
+          2,
+          3
+        ]
+      },
+      {
+        "text": "One tap can touch several servers. Give the request an id at the start, and send it along with every call. Each server writes it in its log.",
+        "sequence": {
+          "actors": [
+            "Phone",
+            "App server",
+            "Payments"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Book lesson 512"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "Pay, request_id=r7f3"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "Card refused",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Sorry. Your code: r7f3",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "With all logs collected in one place, one search finds the whole story. Many tools have their own search language, some use SQL. WHERE picks the lines, ORDER BY sorts them.",
+        "code": [
+          "SELECT time, event FROM logs",
+          "WHERE request_id = 'r7f3'",
+          "ORDER BY time;"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Many people and tools can read logs. Write ids that help you search. Leave out secrets and private data.",
+        "table": {
+          "columns": [
+            "Write",
+            "Leave out"
+          ],
+          "rows": [
+            [
+              "User id: 88",
+              "Password"
+            ],
+            [
+              "Request id: r7f3",
+              "Login token"
+            ],
+            [
+              "Reason: card refused",
+              "Card number"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "A login token is the secret that keeps you logged in. Whoever has it can act as you, so treat it like a password."
+      }
+    ]
+  }
+}

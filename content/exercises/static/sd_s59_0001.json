@@ -1,0 +1,105 @@
+{
+  "id": "sd_s59_0001",
+  "type": "systemDesign",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Retrieval",
+      "url": "https://developers.openai.com/api/docs/guides/retrieval"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    }
+  ],
+  "explanation": "The server searches before it calls the model. The model gets the question and the passages together.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "A customer asks what E4 means. Tap the path until the answer is back at the customer.",
+    "facts": [
+      "The model cannot open your index by itself"
+    ],
+    "nodes": [
+      {
+        "id": "u",
+        "kind": "client",
+        "label": "Customer"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Your server"
+      },
+      {
+        "id": "i",
+        "kind": "database",
+        "label": "Search index"
+      },
+      {
+        "id": "m",
+        "kind": "service",
+        "label": "Model"
+      }
+    ],
+    "rows": [
+      [
+        "u"
+      ],
+      [
+        "s"
+      ],
+      [
+        "i",
+        "m"
+      ]
+    ],
+    "links": [
+      {
+        "from": "u",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "i"
+      },
+      {
+        "from": "s",
+        "to": "m"
+      }
+    ],
+    "path": [
+      {
+        "node": "u",
+        "note": "\"What does E4 mean?\""
+      },
+      {
+        "node": "s",
+        "note": "Looks for passages first"
+      },
+      {
+        "node": "i",
+        "note": "Finds 4 passages"
+      },
+      {
+        "node": "s",
+        "note": "Adds them to the question"
+      },
+      {
+        "node": "m",
+        "note": "Writes an answer from them"
+      },
+      {
+        "node": "s",
+        "note": "Passes the answer on"
+      },
+      {
+        "node": "u",
+        "note": "\"The filter is blocked.\""
+      }
+    ]
+  }
+}

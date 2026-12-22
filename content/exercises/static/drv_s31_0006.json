@@ -1,0 +1,97 @@
+{
+  "id": "drv_s31_0006",
+  "type": "driveAgent",
+  "unitId": "s31",
+  "concepts": [
+    "authoritative-server"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Gabriel Gambetta: Client-Server Game Architecture",
+      "url": "https://www.gabrielgambetta.com/client-server-game-architecture.html"
+    },
+    {
+      "label": "Google Drive Blog: Conflict resolution in Google Docs",
+      "url": "https://drive.googleblog.com/2010/09/whats-different-about-new-google-docs_22.html"
+    }
+  ],
+  "explanation": "Send little, let the server keep the time, and combine edits instead of replacing them.",
+  "payload": {
+    "task": "The test with 30,000 players begins.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "after each question: 30,000 names and points to each of 30,000 phones\nnetwork: 100% busy"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Show the points only at the end.",
+            "reply": "Nobody sees the race, and at the end the full list overloads the network again."
+          },
+          {
+            "text": "Send the top 5 and the player's own place.",
+            "reply": "6 lines for each phone instead of 30,000."
+          },
+          {
+            "text": "Send the full list in two halves, one after the other.",
+            "reply": "The same amount of data, in two parts."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "A player loses the network during question 7 and returns after 8 seconds. What do I show?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Question 7 with the time that is left on the server.",
+            "reply": "The same clock for everyone, and the points are still there."
+          },
+          {
+            "text": "Question 7 with a new 20 seconds.",
+            "reply": "Now it pays to turn off the network and think longer."
+          },
+          {
+            "text": "The start page, so that they can join again as a new player.",
+            "reply": "Their points from six questions are gone."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Two museum guides edit the text of question 8 at once. The whole text is saved, and the last save wins."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Save the whole text more often, for example every second.",
+            "reply": "It is still the whole text. The last save still removes the other one."
+          },
+          {
+            "text": "Send small edits, and combine them with a tested library.",
+            "reply": "Both changes stay in the text."
+          },
+          {
+            "text": "Good. The last guide surely knows best.",
+            "reply": "The other guide's correction is gone, and nobody notices."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

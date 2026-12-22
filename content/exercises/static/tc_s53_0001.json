@@ -1,0 +1,128 @@
+{
+  "id": "tc_s53_0001",
+  "type": "teachCard",
+  "unitId": "s53",
+  "concepts": [
+    "codebase-tour"
+  ],
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Common workflows",
+      "url": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "label": "Claude Code Docs: Monorepos and large codebases",
+      "url": "https://code.claude.com/docs/en/large-codebases"
+    }
+  ],
+  "payload": {
+    "title": "A tour with file names",
+    "body": "A codebase is all the code of a project. You take over the ticket system of a ferry company: 11 years old, 1,400 files. You need a map before you change anything.",
+    "steps": [
+      {
+        "text": "Start with broad questions, then go narrow. You do not have to read all the files.",
+        "flow": {
+          "items": [
+            "What does it do?",
+            "What are the main parts?",
+            "How does one part work?",
+            "One file"
+          ]
+        }
+      },
+      {
+        "text": "Ask the agent for a tour, and ask for a file name with every statement.",
+        "note": {
+          "label": "What you type",
+          "text": "Give me a tour of this project: what it does, its main parts, and where a request arrives. Name the file for each statement. Change nothing."
+        }
+      },
+      {
+        "text": "The place where work arrives first is called the entry point. Here it is server.js. It is a good place to start reading.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "client",
+              "label": "Passenger",
+              "detail": "taps \"Buy\""
+            },
+            {
+              "id": "e",
+              "kind": "file",
+              "label": "server.js",
+              "detail": "entry point"
+            },
+            {
+              "id": "s",
+              "kind": "file",
+              "label": "sales.js",
+              "detail": "sells the ticket"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Tickets"
+            }
+          ],
+          "rows": [
+            [
+              "c"
+            ],
+            [
+              "e"
+            ],
+            [
+              "s"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "c",
+              "to": "e"
+            },
+            {
+              "from": "e",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "e"
+          ]
+        }
+      },
+      {
+        "text": "A tour can contain mistakes. A file name lets you check: open the file and see if the statement is true.",
+        "table": {
+          "columns": [
+            "The tour says",
+            "You open it"
+          ],
+          "rows": [
+            [
+              "Prices are in prices.js",
+              "True"
+            ],
+            [
+              "mail.js sends the tickets",
+              "No code uses mail.js"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Correct what is wrong and save the tour in a short file. The next person, or the next session, can start from there."
+      }
+    ]
+  }
+}

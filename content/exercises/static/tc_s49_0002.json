@@ -1,0 +1,131 @@
+{
+  "id": "tc_s49_0002",
+  "type": "teachCard",
+  "unitId": "s49",
+  "concepts": [
+    "trial-abuse"
+  ],
+  "basedOn": [
+    {
+      "label": "Stripe: Free trial abuse",
+      "url": "https://stripe.com/resources/more/free-trial-abuse"
+    },
+    {
+      "label": "Stripe Docs: Free trial abuse prevention",
+      "url": "https://docs.stripe.com/radar/free-trial-abuse"
+    },
+    {
+      "label": "OWASP: Bot Management and Anti-Automation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet"
+    },
+    {
+      "label": "Cloudflare Blog: Many users behind one IP address",
+      "url": "https://blog.cloudflare.com/detecting-cgn-to-reduce-collateral-damage/"
+    },
+    {
+      "label": "Chargebee: Credit card trials",
+      "url": "https://www.chargebee.com/blog/credit-card-trials-credit-card-trials-go/"
+    }
+  ],
+  "payload": {
+    "title": "Make abuse not worth the effort",
+    "body": "Some people open a new account each time a free trial ends. You will not stop all of them. You can make it cost them more, and cost you less.",
+    "steps": [
+      {
+        "text": "An app turns speech into text. A full trial costs you $2 in computing. A new account takes a few seconds.",
+        "chart": {
+          "kind": "bar",
+          "title": "What free trials cost you",
+          "unit": "$",
+          "labels": [
+            "1 account",
+            "10 accounts",
+            "100 accounts"
+          ],
+          "series": [
+            {
+              "values": [
+                2,
+                20,
+                200
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "$2 for each account"
+        }
+      },
+      {
+        "text": "First, give away less at the start. A small part is free at once, the rest comes after one more step.",
+        "flow": {
+          "items": [
+            "Sign up",
+            "10 minutes free",
+            "Confirm email",
+            "50 more minutes"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Second, make a new account more work. Each check also costs honest people something, so start with a light one.",
+        "table": {
+          "columns": [
+            "Check",
+            "For honest people"
+          ],
+          "rows": [
+            [
+              "Confirm the email",
+              "A few seconds"
+            ],
+            [
+              "Code by phone",
+              "Some have no number to give"
+            ],
+            [
+              "Add a payment card",
+              "Some leave at this point"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "The same card on many trials is a strong signal. The same network address is weak: it can be a family or an office. Answer a weak signal with one more check, not with a no.",
+        "sequence": {
+          "actors": [
+            "New user",
+            "Your server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Sign up, address seen 5 times"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Please confirm your phone",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Code 4471"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Welcome, trial started",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Compare two numbers: what the abuse costs you, and what you lose when honest people leave because of a check."
+      }
+    ]
+  }
+}

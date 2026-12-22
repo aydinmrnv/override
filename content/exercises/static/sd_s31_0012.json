@@ -1,0 +1,75 @@
+{
+  "id": "sd_s31_0012",
+  "type": "systemDesign",
+  "unitId": "s31",
+  "concepts": [
+    "authoritative-server"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Azure Architecture: Event Sourcing pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing"
+    }
+  ],
+  "explanation": "For a few events, sending them again is quick. After 4,000, one picture of the current state is faster.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Question 6 is open. Three players return after a break. Tap the one who needs a full snapshot, because replaying the missed events takes too long.",
+    "facts": [
+      "A snapshot is as big as about 100 events"
+    ],
+    "nodes": [
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Quiz server"
+      },
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Ana",
+        "detail": "missed 1 event"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ben",
+        "detail": "missed 4,000 events"
+      },
+      {
+        "id": "c",
+        "kind": "client",
+        "label": "Chen",
+        "detail": "missed 3 events"
+      }
+    ],
+    "rows": [
+      [
+        "s"
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s",
+        "to": "a"
+      },
+      {
+        "from": "s",
+        "to": "b"
+      },
+      {
+        "from": "s",
+        "to": "c"
+      }
+    ],
+    "answerNodeIds": [
+      "b"
+    ]
+  }
+}

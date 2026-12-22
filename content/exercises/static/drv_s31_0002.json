@@ -1,0 +1,77 @@
+{
+  "id": "drv_s31_0002",
+  "type": "driveAgent",
+  "unitId": "s31",
+  "concepts": [
+    "merge-edits"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google Drive Blog: Conflict resolution in Google Docs",
+      "url": "https://drive.googleblog.com/2010/09/whats-different-about-new-google-docs_22.html"
+    },
+    {
+      "label": "Notion: Concurrent editing with CRDTs",
+      "url": "https://www.notion.com/blog/how-notion-handles-concurrent-editing-with-crdts"
+    },
+    {
+      "label": "Figma: How multiplayer technology works",
+      "url": "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"
+    }
+  ],
+  "explanation": "Combine small edits, and take a tested library for it. The rare cases are hard to get right.",
+  "payload": {
+    "task": "An agent builds shared notes for a travel group. They want to write at the same time.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Every 5 seconds, each browser saves the full note. The newest save wins."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Good. 5 seconds is a short time.",
+            "reply": "Two people type for 5 seconds. One of them loses it all."
+          },
+          {
+            "text": "Send small edits, and combine them.",
+            "reply": "Both texts stay, even if two people type at once."
+          },
+          {
+            "text": "Save every second instead.",
+            "reply": "Fewer words are lost each time, but words are still lost."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "OK. I will invent my own algorithm to combine the edits. About 600 lines."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Lock the note, so one person types at a time.",
+            "reply": "Safe, but the group wanted to write together."
+          },
+          {
+            "text": "Use a well-tested library for this.",
+            "reply": "Others have already found the rare cases, such as delete and insert at the same place."
+          },
+          {
+            "text": "Good. Then we understand every line of it.",
+            "reply": "It works with two people. With three, the browsers show different texts."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

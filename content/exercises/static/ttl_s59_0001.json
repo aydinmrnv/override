@@ -1,0 +1,30 @@
+{
+  "id": "ttl_s59_0001",
+  "type": "tapTheLine",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval-permissions"
+  ],
+  "difficulty": 2,
+  "language": "javascript",
+  "basedOn": [
+    {
+      "label": "OWASP: Insecure Direct Object Reference Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "explanation": "The browser sends this value, so the user can change it. Let the server look up the team of the user who logged in.",
+  "payload": {
+    "prompt": "A user can read the files of any team by changing the request. Tap the line that takes the team from the wrong place.",
+    "code": [
+      "const user = await login(req);",
+      "const q = req.body.question;",
+      "const team = req.body.team;",
+      "const found = await search(q, team);",
+      "return ask(q, found);"
+    ],
+    "answerLines": [
+      2
+    ]
+  }
+}

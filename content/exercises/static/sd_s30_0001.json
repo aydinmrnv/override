@@ -1,0 +1,172 @@
+{
+  "id": "sd_s30_0001",
+  "type": "systemDesign",
+  "unitId": "s30",
+  "concepts": [
+    "typeahead"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN Glossary: Debounce",
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+    },
+    {
+      "label": "Elastic Docs: Search-as-you-type field type",
+      "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+    },
+    {
+      "label": "Ajit Singh: Search autocomplete system design",
+      "url": "https://singhajit.com/search-autocomplete-system-design/"
+    }
+  ],
+  "explanation": "The slow work happens once an hour. While someone types, the server reads one prepared row.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The music app has 20 million songs. Finish the design for its suggestions.",
+    "facts": [
+      "An answer is needed in about 50 ms",
+      "Suggestions may be one hour old"
+    ],
+    "nodes": [
+      {
+        "id": "l",
+        "kind": "database",
+        "label": "Past searches"
+      },
+      {
+        "id": "s1",
+        "label": "Counts what is popular",
+        "accepted": [
+          "job"
+        ],
+        "ifWrong": "Nobody works out which songs are popular.",
+        "ifWrongBy": [
+          {
+            "component": "top",
+            "note": "It keeps the finished answers. Something has to calculate them first."
+          },
+          {
+            "component": "rep",
+            "note": "It holds songs. It does not count searches."
+          },
+          {
+            "component": "lb",
+            "note": "It spreads requests. It does not count anything."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Made in advance",
+        "accepted": [
+          "top"
+        ],
+        "ifWrong": "For each prefix, the server has to search 20 million songs.",
+        "ifWrongBy": [
+          {
+            "component": "job",
+            "note": "It calculates the lists. The server needs a place to read them from."
+          },
+          {
+            "component": "rep",
+            "note": "The server would still search and sort the matches for every pause."
+          },
+          {
+            "component": "lb",
+            "note": "It keeps no lists that the server could read."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Server"
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "App"
+      }
+    ],
+    "rows": [
+      [
+        "l"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "s"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "l",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "p"
+      }
+    ],
+    "components": [
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "top",
+        "kind": "cache",
+        "label": "Top 3 per prefix"
+      },
+      {
+        "id": "rep",
+        "kind": "replica",
+        "label": "Copy of all songs"
+      },
+      {
+        "id": "job",
+        "kind": "worker",
+        "label": "Hourly job"
+      }
+    ],
+    "path": [
+      {
+        "node": "l",
+        "note": "3 million searches from last week"
+      },
+      {
+        "node": "s1",
+        "note": "Counts them for each prefix"
+      },
+      {
+        "node": "s2",
+        "note": "\"bea\": 3 titles, ready"
+      },
+      {
+        "node": "s",
+        "note": "Reads one row"
+      },
+      {
+        "node": "p",
+        "note": "Shows 3 suggestions"
+      }
+    ]
+  }
+}

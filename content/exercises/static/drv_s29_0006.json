@@ -1,0 +1,89 @@
+{
+  "id": "drv_s29_0006",
+  "type": "driveAgent",
+  "unitId": "s29",
+  "concepts": [
+    "file-sync"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS Docs: What is Amazon S3?",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    },
+    {
+      "label": "AWS Docs: Multipart upload overview",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+    },
+    {
+      "label": "Dropbox Engineering: Streaming file synchronization",
+      "url": "https://dropbox.tech/infrastructure/streaming-file-synchronization"
+    },
+    {
+      "label": "Android Developers: Build an offline-first app",
+      "url": "https://developer.android.com/topic/architecture/data-layer/offline-first"
+    }
+  ],
+  "explanation": "Parts make big uploads safe on bad Wi-Fi. The base version shows a conflict before work is overwritten.",
+  "payload": {
+    "task": "The first week. Two problems are reported.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "film.mp4: 2,000 MB\nsent: 1,400 MB, then the Wi-Fi dropped\nsent: 0 MB"
+          },
+          {
+            "kind": "says",
+            "text": "The film is sent as one file."
+          }
+        ],
+        "question": "What do you ask for?",
+        "choices": [
+          {
+            "text": "Send numbered parts and resume after a break.",
+            "reply": "After the break, only the missing 600 MB and perhaps one broken part are sent."
+          },
+          {
+            "text": "Limit all files to 100 MB.",
+            "reply": "Film students can no longer use the drive."
+          },
+          {
+            "text": "Try again up to 10 times, from the start.",
+            "reply": "The Wi-Fi drops again at 1,200 MB. Each try begins at zero."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "essay: newest is version 5\nMia, tablet: edit based on 4"
+          },
+          {
+            "kind": "says",
+            "text": "Shall I replace version 5 with the edit of Mia?"
+          }
+        ],
+        "choices": [
+          {
+            "text": "No. Throw the edit away, because it is based on 4.",
+            "reply": "Mia wrote for an hour on the bus. That work is lost."
+          },
+          {
+            "text": "No. Keep both, and tell Mia about the second copy.",
+            "reply": "Mia sees both files and can combine them. No work is lost."
+          },
+          {
+            "text": "Yes. Mia sent the edit later, so it is newer.",
+            "reply": "Version 5 had two pages from the laptop. They are gone from the newest essay."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

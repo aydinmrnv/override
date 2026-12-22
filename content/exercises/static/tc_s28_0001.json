@@ -1,0 +1,176 @@
+{
+  "id": "tc_s28_0001",
+  "type": "teachCard",
+  "unitId": "s28",
+  "concepts": [
+    "feed-fan-out"
+  ],
+  "basedOn": [
+    {
+      "label": "High Scalability: The architecture Twitter uses to deal with 150M active users",
+      "url": "https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/"
+    }
+  ],
+  "payload": {
+    "title": "Design a home feed",
+    "body": "A running club app has 200,000 members. Each member follows 100 others on average, and the home feed shows their newest runs. Together they post 100,000 runs and open the feed 2 million times a day.",
+    "steps": [
+      {
+        "text": "Way 1: build the feed when somebody opens it. Get the newest runs of all 100 people, and sort them. Posting is cheap, and opening is a lot of work.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "r",
+              "kind": "client",
+              "label": "Reader"
+            },
+            {
+              "id": "s",
+              "kind": "server",
+              "label": "Feed server"
+            },
+            {
+              "id": "d",
+              "kind": "database",
+              "label": "Runs",
+              "detail": "look up 100 people"
+            }
+          ],
+          "rows": [
+            [
+              "r"
+            ],
+            [
+              "s"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "r",
+              "to": "s"
+            },
+            {
+              "from": "s",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "d"
+          ]
+        }
+      },
+      {
+        "text": "Way 2: build it when somebody posts. Each member has a ready list of run ids, and a new run is added to the list of each follower. This is called fan-out on write.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "client",
+              "label": "Ana posts a run"
+            },
+            {
+              "id": "w",
+              "kind": "worker",
+              "label": "Feed worker"
+            },
+            {
+              "id": "x",
+              "kind": "cache",
+              "label": "List of Ben"
+            },
+            {
+              "id": "y",
+              "kind": "cache",
+              "label": "List of Cleo"
+            },
+            {
+              "id": "z",
+              "kind": "cache",
+              "label": "List of Dan"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "w"
+            ],
+            [
+              "x",
+              "y",
+              "z"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "x"
+            },
+            {
+              "from": "w",
+              "to": "y"
+            },
+            {
+              "from": "w",
+              "to": "z"
+            }
+          ],
+          "active": [
+            "w"
+          ]
+        }
+      },
+      {
+        "text": "Count the work for one day. Way 1: 2 million opens x 100 people. Way 2: 100,000 runs x 100 followers, plus 2 million opens that read one list.",
+        "chart": {
+          "kind": "bar",
+          "title": "Small pieces of work per day, in millions",
+          "labels": [
+            "When opened",
+            "When posted"
+          ],
+          "series": [
+            {
+              "values": [
+                200,
+                12
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "2 x 100 = 200 million. 0.1 x 100 + 2 = 12 million"
+        }
+      },
+      {
+        "text": "Here the feed is opened far more often than people post, so way 2 wins. If feeds are rarely opened, way 1 wins: it does no work for people who never look.",
+        "table": {
+          "columns": [
+            "Built",
+            "Good when"
+          ],
+          "rows": [
+            [
+              "when opened",
+              "feeds are rarely opened"
+            ],
+            [
+              "when posted",
+              "feeds are opened often"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "The author should not wait for 100 lists. So the server saves the run, answers \"posted\", and a worker fills the lists from a queue."
+      }
+    ]
+  }
+}

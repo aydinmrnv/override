@@ -1,0 +1,77 @@
+{
+  "id": "drv_s45_0003",
+  "type": "driveAgent",
+  "unitId": "s45",
+  "concepts": [
+    "cost-guardrails"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "AWS: Avoiding recursive invocation with Amazon S3 and AWS Lambda",
+      "url": "https://aws.amazon.com/blogs/compute/avoiding-recursive-invocation-with-amazon-s3-and-aws-lambda/"
+    },
+    {
+      "label": "Azure Architecture: Retry pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+    }
+  ],
+  "explanation": "Stop first, understand second. Then give every repeat an end.",
+  "payload": {
+    "task": "Saturday, 09:00. A message: \"90% of your monthly budget is used.\" It is the 4th of the month.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "normal: 2,000 runs a day\ntoday:  3,100,000 runs since 02:00"
+          },
+          {
+            "kind": "says",
+            "text": "I am reading the code to find the cause."
+          }
+        ],
+        "question": "What comes first?",
+        "choices": [
+          {
+            "text": "Raise the budget, so that the messages stop.",
+            "reply": "The messages stop. The runs do not."
+          },
+          {
+            "text": "Good. Find the cause before you touch anything else.",
+            "reply": "It takes 40 minutes. In that time, you pay for about 300,000 more runs."
+          },
+          {
+            "text": "Stop the function, then look for the cause.",
+            "reply": "Runs: 0. New photos wait for an hour, and the cost stands still."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "Found it. When saving fails, the function tries again at once, forever. Storage went down at 02:00."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Storage works again, so start the function exactly as it was before.",
+            "reply": "It is fine until the next time storage is down."
+          },
+          {
+            "text": "Try 3 times, wait longer each time, then give up and report.",
+            "reply": "A bad night costs a few more runs, and you get a list of the failed photos."
+          },
+          {
+            "text": "Remove the second try completely.",
+            "reply": "No loop. But now one short problem loses a photo."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

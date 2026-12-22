@@ -1,0 +1,81 @@
+{
+  "id": "drv_s27_0003",
+  "type": "driveAgent",
+  "unitId": "s27",
+  "concepts": [
+    "holds"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    },
+    {
+      "label": "Stripe Docs: Manage limited inventory",
+      "url": "https://docs.stripe.com/payments/checkout/managing-limited-inventory"
+    }
+  ],
+  "explanation": "One command decides who gets the seat. An end time gives forgotten seats back.",
+  "payload": {
+    "task": "An agent builds the seat sale for the boat tour.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "SELECT state ... WHERE id = 12\nif free: UPDATE ... WHERE id = 12"
+          },
+          {
+            "kind": "output",
+            "text": "test: 50 buyers at once\nseat 12: 3 people got \"yours\""
+          }
+        ],
+        "choices": [
+          {
+            "text": "Wait one second between looking at the seat and saving it.",
+            "reply": "A longer gap gives more people time to see \"free\"."
+          },
+          {
+            "text": "Put \"AND state = 'free'\" in the UPDATE, count the rows.",
+            "reply": "One buyer changes 1 row. The other 49 change 0 rows and are told to pick another seat."
+          },
+          {
+            "text": "Look twice before saving, to be safe.",
+            "reply": "All looks can happen before the first save. Fewer double sales, but not zero."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "40 seats\n31 held, oldest hold: yesterday\n0 for sale"
+          },
+          {
+            "kind": "says",
+            "text": "Many people hold a seat and then leave."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Give each hold 24 hours, so nobody has to hurry.",
+            "reply": "Forgotten seats stay blocked for a whole day, and other buyers see a full boat."
+          },
+          {
+            "text": "End each hold after 10 minutes.",
+            "reply": "People have time to pay, and forgotten seats come back."
+          },
+          {
+            "text": "Remove holds. The first person who pays gets the seat.",
+            "reply": "Several people can pay for seat 12 at the same time. All but one then need a refund."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

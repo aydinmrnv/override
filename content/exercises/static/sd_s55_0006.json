@@ -1,0 +1,110 @@
+{
+  "id": "sd_s55_0006",
+  "type": "systemDesign",
+  "unitId": "s55",
+  "concepts": [
+    "lock-in"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Gregor Hohpe: Don't get locked up into avoiding lock-in",
+      "url": "https://martinfowler.com/articles/oss-lockin.html"
+    },
+    {
+      "label": "GOV.UK: Managing technical lock-in in the cloud",
+      "url": "https://www.gov.uk/guidance/managing-technical-lock-in-in-the-cloud"
+    }
+  ],
+  "explanation": "To change the service, you edit one file. This protection costs little, so it is worth having.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A shop sends text messages through service A, from 25 places in the code. It wants to be able to change the service.",
+    "facts": [
+      "Changing the service should mean editing one file",
+      "No second service has to be paid for today"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "folder",
+        "label": "25 places in the code"
+      },
+      {
+        "id": "s1",
+        "label": "All messages go through",
+        "accepted": [
+          "one"
+        ],
+        "ifWrong": "Each of the 25 places knows the details of service A.",
+        "ifWrongBy": [
+          {
+            "component": "two",
+            "note": "You pay twice, and the 25 places still have to be changed."
+          },
+          {
+            "component": "own",
+            "note": "That is a large project, and much more expensive than changing the service one day."
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "kind": "service",
+        "label": "Service A"
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "a"
+      }
+    ],
+    "components": [
+      {
+        "id": "own",
+        "kind": "server",
+        "label": "Our own SMS service"
+      },
+      {
+        "id": "two",
+        "kind": "service",
+        "label": "Service B as well"
+      },
+      {
+        "id": "one",
+        "kind": "file",
+        "label": "One file, sendText()"
+      }
+    ],
+    "path": [
+      {
+        "node": "c",
+        "note": "Call sendText()"
+      },
+      {
+        "node": "s1",
+        "note": "The one place that knows service A"
+      },
+      {
+        "node": "a",
+        "note": "Sends the message"
+      }
+    ]
+  }
+}

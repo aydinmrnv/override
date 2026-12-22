@@ -1,0 +1,78 @@
+{
+  "id": "sd_s27_0004",
+  "type": "systemDesign",
+  "unitId": "s27",
+  "concepts": [
+    "holds"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    }
+  ],
+  "explanation": "The map is a copy, and it may be a little old. That is acceptable, because the database decides when somebody takes a seat.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The seat map shows seat 12 as free. Each person who taps it reads \"Sorry, taken\". Tap the box with the old information.",
+    "nodes": [
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Buyers"
+      },
+      {
+        "id": "m",
+        "kind": "cache",
+        "label": "Seat map",
+        "detail": "copy, 20 seconds old"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Tour server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Seats",
+        "detail": "seat 12: held"
+      }
+    ],
+    "rows": [
+      [
+        "b"
+      ],
+      [
+        "m",
+        "s"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "b",
+        "to": "m"
+      },
+      {
+        "from": "b",
+        "to": "s"
+      },
+      {
+        "from": "m",
+        "to": "d",
+        "dashed": true
+      },
+      {
+        "from": "s",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "m"
+    ]
+  }
+}

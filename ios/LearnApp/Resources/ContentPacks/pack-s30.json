@@ -1,0 +1,3669 @@
+{
+  "formatVersion": 1,
+  "unitId": "s30",
+  "version": 1,
+  "tracks": [],
+  "units": [
+    {
+      "id": "s30",
+      "order": 270,
+      "title": "Designs: search and places",
+      "concepts": [
+        "typeahead",
+        "nearby-search",
+        "near-duplicates",
+        "polite-crawler",
+        "bloom-filter"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Debounce",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+        },
+        {
+          "label": "Elastic Docs: Search-as-you-type field type",
+          "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+        },
+        {
+          "label": "PostgreSQL Docs: Sorting Rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        },
+        {
+          "label": "Wikipedia: Geohash",
+          "url": "https://en.wikipedia.org/wiki/Geohash"
+        },
+        {
+          "label": "Redis Docs: GEOSEARCH",
+          "url": "https://redis.io/docs/latest/commands/geosearch/"
+        },
+        {
+          "label": "Redis Docs: Geospatial indexes",
+          "url": "https://redis.io/docs/latest/develop/data-types/geospatial/"
+        },
+        {
+          "label": "PostgreSQL Docs: Querying a Table",
+          "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+        },
+        {
+          "label": "MDN: Indexed collections",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
+        },
+        {
+          "label": "MDN: Array sort",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+        },
+        {
+          "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+        },
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        },
+        {
+          "label": "Stanford IR Book: The URL frontier",
+          "url": "https://nlp.stanford.edu/IR-book/html/htmledition/the-url-frontier-1.html"
+        },
+        {
+          "label": "Stanford IR Book: Crawler architecture",
+          "url": "https://nlp.stanford.edu/IR-book/html/htmledition/crawler-architecture-1.html"
+        },
+        {
+          "label": "RFC 9309: Robots Exclusion Protocol",
+          "url": "https://www.rfc-editor.org/rfc/rfc9309.html"
+        },
+        {
+          "label": "Redis Docs: Bloom filter",
+          "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+        },
+        {
+          "label": "Movable Type Scripts: Geohash",
+          "url": "https://www.movable-type.co.uk/scripts/geohash.html"
+        },
+        {
+          "label": "Ajit Singh: Search autocomplete system design",
+          "url": "https://singhajit.com/search-autocomplete-system-design/"
+        },
+        {
+          "label": "PostgreSQL Docs: Pattern Matching",
+          "url": "https://www.postgresql.org/docs/current/functions-matching.html"
+        }
+      ],
+      "lessonIds": [
+        "s30-l01",
+        "s30-l02",
+        "s30-l03",
+        "s30-l04",
+        "s30-l05"
+      ],
+      "checkpointLessonId": "s30-cp",
+      "bossLessonId": "s30-boss"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "s30-boss",
+      "unitId": "s30",
+      "title": "Where can I eat?",
+      "step": "boss",
+      "estimatedMinutes": 6,
+      "freePreviewSteps": 1,
+      "basedOn": [
+        {
+          "label": "Redis Docs: GEOSEARCH",
+          "url": "https://redis.io/docs/latest/commands/geosearch/"
+        },
+        {
+          "label": "MDN Glossary: Debounce",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+        },
+        {
+          "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s30_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0008"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s30_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0009"
+        }
+      ]
+    },
+    {
+      "id": "s30-cp",
+      "unitId": "s30",
+      "title": "Checkpoint: Designs: search and places",
+      "step": "checkpoint",
+      "estimatedMinutes": 9,
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Debounce",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+        },
+        {
+          "label": "Elastic Docs: Search-as-you-type field type",
+          "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+        },
+        {
+          "label": "PostgreSQL Docs: Sorting Rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        },
+        {
+          "label": "Wikipedia: Geohash",
+          "url": "https://en.wikipedia.org/wiki/Geohash"
+        },
+        {
+          "label": "Movable Type Scripts: Geohash",
+          "url": "https://www.movable-type.co.uk/scripts/geohash.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "static",
+          "id": "drv_s30_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s30_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s30_0002"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s30_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s30_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s30_0001"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s30_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s30_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s30_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0004"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s30_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s30_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0006"
+        }
+      ]
+    },
+    {
+      "id": "s30-l01",
+      "unitId": "s30",
+      "title": "Suggest while typing",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Debounce",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+        },
+        {
+          "label": "Elastic Docs: Search-as-you-type field type",
+          "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+        },
+        {
+          "label": "Ajit Singh: Search autocomplete system design",
+          "url": "https://singhajit.com/search-autocomplete-system-design/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s30_0001"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0001"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s30_0001"
+        },
+        {
+          "kind": "static",
+          "id": "ttl_s30_0001"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s30_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s30_0001"
+        }
+      ]
+    },
+    {
+      "id": "s30-l02",
+      "unitId": "s30",
+      "title": "What is near me?",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Wikipedia: Geohash",
+          "url": "https://en.wikipedia.org/wiki/Geohash"
+        },
+        {
+          "label": "Redis Docs: GEOSEARCH",
+          "url": "https://redis.io/docs/latest/commands/geosearch/"
+        },
+        {
+          "label": "Redis Docs: Geospatial indexes",
+          "url": "https://redis.io/docs/latest/develop/data-types/geospatial/"
+        },
+        {
+          "label": "Movable Type Scripts: Geohash",
+          "url": "https://www.movable-type.co.uk/scripts/geohash.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s30_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0002"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s30_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s30_0002"
+        },
+        {
+          "kind": "static",
+          "id": "po_s30_0001"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s30_0002"
+        }
+      ]
+    },
+    {
+      "id": "s30-l03",
+      "unitId": "s30",
+      "title": "Find the same thing twice",
+      "step": "checkAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s30_0003"
+        },
+        {
+          "kind": "static",
+          "id": "rq_s30_0003"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0003"
+        },
+        {
+          "kind": "static",
+          "id": "po_s30_0002"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s30_0003"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s30_0001"
+        }
+      ]
+    },
+    {
+      "id": "s30-l04",
+      "unitId": "s30",
+      "title": "Collect pages politely",
+      "step": "directAI",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Stanford IR Book: The URL frontier",
+          "url": "https://nlp.stanford.edu/IR-book/html/htmledition/the-url-frontier-1.html"
+        },
+        {
+          "label": "Stanford IR Book: Crawler architecture",
+          "url": "https://nlp.stanford.edu/IR-book/html/htmledition/crawler-architecture-1.html"
+        },
+        {
+          "label": "RFC 9309: Robots Exclusion Protocol",
+          "url": "https://www.rfc-editor.org/rfc/rfc9309.html"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s30_0004"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0004"
+        },
+        {
+          "kind": "static",
+          "id": "ttp_s30_0002"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0005"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s30_0004"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s30_0003"
+        }
+      ]
+    },
+    {
+      "id": "s30-l05",
+      "unitId": "s30",
+      "title": "Is it probably in the set?",
+      "step": "learnIdea",
+      "estimatedMinutes": 4,
+      "basedOn": [
+        {
+          "label": "Redis Docs: Bloom filter",
+          "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+        }
+      ],
+      "exercises": [
+        {
+          "kind": "teachCard",
+          "id": "tc_s30_0005"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0006"
+        },
+        {
+          "kind": "static",
+          "id": "sd_s30_0007"
+        },
+        {
+          "kind": "static",
+          "id": "po_s30_0003"
+        },
+        {
+          "kind": "static",
+          "id": "drv_s30_0005"
+        },
+        {
+          "kind": "static",
+          "id": "mc_s30_0004"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    {
+      "id": "drv_s30_0001",
+      "type": "driveAgent",
+      "unitId": "s30",
+      "concepts": [
+        "typeahead"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Debounce",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+        },
+        {
+          "label": "Elastic Docs: Search-as-you-type field type",
+          "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+        },
+        {
+          "label": "Ajit Singh: Search autocomplete system design",
+          "url": "https://singhajit.com/search-autocomplete-system-design/"
+        }
+      ],
+      "explanation": "Ask less often, and prepare the answers before they are needed.",
+      "payload": {
+        "task": "The first version of the suggestions is slow and the servers are busy.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "typed \"beat it\": 7 requests in 0.9 s"
+              },
+              {
+                "kind": "says",
+                "text": "I send a request after every letter."
+              }
+            ],
+            "question": "What do you ask the agent to change?",
+            "choices": [
+              {
+                "text": "Wait until nobody typed for 200 ms, then ask.",
+                "reply": "A person who types quickly now sends one request."
+              },
+              {
+                "text": "Send the request twice, in case one is slow.",
+                "reply": "Now it is 14 requests for one title."
+              },
+              {
+                "text": "Ask only when the person presses Enter.",
+                "reply": "Few requests, but there are no suggestions while typing."
+              }
+            ],
+            "answerIndex": 0
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Done. The table of suggestions was built once, in January."
+              }
+            ],
+            "question": "It is June. What is missing?",
+            "choices": [
+              {
+                "text": "A job that rebuilds the table every hour.",
+                "reply": "A new hit appears within about an hour."
+              },
+              {
+                "text": "Count all searches again each time a letter is typed.",
+                "reply": "The slow work is back at the worst moment."
+              },
+              {
+                "text": "Nothing. Popular songs do not change much.",
+                "reply": "The hit of the summer never appears in the suggestions."
+              }
+            ],
+            "answerIndex": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s30_0002",
+      "type": "driveAgent",
+      "unitId": "s30",
+      "concepts": [
+        "nearby-search"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Wikipedia: Geohash",
+          "url": "https://en.wikipedia.org/wiki/Geohash"
+        },
+        {
+          "label": "Redis Docs: GEOSEARCH",
+          "url": "https://redis.io/docs/latest/commands/geosearch/"
+        },
+        {
+          "label": "Redis Docs: Geospatial indexes",
+          "url": "https://redis.io/docs/latest/develop/data-types/geospatial/"
+        },
+        {
+          "label": "Movable Type Scripts: Geohash",
+          "url": "https://www.movable-type.co.uk/scripts/geohash.html"
+        }
+      ],
+      "explanation": "Cells quickly give you a small group. The exact distance then decides who is in it.",
+      "payload": {
+        "task": "The agent builds \"bikes within 500 m\". Cells are 500 m wide.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I look up the cell of the person and return all bikes in it."
+              },
+              {
+                "kind": "output",
+                "text": "test at a cell border: nearest bike not found"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Make the cells 100 m wide, so they are more exact.",
+                "reply": "There are even more borders now, and the search covers less ground."
+              },
+              {
+                "text": "Also look in the 8 cells around it.",
+                "reply": "The bike across the border is found."
+              },
+              {
+                "text": "Tell people to walk to the middle of the cell.",
+                "reply": "Nobody can see the cells. They just think there are no bikes."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "9 cells: 360 bikes\nfarthest bike: 1,300 m away"
+              },
+              {
+                "kind": "says",
+                "text": "It finds all of them now. Shall I show these 360 bikes?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "No. Show 10 of them, picked at random.",
+                "reply": "The nearest bike is probably not one of the 10."
+              },
+              {
+                "text": "No. Calculate the distances, keep up to 500 m, and sort.",
+                "reply": "The list starts with the nearest bike and ends at 500 m."
+              },
+              {
+                "text": "Yes, they are all in the right cells.",
+                "reply": "The first bike in the list may be a walk of 1,300 m."
+              }
+            ],
+            "answerIndex": 1,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s30_0003",
+      "type": "driveAgent",
+      "unitId": "s30",
+      "concepts": [
+        "near-duplicates"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+        }
+      ],
+      "explanation": "A fingerprint finds candidates. Important facts, or a person, decide if it is really the same.",
+      "payload": {
+        "task": "The agent removes repeated flat ads.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "I compare a normal hash of each text."
+              },
+              {
+                "kind": "output",
+                "text": "exact copies: 210 found\ncopies with one changed word: 0 found"
+              }
+            ],
+            "question": "What do you ask for?",
+            "choices": [
+              {
+                "text": "Compare only the first word of each ad.",
+                "reply": "Thousands of ads start with \"Sunny\". They all count as copies now."
+              },
+              {
+                "text": "Use a longer hash, so that it finds more copies.",
+                "reply": "One changed word still changes the whole hash."
+              },
+              {
+                "text": "Add a similarity fingerprint for the almost copies.",
+                "reply": "Similar texts now get similar values, and they can be compared."
+              }
+            ],
+            "answerIndex": 2
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "ad 81: \"Flat 3, Lake Street 9, 2 rooms\"\nad 82: \"Flat 4, Lake Street 9, 2 rooms\"\ndifferent positions: 1"
+              },
+              {
+                "kind": "says",
+                "text": "Almost the same. Shall I delete ad 82?"
+              }
+            ],
+            "choices": [
+              {
+                "text": "Yes, and delete ad 81 too, to be safe.",
+                "reply": "Now both flats are missing from the site."
+              },
+              {
+                "text": "Yes. Only one position differs, so it is a copy.",
+                "reply": "Flat 4 is a different flat. Its owner gets no calls."
+              },
+              {
+                "text": "No. Compare address and flat number too, and ask if unsure.",
+                "reply": "The numbers 3 and 4 show that these are two flats."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s30_0004",
+      "type": "driveAgent",
+      "unitId": "s30",
+      "concepts": [
+        "polite-crawler"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Stanford IR Book: The URL frontier",
+          "url": "https://nlp.stanford.edu/IR-book/html/htmledition/the-url-frontier-1.html"
+        },
+        {
+          "label": "Stanford IR Book: Crawler architecture",
+          "url": "https://nlp.stanford.edu/IR-book/html/htmledition/crawler-architecture-1.html"
+        }
+      ],
+      "explanation": "Slow down when a site struggles, and set limits, because some sites never run out of pages.",
+      "payload": {
+        "task": "The crawler runs for the first time.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "small-library.example\n200 requests a second\nanswers: 503, 503, 503"
+              }
+            ],
+            "question": "503 means the server can't answer right now. What do you do?",
+            "choices": [
+              {
+                "text": "Send the failed requests again at once.",
+                "reply": "A site that is overloaded now gets even more requests."
+              },
+              {
+                "text": "Visit it from 5 other computers, to share the work.",
+                "reply": "For the library it is the same 200 requests a second."
+              },
+              {
+                "text": "Stop, then continue with one request every 10 s.",
+                "reply": "The site recovers, and you still get all its pages, only later."
+              }
+            ],
+            "answerIndex": 2
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "city-library.example\n/calendar/7109-03\n/calendar/7109-04\n61,000 pages, still going"
+              }
+            ],
+            "question": "What do you ask the agent to add?",
+            "choices": [
+              {
+                "text": "A bigger disk, so that all the pages fit.",
+                "reply": "The calendar never ends. The next disk fills up too."
+              },
+              {
+                "text": "A limit of pages per site, and skip /calendar.",
+                "reply": "The crawler moves on. The opening hours were on the first pages."
+              },
+              {
+                "text": "A second crawler to finish the calendar sooner.",
+                "reply": "Two crawlers now walk through a calendar without an end."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s30_0005",
+      "type": "driveAgent",
+      "unitId": "s30",
+      "concepts": [
+        "bloom-filter"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Redis Docs: Bloom filter",
+          "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+        }
+      ],
+      "explanation": "\"Yes\" from the filter is a hint, and \"no\" is certain, as long as nobody clears positions.",
+      "payload": {
+        "task": "The agent adds a bloom filter to the check for player names.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "If the filter says \"probably yes\", I tell the player that the name is taken."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Check the database first when the filter says yes.",
+                "reply": "Free names are no longer refused. Most lookups are still saved."
+              },
+              {
+                "text": "Say \"free\" when the filter says \"probably yes\".",
+                "reply": "Now every taken name is offered as free."
+              },
+              {
+                "text": "Fine. The filter is right, only the word sounds unsure.",
+                "reply": "Some free names are refused, although nobody has them."
+              }
+            ],
+            "answerIndex": 0,
+            "question": "What do you do next?"
+          },
+          {
+            "agent": [
+              {
+                "kind": "says",
+                "text": "Leo closed his account. I set the 3 positions of leo back to 0."
+              },
+              {
+                "kind": "output",
+                "text": "mia: certainly not"
+              }
+            ],
+            "question": "Mia still plays. What went wrong?",
+            "choices": [
+              {
+                "text": "The database lost Mia. Restore it from the backup.",
+                "reply": "The database still has Mia. Only the filter is wrong."
+              },
+              {
+                "text": "Mia shares a position with Leo. Build the filter again.",
+                "reply": "A new filter is made from the names in the database. Mia is back."
+              },
+              {
+                "text": "The filter is too small. Double its size and go on like this.",
+                "reply": "Shared positions get rarer, but clearing them can still remove other names."
+              }
+            ],
+            "answerIndex": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "drv_s30_0006",
+      "type": "driveAgent",
+      "unitId": "s30",
+      "concepts": [
+        "nearby-search"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Wikipedia: Geohash",
+          "url": "https://en.wikipedia.org/wiki/Geohash"
+        },
+        {
+          "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+        },
+        {
+          "label": "Movable Type Scripts: Geohash",
+          "url": "https://www.movable-type.co.uk/scripts/geohash.html"
+        }
+      ],
+      "explanation": "Look across cell borders for near places. Use similarity plus a hard fact to find copies.",
+      "payload": {
+        "task": "Testers report two problems.",
+        "steps": [
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "Lina stands at a cell border\nnearest place found: 450 m\nreal nearest place: 60 m, across the border"
+              }
+            ],
+            "question": "What do you ask for?",
+            "choices": [
+              {
+                "text": "Sort the list of found places again.",
+                "reply": "The place at 60 m is not in the list, so sorting can't show it."
+              },
+              {
+                "text": "Also search the 8 neighbour cells.",
+                "reply": "The place across the border is found and comes first."
+              },
+              {
+                "text": "Use a longer geohash, so the cells are smaller.",
+                "reply": "Smaller cells have more borders. The place is still across one of them."
+              }
+            ],
+            "answerIndex": 1
+          },
+          {
+            "agent": [
+              {
+                "kind": "output",
+                "text": "\"Cafe Roma, Main Street 5\"\n\"Caffe Roma, Main Street 5\""
+              },
+              {
+                "kind": "says",
+                "text": "The exact hashes differ, so I keep both."
+              }
+            ],
+            "choices": [
+              {
+                "text": "Delete each place that has \"Roma\" in its name.",
+                "reply": "Trattoria Roma in another street is gone too."
+              },
+              {
+                "text": "Good. Different hashes mean different places.",
+                "reply": "People see the same cafe twice in the list."
+              },
+              {
+                "text": "Compare similar names, then check the address.",
+                "reply": "The names are almost the same, and the address is equal: one cafe."
+              }
+            ],
+            "answerIndex": 2,
+            "question": "What do you do next?"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_s30_0001",
+      "type": "multipleChoice",
+      "unitId": "s30",
+      "concepts": [
+        "typeahead"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Debounce",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+        },
+        {
+          "label": "Elastic Docs: Search-as-you-type field type",
+          "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+        }
+      ],
+      "explanation": "Without debounce: 300 x 9 = 2,700. With it: 300 x 2 = 600, so 2,100 requests a second are saved.",
+      "payload": {
+        "prompt": "300 people search each second. With debounce, each search sends 2 requests. Without it, each search sends 9. How many requests a second does debounce save?",
+        "options": [
+          "600",
+          "2,100",
+          "2,700"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "mc_s30_0002",
+      "type": "multipleChoice",
+      "unitId": "s30",
+      "concepts": [
+        "nearby-search"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Wikipedia: Geohash",
+          "url": "https://en.wikipedia.org/wiki/Geohash"
+        },
+        {
+          "label": "Movable Type Scripts: Geohash",
+          "url": "https://www.movable-type.co.uk/scripts/geohash.html"
+        }
+      ],
+      "explanation": "A long shared beginning means the places are close. But close places can lie on two sides of a border and look very different.",
+      "payload": {
+        "prompt": "Two cafes stand 30 m apart. Must their geohashes start with the same letters?",
+        "options": [
+          "No, a cell border can run between them",
+          "Yes, but only if the geohash is short",
+          "Yes, close places have the same beginning"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s30_0003",
+      "type": "multipleChoice",
+      "unitId": "s30",
+      "concepts": [
+        "polite-crawler"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "RFC 9309: Robots Exclusion Protocol",
+          "url": "https://www.rfc-editor.org/rfc/rfc9309.html"
+        }
+      ],
+      "explanation": "With a server error, the rules are unknown. RFC 9309 says a crawler must then assume that it may not visit any page.",
+      "payload": {
+        "prompt": "Your crawler asks for robots.txt and gets the answer \"500, server error\". What does the standard say?",
+        "options": [
+          "Assume that everything is off limits for now",
+          "Ask for the home page instead and look for rules there",
+          "Assume that everything is allowed"
+        ],
+        "answerIndex": 0
+      }
+    },
+    {
+      "id": "mc_s30_0004",
+      "type": "multipleChoice",
+      "unitId": "s30",
+      "concepts": [
+        "bloom-filter"
+      ],
+      "difficulty": 1,
+      "basedOn": [
+        {
+          "label": "Redis Docs: Bloom filter",
+          "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+        }
+      ],
+      "explanation": "1% of 5,000 free names get a wrong \"yes\" and need a lookup. For the other 4,950, the filter says \"certainly not\".",
+      "payload": {
+        "prompt": "A filter has a 1% rate of wrong \"yes\" answers. Players check 5,000 names that are free. About how many need a database lookup?",
+        "options": [
+          "5,000",
+          "50",
+          "4,950"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "po_s30_0001",
+      "type": "predictOutput",
+      "unitId": "s30",
+      "concepts": [
+        "nearby-search"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "MDN: Indexed collections",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections"
+        },
+        {
+          "label": "MDN: Array sort",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+        }
+      ],
+      "explanation": "q is 730 m away and is removed. The other two are sorted by distance, so r with 90 m comes first.",
+      "payload": {
+        "code": [
+          "const found = [",
+          "  { id: \"p\", m: 420 },",
+          "  { id: \"q\", m: 730 },",
+          "  { id: \"r\", m: 90 }];",
+          "const near = found",
+          "  .filter(b => b.m <= 500)",
+          "  .sort((x, y) => x.m - y.m);",
+          "console.log(near.map(b => b.id).join());"
+        ],
+        "options": [
+          "p,r",
+          "r,p,q",
+          "r,p"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "po_s30_0002",
+      "type": "predictOutput",
+      "unitId": "s30",
+      "concepts": [
+        "near-duplicates"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+        }
+      ],
+      "explanation": "The third and the fifth position differ, so the count is 2.",
+      "payload": {
+        "code": [
+          "const a = \"10110\";",
+          "const b = \"10011\";",
+          "let diff = 0;",
+          "for (let i = 0; i < 5; i++) {",
+          "  if (a[i] !== b[i]) diff++;",
+          "}",
+          "console.log(diff);"
+        ],
+        "options": [
+          "3",
+          "1",
+          "2"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "po_s30_0003",
+      "type": "predictOutput",
+      "unitId": "s30",
+      "concepts": [
+        "bloom-filter"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "Redis Docs: Bloom filter",
+          "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+        }
+      ],
+      "explanation": "Positions 2 and 3 were set by two other names: a false positive. Position 1 is still 0, so that name is certainly not there.",
+      "payload": {
+        "code": [
+          "const bits = [0, 0, 0, 0, 0, 0];",
+          "const add = p =>",
+          "  p.forEach(i => bits[i] = 1);",
+          "const maybe = p =>",
+          "  p.every(i => bits[i] === 1);",
+          "add([0, 2]);",
+          "add([3, 5]);",
+          "console.log(maybe([2, 3]),",
+          "  maybe([1, 3]));"
+        ],
+        "options": [
+          "true true",
+          "false false",
+          "true false"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "rq_s30_0001",
+      "type": "runQuery",
+      "unitId": "s30",
+      "concepts": [
+        "typeahead"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Elastic Docs: Search-as-you-type field type",
+          "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+        },
+        {
+          "label": "PostgreSQL Docs: Sorting Rows",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        },
+        {
+          "label": "PostgreSQL Docs: Pattern Matching",
+          "url": "https://www.postgresql.org/docs/current/functions-matching.html"
+        }
+      ],
+      "explanation": "'be%' means: starts with be, then anything. '%be%' would also find abbey road.",
+      "payload": {
+        "prompt": "Prepare the row for the prefix \"be\": the 3 most played titles that start with it.",
+        "tables": [
+          {
+            "name": "songs",
+            "columns": [
+              "title",
+              "plays"
+            ],
+            "rows": [
+              [
+                "beat it",
+                "900"
+              ],
+              [
+                "bella",
+                "650"
+              ],
+              [
+                "abbey road",
+                "990"
+              ],
+              [
+                "be my baby",
+                "700"
+              ],
+              [
+                "beast",
+                "300"
+              ],
+              [
+                "hey jude",
+                "950"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT title FROM songs",
+          "WHERE title LIKE {{0}}",
+          "ORDER BY plays {{1}}",
+          "LIMIT 3"
+        ],
+        "slots": [
+          {
+            "options": [
+              "'%be'",
+              "'be%'",
+              "'%be%'"
+            ]
+          },
+          {
+            "options": [
+              "ASC",
+              "DESC"
+            ]
+          }
+        ],
+        "answer": [
+          1,
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "title"
+            ],
+            "rows": []
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "title"
+            ],
+            "rows": []
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "title"
+            ],
+            "rows": [
+              [
+                "beast"
+              ],
+              [
+                "bella"
+              ],
+              [
+                "be my baby"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "title"
+            ],
+            "rows": [
+              [
+                "beat it"
+              ],
+              [
+                "be my baby"
+              ],
+              [
+                "bella"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              0
+            ],
+            "columns": [
+              "title"
+            ],
+            "rows": [
+              [
+                "beast"
+              ],
+              [
+                "bella"
+              ],
+              [
+                "be my baby"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              1
+            ],
+            "columns": [
+              "title"
+            ],
+            "rows": [
+              [
+                "abbey road"
+              ],
+              [
+                "beat it"
+              ],
+              [
+                "be my baby"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s30_0002",
+      "type": "runQuery",
+      "unitId": "s30",
+      "concepts": [
+        "nearby-search"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Querying a Table",
+          "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+        },
+        {
+          "label": "Redis Docs: Geospatial indexes",
+          "url": "https://redis.io/docs/latest/develop/data-types/geospatial/"
+        },
+        {
+          "label": "PostgreSQL Docs: Pattern Matching",
+          "url": "https://www.postgresql.org/docs/current/functions-matching.html"
+        }
+      ],
+      "explanation": "IN takes a list of cells. LIKE 'B%' would also find B7, which is far away.",
+      "payload": {
+        "prompt": "Ben stands in cell B2, near the border to B3. Get the free bikes in both cells.",
+        "tables": [
+          {
+            "name": "bikes",
+            "columns": [
+              "bike",
+              "cell",
+              "free"
+            ],
+            "rows": [
+              [
+                "11",
+                "B2",
+                "yes"
+              ],
+              [
+                "12",
+                "B2",
+                "no"
+              ],
+              [
+                "13",
+                "B3",
+                "yes"
+              ],
+              [
+                "14",
+                "B7",
+                "yes"
+              ],
+              [
+                "15",
+                "C5",
+                "yes"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT bike FROM bikes",
+          "WHERE cell {{0}}",
+          "AND free = {{1}}",
+          "ORDER BY bike"
+        ],
+        "slots": [
+          {
+            "options": [
+              "IN ('B2', 'B3')",
+              "= 'B2'",
+              "LIKE 'B%'"
+            ]
+          },
+          {
+            "options": [
+              "'yes'",
+              "'no'"
+            ]
+          }
+        ],
+        "answer": [
+          0,
+          0
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "bike"
+            ],
+            "rows": [
+              [
+                "11"
+              ],
+              [
+                "13"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "bike"
+            ],
+            "rows": [
+              [
+                "12"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "bike"
+            ],
+            "rows": [
+              [
+                "11"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "bike"
+            ],
+            "rows": [
+              [
+                "12"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              0
+            ],
+            "columns": [
+              "bike"
+            ],
+            "rows": [
+              [
+                "11"
+              ],
+              [
+                "13"
+              ],
+              [
+                "14"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              2,
+              1
+            ],
+            "columns": [
+              "bike"
+            ],
+            "rows": [
+              [
+                "12"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rq_s30_0003",
+      "type": "runQuery",
+      "unitId": "s30",
+      "concepts": [
+        "near-duplicates"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "PostgreSQL Docs: Aggregate Functions",
+          "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+        }
+      ],
+      "explanation": "GROUP BY puts equal hashes together. HAVING keeps the groups with more than one ad.",
+      "payload": {
+        "prompt": "Find the texts that were posted more than once as exact copies.",
+        "tables": [
+          {
+            "name": "ads",
+            "columns": [
+              "id",
+              "hash"
+            ],
+            "rows": [
+              [
+                "1",
+                "a77"
+              ],
+              [
+                "2",
+                "c40"
+              ],
+              [
+                "3",
+                "a77"
+              ],
+              [
+                "4",
+                "e19"
+              ],
+              [
+                "5",
+                "c40"
+              ],
+              [
+                "6",
+                "a77"
+              ]
+            ]
+          }
+        ],
+        "query": [
+          "SELECT hash, COUNT(*) AS copies",
+          "FROM ads",
+          "GROUP BY {{0}}",
+          "HAVING {{1}}",
+          "ORDER BY hash"
+        ],
+        "slots": [
+          {
+            "options": [
+              "hash",
+              "id"
+            ]
+          },
+          {
+            "options": [
+              "COUNT(*) >= 1",
+              "COUNT(*) > 1",
+              "COUNT(*) = 1"
+            ]
+          }
+        ],
+        "answer": [
+          0,
+          1
+        ],
+        "results": [
+          {
+            "picks": [
+              0,
+              0
+            ],
+            "columns": [
+              "hash",
+              "copies"
+            ],
+            "rows": [
+              [
+                "a77",
+                "3"
+              ],
+              [
+                "c40",
+                "2"
+              ],
+              [
+                "e19",
+                "1"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              1
+            ],
+            "columns": [
+              "hash",
+              "copies"
+            ],
+            "rows": [
+              [
+                "a77",
+                "3"
+              ],
+              [
+                "c40",
+                "2"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              0,
+              2
+            ],
+            "columns": [
+              "hash",
+              "copies"
+            ],
+            "rows": [
+              [
+                "e19",
+                "1"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              0
+            ],
+            "columns": [
+              "hash",
+              "copies"
+            ],
+            "rows": [
+              [
+                "a77",
+                "1"
+              ],
+              [
+                "a77",
+                "1"
+              ],
+              [
+                "a77",
+                "1"
+              ],
+              [
+                "c40",
+                "1"
+              ],
+              [
+                "c40",
+                "1"
+              ],
+              [
+                "e19",
+                "1"
+              ]
+            ]
+          },
+          {
+            "picks": [
+              1,
+              1
+            ],
+            "columns": [
+              "hash",
+              "copies"
+            ],
+            "rows": []
+          },
+          {
+            "picks": [
+              1,
+              2
+            ],
+            "columns": [
+              "hash",
+              "copies"
+            ],
+            "rows": [
+              [
+                "a77",
+                "1"
+              ],
+              [
+                "a77",
+                "1"
+              ],
+              [
+                "a77",
+                "1"
+              ],
+              [
+                "c40",
+                "1"
+              ],
+              [
+                "c40",
+                "1"
+              ],
+              [
+                "e19",
+                "1"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s30_0001",
+      "type": "systemDesign",
+      "unitId": "s30",
+      "concepts": [
+        "typeahead"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Debounce",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+        },
+        {
+          "label": "Elastic Docs: Search-as-you-type field type",
+          "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+        },
+        {
+          "label": "Ajit Singh: Search autocomplete system design",
+          "url": "https://singhajit.com/search-autocomplete-system-design/"
+        }
+      ],
+      "explanation": "The slow work happens once an hour. While someone types, the server reads one prepared row.",
+      "payload": {
+        "mode": "build",
+        "prompt": "The music app has 20 million songs. Finish the design for its suggestions.",
+        "facts": [
+          "An answer is needed in about 50 ms",
+          "Suggestions may be one hour old"
+        ],
+        "nodes": [
+          {
+            "id": "l",
+            "kind": "database",
+            "label": "Past searches"
+          },
+          {
+            "id": "s1",
+            "label": "Counts what is popular",
+            "accepted": [
+              "job"
+            ],
+            "ifWrong": "Nobody works out which songs are popular.",
+            "ifWrongBy": [
+              {
+                "component": "top",
+                "note": "It keeps the finished answers. Something has to calculate them first."
+              },
+              {
+                "component": "rep",
+                "note": "It holds songs. It does not count searches."
+              },
+              {
+                "component": "lb",
+                "note": "It spreads requests. It does not count anything."
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "Made in advance",
+            "accepted": [
+              "top"
+            ],
+            "ifWrong": "For each prefix, the server has to search 20 million songs.",
+            "ifWrongBy": [
+              {
+                "component": "job",
+                "note": "It calculates the lists. The server needs a place to read them from."
+              },
+              {
+                "component": "rep",
+                "note": "The server would still search and sort the matches for every pause."
+              },
+              {
+                "component": "lb",
+                "note": "It keeps no lists that the server could read."
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server"
+          },
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "App"
+          }
+        ],
+        "rows": [
+          [
+            "l"
+          ],
+          [
+            "s1"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "s"
+          ],
+          [
+            "p"
+          ]
+        ],
+        "links": [
+          {
+            "from": "l",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "p"
+          }
+        ],
+        "components": [
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "top",
+            "kind": "cache",
+            "label": "Top 3 per prefix"
+          },
+          {
+            "id": "rep",
+            "kind": "replica",
+            "label": "Copy of all songs"
+          },
+          {
+            "id": "job",
+            "kind": "worker",
+            "label": "Hourly job"
+          }
+        ],
+        "path": [
+          {
+            "node": "l",
+            "note": "3 million searches from last week"
+          },
+          {
+            "node": "s1",
+            "note": "Counts them for each prefix"
+          },
+          {
+            "node": "s2",
+            "note": "\"bea\": 3 titles, ready"
+          },
+          {
+            "node": "s",
+            "note": "Reads one row"
+          },
+          {
+            "node": "p",
+            "note": "Shows 3 suggestions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s30_0002",
+      "type": "systemDesign",
+      "unitId": "s30",
+      "concepts": [
+        "nearby-search"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Wikipedia: Geohash",
+          "url": "https://en.wikipedia.org/wiki/Geohash"
+        },
+        {
+          "label": "Redis Docs: GEOSEARCH",
+          "url": "https://redis.io/docs/latest/commands/geosearch/"
+        },
+        {
+          "label": "Redis Docs: Geospatial indexes",
+          "url": "https://redis.io/docs/latest/develop/data-types/geospatial/"
+        },
+        {
+          "label": "Movable Type Scripts: Geohash",
+          "url": "https://www.movable-type.co.uk/scripts/geohash.html"
+        }
+      ],
+      "explanation": "Ben stands near the border to B3. If the app looks only in his own cell, it sends him 300 m instead of 40 m.",
+      "payload": {
+        "mode": "find",
+        "prompt": "Ben stands in cell B2 and the app looks only there. Tap the cell with the bike that is really the nearest.",
+        "nodes": [
+          {
+            "id": "a",
+            "kind": "item",
+            "label": "A1",
+            "detail": "no bikes"
+          },
+          {
+            "id": "b",
+            "kind": "item",
+            "label": "A2",
+            "detail": "no bikes"
+          },
+          {
+            "id": "c",
+            "kind": "item",
+            "label": "A3",
+            "detail": "no bikes"
+          },
+          {
+            "id": "d",
+            "kind": "item",
+            "label": "B1",
+            "detail": "1 bike, 480 m away"
+          },
+          {
+            "id": "e",
+            "kind": "user",
+            "label": "B2",
+            "detail": "Ben. 1 bike, 300 m away"
+          },
+          {
+            "id": "f",
+            "kind": "item",
+            "label": "B3",
+            "detail": "1 bike, 40 m away"
+          }
+        ],
+        "rows": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            "d",
+            "e",
+            "f"
+          ]
+        ],
+        "links": [
+          {
+            "from": "e",
+            "to": "a"
+          },
+          {
+            "from": "e",
+            "to": "b"
+          },
+          {
+            "from": "e",
+            "to": "c"
+          },
+          {
+            "from": "e",
+            "to": "d"
+          },
+          {
+            "from": "e",
+            "to": "f"
+          }
+        ],
+        "answerNodeIds": [
+          "f"
+        ]
+      }
+    },
+    {
+      "id": "sd_s30_0003",
+      "type": "systemDesign",
+      "unitId": "s30",
+      "concepts": [
+        "near-duplicates"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+        }
+      ],
+      "explanation": "Ad A differs in 1 position, ad B in 2, and ad C in all 8. Only A is within the limit.",
+      "payload": {
+        "mode": "find",
+        "prompt": "A new ad has the fingerprint 11010010. The limit is 1 different position. Tap the ad that counts as almost the same.",
+        "nodes": [
+          {
+            "id": "n",
+            "kind": "item",
+            "label": "New ad",
+            "detail": "11010010"
+          },
+          {
+            "id": "a",
+            "kind": "item",
+            "label": "Ad A",
+            "detail": "11010110"
+          },
+          {
+            "id": "b",
+            "kind": "item",
+            "label": "Ad B",
+            "detail": "01011010"
+          },
+          {
+            "id": "c",
+            "kind": "item",
+            "label": "Ad C",
+            "detail": "00101101"
+          }
+        ],
+        "rows": [
+          [
+            "n"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "n",
+            "to": "a"
+          },
+          {
+            "from": "n",
+            "to": "b"
+          },
+          {
+            "from": "n",
+            "to": "c"
+          }
+        ],
+        "answerNodeIds": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "sd_s30_0004",
+      "type": "systemDesign",
+      "unitId": "s30",
+      "concepts": [
+        "polite-crawler"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Stanford IR Book: The URL frontier",
+          "url": "https://nlp.stanford.edu/IR-book/html/htmledition/the-url-frontier-1.html"
+        },
+        {
+          "label": "Stanford IR Book: Crawler architecture",
+          "url": "https://nlp.stanford.edu/IR-book/html/htmledition/crawler-architecture-1.html"
+        },
+        {
+          "label": "RFC 9309: Robots Exclusion Protocol",
+          "url": "https://www.rfc-editor.org/rfc/rfc9309.html"
+        }
+      ],
+      "explanation": "One queue per site sets the pace. The seen set stops repeats.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Finish the crawler for 2,000 library sites.",
+        "facts": [
+          "No page should be loaded twice",
+          "A site gets one request every 10 seconds at most"
+        ],
+        "nodes": [
+          {
+            "id": "s1",
+            "label": "Decides who is next",
+            "accepted": [
+              "per"
+            ],
+            "ifWrong": "The crawler does not know where to go next.",
+            "ifWrongBy": [
+              {
+                "component": "one",
+                "note": "300 links of one small library are next to each other. It gets 300 requests without a pause."
+              },
+              {
+                "component": "seen",
+                "note": "It knows what was found. It does not say whose turn it is."
+              },
+              {
+                "component": "lb",
+                "note": "It spreads requests over your servers. It sets no pause for each library."
+              }
+            ]
+          },
+          {
+            "id": "w",
+            "kind": "worker",
+            "label": "Crawler"
+          },
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Library websites"
+          },
+          {
+            "id": "s2",
+            "label": "Checks each new link",
+            "accepted": [
+              "seen"
+            ],
+            "ifWrong": "The same page is loaded each time another page links to it.",
+            "ifWrongBy": [
+              {
+                "component": "per",
+                "note": "It sets the order and the pauses. It does not notice repeats."
+              },
+              {
+                "component": "one",
+                "note": "It holds addresses to visit. The same address would be in it many times."
+              },
+              {
+                "component": "lb",
+                "note": "It does not remember which addresses were found before."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "s1"
+          ],
+          [
+            "w"
+          ],
+          [
+            "p",
+            "s2"
+          ]
+        ],
+        "links": [
+          {
+            "from": "s1",
+            "to": "w"
+          },
+          {
+            "from": "w",
+            "to": "p"
+          },
+          {
+            "from": "w",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "s1",
+            "dashed": true
+          }
+        ],
+        "components": [
+          {
+            "id": "seen",
+            "kind": "database",
+            "label": "Seen set"
+          },
+          {
+            "id": "lb",
+            "kind": "loadBalancer",
+            "label": "Load balancer"
+          },
+          {
+            "id": "one",
+            "kind": "item",
+            "label": "One list, no pauses"
+          },
+          {
+            "id": "per",
+            "kind": "queue",
+            "label": "One queue per site"
+          }
+        ],
+        "path": [
+          {
+            "node": "s1",
+            "note": "Library 12 has waited 10 s: its turn"
+          },
+          {
+            "node": "w",
+            "note": "Loads one page"
+          },
+          {
+            "node": "p",
+            "note": "Sends the page"
+          },
+          {
+            "node": "w",
+            "note": "Finds 8 links"
+          },
+          {
+            "node": "s2",
+            "note": "6 are known, 2 are new"
+          },
+          {
+            "node": "s1",
+            "note": "Puts the 2 in the queue of their site"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s30_0005",
+      "type": "systemDesign",
+      "unitId": "s30",
+      "concepts": [
+        "polite-crawler"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Stanford IR Book: Crawler architecture",
+          "url": "https://nlp.stanford.edu/IR-book/html/htmledition/crawler-architecture-1.html"
+        }
+      ],
+      "explanation": "The seen set was only in memory, so the crawler forgot every address. Keep it in a place that survives a restart.",
+      "payload": {
+        "mode": "find",
+        "prompt": "After a restart, the crawler loads pages it already had yesterday. Tap the box that caused this.",
+        "nodes": [
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "One queue per site",
+            "detail": "saved on disk"
+          },
+          {
+            "id": "w",
+            "kind": "worker",
+            "label": "Crawler",
+            "detail": "1 request per 10 s and site"
+          },
+          {
+            "id": "s",
+            "kind": "cache",
+            "label": "Seen set",
+            "detail": "in memory, empty after restart"
+          },
+          {
+            "id": "p",
+            "kind": "service",
+            "label": "Library websites"
+          }
+        ],
+        "rows": [
+          [
+            "q"
+          ],
+          [
+            "w"
+          ],
+          [
+            "s",
+            "p"
+          ]
+        ],
+        "links": [
+          {
+            "from": "q",
+            "to": "w"
+          },
+          {
+            "from": "w",
+            "to": "s"
+          },
+          {
+            "from": "w",
+            "to": "p"
+          },
+          {
+            "from": "s",
+            "to": "q",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "s"
+        ]
+      }
+    },
+    {
+      "id": "sd_s30_0006",
+      "type": "systemDesign",
+      "unitId": "s30",
+      "concepts": [
+        "bloom-filter"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Redis Docs: Bloom filter",
+          "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+        }
+      ],
+      "explanation": "Adding eva would have set all three positions to 1. Position 5 is 0, so eva was never added.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The name \"eva\" has the positions 2, 5, and 6. Tap the position that proves that eva was never added.",
+        "nodes": [
+          {
+            "id": "n",
+            "kind": "key",
+            "label": "eva"
+          },
+          {
+            "id": "a",
+            "kind": "item",
+            "label": "Position 2",
+            "detail": "value 1"
+          },
+          {
+            "id": "b",
+            "kind": "item",
+            "label": "Position 5",
+            "detail": "value 0"
+          },
+          {
+            "id": "c",
+            "kind": "item",
+            "label": "Position 6",
+            "detail": "value 1"
+          }
+        ],
+        "rows": [
+          [
+            "n"
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "links": [
+          {
+            "from": "n",
+            "to": "a"
+          },
+          {
+            "from": "n",
+            "to": "b"
+          },
+          {
+            "from": "n",
+            "to": "c"
+          }
+        ],
+        "answerNodeIds": [
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "sd_s30_0007",
+      "type": "systemDesign",
+      "unitId": "s30",
+      "concepts": [
+        "bloom-filter"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Redis Docs: Bloom filter",
+          "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+        }
+      ],
+      "explanation": "\"Probably\" needs a second look. The database has the exact answer.",
+      "payload": {
+        "mode": "trace",
+        "prompt": "A player types \"dan\". The filter says \"probably yes\", but the name is free. Tap the path of the check.",
+        "facts": [
+          "\"Certainly not\" needs no database lookup",
+          "\"Probably yes\" is checked in the database"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Game app"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server"
+          },
+          {
+            "id": "f",
+            "kind": "cache",
+            "label": "Bloom filter",
+            "detail": "all 3 positions are 1"
+          },
+          {
+            "id": "d",
+            "kind": "database",
+            "label": "Player names",
+            "detail": "no dan"
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s"
+          ],
+          [
+            "f",
+            "d"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "f"
+          },
+          {
+            "from": "s",
+            "to": "d"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "\"Is dan free?\""
+          },
+          {
+            "node": "s",
+            "note": "Asks the small filter first"
+          },
+          {
+            "node": "f",
+            "note": "Probably taken"
+          },
+          {
+            "node": "s",
+            "note": "Not certain, so it checks"
+          },
+          {
+            "node": "d",
+            "note": "There is no dan"
+          },
+          {
+            "node": "s",
+            "note": "The filter was wrong this time"
+          },
+          {
+            "node": "p",
+            "note": "\"dan is free\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s30_0008",
+      "type": "systemDesign",
+      "unitId": "s30",
+      "concepts": [
+        "nearby-search"
+      ],
+      "difficulty": 3,
+      "basedOn": [
+        {
+          "label": "Redis Docs: GEOSEARCH",
+          "url": "https://redis.io/docs/latest/commands/geosearch/"
+        },
+        {
+          "label": "MDN Glossary: Debounce",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+        },
+        {
+          "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+        }
+      ],
+      "explanation": "Both searches avoid looking at everything. One uses cells, the other uses prepared answers.",
+      "payload": {
+        "mode": "build",
+        "prompt": "Finish the two searches of the food finder.",
+        "facts": [
+          "\"Near me\" must not measure all 30,000 distances",
+          "Suggestions must appear while people type"
+        ],
+        "nodes": [
+          {
+            "id": "p",
+            "kind": "client",
+            "label": "Food app"
+          },
+          {
+            "id": "s",
+            "kind": "server",
+            "label": "Server"
+          },
+          {
+            "id": "s1",
+            "label": "For \"near me\"",
+            "accepted": [
+              "cell"
+            ],
+            "ifWrong": "The server measures 30,000 distances for every tap.",
+            "ifWrongBy": [
+              {
+                "component": "top",
+                "note": "It knows names by their first letters. It does not know where a place is."
+              },
+              {
+                "component": "seen",
+                "note": "It helps to collect pages. It says nothing about distance."
+              },
+              {
+                "component": "q",
+                "note": "A queue passes jobs on. The person wants an answer now."
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "label": "For the search box",
+            "accepted": [
+              "top"
+            ],
+            "ifWrong": "The server searches all names after each pause.",
+            "ifWrongBy": [
+              {
+                "component": "cell",
+                "note": "It knows where places are. It does not list names by their first letters."
+              },
+              {
+                "component": "seen",
+                "note": "It holds addresses of web pages, not suggestions for people."
+              },
+              {
+                "component": "q",
+                "note": "Suggestions that wait in a line arrive too late."
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "p"
+          ],
+          [
+            "s"
+          ],
+          [
+            "s1",
+            "s2"
+          ]
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s"
+          },
+          {
+            "from": "s",
+            "to": "s1"
+          },
+          {
+            "from": "s",
+            "to": "s2"
+          }
+        ],
+        "components": [
+          {
+            "id": "seen",
+            "kind": "item",
+            "label": "Set of seen pages"
+          },
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "Queue"
+          },
+          {
+            "id": "top",
+            "kind": "cache",
+            "label": "Top 3 per prefix"
+          },
+          {
+            "id": "cell",
+            "kind": "database",
+            "label": "Places by grid cell"
+          }
+        ],
+        "path": [
+          {
+            "node": "p",
+            "note": "Taps \"near me\""
+          },
+          {
+            "node": "s",
+            "note": "Finds the cell and its 8 neighbours"
+          },
+          {
+            "node": "s1",
+            "note": "Returns 70 places nearby"
+          },
+          {
+            "node": "s",
+            "note": "Sorts them by exact distance"
+          },
+          {
+            "node": "p",
+            "note": "Then types \"piz\""
+          },
+          {
+            "node": "s",
+            "note": "Needs suggestions"
+          },
+          {
+            "node": "s2",
+            "note": "One row, ready: 3 names"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sd_s30_0009",
+      "type": "systemDesign",
+      "unitId": "s30",
+      "concepts": [
+        "nearby-search"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Stanford IR Book: The URL frontier",
+          "url": "https://nlp.stanford.edu/IR-book/html/htmledition/the-url-frontier-1.html"
+        }
+      ],
+      "explanation": "The list has many pages of the same site in a row and no pauses. One queue per site with a pause keeps the load small.",
+      "payload": {
+        "mode": "find",
+        "prompt": "The app collects menus at night. The owner of Taverna Blu says that the website is down. Tap the box that needs a change.",
+        "nodes": [
+          {
+            "id": "q",
+            "kind": "queue",
+            "label": "One list for all sites",
+            "detail": "no pauses"
+          },
+          {
+            "id": "w",
+            "kind": "worker",
+            "label": "Crawler",
+            "detail": "pauses only if the list says so"
+          },
+          {
+            "id": "s",
+            "kind": "database",
+            "label": "Seen set",
+            "detail": "no page loaded twice"
+          },
+          {
+            "id": "t",
+            "kind": "service",
+            "label": "Taverna Blu",
+            "detail": "150 requests a second"
+          }
+        ],
+        "rows": [
+          [
+            "q"
+          ],
+          [
+            "w"
+          ],
+          [
+            "s",
+            "t"
+          ]
+        ],
+        "links": [
+          {
+            "from": "q",
+            "to": "w"
+          },
+          {
+            "from": "w",
+            "to": "s"
+          },
+          {
+            "from": "w",
+            "to": "t"
+          },
+          {
+            "from": "s",
+            "to": "q",
+            "dashed": true
+          }
+        ],
+        "answerNodeIds": [
+          "q"
+        ]
+      }
+    },
+    {
+      "id": "tc_s30_0001",
+      "type": "teachCard",
+      "unitId": "s30",
+      "concepts": [
+        "typeahead"
+      ],
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Debounce",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+        },
+        {
+          "label": "Elastic Docs: Search-as-you-type field type",
+          "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+        },
+        {
+          "label": "Ajit Singh: Search autocomplete system design",
+          "url": "https://singhajit.com/search-autocomplete-system-design/"
+        }
+      ],
+      "payload": {
+        "title": "Answers between two letters",
+        "body": "A music app shows 3 suggestions while people type a song title. A new letter can come 8 times a second. The suggestions have to be very fast, or they arrive too late.",
+        "steps": [
+          {
+            "text": "500 people search each second and type 8 letters each. Asking after every letter gives 4,000 requests a second. Asking only when they pause gives far fewer.",
+            "chart": {
+              "kind": "bar",
+              "title": "Requests per second",
+              "labels": [
+                "After every letter",
+                "After a pause"
+              ],
+              "series": [
+                {
+                  "values": [
+                    4000,
+                    1000
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "500 x 8 letters. With a pause rule: 500 x 2, if people pause twice."
+            }
+          },
+          {
+            "text": "Waiting for a short pause is called debounce. Each new letter starts the wait again, for example 200 ms. The app asks only when the wait is over.",
+            "sequence": {
+              "actors": [
+                "Person",
+                "App",
+                "Server"
+              ],
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "b"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "e, soon after b"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "a, soon after e"
+                },
+                {
+                  "from": 1,
+                  "to": 2,
+                  "text": "after 200 ms: \"bea\""
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "3 suggestions",
+                  "dashed": true
+                }
+              ]
+            }
+          },
+          {
+            "text": "The typed beginning is called a prefix. Do not search all songs for each prefix. Prepare the best 3 answers for common prefixes in advance.",
+            "table": {
+              "columns": [
+                "Prefix",
+                "Top 3, prepared"
+              ],
+              "rows": [
+                [
+                  "be",
+                  "beat it, be my baby, bella"
+                ],
+                [
+                  "bea",
+                  "beat it, beautiful, beast"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "A job counts what people searched for and rebuilds this table, for example every hour. While someone types, the server only looks up one row.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "p",
+                  "kind": "client",
+                  "label": "App"
+                },
+                {
+                  "id": "s",
+                  "kind": "server",
+                  "label": "Server"
+                },
+                {
+                  "id": "t",
+                  "kind": "cache",
+                  "label": "Ready answers"
+                },
+                {
+                  "id": "j",
+                  "kind": "worker",
+                  "label": "Hourly job"
+                },
+                {
+                  "id": "l",
+                  "kind": "database",
+                  "label": "Past searches"
+                }
+              ],
+              "rows": [
+                [
+                  "p"
+                ],
+                [
+                  "s"
+                ],
+                [
+                  "t"
+                ],
+                [
+                  "j"
+                ],
+                [
+                  "l"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "p",
+                  "to": "s"
+                },
+                {
+                  "from": "s",
+                  "to": "t"
+                },
+                {
+                  "from": "j",
+                  "to": "t"
+                },
+                {
+                  "from": "l",
+                  "to": "j"
+                }
+              ],
+              "active": [
+                "t"
+              ]
+            }
+          },
+          {
+            "text": "One more risk: replies can arrive in the wrong order. The app must ignore a reply for \"be\" when the box already says \"bea\"."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s30_0002",
+      "type": "teachCard",
+      "unitId": "s30",
+      "concepts": [
+        "nearby-search"
+      ],
+      "basedOn": [
+        {
+          "label": "Wikipedia: Geohash",
+          "url": "https://en.wikipedia.org/wiki/Geohash"
+        },
+        {
+          "label": "Redis Docs: GEOSEARCH",
+          "url": "https://redis.io/docs/latest/commands/geosearch/"
+        },
+        {
+          "label": "Redis Docs: Geospatial indexes",
+          "url": "https://redis.io/docs/latest/develop/data-types/geospatial/"
+        },
+        {
+          "label": "Movable Type Scripts: Geohash",
+          "url": "https://www.movable-type.co.uk/scripts/geohash.html"
+        }
+      ],
+      "payload": {
+        "title": "Look in the right squares",
+        "body": "A bike rental app has 100,000 bikes in one city. Ben wants a bike within 500 m. Calculating the distance to all 100,000 bikes for every person is a waste.",
+        "steps": [
+          {
+            "text": "Divide the city into squares of 500 m, called cells. Store for each bike in which cell it stands. Then look only at the cells around Ben.",
+            "chart": {
+              "kind": "bar",
+              "title": "Bikes to check for one search",
+              "labels": [
+                "All bikes",
+                "9 cells"
+              ],
+              "series": [
+                {
+                  "values": [
+                    100000,
+                    360
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "100,000 bikes spread evenly over 2,500 cells are 40 per cell. 9 x 40 = 360."
+            }
+          },
+          {
+            "text": "Ben's own cell is not enough. He may stand at its edge, with the nearest bike just across the border. A cell is as wide as the search distance, so his cell and the 8 around it are enough.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "item",
+                  "label": "A1"
+                },
+                {
+                  "id": "b",
+                  "kind": "item",
+                  "label": "A2"
+                },
+                {
+                  "id": "c",
+                  "kind": "item",
+                  "label": "A3"
+                },
+                {
+                  "id": "d",
+                  "kind": "item",
+                  "label": "B1"
+                },
+                {
+                  "id": "e",
+                  "kind": "user",
+                  "label": "B2",
+                  "detail": "Ben is here"
+                },
+                {
+                  "id": "f",
+                  "kind": "item",
+                  "label": "B3"
+                },
+                {
+                  "id": "g",
+                  "kind": "item",
+                  "label": "C1"
+                },
+                {
+                  "id": "h",
+                  "kind": "item",
+                  "label": "C2"
+                },
+                {
+                  "id": "i",
+                  "kind": "item",
+                  "label": "C3"
+                }
+              ],
+              "rows": [
+                [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                [
+                  "d",
+                  "e",
+                  "f"
+                ],
+                [
+                  "g",
+                  "h",
+                  "i"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "e",
+                  "to": "a"
+                },
+                {
+                  "from": "e",
+                  "to": "b"
+                },
+                {
+                  "from": "e",
+                  "to": "c"
+                },
+                {
+                  "from": "e",
+                  "to": "d"
+                },
+                {
+                  "from": "e",
+                  "to": "f"
+                },
+                {
+                  "from": "e",
+                  "to": "g"
+                },
+                {
+                  "from": "e",
+                  "to": "h"
+                },
+                {
+                  "from": "e",
+                  "to": "i"
+                }
+              ]
+            }
+          },
+          {
+            "text": "The cells are only a rough first step. Next, calculate the exact distance for the bikes found, remove those too far away, and sort the rest.",
+            "flow": {
+              "items": [
+                "9 cells",
+                "360 bikes",
+                "Exact distance",
+                "Nearest first"
+              ],
+              "active": 2
+            }
+          },
+          {
+            "text": "A geohash is a common way to name cells with a short text. A longer text means a smaller cell. Places with the same long beginning are close together.",
+            "table": {
+              "columns": [
+                "Geohash length",
+                "Error up to about"
+              ],
+              "rows": [
+                [
+                  "5",
+                  "2.4 km"
+                ],
+                [
+                  "6",
+                  "0.6 km"
+                ],
+                [
+                  "7",
+                  "76 m"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "The reverse is not true: two places on both sides of a cell border can be close and still have different beginnings. That is why the neighbour cells matter for geohashes too."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s30_0003",
+      "type": "teachCard",
+      "unitId": "s30",
+      "concepts": [
+        "near-duplicates"
+      ],
+      "basedOn": [
+        {
+          "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+        }
+      ],
+      "payload": {
+        "title": "Copies and almost copies",
+        "body": "A site for flat ads gets the same ad again and again. Some copies are exact, others have one word changed. People should see each flat once.",
+        "steps": [
+          {
+            "text": "Comparing each ad with all the others takes far too long. So make a short value from each ad, and look that value up.",
+            "chart": {
+              "kind": "bar",
+              "title": "Work for 1,000 ads",
+              "labels": [
+                "Compare all pairs",
+                "Look up one value each"
+              ],
+              "series": [
+                {
+                  "values": [
+                    499500,
+                    1000
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "1,000 x 999 / 2 pairs, or one lookup for each ad."
+            }
+          },
+          {
+            "text": "For exact copies, use a normal hash: a short value calculated from the content. The same text gives the same hash. But one extra \"!\" changes the whole hash.",
+            "table": {
+              "columns": [
+                "Text",
+                "Hash (first 8 digits)"
+              ],
+              "rows": [
+                [
+                  "Sunny flat, 2 rooms, near the park",
+                  "630aea30"
+                ],
+                [
+                  "Sunny flat, 2 rooms, near the park!",
+                  "506290b5"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "For almost copies, use a similarity fingerprint. Similar texts usually get similar fingerprints. Count the positions that differ: this is much faster than comparing whole texts.",
+            "table": {
+              "columns": [
+                "Ad",
+                "Fingerprint",
+                "Differs from A"
+              ],
+              "rows": [
+                [
+                  "A",
+                  "10110010",
+                  "0"
+                ],
+                [
+                  "A, one word new",
+                  "10110011",
+                  "1"
+                ],
+                [
+                  "B, other flat",
+                  "01011100",
+                  "6"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "Choose a limit. Up to the limit, two ads count as almost the same. For 8 billion web pages, Google researchers found 3 of 64 positions a reasonable limit.",
+            "flow": {
+              "items": [
+                "New ad",
+                "Fingerprint",
+                "Count differences",
+                "Up to 3: same"
+              ],
+              "active": 3
+            }
+          },
+          {
+            "text": "No limit is perfect. Too high, and two different flats become one; too low, and copies slip through. Test the limit with real examples, and let a person check before anything is deleted."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s30_0004",
+      "type": "teachCard",
+      "unitId": "s30",
+      "concepts": [
+        "polite-crawler"
+      ],
+      "basedOn": [
+        {
+          "label": "Stanford IR Book: The URL frontier",
+          "url": "https://nlp.stanford.edu/IR-book/html/htmledition/the-url-frontier-1.html"
+        },
+        {
+          "label": "Stanford IR Book: Crawler architecture",
+          "url": "https://nlp.stanford.edu/IR-book/html/htmledition/crawler-architecture-1.html"
+        },
+        {
+          "label": "RFC 9309: Robots Exclusion Protocol",
+          "url": "https://www.rfc-editor.org/rfc/rfc9309.html"
+        }
+      ],
+      "payload": {
+        "title": "A crawler with good manners",
+        "body": "You build a search for the opening hours of 2,000 libraries. A crawler is a program that visits websites and collects pages. It must not overload the small sites it visits.",
+        "steps": [
+          {
+            "text": "The crawler works in a loop. It takes an address from a queue, loads the page, and finds links to other pages. New links go into the queue.",
+            "flow": {
+              "items": [
+                "Take an address",
+                "Load the page",
+                "Find links",
+                "Add new links"
+              ],
+              "loop": true
+            }
+          },
+          {
+            "text": "Pages link to each other, so the same address comes up again and again. The seen set is a list of all addresses already found. Only addresses that are not in it join the queue.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "q",
+                  "kind": "queue",
+                  "label": "Addresses to visit"
+                },
+                {
+                  "id": "w",
+                  "kind": "worker",
+                  "label": "Crawler"
+                },
+                {
+                  "id": "s",
+                  "kind": "database",
+                  "label": "Seen set",
+                  "detail": "41,000 addresses"
+                },
+                {
+                  "id": "p",
+                  "kind": "service",
+                  "label": "Library website"
+                }
+              ],
+              "rows": [
+                [
+                  "q"
+                ],
+                [
+                  "w"
+                ],
+                [
+                  "p",
+                  "s"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "q",
+                  "to": "w"
+                },
+                {
+                  "from": "w",
+                  "to": "p"
+                },
+                {
+                  "from": "w",
+                  "to": "s"
+                },
+                {
+                  "from": "w",
+                  "to": "q",
+                  "dashed": true
+                }
+              ],
+              "active": [
+                "s"
+              ]
+            }
+          },
+          {
+            "text": "Many sites have a file called robots.txt that says which paths crawlers should leave alone. It is a request, not a lock. If a server error stops you from reading it, stay away for now.",
+            "code": [
+              "# library.example/robots.txt",
+              "User-agent: *",
+              "Disallow: /search",
+              "Disallow: /account"
+            ]
+          },
+          {
+            "text": "Wait between two requests to the same site, and visit many sites side by side. Each site gets little traffic, and the work is still done quickly.",
+            "chart": {
+              "kind": "bar",
+              "title": "Hours for 1 million pages",
+              "unit": "hours",
+              "labels": [
+                "One site after another",
+                "2,000 sites side by side"
+              ],
+              "series": [
+                {
+                  "values": [
+                    2778,
+                    1.4
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "500 pages per site, 10 s per page: 1,000,000 x 10 s, or 500 x 10 s."
+            }
+          },
+          {
+            "text": "Some sites create pages without end, such as a calendar with a link to the next month. So set a limit of pages per site."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s30_0005",
+      "type": "teachCard",
+      "unitId": "s30",
+      "concepts": [
+        "bloom-filter"
+      ],
+      "basedOn": [
+        {
+          "label": "Redis Docs: Bloom filter",
+          "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+        }
+      ],
+      "payload": {
+        "title": "A small filter in front",
+        "body": "A game has 100 million player names. While people type a new name, the app says if it is taken. Most tries are free names, and each one costs a database lookup.",
+        "steps": [
+          {
+            "text": "A bloom filter answers \"is it in the set?\" with very little memory. It does not store the names. Its two answers are \"certainly not\" and \"probably yes\".",
+            "chart": {
+              "kind": "bar",
+              "title": "Memory for 100 million names",
+              "unit": "MB",
+              "labels": [
+                "The names",
+                "Bloom filter, 1% wrong"
+              ],
+              "series": [
+                {
+                  "values": [
+                    1200,
+                    120
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "12 bytes per name on average, or 9.585 bits per name in the filter."
+            }
+          },
+          {
+            "text": "It is a row of zeros and ones. To add a name, a few hash functions (calculations that turn text into a number) each pick a position. Those positions are set to 1.",
+            "table": {
+              "columns": [
+                "Name",
+                "Positions"
+              ],
+              "rows": [
+                [
+                  "mia",
+                  "1, 4, 6"
+                ],
+                [
+                  "leo",
+                  "2, 4, 7"
+                ]
+              ]
+            }
+          },
+          {
+            "text": "To check a name, look at its positions. If one of them is 0, the name was never added. If all are 1, it was probably added.",
+            "table": {
+              "columns": [
+                "Check",
+                "Positions",
+                "Values",
+                "Answer"
+              ],
+              "rows": [
+                [
+                  "zoe",
+                  "1, 3, 7",
+                  "1, 0, 1",
+                  "certainly not"
+                ],
+                [
+                  "dan",
+                  "2, 6, 7",
+                  "1, 1, 1",
+                  "probably yes"
+                ]
+              ]
+            },
+            "highlight": [
+              1
+            ]
+          },
+          {
+            "text": "But dan was never added! Mia and Leo happened to set the same positions. This wrong \"yes\" is called a false positive, and more bits per name make it rarer.",
+            "chart": {
+              "kind": "bar",
+              "title": "Bits per name for a wrong \"yes\" rate",
+              "unit": "bits",
+              "labels": [
+                "1%",
+                "0.1%",
+                "0.01%"
+              ],
+              "series": [
+                {
+                  "values": [
+                    9.585,
+                    14.378,
+                    19.17
+                  ]
+                }
+              ],
+              "basis": "source",
+              "source": {
+                "label": "Redis Docs: Bloom filter",
+                "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+              }
+            }
+          },
+          {
+            "text": "So \"certainly not\" needs no lookup, and after \"probably yes\" you ask the database. You cannot remove a name from a simple filter, because other names may share its positions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_s30_0006",
+      "type": "teachCard",
+      "unitId": "s30",
+      "concepts": [
+        "nearby-search"
+      ],
+      "basedOn": [
+        {
+          "label": "Redis Docs: GEOSEARCH",
+          "url": "https://redis.io/docs/latest/commands/geosearch/"
+        },
+        {
+          "label": "MDN Glossary: Debounce",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+        },
+        {
+          "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+        }
+      ],
+      "payload": {
+        "title": "A food finder for one city",
+        "body": "An app lists 30,000 places to eat. People type a name or tap \"near me\". The data comes from restaurant websites, and some places appear twice."
+      }
+    },
+    {
+      "id": "ttl_s30_0001",
+      "type": "tapTheLine",
+      "unitId": "s30",
+      "concepts": [
+        "typeahead"
+      ],
+      "difficulty": 2,
+      "language": "javascript",
+      "basedOn": [
+        {
+          "label": "MDN Glossary: Debounce",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+        },
+        {
+          "label": "Elastic Docs: Search-as-you-type field type",
+          "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/search-as-you-type"
+        },
+        {
+          "label": "Ajit Singh: Search autocomplete system design",
+          "url": "https://singhajit.com/search-autocomplete-system-design/"
+        }
+      ],
+      "explanation": "While the app waited, the text in the box may have changed. Then this reply is for an old text and is thrown away.",
+      "payload": {
+        "prompt": "Old replies sometimes replace the right suggestions. Tap the line that prevents this.",
+        "code": [
+          "async function suggest(text) {",
+          "  const list = await ask(text);",
+          "  if (text !== box.value) return;",
+          "  show(list);",
+          "}"
+        ],
+        "answerLines": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "ttp_s30_0001",
+      "type": "tapThePart",
+      "unitId": "s30",
+      "concepts": [
+        "near-duplicates"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "Google Research: Detecting Near-Duplicates for Web Crawling",
+          "url": "https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/33026.pdf"
+        }
+      ],
+      "explanation": "An exact hash answers one question: are the bytes the same? A new headline or a new size changes the bytes.",
+      "payload": {
+        "prompt": "Tap the cases where a normal, exact hash is enough.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "The same photo file was uploaded twice",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "A news text was copied, with a new headline",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "Two backups have to be exactly equal",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "A photo was saved again in a smaller size",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s1",
+          "s3"
+        ],
+        "allowsMultiple": true
+      }
+    },
+    {
+      "id": "ttp_s30_0002",
+      "type": "tapThePart",
+      "unitId": "s30",
+      "concepts": [
+        "polite-crawler"
+      ],
+      "difficulty": 2,
+      "basedOn": [
+        {
+          "label": "RFC 9309: Robots Exclusion Protocol",
+          "url": "https://www.rfc-editor.org/rfc/rfc9309.html"
+        }
+      ],
+      "explanation": "Each rule covers every path that starts with it. /hours and /branches/north start with neither rule.",
+      "payload": {
+        "prompt": "robots.txt says: User-agent: *, Disallow: /search, Disallow: /account. Tap the pages your crawler may collect.",
+        "spans": [
+          {
+            "id": "s1",
+            "text": "/hours",
+            "role": "user"
+          },
+          {
+            "id": "s2",
+            "text": "/search?q=maps",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s3",
+            "text": "/branches/north",
+            "role": "user",
+            "break": true
+          },
+          {
+            "id": "s4",
+            "text": "/account/login",
+            "role": "user",
+            "break": true
+          }
+        ],
+        "answerSpanIds": [
+          "s1",
+          "s3"
+        ],
+        "allowsMultiple": true
+      }
+    }
+  ]
+}

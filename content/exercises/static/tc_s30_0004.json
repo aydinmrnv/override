@@ -1,0 +1,136 @@
+{
+  "id": "tc_s30_0004",
+  "type": "teachCard",
+  "unitId": "s30",
+  "concepts": [
+    "polite-crawler"
+  ],
+  "basedOn": [
+    {
+      "label": "Stanford IR Book: The URL frontier",
+      "url": "https://nlp.stanford.edu/IR-book/html/htmledition/the-url-frontier-1.html"
+    },
+    {
+      "label": "Stanford IR Book: Crawler architecture",
+      "url": "https://nlp.stanford.edu/IR-book/html/htmledition/crawler-architecture-1.html"
+    },
+    {
+      "label": "RFC 9309: Robots Exclusion Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc9309.html"
+    }
+  ],
+  "payload": {
+    "title": "A crawler with good manners",
+    "body": "You build a search for the opening hours of 2,000 libraries. A crawler is a program that visits websites and collects pages. It must not overload the small sites it visits.",
+    "steps": [
+      {
+        "text": "The crawler works in a loop. It takes an address from a queue, loads the page, and finds links to other pages. New links go into the queue.",
+        "flow": {
+          "items": [
+            "Take an address",
+            "Load the page",
+            "Find links",
+            "Add new links"
+          ],
+          "loop": true
+        }
+      },
+      {
+        "text": "Pages link to each other, so the same address comes up again and again. The seen set is a list of all addresses already found. Only addresses that are not in it join the queue.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "Addresses to visit"
+            },
+            {
+              "id": "w",
+              "kind": "worker",
+              "label": "Crawler"
+            },
+            {
+              "id": "s",
+              "kind": "database",
+              "label": "Seen set",
+              "detail": "41,000 addresses"
+            },
+            {
+              "id": "p",
+              "kind": "service",
+              "label": "Library website"
+            }
+          ],
+          "rows": [
+            [
+              "q"
+            ],
+            [
+              "w"
+            ],
+            [
+              "p",
+              "s"
+            ]
+          ],
+          "links": [
+            {
+              "from": "q",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "p"
+            },
+            {
+              "from": "w",
+              "to": "s"
+            },
+            {
+              "from": "w",
+              "to": "q",
+              "dashed": true
+            }
+          ],
+          "active": [
+            "s"
+          ]
+        }
+      },
+      {
+        "text": "Many sites have a file called robots.txt that says which paths crawlers should leave alone. It is a request, not a lock. If a server error stops you from reading it, stay away for now.",
+        "code": [
+          "# library.example/robots.txt",
+          "User-agent: *",
+          "Disallow: /search",
+          "Disallow: /account"
+        ]
+      },
+      {
+        "text": "Wait between two requests to the same site, and visit many sites side by side. Each site gets little traffic, and the work is still done quickly.",
+        "chart": {
+          "kind": "bar",
+          "title": "Hours for 1 million pages",
+          "unit": "hours",
+          "labels": [
+            "One site after another",
+            "2,000 sites side by side"
+          ],
+          "series": [
+            {
+              "values": [
+                2778,
+                1.4
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "500 pages per site, 10 s per page: 1,000,000 x 10 s, or 500 x 10 s."
+        }
+      },
+      {
+        "text": "Some sites create pages without end, such as a calendar with a link to the next month. So set a limit of pages per site."
+      }
+    ]
+  }
+}

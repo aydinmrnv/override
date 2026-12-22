@@ -1,0 +1,77 @@
+{
+  "id": "sd_s37_0006",
+  "type": "systemDesign",
+  "unitId": "s37",
+  "concepts": [
+    "api-speed"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Chrome DevTools: Network features reference",
+      "url": "https://developer.chrome.com/docs/devtools/network/reference"
+    }
+  ],
+  "explanation": "The answer is huge, so send fewer or smaller fields first. Faster server code would save at most 110 ms.",
+  "payload": {
+    "mode": "find",
+    "prompt": "A train app shows a map of stations. It opens slowly. These are the parts of its one call. Tap the part to work on.",
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "App",
+        "detail": "tapped at 0 ms"
+      },
+      {
+        "id": "c",
+        "kind": "gateway",
+        "label": "Connect",
+        "detail": "50 ms"
+      },
+      {
+        "id": "w",
+        "kind": "server",
+        "label": "Wait for the server",
+        "detail": "110 ms"
+      },
+      {
+        "id": "d",
+        "kind": "file",
+        "label": "Download",
+        "detail": "2,900 ms, 3.1 MB"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "c"
+      ],
+      [
+        "w"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "d"
+    ]
+  }
+}

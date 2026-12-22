@@ -1,0 +1,172 @@
+{
+  "id": "sd_s49_0008",
+  "type": "systemDesign",
+  "unitId": "s49",
+  "concepts": [
+    "graded-response"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "OWASP: Bot Management and Anti-Automation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet"
+    },
+    {
+      "label": "The Santa Clara Principles on content moderation",
+      "url": "https://santaclaraprinciples.org/"
+    }
+  ],
+  "explanation": "At night, a mild limit works by itself. In the morning, a person corrects what it got wrong.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Now finish the setup for the next night.",
+    "facts": [
+      "The program is sometimes wrong",
+      "Nobody from the team is awake at 03:00"
+    ],
+    "nodes": [
+      {
+        "id": "n",
+        "kind": "client",
+        "label": "New account"
+      },
+      {
+        "id": "s1",
+        "label": "For every new account",
+        "accepted": [
+          "slow"
+        ],
+        "ifWrong": "The next 1,200 links arrive while you sleep.",
+        "ifWrongBy": [
+          {
+            "component": "rev",
+            "note": "A queue waits for people. At 03:00 nobody is there to stop the flood."
+          },
+          {
+            "component": "ban",
+            "note": "New runners cannot join the talk."
+          },
+          {
+            "component": "del",
+            "note": "It acts after members have seen and reported the spam."
+          }
+        ]
+      },
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Members"
+      },
+      {
+        "id": "s2",
+        "label": "For hidden posts",
+        "accepted": [
+          "rev"
+        ],
+        "ifWrong": "Mistakes stay hidden, and nobody hears about them.",
+        "ifWrongBy": [
+          {
+            "component": "slow",
+            "note": "It limits new posts. It does not look at mistakes."
+          },
+          {
+            "component": "ban",
+            "note": "Ria is locked out instead of helped."
+          },
+          {
+            "component": "del",
+            "note": "Any group can now remove a post by reporting it."
+          }
+        ]
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Chat room"
+      }
+    ],
+    "rows": [
+      [
+        "n",
+        "r"
+      ],
+      [
+        "s1",
+        "s2"
+      ],
+      [
+        "c"
+      ]
+    ],
+    "links": [
+      {
+        "from": "n",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "c"
+      },
+      {
+        "from": "r",
+        "to": "s2"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "c"
+      }
+    ],
+    "components": [
+      {
+        "id": "del",
+        "kind": "tool",
+        "label": "Delete reported posts"
+      },
+      {
+        "id": "ban",
+        "kind": "gateway",
+        "label": "Block new accounts"
+      },
+      {
+        "id": "slow",
+        "kind": "gateway",
+        "label": "No links, 10 posts/hour"
+      },
+      {
+        "id": "rev",
+        "kind": "queue",
+        "label": "Review and appeals"
+      }
+    ],
+    "path": [
+      {
+        "node": "n",
+        "note": "Posts a link at 03:00"
+      },
+      {
+        "node": "s1",
+        "note": "New account: held back"
+      },
+      {
+        "node": "s2",
+        "note": "Waits for the morning"
+      },
+      {
+        "node": "c",
+        "note": "Quiet night"
+      },
+      {
+        "node": "s2",
+        "note": "08:00: a person sees a race map"
+      },
+      {
+        "node": "c",
+        "note": "The map appears"
+      }
+    ]
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "id": "sd_s30_0004",
+  "type": "systemDesign",
+  "unitId": "s30",
+  "concepts": [
+    "polite-crawler"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Stanford IR Book: The URL frontier",
+      "url": "https://nlp.stanford.edu/IR-book/html/htmledition/the-url-frontier-1.html"
+    },
+    {
+      "label": "Stanford IR Book: Crawler architecture",
+      "url": "https://nlp.stanford.edu/IR-book/html/htmledition/crawler-architecture-1.html"
+    },
+    {
+      "label": "RFC 9309: Robots Exclusion Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc9309.html"
+    }
+  ],
+  "explanation": "One queue per site sets the pace. The seen set stops repeats.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Finish the crawler for 2,000 library sites.",
+    "facts": [
+      "No page should be loaded twice",
+      "A site gets one request every 10 seconds at most"
+    ],
+    "nodes": [
+      {
+        "id": "s1",
+        "label": "Decides who is next",
+        "accepted": [
+          "per"
+        ],
+        "ifWrong": "The crawler does not know where to go next.",
+        "ifWrongBy": [
+          {
+            "component": "one",
+            "note": "300 links of one small library are next to each other. It gets 300 requests without a pause."
+          },
+          {
+            "component": "seen",
+            "note": "It knows what was found. It does not say whose turn it is."
+          },
+          {
+            "component": "lb",
+            "note": "It spreads requests over your servers. It sets no pause for each library."
+          }
+        ]
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Crawler"
+      },
+      {
+        "id": "p",
+        "kind": "service",
+        "label": "Library websites"
+      },
+      {
+        "id": "s2",
+        "label": "Checks each new link",
+        "accepted": [
+          "seen"
+        ],
+        "ifWrong": "The same page is loaded each time another page links to it.",
+        "ifWrongBy": [
+          {
+            "component": "per",
+            "note": "It sets the order and the pauses. It does not notice repeats."
+          },
+          {
+            "component": "one",
+            "note": "It holds addresses to visit. The same address would be in it many times."
+          },
+          {
+            "component": "lb",
+            "note": "It does not remember which addresses were found before."
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "s1"
+      ],
+      [
+        "w"
+      ],
+      [
+        "p",
+        "s2"
+      ]
+    ],
+    "links": [
+      {
+        "from": "s1",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "p"
+      },
+      {
+        "from": "w",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "s1",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "seen",
+        "kind": "database",
+        "label": "Seen set"
+      },
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "one",
+        "kind": "item",
+        "label": "One list, no pauses"
+      },
+      {
+        "id": "per",
+        "kind": "queue",
+        "label": "One queue per site"
+      }
+    ],
+    "path": [
+      {
+        "node": "s1",
+        "note": "Library 12 has waited 10 s: its turn"
+      },
+      {
+        "node": "w",
+        "note": "Loads one page"
+      },
+      {
+        "node": "p",
+        "note": "Sends the page"
+      },
+      {
+        "node": "w",
+        "note": "Finds 8 links"
+      },
+      {
+        "node": "s2",
+        "note": "6 are known, 2 are new"
+      },
+      {
+        "node": "s1",
+        "note": "Puts the 2 in the queue of their site"
+      }
+    ]
+  }
+}

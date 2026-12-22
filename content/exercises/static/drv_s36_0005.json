@@ -1,0 +1,77 @@
+{
+  "id": "drv_s36_0005",
+  "type": "driveAgent",
+  "unitId": "s36",
+  "concepts": [
+    "reconnect"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+    },
+    {
+      "label": "HTML Standard: Server-sent events",
+      "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+    }
+  ],
+  "explanation": "Return slowly and at random times, then ask for what you missed.",
+  "payload": {
+    "task": "The airport server was down for one minute. Now it will not come back up.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "14:02:00 server started\n14:02:01 10,000 connections in 1 second\n14:02:03 server crashed"
+          },
+          {
+            "kind": "says",
+            "text": "It restarts and crashes again, every time."
+          }
+        ],
+        "question": "What do you change in the screens?",
+        "choices": [
+          {
+            "text": "Stop after one try, to protect the server.",
+            "reply": "The server is up again, and 10,000 screens stay dark until someone visits them."
+          },
+          {
+            "text": "Try again much faster, until one of the tries works.",
+            "reply": "More tries in the same second. The server crashes sooner."
+          },
+          {
+            "text": "Wait longer after each try, plus a random part.",
+            "reply": "The screens return a few at a time, and the server stays up."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "All screens are back. But some show gate changes from before the crash. They missed event 42."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Let each screen send its last event number.",
+            "reply": "The server sends event 42 and everything after it."
+          },
+          {
+            "text": "Send every event three times.",
+            "reply": "All three copies are sent while the screen is offline."
+          },
+          {
+            "text": "Tell the staff to restart those screens.",
+            "reply": "It works today. After the next break, the staff walk again."
+          }
+        ],
+        "answerIndex": 0,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

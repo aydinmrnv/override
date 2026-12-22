@@ -1,0 +1,73 @@
+{
+  "id": "sd_s34_0002",
+  "type": "systemDesign",
+  "unitId": "s34",
+  "concepts": [
+    "connection-pool"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Connection settings",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+    }
+  ],
+  "explanation": "The email jobs hold 12 x 5 = 60 connections, the website 4 x 10 = 40, and the reports 8. A small pool counts many times if there are many copies.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The database is at its limit. Tap the program that uses the most connections.",
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "server",
+        "label": "Website",
+        "detail": "4 copies, pool of 10"
+      },
+      {
+        "id": "j",
+        "kind": "worker",
+        "label": "Email jobs",
+        "detail": "12 copies, pool of 5"
+      },
+      {
+        "id": "r",
+        "kind": "service",
+        "label": "Reports",
+        "detail": "1 copy, pool of 8"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Database",
+        "detail": "108 open"
+      }
+    ],
+    "rows": [
+      [
+        "w",
+        "j",
+        "r"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "d"
+      },
+      {
+        "from": "j",
+        "to": "d"
+      },
+      {
+        "from": "r",
+        "to": "d"
+      }
+    ],
+    "answerNodeIds": [
+      "j"
+    ]
+  }
+}

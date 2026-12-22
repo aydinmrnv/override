@@ -1,0 +1,152 @@
+{
+  "id": "sd_s55_0002",
+  "type": "systemDesign",
+  "unitId": "s55",
+  "concepts": [
+    "ai-defaults"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "arXiv: LLMs' Preferences for Libraries and Programming Languages",
+      "url": "https://arxiv.org/html/2503.17181v2"
+    },
+    {
+      "label": "MDN: Offline and background operation",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation"
+    }
+  ],
+  "explanation": "The missing signal decides this design. No list of popular tools could tell you that.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Choose the parts for the bus tour app.",
+    "facts": [
+      "Drivers have no signal in the mountains",
+      "The office must see finished tours in the evening"
+    ],
+    "nodes": [
+      {
+        "id": "d",
+        "kind": "client",
+        "label": "Driver's tablet"
+      },
+      {
+        "id": "s1",
+        "label": "During the tour",
+        "accepted": [
+          "loc"
+        ],
+        "ifWrong": "The driver needs a place for the notes on the road.",
+        "ifWrongBy": [
+          {
+            "component": "web",
+            "note": "This website runs in the office. Without a signal, the tablet cannot reach it or save anything there."
+          },
+          {
+            "component": "sync",
+            "note": "It sends saved notes. First, something has to save them."
+          },
+          {
+            "component": "mail",
+            "note": "Without a signal, no email goes out."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Back in the garage",
+        "accepted": [
+          "sync"
+        ],
+        "ifWrong": "The notes stay on the tablet, and the office sees nothing.",
+        "ifWrongBy": [
+          {
+            "component": "loc",
+            "note": "They are already saved on the tablet. The office cannot look into it."
+          },
+          {
+            "component": "web",
+            "note": "A page shows what the office has. The notes have not arrived there yet."
+          },
+          {
+            "component": "mail",
+            "note": "The office wants the tours in its database, not hundreds of emails."
+          }
+        ]
+      },
+      {
+        "id": "o",
+        "kind": "database",
+        "label": "Office database"
+      }
+    ],
+    "rows": [
+      [
+        "d"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "o"
+      ]
+    ],
+    "links": [
+      {
+        "from": "d",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "o"
+      }
+    ],
+    "components": [
+      {
+        "id": "mail",
+        "kind": "service",
+        "label": "Email every minute"
+      },
+      {
+        "id": "web",
+        "kind": "server",
+        "label": "Website of the office"
+      },
+      {
+        "id": "sync",
+        "kind": "worker",
+        "label": "Sends when online"
+      },
+      {
+        "id": "loc",
+        "kind": "storage",
+        "label": "Data on the tablet"
+      }
+    ],
+    "path": [
+      {
+        "node": "d",
+        "note": "Finishes a stop"
+      },
+      {
+        "node": "s1",
+        "note": "Saves it without a signal"
+      },
+      {
+        "node": "s2",
+        "note": "The tablet is online again and sends"
+      },
+      {
+        "node": "o",
+        "note": "Has all the tours of the day"
+      }
+    ]
+  }
+}

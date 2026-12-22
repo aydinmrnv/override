@@ -1,0 +1,137 @@
+{
+  "id": "tc_s49_0004",
+  "type": "teachCard",
+  "unitId": "s49",
+  "concepts": [
+    "graded-response"
+  ],
+  "basedOn": [
+    {
+      "label": "OWASP: Bot Management and Anti-Automation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet"
+    },
+    {
+      "label": "OWASP: Credential Stuffing Prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "label": "Google Docs: reCAPTCHA v3",
+      "url": "https://developers.google.com/recaptcha/docs/v3"
+    },
+    {
+      "label": "W3C: Inaccessibility of CAPTCHA",
+      "url": "https://www.w3.org/TR/turingtest/"
+    }
+  ],
+  "payload": {
+    "title": "A small answer to a small doubt",
+    "body": "A bot score is a guess, so your answer should fit how sure you are. A graded response is a ladder: mild steps first, hard steps only with strong proof.",
+    "steps": [
+      {
+        "text": "Read the last column first. The harder the step, the more a mistake hurts a real person.",
+        "table": {
+          "columns": [
+            "How sure",
+            "Step",
+            "If we are wrong"
+          ],
+          "rows": [
+            [
+              "Hardly",
+              "Write it down",
+              "Nobody notices"
+            ],
+            [
+              "A little",
+              "Slow it down",
+              "A short wait"
+            ],
+            [
+              "Quite",
+              "Extra check",
+              "Half a minute lost"
+            ],
+            [
+              "Almost certain",
+              "Block",
+              "Locked out"
+            ]
+          ]
+        },
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "text": "An extra check, or challenge, is a small test: a picture puzzle, or a code by email. Some bots solve puzzles, and some people cannot. Use it rarely and offer another way.",
+        "flow": {
+          "items": [
+            "High score",
+            "Puzzle or email code",
+            "Go on"
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Small mistakes add up. If 1 real person in 100 is judged wrongly, count how many that is each day.",
+        "chart": {
+          "kind": "bar",
+          "title": "Real people judged wrongly per day",
+          "labels": [
+            "1,000 visitors",
+            "10,000 visitors",
+            "100,000 visitors"
+          ],
+          "series": [
+            {
+              "values": [
+                10,
+                100,
+                1000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "1 in 100 of the real visitors"
+        }
+      },
+      {
+        "text": "Block only what is needed, and let blocks end. Here a visitor can still read, but not send messages for an hour.",
+        "sequence": {
+          "actors": [
+            "Visitor",
+            "Your site"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Message number 60 this minute"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "No messages until 15:00",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Read the listings"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Here they are",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Tell the person what happened and how to reach you. Keep the exact limits in your log, because a message with all the details also helps the bot."
+      }
+    ]
+  }
+}

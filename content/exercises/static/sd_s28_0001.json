@@ -1,0 +1,122 @@
+{
+  "id": "sd_s28_0001",
+  "type": "systemDesign",
+  "unitId": "s28",
+  "concepts": [
+    "feed-fan-out"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "High Scalability: The architecture Twitter uses to deal with 150M active users",
+      "url": "https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/"
+    }
+  ],
+  "explanation": "First the run is safe in the database. Then the lists are filled in the background, so Ana does not have to wait.",
+  "payload": {
+    "mode": "trace",
+    "prompt": "Ana posts a run. The app builds feeds when somebody posts. Tap the path until the run is in the lists.",
+    "facts": [
+      "Save the run first",
+      "The database hands each new run to the queue"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Ana"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "App server"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Runs"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Feed worker"
+      },
+      {
+        "id": "l",
+        "kind": "cache",
+        "label": "Feed lists"
+      }
+    ],
+    "rows": [
+      [
+        "a"
+      ],
+      [
+        "s"
+      ],
+      [
+        "d",
+        "q"
+      ],
+      [
+        "w"
+      ],
+      [
+        "l"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "d"
+      },
+      {
+        "from": "d",
+        "to": "q"
+      },
+      {
+        "from": "q",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "l"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Posts her run"
+      },
+      {
+        "node": "s",
+        "note": "Checks the login"
+      },
+      {
+        "node": "d",
+        "note": "The run is saved first"
+      },
+      {
+        "node": "q",
+        "note": "\"Run 81 by Ana\" waits here"
+      },
+      {
+        "node": "w",
+        "note": "Looks up who follows Ana"
+      },
+      {
+        "node": "l",
+        "note": "Run 81 is added to each list"
+      }
+    ]
+  }
+}

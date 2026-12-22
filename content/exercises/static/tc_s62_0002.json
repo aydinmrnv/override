@@ -1,0 +1,164 @@
+{
+  "id": "tc_s62_0002",
+  "type": "teachCard",
+  "unitId": "s62",
+  "concepts": [
+    "risky-combination"
+  ],
+  "basedOn": [
+    {
+      "label": "Simon Willison: The lethal trifecta for AI agents",
+      "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+    },
+    {
+      "label": "OWASP: Excessive Agency",
+      "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+    },
+    {
+      "label": "Embrace The Red: Bing Chat data exfiltration",
+      "url": "https://embracethered.com/blog/posts/2023/bing-chat-data-exfiltration-poc-and-fix/"
+    }
+  ],
+  "payload": {
+    "title": "Three things that should not meet",
+    "body": "One trick with text is annoying. It becomes a data leak when three things come together in the same AI feature.",
+    "steps": [
+      {
+        "text": "A law office has an assistant. It reads private files, it reads emails from strangers, and it can send email. A stranger's email can ask it to send a file out.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "f",
+              "kind": "folder",
+              "label": "Client files",
+              "detail": "private data"
+            },
+            {
+              "id": "e",
+              "kind": "client",
+              "label": "Stranger's email",
+              "detail": "untrusted text"
+            },
+            {
+              "id": "a",
+              "kind": "agent",
+              "label": "Assistant"
+            },
+            {
+              "id": "o",
+              "kind": "service",
+              "label": "Send email",
+              "detail": "a way out"
+            }
+          ],
+          "rows": [
+            [
+              "f",
+              "e"
+            ],
+            [
+              "a"
+            ],
+            [
+              "o"
+            ]
+          ],
+          "links": [
+            {
+              "from": "f",
+              "to": "a"
+            },
+            {
+              "from": "e",
+              "to": "a"
+            },
+            {
+              "from": "a",
+              "to": "o"
+            }
+          ],
+          "active": [
+            "f",
+            "e",
+            "o"
+          ]
+        }
+      },
+      {
+        "text": "A way out is anything that carries data to an outsider. Some are easy to miss.",
+        "table": {
+          "columns": [
+            "Way out",
+            "How data leaves"
+          ],
+          "rows": [
+            [
+              "Send an email",
+              "In the text"
+            ],
+            [
+              "Open a web address",
+              "In the address"
+            ],
+            [
+              "Show a picture from the web",
+              "In the picture's address"
+            ]
+          ]
+        }
+      },
+      {
+        "text": "For the picture, nobody has to click. The app loads it by itself, and the address goes to the server of a stranger.",
+        "sequence": {
+          "actors": [
+            "Assistant",
+            "App",
+            "Outside server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Show picture x.example/?t=SECRET"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "GET /?t=SECRET"
+            }
+          ],
+          "active": 1
+        }
+      },
+      {
+        "text": "Take one of the three away, and this kind of theft does not work. Choose the one that the feature needs least.",
+        "table": {
+          "columns": [
+            "Take away",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Private data",
+              "It sees only the public price list"
+            ],
+            [
+              "Untrusted text",
+              "It reads only what our staff wrote"
+            ],
+            [
+              "The way out",
+              "It writes a draft, a person sends it"
+            ]
+          ]
+        },
+        "highlight": [
+          2
+        ]
+      },
+      {
+        "text": "The model can still be fooled and write nonsense. But without all three, a stranger does not get your private data this way."
+      }
+    ]
+  }
+}

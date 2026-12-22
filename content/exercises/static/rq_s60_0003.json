@@ -1,0 +1,179 @@
+{
+  "id": "rq_s60_0003",
+  "type": "runQuery",
+  "unitId": "s60",
+  "concepts": [
+    "compare-versions"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Anthropic: Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    }
+  ],
+  "explanation": "Crime is fixed. News fails twice, so that is the next thing to look at.",
+  "payload": {
+    "prompt": "You add \"never tell the ending\" to the prompt. Now show which kinds of episodes still fail with the new model.",
+    "tables": [
+      {
+        "name": "results",
+        "columns": [
+          "episode",
+          "kind",
+          "old",
+          "new"
+        ],
+        "rows": [
+          [
+            "12",
+            "crime",
+            "1",
+            "1"
+          ],
+          [
+            "31",
+            "crime",
+            "1",
+            "1"
+          ],
+          [
+            "47",
+            "news",
+            "1",
+            "0"
+          ],
+          [
+            "88",
+            "talk",
+            "1",
+            "1"
+          ],
+          [
+            "90",
+            "news",
+            "0",
+            "0"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT kind, COUNT(*) AS failed",
+      "FROM results",
+      "WHERE {{0}} = 0",
+      "GROUP BY {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "new",
+          "old",
+          "episode"
+        ]
+      },
+      {
+        "options": [
+          "episode",
+          "kind"
+        ]
+      }
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "kind",
+          "failed"
+        ],
+        "rows": [
+          [
+            "news",
+            "1"
+          ],
+          [
+            "news",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "kind",
+          "failed"
+        ],
+        "rows": [
+          [
+            "news",
+            "2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "kind",
+          "failed"
+        ],
+        "rows": [
+          [
+            "news",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "kind",
+          "failed"
+        ],
+        "rows": [
+          [
+            "news",
+            "1"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "kind",
+          "failed"
+        ],
+        "rows": []
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "kind",
+          "failed"
+        ],
+        "rows": []
+      }
+    ]
+  }
+}

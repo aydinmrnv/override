@@ -1,0 +1,171 @@
+{
+  "id": "sd_s28_0002",
+  "type": "systemDesign",
+  "unitId": "s28",
+  "concepts": [
+    "mixed-feed"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "High Scalability: The architecture Twitter uses to deal with 150M active users",
+      "url": "https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/"
+    }
+  ],
+  "explanation": "The friends are prepared in advance, and the singer is added at the end. Her post is written once.",
+  "payload": {
+    "mode": "build",
+    "prompt": "The singer has 50 million followers. Finish the feed for a person who follows her and 200 friends.",
+    "facts": [
+      "Friends post into ready lists",
+      "A post by the singer must not cause 50 million writes"
+    ],
+    "nodes": [
+      {
+        "id": "r",
+        "kind": "client",
+        "label": "Reader"
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Feed server"
+      },
+      {
+        "id": "s1",
+        "label": "Posts of the friends",
+        "accepted": [
+          "own"
+        ],
+        "ifWrong": "The server has to ask for the posts of 200 friends on each open.",
+        "ifWrongBy": [
+          {
+            "component": "big",
+            "note": "That holds only the posts of big accounts. The friends are missing."
+          },
+          {
+            "component": "q",
+            "note": "A queue holds jobs that wait. The reader wants a feed now."
+          },
+          {
+            "component": "cdn",
+            "note": "It serves files that are the same for all. This list is different for each reader."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Posts of the singer",
+        "accepted": [
+          "big"
+        ],
+        "ifWrong": "The singer's posts are missing from the feed.",
+        "ifWrongBy": [
+          {
+            "component": "own",
+            "note": "Then each post by her has to be written 50 million times."
+          },
+          {
+            "component": "q",
+            "note": "Her post waits in line. Nobody can read it there."
+          },
+          {
+            "component": "cdn",
+            "note": "It can deliver her videos. The server needs the list of her newest posts."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "All posts"
+      }
+    ],
+    "rows": [
+      [
+        "r"
+      ],
+      [
+        "s"
+      ],
+      [
+        "s1",
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "r",
+        "to": "s"
+      },
+      {
+        "from": "s",
+        "to": "s1"
+      },
+      {
+        "from": "s",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d",
+        "dashed": true
+      }
+    ],
+    "components": [
+      {
+        "id": "own",
+        "kind": "cache",
+        "label": "Ready list per reader"
+      },
+      {
+        "id": "cdn",
+        "kind": "cdn",
+        "label": "CDN"
+      },
+      {
+        "id": "big",
+        "kind": "cache",
+        "label": "One list per big account"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Queue"
+      }
+    ],
+    "path": [
+      {
+        "node": "r",
+        "note": "Opens the app"
+      },
+      {
+        "node": "s",
+        "note": "Needs two things"
+      },
+      {
+        "node": "s1",
+        "note": "Posts of 200 friends, ready"
+      },
+      {
+        "node": "s",
+        "note": "Now the big accounts"
+      },
+      {
+        "node": "s2",
+        "note": "The singer: a post from 12:07"
+      },
+      {
+        "node": "s",
+        "note": "Sorts both by time"
+      },
+      {
+        "node": "r",
+        "note": "Sees one feed"
+      }
+    ]
+  }
+}

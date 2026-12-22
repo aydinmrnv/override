@@ -1,0 +1,155 @@
+{
+  "id": "tc_s55_0003",
+  "type": "teachCard",
+  "unitId": "s55",
+  "concepts": [
+    "dependency-health"
+  ],
+  "basedOn": [
+    {
+      "label": "OpenSSF: Concise Guide for Evaluating Open Source Software",
+      "url": "https://best.openssf.org/Concise-Guide-for-Evaluating-Open-Source-Software"
+    },
+    {
+      "label": "Choose a License: No License",
+      "url": "https://choosealicense.com/no-permission/"
+    },
+    {
+      "label": "GitHub Docs: Licensing a repository",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository"
+    }
+  ],
+  "payload": {
+    "title": "Five looks before you add it",
+    "body": "A library is code by other people that you add to your project. If its makers stop, its bugs and security holes become your problem. A short check tells you a lot.",
+    "steps": [
+      {
+        "text": "First: is it still cared for? Look for a release in the past year, and for answers when people report problems.",
+        "chart": {
+          "kind": "bar",
+          "title": "Releases per year of two libraries",
+          "labels": [
+            "A: 2 years ago",
+            "A: last year",
+            "A: this year",
+            "B: 2 years ago",
+            "B: last year",
+            "B: this year"
+          ],
+          "series": [
+            {
+              "values": [
+                6,
+                5,
+                6,
+                7,
+                1,
+                0
+              ]
+            }
+          ],
+          "basis": "example"
+        }
+      },
+      {
+        "text": "Second, the license: it says what you may do with the code. Without one, you generally have no permission to use it.",
+        "table": {
+          "columns": [
+            "License",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "A known open source license",
+              "read its terms"
+            ],
+            [
+              "None",
+              "do not use it, or ask the makers"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Third: size. A library can bring other libraries with it. They become part of your app, and they need updates too.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Your app"
+            },
+            {
+              "id": "l",
+              "kind": "tool",
+              "label": "Date library"
+            },
+            {
+              "id": "x",
+              "kind": "tool",
+              "label": "Helper 1"
+            },
+            {
+              "id": "y",
+              "kind": "tool",
+              "label": "Helper 2"
+            },
+            {
+              "id": "z",
+              "kind": "tool",
+              "label": "Helper 3",
+              "detail": "known security hole"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "l"
+            ],
+            [
+              "x",
+              "y",
+              "z"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "l"
+            },
+            {
+              "from": "l",
+              "to": "x"
+            },
+            {
+              "from": "l",
+              "to": "y"
+            },
+            {
+              "from": "l",
+              "to": "z"
+            }
+          ],
+          "active": [
+            "z"
+          ]
+        }
+      },
+      {
+        "text": "Fourth: known security holes in the current version. Fifth: the exact name. Some harmful packages have a name that looks almost like a popular one.",
+        "code": [
+          "ferry-dates    the one you want",
+          "fery-dates     from someone else"
+        ]
+      },
+      {
+        "text": "An agent can collect these facts, with links. And first ask: do we need a library, or do we already have something that does this?"
+      }
+    ]
+  }
+}

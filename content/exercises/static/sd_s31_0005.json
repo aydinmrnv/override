@@ -1,0 +1,156 @@
+{
+  "id": "sd_s31_0005",
+  "type": "systemDesign",
+  "unitId": "s31",
+  "concepts": [
+    "tick-and-delta"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Gabriel Gambetta: Entity Interpolation",
+      "url": "https://gabrielgambetta.com/entity-interpolation.html"
+    },
+    {
+      "label": "Gaffer On Games: Snapshot Compression",
+      "url": "https://gafferongames.com/post/snapshot_compression/"
+    },
+    {
+      "label": "Unreal Engine Docs: Actor relevancy",
+      "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/actor-relevancy-in-unreal-engine"
+    }
+  ],
+  "explanation": "Choose the players first, then only their changes. The picture on the phone stays the same.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A festival game overloads the network. Choose what happens before each update is sent.",
+    "facts": [
+      "200 players, most stand still",
+      "The map is large, and a phone shows a small part"
+    ],
+    "nodes": [
+      {
+        "id": "w",
+        "kind": "server",
+        "label": "Game world"
+      },
+      {
+        "id": "s1",
+        "label": "First: which players?",
+        "accepted": [
+          "near"
+        ],
+        "ifWrong": "Each phone gets players that it does not show.",
+        "ifWrongBy": [
+          {
+            "component": "diff",
+            "note": "That chooses the data. The first question is about the players."
+          },
+          {
+            "component": "fast",
+            "note": "Twice as many ticks need about twice the network."
+          },
+          {
+            "component": "full",
+            "note": "That is what overloads the network today."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Then: which data?",
+        "accepted": [
+          "diff"
+        ],
+        "ifWrong": "Players who stand still are sent again and again.",
+        "ifWrongBy": [
+          {
+            "component": "near",
+            "note": "That chooses the players. Now it is about their data."
+          },
+          {
+            "component": "fast",
+            "note": "Twice as many ticks need about twice the network."
+          },
+          {
+            "component": "full",
+            "note": "Most players stand still, and you send them again in every tick."
+          }
+        ]
+      },
+      {
+        "id": "p",
+        "kind": "client",
+        "label": "Phones"
+      }
+    ],
+    "rows": [
+      [
+        "w"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "w",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "p"
+      }
+    ],
+    "components": [
+      {
+        "id": "diff",
+        "kind": "item",
+        "label": "Only what has changed"
+      },
+      {
+        "id": "full",
+        "kind": "item",
+        "label": "All players, all data"
+      },
+      {
+        "id": "near",
+        "kind": "item",
+        "label": "Only the nearby ones"
+      },
+      {
+        "id": "fast",
+        "kind": "item",
+        "label": "Twice as many ticks"
+      }
+    ],
+    "path": [
+      {
+        "node": "w",
+        "note": "Tick 8 is ready"
+      },
+      {
+        "node": "s1",
+        "note": "15 of 200 are near"
+      },
+      {
+        "node": "s2",
+        "note": "4 of them have moved"
+      },
+      {
+        "node": "p",
+        "note": "Gets 4 positions instead of 200"
+      }
+    ]
+  }
+}

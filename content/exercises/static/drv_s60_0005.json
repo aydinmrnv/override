@@ -1,0 +1,77 @@
+{
+  "id": "drv_s60_0005",
+  "type": "driveAgent",
+  "unitId": "s60",
+  "concepts": [
+    "live-quality"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Google SRE Workbook: Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/"
+    },
+    {
+      "label": "OpenAI Docs: Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    }
+  ],
+  "explanation": "Few ratings say little. Compare both versions in the same days, not this week with last week.",
+  "payload": {
+    "task": "The new version is live for 5% of the users.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "new version, 2 days\n4 thumbs up, 0 thumbs down"
+          },
+          {
+            "kind": "says",
+            "text": "No bad rating at all. Shall I give it to everyone?"
+          }
+        ],
+        "question": "What do you say?",
+        "choices": [
+          {
+            "text": "First read 20 random answers, and compare how many ask again.",
+            "reply": "Asked again: old 14%, new 21%. The new answers are too short."
+          },
+          {
+            "text": "No. Wait until there are 1,000 ratings.",
+            "reply": "With 2 ratings a day, that takes more than a year."
+          },
+          {
+            "text": "Yes. No bad rating means that everyone is happy.",
+            "reply": "Only 4 of 600 people rated. Many of the others asked the same thing again."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "asked again, this week\nold: 9%   new: 9%\nlast week, old: 14%"
+          }
+        ],
+        "question": "You fixed the short answers. Did the new version bring 14% down to 9%?",
+        "choices": [
+          {
+            "text": "Yes. 9% is lower than 14%, so the new version is better.",
+            "reply": "The old version made the same step, without any change."
+          },
+          {
+            "text": "No. The number for this week must be wrong, so we should ignore it.",
+            "reply": "The number is fine. It was only compared with the wrong week."
+          },
+          {
+            "text": "No. This week the old one has 9% too. Something else changed.",
+            "reply": "Last week was the start of spring, with many new users."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

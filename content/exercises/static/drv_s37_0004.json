@@ -1,0 +1,89 @@
+{
+  "id": "drv_s37_0004",
+  "type": "driveAgent",
+  "unitId": "s37",
+  "concepts": [
+    "api-errors"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "RFC 9457: Problem Details for HTTP APIs",
+      "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+    },
+    {
+      "label": "Stripe Docs: Errors",
+      "url": "https://docs.stripe.com/api/errors"
+    },
+    {
+      "label": "Stripe Docs: Request IDs",
+      "url": "https://docs.stripe.com/api/request_ids"
+    }
+  ],
+  "explanation": "Programs read codes, people read messages, and details belong in your own log.",
+  "payload": {
+    "task": "An agent looks after the API of a cinema and its phone app.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "grep \"taken\" app/booking.js"
+          },
+          {
+            "kind": "output",
+            "text": "if (err.message.includes(\"taken\"))\n  showFreeSeats();"
+          },
+          {
+            "kind": "says",
+            "text": "I changed the message to \"Seat already booked\". Since then, the app does not show the free seats."
+          }
+        ],
+        "question": "What is the lasting fix?",
+        "choices": [
+          {
+            "text": "Send a code \"seat_taken\" and let the app check it.",
+            "reply": "You can now change and translate the text as you like."
+          },
+          {
+            "text": "Let the app look for \"taken\" and for \"booked\".",
+            "reply": "It works until the next change of the text."
+          },
+          {
+            "text": "Change the message back, and do not touch it again.",
+            "reply": "It works until somebody translates the message."
+          }
+        ],
+        "answerIndex": 0
+      },
+      {
+        "agent": [
+          {
+            "kind": "runs",
+            "text": "curl -i localhost/api/bookings/9"
+          },
+          {
+            "kind": "output",
+            "text": "HTTP/1.1 500 Internal Server Error\n{\"error\": \"table seats_2 is locked,\nhost db-3.internal, line 88\"}"
+          }
+        ],
+        "choices": [
+          {
+            "text": "Leave it. The details help us to find the mistake quickly.",
+            "reply": "They also show strangers how your system is built."
+          },
+          {
+            "text": "Send only the word \"Error\", and store nothing.",
+            "reply": "A visitor calls. Nobody can find out what happened."
+          },
+          {
+            "text": "Log the details. Send a code and a request id.",
+            "reply": "The visitor sees \"Please try again, req_5c2\". You find the rest in the log."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

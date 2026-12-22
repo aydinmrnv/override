@@ -1,0 +1,148 @@
+{
+  "id": "sd_s36_0007",
+  "type": "systemDesign",
+  "unitId": "s36",
+  "concepts": [
+    "webhooks"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Receive Stripe events in your webhook endpoint",
+      "url": "https://docs.stripe.com/webhooks"
+    }
+  ],
+  "explanation": "Check who is calling, save the event, answer, and do the slow work afterward.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A signed contract should create a PDF, which takes 40 seconds. Finish the design.",
+    "facts": [
+      "The service waits 10 seconds for an answer",
+      "Strangers can send requests to this address too"
+    ],
+    "nodes": [
+      {
+        "id": "e",
+        "kind": "service",
+        "label": "Signing service"
+      },
+      {
+        "id": "s1",
+        "label": "First thing you do",
+        "accepted": [
+          "sig"
+        ],
+        "ifWrong": "A stranger can send \"contract 52 is signed\", and you believe it.",
+        "ifWrongBy": [
+          {
+            "component": "q",
+            "note": "Forged events now go into your queue as well."
+          },
+          {
+            "component": "pdf",
+            "note": "You would do 40 seconds of work for any stranger who calls."
+          },
+          {
+            "component": "page",
+            "note": "The caller is a program. It cannot fill in a login page."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Before you answer 200",
+        "accepted": [
+          "q"
+        ],
+        "ifWrong": "If your server restarts after the answer, the event is lost.",
+        "ifWrongBy": [
+          {
+            "component": "sig",
+            "note": "That belongs at the start. Here the event needs a safe place."
+          },
+          {
+            "component": "pdf",
+            "note": "It takes 40 seconds. The service stops waiting after 10 and sends the event again."
+          },
+          {
+            "component": "page",
+            "note": "The caller is a program. It needs an answer, not a page."
+          }
+        ]
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "PDF worker"
+      }
+    ],
+    "rows": [
+      [
+        "e"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "w"
+      ]
+    ],
+    "links": [
+      {
+        "from": "e",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "w"
+      }
+    ],
+    "components": [
+      {
+        "id": "pdf",
+        "kind": "worker",
+        "label": "Make the PDF now"
+      },
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "Save it in a queue"
+      },
+      {
+        "id": "page",
+        "kind": "gateway",
+        "label": "Show a login page"
+      },
+      {
+        "id": "sig",
+        "kind": "key",
+        "label": "Check the signature"
+      }
+    ],
+    "path": [
+      {
+        "node": "e",
+        "note": "\"Contract 52 is signed\""
+      },
+      {
+        "node": "s1",
+        "note": "The code matches: it is really them"
+      },
+      {
+        "node": "s2",
+        "note": "Saved. Now answer 200"
+      },
+      {
+        "node": "w",
+        "note": "Makes the PDF, 40 seconds, nobody waits"
+      }
+    ]
+  }
+}

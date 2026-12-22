@@ -1,0 +1,92 @@
+{
+  "id": "sd_s56_0003",
+  "type": "systemDesign",
+  "unitId": "s56",
+  "concepts": [
+    "layered-review"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Claude Code Docs: Code Review",
+      "url": "https://code.claude.com/docs/en/code-review"
+    },
+    {
+      "label": "GitHub Docs: Responsible use of Copilot code review",
+      "url": "https://docs.github.com/en/copilot/responsible-use/code-review"
+    },
+    {
+      "label": "OpenAI Docs: Building an AI-native engineering team",
+      "url": "https://learn.chatgpt.com/guides/build-ai-native-engineering-team"
+    },
+    {
+      "label": "Google Engineering Practices: What to look for in a code review",
+      "url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html"
+    }
+  ],
+  "explanation": "Only the person had the rule. After this, write it down and add a test, so that the machines can help next time.",
+  "payload": {
+    "mode": "find",
+    "prompt": "Visits can now be cancelled 5 minutes before. The clinic wants 24 hours. All checks were green. Tap who could have noticed it.",
+    "facts": [
+      "The 24-hour rule is not written in the project"
+    ],
+    "nodes": [
+      {
+        "id": "c",
+        "kind": "file",
+        "label": "The change",
+        "detail": "limit: 5 minutes"
+      },
+      {
+        "id": "t",
+        "kind": "worker",
+        "label": "Tests",
+        "detail": "no test for the limit"
+      },
+      {
+        "id": "a",
+        "kind": "agent",
+        "label": "AI reviewer",
+        "detail": "was not told the rule"
+      },
+      {
+        "id": "p",
+        "kind": "user",
+        "label": "Person",
+        "detail": "was told \"24 hours\""
+      }
+    ],
+    "rows": [
+      [
+        "c"
+      ],
+      [
+        "t"
+      ],
+      [
+        "a"
+      ],
+      [
+        "p"
+      ]
+    ],
+    "links": [
+      {
+        "from": "c",
+        "to": "t"
+      },
+      {
+        "from": "t",
+        "to": "a"
+      },
+      {
+        "from": "a",
+        "to": "p"
+      }
+    ],
+    "answerNodeIds": [
+      "p"
+    ]
+  }
+}

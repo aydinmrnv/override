@@ -1,0 +1,143 @@
+{
+  "id": "tc_s56_0002",
+  "type": "teachCard",
+  "unitId": "s56",
+  "concepts": [
+    "change-descriptions"
+  ],
+  "basedOn": [
+    {
+      "label": "Google Engineering Practices: Writing good CL descriptions",
+      "url": "https://google.github.io/eng-practices/review/developer/cl-descriptions.html"
+    },
+    {
+      "label": "GitHub Docs: Helping others review your changes",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/getting-started/helping-others-review-your-changes"
+    }
+  ],
+  "payload": {
+    "title": "Code shows how, not why",
+    "body": "A reviewer can see which lines changed. They cannot see the problem you had, or why you chose this way. That goes into the description.",
+    "steps": [
+      {
+        "text": "A bus company sells tickets by phone. A pull request arrives with the title \"Fix bug\". The reviewer has to ask everything.",
+        "sequence": {
+          "actors": [
+            "Reviewer",
+            "Author"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Which bug?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Night tickets end too early",
+              "dashed": true
+            },
+            {
+              "from": 0,
+              "to": 1,
+              "text": "Why 10 minutes?"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "Some buses arrive late",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "A good title says what the change does, and makes sense alone in a long list.",
+        "table": {
+          "columns": [
+            "Before",
+            "After"
+          ],
+          "rows": [
+            [
+              "Fix bug",
+              "Keep night tickets valid for 10 more minutes"
+            ]
+          ]
+        },
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Below the title, answer what the reviewer would ask.",
+        "note": {
+          "label": "Description",
+          "text": "Why: tickets end at midnight, but the last bus can arrive at 0:08. Checked: a test at 0:05 and at 0:11. Look first at: expiry.js. Not solved: group tickets."
+        }
+      },
+      {
+        "text": "An agent can draft this from the code. But the reason may be only in your head or in an old chat, so add it yourself, and check every claim.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "c",
+              "kind": "file",
+              "label": "Changed code"
+            },
+            {
+              "id": "y",
+              "kind": "user",
+              "label": "You",
+              "detail": "know the reason"
+            },
+            {
+              "id": "a",
+              "kind": "agent",
+              "label": "Agent",
+              "detail": "writes the draft"
+            },
+            {
+              "id": "d",
+              "kind": "file",
+              "label": "Description"
+            }
+          ],
+          "rows": [
+            [
+              "c",
+              "y"
+            ],
+            [
+              "a"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "links": [
+            {
+              "from": "c",
+              "to": "a"
+            },
+            {
+              "from": "y",
+              "to": "a"
+            },
+            {
+              "from": "a",
+              "to": "d"
+            }
+          ],
+          "active": [
+            "y"
+          ]
+        }
+      },
+      {
+        "text": "Changes often move during review. Before you merge, read the description again: does it still say what the code does?"
+      }
+    ]
+  }
+}

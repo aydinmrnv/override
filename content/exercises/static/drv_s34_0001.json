@@ -1,0 +1,81 @@
+{
+  "id": "drv_s34_0001",
+  "type": "driveAgent",
+  "unitId": "s34",
+  "concepts": [
+    "connection-pool"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "PostgreSQL Docs: Connection settings",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+    },
+    {
+      "label": "node-postgres Docs: Pooling",
+      "url": "https://node-postgres.com/features/pooling"
+    }
+  ],
+  "explanation": "A small pool can serve many visitors, because each query holds a connection only for a few milliseconds.",
+  "payload": {
+    "task": "First day of school. The portal shows errors.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "ERROR: too many connections\nopen: 100 of 100\ndatabase CPU: 9%"
+          },
+          {
+            "kind": "says",
+            "text": "Each page view opens its own connection."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Raise the limit of the database to 5,000.",
+            "reply": "Every open connection takes memory. With thousands of them, the database slows down or runs out."
+          },
+          {
+            "text": "Buy a database with twice the processors.",
+            "reply": "The processors were 91% free. The connections were full."
+          },
+          {
+            "text": "Use a pool of 10 connections on each server.",
+            "reply": "8 servers, 80 connections. Page views share them, and the errors stop."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "8 servers, pool: 10 each\nqueries take 4 ms\nwait for a connection: 1 ms"
+          },
+          {
+            "kind": "says",
+            "text": "Page views sometimes wait. I will set the pools to 50."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Yes, nobody should ever wait for a connection.",
+            "reply": "8 x 50 = 400 connections. At the next rush, the errors are back."
+          },
+          {
+            "text": "Leave it. Waiting 1 ms is fine.",
+            "reply": "The portal answers quickly, and 20 connections stay free for other programs."
+          },
+          {
+            "text": "Yes, but only on 4 of the servers.",
+            "reply": "4 x 50 + 4 x 10 = 240. Still far over the limit of 100."
+          }
+        ],
+        "answerIndex": 1,
+        "question": "What do you do next?"
+      }
+    ]
+  }
+}

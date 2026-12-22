@@ -1,0 +1,168 @@
+{
+  "id": "sd_s37_0003",
+  "type": "systemDesign",
+  "unitId": "s37",
+  "concepts": [
+    "api-versions"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google AIP-180: Backwards compatibility",
+      "url": "https://google.aip.dev/180"
+    },
+    {
+      "label": "Azure Architecture: Web API design best practices",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+    }
+  ],
+  "explanation": "One place for the rules and the data, and a thin layer that keeps the old promise.",
+  "payload": {
+    "mode": "build",
+    "prompt": "A dentist app has a new answer format. 20,000 old phone apps still expect the old one. Finish the design.",
+    "facts": [
+      "Old apps cannot be updated by you",
+      "All apps must see the same free times"
+    ],
+    "nodes": [
+      {
+        "id": "o",
+        "kind": "client",
+        "label": "Old apps"
+      },
+      {
+        "id": "n",
+        "kind": "client",
+        "label": "New apps"
+      },
+      {
+        "id": "s1",
+        "label": "What /v1 does now",
+        "accepted": [
+          "conv"
+        ],
+        "ifWrong": "Old apps get an answer they cannot read.",
+        "ifWrongBy": [
+          {
+            "component": "err",
+            "note": "20,000 people cannot book until they install a new app. Some phones cannot."
+          },
+          {
+            "component": "copy",
+            "note": "Two lists of free times drift apart. Two patients get the same hour."
+          },
+          {
+            "component": "cache",
+            "note": "Old answers show times that are already taken."
+          }
+        ]
+      },
+      {
+        "id": "v",
+        "kind": "gateway",
+        "label": "/v2",
+        "detail": "new format"
+      },
+      {
+        "id": "c",
+        "kind": "server",
+        "label": "Booking code"
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "Free times"
+      }
+    ],
+    "rows": [
+      [
+        "o",
+        "n"
+      ],
+      [
+        "s1",
+        "v"
+      ],
+      [
+        "c"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "o",
+        "to": "s1"
+      },
+      {
+        "from": "n",
+        "to": "v"
+      },
+      {
+        "from": "s1",
+        "to": "c"
+      },
+      {
+        "from": "v",
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "err",
+        "kind": "gateway",
+        "label": "Always answer \"update!\""
+      },
+      {
+        "id": "conv",
+        "kind": "gateway",
+        "label": "Turn into old format"
+      },
+      {
+        "id": "copy",
+        "kind": "database",
+        "label": "Own copy of the data"
+      },
+      {
+        "id": "cache",
+        "kind": "cache",
+        "label": "Cache of old answers"
+      }
+    ],
+    "path": [
+      {
+        "node": "o",
+        "note": "Asks /v1 for free times"
+      },
+      {
+        "node": "s1",
+        "note": "Passes the question on"
+      },
+      {
+        "node": "c",
+        "note": "Same code for both versions"
+      },
+      {
+        "node": "d",
+        "note": "9:00 and 10:30 are free"
+      },
+      {
+        "node": "c",
+        "note": "Answers in the new format"
+      },
+      {
+        "node": "s1",
+        "note": "Changes it to the old format"
+      },
+      {
+        "node": "o",
+        "note": "Shows both times"
+      }
+    ]
+  }
+}

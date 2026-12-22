@@ -1,0 +1,164 @@
+{
+  "id": "sd_s36_0003",
+  "type": "systemDesign",
+  "unitId": "s36",
+  "concepts": [
+    "sse-or-websocket"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "MDN: Using server-sent events",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    },
+    {
+      "label": "MDN: The WebSocket API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+    }
+  ],
+  "explanation": "One side speaks: SSE is enough. Both sides speak all the time: use a WebSocket.",
+  "payload": {
+    "mode": "build",
+    "prompt": "An observatory has two pages. Choose the simplest line that fits each page.",
+    "facts": [
+      "The star news page only shows messages",
+      "The telescope page steers and gets positions all the time"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Star news page"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Telescope page"
+      },
+      {
+        "id": "s1",
+        "label": "Line for the news",
+        "accepted": [
+          "sse"
+        ],
+        "ifWrong": "The news needs a line from the server to the page.",
+        "ifWrongBy": [
+          {
+            "component": "ws",
+            "note": "It would work, but this page never sends. And the telescope needs the two-way line."
+          },
+          {
+            "component": "min",
+            "note": "News can be a minute late, and most questions bring no news."
+          },
+          {
+            "component": "load",
+            "note": "Readers must reload by hand to see news."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "Line for the telescope",
+        "accepted": [
+          "ws"
+        ],
+        "ifWrong": "Steering needs a line in both directions.",
+        "ifWrongBy": [
+          {
+            "component": "sse",
+            "note": "The server can speak, but the page cannot steer through this line."
+          },
+          {
+            "component": "min",
+            "note": "You turn the telescope and see where it points a minute later."
+          },
+          {
+            "component": "load",
+            "note": "Reloading for each move is far too slow for steering."
+          }
+        ]
+      },
+      {
+        "id": "s",
+        "kind": "server",
+        "label": "Observatory server"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "s1",
+        "s2"
+      ],
+      [
+        "s"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "b",
+        "to": "s2"
+      },
+      {
+        "from": "s1",
+        "to": "s"
+      },
+      {
+        "from": "s2",
+        "to": "s"
+      }
+    ],
+    "components": [
+      {
+        "id": "sse",
+        "kind": "item",
+        "label": "SSE"
+      },
+      {
+        "id": "load",
+        "kind": "item",
+        "label": "Reload the page"
+      },
+      {
+        "id": "ws",
+        "kind": "item",
+        "label": "WebSocket"
+      },
+      {
+        "id": "min",
+        "kind": "item",
+        "label": "Ask every minute"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Opens the news"
+      },
+      {
+        "node": "s1",
+        "note": "Stays open, the server adds news"
+      },
+      {
+        "node": "s",
+        "note": "Finds a new comet, sends it"
+      },
+      {
+        "node": "s2",
+        "note": "Carries the position to the other page"
+      },
+      {
+        "node": "b",
+        "note": "Steers left and sees it move"
+      }
+    ]
+  }
+}

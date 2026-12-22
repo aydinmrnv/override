@@ -1,0 +1,73 @@
+{
+  "id": "drv_s59_0001",
+  "type": "driveAgent",
+  "unitId": "s59",
+  "concepts": [
+    "retrieval"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OpenAI Docs: Retrieval",
+      "url": "https://developers.openai.com/api/docs/guides/retrieval"
+    },
+    {
+      "label": "Anthropic: Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval"
+    }
+  ],
+  "explanation": "Read what was found before you change anything. It shows which half has the problem.",
+  "payload": {
+    "task": "Customers complain about wrong answers. You open the log of one of them.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "question: How often do I clean the filter?\nfound: \"Clean the filter every month.\"\nanswer: \"Once a year.\""
+          }
+        ],
+        "question": "What do you look at next?",
+        "choices": [
+          {
+            "text": "The manuals, because they need to be cut again.",
+            "reply": "The passage is clear and complete. The mistake came after it."
+          },
+          {
+            "text": "The search, because it found nothing useful.",
+            "reply": "It found the right sentence. A better search changes nothing here."
+          },
+          {
+            "text": "The request: does it say to answer from the passages?",
+            "reply": "It does not. You add the rule, and the answer becomes \"every month\"."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "question: Can I wash knives in it?\nfound: 4 passages about filters\nanswer: \"Yes, on the top shelf.\""
+          }
+        ],
+        "question": "And this one?",
+        "choices": [
+          {
+            "text": "The search. The page about knives was not found.",
+            "reply": "It is on page 9, under \"Cutlery\". Now you know what to improve."
+          },
+          {
+            "text": "Ask the model the same question a second time.",
+            "reply": "It gets the same four filter passages again."
+          },
+          {
+            "text": "Tell the model to sound less certain in all of its answers.",
+            "reply": "It still has no passage about knives. Now it guesses in a softer voice."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

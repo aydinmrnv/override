@@ -1,0 +1,131 @@
+{
+  "id": "tc_s55_0005",
+  "type": "teachCard",
+  "unitId": "s55",
+  "concepts": [
+    "lock-in"
+  ],
+  "basedOn": [
+    {
+      "label": "Gregor Hohpe: Don't get locked up into avoiding lock-in",
+      "url": "https://martinfowler.com/articles/oss-lockin.html"
+    },
+    {
+      "label": "GOV.UK: Managing technical lock-in in the cloud",
+      "url": "https://www.gov.uk/guidance/managing-technical-lock-in-in-the-cloud"
+    },
+    {
+      "label": "GOV.UK: Make use of open standards",
+      "url": "https://www.gov.uk/guidance/make-use-of-open-standards"
+    }
+  ],
+  "payload": {
+    "title": "How hard is it to move out?",
+    "body": "Lock-in means that it is hard to change to another tool. Some lock-in is normal. You should know about it before you choose, not on the day you want to leave.",
+    "steps": [
+      {
+        "text": "A language school keeps 9 years of student records in an online service. What does it need in order to leave? Its data, and a tool that can read it.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "service",
+              "label": "Old service",
+              "detail": "9 years of records"
+            },
+            {
+              "id": "e",
+              "kind": "file",
+              "label": "Export",
+              "detail": "CSV file"
+            },
+            {
+              "id": "b",
+              "kind": "service",
+              "label": "New service"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "e"
+            ],
+            [
+              "b"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "e"
+            },
+            {
+              "from": "e",
+              "to": "b"
+            }
+          ],
+          "active": [
+            "e"
+          ]
+        }
+      },
+      {
+        "text": "Some formats and languages follow public rules, and many tools understand them. CSV files (tables saved as plain text) and standard SQL are examples. Leaving is easier if you use them.",
+        "table": {
+          "columns": [
+            "Stored as",
+            "Who can read it"
+          ],
+          "rows": [
+            [
+              "CSV file",
+              "many programs"
+            ],
+            [
+              "Its own private format",
+              "only this service"
+            ]
+          ]
+        },
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "Estimate the cost: price of moving, times the chance that you will have to. Compare it with what the protection costs.",
+        "code": [
+          "moving costs     20,000 euros",
+          "chance               x 10 %",
+          "expected cost  =  2,000 euros"
+        ]
+      },
+      {
+        "text": "So do not protect everything. Spending 8,000 euros to avoid an expected cost of 2,000 euros makes little sense.",
+        "chart": {
+          "kind": "bar",
+          "title": "Is this protection worth it?",
+          "unit": "euros",
+          "labels": [
+            "Expected cost of moving",
+            "Cost of protection"
+          ],
+          "series": [
+            {
+              "values": [
+                2000,
+                8000
+              ]
+            }
+          ],
+          "basis": "calculated",
+          "note": "20,000 euros x 10% = 2,000 euros. The protection costs 8,000 euros in this example."
+        }
+      },
+      {
+        "text": "A good start is cheap: try the export once before you sign, and keep the code that talks to the service in one place."
+      }
+    ]
+  }
+}

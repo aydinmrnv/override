@@ -1,0 +1,81 @@
+{
+  "id": "drv_s27_0005",
+  "type": "driveAgent",
+  "unitId": "s27",
+  "concepts": [
+    "ledger"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stripe Docs: Refund and cancel payments",
+      "url": "https://docs.stripe.com/refunds"
+    },
+    {
+      "label": "Stripe Docs: Idempotent requests",
+      "url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "label": "Modern Treasury: Enforcing immutability in your double-entry ledger",
+      "url": "https://www.moderntreasury.com/journal/enforcing-immutability-in-your-double-entry-ledger"
+    }
+  ],
+  "explanation": "Use one key for each refund, however often it is sent, and one new row for each thing that happens, including a failure.",
+  "payload": {
+    "task": "The agent adds a refund button for the staff of the music school.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "refund $30, 14:02:11\nrefund $30, 14:02:12\npayment was $90"
+          },
+          {
+            "kind": "says",
+            "text": "Somebody clicked twice. Both refunds went through."
+          }
+        ],
+        "choices": [
+          {
+            "text": "Reject refunds that are higher than the payment.",
+            "reply": "A good rule, but 30 + 30 is less than 90. Both still go through."
+          },
+          {
+            "text": "Block the button for one full second after each click.",
+            "reply": "That stops fast clicks. A retry after a lost answer still pays twice."
+          },
+          {
+            "text": "Make one key per refund form. Each click sends it.",
+            "reply": "The second click sends the same key, so the provider returns the first result. One refund."
+          }
+        ],
+        "answerIndex": 2,
+        "question": "What do you do next?"
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "4 days later: refund R7 failed\nreason: account closed\nledger: row 2, -30"
+          }
+        ],
+        "question": "The money came back to the school. What now?",
+        "choices": [
+          {
+            "text": "Leave it. The school has done its part.",
+            "reply": "The customer has no money, and the ledger says they do."
+          },
+          {
+            "text": "Delete row 2, because the refund never happened.",
+            "reply": "The balance is right, but nobody can see that a refund was tried."
+          },
+          {
+            "text": "Add a row with +30 and pay back another way.",
+            "reply": "The ledger tells the whole story, and the customer still gets the money."
+          }
+        ],
+        "answerIndex": 2
+      }
+    ]
+  }
+}

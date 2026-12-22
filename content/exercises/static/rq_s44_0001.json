@@ -1,0 +1,193 @@
+{
+  "id": "rq_s44_0001",
+  "type": "runQuery",
+  "unitId": "s44",
+  "concepts": [
+    "biggest-slice"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Django Docs: Database access optimization",
+      "url": "https://docs.djangoproject.com/en/6.0/topics/db/optimization/"
+    },
+    {
+      "label": "PostgreSQL Docs: Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+    }
+  ],
+  "explanation": "Two columns and two rows. The long texts stay in the database until someone opens a recipe.",
+  "payload": {
+    "prompt": "The list shows name and minutes for quick recipes. Ask only for that.",
+    "tables": [
+      {
+        "name": "recipes",
+        "columns": [
+          "id",
+          "name",
+          "minutes",
+          "story"
+        ],
+        "rows": [
+          [
+            "1",
+            "Soup",
+            "20",
+            "long text 1"
+          ],
+          [
+            "2",
+            "Bread",
+            "180",
+            "long text 2"
+          ],
+          [
+            "3",
+            "Salad",
+            "10",
+            "long text 3"
+          ]
+        ]
+      }
+    ],
+    "query": [
+      "SELECT {{0}}",
+      "FROM recipes",
+      "WHERE {{1}};"
+    ],
+    "slots": [
+      {
+        "options": [
+          "id, story",
+          "name, minutes",
+          "name, minutes, story"
+        ]
+      },
+      {
+        "options": [
+          "minutes <= 30",
+          "minutes > 30"
+        ]
+      }
+    ],
+    "answer": [
+      1,
+      0
+    ],
+    "results": [
+      {
+        "picks": [
+          0,
+          0
+        ],
+        "columns": [
+          "id",
+          "story"
+        ],
+        "rows": [
+          [
+            "1",
+            "long text 1"
+          ],
+          [
+            "3",
+            "long text 3"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          0,
+          1
+        ],
+        "columns": [
+          "id",
+          "story"
+        ],
+        "rows": [
+          [
+            "2",
+            "long text 2"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          0
+        ],
+        "columns": [
+          "name",
+          "minutes"
+        ],
+        "rows": [
+          [
+            "Soup",
+            "20"
+          ],
+          [
+            "Salad",
+            "10"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          1,
+          1
+        ],
+        "columns": [
+          "name",
+          "minutes"
+        ],
+        "rows": [
+          [
+            "Bread",
+            "180"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          0
+        ],
+        "columns": [
+          "name",
+          "minutes",
+          "story"
+        ],
+        "rows": [
+          [
+            "Soup",
+            "20",
+            "long text 1"
+          ],
+          [
+            "Salad",
+            "10",
+            "long text 3"
+          ]
+        ]
+      },
+      {
+        "picks": [
+          2,
+          1
+        ],
+        "columns": [
+          "name",
+          "minutes",
+          "story"
+        ],
+        "rows": [
+          [
+            "Bread",
+            "180",
+            "long text 2"
+          ]
+        ]
+      }
+    ]
+  }
+}

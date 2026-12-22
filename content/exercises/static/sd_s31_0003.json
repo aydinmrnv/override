@@ -1,0 +1,166 @@
+{
+  "id": "sd_s31_0003",
+  "type": "systemDesign",
+  "unitId": "s31",
+  "concepts": [
+    "merge-edits"
+  ],
+  "difficulty": 3,
+  "basedOn": [
+    {
+      "label": "Google Drive Blog: Conflict resolution in Google Docs",
+      "url": "https://drive.googleblog.com/2010/09/whats-different-about-new-google-docs_22.html"
+    }
+  ],
+  "explanation": "Small edits say what changed. Adjusted positions put both changes in the right place.",
+  "payload": {
+    "mode": "build",
+    "prompt": "Two people type in one document, and sentences disappear. Finish the design.",
+    "facts": [
+      "No sentence may be lost",
+      "Both must see the same text in the end"
+    ],
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "client",
+        "label": "Ana"
+      },
+      {
+        "id": "b",
+        "kind": "client",
+        "label": "Ben"
+      },
+      {
+        "id": "s1",
+        "label": "Each browser sends",
+        "accepted": [
+          "op"
+        ],
+        "ifWrong": "The server does not learn what each person changed.",
+        "ifWrongBy": [
+          {
+            "component": "all",
+            "note": "Each full text replaces the other. One of the two sentences is lost."
+          },
+          {
+            "component": "tr",
+            "note": "That is a job for later. First, the server needs the edits."
+          },
+          {
+            "component": "new",
+            "note": "That throws away one of the two changes."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "label": "If two edits meet",
+        "accepted": [
+          "tr"
+        ],
+        "ifWrong": "The second edit lands in the wrong place.",
+        "ifWrongBy": [
+          {
+            "component": "op",
+            "note": "The edits have arrived. Now they must be combined."
+          },
+          {
+            "component": "all",
+            "note": "With whole texts, you cannot see who changed what."
+          },
+          {
+            "component": "new",
+            "note": "Ana or Ben loses a sentence."
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "kind": "database",
+        "label": "The document"
+      }
+    ],
+    "rows": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "s1"
+      ],
+      [
+        "s2"
+      ],
+      [
+        "d"
+      ]
+    ],
+    "links": [
+      {
+        "from": "a",
+        "to": "s1"
+      },
+      {
+        "from": "b",
+        "to": "s1"
+      },
+      {
+        "from": "s1",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "d"
+      }
+    ],
+    "components": [
+      {
+        "id": "new",
+        "kind": "server",
+        "label": "Keep only the newer one"
+      },
+      {
+        "id": "tr",
+        "kind": "server",
+        "label": "Adjust the position"
+      },
+      {
+        "id": "op",
+        "kind": "item",
+        "label": "Small edits"
+      },
+      {
+        "id": "all",
+        "kind": "item",
+        "label": "The whole text"
+      }
+    ],
+    "path": [
+      {
+        "node": "a",
+        "note": "Types \"Bring water.\""
+      },
+      {
+        "node": "s1",
+        "note": "\"Insert at 40\""
+      },
+      {
+        "node": "b",
+        "note": "Types at the same time"
+      },
+      {
+        "node": "s1",
+        "note": "\"Insert at 95\""
+      },
+      {
+        "node": "s2",
+        "note": "Moves 95 to 107, because Ana added 12"
+      },
+      {
+        "node": "d",
+        "note": "Has both sentences"
+      }
+    ]
+  }
+}

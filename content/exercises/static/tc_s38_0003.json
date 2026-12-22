@@ -1,0 +1,103 @@
+{
+  "id": "tc_s38_0003",
+  "type": "teachCard",
+  "unitId": "s38",
+  "concepts": [
+    "perceived-speed"
+  ],
+  "basedOn": [
+    {
+      "label": "Nielsen Norman Group: Skeleton Screens",
+      "url": "https://www.nngroup.com/articles/skeleton-screens/"
+    },
+    {
+      "label": "React Docs: useOptimistic",
+      "url": "https://react.dev/reference/react/useOptimistic"
+    },
+    {
+      "label": "web.dev: Optimize Cumulative Layout Shift",
+      "url": "https://web.dev/articles/optimize-cls"
+    }
+  ],
+  "payload": {
+    "title": "Waiting that feels shorter",
+    "body": "Some work takes time, whatever you do. You can still show people that something is happening, and give them the useful part first.",
+    "steps": [
+      {
+        "text": "Load in order of need. On a bus page, people want the next bus. The map and the ads can come later.",
+        "flow": {
+          "items": [
+            "Next bus",
+            "Map",
+            "Ads"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "A skeleton shows gray boxes where the content will appear. It does not load anything faster. It shows that the page is working and what is coming.",
+        "flow": {
+          "items": [
+            "Gray boxes",
+            "Text",
+            "Photos"
+          ],
+          "active": 0
+        }
+      },
+      {
+        "text": "Keep the space free. If a photo arrives late and has no reserved space, it pushes the text down while someone is reading.",
+        "code": [
+          "<img src=\"bus.jpg\"",
+          "     width=\"800\" height=\"600\">"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "An optimistic update shows the result before the server has answered. If the server says no, put the old state back and tell the user.",
+        "sequence": {
+          "actors": [
+            "You",
+            "Page",
+            "Server"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "tap the heart"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "heart is red at once",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "save the like"
+            },
+            {
+              "from": 2,
+              "to": 1,
+              "text": "failed",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "gray again, and a message",
+              "dashed": true
+            }
+          ]
+        }
+      },
+      {
+        "text": "Use that for small things that rarely fail and are easy to undo, such as a like. For a payment, wait for the real answer."
+      }
+    ]
+  }
+}

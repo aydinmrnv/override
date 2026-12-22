@@ -1,0 +1,80 @@
+{
+  "id": "sd_s30_0009",
+  "type": "systemDesign",
+  "unitId": "s30",
+  "concepts": [
+    "nearby-search"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "Stanford IR Book: The URL frontier",
+      "url": "https://nlp.stanford.edu/IR-book/html/htmledition/the-url-frontier-1.html"
+    }
+  ],
+  "explanation": "The list has many pages of the same site in a row and no pauses. One queue per site with a pause keeps the load small.",
+  "payload": {
+    "mode": "find",
+    "prompt": "The app collects menus at night. The owner of Taverna Blu says that the website is down. Tap the box that needs a change.",
+    "nodes": [
+      {
+        "id": "q",
+        "kind": "queue",
+        "label": "One list for all sites",
+        "detail": "no pauses"
+      },
+      {
+        "id": "w",
+        "kind": "worker",
+        "label": "Crawler",
+        "detail": "pauses only if the list says so"
+      },
+      {
+        "id": "s",
+        "kind": "database",
+        "label": "Seen set",
+        "detail": "no page loaded twice"
+      },
+      {
+        "id": "t",
+        "kind": "service",
+        "label": "Taverna Blu",
+        "detail": "150 requests a second"
+      }
+    ],
+    "rows": [
+      [
+        "q"
+      ],
+      [
+        "w"
+      ],
+      [
+        "s",
+        "t"
+      ]
+    ],
+    "links": [
+      {
+        "from": "q",
+        "to": "w"
+      },
+      {
+        "from": "w",
+        "to": "s"
+      },
+      {
+        "from": "w",
+        "to": "t"
+      },
+      {
+        "from": "s",
+        "to": "q",
+        "dashed": true
+      }
+    ],
+    "answerNodeIds": [
+      "q"
+    ]
+  }
+}
