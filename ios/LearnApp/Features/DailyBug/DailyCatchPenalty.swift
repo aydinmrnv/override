@@ -44,40 +44,11 @@ struct DailyCatchPenalty: View {
     }
 }
 
-/// A short horizontal shake on the card that was tapped wrong. It runs once, when `isWrong`
-/// turns true, and never under Reduce Motion.
-struct WrongTapShake: ViewModifier {
-    let isWrong: Bool
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        content
-            .modifier(ShakeEffect(progress: isWrong && !reduceMotion ? 1 : 0))
-            .animation(reduceMotion ? nil : .linear(duration: Motion.quick * 2), value: isWrong)
-    }
-}
-
-nonisolated private struct ShakeEffect: GeometryEffect {
-    /// 0 to 1 is two full shakes, back at rest at both ends.
-    var progress: CGFloat
-
-    var animatableData: CGFloat {
-        get { progress }
-        set { progress = newValue }
-    }
-
-    func effectValue(size: CGSize) -> ProjectionTransform {
-        ProjectionTransform(CGAffineTransform(translationX: Spacing.xs * sin(progress * .pi * 4), y: 0))
-    }
-}
-
 #Preview("Penalty and shake") {
     @Previewable @State var wrongTaps = 0
     VStack(spacing: Spacing.lg) {
         DailyCatchPenalty(wrongTaps: wrongTaps)
         OptionCard("Accidents fell by half.", status: wrongTaps > 0 ? .incorrect : .idle) { wrongTaps += 1 }
-            .modifier(WrongTapShake(isWrong: wrongTaps > 0))
     }
     .padding(Spacing.screen)
     .background(LearnColor.background)

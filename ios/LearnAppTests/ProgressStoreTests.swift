@@ -51,6 +51,21 @@ struct ProgressStoreTests {
         store.recordLessonCompletion(lessonId: lessonId, xp: xp, accuracyPercent: 100, isReplay: replay)
     }
 
+    @Test func practiceDaysAreTheDaysWithAFinishedLesson() throws {
+        let clock = ProgressClock("2026-12-17T09:00:00-08:00")
+        let store = try makeStore(clock: clock)
+        #expect(store.practiceDays.isEmpty)
+        complete(store)
+        complete(store, "u01-l02")
+        clock.set("2026-12-19T09:00:00-08:00")
+        complete(store, "u01-l03")
+        #expect(store.practiceDays == [
+            LocalDay(year: 2026, month: 12, day: 17), LocalDay(year: 2026, month: 12, day: 19),
+        ])
+        store.reset()
+        #expect(store.practiceDays.isEmpty)
+    }
+
     @Test func startsEmpty() throws {
         let store = try makeStore(clock: ProgressClock("2026-12-17T09:00:00-08:00"))
         #expect(store.streakDays == 0)

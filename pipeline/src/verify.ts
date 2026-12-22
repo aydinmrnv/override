@@ -112,7 +112,7 @@ async function checkTeachCard(raw: unknown, deps: VerifyDeps): Promise<CheckResu
     ...checkLineLengths("line-length", (card.payload.code ?? []).map((text, i) => ({ label: `code line ${i + 1}`, text }))),
     ...steps.flatMap((s, i) => checkLineLengths("line-length", (s.code ?? []).map((text, n) => ({ label: `step ${i + 1} line ${n + 1}`, text })))),
     checkCitedFact(card.basedOn),
-    await deps.links.check(card.basedOn.map((b) => b.url)),
+    await deps.links.check([...new Set([...card.basedOn, ...steps.flatMap((s) => s.chart?.source ?? [])].map((b) => b.url))]),
   ];
 }
 
