@@ -18,6 +18,7 @@ const NEW_PROFILE = {
   reminder_time: null,
   reminder_auto: true,
   created_at: "2026-12-03T10:00:00+00:00",
+  learning_plan: null,
 };
 
 function handler(overrides: Partial<Parameters<typeof createMeHandler>[0]> = {}) {
@@ -49,6 +50,7 @@ Deno.test("GET /me returns the documented shape for a new user", async () => {
       reminderAuto: true,
       isGuest: true,
       createdAt: "2026-12-03T10:00:00+00:00",
+      learningPlan: null,
     },
     streak: { current: 0, longest: 0, lastActiveDate: null, freezes: 0 },
     xp: { total: 0 },
@@ -319,4 +321,41 @@ Deno.test("DELETE /me deletes the RevenueCat customer before the user, and a fai
     }
     assertEquals(calls, [`rc:${USER.id}`, `user:${USER.id}`]);
   }
+});
+
+const PLAN = {
+  answers: { experience: "usedByOthers", aiUse: "agent", goal: "buildApp", knownTopics: ["web", "git"] },
+  units: [{ unitId: "s05", optionalLessonIds: ["s05-l01"] }, { unitId: "s06", optionalLessonIds: [] }],
+};
+
+Deno.test("PATCH /me stores a learning plan and rejects a broken one", async () => {
+  const saved: PatchMeBody[] = [];
+  const deps = {
+    updateProfile: (_user: AuthUser, body: PatchMeBody) => {
+      saved.push(body);
+      return Promise.resolve();
+    },
+  };
+  assertEquals((await patch({ learningPlan: PLAN }, deps)).status, 200);
+  assertEquals(saved.length, 1);
+  assertEquals(toProfileUpdate(saved[0]), { learning_plan: PLAN });
+  assertEquals(toProfileUpdate({ learningPlan: null }), { learning_plan: null });
+
+  for (
+    const learningPlan of [
+      { ...PLAN, answers: { ...PLAN.answers, goal: "getRich" } },
+      { ...PLAN, units: [PLAN.units[0], PLAN.units[0]] },
+      { ...PLAN, units: [{ unitId: "<script>", optionalLessonIds: [] }] },
+      { ...PLAN, note: "extra" },
+    ]
+  ) {
+    assertEquals((await patch({ learningPlan }, deps)).status, 400);
+  }
+  assertEquals(saved.length, 1);
+});
+
+Deno.test("GET /me returns the plan, and a stored plan in another shape reads as none", () => {
+  const me = (learning_plan: unknown) => toMeResponse(USER, { ...NEW_PROFILE, learning_plan }, null, null, 0, 0);
+  assertEquals(MeResponseSchema.parse(me(PLAN)).profile.learningPlan?.units.length, 2);
+  assertEquals(me({ version: 9 }).profile.learningPlan, null);
 });

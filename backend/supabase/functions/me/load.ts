@@ -2,6 +2,7 @@ import { ApiError } from "../_shared/errors.ts";
 import type { AuthUser } from "../_shared/auth.ts";
 import type { Db } from "../_shared/db.ts";
 import type { MeResponse, PatchMeBody } from "../_shared/schemas/me.ts";
+import { type LearningPlan, LearningPlanSchema } from "../_shared/schemas/plan.ts";
 
 interface ProfileRow {
   id: string;
@@ -13,6 +14,7 @@ interface ProfileRow {
   reminder_time: string | null;
   reminder_auto: boolean;
   created_at: string;
+  learning_plan: unknown;
 }
 
 interface StreakRow {
@@ -26,6 +28,15 @@ interface EntitlementRow {
   is_paid: boolean;
   plan: "free" | "subscription" | "lifetime";
   expires_at: string | null;
+}
+
+/**
+ * The stored plan. One an older or newer app wrote in another shape reads as "no plan", so it can
+ * never break GET /me; the app then makes a new one.
+ */
+export function toLearningPlan(value: unknown): LearningPlan | null {
+  const parsed = LearningPlanSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 /** Postgres `time` comes back as "HH:MM:SS"; the API uses "HH:MM". */
@@ -53,6 +64,7 @@ export function toMeResponse(
       reminderAuto: profile.reminder_auto,
       isGuest: user.isAnonymous,
       createdAt: profile.created_at,
+      learningPlan: toLearningPlan(profile.learning_plan),
     },
     streak: {
       current: streak?.current ?? 0,
@@ -75,7 +87,7 @@ export async function loadMe(db: Db, user: AuthUser): Promise<MeResponse> {
   const [profile, streak, entitlement, xp, sparks] = await Promise.all([
     db.from("profiles")
       .select(
-        "id, display_name, experience_level, goal, daily_goal_minutes, timezone, reminder_time, reminder_auto, created_at",
+        "id, display_name, experience_level, goal, daily_goal_minutes, timezone, reminder_time, reminder_auto, created_at, learning_plan",
       )
       .eq("id", user.id)
       .maybeSingle<ProfileRow>(),
@@ -117,6 +129,7 @@ export function toProfileUpdate(patch: PatchMeBody): Record<string, unknown> {
   if (patch.timezone !== undefined) row.timezone = patch.timezone;
   if (patch.reminderTime !== undefined) row.reminder_time = patch.reminderTime;
   if (patch.reminderAuto !== undefined) row.reminder_auto = patch.reminderAuto;
+  if (patch.learningPlan !== undefined) row.learning_plan = patch.learningPlan;
   return row;
 }
 

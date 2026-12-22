@@ -4,7 +4,7 @@
 
 ## Principles
 
-1. **AI is part of the exercise, not a chatbot.** Every AI call produces structured data that the app renders as an interactive exercise.
+1. **AI is part of the exercise, not a chatbot.** Every AI call produces structured data that the app renders as an interactive exercise. One exception, decided by Aydin on 2026-12-22: learners can talk to an AI about their plan (see Plan AI).
 2. **Pre-generate whenever possible.** Anything that doesn't depend on what the learner typed is generated offline in batches, verified, and served from storage.
 3. **Live calls are small and structured.** Forced tool use / JSON schema, small `max_tokens`, capped input, cached system prompts.
 4. **AI never decides correctness on its own.** Tier B: deterministic checks stored with the exercise score the live output. Tier C: a model compares the learner's text to a stored reference and rubric, with forced structured output (temperature 0 where the model allows it). Tier B and C results never cost a heart.
@@ -23,6 +23,7 @@
 | Prompt Duel prompt score (tier C, advisory) | Live | Cheapest Haiku | Realtime, structured (fixed rubric, per-item marks) |
 | Teach It Back grading (tier C) | Live | Cheapest Haiku | Realtime, structured (fixed rubric, per-item marks) |
 | Spot the Hallucination Explain grading (tier C) | Live | Cheapest Haiku | Realtime, structured (Teach It Back grader with the item's stored explanation as reference) |
+| Plan AI: small changes to a new plan, and the plan chat | Live | Cheapest Haiku | Realtime, structured (ids from the lesson pool) |
 | Hints, rephrasing | Live on-device | Apple Foundation Models | On device, free, when available |
 
 The live pool fallback (generating a new item with Haiku when a learner exhausts a pool) is removed: a Spot the Hallucination item needs a reviewed claim-by-claim key, which a live call can't provide. An exhausted pool serves seen items again, oldest first. Build Challenge page generation moved to Later with Build Challenge.
@@ -131,6 +132,12 @@ Rules:
 
 Built as: the model returns `{ keyIdeas: [{ id, present }], misconceptions: [id], feedback }` and pass, partial, or fail is computed in code from those marks with the rules above. The same grader handles Spot the Hallucination Explain, with the item's stored explanation as the reference. The learner can tap "I think this was graded wrong"; flags go to the review tool.
 
+### Plan AI (v1)
+
+`prompts/plan.v1.ts`, use case `plan`, 400 max tokens, model override `PLAN_MODEL`. The system prompt holds the rules and the whole lesson pool (id, level, title), the same for every learner, so it is cached. The user message holds the answers, the plan, up to 6 earlier turns, and the learner's words (300 characters at most) inside tags.
+
+The model returns lists of unit and lesson ids and, in the chat, a reply. Code drops ids that are not in the pool or don't fit the plan, applies the limits from `04-curriculum.md`, and removes em dashes from the reply. The app then applies the changes with its own rules, after the learner's tap in the chat. It never grades. Costs 0 Sparks; the rate limits and daily spend caps apply. Without it the plan from the rules stands, and plans can still be edited by hand.
+
 Pipeline prompts (Spot the Hallucination generation, recorded runs) are in `07-content-pipeline.md`.
 
 **Later:** the Build Challenge system prompt (v1) and the coding-first Prompt Duel prompt (v1, a literal junior developer that writes code) are in git history. They return if Build Challenge or a coding Prompt Duel comes back.
@@ -159,7 +166,7 @@ Every live AI request:
 
 Built in `_shared/ai/gate.ts` (`withAIGate`): steps 2 to 4 run in one SQL function, `ai_gate_admit`, under the learner's lock, and also enforce a burst limit of 5 requests a minute (`docs/13-backend-api.md`). The minute and hour limits return `RATE_LIMITED`; the per-user daily cap and the tier cap return `DAILY_CAP_REACHED` (`details.scope` is `user` or `tier`). Limits count admitted learner requests (`ai_requests`), so one Prompt Duel is one request even though it makes two calls. Both daily caps reset at midnight UTC. See open question 27 in `00-decisions.md`.
 
-Spark costs: Prompt Duel 1 (covers both calls), Teach It Back 1, Spot the Hallucination Explain 1. Pool exercises are counted against the daily AI-exercise allowance, see `08-monetization.md`.
+Spark costs: Prompt Duel 1 (covers both calls), Teach It Back 1, Spot the Hallucination Explain 1, plan AI 0. Pool exercises are counted against the daily AI-exercise allowance, see `08-monetization.md`.
 
 ## Safety and abuse
 
