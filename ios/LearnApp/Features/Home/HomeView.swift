@@ -37,7 +37,7 @@ struct HomeView: View {
                         if let progressStore {
                             DailyGoalStrip(progress: progressStore.goalProgress)
                         }
-                        PathView(model: path, onOpen: { node in
+                        PathView(model: path, scroll: proxy, onOpen: { node in
                             if node.kind == .checkpoint {
                                 // No hearts needed (S30), so no out of hearts check.
                                 launch = LessonLaunch(lessonId: node.id, mode: .checkpoint,
