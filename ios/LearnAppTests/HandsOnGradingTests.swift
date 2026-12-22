@@ -162,7 +162,21 @@ struct DriveAgentGradingTests {
 
     @Test func revealShowsTheFirstMissedMove() {
         let result = grade(HandsOnPreviewData.drive, firstPicks: [1, 1])
-        #expect(result.correctAnswer == .text("Fix the code, not the tests. Keep going until they pass."))
+        #expect(result.correctAnswer == .move(number: 2, text: "Fix the code, not the tests. Keep going until they pass."))
+        let both = grade(HandsOnPreviewData.drive, firstPicks: [0, 1])
+        #expect(both.correctAnswer == .move(number: 1, text: "Run the cart tests and show me the output."))
+    }
+
+    @Test func aSingleMoveHasNoNumber() {
+        let drive = HandsOnPreviewData.drive
+        let item = DriveAgent(
+            id: drive.id, unitId: drive.unitId, concepts: drive.concepts, difficulty: drive.difficulty,
+            language: drive.language, explanation: drive.explanation,
+            payload: DriveAgentPayload(task: drive.payload.task, steps: [drive.payload.steps[0]])
+        )
+        let result = grade(item, firstPicks: [0])
+        #expect(!result.isCorrect)
+        #expect(result.correctAnswer == .text("Run the cart tests and show me the output."))
     }
 }
 

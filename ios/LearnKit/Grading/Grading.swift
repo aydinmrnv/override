@@ -27,6 +27,8 @@ public struct AnswerResult: Hashable, Sendable {
         case lines([Int])
         /// A readable answer for text exercises (the parts to tap, the sorted groups, the prompt).
         case text(String)
+        /// The best choice at one move (one-based) of a session with several moves.
+        case move(number: Int, text: String)
         /// Spot the Hallucination with no made-up claim: the answer is "All supported".
         case allSupported
     }

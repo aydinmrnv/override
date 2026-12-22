@@ -55,22 +55,31 @@ struct DailyBugArchiveRow: View {
     let result: DailyCatchResult?
     let onPlay: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
+        // At accessibility sizes the result goes under the number and date.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxs))
+            : AnyLayout(HStackLayout(spacing: Spacing.sm))
         Button(action: onPlay) {
-            HStack(spacing: Spacing.sm) {
-                Text(verbatim: "#\(slot.number)")
-                    .font(LearnFont.headline)
-                    .foregroundStyle(LearnColor.textPrimary)
-                    .monospacedDigit()
-                Text(slot.day.date, format: .dateTime.month(.abbreviated).day())
-                    .font(LearnFont.body)
-                    .foregroundStyle(LearnColor.textSecondary)
-                Spacer(minLength: Spacing.xs)
+            layout {
+                HStack(spacing: Spacing.sm) {
+                    Text(verbatim: "#\(slot.number)")
+                        .font(LearnFont.headline)
+                        .foregroundStyle(LearnColor.textPrimary)
+                        .monospacedDigit()
+                    Text(slot.day.date, format: .dateTime.month(.abbreviated).day())
+                        .font(LearnFont.body)
+                        .foregroundStyle(LearnColor.textSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 resultText
                     .font(LearnFont.body)
                     .foregroundStyle(LearnColor.textSecondary)
             }
             .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
+            .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.xs : 0)
             .padding(.horizontal, Spacing.card)
             .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
         }
@@ -101,6 +110,7 @@ struct DailyBugArchiveView: View {
                     message: Text("Past puzzles show up here from tomorrow.")
                 )
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
             ForEach(months(slots), id: \.key) { month in
                 Section {
@@ -108,9 +118,11 @@ struct DailyBugArchiveView: View {
                         DailyBugArchiveRow(slot: slot, result: store?.result(for: slot.day)) { onPlay(slot) }
                             .listRowInsets(EdgeInsets(top: Spacing.xxs, leading: Spacing.screen, bottom: Spacing.xxs, trailing: Spacing.screen))
                             .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                     }
                 } header: {
                     Text(month.title, format: .dateTime.month(.wide).year())
+                        .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.screen, bottom: Spacing.xs, trailing: Spacing.screen))
                 }
             }
         }
@@ -146,4 +158,13 @@ struct DailyBugArchiveView: View {
         DailyBugArchiveView { _ in }
     }
     .environment(DailyCatchStore(defaults: UserDefaults()))
+}
+
+#Preview("Archive, dark, largest type") {
+    NavigationStack {
+        DailyBugArchiveView { _ in }
+    }
+    .environment(DailyCatchStore(defaults: UserDefaults()))
+    .preferredColorScheme(.dark)
+    .dynamicTypeSize(.accessibility5)
 }

@@ -35,28 +35,34 @@ final class AccessibilityAuditTests: XCTestCase {
     /// time limit, and contrast (which samples pixels) uses up most of it on a busy CI machine.
     private func audit(_ app: XCUIApplication, screen: String) {
         do {
-            let findings = try runAuditTwiceIfNeeded(app, for: .all.subtracting(.contrast), screen: screen)
+            let findings = try runAuditUntilItFinishes(app, for: .all.subtracting(.contrast), screen: screen)
             XCTAssertTrue(findings.isEmpty, "\(findings.count) accessibility findings on \(screen):\n" + findings.joined(separator: "\n"))
         } catch {
             XCTFail("Audit could not run on \(screen): \(error)")
         }
         do {
-            _ = try runAuditTwiceIfNeeded(app, for: .contrast, screen: screen)
+            _ = try runAuditUntilItFinishes(app, for: .contrast, screen: screen)
         } catch {
             // Contrast findings are only ever warnings, so a missing contrast audit is one too.
             print("A11Y-AUDIT [\(screen)] warning: contrast audit could not run: \(error)")
         }
     }
 
-    /// An audit that runs out of time checked nothing, so it runs again. A second timeout throws.
-    private func runAuditTwiceIfNeeded(_ app: XCUIApplication, for types: XCUIAccessibilityAuditType, screen: String) throws -> [String] {
-        do {
-            return try runAudit(app, for: types, screen: screen)
-        } catch let error as NSError where error.code == Self.auditTimedOut {
-            print("A11Y-AUDIT [\(screen)] timed out, running it again")
-            return try runAudit(app, for: types, screen: screen)
+    /// An audit that runs out of time checked nothing, so it runs again after a pause: a CI
+    /// simulator is slow for a while after it starts. The last timeout throws.
+    private func runAuditUntilItFinishes(_ app: XCUIApplication, for types: XCUIAccessibilityAuditType, screen: String) throws -> [String] {
+        for attempt in 1..<Self.auditAttempts {
+            do {
+                return try runAudit(app, for: types, screen: screen)
+            } catch let error as NSError where error.code == Self.auditTimedOut {
+                print("A11Y-AUDIT [\(screen)] timed out (attempt \(attempt)), running it again")
+                Thread.sleep(forTimeInterval: 10)
+            }
         }
+        return try runAudit(app, for: types, screen: screen)
     }
+
+    private static let auditAttempts = 4
 
     /// `com.apple.xcode.xctest.accessibilityAudit`, "Audit failed to complete in time".
     private static let auditTimedOut = -56
@@ -227,6 +233,7 @@ final class AccessibilityAuditTests: XCTestCase {
             .matching(NSPredicate(format: "label ENDSWITH %@", "16 passed. The coupon applies once.")).firstMatch
         let title = app.staticTexts["Not quite."]
         XCTAssertTrue(outcome.exists && title.exists)
+        XCTAssertTrue(app.staticTexts["Move 1: Run the cart tests and show me the output."].exists)
         XCTAssertLessThanOrEqual(outcome.frame.maxY, title.frame.minY)
         app.terminate()
     }

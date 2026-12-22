@@ -19,6 +19,7 @@ enum UITestScreens {
             slot: dailySlot,
             result: DailyCatchResult(day: dailySlot.day, number: 18, kind: .hallucination, solved: false, timeMs: nil),
             isOffline: false, nextPuzzle: .now.addingTimeInterval(1_350)) {})
+        case "daily-archive": AnyView(NavigationStack { DailyBugArchiveView { _ in } })
         default: nil
         }
     }
