@@ -22,6 +22,12 @@ struct LessonStartCard: View {
                         .font(LearnFont.footnote)
                         .foregroundStyle(LearnColor.textSecondary)
                 }
+                if node.isOptional, node.state != .complete {
+                    Text("Optional. Your plan works without it.")
+                        .font(LearnFont.footnote)
+                        .foregroundStyle(LearnColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let minutes = node.estimatedMinutes {
                     Text("About \(minutes) min")
                         .font(LearnFont.footnote)

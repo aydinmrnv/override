@@ -459,6 +459,27 @@ final class AccessibilityAuditTests: XCTestCase {
         app.terminate()
     }
 
+    /// The path of a learner with a plan: an optional lesson, then "More to learn" with a unit
+    /// that opens.
+    private func runPlanPath(largestText: Bool) {
+        let size = largestText ? "largest text" : "default text"
+        let suffix = largestText ? "largest" : "default"
+        let app = launch(["-UITestSkipOnboarding", "-UITestPlan"], largestText: largestText)
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
+
+        XCTAssertTrue(tapPathNode(app, label: "available, optional"))
+        XCTAssertTrue(app.staticTexts["Optional. Your plan works without it."].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "path-optional-card-\(suffix)")
+        app.terminate()
+
+        app.launch()
+        XCTAssertTrue(tapPathNode(app, label: "Show lessons of unit 2"))
+        XCTAssertTrue(app.buttons["Hide lessons of unit 2"].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "path-more-\(suffix)")
+        audit(app, screen: "More to learn, \(size)")
+        app.terminate()
+    }
+
     /// Scrolls the path until a node whose label contains `label` is clear of the bars, and taps it.
     private func tapPathNode(_ app: XCUIApplication, label: String) -> Bool {
         let node = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
@@ -497,6 +518,14 @@ final class AccessibilityAuditTests: XCTestCase {
 
     func testPathCardsLargestTextSize() {
         runPathCards(largestText: true)
+    }
+
+    func testPlanPathDefaultTextSize() {
+        runPlanPath(largestText: false)
+    }
+
+    func testPlanPathLargestTextSize() {
+        runPlanPath(largestText: true)
     }
 
     func testHandsOnExercisesDefaultTextSize() {

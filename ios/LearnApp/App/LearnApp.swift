@@ -9,6 +9,8 @@ struct LearnApp: App {
     @State private var heartsStore = HeartsStore(now: DebugClock.now)
     @State private var progressStore = ProgressStore.live(now: DebugClock.now)
     @State private var onboardingStore: OnboardingStore
+    /// The learner's own plan, which sets the order of the path.
+    @State private var planStore = Self.makePlanStore()
     @State private var authService = Self.makeAuthService()
     // Its API follows the account (see `.onChange(of: authService.userId)` below).
     @State private var sparksStore = SparksStore()
@@ -42,6 +44,7 @@ struct LearnApp: App {
                 .environment(heartsStore)
                 .environment(purchases)
                 .environment(onboardingStore)
+                .environment(planStore)
                 .environment(authService)
                 .environment(sparksStore)
                 .environment(liveAI)
@@ -80,7 +83,11 @@ struct LearnApp: App {
                     progressStore?.setDailyGoal(lessonsPerDay: goal.lessons)
                 }
                 .onChange(of: onboardingStore.answers) { syncProfile() }
-                .onChange(of: onboardingStore.hasOnboarded) { syncProfile() }
+                .onChange(of: onboardingStore.hasOnboarded) { _, hasOnboarded in
+                    // Onboarding starts again (sign out, reset): the old plan goes with the answers.
+                    if !hasOnboarded { planStore.reset() }
+                    syncProfile()
+                }
                 // RevenueCat follows the account: guest, signed in, or signed out.
                 // So do Sparks: the store calls the API with this account's token.
                 .onChange(of: authService.userId, initial: true) { oldUserId, userId in
@@ -156,6 +163,24 @@ struct LearnApp: App {
         if arguments.contains("-UITestFinishOnboarding") { store.complete(opensFirstLesson: true) }
         #endif
         return store
+    }
+
+    /// `-UITestPlan` starts with a plan of one unit whose first lesson is optional, so "More to
+    /// learn" is close to the top. Nothing is stored. Debug builds only.
+    private static func makePlanStore() -> PlanStore {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-UITestPlan"),
+           let defaults = UserDefaults(suiteName: "ui-test.plan"),
+           let unit = ContentLibrary.installed().units.values.min(by: Models.Unit.comesBefore) {
+            let store = PlanStore(defaults: defaults)
+            store.save(LearningPlan(
+                answers: PlanAnswers(experience: .somethingSmall, aiUse: .chat, goal: .buildApp),
+                units: [.init(unitId: unit.id, optionalLessonIds: Array(unit.lessonIds.prefix(1)))]
+            ))
+            return store
+        }
+        #endif
+        return PlanStore()
     }
 
     /// `-UITestGuest` and `-UITestSignedIn` show the account rows in builds without an API key

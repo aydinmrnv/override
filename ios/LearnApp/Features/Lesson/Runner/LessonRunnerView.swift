@@ -14,6 +14,8 @@ struct LessonRunnerView: View {
     @Environment(PurchaseService.self) private var purchases: PurchaseService?
     /// Uploads the finished lesson to the account. `nil` in previews and tests.
     @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
+    /// The plan sets the units' numbers. `nil` in previews and tests.
+    @Environment(PlanStore.self) private var planStore: PlanStore?
 
     @State private var session: LessonSession?
     @State private var confirmsQuit = false
@@ -374,7 +376,8 @@ struct LessonRunnerView: View {
         let completedUnit = progressStore.flatMap { store in
             LessonCompleteSummary.unitCompleted(
                 by: session.lesson.id, completedBefore: store.completedLessonIds,
-                units: library.map { Array($0.units.values) } ?? []
+                units: library.map { Array($0.units.values) } ?? [],
+                plan: planStore?.plan, topics: planStore?.topics ?? [:]
             )
         }
         let recorded = progressStore?.recordLessonCompletion(
