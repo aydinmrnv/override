@@ -2,7 +2,7 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// The picture of a teach card step: code, a table, a path with one part marked, or a note.
+/// The picture of a teach card step (docs/05-exercise-types.md, "Pictures").
 struct TeachVisualView: View {
     let visual: TeachStep.Visual
     var language: CodeLanguage = .plainText
@@ -17,7 +17,30 @@ struct TeachVisualView: View {
             TeachFlowView(flow: flow)
         case .note(let note):
             TextPanel(kind: .prompt, text: note.text, title: Text(verbatim: note.label))
+        case .diagram(let diagram):
+            TeachDiagramView(diagram: diagram)
+        case .sequence(let sequence):
+            TeachSequenceView(sequence: sequence)
+        case .chart(let chart, let highlighted):
+            TeachChartView(chart: chart, highlighted: Set(highlighted))
         }
+    }
+}
+
+/// Boxes joined by arrows, drawn like a System Design question that can't be tapped.
+private struct TeachDiagramView: View {
+    let diagram: TeachDiagram
+
+    var body: some View {
+        SystemDiagram(
+            payload: SystemDesignPayload(mode: .find, prompt: "", nodes: diagram.nodes, rows: diagram.rows, links: diagram.links),
+            box: { node in
+                DiagramBox(
+                    kind: node.kind, title: node.label, detail: node.detail,
+                    status: diagram.active?.contains(node.id) == true ? .selected : .idle
+                )
+            }
+        )
     }
 }
 
@@ -35,6 +58,17 @@ private struct TeachFlowView: View {
                         .accessibilityHidden(true)
                 }
                 item(index)
+            }
+            if flow.loop == true, let first = flow.items.first {
+                Label {
+                    Text("Then back to: \(first)", comment: "Under the last step of a loop on a teach card. The value is the first step.")
+                } icon: {
+                    Image(systemName: "arrow.uturn.up")
+                }
+                .font(LearnFont.footnote.weight(.semibold))
+                .foregroundStyle(LearnColor.accent)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity)

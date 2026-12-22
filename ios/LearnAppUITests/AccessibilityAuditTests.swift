@@ -309,6 +309,31 @@ final class AccessibilityAuditTests: XCTestCase {
         app.terminate()
     }
 
+    /// Every kind of picture a teach card can draw, one per step.
+    private func runTeachPictures(largestText: Bool) {
+        let size = largestText ? "largest" : "default"
+        let app = launch(["-UITestScreen", "teach-pictures"], largestText: largestText)
+        for picture in ["diagram", "sequence", "bars", "parts", "lines", "loop"] {
+            let next = app.buttons["Next"]
+            XCTAssertTrue(next.waitForExistence(timeout: 10))
+            next.tap()
+            // After the step fades in.
+            Thread.sleep(forTimeInterval: 1)
+            audit(app, screen: "Teach picture \(picture), \(size)")
+            keepScreenshot(app, name: "teach-picture-\(picture)-\(size)")
+        }
+        XCTAssertTrue(app.buttons["Got it"].exists)
+        app.terminate()
+    }
+
+    func testTeachPicturesDefaultTextSize() {
+        runTeachPictures(largestText: false)
+    }
+
+    func testTeachPicturesLargestTextSize() {
+        runTeachPictures(largestText: true)
+    }
+
     func testTeachCardDefaultTextSize() {
         runTeachCard(largestText: false)
     }

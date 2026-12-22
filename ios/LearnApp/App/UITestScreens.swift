@@ -3,8 +3,7 @@ import Models
 import SwiftUI
 
 /// Screens the UI tests open on their own with `-UITestScreen <name>` (`RewardScreenTests`,
-/// `SparkStoreUITests`),
-/// filled with preview data.
+/// `SparkStoreUITests`, `AccessibilityAuditTests`), filled with preview data.
 enum UITestScreens {
     static func screen(named name: String) -> AnyView? {
         switch name {
@@ -36,6 +35,7 @@ enum UITestScreens {
             )),
             onContinue: {}, onRetry: {}, onReplay: { _ in }))
         case "checkpoint-failed": AnyView(CheckpointResultView(result: .previewFailed, onContinue: {}, onRetry: {}, onReplay: { _ in }))
+        case "teach-pictures": AnyView(TeachCardView(card: TeachPicturePreviewData.card) {})
         case "lesson-complete": AnyView(LessonCompleteView(summary: LessonCompletePreview.perfect) {})
         case "unit-complete": AnyView(LessonCompleteView(summary: LessonCompletePreview.unit) {})
         case "lesson-complete-replay": AnyView(LessonCompleteView(summary: LessonCompletePreview.replay) {})
