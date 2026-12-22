@@ -4,10 +4,12 @@ import DesignSystem
 import SwiftUI
 
 /// S1. One line of promise, then straight to a puzzle (docs/19-screens.md).
-/// "I already have an account" signs in with Apple, then onboarding continues.
+/// "I already have an account" signs in with Apple. An account with progress goes straight to
+/// the path; one without continues onboarding.
 struct WelcomeView: View {
     let onStart: () -> Void
-    var onSignedIn: () -> Void = {}
+    /// Restores the account's progress or goes on. Throws when that could not be checked.
+    var onSignedIn: () async throws -> Void = {}
 
     @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @Environment(AuthService.self) private var auth: AuthService?
@@ -143,8 +145,8 @@ extension WelcomeView {
         do {
             let (credential, nonce) = try await SignInModel.requestCredential(using: authorizationController)
             try await auth.switchToAppleAccount(credential, nonce: nonce)
+            try await onSignedIn()
             signInFailed = false
-            onSignedIn()
         } catch {
             signInFailed = !error.isAppleSignInCancel
         }

@@ -230,6 +230,60 @@ final class ProgressStore {
         return true
     }
 
+    /// Fills this device from the account's progress when a returning learner signs in (S1, S5).
+    /// Does nothing when the device already has progress, so nothing is counted twice.
+    ///
+    /// The server stores which checkpoints were passed, not what a test out marked complete. A
+    /// checkpoint only passes when everything before it is done or marked, so every lesson before
+    /// the last passed checkpoint is marked here.
+    /// - Parameter units: Every unit, in the order this learner's path shows them.
+    /// - Returns: Whether anything was restored.
+    @discardableResult
+    func restore(_ snapshot: ProgressSnapshot, units: [Models.Unit]) -> Bool {
+        guard completedLessonIds.isEmpty, totalXP == 0, !snapshot.lessons.isEmpty else { return false }
+        for lesson in snapshot.lessons {
+            context.insert(LessonCompletionRecord(
+                lessonId: lesson.lessonId,
+                completedAt: lesson.completedAt,
+                day: LocalDay(lesson.completedAt, in: timeZone()),
+                xp: lesson.xp,
+                accuracy: Int(((lesson.accuracy ?? 1) * 100).rounded()),
+                isReplay: false
+            ))
+        }
+        if snapshot.xp.total > 0 {
+            let date = now()
+            context.insert(XPEventRecord(amount: snapshot.xp.total, reason: XPReason.restored, refId: nil,
+                                         createdAt: date, day: LocalDay(date, in: timeZone())))
+        }
+        let done = Dictionary(snapshot.lessons.map { ($0.lessonId, $0.completedAt) }, uniquingKeysWith: max)
+        var before: [String] = []
+        for unit in units {
+            before += unit.lessonIds
+            guard let checkpoint = unit.checkpointLessonId else { continue }
+            if let passedAt = done[checkpoint] {
+                let marked = before.filter { done[$0] == nil }
+                context.insert(UnitProgressRecord(
+                    unitId: unit.id,
+                    checkpointLessonId: checkpoint,
+                    checkpointPassedAt: passedAt,
+                    testedOut: !marked.isEmpty,
+                    testedOutLessonIds: marked
+                ))
+            }
+            before.append(checkpoint)
+        }
+        try? context.save()
+        saveStreak(Streak(
+            current: snapshot.streak.current,
+            longest: snapshot.streak.longest,
+            lastActiveDay: snapshot.streak.lastActiveDate.flatMap { LocalDay($0) },
+            freezes: snapshot.streak.freezes
+        ))
+        refresh()
+        return true
+    }
+
     /// Deletes every lesson, XP event and the streak on this device, and puts the daily goal
     /// back to the default (account deletion and guest reset, S45). Sync rows go with them.
     func reset() {
@@ -253,6 +307,8 @@ final class ProgressStore {
         static let replay = "replay"
         static let checkpoint = "checkpoint"
         static let dailyBug = "daily_bug"
+        /// The account's XP so far, as one row, on a device that restored it.
+        static let restored = "restored"
     }
 
     /// Counts `day` for the streak when its goal is met.

@@ -54,15 +54,15 @@ final class OnboardingFlow {
     }
 
     /// The steps this learner sees, in order.
-    var steps: [OnboardingStep] {
-        OnboardingStep.allCases.filter { step in
-            switch step {
-            case .firstPuzzle: includesFirstPuzzle
-            case .notifications: includesNotifications
-            case .saveProgress: includesSignIn
-            case .paywall: includesPaywall
-            default: true
-            }
+    var steps: [OnboardingStep] { OnboardingStep.allCases.filter(includes) }
+
+    private func includes(_ step: OnboardingStep) -> Bool {
+        switch step {
+        case .firstPuzzle: includesFirstPuzzle
+        case .notifications: includesNotifications
+        case .saveProgress: includesSignIn
+        case .paywall: includesPaywall
+        default: true
         }
     }
 
@@ -70,9 +70,8 @@ final class OnboardingFlow {
 
     /// The step after `step`, or `nil` when `step` is the last one.
     func next(after step: OnboardingStep) -> OnboardingStep? {
-        let steps = steps
-        guard let index = steps.firstIndex(of: step), index + 1 < steps.count else { return nil }
-        return steps[index + 1]
+        // `step` itself can be skipped by now: signing in on S5 removes S5, and S6 still comes next.
+        OnboardingStep.allCases.drop { $0 != step }.dropFirst().first(where: includes)
     }
 
     /// Pushes the step after `step`. Returns true when there is none: onboarding is done.

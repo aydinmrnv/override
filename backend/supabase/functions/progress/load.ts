@@ -4,6 +4,7 @@ import type { Db } from "../_shared/db.ts";
 import {
   effectiveStreak,
   type MergeGuestResponse,
+  type RestoreResponse,
   type SyncRequest,
   type SyncResponse,
   toSqlEvent,
@@ -49,6 +50,74 @@ export async function syncProgress(db: Db, user: AuthUser, body: SyncRequest, no
     },
     xp: { total: data.xp_total },
     sparks: { balance: data.spark_balance },
+  };
+}
+
+interface CompletionRow {
+  lesson_id: string;
+  completed_at: string;
+  xp: number;
+  accuracy: number | null;
+}
+
+/** Rows per request. The API returns at most 1000 at a time. */
+const PAGE = 1000;
+
+/** The latest completion of each lesson, newest first. */
+export function latestPerLesson(rows: CompletionRow[]): RestoreResponse["lessons"] {
+  const latest = new Map<string, CompletionRow>();
+  for (const row of rows) {
+    const seen = latest.get(row.lesson_id);
+    if (!seen || Date.parse(row.completed_at) > Date.parse(seen.completed_at)) latest.set(row.lesson_id, row);
+  }
+  return [...latest.values()]
+    .sort((a, b) => Date.parse(b.completed_at) - Date.parse(a.completed_at))
+    .map((row) => ({
+      lessonId: row.lesson_id,
+      completedAt: new Date(row.completed_at).toISOString(),
+      xp: row.xp,
+      accuracy: row.accuracy,
+    }));
+}
+
+/** Everything a new device needs (GET /progress). Every query filters by user id. */
+export async function restoreProgress(db: Db, user: AuthUser, now = new Date()): Promise<RestoreResponse> {
+  const rows: CompletionRow[] = [];
+  for (let from = 0;; from += PAGE) {
+    const { data, error } = await db.from("lesson_progress")
+      .select("lesson_id, completed_at, xp, accuracy")
+      .eq("user_id", user.id)
+      .order("completed_at", { ascending: false })
+      .order("id")
+      .range(from, from + PAGE - 1)
+      .returns<CompletionRow[]>();
+    if (error) throw new Error(error.message);
+    rows.push(...(data ?? []));
+    if ((data ?? []).length < PAGE) break;
+  }
+  const [profile, streak, xp] = await Promise.all([
+    db.from("profiles").select("timezone, daily_goal_minutes").eq("id", user.id)
+      .maybeSingle<{ timezone: string; daily_goal_minutes: number | null }>(),
+    db.from("streaks").select("current, longest, last_active_date, freezes").eq("user_id", user.id)
+      .maybeSingle<{ current: number; longest: number; last_active_date: string | null; freezes: number }>(),
+    db.rpc("xp_total", { p_user_id: user.id }),
+  ]);
+  for (const result of [profile, streak, xp]) {
+    if (result.error) throw new Error(result.error.message);
+  }
+  const today = localPeriod(now, safeTimeZone(profile.data?.timezone ?? "UTC")).day;
+  const lastActiveDate = streak.data?.last_active_date ?? null;
+  const freezes = streak.data?.freezes ?? 0;
+  return {
+    lessons: latestPerLesson(rows),
+    streak: {
+      current: effectiveStreak(streak.data?.current ?? 0, lastActiveDate, freezes, today),
+      longest: streak.data?.longest ?? 0,
+      lastActiveDate,
+      freezes,
+    },
+    xp: { total: (xp.data as number | null) ?? 0 },
+    dailyGoalMinutes: profile.data?.daily_goal_minutes ?? null,
   };
 }
 
