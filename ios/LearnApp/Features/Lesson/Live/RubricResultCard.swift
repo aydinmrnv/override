@@ -19,17 +19,17 @@ struct RubricResultCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                Image(systemName: symbol)
-                    .foregroundStyle(tint)
-                    .accessibilityHidden(true)
-                verdict
-                    .font(LearnFont.headline)
-                    .foregroundStyle(LearnColor.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused($verdictFocused)
-                Spacer(minLength: Spacing.xs)
-                if xp > 0 { XPChip(xp: xp) }
+            ResultTitleRow(xp: xp) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                    Image(systemName: symbol)
+                        .foregroundStyle(tint)
+                        .accessibilityHidden(true)
+                    verdict
+                        .font(LearnFont.headline)
+                        .foregroundStyle(LearnColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityFocused($verdictFocused)
+                }
             }
             if outcome != .pass, let missingIdea {
                 Text("Missing: \(missingIdea)")
@@ -52,6 +52,7 @@ struct RubricResultCard: View {
                 Text("Show a model answer")
                     .font(LearnFont.callout)
                     .foregroundStyle(LearnColor.accent)
+                    .multilineTextAlignment(.leading)
                     .frame(minHeight: Size.minTouchTarget)
             }
             .tint(LearnColor.accent)
