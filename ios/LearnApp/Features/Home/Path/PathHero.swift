@@ -87,6 +87,7 @@ struct PathHero: View {
                         .font(LearnFont.callout)
                 }
                 .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "play.fill")
                     .font(LearnFont.title)

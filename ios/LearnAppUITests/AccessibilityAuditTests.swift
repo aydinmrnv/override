@@ -57,7 +57,7 @@ final class AccessibilityAuditTests: XCTestCase {
     /// Runs the checks that can fail the test, then contrast on its own. One audit has a fixed
     /// time limit, and contrast (which samples pixels) uses up most of it on a busy CI machine.
     ///
-    /// `reopen` opens the same screen with extra launch arguments. Pass it for a List longer than
+    /// `reopen` opens the same screen with extra launch arguments. Pass it for a list longer than
     /// the screen: Dynamic Type findings there are then settled by measuring the text (`TextGrowth`).
     private func audit(_ app: XCUIApplication, screen: String, reopen: (([String]) -> XCUIApplication)? = nil) {
         var toMeasure: Set<String> = []
@@ -139,7 +139,18 @@ final class AccessibilityAuditTests: XCTestCase {
         let app = launch(["-UITestSkipOnboarding"], largestText: largestText)
         let tabs = app.tabBars.firstMatch
         XCTAssertTrue(tabs.waitForExistence(timeout: 10))
-        audit(app, screen: "Learn, \(size)")
+        audit(app, screen: "Learn, \(size)") { arguments in
+            let learn = XCUIApplication()
+            learn.launchArguments = ["-UITestSkipOnboarding"] + arguments
+            learn.launch()
+            XCTAssertTrue(learn.tabBars.firstMatch.waitForExistence(timeout: 10))
+            return learn
+        }
+        // Measuring text opens the app at other sizes and closes it.
+        if app.state != .runningForeground {
+            app.launch()
+            XCTAssertTrue(tabs.waitForExistence(timeout: 10))
+        }
         tabs.buttons["Daily"].tap()
         audit(app, screen: "Daily, \(size)")
         tabs.buttons["Profile"].tap()
@@ -202,7 +213,8 @@ final class AccessibilityAuditTests: XCTestCase {
                 app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Browser")).firstMatch.tap()
                 let undo = app.buttons["Undo"]
                 XCTAssertTrue(undo.isEnabled)
-                XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
+                // The frame comes back with a rounding error, such as 43.99999999999994.
+                XCTAssertGreaterThanOrEqual(undo.frame.height, 44 - 0.001)
                 undo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
                 XCTAssertTrue(undo.wait(for: \.isEnabled, toEqual: false, timeout: 5), "A tap at the edge of Undo did nothing")
                 for box in ["Browser", "Database", "API"] {
