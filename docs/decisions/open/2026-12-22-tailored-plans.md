@@ -4,6 +4,7 @@ Issues #366 to #369 and #371. Aydin decided that onboarding answers must really 
 
 - **Tags live in one file**, `content/plans.json`, not in each lesson, so plans can change without touching lessons.
 - **Four goals, four templates.** Three start with how the web works, in line with "system design first". "Get more out of coding agents" starts with driving an agent, because that is what the learner asked for, and system design follows early.
+- **Templates stay at 13 to 24 units** out of 64, so a plan can be finished. The rest is under "More to learn". No goal is about building AI features, so those units (s58 to s62) are only there.
 - **Lesson levels are a first judgment** from reading each lesson. Tune them once we see which optional lessons people open anyway and which checkpoints they fail.
 - **Known lessons are optional, not hidden,** and the checkpoint is still required.
 - **The app describes each change itself.** Only the short reply in the plan chat is AI text, and it is labeled as AI.
