@@ -47,6 +47,20 @@ struct FillBlankGradingTests {
         #expect(FillBlankSegment.parse("bad {{x}} one") == [.text("bad {{x}} one")])
     }
 
+    @Test(arguments: [
+        ("My team {{0}}, {{1}}.", [[.text("My")], [.text("team")], [.blank(0), .text(",")], [.blank(1), .text(".")]]),
+        ("Say ({{0}}) or \"{{1}}\" now", [
+            [.text("Say")], [.text("("), .blank(0), .text(")")], [.text("or")],
+            [.text("\""), .blank(1), .text("\"")], [.text("now")],
+        ]),
+        ("{{0}} {{1}}", [[.blank(0)], [.blank(1)]]),
+        ("{{0}}{{1}}", [[.blank(0), .blank(1)]]),
+        ("{{0}}, then\nstop", [[.blank(0), .text(",")], [.text("then")], [.text("stop")]]),
+    ] as [(String, [[FillBlankSegment]])])
+    func punctuationStaysWithItsBlank(text: String, units: [[FillBlankSegment]]) {
+        #expect(FillBlankSegment.units(FillBlankSegment.parse(text)) == units)
+    }
+
     @Test func decodesTextAndCodeVariants() throws {
         let json = """
         {"id":"fb_t","type":"fillBlank","unitId":"u02","concepts":["c"],"difficulty":1,"basedOn":[],"explanation":"e",
