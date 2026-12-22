@@ -262,7 +262,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **A11y:** each node is a button: "Lesson 3, Reading a diff, complete. Replay." / "Lesson 4, Undo, current." / "Checkpoint, Unit 6, locked. Double tap to test out." Unit headers are headers (rotor navigation by unit). The zigzag is visual only; reading order is top to bottom.
 
 ### S9. Lesson start card
-- **View:** `LessonStartCard` (popover from a node; a sheet at accessibility text sizes).
+- **View:** `LessonStartCard` (popover from a node, below it for a unit's first node so the unit header stays readable; a sheet at accessibility text sizes).
 - **Layout:** lesson title, "Lesson {n} of {total}", "About {m} min", the lesson's main exercise types as small labels (for example "Spot the Bug", "Prompt Duel"), a {Sparks} hint if the lesson has live AI ("Uses up to 3 {Sparks}"), `PrimaryButton` "Start" or "Replay (half XP)".
 - **States:** free with 0 hearts: button "Start" still shown; tapping opens `OutOfHeartsSheet`. Replay never needs hearts.
 - **Actions:** Start or Replay opens `LessonRunnerView` (cover) in mode `.lesson` or `.replay`.

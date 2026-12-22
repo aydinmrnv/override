@@ -402,8 +402,10 @@ final class AccessibilityAuditTests: XCTestCase {
     /// Scrolls down the path until a node whose label contains `label` can be tapped, and taps it.
     private func tapPathNode(_ app: XCUIApplication, label: String) -> Bool {
         let node = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
+        let tabBar = app.tabBars.firstMatch
         for _ in 0..<15 {
-            if node.waitForExistence(timeout: 1), node.isHittable {
+            // A node behind the tab bar still counts as hittable, but the tap lands on the bar.
+            if node.waitForExistence(timeout: 1), node.isHittable, node.frame.midY < tabBar.frame.minY {
                 node.tap()
                 return true
             }

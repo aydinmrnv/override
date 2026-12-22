@@ -45,6 +45,8 @@ struct HomeView: View {
                     .padding(.horizontal, Spacing.screen)
                     .padding(.vertical, Spacing.sm)
                 }
+                // Path text would show, half readable, behind the tab bar.
+                .scrollEdgeEffectStyle(.hard, for: .bottom)
                 // Scroll to the current lesson once, not on every tab switch (S8).
                 .onAppear {
                     guard !hasScrolledToCurrent, let current = path.currentLessonId else { return }

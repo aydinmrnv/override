@@ -23,7 +23,7 @@ struct PathView: View {
             ForEach(model.units) { unit in
                 PathUnitHeader(unit: unit)
                 ForEach(Array(unit.nodes.enumerated()), id: \.element.id) { index, node in
-                    nodeView(node)
+                    nodeView(node, isFirst: index == 0)
                         .offset(x: zigzagOffset(index))
                         .id(node.id)
                 }
@@ -50,9 +50,10 @@ struct PathView: View {
         }
     }
 
-    private func nodeView(_ node: PathModel.Node) -> some View {
+    private func nodeView(_ node: PathModel.Node, isFirst: Bool) -> some View {
         PathNodeView(node: node) { select(node) }
-            .popover(isPresented: isSelected(node)) {
+            // Below a unit's first node, so the card never covers half of the unit's header.
+            .popover(isPresented: isSelected(node), arrowEdge: isFirst ? .top : .bottom) {
                 PathNodeCard(node: node, onStart: {
                     popoverNodeId = nil
                     onOpen(node)
