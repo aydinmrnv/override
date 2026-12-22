@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// A tappable word-bank chip (docs/19-screens.md, `TokenChip`): Fill the Blank word banks and
-/// Order the Steps pools. A used chip stays in place as a dimmed outline, so the bank never
-/// reflows under the learner's finger.
+/// the parts to place in System Design. A used chip stays in place, quieter and dashed but still readable,
+/// so the bank never reflows under the learner's finger.
 public struct TokenChip: View {
     public enum Style: Sendable {
         /// Plain text, in the body font.
@@ -22,7 +22,7 @@ public struct TokenChip: View {
     /// - Parameters:
     ///   - text: The token, shown verbatim (content text).
     ///   - style: `.code` for code tokens.
-    ///   - isUsed: The token is placed already. It shows as an empty outline and can't be tapped.
+    ///   - isUsed: The token is placed already. Its text turns quiet, its outline dashed, and it can't be tapped.
     ///   - accessibilityLabel: Spoken label. Defaults to the text.
     public init(_ text: String, style: Style = .text, isUsed: Bool = false, accessibilityLabel: Text? = nil, action: @escaping () -> Void) {
         self.text = text
@@ -33,21 +33,23 @@ public struct TokenChip: View {
     }
 
     public var body: some View {
-        Button(action: action) {
+        Button {
+            if !isUsed { action() }
+        } label: {
             Text(verbatim: text)
                 .font(style == .code ? LearnFont.code : LearnFont.body.weight(.medium))
-                .foregroundStyle(LearnColor.textPrimary)
+                .foregroundStyle(isUsed ? LearnColor.textTertiary : LearnColor.textPrimary)
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, Spacing.sm)
                 .padding(.vertical, Spacing.xs)
                 .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget)
-                .opacity(isUsed ? 0 : 1)
                 .background(isUsed ? Color.clear : LearnColor.surfaceElevated, in: shape)
                 .overlay { shape.strokeBorder(LearnColor.border, style: StrokeStyle(lineWidth: Size.borderWidth, dash: isUsed ? Self.dash : [])) }
                 .contentShape(shape)
         }
         .buttonStyle(.plain)
-        .disabled(isUsed)
+        // Not `disabled`, which would fade the text below readable contrast.
+        .allowsHitTesting(!isUsed)
         .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: isUsed)
         .accessibilityLabel(accessibilityLabel ?? Text(verbatim: text))
         .accessibilityHidden(isUsed)

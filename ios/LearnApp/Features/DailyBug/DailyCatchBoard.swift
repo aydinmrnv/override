@@ -39,7 +39,6 @@ struct DailyCatchBoard: View {
                 ForEach(payload.answer) { claim in
                     OptionCard(claim.text, status: status(of: claim.id)) { onTap(claim.id) }
                         .disabled(isOver || round.wrongTaps.contains(claim.id))
-                        .modifier(WrongTapShake(isWrong: round.wrongTaps.contains(claim.id)))
                 }
             }
         }
