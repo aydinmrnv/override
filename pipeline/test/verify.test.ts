@@ -1,7 +1,7 @@
 import { cp, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { runJavaScript } from "../src/sandbox.ts";
 import { passedCheckIds, verifyItem, verifyPath, type ItemReport } from "../src/verify.ts";
 import { dockerAvailable, FIXTURES, offlineLinks, printed, REPO_ROOT } from "./helpers.ts";
@@ -91,6 +91,40 @@ describe("verifyItem (no Docker)", () => {
         const [r] = await verifyItem({ ...card(), payload: { ...card().payload, steps: [step] } }, fakeDeps);
         expect(r).toMatchObject({ id: "schema", status: "fail" });
       }
+    });
+
+    const diagram = { nodes: [{ id: "a", kind: "client", label: "Phone" }, { id: "b", kind: "server", label: "Server" }], rows: [["a"], ["b"]], links: [{ from: "a", to: "b" }], active: ["b"] };
+    const sequence = { actors: ["Browser", "Server"], messages: [{ from: 0, to: 1, text: "GET /notes" }, { from: 1, to: 0, text: "200 OK", dashed: true }], active: 1 };
+    const chart = { kind: "bar", title: "Rows read", labels: ["No index", "Index"], series: [{ values: [2000000, 1] }], basis: "example" };
+    const withStep = (step: object) => verifyItem({ ...card(), payload: { ...card().payload, steps: [{ text: "A.", ...step }] } }, fakeDeps);
+
+    it("accepts diagrams, sequences, charts, and loops", async () => {
+      const line = { kind: "line", title: "Steps", xLabel: "Items", labels: ["10", "20"], series: [{ name: "Loop", values: [10, 20] }, { name: "Nested", values: [100, 400] }], basis: "calculated", note: "n and n times n" };
+      const steps = [{ diagram }, { sequence }, { chart, highlight: [1] }, { chart: line, highlight: [1] }, { flow: { items: ["a", "b"], loop: true } }];
+      for (const step of steps) expect((await withStep(step)).filter((r) => r.status === "fail")).toEqual([]);
+    });
+
+    it.each([
+      ["a link to nowhere", { diagram: { ...diagram, links: [{ from: "a", to: "c" }] } }],
+      ["an unplaced node", { diagram: { ...diagram, rows: [["a"]] } }],
+      ["an unknown active node", { diagram: { ...diagram, active: ["c"] } }],
+      ["a message to nobody", { sequence: { ...sequence, messages: [{ from: 0, to: 2, text: "Hi" }] } }],
+      ["a missing value", { chart: { ...chart, series: [{ values: [1] }] } }],
+      ["published numbers without a source", { chart: { ...chart, basis: "source" } }],
+      ["a calculation without its rule", { chart: { ...chart, basis: "calculated" } }],
+      ["a highlight past the last bar", { chart, highlight: [2] }],
+      ["a line chart without xLabel", { chart: { ...chart, kind: "line" } }],
+      ["two pictures", { chart, sequence }],
+    ])("rejects a picture with %s", async (_, step) => {
+      expect((await withStep(step))[0]).toMatchObject({ id: "schema", status: "fail" });
+    });
+
+    it("checks the link behind a chart's numbers", async () => {
+      const links = offlineLinks();
+      const check = vi.spyOn(links, "check");
+      const sourced = { ...chart, basis: "source", source: { label: "Paper", url: "https://example.test/paper" } };
+      await verifyItem({ ...card(), payload: { ...card().payload, steps: [{ text: "A.", chart: sourced }] } }, { ...fakeDeps, links });
+      expect(check).toHaveBeenCalledWith(["https://example.test/doc", "https://example.test/paper"]);
     });
 
     it("rejects graded fields on a card", async () => {

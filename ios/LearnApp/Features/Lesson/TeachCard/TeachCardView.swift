@@ -153,6 +153,10 @@ nonisolated enum TeachCardText {
     TeachCardView(card: TeachCardPreviewData.workedExample) {}
 }
 
+#Preview("Every picture") {
+    TeachCardView(card: TeachPicturePreviewData.card) {}
+}
+
 #Preview("No code") {
     TeachCardView(card: TeachCardPreviewData.textOnly) {}
 }
