@@ -62,9 +62,7 @@ struct RubricResultCard: View {
                     .frame(minHeight: Size.minTouchTarget)
             } else {
                 Button("I think this was graded wrong") { flagged = true }
-                    .font(LearnFont.footnote)
-                    .foregroundStyle(LearnColor.accent)
-                    .frame(minHeight: Size.minTouchTarget)
+                    .buttonStyle(.learnText(alignment: .leading))
             }
         }
         .padding(Spacing.card)

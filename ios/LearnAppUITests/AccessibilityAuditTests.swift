@@ -198,6 +198,13 @@ final class AccessibilityAuditTests: XCTestCase {
                 keepScreenshot(app, name: "build-failed-run")
             }
             if name == "trace", !largestText {
+                // Issue #278: the whole 44pt area of a text button takes taps, not just its words.
+                app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Browser")).firstMatch.tap()
+                let undo = app.buttons["Undo"]
+                XCTAssertTrue(undo.isEnabled)
+                XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
+                undo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
+                XCTAssertTrue(undo.wait(for: \.isEnabled, toEqual: false, timeout: 5), "A tap at the edge of Undo did nothing")
                 for box in ["Browser", "Database", "API"] {
                     app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", box)).firstMatch.tap()
                 }

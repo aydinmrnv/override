@@ -21,42 +21,207 @@
     "steps": [
       {
         "text": "A new user signs up. The app saves the account and puts \"send welcome email\" in the queue.",
-        "flow": {
-          "items": [
-            "Sign-up",
-            "Queue",
-            "Worker",
-            "Email sent"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "App",
+              "detail": "account saved"
+            },
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "Queue"
+            },
+            {
+              "id": "w",
+              "kind": "worker",
+              "label": "Worker"
+            },
+            {
+              "id": "e",
+              "kind": "service",
+              "label": "Welcome email"
+            }
           ],
-          "active": 1
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "q"
+            ],
+            [
+              "w"
+            ],
+            [
+              "e"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "q"
+            },
+            {
+              "from": "q",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "e"
+            }
+          ],
+          "active": [
+            "q"
+          ]
         }
       },
       {
         "text": "The user is done and sees the next page. They did not wait for the email.",
-        "flow": {
-          "items": [
-            "Sign-up",
-            "Queue",
-            "Worker",
-            "Email sent"
+        "sequence": {
+          "actors": [
+            "User",
+            "App",
+            "Queue"
           ],
-          "active": 0
-        }
-      },
-      {
-        "text": "A worker is the program that takes jobs from the line and does them, one after another.",
-        "flow": {
-          "items": [
-            "Sign-up",
-            "Queue",
-            "Worker",
-            "Email sent"
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "sign up"
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "send welcome email"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "you are in",
+              "dashed": true
+            }
           ],
           "active": 2
         }
       },
       {
-        "text": "If the line keeps growing, add more workers."
+        "text": "A worker is the program that takes jobs from the line and does them, one after another.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "App",
+              "detail": "account saved"
+            },
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "Queue"
+            },
+            {
+              "id": "w",
+              "kind": "worker",
+              "label": "Worker"
+            },
+            {
+              "id": "e",
+              "kind": "service",
+              "label": "Welcome email"
+            }
+          ],
+          "rows": [
+            [
+              "a"
+            ],
+            [
+              "q"
+            ],
+            [
+              "w"
+            ],
+            [
+              "e"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "q"
+            },
+            {
+              "from": "q",
+              "to": "w"
+            },
+            {
+              "from": "w",
+              "to": "e"
+            }
+          ],
+          "active": [
+            "w"
+          ]
+        }
+      },
+      {
+        "text": "If the line keeps growing, add more workers.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "q",
+              "kind": "queue",
+              "label": "Queue",
+              "detail": "900 jobs waiting"
+            },
+            {
+              "id": "w1",
+              "kind": "worker",
+              "label": "Worker 1"
+            },
+            {
+              "id": "w2",
+              "kind": "worker",
+              "label": "Worker 2"
+            },
+            {
+              "id": "w3",
+              "kind": "worker",
+              "label": "Worker 3"
+            }
+          ],
+          "rows": [
+            [
+              "q"
+            ],
+            [
+              "w1",
+              "w2",
+              "w3"
+            ]
+          ],
+          "links": [
+            {
+              "from": "q",
+              "to": "w1"
+            },
+            {
+              "from": "q",
+              "to": "w2"
+            },
+            {
+              "from": "q",
+              "to": "w3"
+            }
+          ],
+          "active": [
+            "w1",
+            "w2",
+            "w3"
+          ]
+        }
       },
       {
         "text": "A worker should remove a job only when it is finished. If it crashes halfway, the job is still in the line."

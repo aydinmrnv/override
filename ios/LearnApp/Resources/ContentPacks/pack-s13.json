@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s13",
-  "version": 4,
+  "version": 5,
   "tracks": [],
   "units": [
     {
@@ -1905,21 +1905,59 @@
           },
           {
             "text": "Lists and objects are not copied. Both names point to the same list.",
-            "code": [
-              "const a = [\"milk\"];",
-              "const b = a;",
-              "b.push(\"eggs\");",
-              "// a now has eggs too"
-            ],
-            "highlight": [
-              1,
-              3
-            ]
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "a",
+                  "kind": "item",
+                  "label": "a"
+                },
+                {
+                  "id": "b",
+                  "kind": "item",
+                  "label": "b"
+                },
+                {
+                  "id": "l",
+                  "kind": "file",
+                  "label": "One list",
+                  "detail": "\"milk\", \"eggs\""
+                }
+              ],
+              "rows": [
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "l"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "a",
+                  "to": "l"
+                },
+                {
+                  "from": "b",
+                  "to": "l"
+                }
+              ],
+              "active": [
+                "l"
+              ]
+            }
           },
           {
             "text": "If you want a second list, ask for one. Objects inside it are still shared.",
             "code": [
-              "const b = [...a];"
+              "// the same list",
+              "const b = a;",
+              "// a second list",
+              "const c = [...a];"
+            ],
+            "highlight": [
+              3
             ]
           },
           {
@@ -2065,9 +2103,28 @@
             ]
           },
           {
-            "text": "Three things that do not need each other can start together. You wait for the slowest one, not for the sum.",
-            "code": [
-              "await Promise.all([a(), b(), c()]);"
+            "text": "Three things that do not need each other can start together with Promise.all. You wait for the slowest one, not for the sum.",
+            "chart": {
+              "kind": "bar",
+              "title": "How long you wait",
+              "unit": "ms",
+              "labels": [
+                "One after another",
+                "All together"
+              ],
+              "series": [
+                {
+                  "values": [
+                    900,
+                    400
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "three calls of 200, 300, and 400 ms"
+            },
+            "highlight": [
+              1
             ]
           },
           {
@@ -2122,47 +2179,121 @@
           },
           {
             "text": "A thread is a worker inside a process. All threads in one process share the same memory.",
-            "flow": {
-              "items": [
-                "Process",
-                "Thread 1, Thread 2",
-                "Shared memory"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "t1",
+                  "kind": "worker",
+                  "label": "Thread 1"
+                },
+                {
+                  "id": "t2",
+                  "kind": "worker",
+                  "label": "Thread 2"
+                },
+                {
+                  "id": "m",
+                  "kind": "storage",
+                  "label": "Shared memory",
+                  "detail": "of one process"
+                }
               ],
-              "active": 2
+              "rows": [
+                [
+                  "t1",
+                  "t2"
+                ],
+                [
+                  "m"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "t1",
+                  "to": "m"
+                },
+                {
+                  "from": "t2",
+                  "to": "m"
+                }
+              ],
+              "active": [
+                "m"
+              ]
             }
           },
           {
             "text": "Sharing is fast and risky: two threads can change the same thing at the same time. You will see how that goes wrong in the next lesson.",
-            "flow": {
-              "items": [
-                "Thread 1 and thread 2",
-                "Same counter"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "t1",
+                  "kind": "worker",
+                  "label": "Thread 1",
+                  "detail": "adds 1"
+                },
+                {
+                  "id": "t2",
+                  "kind": "worker",
+                  "label": "Thread 2",
+                  "detail": "adds 1"
+                },
+                {
+                  "id": "c",
+                  "kind": "item",
+                  "label": "Same counter"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "t1",
+                  "t2"
+                ],
+                [
+                  "c"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "t1",
+                  "to": "c"
+                },
+                {
+                  "from": "t2",
+                  "to": "c"
+                }
+              ],
+              "active": [
+                "c"
+              ]
             }
           },
           {
             "text": "Splitting helps if the parts do not need each other. 8 cores can resize 8 photos at once.",
-            "table": {
-              "columns": [
-                "cores",
-                "80 photos"
+            "chart": {
+              "kind": "bar",
+              "title": "Time to resize 80 photos",
+              "unit": "s",
+              "labels": [
+                "1 core",
+                "4 cores",
+                "8 cores"
               ],
-              "rows": [
-                [
-                  "1",
-                  "80 s"
-                ],
-                [
-                  "4",
-                  "20 s"
-                ],
-                [
-                  "8",
-                  "10 s"
-                ]
-              ]
-            }
+              "series": [
+                {
+                  "values": [
+                    80,
+                    20,
+                    10
+                  ]
+                }
+              ],
+              "basis": "calculated",
+              "note": "1 second per photo, split evenly"
+            },
+            "highlight": [
+              2
+            ]
           },
           {
             "text": "If the work is mostly waiting for a network, you do not need more cores. Async code is enough."
@@ -2204,38 +2335,36 @@
           },
           {
             "text": "If both read before one of them writes, one update is lost. Two adds, and the counter only went up by 1.",
-            "table": {
-              "columns": [
-                "step",
+            "sequence": {
+              "actors": [
                 "Thread 1",
+                "Counter",
                 "Thread 2"
               ],
-              "rows": [
-                [
-                  "1",
-                  "reads 5",
-                  ""
-                ],
-                [
-                  "2",
-                  "",
-                  "reads 5"
-                ],
-                [
-                  "3",
-                  "writes 6",
-                  ""
-                ],
-                [
-                  "4",
-                  "",
-                  "writes 6"
-                ]
-              ]
-            },
-            "highlight": [
-              1
-            ]
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "read: 5"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "read: 5"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "write: 6"
+                },
+                {
+                  "from": 2,
+                  "to": 1,
+                  "text": "write: 6"
+                }
+              ],
+              "active": 3
+            }
           },
           {
             "text": "A lock fixes it. Only one may hold the lock, and the other one waits.",
@@ -2250,25 +2379,37 @@
           },
           {
             "text": "It happens in apps too. You type \"ca\", then \"cat\". The answer for \"ca\" arrives last and replaces the right one.",
-            "table": {
-              "columns": [
-                "search",
-                "answer arrives"
+            "sequence": {
+              "actors": [
+                "App",
+                "Server"
               ],
-              "rows": [
-                [
-                  "ca",
-                  "after 900 ms"
-                ],
-                [
-                  "cat",
-                  "after 200 ms"
-                ]
-              ]
-            },
-            "highlight": [
-              0
-            ]
+              "messages": [
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "search: ca"
+                },
+                {
+                  "from": 0,
+                  "to": 1,
+                  "text": "search: cat"
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "results for cat",
+                  "dashed": true
+                },
+                {
+                  "from": 1,
+                  "to": 0,
+                  "text": "results for ca, too late",
+                  "dashed": true
+                }
+              ],
+              "active": 3
+            }
           },
           {
             "text": "The sign of a race: \"it only happens sometimes\". Then ask what could happen in a different order."

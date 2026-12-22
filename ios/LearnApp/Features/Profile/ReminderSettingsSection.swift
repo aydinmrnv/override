@@ -44,7 +44,7 @@ struct ReminderSettingsSection: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Notifications are off, so reminders won't arrive.")
                     turnOnButton(notifications)
-                        .frame(minHeight: Size.minTouchTarget)
+                        .buttonStyle(.learnText(alignment: .leading))
                 }
             } else {
                 Text("At most one streak reminder a day, only if today's goal isn't done.")

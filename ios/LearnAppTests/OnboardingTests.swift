@@ -176,6 +176,13 @@ struct OnboardingFlowTests {
         #expect(flow.currentStep == .firstPuzzle)
     }
 
+    @Test func aSecondCallNeverPushesTheSameStepTwice() {
+        let flow = OnboardingFlow()
+        #expect(!flow.advance(from: .welcome))
+        #expect(!flow.advance(from: .welcome))
+        #expect(flow.path == [.firstPuzzle])
+    }
+
     @Test func walksToTheEnd() {
         let flow = OnboardingFlow()
         var step = OnboardingStep.welcome

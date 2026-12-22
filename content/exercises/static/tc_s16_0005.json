@@ -25,13 +25,62 @@
     "steps": [
       {
         "text": "A rate limiter counts the requests of each caller. Above the limit, it says no.",
-        "flow": {
-          "items": [
-            "Caller",
-            "Rate limiter",
-            "API"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "p",
+              "kind": "user",
+              "label": "A customer",
+              "detail": "sends 2"
+            },
+            {
+              "id": "s",
+              "kind": "file",
+              "label": "A script",
+              "detail": "sends 5,000"
+            },
+            {
+              "id": "r",
+              "kind": "gateway",
+              "label": "Rate limiter",
+              "detail": "100 for each caller"
+            },
+            {
+              "id": "api",
+              "kind": "server",
+              "label": "API",
+              "detail": "gets 2 and 100"
+            }
           ],
-          "active": 1
+          "rows": [
+            [
+              "p",
+              "s"
+            ],
+            [
+              "r"
+            ],
+            [
+              "api"
+            ]
+          ],
+          "links": [
+            {
+              "from": "p",
+              "to": "r"
+            },
+            {
+              "from": "s",
+              "to": "r"
+            },
+            {
+              "from": "r",
+              "to": "api"
+            }
+          ],
+          "active": [
+            "r"
+          ]
         }
       },
       {
@@ -42,7 +91,49 @@
         ]
       },
       {
-        "text": "With several servers, keep the count in a shared store. Otherwise each server counts on its own."
+        "text": "With several servers, keep the count in a shared store. Otherwise each server counts on its own.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "server",
+              "label": "Server A"
+            },
+            {
+              "id": "b",
+              "kind": "server",
+              "label": "Server B"
+            },
+            {
+              "id": "c",
+              "kind": "cache",
+              "label": "Shared store",
+              "detail": "this caller: 97 of 100"
+            }
+          ],
+          "rows": [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c"
+            ]
+          ],
+          "links": [
+            {
+              "from": "a",
+              "to": "c"
+            },
+            {
+              "from": "b",
+              "to": "c"
+            }
+          ],
+          "active": [
+            "c"
+          ]
+        }
       },
       {
         "text": "If each call costs you money, such as a paid AI service, also set a limit per day and a total budget."

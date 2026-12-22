@@ -15,6 +15,7 @@ struct FillBlankExerciseView: ExerciseView {
     @State private var placed: [Int: Int] = [:]
     @State private var targetBlank: Int?
     @State private var result: AnswerResult?
+    @AccessibilityFocusState private var focusedChip: Int?
 
     init(item: FillBlank, onAnswer: @escaping (AnswerResult) -> Void) {
         self.item = item
@@ -58,6 +59,7 @@ struct FillBlankExerciseView: ExerciseView {
                         ) {
                             insert(bankIndex: index)
                         }
+                        .accessibilityFocused($focusedChip, equals: index)
                     }
                 }
                 // Not `disabled`, which would fade the used chips below readable contrast.
@@ -80,8 +82,7 @@ struct FillBlankExerciseView: ExerciseView {
         Binding(
             get: { fills },
             set: { newValue in
-                guard result == nil else { return }
-                placed = placed.filter { newValue[$0.key] != nil }
+                for index in fills.keys where newValue[index] == nil { clear(index) }
             }
         )
     }
@@ -99,11 +100,22 @@ struct FillBlankExerciseView: ExerciseView {
     private func tapBlank(_ index: Int) {
         guard result == nil else { return }
         if placed[index] != nil {
-            placed[index] = nil
+            clear(index)
             targetBlank = index
         } else {
             targetBlank = targetBlank == index ? nil : index
         }
+    }
+
+    private func clear(_ index: Int) {
+        guard result == nil, let token = fills[index] else { return }
+        placed[index] = nil
+        Placement.announce(Placement.removedMessage(spoken(token)))
+    }
+
+    /// Code tokens are spoken as words: "<=" is "less than or equal to".
+    private func spoken(_ token: String) -> String {
+        payload.code == nil ? token : CodeSpeech.spokenText(for: token, language: item.language.codeLanguage)
     }
 
     private func insert(bankIndex: Int) {
@@ -113,6 +125,9 @@ struct FillBlankExerciseView: ExerciseView {
         guard let target else { return }
         placed[target] = bankIndex
         targetBlank = payload.blanks.indices.first { placed[$0] == nil }
+        let place = String(localized: "blank \(target + 1)", comment: "VoiceOver: where a word went in Fill the Blank, as in 'under 60 words placed in blank 2'.")
+        Placement.announce(Placement.placedMessage(spoken(payload.wordBank[bankIndex]), in: place))
+        focusedChip = Placement.nextUnplaced(after: bankIndex, count: payload.wordBank.count) { placed.values.contains($0) }
     }
 
     private func check() {

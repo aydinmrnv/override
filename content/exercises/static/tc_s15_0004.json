@@ -25,28 +25,138 @@
     "steps": [
       {
         "text": "Writes go to the main database.",
-        "flow": {
-          "items": [
-            "Save a new name",
-            "Main database",
-            "Replica"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "app",
+              "kind": "server",
+              "label": "App"
+            },
+            {
+              "id": "m",
+              "kind": "database",
+              "label": "Main database",
+              "detail": "all writes"
+            },
+            {
+              "id": "r",
+              "kind": "replica",
+              "label": "Replica",
+              "detail": "reads only"
+            }
           ],
-          "active": 1
+          "rows": [
+            [
+              "app"
+            ],
+            [
+              "m",
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "app",
+              "to": "m"
+            },
+            {
+              "from": "app",
+              "to": "r"
+            },
+            {
+              "from": "m",
+              "to": "r"
+            }
+          ],
+          "active": [
+            "m"
+          ]
         }
       },
       {
         "text": "The change is then copied to the replica, usually a moment later.",
-        "flow": {
-          "items": [
-            "Save a new name",
-            "Main database",
-            "Replica"
+        "diagram": {
+          "nodes": [
+            {
+              "id": "app",
+              "kind": "server",
+              "label": "App"
+            },
+            {
+              "id": "m",
+              "kind": "database",
+              "label": "Main database",
+              "detail": "all writes"
+            },
+            {
+              "id": "r",
+              "kind": "replica",
+              "label": "Replica",
+              "detail": "reads only"
+            }
           ],
-          "active": 2
+          "rows": [
+            [
+              "app"
+            ],
+            [
+              "m",
+              "r"
+            ]
+          ],
+          "links": [
+            {
+              "from": "app",
+              "to": "m"
+            },
+            {
+              "from": "app",
+              "to": "r"
+            },
+            {
+              "from": "m",
+              "to": "r"
+            }
+          ],
+          "active": [
+            "r"
+          ]
         }
       },
       {
-        "text": "If you save your name and read it from the replica too soon, you see the old name. So read from the main database right after a save."
+        "text": "If you save your name and read it from the replica too soon, you see the old name. So read from the main database right after a save.",
+        "sequence": {
+          "actors": [
+            "App",
+            "Main",
+            "Replica"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "new name: Mia"
+            },
+            {
+              "from": 0,
+              "to": 2,
+              "text": "which name?"
+            },
+            {
+              "from": 2,
+              "to": 0,
+              "text": "Maria, the old one",
+              "dashed": true
+            },
+            {
+              "from": 1,
+              "to": 2,
+              "text": "copy: Mia",
+              "dashed": true
+            }
+          ],
+          "active": 2
+        }
       },
       {
         "text": "A replica is not a backup. If you delete a table by mistake, the replica deletes it too. A backup keeps an older version."

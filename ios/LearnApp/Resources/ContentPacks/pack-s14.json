@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s14",
-  "version": 4,
+  "version": 5,
   "tracks": [],
   "units": [
     {
@@ -2095,12 +2095,68 @@
         "steps": [
           {
             "text": "A branch is your own line of commits. Whatever you do there, main does not change.",
-            "flow": {
-              "items": [
-                "main",
-                "your branch: 3 new commits"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "m1",
+                  "kind": "commit",
+                  "label": "main 1"
+                },
+                {
+                  "id": "m2",
+                  "kind": "commit",
+                  "label": "main 2"
+                },
+                {
+                  "id": "b1",
+                  "kind": "commit",
+                  "label": "Yours 1"
+                },
+                {
+                  "id": "b2",
+                  "kind": "commit",
+                  "label": "Yours 2"
+                },
+                {
+                  "id": "b3",
+                  "kind": "commit",
+                  "label": "Yours 3"
+                }
               ],
-              "active": 1
+              "rows": [
+                [
+                  "m1",
+                  "m2"
+                ],
+                [
+                  "b1",
+                  "b2",
+                  "b3"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "m1",
+                  "to": "m2"
+                },
+                {
+                  "from": "m2",
+                  "to": "b1"
+                },
+                {
+                  "from": "b1",
+                  "to": "b2"
+                },
+                {
+                  "from": "b2",
+                  "to": "b3"
+                }
+              ],
+              "active": [
+                "b1",
+                "b2",
+                "b3"
+              ]
             }
           },
           {
@@ -2123,14 +2179,81 @@
           },
           {
             "text": "After the merge, main has your work, and the branch can go.",
-            "flow": {
-              "items": [
-                "Branch",
-                "Pull request",
-                "Review",
-                "Merge into main"
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "m1",
+                  "kind": "commit",
+                  "label": "main 1"
+                },
+                {
+                  "id": "m2",
+                  "kind": "commit",
+                  "label": "main 2"
+                },
+                {
+                  "id": "m3",
+                  "kind": "commit",
+                  "label": "Merge",
+                  "detail": "has your work"
+                },
+                {
+                  "id": "b1",
+                  "kind": "commit",
+                  "label": "Yours 1"
+                },
+                {
+                  "id": "b2",
+                  "kind": "commit",
+                  "label": "Yours 2"
+                },
+                {
+                  "id": "b3",
+                  "kind": "commit",
+                  "label": "Yours 3"
+                }
               ],
-              "active": 3
+              "rows": [
+                [
+                  "m1",
+                  "m2",
+                  "m3"
+                ],
+                [
+                  "b1",
+                  "b2",
+                  "b3"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "m1",
+                  "to": "m2"
+                },
+                {
+                  "from": "m2",
+                  "to": "m3"
+                },
+                {
+                  "from": "m2",
+                  "to": "b1"
+                },
+                {
+                  "from": "b1",
+                  "to": "b2"
+                },
+                {
+                  "from": "b2",
+                  "to": "b3"
+                },
+                {
+                  "from": "b3",
+                  "to": "m3"
+                }
+              ],
+              "active": [
+                "m3"
+              ]
             }
           },
           {
@@ -2162,6 +2285,70 @@
         "steps": [
           {
             "text": "Ana set the price to 12. Ben set it to 15. Git cannot know who is right, so it asks you.",
+            "diagram": {
+              "nodes": [
+                {
+                  "id": "o",
+                  "kind": "commit",
+                  "label": "Before",
+                  "detail": "price = 10"
+                },
+                {
+                  "id": "a",
+                  "kind": "commit",
+                  "label": "Ana",
+                  "detail": "price = 12"
+                },
+                {
+                  "id": "b",
+                  "kind": "commit",
+                  "label": "Ben",
+                  "detail": "price = 15"
+                },
+                {
+                  "id": "m",
+                  "kind": "commit",
+                  "label": "Merge",
+                  "detail": "12 or 15?"
+                }
+              ],
+              "rows": [
+                [
+                  "o"
+                ],
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "m"
+                ]
+              ],
+              "links": [
+                {
+                  "from": "o",
+                  "to": "a"
+                },
+                {
+                  "from": "o",
+                  "to": "b"
+                },
+                {
+                  "from": "a",
+                  "to": "m"
+                },
+                {
+                  "from": "b",
+                  "to": "m"
+                }
+              ],
+              "active": [
+                "m"
+              ]
+            }
+          },
+          {
+            "text": "The names tell you whose part it is: above the equal signs is main, below is ben. Often you see HEAD: that is the branch you are on.",
             "code": [
               "<<<<<<< main",
               "price = 12",
@@ -2172,17 +2359,6 @@
             "highlight": [
               1,
               3
-            ]
-          },
-          {
-            "text": "The names tell you whose part it is: above the equal signs is main, below is ben. Often you see HEAD: that is the branch you are on.",
-            "code": [
-              "<<<<<<< main",
-              "price = 12",
-              "======="
-            ],
-            "highlight": [
-              1
             ]
           },
           {
@@ -2305,36 +2481,51 @@
         "steps": [
           {
             "text": "Do not give it to everyone at once. Start with a few users and watch. This is called a canary release.",
-            "flow": {
-              "items": [
-                "1%",
-                "10%",
-                "50%",
-                "Everyone"
+            "chart": {
+              "kind": "bar",
+              "title": "Users who get the new version",
+              "unit": "%",
+              "labels": [
+                "Step 1",
+                "Step 2",
+                "Step 3",
+                "Step 4"
               ],
-              "active": 0
-            }
+              "series": [
+                {
+                  "values": [
+                    1,
+                    10,
+                    50,
+                    100
+                  ]
+                }
+              ],
+              "basis": "example"
+            },
+            "highlight": [
+              0
+            ]
           },
           {
             "text": "Compare the numbers of the new version with the old one.",
-            "table": {
-              "columns": [
-                "version",
-                "errors",
-                "users"
+            "chart": {
+              "kind": "bar",
+              "title": "Requests that end in an error",
+              "unit": "%",
+              "labels": [
+                "Old version, 99% of users",
+                "New version, 1% of users"
               ],
-              "rows": [
-                [
-                  "old",
-                  "0.1%",
-                  "99%"
-                ],
-                [
-                  "new",
-                  "4.0%",
-                  "1%"
-                ]
-              ]
+              "series": [
+                {
+                  "values": [
+                    0.1,
+                    4
+                  ]
+                }
+              ],
+              "basis": "example"
             },
             "highlight": [
               1
