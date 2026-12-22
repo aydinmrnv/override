@@ -88,6 +88,22 @@ struct PackContextGradingTests {
         #expect(grade(item, includedIds: ["a"]).isCorrect)
         #expect(!grade(item, includedIds: ["a", "b"]).isCorrect)
     }
+
+    @Test func outcomeSaysWhichWayARowWasWrong() {
+        #expect(PackOutcome(.must, isIncluded: true) == .included)
+        #expect(PackOutcome(.must, isIncluded: false) == .missing)
+        #expect(PackOutcome(.cut, isIncluded: true) == .unwanted)
+        #expect(PackOutcome(.cut, isIncluded: false) == .leftOut)
+        #expect(PackOutcome(.ok, isIncluded: true).isRight)
+        #expect(PackOutcome(.ok, isIncluded: false).isRight)
+        #expect(!PackOutcome.missing.isRight)
+        #expect(!PackOutcome.unwanted.isRight)
+    }
+
+    @Test func fileNamesBreakAfterDotsAndSlashes() {
+        #expect("src/login.test.ts".breakingAtPathSeparators == "src/\u{200B}login.\u{200B}test.\u{200B}ts")
+        #expect("Version 3.5.".breakingAtPathSeparators == "Version 3.5.")
+    }
 }
 
 @MainActor
