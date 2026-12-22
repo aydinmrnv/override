@@ -35,7 +35,24 @@ struct TeachPictureDecodingTests {
         #expect(try step(#""flow": { "items": ["a", "b"], "loop": true }"#).visual == .flow(TeachStep.Flow(items: ["a", "b"], loop: true)))
     }
 
+    @Test func decodesAScene() throws {
+        let picture = try step(#""scene": { "parts": [{ "id": "a", "kind": "client", "label": "Browser", "address": "shop.com" }, { "id": "b", "kind": "server", "label": "Server" }], "rows": [["a"], ["b"]], "messages": [{ "from": "a", "to": "b", "text": "GET /mugs", "code": true }], "active": ["b"] }"#).visual
+        guard case .scene(let scene) = picture else {
+            Issue.record("Expected a scene")
+            return
+        }
+        #expect(scene.parts.first?.address == "shop.com")
+        #expect(scene.messages == [.init(from: "a", to: "b", text: "GET /mugs", code: true)])
+        #expect(scene.active == ["b"])
+    }
+
     @Test(arguments: [
+        #""scene": { "parts": [{ "id": "a", "kind": "server", "label": "A" }, { "id": "b", "kind": "server", "label": "B" }], "rows": [["a"]] }"#,
+        #""scene": { "parts": [{ "id": "a", "kind": "server", "label": "A" }, { "id": "b", "kind": "server", "label": "B" }], "rows": [["a", "b"]], "messages": [{ "from": "a", "to": "b", "text": "Hi" }] }"#,
+        #""scene": { "parts": [{ "id": "a", "kind": "server", "label": "A" }, { "id": "b", "kind": "server", "label": "B" }], "rows": [["a"], ["b"]], "messages": [{ "from": "a", "to": "b" }] }"#,
+        #""scene": { "parts": [{ "id": "a", "kind": "server", "label": "A" }, { "id": "b", "kind": "server", "label": "B" }], "rows": [["a"], ["b"]], "active": ["c"] }"#,
+        #""scene": { "parts": [{ "id": "a", "kind": "server", "label": "A", "items": [{ "label": "x" }], "marked": 1 }, { "id": "b", "kind": "server", "label": "B" }], "rows": [["a"], ["b"]] }"#,
+        #""scene": { "parts": [{ "id": "a", "kind": "server", "label": "A", "button": "Buy" }, { "id": "b", "kind": "server", "label": "B" }], "rows": [["a"], ["b"]] }"#,
         #""diagram": { "nodes": [{ "id": "a", "label": "A" }, { "id": "b", "label": "B" }], "rows": [["a"]], "links": [] }"#,
         #""diagram": { "nodes": [{ "id": "a", "label": "A" }, { "id": "b", "label": "B" }], "rows": [["a", "b"]], "links": [{ "from": "a", "to": "c" }] }"#,
         #""sequence": { "actors": ["A", "B"], "messages": [{ "from": 0, "to": 2, "text": "Hi" }] }"#,
@@ -54,6 +71,27 @@ struct TeachPictureDecodingTests {
     @Test func thePreviewCardIsValid() throws {
         let card = TeachPicturePreviewData.card
         #expect(try ContentLibrary.decoder().decode(TeachCard.self, from: JSONEncoder().encode(card)) == card)
+    }
+}
+
+struct TeachSceneRouteTests {
+    private func route(_ from: String, _ to: String, rows: [[String]]) -> TeachScene.Route? {
+        let parts = rows.joined().map { TeachScene.Part(id: $0, kind: NodeKind(rawValue: "server"), label: $0) }
+        return TeachScene(parts: parts, rows: rows).route(of: .init(from: from, to: to))
+    }
+
+    @Test func messagesMoveBetweenNeighbors() {
+        let square = [["a", "b"], ["c", "d"]]
+        #expect(route("b", "a", rows: square) == .across(row: 0))
+        #expect(route("d", "b", rows: square) == .down(row: 0, column: 1))
+        #expect(route("a", "d", rows: square) == nil)
+        #expect(route("a", "a", rows: square) == nil)
+    }
+
+    @Test func aPartAloneInItsRowReachesBothColumns() {
+        #expect(route("a", "c", rows: [["a"], ["b", "c"]]) == .down(row: 0, column: 1))
+        #expect(route("b", "a", rows: [["a"], ["b"]]) == .down(row: 0, column: nil))
+        #expect(route("a", "c", rows: [["a"], ["b"], ["c"]]) == nil)
     }
 }
 

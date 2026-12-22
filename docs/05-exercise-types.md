@@ -73,11 +73,14 @@ Added 2026-12-22 at Aydin's request: a drawing often explains an idea faster tha
 | `note` | Text someone writes, such as a prompt or a memory file |
 | `diagram` | A node graph: parts of a system, a tree, linked tables, branches in Git |
 | `sequence` | Who says what to whom, in order: a request and its response, a login, two agents, two users writing at once |
+| `scene` | A story with real things in it: a browser with the page the visitor sees, a server with the list it looks in, a database with its rows, and what moves between them. Several steps show the same scene, changed a little each time |
 | `chart` | Numbers: `bar` to compare, `line` for growth, `parts` for how a whole splits up |
 
 - **Pick the picture by the idea.** If the text says "sends", "answers", or "at the same time", it is a sequence. If it says "is connected to" or "sits in front of", it is a diagram. If it says "faster", "more", or "most of", it is a chart. If a picture only repeats the sentence, leave it out. Draw no arrow to a part that gets no traffic (a crashed server, a blocked folder), and mark a message that never arrives as `lost`.
+- **Few words, no people's names.** (Aydin, 2026-12-22.) Leave out every label and caption that the drawing or the step's text already makes clear. Arrows and small details say what moves: "the page", "your orders", `GET /mugs`. A person's name appears only where the picture can't be read without it.
+- **Show the thing, not its name.** A box that only says "Server" adds nothing to a sentence that says "server". Show the list it looks in and mark the row it finds. Use a `scene` for that.
 - **Numbers say where they come from.** Every chart has a `basis`, and the app shows it under the chart: `source` (published numbers, with a link the pipeline checks), `calculated` (worked out from a rule, with the rule), or `example` (made up to show the idea). Never draw a made-up number as a measurement.
-- **One idea is marked** per step (`active` or `highlight`). To explain a system part by part, repeat the same picture and move the mark.
+- **One idea is marked** per step (`active` or `highlight`). To explain a system part by part, repeat the same picture and move the mark. In a `scene`, keep the same parts in the same places.
 
 No grading, hearts, or XP. Can be reopened from the result banner of the exercises that follow it.
 

@@ -622,6 +622,58 @@ export const TeachChartSchema = z
     if ((c.basis === "calculated") !== (c.note !== undefined)) issue("note goes with basis \"calculated\", and is needed there", "note");
   });
 
+/** The real things a story is about, and what moves between them. Matches `TeachScene` in the app. */
+export const TeachSceneSchema = z
+  .object({
+    parts: z
+      .array(
+        z
+          .object({
+            id: text,
+            kind: NodeKindSchema,
+            label: text.max(24),
+            /** Makes the part a browser window, with this in its address bar. */
+            address: text.max(24).optional(),
+            /** One thing that belongs to the part, in code type: an IP address, a stored cookie. */
+            detail: text.max(32).optional(),
+            text: text.max(60).optional(),
+            items: z.array(z.object({ label: text.max(20), value: text.max(20).optional() }).strict()).min(1).max(4).optional(),
+            marked: z.int().nonnegative().optional(),
+            button: text.max(20).optional(),
+          })
+          .strict()
+          .refine((p) => p.marked === undefined || p.marked < (p.items?.length ?? 0), { message: "marked must point at an item", path: ["marked"] })
+          .refine((p) => p.button === undefined || p.address !== undefined, { message: "only a browser window has a button", path: ["button"] }),
+      )
+      .min(2)
+      .max(4),
+    rows: z.array(ids.min(1).max(2)).min(1).max(4),
+    messages: z.array(z.object({ from: text, to: text, text: text.max(60).optional(), code: z.boolean().optional(), held: z.boolean().optional() }).strict()).min(1).max(4).optional(),
+    active: ids.min(1).optional(),
+  })
+  .strict()
+  .superRefine((s, ctx) => {
+    const issue = (message: string, path: string) => ctx.addIssue({ code: "custom", message, path: [path] });
+    const partIds = new Set(s.parts.map((p) => p.id));
+    if (partIds.size !== s.parts.length) issue("part ids must be unique", "parts");
+    const placed = s.rows.flat();
+    if (!unique(placed) || placed.length !== partIds.size || placed.some((id) => !partIds.has(id))) issue("rows must place every part exactly once", "rows");
+    if ((s.active ?? []).some((id) => !partIds.has(id))) issue("active must name parts of the scene", "active");
+    const place = (id: string) => {
+      const row = s.rows.findIndex((r) => r.includes(id));
+      return row < 0 ? undefined : { row, column: s.rows[row]!.indexOf(id), alone: s.rows[row]!.length === 1 };
+    };
+    for (const m of s.messages ?? []) {
+      const from = place(m.from);
+      const to = place(m.to);
+      const across = from && to && from.row === to.row && from.column !== to.column;
+      const down = from && to && Math.abs(from.row - to.row) === 1 && (from.alone || to.alone || from.column === to.column);
+      if (!across && !down) issue("a message goes between two parts next to each other", "messages");
+      if (across && m.text !== undefined) issue("a message between parts side by side has no text", "messages");
+      if (down && m.text === undefined) issue("a message between rows needs text", "messages");
+    }
+  });
+
 /** One tap of a teach card's worked example. Matches `TeachStep` in the app. */
 export const TeachStepSchema = z
   .object({
@@ -633,10 +685,11 @@ export const TeachStepSchema = z
     diagram: TeachDiagramSchema.optional(),
     sequence: TeachSequenceSchema.optional(),
     chart: TeachChartSchema.optional(),
+    scene: TeachSceneSchema.optional(),
     highlight: z.array(z.int().nonnegative()).optional(),
   })
   .strict()
-  .refine((s) => [s.code, s.table, s.flow, s.note, s.diagram, s.sequence, s.chart].filter((v) => v !== undefined).length <= 1, { message: "a step shows one picture at most" })
+  .refine((s) => [s.code, s.table, s.flow, s.note, s.diagram, s.sequence, s.chart, s.scene].filter((v) => v !== undefined).length <= 1, { message: "a step shows one picture at most" })
   .refine((s) => s.flow?.active === undefined || s.flow.active < s.flow.items.length, {
     message: "active must point at a flow item",
     path: ["flow"],

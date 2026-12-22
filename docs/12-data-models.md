@@ -228,13 +228,15 @@ Event kinds: `says`, `runs`, `edits`, `output`. Every choice has a `reply`, show
     { "text": "...", "note": { "label": "Prompt", "text": "..." } },
     { "text": "...", "diagram": { "nodes": [{ "id": "web", "kind": "server", "label": "Server" }, { "id": "db", "kind": "database", "label": "Database", "detail": "98% CPU" }], "rows": [["web"], ["db"]], "links": [{ "from": "web", "to": "db" }], "active": ["db"] } },
     { "text": "...", "sequence": { "actors": ["Browser", "Server"], "messages": [{ "from": 0, "to": 1, "text": "GET /notes/5" }, { "from": 1, "to": 0, "text": "200 OK", "dashed": true }], "active": 1 } },
-    { "text": "...", "chart": { "kind": "bar", "title": "Rows read", "labels": ["No index", "Index"], "series": [{ "values": [2000000, 1] }], "basis": "example" }, "highlight": [1] }
+    { "text": "...", "chart": { "kind": "bar", "title": "Rows read", "labels": ["No index", "Index"], "series": [{ "values": [2000000, 1] }], "basis": "example" }, "highlight": [1] },
+    { "text": "...", "scene": { "parts": [{ "id": "browser", "kind": "client", "label": "Browser", "address": "shop.com", "text": "Loading" }, { "id": "web", "kind": "server", "label": "Web server", "items": [{ "label": "Blue mug", "value": "$12" }], "marked": 0 }], "rows": [["browser"], ["web"]], "messages": [{ "from": "browser", "to": "web", "text": "GET /mugs", "code": true }], "active": ["web"] } }
   ] }
 ```
-`steps` is optional (1 to 5). Each step has `text` and at most one of `code` (max 8 lines), `table` (max 5 columns, 8 rows), `flow` (2 to 6 items, `loop: true` when the last leads back to the first), `note`, `diagram`, `sequence`, or `chart`. `highlight` marks zero-based code lines, table rows, or a chart's bars, parts, or lines.
+`steps` is optional (1 to 5). Each step has `text` and at most one of `code` (max 8 lines), `table` (max 5 columns, 8 rows), `flow` (2 to 6 items, `loop: true` when the last leads back to the first), `note`, `diagram`, `sequence`, `chart`, or `scene`. `highlight` marks zero-based code lines, table rows, or a chart's bars, parts, or lines.
 - `diagram`: 2 to 9 `nodes` (same `kind` list as `systemDesign`), placed once each in `rows` (max 3 per row, 6 rows). `active` lists marked node ids.
 - `sequence`: 2 or 3 `actors`, 1 to 6 `messages` between actor indices. A `dashed` message is an answer. A `lost` one never arrives: its arrow stops halfway at a cross, and its text says so too. `active` is a message index.
 - `chart`: `kind` is `bar`, `line`, or `parts`. 2 to 6 `labels` (`line`: up to 8) and one `series` of values from 0 up (`line`: up to two, each with a `name`). `unit` is shown with every value. `line` needs `xLabel`. `basis` is `source` (needs `source: { label, url }`), `calculated` (needs `note`), or `example`.
+- `scene`: 2 to 4 `parts`, placed once each in `rows` (1 or 2 per row). A part has a `kind` (same list) and a `label`, and may have `text`, up to 4 `items` (`label`, optional `value`) with one `marked`, and a `detail` in code type (an IP address, a stored cookie). An `address` makes it a browser window, which may have a `button`; its `label` is then only spoken. Up to 4 `messages` go between neighbors, in the order they happen: side by side they are only an arrow (no `text`), between rows they need `text` (`code: true` when it is sent word for word). A `held` message is not sent yet. `active` lists the parts the text talks about; parts that are neither active nor sending or receiving step back.
 
 **bossLevel** (lesson with `step: "boss"`)
 ```json

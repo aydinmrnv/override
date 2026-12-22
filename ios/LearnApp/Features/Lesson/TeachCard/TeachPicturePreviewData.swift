@@ -64,6 +64,43 @@ nonisolated enum TeachPicturePreviewData {
 
     static let loop = TeachStep.Flow(items: ["Read the code", "Make a change", "Run a check"], active: 0, loop: true)
 
+    static let lookup = TeachScene(
+        parts: [
+            .init(id: "browser", kind: NodeKind(rawValue: "client"), label: "Browser", address: "shop.com"),
+            .init(
+                id: "dns", kind: NodeKind(rawValue: "dns"), label: "DNS",
+                items: [
+                    .init(label: "news.com", value: "198.51.100.20"),
+                    .init(label: "shop.com", value: "203.0.113.7"),
+                    .init(label: "taxi.com", value: "192.0.2.44"),
+                ],
+                marked: 1
+            ),
+            .init(id: "server", kind: NodeKind(rawValue: "server"), label: "Web server", detail: "203.0.113.7"),
+            .init(
+                id: "db", kind: NodeKind(rawValue: "database"), label: "Database",
+                items: [.init(label: "Blue mug", value: "$12"), .init(label: "Green mug", value: "$14"), .init(label: "Red mug", value: "$15")]
+            ),
+        ],
+        rows: [["browser", "dns"], ["server", "db"]],
+        messages: [.init(from: "browser", to: "dns"), .init(from: "dns", to: "browser")],
+        active: ["dns"]
+    )
+
+    static let waiting = TeachScene(
+        parts: [
+            .init(id: "browser", kind: NodeKind(rawValue: "client"), label: "Browser", address: "shop.com", text: "Your order", button: "Cancel order 5"),
+            .init(id: "server", kind: NodeKind(rawValue: "server"), label: "api.com"),
+        ],
+        rows: [["browser"], ["server"]],
+        messages: [
+            .init(from: "browser", to: "server", text: "DELETE /orders/5", code: true, held: true),
+            .init(from: "browser", to: "server", text: "May shop.com delete orders?"),
+            .init(from: "server", to: "browser", text: "Yes"),
+        ],
+        active: ["browser"]
+    )
+
     static let card = TeachCard(
         id: "tc_preview_0004",
         unitId: "s15",
@@ -77,6 +114,8 @@ nonisolated enum TeachPicturePreviewData {
                 TeachStep(text: "Command output takes the most space.", chart: parts, highlight: [2]),
                 TeachStep(text: "A loop in a loop grows much faster.", chart: lines, highlight: [1]),
                 TeachStep(text: "After the check, start again.", flow: loop),
+                TeachStep(text: "DNS knows the address of shop.com.", scene: lookup),
+                TeachStep(text: "The browser asks first, and the request waits.", scene: waiting),
             ]
         )
     )

@@ -24,6 +24,9 @@ struct TeachVisualView: View {
             TeachSequenceView(sequence: sequence)
         case .chart(let chart, let highlighted):
             TeachChartView(chart: chart, highlighted: Set(highlighted))
+        case .scene(let scene):
+            TeachSceneView(scene: scene)
+                .stageCard()
         }
     }
 }

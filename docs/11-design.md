@@ -29,6 +29,10 @@ Final palette (issue #52, 2026-12-17). Values live in `ios/LearnKit/DesignSystem
 | `accent` ("cobalt") | `#2B4BDB` | `#7F9BFF` | Primary buttons, current path node, links. One accent only. |
 | `textOnAccent` | `#FFFFFF` | `#0E0F11` | Text and icons on `accent` |
 | `celebration` ("amber") | `#C76A00` | `#FFB020` | Streak flame and celebrations. Not for UI controls. |
+| `stage` | `#151821` | `#151821` | The dark area pictures are drawn on. The same in both modes. Also the text on `stageMark` |
+| `stagePanel` | `#232838` | `#232838` | A box on the stage |
+| `stageLine` | `#434A5E` | `#434A5E` | Its outline. Decoration only |
+| `stageMark` | `#FFB020` | `#FFB020` | On the stage only: the one thing that moves or matters. A fill or a line, never text |
 | `success` | `#1E7A3A` | `#4ADE80` | Feedback, with icon and text |
 | `error` | `#C62828` | `#FF7A7A` | Feedback, with icon and text |
 | `warning` | `#9A5800` | `#FBBF24` | Feedback, with icon and text |
@@ -71,6 +75,7 @@ Changing a color value means the check must still pass. Adding a token that carr
 ## Charts and diagrams
 
 - One accent: the marked bar, line, box, or message is `accent`, everything else is `textTertiary` or `border`. No rainbow palettes. Two lines also differ by dash, with a legend.
+- A `scene` is drawn on the dark `stage` in both modes, with the dark values of the text tokens (`.stageCard()`). `stageMark` is only for what moves or matters now: messages, the marked row, the outline of the active part. Parts with nothing to do in a step lose their fill. A browser window stays a light page, because that is what the visitor sees.
 - Values are written next to the bars, so color and length are never the only label.
 - One scale per chart, starting at zero. Bars are thin with a rounded end. Shares (`%`, or a unit such as `of 50`) are drawn on a track that stands for the whole, so 45% never fills the width.
 - An arrow that skips a row of a diagram runs down the side, never behind a box.
