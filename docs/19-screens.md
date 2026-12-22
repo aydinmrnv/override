@@ -788,11 +788,11 @@ Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03)
 ### S46. Streak milestone
 - **View:** `StreakMilestoneView` (inside the lesson cover, after `LessonCompleteView`). Milestones: 7, 30, 100 days.
 - **Layout:**
-  1. `CelebrationBurst` (fade under Reduce Motion), big flame with "{streak}".
+  1. `CelebrationBurst` (fade under Reduce Motion), big flame with "{streak}" and "day streak", the largest things on screen. The flame bounces once (not under Reduce Motion), with the success haptic.
   2. Title: 7 "A full week.", 30 "30 days. That's a habit.", 100 "100 days. Seriously impressive."
-  3. Rewards: "+{20|50|150} {Sparks}"; free at 7 and 30: "+1 streak freeze".
-  4. `PrimaryButton` "Share" (share sheet with `StreakShareCard`).
-  5. `SecondaryButton` "Continue".
+  3. Rewards: "+{20|50|150} {Sparks}"; free at 7 and 30: "+1 streak freeze". Shown as stat tiles, like lesson complete.
+  4. `PrimaryButton` "Share" (share sheet with `StreakShareCard`), pinned to the bottom.
+  5. `SecondaryButton` "Continue", under it.
 - **Analytics:** `streak_milestone` (length), `share_tap` (kind `milestone`).
 - **A11y:** announcement "{streak} day streak. Plus 50 {Sparks}."
 
