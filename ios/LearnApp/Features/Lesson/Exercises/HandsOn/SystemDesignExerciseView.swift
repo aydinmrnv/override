@@ -103,9 +103,16 @@ struct SystemDesignExerciseView: ExerciseView {
         switch payload.mode {
         case .build:
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Tap a part to place it, or drag it in.")
-                    .font(LearnFont.callout)
-                    .foregroundStyle(LearnColor.textSecondary)
+                Group {
+                    if placements.isEmpty {
+                        Text("Tap a part to place it, or drag it in.")
+                    } else {
+                        Text("Tap a placed part to take it out.")
+                    }
+                }
+                .font(LearnFont.callout)
+                .foregroundStyle(LearnColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
                 FlowLayout {
                     ForEach(payload.components ?? []) { component in
                         TokenChip(component.label, isUsed: placements.values.contains(component.id)) {
@@ -235,9 +242,10 @@ struct SystemDesignExerciseView: ExerciseView {
                 state.kind = component.kind
                 state.title = component.label
                 state.detail = node.label
+                state.isRemovable = graded == nil
             } else {
                 state.status = node.id == nextSlot ? .selected : .empty
-                state.kind = NodeKind(rawValue: "slot")
+                state.isEmptySlot = true
             }
         }
         if payload.mode == .trace, graded == nil {
