@@ -7,8 +7,8 @@ import SwiftUI
 struct PlanPageView<Footer: View>: View {
     let progress: Double?
     let lessonsPerDay: Int
-    /// Adds "Answer the questions again" (Profile).
-    var onAnswerAgain: (() -> Void)?
+    /// Ways to change the plan (Profile). Onboarding has none and shows the note instead.
+    var tools: PlanTools?
     @ViewBuilder let footer: Footer
 
     @Environment(PlanStore.self) private var planStore: PlanStore?
@@ -28,14 +28,28 @@ struct PlanPageView<Footer: View>: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 PlanReasons(answers: plan.answers, optionalLessons: summary.optionalLessons)
-                PlanNoteView()
-                if let onAnswerAgain { SecondaryButton("Answer the questions again", action: onAnswerAgain) }
+                if let tools {
+                    VStack(spacing: Spacing.xs) {
+                        SecondaryButton("Ask the AI for changes", action: tools.onChat)
+                        SecondaryButton("Edit it myself", action: tools.onEdit)
+                        SecondaryButton("Answer the questions again", action: tools.onAnswerAgain)
+                    }
+                } else {
+                    PlanNoteView()
+                }
                 PlanUnitList(units: summary.units)
             }
         } footer: {
             footer
         }
     }
+}
+
+/// What the buttons on Profile's plan page do.
+struct PlanTools {
+    let onChat: () -> Void
+    let onEdit: () -> Void
+    let onAnswerAgain: () -> Void
 }
 
 /// Why the plan looks like this, one line per answer that changed it.
@@ -108,12 +122,17 @@ struct PlanUnitList: View {
     }
 }
 
-private struct PlanPagePreview: View {
-    @State private var store: PlanStore = {
+extension PlanStore {
+    /// A small plan for previews and `-UITestScreen`.
+    static func preview() -> PlanStore {
         let store = PlanStore(defaults: UserDefaults(suiteName: "preview.plan") ?? .standard)
         store.makePlan(for: PlanAnswers(experience: .somethingSmall, aiUse: .chat, goal: .buildApp, knownTopics: [.web]))
         return store
-    }()
+    }
+}
+
+private struct PlanPagePreview: View {
+    @State private var store = PlanStore.preview()
 
     var body: some View {
         NavigationStack {
