@@ -76,7 +76,7 @@ struct SystemDesignExerciseView: ExerciseView {
         if graded == nil {
             controls
         } else if result != nil {
-            RunLog(stops: run, payload: payload)
+            RunLog(stops: run, payload: payload, placements: placements)
         }
     }
 
@@ -91,7 +91,7 @@ struct SystemDesignExerciseView: ExerciseView {
     private var caption: AnyView? {
         guard isRunning, let currentStop else { return nil }
         return AnyView(
-            RunStopRow(stop: currentStop, payload: payload)
+            RunStopRow(stop: currentStop, payload: payload, placements: placements)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         )
     }
@@ -235,7 +235,7 @@ struct SystemDesignExerciseView: ExerciseView {
         guard !run.isEmpty else { return }
         while shownStops < run.count, result == nil {
             shownStops += 1
-            let spoken = RunStopRow.spoken(run[shownStops - 1], in: payload)
+            let spoken = RunStopRow.spoken(run[shownStops - 1], in: payload, placements: placements)
             // High priority, so the result banner's announcement can't cut off the last stop.
             var announcement = AttributedString(spoken)
             announcement.accessibilitySpeechAnnouncementPriority = .high

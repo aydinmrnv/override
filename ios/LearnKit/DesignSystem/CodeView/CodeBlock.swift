@@ -23,6 +23,7 @@ public struct CodeBlock: View {
     private let mode: Mode
     private let showsAIBadge: Bool
     private let rowMinHeight: CGFloat?
+    private let wrapsLines: Bool
     private let tokens: [[CodeToken]]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -38,17 +39,24 @@ public struct CodeBlock: View {
     ///   - showsAIBadge: Shows the "AI wrote this" header for AI-written code.
     ///   - rowMinHeight: Height of read-only and highlighted rows. Pass `Size.minTouchTarget` when
     ///     the lines are tappable before or after, so they keep their height between modes.
+    ///   - wrapsLines: Wraps long lines instead of scrolling sideways. For code that is only read
+    ///     (`readOnly` and `highlight`): blanks and tappable lines ignore it.
     public init(
         _ lines: [String],
         language: CodeLanguage,
         mode: Mode = .readOnly,
         showsAIBadge: Bool = false,
-        rowMinHeight: CGFloat? = nil
+        rowMinHeight: CGFloat? = nil,
+        wrapsLines: Bool = false
     ) {
         self.language = language
         self.mode = mode
         self.showsAIBadge = showsAIBadge
         self.rowMinHeight = rowMinHeight
+        self.wrapsLines = switch mode {
+        case .readOnly, .highlight: wrapsLines
+        case .tappableLines, .blanks: false
+        }
         self.tokens = CodeTokenizer(language: language).tokenize(lines: lines)
     }
 
@@ -70,7 +78,15 @@ public struct CodeBlock: View {
         .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: selection)
     }
 
-    private var codeLines: some View {
+    @ViewBuilder private var codeLines: some View {
+        if wrapsLines {
+            withChrome(rows)
+        } else {
+            sidewaysLines
+        }
+    }
+
+    private var sidewaysLines: some View {
         ScrollViewReader { reader in
             scrollingLines
                 .task(id: ScrollRequest(target: scrollTarget, viewportWidth: viewportWidth)) {
@@ -98,17 +114,25 @@ public struct CodeBlock: View {
         }
     }
 
-    private var scrollingLines: some View {
-        ScrollView(.horizontal) {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(tokens.enumerated()), id: \.offset) { index, lineTokens in
-                    row(index, lineTokens)
-                        .frame(minWidth: viewportWidth, alignment: .leading)
-                }
+    private var rows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(tokens.enumerated()), id: \.offset) { index, lineTokens in
+                row(index, lineTokens)
+                    .frame(minWidth: wrapsLines ? nil : viewportWidth, alignment: .leading)
             }
-            // Measure the widest line so every row (and its tap area) spans the same width.
-            .fixedSize(horizontal: true, vertical: false)
-            .id(CodeScrollTarget.start)
+        }
+    }
+
+    private var scrollingLines: some View {
+        withChrome(fadingLines)
+    }
+
+    private var fadingLines: some View {
+        ScrollView(.horizontal) {
+            rows
+                // Measure the widest line so every row (and its tap area) spans the same width.
+                .fixedSize(horizontal: true, vertical: false)
+                .id(CodeScrollTarget.start)
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewportWidth = $0 }
@@ -130,16 +154,21 @@ public struct CodeBlock: View {
                 edgeFade(isFaded: canScrollForward, from: .leading, to: .trailing)
             }
         }
-        .backgroundPreferenceValue(CodeRowChromeKey.self) { rows in
-            chrome(rows) { row, shape in
-                shape.fill(row.tint.opacity(CodeBlockMetrics.rowTintOpacity))
+    }
+
+    /// The tint and outline of marked rows, behind and around the code.
+    private func withChrome(_ lines: some View) -> some View {
+        lines
+            .backgroundPreferenceValue(CodeRowChromeKey.self) { rows in
+                chrome(rows) { row, shape in
+                    shape.fill(row.tint.opacity(CodeBlockMetrics.rowTintOpacity))
+                }
             }
-        }
-        .overlayPreferenceValue(CodeRowChromeKey.self) { rows in
-            chrome(rows.filter(\.isSelected)) { _, shape in
-                shape.strokeBorder(LearnColor.accent, lineWidth: CodeBlockMetrics.selectionBorderWidth)
+            .overlayPreferenceValue(CodeRowChromeKey.self) { rows in
+                chrome(rows.filter(\.isSelected)) { _, shape in
+                    shape.strokeBorder(LearnColor.accent, lineWidth: CodeBlockMetrics.selectionBorderWidth)
+                }
             }
-        }
     }
 
     private func edgeFade(isFaded: Bool, from start: UnitPoint, to end: UnitPoint) -> some View {
@@ -169,19 +198,22 @@ public struct CodeBlock: View {
 
     @ViewBuilder
     private func row(_ index: Int, _ lineTokens: [CodeToken]) -> some View {
-        let segments = CodeLineRow.segments(for: lineTokens)
+        let segments = CodeLineRow.segments(for: lineTokens, softBreaks: wrapsLines)
         let numberWidth = String(tokens.count).count
         switch mode {
         case .readOnly:
-            CodeLineRow(number: index + 1, numberWidth: numberWidth, segments: segments, minHeight: rowMinHeight)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(label(index, lineTokens))
+            CodeLineRow(
+                number: index + 1, numberWidth: numberWidth, segments: segments,
+                minHeight: rowMinHeight, wrapsLines: wrapsLines
+            )
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label(index, lineTokens))
 
         case .highlight(let highlights):
             let kind = highlights.first { $0.line == index }?.kind
             CodeLineRow(
                 number: index + 1, numberWidth: numberWidth, segments: segments,
-                highlight: kind, showsMarkerColumn: true, minHeight: rowMinHeight
+                highlight: kind, showsMarkerColumn: true, minHeight: rowMinHeight, wrapsLines: wrapsLines
             )
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(

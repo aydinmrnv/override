@@ -105,6 +105,8 @@ struct CodeLineRow: View {
     var highlight: LineHighlight.Kind?
     var showsMarkerColumn = false
     var minHeight: CGFloat?
+    /// Long lines continue below, beside the line number, instead of running off the edge.
+    var wrapsLines = false
     var fills: [Int: String] = [:]
     /// Graded blanks, by index. Empty before checking.
     var results: [Int: Bool] = [:]
@@ -156,7 +158,7 @@ struct CodeLineRow: View {
                 }
             }
             .font(LearnFont.code)
-            .fixedSize()
+            .fixedSize(horizontal: !wrapsLines, vertical: true)
         }
         .padding(.vertical, verticalPadding)
         .padding(.horizontal, Spacing.xs)
@@ -185,18 +187,28 @@ struct CodeLineRow: View {
         return String(repeating: " ", count: max(0, numberWidth - text.count)) + text
     }
 
-    /// Splits tokens into colored code runs and blank slots.
-    static func segments(for tokens: [CodeToken]) -> [Segment] {
+    /// Splits tokens into colored code runs and blank slots. With `softBreaks`, a line may also
+    /// wrap after punctuation, where code has no spaces.
+    static func segments(for tokens: [CodeToken], softBreaks: Bool = false) -> [Segment] {
         var result: [Segment] = []
         var run = AttributedString()
-        for token in tokens {
+        for (position, token) in tokens.enumerated() {
             if case .blank(let index) = token.kind {
                 if !run.characters.isEmpty { result.append(.code(run)) }
                 run = AttributedString()
                 result.append(.blank(index))
                 continue
             }
-            var piece = AttributedString(token.text)
+            var text = token.text
+            if softBreaks {
+                text = SoftBreaks.adding(to: text)
+                if token.kind == .punctuation, let last = token.text.last,
+                   let next = tokens.dropFirst(position + 1).first?.text.first,
+                   SoftBreaks.allowsBreak(after: last, before: next) {
+                    text += SoftBreaks.mark
+                }
+            }
+            var piece = AttributedString(text)
             piece.foregroundColor = token.kind.color
             run.append(piece)
         }

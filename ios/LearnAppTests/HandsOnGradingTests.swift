@@ -1,3 +1,4 @@
+import DesignSystem
 import Foundation
 import Grading
 import Models
@@ -100,9 +101,16 @@ struct PackContextGradingTests {
         #expect(!PackOutcome.unwanted.isRight)
     }
 
-    @Test func fileNamesBreakAfterDotsAndSlashes() {
-        #expect("src/login.test.ts".breakingAtPathSeparators == "src/\u{200B}login.\u{200B}test.\u{200B}ts")
-        #expect("Version 3.5.".breakingAtPathSeparators == "Version 3.5.")
+    @Test func longNamesBreakAtTheirJoints() {
+        #expect(SoftBreaks.adding(to: "src/login.test.ts") == "src/\u{200B}login.\u{200B}test.\u{200B}ts")
+        #expect(SoftBreaks.adding(to: "localhost:3000") == "localhost:\u{200B}3000")
+        #expect(SoftBreaks.adding(to: "deleted_at") == "deleted_\u{200B}at")
+        #expect(SoftBreaks.adding(to: "Version 3.5.") == "Version 3.5.")
+        #expect(SoftBreaks.adding(to: "crash()") == "crash()")
+        #expect(SoftBreaks.adding(to: "until...") == "until...")
+        #expect(SoftBreaks.adding(to: "\"reset/\"") == "\"reset/\"")
+        #expect(SoftBreaks.adding(to: "find(\"Dune\")") == "find(\u{200B}\"Dune\")")
+        #expect(SoftBreaks.adding(to: "At 10:30: go") == "At 10:30: go")
     }
 }
 
@@ -117,23 +125,23 @@ struct TraceMarkTests {
         #expect(traceMark(payload, trace: trace, nodeId: "logs") == nil)
     }
 
-    @Test func aRunSaysTheBoxAndWhetherItPassed() {
+    @Test func aRunSaysThePlacedPartAndWhetherItPassed() {
         let payload = HandsOnPreviewData.build.payload
         let run = simulatedRun(payload, placements: ["front": "lb", "fast": "queue"])
-        #expect(run.last.map { RunStopRow.spoken($0, in: payload) }
-            == "Check first, Failed. A queue is for work that can wait. The shopper is waiting now.")
+        #expect(run.last.map { RunStopRow.spoken($0, in: payload, placements: ["front": "lb", "fast": "queue"]) }
+            == "Queue, Failed. A queue is for work that can wait. The shopper is waiting now.")
     }
 }
 
 @MainActor
 struct DiagramRoutesTests {
     private func lane(_ from: String, _ to: String, in item: SystemDesign) -> Int? {
-        DiagramRoutes(item.payload).lane(of: .init(from: from, to: to))
+        DiagramRoutes(item.payload, isStacked: true).lane(of: .init(from: from, to: to))
     }
 
     @Test func onlyArrowsThatSkipABoxRunDownTheSide() {
         let item = HandsOnPreviewData.find
-        #expect(DiagramRoutes(item.payload).laneCount == 2)
+        #expect(DiagramRoutes(item.payload, isStacked: true).laneCount == 2)
         #expect(lane("lb", "a", in: item) == nil)
         #expect(lane("b", "db", in: item) == nil)
         #expect(lane("lb", "b", in: item) != nil)
@@ -146,7 +154,34 @@ struct DiagramRoutesTests {
     }
 
     @Test func aPlainChainNeedsNoLane() {
-        #expect(DiagramRoutes(HandsOnPreviewData.trace.payload).laneCount == 0)
+        #expect(DiagramRoutes(HandsOnPreviewData.trace.payload, isStacked: true).laneCount == 0)
+    }
+
+    @Test func inRowsOnlyAnArrowThatSkipsARowNeedsALane() {
+        #expect(DiagramRoutes(HandsOnPreviewData.find.payload, isStacked: false).laneCount == 0)
+        let nodes = ["top", "left", "right", "end"].map { SystemDesignPayload.Node(id: $0, label: $0) }
+        let skip = SystemDesignPayload.Link(from: "top", to: "end")
+        let payload = SystemDesignPayload(
+            mode: .find, prompt: "", nodes: nodes, rows: [["top"], ["left", "right"], ["end"]],
+            links: [.init(from: "top", to: "left"), skip, .init(from: "left", to: "right")]
+        )
+        let routes = DiagramRoutes(payload, isStacked: false)
+        #expect(routes.laneCount == 1)
+        #expect(routes.lane(of: skip) == 0)
+        #expect(!routes.isAtTheSide("left"))
+        #expect(routes.isAtTheSide("right"))
+    }
+
+    @Test func anArrowPastABoxOfItsRowRunsBelowTheRow() {
+        let link = SystemDesignPayload.Link(from: "a", to: "c")
+        let payload = SystemDesignPayload(
+            mode: .find, prompt: "", nodes: ["a", "b", "c"].map { .init(id: $0, label: $0) }, rows: [["a", "b", "c"]],
+            links: [.init(from: "a", to: "b"), link]
+        )
+        let routes = DiagramRoutes(payload, isStacked: false)
+        #expect(routes.laneCount == 0)
+        #expect(routes.runsBelowRow(link))
+        #expect(!routes.runsBelowRow(.init(from: "a", to: "b")))
     }
 }
 

@@ -245,7 +245,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   3. `StreakStatusCard` (only when relevant, dismissible): streak lost or freeze used (copy below).
   4. Daily goal strip: "Today: 1 of 2 lessons" with a small progress ring. Done: "Goal done. Streak safe."
   5. Scrolling path. For each unit:
-     - `PathUnitHeader`: "Unit {n}", unit title, one-line description, progress ("4 of 8"), and a "Guides" button that opens `UnitGuidesView`: a sheet listing the unit's `basedOn` guides, each opening in Safari.
+     - `PathUnitHeader`: "Unit {n}", unit title, one-line description, progress ("4 of 8 lessons" and a thin bar, with a check mark when done), and a "Guides" button that opens `UnitGuidesView`: a sheet listing the unit's `basedOn` guides, each opening in Safari.
      - Lesson nodes in a gentle zigzag, then the checkpoint node, then the boss node.
   6. Early access units at the end (see states).
 - **With a plan** (`04-curriculum.md`, Tailored plans), the plan's units come first, in plan order. Everything else follows under the heading "More to learn", grouped by topic:
@@ -341,13 +341,13 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 ### S14. Teach card
 - **View:** `TeachCardView`.
 - **Purpose:** introduce one idea in under 20 seconds.
-- **Layout:** no badge (teacher mode; an example that is real AI output gets `AIOutputHeader(.text)`), title (`.title3` semibold), body (max 3 short sentences, glossary terms underlined), optional example: a short prompt or response in a `TextBlock`, or code in a `CodeBlock` (read-only, max 6 lines, optional highlighted part), optional "Based on {source}" link, `PrimaryButton` "Got it". With a worked example (`steps`), "Next" swaps the text and picture (`TeachVisualView`) in place, "Back" returns, "Step {n} of {total}" shows above the button, and the link and "Got it" appear on the last step. Pictures (`05-exercise-types.md`, Pictures): at accessibility text sizes a `sequence` becomes a list of "Browser to Server" lines and a `line` chart becomes a list of values.
+- **Layout:** no badge (teacher mode; an example that is real AI output gets `AIOutputHeader(.text)`), title (`.title3` semibold), body (max 3 short sentences, glossary terms underlined), optional example: a short prompt or response in a `TextBlock`, or code in a `CodeBlock` (read-only, max 6 lines, optional highlighted part), optional "Based on {source}" link, `PrimaryButton` "Got it". With a worked example (`steps`), "Next" swaps the text and picture (`TeachVisualView`) in place, "Back" returns, "Step {n} of {total}" shows above the button, and the link and "Got it" appear on the last step. Pictures (`05-exercise-types.md`, Pictures): at accessibility text sizes a `sequence` becomes a list of "Browser to Server" lines and a `line` chart becomes a list of values. Code and tables wrap, so nothing sits past the edge of the screen.
 - **States:** none beyond default. No hearts, no XP.
 - **Analytics:** `teach_card_view` (lesson_id, card_id).
 - **A11y:** title is a header. A highlighted part reads "Highlighted: ...". A message reads "Browser to Server: GET /notes/5", a bar reads its label and value.
 
 ### S15. Result banner (state of every graded exercise)
-- **View:** `ResultBanner` (component), slides up from the bottom and pushes the exercise up (a safe area inset, never an overlay), so everything being judged can be scrolled above it. It takes at most 70% of the step area: longer text scrolls inside the banner, and Continue stays fixed below it, in the same place as Check.
+- **View:** `ResultBanner` (component), slides up from the bottom and pushes the exercise up (a safe area inset, never an overlay), so everything being judged can be scrolled above it. It takes at most 70% of the step area (55% at accessibility text sizes): longer text scrolls inside the banner, and Continue stays fixed below it, in the same place as Check.
 - **Layout:**
   1. Icon (checkmark or xmark) + title.
   2. Explanation (max 2 short sentences). Wrong answers also highlight the relevant part (claim, span, slot, or line) in the exercise above.

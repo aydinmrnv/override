@@ -63,6 +63,7 @@ struct ProfileView: View {
             }
             .scrollContentBackground(.hidden)
             .background(LearnColor.background)
+            .announcesOffline("You're offline. Signing in, restoring, and buying need a connection.")
             .navigationTitle("Profile")
             .sheet(isPresented: $showsSparkStore) { SparkStoreView() }
             .sheet(isPresented: $showsLessonPlan) {

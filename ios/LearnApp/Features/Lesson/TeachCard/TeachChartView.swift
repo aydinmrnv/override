@@ -44,8 +44,8 @@ struct TeachChartView: View {
                     TeachBarShape(start: bars[index].start, length: bars[index].length)
                         .fill(isMarked || highlighted.isEmpty ? LearnColor.accent : LearnColor.textTertiary)
                         .background {
-                            // The whole that the parts add up to.
-                            if chart.kind == .parts {
+                            // The whole: what the parts add up to, or 100%.
+                            if chart.kind == .parts || TeachBar.whole(of: chart) != nil {
                                 RoundedRectangle(cornerRadius: Spacing.xxs, style: .continuous).fill(LearnColor.border)
                             }
                         }
@@ -144,17 +144,26 @@ nonisolated struct TeachBar: Hashable {
     let start: Double
     let length: Double
 
-    /// Bars all start at zero and the longest fills the width. Parts start where the one before
+    /// Bars all start at zero. The longest fills the width, except when the values are shares of
+    /// a whole: then the whole does, so 45% never looks like all of it. Parts start where the one before
     /// ended, and together they fill it.
     static func bars(for chart: TeachChart) -> [TeachBar] {
         let values = chart.series.first?.values ?? []
-        let full = chart.kind == .parts ? values.reduce(0, +) : values.max() ?? 0
+        let full = chart.kind == .parts ? values.reduce(0, +) : whole(of: chart) ?? values.max() ?? 0
         guard full > 0 else { return [] }
         var start = 0.0
         return zip(chart.labels, values).map { label, value in
             defer { if chart.kind == .parts { start += value / full } }
             return TeachBar(label: label, text: chart.text(for: value), start: start, length: value / full)
         }
+    }
+
+    /// What the bars are a share of: 100 for `%`, 50 for `of 50`. `nil` when they aren't.
+    static func whole(of chart: TeachChart) -> Double? {
+        guard chart.kind == .bar, let unit = chart.unit else { return nil }
+        let whole = unit == "%" ? 100 : unit.hasPrefix("of ") ? Double(unit.dropFirst(3)) : nil
+        guard let whole, whole > 0, (chart.series.first?.values.max() ?? 0) <= whole else { return nil }
+        return whole
     }
 }
 

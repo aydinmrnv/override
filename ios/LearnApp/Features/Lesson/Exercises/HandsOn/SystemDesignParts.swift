@@ -62,14 +62,23 @@ struct TraceBar: View {
     }
 }
 
+extension SystemDesignPayload {
+    /// What stands at a stop: the part the learner put there, or the box itself. An empty place
+    /// is named after its job, which reads badly as the one who answers.
+    func stopName(_ stop: SystemRunStop, placements: [String: String]) -> String {
+        placements[stop.nodeId].flatMap(component(id:))?.label ?? node(id: stop.nodeId)?.label ?? ""
+    }
+}
+
 /// One stop of a run: which box, whether the request got through, and what happened there.
 struct RunStopRow: View {
     let stop: SystemRunStop
     let payload: SystemDesignPayload
+    var placements: [String: String] = [:]
 
     var body: some View {
         Label {
-            Text(verbatim: "\(payload.node(id: stop.nodeId)?.label ?? ""): \(stop.note)")
+            Text(verbatim: "\(payload.stopName(stop, placements: placements)): \(stop.note)")
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: stop.failed ? "xmark.circle.fill" : "checkmark.circle.fill")
@@ -82,9 +91,9 @@ struct RunStopRow: View {
     }
 
     /// The same content as the row, for the announcement during a run.
-    static func spoken(_ stop: SystemRunStop, in payload: SystemDesignPayload) -> String {
+    static func spoken(_ stop: SystemRunStop, in payload: SystemDesignPayload, placements: [String: String] = [:]) -> String {
         let status = stop.failed ? String(localized: "Failed") : String(localized: "Passed")
-        return "\(payload.node(id: stop.nodeId)?.label ?? ""), \(status). \(stop.note)"
+        return "\(payload.stopName(stop, placements: placements)), \(status). \(stop.note)"
     }
 }
 
@@ -92,6 +101,7 @@ struct RunStopRow: View {
 struct RunLog: View {
     let stops: [SystemRunStop]
     let payload: SystemDesignPayload
+    var placements: [String: String] = [:]
 
     /// Scroll id of the last stop: where a failed run broke.
     static let lastStopId = "run-log-last-stop"
@@ -100,9 +110,9 @@ struct RunLog: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             ForEach(Array(stops.enumerated()), id: \.offset) { index, stop in
                 if index == stops.count - 1 {
-                    RunStopRow(stop: stop, payload: payload).id(Self.lastStopId)
+                    RunStopRow(stop: stop, payload: payload, placements: placements).id(Self.lastStopId)
                 } else {
-                    RunStopRow(stop: stop, payload: payload)
+                    RunStopRow(stop: stop, payload: payload, placements: placements)
                 }
             }
         }
