@@ -29,7 +29,7 @@ struct TeachRingView: View {
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(Spacing.xs)
-            .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
+            .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget, maxHeight: .infinity)
             .background(LearnColor.stagePanel, in: shape)
             .overlay(shape.strokeBorder(
                 isActive ? LearnColor.stageMark : LearnColor.stageLine,
@@ -56,14 +56,18 @@ nonisolated enum RingGeometry {
 private nonisolated struct RingLayout: Layout {
     private let item = ProposedViewSize(width: RingGeometry.itemWidth, height: nil)
 
+    private func tallest(_ subviews: Subviews) -> CGFloat {
+        subviews.map { $0.sizeThatFits(item).height }.max() ?? 0
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let tallest = subviews.map { $0.sizeThatFits(item).height }.max() ?? 0
-        return CGSize(width: proposal.replacingUnspecifiedDimensions().width, height: 2 * RingGeometry.verticalRadius + tallest)
+        CGSize(width: proposal.replacingUnspecifiedDimensions().width, height: 2 * RingGeometry.verticalRadius + tallest(subviews))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let equal = ProposedViewSize(width: RingGeometry.itemWidth, height: tallest(subviews))
         for (index, subview) in subviews.enumerated() {
-            subview.place(at: RingGeometry.point(Double(index), of: subviews.count, in: bounds), anchor: .center, proposal: item)
+            subview.place(at: RingGeometry.point(Double(index), of: subviews.count, in: bounds), anchor: .center, proposal: equal)
         }
     }
 }

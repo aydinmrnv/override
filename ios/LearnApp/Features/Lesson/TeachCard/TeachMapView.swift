@@ -22,6 +22,7 @@ struct TeachMapView: View {
                     .font(LearnFont.body)
                     .foregroundStyle(LearnColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .frame(maxWidth: .infinity)

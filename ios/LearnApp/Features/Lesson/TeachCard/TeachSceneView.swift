@@ -91,13 +91,14 @@ struct TeachSceneView: View {
                 }
             }
             // Kept when nothing is said here, so the parts stay where they are between steps.
-            .frame(minHeight: Size.pathNode)
+            .frame(minHeight: Size.minTouchTarget)
         }
     }
 
     private func column(_ column: Int?, below row: Int) -> some View {
         let messages = moving(on: .down(row: row, column: column))
-        return VStack(spacing: Spacing.xxs) {
+        // One edge for all arrows, so messages of different lengths don't look scattered.
+        return VStack(alignment: .leading, spacing: Spacing.xxs) {
             ForEach(messages.indices, id: \.self) { index in
                 message(messages[index], pointsDown: scene.rows[row].contains(messages[index].from))
             }
