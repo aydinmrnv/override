@@ -52,7 +52,7 @@ struct ProfileView: View {
                 }
                 .listRowBackground(LearnColor.surface)
                 ReminderSettingsSection()
-                AccountSection(presented: $account)
+                AccountSection(presented: account)
                 AboutSection()
                 #if DEBUG
                 TesterToolsSection()
@@ -72,7 +72,7 @@ struct ProfileView: View {
                 PlanSetupView(lessonsPerDay: onboarding?.answers.dailyGoal.lessons ?? DailyGoal.default.lessons)
             }
             .planPresentations($plan)
-            .accountPresentations($account)
+            .accountPresentations(account)
         }
     }
 }

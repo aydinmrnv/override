@@ -6,12 +6,14 @@ import SwiftUI
 struct AccountSection: View {
     @Environment(AuthService.self) private var auth: AuthService?
     /// Owned by `ProfileView`, which presents it with `accountPresentations`.
-    @Binding var presented: Presented
+    let presented: Presented
     @Environment(ProgressSyncQueue.self) private var progressSync: ProgressSyncQueue?
     @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
 
-    /// What the account rows can open.
-    struct Presented {
+    /// What the account rows can open. A class, so a dialog that closes late reads the question
+    /// asked now: a binding to a struct can still hand it the old one.
+    @Observable
+    final class Presented {
         var signIn = false
         var signOut: SignOutPrompt?
         /// True while queued progress uploads and the session ends.
@@ -89,13 +91,13 @@ enum SignOutPrompt: Equatable {
 extension View {
     /// Presents what `AccountSection` opens. Attach it to the List, never to a Section or a row:
     /// SwiftUI applies a Section's modifiers to every row, and the sheet then never stays open.
-    func accountPresentations(_ presented: Binding<AccountSection.Presented>) -> some View {
+    func accountPresentations(_ presented: AccountSection.Presented) -> some View {
         modifier(AccountPresentations(presented: presented))
     }
 }
 
 private struct AccountPresentations: ViewModifier {
-    @Binding var presented: AccountSection.Presented
+    @Bindable var presented: AccountSection.Presented
     @Environment(AuthService.self) private var auth: AuthService?
     @Environment(OnboardingStore.self) private var onboarding: OnboardingStore?
     @Environment(HeartsStore.self) private var hearts: HeartsStore?
@@ -104,35 +106,44 @@ private struct AccountPresentations: ViewModifier {
     func body(content: Content) -> some View {
         content
             .sheet(isPresented: $presented.signIn) { SignInPromptView() }
-            .confirmationDialog(
-                Text("Sign out?", comment: "Sign out dialog title."),
-                isPresented: Binding(
-                    get: { presented.signOut != nil },
-                    set: { if !$0 { presented.signOut = nil } }
-                ),
-                titleVisibility: .visible,
-                presenting: presented.signOut
-            ) { prompt in
-                Button(role: .destructive) {
-                    Task { await signOut(confirmed: prompt) }
-                } label: {
-                    Text("Sign out", comment: "Confirms sign out.")
-                }
-                Button(role: .cancel) {} label: { Text("Cancel", comment: "Generic cancel button.") }
-            } message: { prompt in
-                switch prompt {
-                case .saved:
-                    Text(
-                        "Your progress is saved to your account. Sign back in any time to pick up where you left off.",
-                        comment: "Sign out dialog message."
-                    )
-                case .unsynced:
-                    Text(
-                        "You have progress that hasn't synced yet. Sign out anyway and lose it?",
-                        comment: "Sign out dialog message when queued progress couldn't upload, for example offline."
-                    )
-                }
+            // One dialog per question. An upload can fail so fast that the second question is asked
+            // in the update that closes the first: one dialog for both then never shows it.
+            .confirmationDialog(title, isPresented: isAsking(.saved), titleVisibility: .visible) {
+                buttons(for: .saved)
+            } message: {
+                Text(
+                    "Your progress is saved to your account. Sign back in any time to pick up where you left off.",
+                    comment: "Sign out dialog message."
+                )
             }
+            .confirmationDialog(title, isPresented: isAsking(.unsynced), titleVisibility: .visible) {
+                buttons(for: .unsynced)
+            } message: {
+                Text(
+                    "You have progress that hasn't synced yet. Sign out anyway and lose it?",
+                    comment: "Sign out dialog message when queued progress couldn't upload, for example offline."
+                )
+            }
+    }
+
+    private var title: Text { Text("Sign out?", comment: "Sign out dialog title.") }
+
+    /// A dialog that closes only clears its own question, never the one after it.
+    private func isAsking(_ prompt: SignOutPrompt) -> Binding<Bool> {
+        Binding(
+            get: { presented.signOut == prompt },
+            set: { if !$0, presented.signOut == prompt { presented.signOut = nil } }
+        )
+    }
+
+    @ViewBuilder
+    private func buttons(for prompt: SignOutPrompt) -> some View {
+        Button(role: .destructive) {
+            Task { await signOut(confirmed: prompt) }
+        } label: {
+            Text("Sign out", comment: "Confirms sign out.")
+        }
+        Button(role: .cancel) {} label: { Text("Cancel", comment: "Generic cancel button.") }
     }
 
     private func signOut(confirmed prompt: SignOutPrompt) async {
