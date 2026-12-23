@@ -16,7 +16,8 @@ struct ProfileView: View {
         NavigationStack {
             List {
                 OfflineBanner(message: Text("You're offline. Signing in, restoring, and buying need a connection."))
-                    .listRowInsets(EdgeInsets())
+                    // The list rounds the row more than the card, so keep the card's corners inside.
+                    .listRowInsets(EdgeInsets(top: Spacing.xs, leading: 0, bottom: Spacing.xs, trailing: 0))
                     .listRowBackground(Color.clear)
                 ProgressOverviewSection { account.signIn = true }
                 SparksSection { showsSparkStore = true }

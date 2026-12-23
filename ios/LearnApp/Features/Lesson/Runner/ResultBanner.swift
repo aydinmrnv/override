@@ -47,10 +47,7 @@ struct ResultBanner: View {
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.xs)
         }
-        .background(LearnColor.surfaceElevated)
-        .overlay(alignment: .top) {
-            Rectangle().fill(tint).frame(height: OptionCardMetrics.emphasisBorderWidth)
-        }
+        .resultBannerSurface(tint: tint)
         .onAppear(perform: announce)
     }
 
