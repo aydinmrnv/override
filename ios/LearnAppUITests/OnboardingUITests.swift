@@ -117,29 +117,13 @@ final class OnboardingUITests: XCTestCase {
         runOnboarding(largestText: true)
     }
 
-    /// Waits (5 seconds at most) until `element` has the same place twice in a row.
-    private func waitUntilStill(_ element: XCUIElement) {
-        var last = element.frame
-        for _ in 0..<10 {
-            Thread.sleep(forTimeInterval: 0.5)
-            let frame = element.frame
-            if frame == last { return }
-            last = frame
-        }
-    }
-
-    /// The first lesson's card opens on its own when onboarding ends, and only once (S7).
-    func testFirstLessonCardOpensAfterOnboarding() {
+    /// After onboarding, one tap on the header starts the first lesson (S7).
+    func testFirstLessonStartsWithOneTapAfterOnboarding() {
         let app = launch(["-UITestFinishOnboarding"], largestText: false)
-        let start = app.buttons["Start"]
+        let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start lesson 1'")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 10))
-        // The card counts as there while it still opens, and a tap beside it is then ignored.
-        waitUntilStill(start)
         keepScreenshot(app, name: "path-after-onboarding")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
-        XCTAssertTrue(start.waitForNonExistence(timeout: 5))
-        app.tabBars.buttons["Daily"].tap()
-        app.tabBars.buttons["Learn"].tap()
-        XCTAssertFalse(start.waitForExistence(timeout: 3))
+        start.tap()
+        XCTAssertTrue(app.buttons["Quit lesson"].waitForExistence(timeout: 5))
     }
 }

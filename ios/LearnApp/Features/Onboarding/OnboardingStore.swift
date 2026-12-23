@@ -28,9 +28,6 @@ final class OnboardingStore {
 
     /// Shows "Your account was deleted." on Welcome. Not stored, so it never comes back later.
     var accountWasDeleted = false
-    /// The first lesson's start card opens once when onboarding ends (S7). Not saved, so a later
-    /// launch never opens it.
-    private(set) var opensFirstLesson = false
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: () -> Date
@@ -46,23 +43,15 @@ final class OnboardingStore {
     }
 
     /// Ends onboarding: the app switches to the tabs (S7).
-    /// - Parameter opensFirstLesson: True when the learner just walked through onboarding.
-    func complete(opensFirstLesson: Bool = false) {
-        self.opensFirstLesson = opensFirstLesson
+    func complete() {
         hasOnboarded = true
         accountWasDeleted = false
         completedAt = now()
         save()
     }
 
-    /// The path opened the first lesson's start card.
-    func didOpenFirstLesson() {
-        opensFirstLesson = false
-    }
-
     /// Starts onboarding again (sign out, guest "Reset progress", debug replay).
     func reset() {
-        opensFirstLesson = false
         hasOnboarded = false
         completedAt = nil
         answers = OnboardingAnswers()

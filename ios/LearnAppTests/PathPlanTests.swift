@@ -119,7 +119,7 @@ struct PathPlanTests {
 struct PathPlanRowTests {
     @Test func unitsOutsideThePlanStartClosed() {
         let rows = PathRow.rows(for: path(onlyC))
-        #expect(rows.map(\.id) == ["c", "c-1", "c-2", "c-cp", "c-boss", "more", "topic-web", "a", "topic-data", "b", "d"])
+        #expect(rows.map(\.id) == ["c-1", "c-2", "c-cp", "c-boss", "more", "topic-web", "a", "topic-data", "b", "d"])
     }
 
     @Test func anOpenedUnitShowsItsNodes() {

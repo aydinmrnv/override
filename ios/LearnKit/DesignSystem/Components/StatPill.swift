@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A compact stat: streak, Sparks, or hearts (docs/11-design.md).
+/// A compact stat: streak, Sparks, or hearts (docs/11-design.md). On the blue header of Learn
+/// (`.statPillOnHero()`) it is white and has no capsule.
 ///
 /// The caller supplies the spoken label so the words (including brand words like
 /// the currency name) stay in the app's String Catalog.
@@ -33,6 +34,7 @@ public struct StatPill: View {
     /// Goes up by one each time a heart is lost, which bounces the heart once.
     @State private var losses = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isOnHero) private var isOnHero
 
     public init(_ kind: Kind, value: Int, accessibilityLabel: Text) {
         self.kind = kind
@@ -50,23 +52,27 @@ public struct StatPill: View {
     public var body: some View {
         HStack(spacing: Spacing.xxs) {
             Image(systemName: kind.systemImage)
-                .foregroundStyle(kind.tint)
+                .foregroundStyle(symbolColor)
                 .symbolEffect(.bounce, value: losses)
             if let value {
                 Text(value, format: .number)
-                    .foregroundStyle(LearnColor.textPrimary)
+                    .foregroundStyle(textColor)
                     .monospacedDigit()
                     .contentTransition(reduceMotion ? .identity : .numericText(value: Double(value)))
             } else {
                 Image(systemName: "infinity")
-                    .foregroundStyle(LearnColor.textPrimary)
+                    .foregroundStyle(textColor)
             }
         }
         .font(LearnFont.headline)
-        .padding(.horizontal, Spacing.sm)
-        .frame(minHeight: Size.minTouchTarget)
-        .background(LearnColor.surface, in: Capsule())
-        .overlay(Capsule().strokeBorder(LearnColor.border, lineWidth: Size.borderWidth))
+        .padding(.horizontal, isOnHero ? 0 : Spacing.sm)
+        .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget, alignment: isOnHero ? .leading : .center)
+        .background {
+            if !isOnHero {
+                Capsule().fill(LearnColor.surface)
+                    .strokeBorder(LearnColor.border, lineWidth: Size.borderWidth)
+            }
+        }
         .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: value)
         .onChange(of: value) { old, new in
             guard kind == .hearts, !reduceMotion, let old, let new, new < old else { return }
@@ -75,6 +81,22 @@ public struct StatPill: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
     }
+
+    private var textColor: Color { isOnHero ? LearnColor.textOnHero : LearnColor.textPrimary }
+
+    private var symbolColor: Color {
+        guard isOnHero else { return kind.tint }
+        return kind == .streak ? LearnColor.heroMark : LearnColor.textOnHero
+    }
+}
+
+private extension EnvironmentValues {
+    @Entry var isOnHero = false
+}
+
+public extension View {
+    /// Draws the stats inside for `LearnColor.hero` instead of a page.
+    func statPillOnHero() -> some View { environment(\.isOnHero, true) }
 }
 
 private struct StatPillPreviewRow: View {

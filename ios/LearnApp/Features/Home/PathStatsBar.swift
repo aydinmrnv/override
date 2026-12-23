@@ -3,8 +3,8 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// Streak, Sparks and hearts, pinned under the navigation bar so they stay visible while the
-/// path scrolls (docs/19-screens.md, 1.2). The offline note is pinned with them.
+/// Streak, Sparks and hearts on blue, pinned under the navigation bar so they stay visible while
+/// the path scrolls (docs/19-screens.md, 1.2). The offline note is pinned with them.
 ///
 /// At accessibility text sizes the note would fill half the screen, so only an offline symbol is
 /// pinned, and `HomeView` puts the note itself at the top of the path.
@@ -24,7 +24,7 @@ struct PathStatsBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             // Wraps to more rows when the pills don't fit side by side.
-            FlowLayout {
+            FlowLayout(spacing: Spacing.sm) {
                 pills
                 if dynamicTypeSize.isAccessibilitySize, network?.isOnline == false {
                     offlineSymbol
@@ -36,14 +36,15 @@ struct PathStatsBar: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Spacing.screen)
-        .padding(.vertical, Spacing.xs)
+        .padding(.bottom, Spacing.xs)
+        .statPillOnHero()
+        .background(LearnColor.hero)
     }
 
     private var offlineSymbol: some View {
         Image(systemName: "wifi.slash")
             .font(LearnFont.headline)
-            .foregroundStyle(LearnColor.textSecondary)
-            .padding(.horizontal, Spacing.sm)
+            .foregroundStyle(LearnColor.textOnHero)
             .frame(minHeight: Size.minTouchTarget)
             .accessibilityLabel(Text(Self.offlineMessage))
     }

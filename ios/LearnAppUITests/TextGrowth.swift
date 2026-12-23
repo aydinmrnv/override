@@ -2,7 +2,7 @@ import XCTest
 
 /// Measures whether text on a scrolling screen really grows with Dynamic Type.
 ///
-/// The accessibility audit steps one screen through every text size. In a List, rows pushed off
+/// The accessibility audit steps one screen through every text size. In a List or a lazy stack, rows pushed off
 /// the bottom on the way are gone, and the audit can report them as "partially unsupported"
 /// although they scale. This opens the screen at fixed sizes instead, scrolls to every row, and
 /// compares heights, so a font that is fixed or stops growing is still caught.
@@ -17,9 +17,15 @@ struct TextGrowth {
     ]
     private static let maxSwipes = 12
 
+    /// The List on screen, or the scroll view of a screen without one.
+    private static func list(in app: XCUIApplication) -> XCUIElement {
+        let list = app.collectionViews.firstMatch
+        return list.exists ? list : app.scrollViews.firstMatch
+    }
+
     /// Every text and button label in the list on screen.
     static func labels(in app: XCUIApplication) -> Set<String> {
-        let list = app.collectionViews.firstMatch
+        let list = Self.list(in: app)
         let elements = list.staticTexts.allElementsBoundByIndex + list.buttons.allElementsBoundByIndex
         return Set(elements.map(\.label)).subtracting([""])
     }
@@ -42,7 +48,7 @@ struct TextGrowth {
         var heights: [String: CGFloat] = [:]
         for _ in 0..<maxSwipes {
             for label in labels where heights[label] == nil {
-                let element = app.collectionViews.firstMatch.descendants(matching: .any)
+                let element = list(in: app).descendants(matching: .any)
                     .matching(NSPredicate(format: "label == %@", label)).firstMatch
                 if element.exists { heights[label] = element.frame.height }
             }
