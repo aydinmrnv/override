@@ -395,6 +395,7 @@ struct LessonRunnerView: View {
             session: session,
             duration: base.duration,
             streak: growth.map { LessonCompleteSummary.StreakChange(from: $0.from, to: $0.to) },
+            week: progressStore?.streakWeek,
             goal: recorded?.goalProgress,
             completedUnit: completedUnit
         )

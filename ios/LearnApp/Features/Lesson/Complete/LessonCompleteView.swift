@@ -4,9 +4,9 @@ import SwiftUI
 
 /// Lesson complete (docs/19-screens.md, S29), shown inside the lesson cover after the last step.
 ///
-/// One celebration moment under 2 seconds: sparkles in the `celebration` color and the XP
-/// ticking up. Tapping anywhere skips to the final numbers. Under Reduce Motion the sparkles
-/// only fade and the XP shows its final value at once.
+/// The ring on the blue field is today's goal. One celebration moment under 2 seconds: its next
+/// part fills, sparkles fly out, and the XP ticks up. Tapping anywhere skips to the final numbers.
+/// Under Reduce Motion the sparkles only fade and the XP shows its final value at once.
 struct LessonCompleteView: View {
     let summary: LessonCompleteSummary
     let onContinue: () -> Void
@@ -14,7 +14,9 @@ struct LessonCompleteView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var displayedXP: Double = 0
     @State private var displayedStreak: Double = 0
-    @State private var displayedGoal: Double = 0
+    /// Parts of the goal ring that are full.
+    @State private var ringDone = 0
+    @State private var isTodayFilled = false
     @State private var isCelebrating = false
     /// Set by a tap during the celebration. The counting views take it as their identity, so
     /// flipping it drops the running count-up and shows the final numbers at once.
@@ -23,23 +25,29 @@ struct LessonCompleteView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Spacing.sm) {
-                header
-                LessonCompleteStats(summary: summary, displayedXP: displayedXP, isShown: hasAppeared)
-                    .id(isSkipped)
-                if let streak = summary.streak {
-                    streakRow(streak)
+            VStack(spacing: 0) {
+                RewardHero(title: title, isCelebrating: isCelebrating) {
+                    RewardRing(done: ringDone, total: summary.goal?.target ?? 1, systemImage: "checkmark")
                         .id(isSkipped)
+                } detail: {
+                    heroDetail
                 }
-                if let goal = summary.goal {
-                    DailyGoalStrip(progress: goal, ringFraction: displayedGoal)
+                VStack(spacing: Spacing.md) {
+                    LessonCompleteStats(summary: summary, displayedXP: displayedXP, isShown: hasAppeared)
                         .id(isSkipped)
+                    if let streak = summary.streak {
+                        streakRow(streak)
+                            .id(isSkipped)
+                    }
+                    // On a replay, "Replay: half XP" above already says what the rough line would.
+                    if !(summary.isReplay && summary.reaction == .rough) { reactionLine }
                 }
-                reactionLine
+                .padding(.horizontal, Spacing.screen)
+                .padding(.vertical, Spacing.md)
             }
-            .padding(Spacing.screen)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .heroStatusBar()
         .safeAreaInset(edge: .bottom) {
             PrimaryButton("Continue", action: onContinue)
                 .padding(.horizontal, Spacing.screen)
@@ -50,49 +58,50 @@ struct LessonCompleteView: View {
         .onTapGesture { skipCelebration() }
         .background(LearnColor.background)
         .haptic(.success, trigger: hasAppeared)
-        .onAppear(perform: celebrate)
-        .task(id: hasAppeared) {
-            guard hasAppeared else { return }
-            try? await Task.sleep(for: .seconds(CelebrationTiming.total))
-            isCelebrating = false
-        }
+        .onAppear(perform: appear)
+        // No `id`: a change of it cancels the task, and its waits then end at once.
+        .task { await celebrate() }
     }
 
     // MARK: - Sections
 
-    private var header: some View {
-        VStack(spacing: Spacing.xs) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(LearnFont.largeTitle)
-                .foregroundStyle(LearnColor.celebration)
-                .symbolEffect(.bounce, value: hasAppeared && !reduceMotion)
-                .background { CelebrationBurst(isActive: isCelebrating) }
-                .accessibilityHidden(true)
-            Group {
-                if summary.isBoss {
-                    Text("Boss level beaten")
-                } else if let unit = summary.completedUnit {
-                    Text("Unit \(unit) complete")
-                } else {
-                    Text("Lesson complete")
-                }
-            }
-            .font(LearnFont.largeTitle)
-            .foregroundStyle(LearnColor.textPrimary)
-            .multilineTextAlignment(.center)
-            .accessibilityAddTraits(.isHeader)
-            if summary.isReplay {
-                Text("Replay: half XP")
-                    .font(LearnFont.footnote)
-                    .foregroundStyle(LearnColor.textSecondary)
+    private var title: Text {
+        if summary.isBoss {
+            Text("Boss level beaten")
+        } else if let unit = summary.completedUnit {
+            Text("Unit \(unit) complete")
+        } else {
+            Text("Lesson complete")
+        }
+    }
+
+    /// Today's goal in words, unless the streak below already says it is met.
+    @ViewBuilder
+    private var heroDetail: some View {
+        if summary.isReplay {
+            Text("Replay: half XP")
+        }
+        if let goal = summary.goal, summary.streak == nil {
+            if goal.isMet {
+                Text("Goal done. Streak safe.")
+            } else {
+                Text("Today: \(goal.done) of \(goal.target) lessons")
             }
         }
-        .padding(.top, Spacing.sm)
     }
 
     /// Streak row (S29, item 3). Only shown when this lesson grew the streak; the flame counts
-    /// from the old value to the new one, but never shows 0 days.
+    /// from the old value to the new one, but never shows 0 days, and today fills in on the week.
     private func streakRow(_ streak: LessonCompleteSummary.StreakChange) -> some View {
+        VStack(spacing: Spacing.xs) {
+            streakCount(streak)
+            if let week = summary.week {
+                StreakWeekRow(week: week, isTodayFilled: isTodayFilled)
+            }
+        }
+    }
+
+    private func streakCount(_ streak: LessonCompleteSummary.StreakChange) -> some View {
         HStack(spacing: Spacing.xs) {
             Image(systemName: "flame.fill")
                 .foregroundStyle(LearnColor.celebration)
@@ -100,8 +109,9 @@ struct LessonCompleteView: View {
             StreakCountText(value: displayedStreak)
                 .monospacedDigit()
         }
-        .font(LearnFont.headline)
+        .font(LearnFont.title)
         .foregroundStyle(LearnColor.textPrimary)
+        .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Streak: \(streak.to) days"))
     }
@@ -128,28 +138,39 @@ struct LessonCompleteView: View {
 
     // MARK: - Celebration
 
-    private func celebrate() {
+    private func appear() {
         guard !hasAppeared else { return }
         hasAppeared = true
         displayedStreak = Double(summary.streak?.countsFrom ?? 0)
-        displayedGoal = summary.goalFractionBefore
+        ringDone = summary.goalDoneBefore
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+
+    private func celebrate() async {
+        if !reduceMotion { try? await Task.sleep(for: .seconds(CelebrationTiming.arrival)) }
         let finalXP = Double(summary.xp.total)
         let finalStreak = Double(summary.streak?.to ?? 0)
-        let finalGoal = summary.goal?.fraction ?? 0
+        let finalRing = summary.goal?.done ?? 1
         // The sparkles show in both cases; CelebrationBurst only fades them under Reduce Motion.
         isCelebrating = true
         if reduceMotion {
             displayedXP = finalXP
             displayedStreak = finalStreak
-            displayedGoal = finalGoal
+            ringDone = finalRing
+            isTodayFilled = true
+            try? await Task.sleep(for: .seconds(CelebrationTiming.total))
         } else {
             withAnimation(.easeOut(duration: CelebrationTiming.xpCount)) {
                 displayedXP = finalXP
                 displayedStreak = finalStreak
-                displayedGoal = finalGoal
+                ringDone = finalRing
             }
+            // Lands with the end of the count.
+            try? await Task.sleep(for: .seconds(CelebrationTiming.todayDelay))
+            withAnimation(.spring(duration: Motion.quick * 2, bounce: 0.4)) { isTodayFilled = true }
+            try? await Task.sleep(for: .seconds(CelebrationTiming.total - CelebrationTiming.todayDelay))
         }
-        AccessibilityNotification.Announcement(announcement).post()
+        isCelebrating = false
     }
 
     /// Jumps to the final numbers and hides the sparkles. Taps after the celebration do nothing.
@@ -160,9 +181,10 @@ struct LessonCompleteView: View {
         withTransaction(transaction) {
             isCelebrating = false
             isSkipped = true
+            isTodayFilled = true
             displayedXP = Double(summary.xp.total)
             displayedStreak = Double(summary.streak?.to ?? 0)
-            displayedGoal = summary.goal?.fraction ?? 0
+            ringDone = summary.goal?.done ?? 1
         }
     }
 
@@ -214,41 +236,4 @@ private struct StreakCountText: View, Animatable {
 #Preview("Largest Dynamic Type") {
     LessonCompleteView(summary: LessonCompletePreview.perfect) {}
         .dynamicTypeSize(.accessibility5)
-}
-
-/// Summaries for previews and UI tests.
-enum LessonCompletePreview {
-    static let perfect = LessonCompleteSummary(
-        xp: XPRules.lesson(exerciseXP: [10, 10, 10, 10, 10, 10], mistakes: 0, isReplay: false),
-        correctCount: 6,
-        answerCount: 6,
-        duration: 252,
-        heartsLeft: 5,
-        isReplay: false,
-        streak: .init(from: 7, to: 8),
-        goal: DailyGoal(lessonsPerDay: 2).progress(lessonsDone: 2)
-    )
-
-    static let replay = LessonCompleteSummary(
-        xp: XPRules.lesson(exerciseXP: [10, 0, 10, 0, 10, 0], mistakes: 3, isReplay: true),
-        correctCount: 3,
-        answerCount: 6,
-        duration: 301,
-        heartsLeft: nil,
-        isReplay: true,
-        goal: DailyGoal(lessonsPerDay: 3).progress(lessonsDone: 1)
-    )
-
-    /// The last lesson of a unit, on the first day of a streak.
-    static let unit = LessonCompleteSummary(
-        xp: XPRules.lesson(exerciseXP: [10, 10, 0, 10], mistakes: 1, isReplay: false),
-        correctCount: 3,
-        answerCount: 4,
-        duration: 136,
-        heartsLeft: 4,
-        isReplay: false,
-        streak: .init(from: 0, to: 1),
-        goal: DailyGoal(lessonsPerDay: 1).progress(lessonsDone: 1),
-        completedUnit: 3
-    )
 }

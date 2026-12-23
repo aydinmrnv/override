@@ -543,13 +543,12 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 ### S29. Lesson complete
 - **View:** `LessonCompleteView` (inside the lesson cover). Variants: `.lesson`, `.replay`, `.boss`, `.unitComplete` (added when the lesson completes a unit).
 - **Layout (in order, one celebration moment under 2 seconds, tap to skip):**
-  1. Title: "Lesson complete" (boss: "Boss level beaten"; unit: "Unit {n} complete"). `CelebrationBurst` plays behind the seal, the seal and the streak flame bounce once, and the stats come in one after another (none of it moves under Reduce Motion).
-  2. Stats: XP earned across the full width (ticks up, includes bonuses with labels "+10 lesson", "+10 perfect" on one line), then accuracy ("92%"), time ("4:12"), and hearts left (when tracked) as tiles of equal height in one row. At accessibility text sizes each is a compact row.
-  3. Streak row (only if this lesson met today's goal for the first time): flame animates from {old} to {new}, "Streak: {streak} days".
-  4. Daily goal strip, with the same words as Learn (S8): "Today: 1 of 2 lessons", or a check mark and "Goal done. Streak safe." The ring fills from the old count to the new one (no motion under Reduce Motion).
-  5. Unit complete only: "+10 {Sparks}" chip. *(not built: the server does not grant `unit_complete` Sparks yet, see `decisions/open/2026-12-22-unit-complete.md`)*
-  6. AI reaction line with `AIBadge`: perfect "I couldn't sneak a single thing past you."; good "You caught most of my mistakes. I'll try harder."; rough "Tough one. Replays are half XP and free of hearts."
-  7. `PrimaryButton` "Continue".
+  1. `RewardHero`, the blue field: a check mark in the ring of today's goal, whose next part fills (no motion under Reduce Motion), with `CelebrationBurst` behind it. Title: "Lesson complete" (boss: "Boss level beaten"; unit: "Unit {n} complete"). Under it "Today: 1 of 2 lessons" or "Goal done. Streak safe.", unless the streak row shows. The streak flame bounces once, and the stats come in one after another.
+  2. Stats: XP earned across the full width (ticks up, includes bonuses with labels "+10 lesson", "+10 perfect" on one line), then accuracy ("92%"), time ("4:12"), and hearts left (when tracked) side by side, without cards. At accessibility text sizes each is a compact row.
+  3. Streak row (only if this lesson met today's goal for the first time): flame animates from {old} to {new}, "Streak: {streak} days". Under it the last 7 days as dots (as in S10), where today fills in at the end of the count.
+  4. Unit complete only: "+10 {Sparks}" chip. *(not built: the server does not grant `unit_complete` Sparks yet, see `decisions/open/2026-12-22-unit-complete.md`)*
+  5. AI reaction line with `AIBadge`: perfect "I couldn't sneak a single thing past you."; good "You caught most of my mistakes. I'll try harder."; rough "Tough one. Replays are half XP and free of hearts." (left out on a replay)
+  6. `PrimaryButton` "Continue".
 - **Replay variant:** tag "Replay: half XP"; no perfect bonus; streak and goal still count.
 - **After Continue (in order, each only if it applies):** `StreakMilestoneView` (S46), then `SignInPromptView` (S44, guests, after the 3rd completed lesson, once), then the cover closes and the path scrolls to the next node, which pulses once.
 - **Analytics:** `lesson_complete` (lesson_id, is_replay, accuracy, duration_s, xp), `streak_extended` (length) when the streak grows.
@@ -569,8 +568,8 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
 
 ### S31. Checkpoint result
 - **View:** `CheckpointResultView` (inside the lesson cover).
-- **Layout (pass):** one `CelebrationBurst` behind the flag (under 2 seconds, a tap skips it), title "Checkpoint passed", score ("{pct}%", "{right} of {total}") and XP (ticks up) as stat tiles, test out only: a card "Units {a} to {b} marked complete.", `PrimaryButton` "Continue" (next unit's first lesson becomes current).
-- **Layout (fail):** title "Not this time", "{right} of {total} ({pct}%). You need 80%.", "What to go over": the lessons the missed questions came from (max 3, most misses first), each a `SecondaryButton` "Replay lesson {n}: {title}", or only its name when the learner has not finished it (test out). `PrimaryButton` "Try again", `SecondaryButton` "Back to the path".
+- **Layout (pass):** `RewardHero` with a flag in a ring that has one part per question, one `CelebrationBurst` behind it (under 2 seconds, a tap skips it), title "Checkpoint passed", score ("{pct}%", "{right} of {total}") and XP (ticks up) as stat tiles, test out only: "Units {a} to {b} marked complete.", `PrimaryButton` "Continue" (next unit's first lesson becomes current).
+- **Layout (fail):** the same field without sparkles, title "Not this time", "{right} of {total} ({pct}%). You need 80%.", "What to go over": the lessons the missed questions came from (max 3, most misses first), each a `SecondaryButton` "Replay lesson {n}: {title}", or only its name when the learner has not finished it (test out). `PrimaryButton` "Try again", `SecondaryButton` "Back to the path".
 - **Analytics:** `checkpoint_result` (unit_id, score, passed, is_test_out).
 - **A11y:** result announced with the percentage.
 
@@ -822,8 +821,8 @@ Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03)
 ### S46. Streak milestone
 - **View:** `StreakMilestoneView` (inside the lesson cover, after `LessonCompleteView`). Milestones: 7, 30, 100 days.
 - **Layout:**
-  1. `CelebrationBurst` (fade under Reduce Motion), big flame with "{streak}" and "day streak", the largest things on screen. The flame bounces once (not under Reduce Motion), with the success haptic.
-  2. Title: 7 "A full week.", 30 "30 days. That's a habit.", 100 "100 days. Seriously impressive."
+  1. `RewardHero` with `CelebrationBurst` (fade under Reduce Motion), a big flame with "{streak}" and "day streak", the largest things on screen. The flame bounces once (not under Reduce Motion), with the success haptic.
+  2. Title: 7 "A full week.", 30 "That's a habit.", 100 "Seriously impressive." The number is right above it.
   3. Rewards: "+{20|50|150} {Sparks}"; free at 7 and 30: "+1 streak freeze". Shown as stat tiles, like lesson complete.
   4. `PrimaryButton` "Share" (share sheet with `StreakShareCard`), pinned to the bottom.
   5. `SecondaryButton` "Continue", under it.

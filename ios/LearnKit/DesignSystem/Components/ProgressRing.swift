@@ -38,10 +38,14 @@ public struct ProgressRing: View {
         ZStack {
             ForEach(0..<parts, id: \.self) { part in
                 let ends = Self.ends(of: part, parts: parts, circumference: circumference, lineWidth: lineWidth)
+                let line = StrokeStyle(lineWidth: lineWidth, lineCap: .round)
                 Circle()
                     .trim(from: ends.lowerBound, to: ends.upperBound)
-                    .stroke(style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                    .foregroundStyle(color.opacity(part < doneParts ? 1 : trackOpacity))
+                    .stroke(color.opacity(trackOpacity), style: line)
+                // Grows along its part when `done` changes with an animation.
+                Circle()
+                    .trim(from: ends.lowerBound, to: part < doneParts ? ends.upperBound : ends.lowerBound)
+                    .stroke(color, style: line)
             }
             .rotationEffect(.degrees(-90))
             if done < total {

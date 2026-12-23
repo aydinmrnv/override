@@ -15,7 +15,7 @@ struct LessonCompleteStats: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(spacing: Spacing.xs) {
+        VStack(spacing: Spacing.md) {
             xp
                 .modifier(StaggeredEntrance(isShown: isShown, order: 0))
             StatTileRow { tiles }
@@ -49,10 +49,7 @@ struct LessonCompleteStats: View {
             .font(LearnFont.footnote)
             .foregroundStyle(LearnColor.textSecondary)
         }
-        .padding(.horizontal, Spacing.card)
-        .padding(.vertical, Spacing.xs)
-        .frame(maxWidth: .infinity)
-        .cardSurface()
+        .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(summary.xp.total) XP earned\(bonusSpeech)"))
     }

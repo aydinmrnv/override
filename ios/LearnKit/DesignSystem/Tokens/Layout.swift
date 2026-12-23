@@ -43,6 +43,8 @@ public enum Size {
     /// The unit's progress ring on Learn, and a small one in a unit's header.
     public static let unitRing: CGFloat = 116
     public static let unitRingLine: CGFloat = 13
+    /// The ring of a reward screen is thinner, so a checkpoint's questions fit as parts.
+    public static let rewardRingLine: CGFloat = 8
     public static let smallRing: CGFloat = 36
     public static let smallRingLine: CGFloat = 5
     /// How far the blue header of Learn and the lesson's dark stage reach above the screen, for pulling down.

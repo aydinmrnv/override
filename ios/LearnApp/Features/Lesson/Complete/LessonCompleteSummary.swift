@@ -39,6 +39,8 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
     let isReplay: Bool
     /// Only set when this lesson grew the streak.
     let streak: StreakChange?
+    /// The last 7 days, today included. Only set together with `streak`.
+    let week: StreakWeek?
     /// Today's lessons toward the daily goal, this one included. `nil` hides the goal strip.
     let goal: DailyGoal.DayProgress?
     /// A boss level: the title reads "Boss level beaten" (S29, `.boss` variant).
@@ -55,6 +57,7 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
         heartsLeft: Int?,
         isReplay: Bool,
         streak: StreakChange? = nil,
+        week: StreakWeek? = nil,
         goal: DailyGoal.DayProgress? = nil,
         isBoss: Bool = false,
         completedUnit: Int? = nil
@@ -66,6 +69,7 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
         self.heartsLeft = heartsLeft
         self.isReplay = isReplay
         self.streak = streak.flatMap { $0.to > $0.from ? $0 : nil }
+        self.week = self.streak == nil ? nil : week
         self.goal = goal
         self.completedUnit = completedUnit
         self.isBoss = isBoss
@@ -73,7 +77,10 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
 
     /// Reads the numbers of a lesson that just finished.
     @MainActor
-    init(session: LessonSession, duration: TimeInterval, streak: StreakChange? = nil, goal: DailyGoal.DayProgress? = nil, completedUnit: Int? = nil) {
+    init(
+        session: LessonSession, duration: TimeInterval, streak: StreakChange? = nil, week: StreakWeek? = nil,
+        goal: DailyGoal.DayProgress? = nil, completedUnit: Int? = nil
+    ) {
         self.init(
             xp: session.lessonXP,
             correctCount: session.correctCount,
@@ -82,6 +89,7 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
             heartsLeft: session.hearts,
             isReplay: session.mode != .lesson,
             streak: streak,
+            week: week,
             goal: goal,
             isBoss: session.isBoss,
             completedUnit: completedUnit
@@ -111,10 +119,10 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
         answerCount == 0 ? 100 : correctCount * 100 / answerCount
     }
 
-    /// How full the goal ring was before this lesson, 0 to 1. The ring fills from here.
-    var goalFractionBefore: Double {
-        guard let goal, goal.target > 0 else { return 0 }
-        return min(1, max(0, Double(goal.done - 1) / Double(goal.target)))
+    /// Lessons toward the daily goal before this one. The goal ring fills from here.
+    var goalDoneBefore: Int {
+        guard let goal else { return 0 }
+        return min(goal.target, max(0, goal.done - 1))
     }
 
     var reaction: Reaction {

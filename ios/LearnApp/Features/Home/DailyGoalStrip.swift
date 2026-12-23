@@ -3,12 +3,9 @@ import Models
 import SwiftUI
 
 /// The daily goal strip on Home (docs/19-screens.md, S8 item 4): "Today: 1 of 2 lessons" with a
-/// small progress ring. When the goal is met: "Goal done. Streak safe." Also on lesson
-/// complete (S29), where the ring fills up.
+/// small progress ring. When the goal is met: "Goal done. Streak safe."
 struct DailyGoalStrip: View {
     let progress: DailyGoal.DayProgress
-    /// Draws the ring at this fraction (0 to 1) instead of the progress, while it animates.
-    var ringFraction: Double?
 
     var body: some View {
         HStack(spacing: Spacing.sm) {
@@ -38,7 +35,7 @@ struct DailyGoalStrip: View {
             Circle()
                 .stroke(LearnColor.border, lineWidth: Spacing.xxs)
             Circle()
-                .trim(from: 0, to: ringFraction ?? progress.fraction)
+                .trim(from: 0, to: progress.fraction)
                 .stroke(
                     progress.isMet ? LearnColor.success : LearnColor.accent,
                     style: StrokeStyle(lineWidth: Spacing.xxs, lineCap: .round)

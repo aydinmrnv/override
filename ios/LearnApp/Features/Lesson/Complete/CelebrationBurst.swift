@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// The one celebration moment on a reward screen (docs/11-design.md, Motion): sparkles in the
-/// `celebration` color fly out from the center, hang there, then fade. Put it behind the
+/// `heroMark` color fly out from the center, hang there, then fade. Put it behind the
 /// symbol it celebrates. Under Reduce Motion the sparkles appear in place and only fade.
 /// Decorative, so VoiceOver skips it.
 ///
@@ -25,10 +25,12 @@ struct CelebrationBurst: View {
                     let isOut = hasBurst || reduceMotion
                     Image(systemName: sparkle.symbol)
                         .font(sparkle.isLarge ? LearnFont.largeTitle : LearnFont.title)
-                        .foregroundStyle(LearnColor.celebration)
+                        .foregroundStyle(LearnColor.heroMark)
                         .rotationEffect(.degrees(isOut ? sparkle.rotation : 0))
                         .scaleEffect(isOut ? 1 : CelebrationTiming.startScale)
                         .offset(isOut ? sparkle.offset : .zero)
+                        // At once: a fade in would be delayed together with the fade out.
+                        .transition(.identity)
                 }
             }
         }
@@ -36,14 +38,15 @@ struct CelebrationBurst: View {
         .opacity(hasFaded ? 0 : 1)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onChange(of: isActive, initial: true) { burst() }
+        .task(id: isActive) { await burst() }
     }
 
-    private func burst() {
+    private func burst() async {
         guard isActive, !hasBurst else { return }
         withAnimation(.spring(duration: CelebrationTiming.flyOut, bounce: 0.3)) { hasBurst = true }
         // The fade waits until the sparkles are out, so they are seen at full color.
-        withAnimation(.easeIn(duration: CelebrationTiming.fade).delay(CelebrationTiming.fadeDelay)) { hasFaded = true }
+        try? await Task.sleep(for: .seconds(CelebrationTiming.fadeDelay))
+        withAnimation(.easeIn(duration: CelebrationTiming.fade)) { hasFaded = true }
     }
 
     /// One sparkle: a fixed, uneven scatter, so the burst looks loose but is the same each time.
@@ -73,15 +76,17 @@ struct CelebrationBurst: View {
             Sparkle(symbol: "star.fill", angle: 222, distance: 1.1, rotation: 12, isLarge: false),
             Sparkle(symbol: "sparkle", angle: 250, distance: 0.75, rotation: 35, isLarge: true),
             Sparkle(symbol: "star.fill", angle: 285, distance: 0.8, rotation: -30, isLarge: false),
-            Sparkle(symbol: "sparkle", angle: 316, distance: 1.15, rotation: 10, isLarge: true),
+            Sparkle(symbol: "sparkle", angle: 324, distance: 1.15, rotation: 10, isLarge: true),
             Sparkle(symbol: "star.fill", angle: 342, distance: 0.8, rotation: 24, isLarge: false),
         ]
     }
 }
 
-/// Timing of a reward screen's celebration. Everything ends by `total`, under the 2 second
-/// limit in docs/11-design.md.
+/// Timing of a reward screen's celebration. Everything ends by `arrival` plus `total`, under the
+/// 2 second limit in docs/11-design.md.
 nonisolated enum CelebrationTiming {
+    /// The screen slides in first, so nothing is missed.
+    static let arrival: Double = 0.3
     /// Sparkles flying out.
     static let flyOut: Double = 0.6
     /// The sparkles hold at full color until here, then fade.
@@ -89,6 +94,8 @@ nonisolated enum CelebrationTiming {
     static let fade: Double = 0.4
     /// XP ticking up from 0.
     static let xpCount: Double = 1.2
+    /// When today fills in on the week.
+    static let todayDelay: Double = 0.9
     /// Between one stat tile and the next coming in.
     static let tileStagger: Double = 0.08
     /// When the celebration is over and a tap no longer means "skip".
@@ -120,12 +127,12 @@ struct StaggeredEntrance: ViewModifier {
 #Preview("Light") {
     CelebrationBurst(isActive: true)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LearnColor.background)
+        .background(LearnColor.hero)
 }
 
 #Preview("Dark") {
     CelebrationBurst(isActive: true)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LearnColor.background)
+        .background(LearnColor.hero)
         .preferredColorScheme(.dark)
 }

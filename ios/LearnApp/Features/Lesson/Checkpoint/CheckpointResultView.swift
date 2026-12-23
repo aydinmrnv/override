@@ -2,9 +2,10 @@ import DesignSystem
 import SwiftUI
 
 /// Checkpoint result (docs/19-screens.md, S31), shown inside the lesson cover after the last
-/// question. Pass: one celebration (sparkles and the XP ticking up, under 2 seconds, a tap
-/// skips it), the score and XP as tiles, and for a test out the units marked complete. Fail:
-/// the score, the 80% mark, the lessons to go back to, Try again and Back to the path.
+/// question. The ring has one part per question. Pass: one celebration (sparkles and the XP
+/// ticking up, under 2 seconds, a tap skips it), the score and XP, and for a test out the units
+/// marked complete. Fail: the score, the 80% mark, the lessons to go back to, Try again and Back
+/// to the path.
 struct CheckpointResultView: View {
     let result: CheckpointResult
     let onContinue: () -> Void
@@ -22,60 +23,43 @@ struct CheckpointResultView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Spacing.md) {
-                header
-                if result.passed {
-                    tiles.id(isSkipped)
-                } else {
-                    Text("\(result.correct) of \(result.total) (\(result.percent)%). You need 80%.")
-                        .font(LearnFont.body)
-                        .foregroundStyle(LearnColor.textSecondary)
+            VStack(spacing: 0) {
+                hero
+                VStack(spacing: Spacing.md) {
+                    if result.passed { tiles.id(isSkipped) }
+                    if let units = result.testOutUnits { testOut(units) }
+                    if !result.missedLessons.isEmpty {
+                        CheckpointMissedLessons(lessons: result.missedLessons, onReplay: onReplay)
+                    }
                 }
-                if let units = result.testOutUnits {
-                    testOutCard(units)
-                }
-                if !result.missedLessons.isEmpty {
-                    CheckpointMissedLessons(lessons: result.missedLessons, onReplay: onReplay)
-                }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, Spacing.screen)
+                .padding(.vertical, Spacing.md)
             }
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(Spacing.screen)
         }
-        // Centered when it fits, scrolled from the top when it does not.
-        .defaultScrollAnchor(.center, for: .alignment)
         .scrollBounceBehavior(.basedOnSize)
+        .heroStatusBar()
         .safeAreaInset(edge: .bottom) { buttons }
         .contentShape(Rectangle())
         .onTapGesture { skipCelebration() }
         .background(LearnColor.background)
         .haptic(result.passed ? Haptics.Event.success : .impact, trigger: hasAppeared)
         .onAppear(perform: appear)
-        .task(id: hasAppeared) {
-            guard hasAppeared else { return }
-            try? await Task.sleep(for: .seconds(CelebrationTiming.total))
-            isCelebrating = false
-        }
+        // No `id`: a change of it cancels the task, and its waits then end at once.
+        .task { await celebrate() }
     }
 
-    private var header: some View {
-        VStack(spacing: Spacing.sm) {
-            Image(systemName: result.passed ? "flag.fill" : "arrow.counterclockwise")
-                .font(LearnFont.largeTitle)
-                .imageScale(.large)
-                .foregroundStyle(result.passed ? LearnColor.celebration : LearnColor.textSecondary)
-                .background { CelebrationBurst(isActive: isCelebrating) }
-                .accessibilityHidden(true)
-            Group {
-                if result.passed {
-                    Text("Checkpoint passed")
-                } else {
-                    Text("Not this time")
-                }
+    private var hero: some View {
+        RewardHero(title: result.passed ? Text("Checkpoint passed") : Text("Not this time"), isCelebrating: isCelebrating) {
+            RewardRing(
+                done: result.correct, total: result.total,
+                systemImage: result.passed ? "flag.fill" : "arrow.counterclockwise"
+            )
+        } detail: {
+            if !result.passed {
+                Text("\(result.correct) of \(result.total) (\(result.percent)%). You need 80%.")
             }
-            .font(LearnFont.largeTitle)
-            .foregroundStyle(LearnColor.textPrimary)
-            .accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -104,7 +88,7 @@ struct CheckpointResultView: View {
         }
     }
 
-    private func testOutCard(_ units: ClosedRange<Int>) -> some View {
+    private func testOut(_ units: ClosedRange<Int>) -> some View {
         Group {
             if units.count == 1 {
                 Text("Unit \(units.upperBound) marked complete.")
@@ -114,8 +98,6 @@ struct CheckpointResultView: View {
         }
         .font(LearnFont.headline)
         .foregroundStyle(LearnColor.textPrimary)
-        .frame(maxWidth: .infinity)
-        .learnCard()
     }
 
     // MARK: - Celebration
@@ -124,11 +106,17 @@ struct CheckpointResultView: View {
         guard !hasAppeared else { return }
         hasAppeared = true
         AccessibilityNotification.Announcement(announcement).post()
+    }
+
+    private func celebrate() async {
         guard result.passed else { return }
+        if !reduceMotion { try? await Task.sleep(for: .seconds(CelebrationTiming.arrival)) }
         isCelebrating = true
         withAnimation(reduceMotion ? nil : .easeOut(duration: CelebrationTiming.xpCount)) {
             displayedXP = Double(result.xp)
         }
+        try? await Task.sleep(for: .seconds(CelebrationTiming.total))
+        isCelebrating = false
     }
 
     /// Jumps to the final numbers and hides the sparkles. Later taps do nothing.

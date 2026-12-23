@@ -114,6 +114,7 @@ Aydin picked this direction from pictures, after finding that every element was 
 - `StatPill` (streak, Sparks, hearts; white and without a capsule inside `.statPillOnHero()`)
 - `ProgressHeader` (on the stage: close, a bar with one part per step, hearts)
 - `.stageArea()`: the stage across the whole width. `LightStatusBar` keeps the clock white over it
+- `RewardHero`: the blue field of lesson complete, the checkpoint result and the streak milestone, with `RewardRing` (the ring with a symbol in it) as its mark
 - `softEdgeBar` (solid bottom button bar of live exercises; content fades out in the last 16pt before it, and never shows behind the controls)
 
 ## Motion and feedback
