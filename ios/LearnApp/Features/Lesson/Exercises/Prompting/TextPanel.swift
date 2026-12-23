@@ -19,6 +19,8 @@ struct TextPanel: View {
     let text: String
     var title: Text?
 
+    @Environment(\.isOnStage) private var isOnStage
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             header
@@ -30,10 +32,12 @@ struct TextPanel: View {
         }
         .padding(Spacing.card)
         .background(background, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                .strokeBorder(outlineColor, style: outlineStyle)
-        )
+        .overlay {
+            if kind == .ai || !isOnStage {
+                RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
+                    .strokeBorder(outlineColor, style: outlineStyle)
+            }
+        }
         .accessibilityElement(children: .combine)
     }
 
@@ -59,7 +63,8 @@ struct TextPanel: View {
     }
 
     /// Confident mode (docs/11-design.md, "AI badge and the two modes"): AI text gets a
-    /// dashed outline that says "check this". Everything else keeps the solid hairline.
+    /// dashed outline that says "check this". Everything else keeps the solid hairline, or
+    /// none on the stage.
     private var outlineColor: Color {
         kind == .ai ? LearnColor.textTertiary : LearnColor.border
     }
@@ -71,7 +76,8 @@ struct TextPanel: View {
     }
 
     private var background: Color {
-        kind == .source ? LearnColor.surface : LearnColor.surfaceElevated
+        if isOnStage { return LearnColor.stagePanel }
+        return kind == .source ? LearnColor.surface : LearnColor.surfaceElevated
     }
 }
 

@@ -1,9 +1,14 @@
 import SwiftUI
 
+public extension EnvironmentValues {
+    /// Inside the dark stage, where a card is a plain `stagePanel` fill without an outline.
+    @Entry var isOnStage = false
+}
+
 public extension View {
     /// Content drawn on the dark stage: the other tokens take their dark values in both modes.
     func onStage() -> some View {
-        environment(\.colorScheme, .dark)
+        environment(\.colorScheme, .dark).environment(\.isOnStage, true)
     }
 
     /// The dark stage across the whole width. It reaches above the top of the screen, so pulling

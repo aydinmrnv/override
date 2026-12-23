@@ -71,14 +71,12 @@ public struct OptionCard: View {
                 if let systemImage {
                     Image(systemName: systemImage)
                         .font(LearnFont.headline)
-                        .foregroundStyle(tint)
+                        .foregroundStyle(status.tint)
                 }
             }
             .padding(Spacing.card)
             .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget, alignment: .leading)
-            .background(background, in: shape)
-            .overlay { if isGraded { shape.strokeBorder(tint, lineWidth: OptionCardMetrics.emphasisBorderWidth) } }
-            .contentShape(shape)
+            .choiceSurface(status)
         }
         .buttonStyle(OptionCardButtonStyle(reduceMotion: reduceMotion))
         .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: status)
@@ -86,19 +84,6 @@ public struct OptionCard: View {
         .accessibilityLabel(accessibilityLabel ?? Text(verbatim: text))
         .accessibilityValue(accessibilityValue)
         .accessibilityAddTraits(status == .selected ? .isSelected : [])
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Radius.large, style: .continuous)
-    }
-
-    private var tint: Color {
-        switch status {
-        case .idle: LearnColor.choice
-        case .selected: LearnColor.accent
-        case .correct: LearnColor.success
-        case .incorrect: LearnColor.error
-        }
     }
 
     private var systemImage: String? {
@@ -109,10 +94,6 @@ public struct OptionCard: View {
         }
     }
 
-    private var isGraded: Bool { status == .correct || status == .incorrect }
-
-    private var background: Color { isGraded ? tint.opacity(OptionCardMetrics.tintOpacity) : tint }
-
     private var accessibilityValue: String {
         switch status {
         case .idle, .selected: ""
@@ -121,6 +102,29 @@ public struct OptionCard: View {
         case .incorrect:
             String(localized: "Your answer, incorrect", bundle: .module, comment: "VoiceOver state of the learner's wrong option after checking.")
         }
+    }
+}
+
+private extension OptionCard.Status {
+    var tint: Color {
+        switch self {
+        case .idle: LearnColor.choice
+        case .selected: LearnColor.accent
+        case .correct: LearnColor.success
+        case .incorrect: LearnColor.error
+        }
+    }
+}
+
+public extension View {
+    /// The look of everything the learner can pick: a filled block without an outline, solid blue
+    /// once picked, and a tint with an outline after checking. Text on a picked one is `textOnAccent`.
+    func choiceSurface(_ status: OptionCard.Status) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.large, style: .continuous)
+        let isGraded = status == .correct || status == .incorrect
+        return background(isGraded ? status.tint.opacity(OptionCardMetrics.tintOpacity) : status.tint, in: shape)
+            .overlay { if isGraded { shape.strokeBorder(status.tint, lineWidth: OptionCardMetrics.emphasisBorderWidth) } }
+            .contentShape(shape)
     }
 }
 

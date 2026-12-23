@@ -18,7 +18,6 @@ struct TeachSequenceView: View {
                 columns
             }
         }
-        .learnCard()
     }
 
     // MARK: Columns
@@ -41,7 +40,7 @@ struct TeachSequenceView: View {
         }
         .background {
             SequenceLifelines(count: sequence.actors.count)
-                .stroke(LearnColor.border, lineWidth: OptionCardMetrics.emphasisBorderWidth)
+                .stroke(LearnColor.stageLine, lineWidth: OptionCardMetrics.emphasisBorderWidth)
         }
     }
 
@@ -54,8 +53,7 @@ struct TeachSequenceView: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(Spacing.xs)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(LearnColor.surfaceElevated, in: shape)
-            .overlay(shape.strokeBorder(LearnColor.border, lineWidth: Size.borderWidth))
+            .background(LearnColor.stagePanel, in: shape)
     }
 
     private func message(_ index: Int) -> some View {
@@ -70,7 +68,7 @@ struct TeachSequenceView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Spacing.xxs)
                     // Hides the line of an actor the message passes.
-                    .background(LearnColor.surface)
+                    .background(LearnColor.stage)
             }
             SequenceArrow(
                 from: message.from, to: message.to, count: sequence.actors.count,

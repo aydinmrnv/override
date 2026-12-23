@@ -28,13 +28,13 @@ Final palette (issue #52, 2026-12-17). Values live in `ios/LearnKit/DesignSystem
 | `textTertiary` | `#62666D` | `#8E929A` | Line numbers, captions, AI card outline |
 | `accent` ("cobalt") | `#2B4BDB` | `#7F9BFF` | Primary buttons, current path node, links. One accent only. |
 | `textOnAccent` | `#FFFFFF` | `#0E0F11` | Text and icons on `accent` |
-| `choice` | `#EAEDF6` | `#262932` | An answer to pick (`OptionCard`). No outline until it is graded |
+| `choice` | `#EAEDF6` | `#262932` | Anything the learner can pick: answers, items to pack, slots, chips (`.choiceSurface()`). No outline until it is graded |
 | `hero` | `#2B4BDB` | `#2340B8` | The blue header of Learn |
 | `textOnHero` | `#FFFFFF` | `#FFFFFF` | Text on `hero`, and the fill of the button on it |
 | `heroMark` | `#FFB020` | `#FFB020` | The dot in the ring and the flame on `hero`. Never text |
 | `celebration` ("amber") | `#C76A00` | `#FFB020` | Streak flame and celebrations. Not for UI controls. |
 | `stage` | `#151821` | `#151821` | The dark area pictures are drawn on. The same in both modes. Also the text on `stageMark` |
-| `stagePanel` | `#232838` | `#232838` | A box on the stage |
+| `stagePanel` | `#232838` | `#232838` | A box or card on the stage. No outline, except the dashed one of AI output |
 | `stageLine` | `#434A5E` | `#434A5E` | Its outline. Decoration only |
 | `stageMark` | `#FFB020` | `#FFB020` | On the stage only: the one thing that moves or matters. A fill or a line, never text |
 | `success` | `#1E7A3A` | `#4ADE80` | Feedback, with icon and text |
@@ -100,7 +100,8 @@ Aydin picked this direction from pictures, after finding that every element was 
 
 - `PrimaryButton` (Check / Continue), `SecondaryButton`. Disabled: `surfaceElevated` fill, `border` hairline, `textTertiary` label (never faded with opacity). `Button(role: .destructive)` with the primary style: `error` fill, for actions that can't be undone.
 - `.learnText` button style: text-only actions with a real 44pt tap area
-- `.learnCard()`: every standard content card (surface, 1pt `border`, `Radius.medium`, 16pt padding). `.cardSurface()` is only its fill and border
+- `.learnCard()`: every standard content card (surface, 1pt `border`, `Radius.medium`, 16pt padding). `.cardSurface()` is only its fill and border. On the dark stage both are a plain `stagePanel` without an outline
+- `.choiceSurface()`: the fill of everything the learner picks, shared by `OptionCard` and the rows and slots of other exercises
 - `CloseButton`: the system X, neutral, in the toolbar of sheets and covers. The lesson header's X has the same color
 - `SourceLink`: "Based on {source}", footnote, `accent`, with an arrow. Under a chart it says "Source: {source}"
 - `TextBlock` (prompt, AI answer, and source styles; read-only, tappable spans, and highlight modes for Tap the Part and Spot the Hallucination; shares selection rules with `CodeBlock`)

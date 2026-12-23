@@ -30,12 +30,12 @@ struct TeachCardView: View {
         ScrollView {
             VStack(spacing: 0) {
                 stage
-                if !pinsWords { words.padding(.vertical, Spacing.sm) }
+                if visual != nil, !pinsWords { words.padding(.vertical, Spacing.sm) }
             }
             .frame(minHeight: visibleHeight)
         }
         .onScrollGeometryChange(for: CGFloat.self) {
-            $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom
+            $0.containerSize.height
         } action: { visibleHeight = max(0, $1) }
         .scrollBounceBehavior(.basedOnSize)
         .scrollPosition($position)
@@ -47,7 +47,7 @@ struct TeachCardView: View {
                 if pinsWords { words }
                 controls.padding(.horizontal, Spacing.screen)
             }
-            .padding(.top, pinsWords ? Spacing.md : Spacing.xs)
+            .padding(.top, pinsWords ? Spacing.md : Spacing.sm)
             .padding(.bottom, Spacing.sm)
             .background { LearnColor.background.ignoresSafeArea(edges: .bottom) }
         }
@@ -56,21 +56,15 @@ struct TeachCardView: View {
     private var visual: TeachStep.Visual? { card.payload.visual(at: step) }
 
     /// The words stay in view under a picture that scrolls. At accessibility text sizes they are
-    /// too tall for that and scroll with it. Without a picture they are the stage.
-    private var pinsWords: Bool { hasPictures && !dynamicTypeSize.isAccessibilitySize }
-
-    /// Whether any step has a picture, so the layout doesn't change between steps.
-    private var hasPictures: Bool {
-        (0...card.payload.steps.count).contains { card.payload.visual(at: $0) != nil }
-    }
+    /// too tall for that and scroll with it. Until the first picture they are the stage.
+    private var pinsWords: Bool { visual != nil && !dynamicTypeSize.isAccessibilitySize }
 
     private var stage: some View {
         Group {
-            if hasPictures {
-                if let visual {
-                    TeachVisualView(visual: visual, language: codeLanguage)
-                        .padding(.horizontal, Spacing.screen)
-                }
+            if let visual {
+                TeachVisualView(visual: visual, language: codeLanguage)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Spacing.screen)
             } else {
                 words
             }
@@ -81,9 +75,9 @@ struct TeachCardView: View {
     }
 
     private var words: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
+        VStack(alignment: .leading, spacing: visual == nil ? Spacing.sm : Spacing.xs) {
             Text(verbatim: card.payload.title)
-                .font(hasPictures ? LearnFont.title : LearnFont.display)
+                .font(visual == nil ? LearnFont.display : LearnFont.title)
                 .foregroundStyle(LearnColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($titleFocused)

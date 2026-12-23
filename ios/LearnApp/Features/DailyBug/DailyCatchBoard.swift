@@ -35,7 +35,7 @@ struct DailyCatchBoard: View {
         triesLeft
         // The same badge and dashed outline as in lessons: all the claims came from the AI.
         AIOutputCard(.text) {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 ForEach(payload.answer) { claim in
                     OptionCard(claim.text, status: status(of: claim.id)) { onTap(claim.id) }
                         .disabled(isOver || round.wrongTaps.contains(claim.id))

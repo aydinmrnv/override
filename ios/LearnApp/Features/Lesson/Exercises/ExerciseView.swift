@@ -65,6 +65,8 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
                 Group(subviews: answer) { answers in
                     if !answers.isEmpty {
                         VStack(alignment: .leading, spacing: Spacing.md) { answers }
+                            // Its own height, also when the page is taller than the screen.
+                            .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, Spacing.screen)
                             .padding(.vertical, Spacing.sm)
@@ -75,9 +77,10 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
             .frame(minHeight: visibleHeight)
         }
         .onScrollGeometryChange(for: CGFloat.self) {
-            $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom
+            $0.containerSize.height
         } action: { visibleHeight = max(0, $1) }
         .scrollPosition($position)
+        .scrollIndicatorsFlash(onAppear: true)
         // The result banner takes space from the bottom. Scroll up by as much, so the answer it
         // judges is right above it. After that the learner's own scrolling wins.
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentInsets.bottom } action: { old, new in
@@ -91,7 +94,7 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
         }
         // VoiceOver focus moves to the prompt on each new step (docs/19-screens.md, S13).
         .onAppear { promptFocused = true }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             if !isAnswered {
                 VStack(spacing: Spacing.xs) {
                     if let caption { caption }
@@ -115,6 +118,7 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
                 .accessibilityFocused($promptFocused)
             content
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, Spacing.screen)
         .padding(.top, Spacing.sm)
         .padding(.bottom, Spacing.md)

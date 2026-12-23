@@ -12,7 +12,7 @@ struct AllSupportedChoice: View {
         Button(action: action) {
             Label {
                 Text("All supported")
-                    .foregroundStyle(isGraded ? LearnColor.textPrimary : LearnColor.accent)
+                    .foregroundStyle(textColor)
             } icon: {
                 Image(systemName: icon)
                     .foregroundStyle(tint)
@@ -22,29 +22,25 @@ struct AllSupportedChoice: View {
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xs)
             .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
-            .background(status == .idle ? Color.clear : tint.opacity(OptionCardMetrics.tintOpacity), in: shape)
-            .overlay {
-                shape.strokeBorder(
-                    status == .idle ? LearnColor.border : tint,
-                    lineWidth: status == .idle ? Size.borderWidth : OptionCardMetrics.emphasisBorderWidth
-                )
-            }
-            .contentShape(shape)
+            .choiceSurface(status)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(status == .selected ? .isSelected : [])
         .accessibilityValue(value)
     }
 
-    private var isGraded: Bool { status == .correct || status == .incorrect }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
+    private var textColor: Color {
+        switch status {
+        case .idle: LearnColor.accent
+        case .selected: LearnColor.textOnAccent
+        case .correct, .incorrect: LearnColor.textPrimary
+        }
     }
 
     private var tint: Color {
         switch status {
-        case .idle, .selected: LearnColor.accent
+        case .idle: LearnColor.accent
+        case .selected: LearnColor.textOnAccent
         case .correct: LearnColor.success
         case .incorrect: LearnColor.error
         }

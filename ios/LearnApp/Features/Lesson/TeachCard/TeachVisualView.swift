@@ -97,11 +97,8 @@ private struct TeachFlowView: View {
             .padding(.vertical, Spacing.xs)
             .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
             .padding(.horizontal, Spacing.sm)
-            .background(LearnColor.surface, in: shape)
-            .overlay(shape.strokeBorder(
-                isActive ? LearnColor.accent : LearnColor.border,
-                lineWidth: isActive ? OptionCardMetrics.emphasisBorderWidth : Size.borderWidth
-            ))
+            .background(LearnColor.stagePanel, in: shape)
+            .overlay { if isActive { shape.strokeBorder(LearnColor.accent, lineWidth: OptionCardMetrics.emphasisBorderWidth) } }
             .accessibilityLabel(isActive ? Text("Highlighted: \(flow.items[index])") : Text(verbatim: flow.items[index]))
     }
 }

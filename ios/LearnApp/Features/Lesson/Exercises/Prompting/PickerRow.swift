@@ -55,13 +55,7 @@ struct PickerRow<MenuContent: View>: View {
         .padding(.horizontal, Spacing.card)
         .padding(.vertical, Spacing.sm)
         .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget, alignment: .leading)
-        .background(LearnColor.surfaceElevated, in: shape)
-        .overlay(shape.strokeBorder(LearnColor.border, lineWidth: Size.borderWidth))
-        .contentShape(shape)
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
+        .choiceSurface(outcome.map { $0 == .correct ? .correct : .incorrect } ?? .idle)
     }
 
     /// "empty, needed", or "filled with for my manager, Correct" once checked.

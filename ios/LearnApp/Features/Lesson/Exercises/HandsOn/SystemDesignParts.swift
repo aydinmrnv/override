@@ -106,17 +106,10 @@ struct RunLog: View {
     let payload: SystemDesignPayload
     var placements: [String: String] = [:]
 
-    /// Scroll id of the last stop: where a failed run broke.
-    static let lastStopId = "run-log-last-stop"
-
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            ForEach(Array(stops.enumerated()), id: \.offset) { index, stop in
-                if index == stops.count - 1 {
-                    RunStopRow(stop: stop, payload: payload, placements: placements).id(Self.lastStopId)
-                } else {
-                    RunStopRow(stop: stop, payload: payload, placements: placements)
-                }
+            ForEach(Array(stops.enumerated()), id: \.offset) { _, stop in
+                RunStopRow(stop: stop, payload: payload, placements: placements)
             }
         }
     }

@@ -104,8 +104,6 @@ struct DriveAgentExerciseView: ExerciseView {
                     Text("Rewind. Try another move.")
                 } else if let question = step.question {
                     Text(verbatim: question)
-                } else {
-                    Text("What do you do?")
                 }
             }
             .font(LearnFont.headline)
