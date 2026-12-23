@@ -49,6 +49,8 @@ public enum Size {
     public static let heroOverscroll: CGFloat = 1000
     /// Width of a popover card, such as the lesson start card. Fits the smallest iPhone.
     public static let popoverWidth: CGFloat = 280
+    /// The space a popover on the path needs below its node, at the default text size.
+    public static let popoverRoom: CGFloat = 170
     /// Smallest height of a text editor for a typed answer or prompt (about 4 lines).
     public static let textEditorMinHeight: CGFloat = 120
 }

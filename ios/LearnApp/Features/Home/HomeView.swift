@@ -30,7 +30,7 @@ struct HomeView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if dynamicTypeSize.isAccessibilitySize { largeTextNotes }
-                        PathView(model: path, onOpen: { node in
+                        PathView(model: path, scroll: proxy, onOpen: { node in
                             if node.kind == .checkpoint {
                                 // No hearts needed (S30), so no out of hearts check.
                                 launch = LessonLaunch(lessonId: node.id, mode: .checkpoint,

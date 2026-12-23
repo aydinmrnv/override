@@ -64,17 +64,21 @@ final class PathActions: Observable {
     let onOpen: (PathModel.Node) -> Void
     /// Shows or hides the lessons of a unit under "More to learn", by unit id.
     let onToggleUnit: (String) -> Void
+    /// Whether a unit's first node has room for its card below it, by node id.
+    let onRoomChange: (String, Bool) -> Void
 
     init(
         popoverNodeId: Binding<String?>,
         onSelect: @escaping (PathModel.Node) -> Void,
         onOpen: @escaping (PathModel.Node) -> Void,
-        onToggleUnit: @escaping (String) -> Void = { _ in }
+        onToggleUnit: @escaping (String) -> Void = { _ in },
+        onRoomChange: @escaping (String, Bool) -> Void = { _, _ in }
     ) {
         self.popoverNodeId = popoverNodeId
         self.onSelect = onSelect
         self.onOpen = onOpen
         self.onToggleUnit = onToggleUnit
+        self.onRoomChange = onRoomChange
     }
 }
 
@@ -113,6 +117,8 @@ private struct PathNodeRow: View {
     let isLast: Bool
 
     @Environment(PathActions.self) private var actions
+    /// The height of a lesson card and its arrow.
+    @ScaledMetric private var cardHeight = Size.popoverRoom
 
     var body: some View {
         PathNodeView(node: node, isLast: isLast) { actions.onSelect(node) }
@@ -127,6 +133,10 @@ private struct PathNodeRow: View {
                 .frame(width: Size.popoverWidth, alignment: .leading)
                 .presentationCompactAdaptation(.popover)
             }
+            .onGeometryChange(for: Bool.self) { [isFirst, cardHeight] geometry in
+                guard isFirst, let visible = geometry.bounds(of: .scrollView) else { return true }
+                return visible.maxY - geometry.size.height >= cardHeight
+            } action: { actions.onRoomChange(node.id, $0) }
     }
 
     private var isSelected: Binding<Bool> {
