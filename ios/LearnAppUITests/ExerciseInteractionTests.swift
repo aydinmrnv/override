@@ -28,8 +28,8 @@ final class ExerciseInteractionTests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot(app, "order-placed")
 
-        // The grip sits right after the card, and is hidden from accessibility.
-        let grip = first.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: 22, dy: 0))
+        // The grip is the last part of the card, and is hidden from accessibility.
+        let grip = first.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -22, dy: 0))
         let distance = last.frame.maxY - first.frame.midY
         grip.press(forDuration: 0.1, thenDragTo: grip.withOffset(CGVector(dx: 0, dy: distance)))
 

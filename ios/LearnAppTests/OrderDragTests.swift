@@ -25,6 +25,11 @@ struct OrderDragTests {
         #expect((0..<4).map(up.offset) == [120, 120, -100, 0])
     }
 
+    @Test func aStepStaysWithinTheList() {
+        #expect(drag(from: 1, by: 900).offset(of: 1) == 180)
+        #expect(drag(from: 1, by: -900).offset(of: 1) == -60)
+    }
+
     @Test func aStepWithoutAHeightStaysPut() {
         let drag = OrderDrag(from: 2, translation: 500, heights: [50], spacing: 10)
         #expect(drag.target == 2)

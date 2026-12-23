@@ -15,6 +15,8 @@ struct OrderStepsExerciseView: ExerciseView {
     @State private var order: [Int] = []
     @State private var result: AnswerResult?
     @State private var drag: OrderDrag?
+    /// The step dragged last, by item index. It stays above the others while it lands.
+    @State private var lifted: Int?
     /// Height of each placed step, by item index.
     @State private var heights: [Int: CGFloat] = [:]
     /// The pool step VoiceOver is on, as an index into the items.
@@ -70,42 +72,44 @@ struct OrderStepsExerciseView: ExerciseView {
     /// A placed step and its grip. While one is dragged it floats over the others, which make room.
     private func placedStep(_ index: Int, at position: Int) -> some View {
         let isDragged = drag?.from == position
-        return HStack(spacing: 0) {
-            OptionCard(
-                payload.items[index],
-                marker: "\((drag?.shownPosition(of: position) ?? position) + 1)",
-                status: isDragged ? .selected : status(at: position),
-                style: style,
-                accessibilityLabel: Text("Step \(position + 1): \(payload.items[index])")
-            ) {
-                remove(at: position)
-            }
-            .accessibilityHint(result == nil ? Text("Double tap to send it back.") : Text(verbatim: ""))
-            .accessibilityActions {
-                if result == nil, position > 0 {
-                    Button(String(localized: "Move up", comment: "VoiceOver action: move a step one place earlier.")) {
-                        move(from: position, to: position - 1)
-                    }
-                }
-                if result == nil, position < order.count - 1 {
-                    Button(String(localized: "Move down", comment: "VoiceOver action: move a step one place later.")) {
-                        move(from: position, to: position + 1)
-                    }
+        // At accessibility text sizes the words need the width. Tapping still reorders.
+        let hasGrip = !dynamicTypeSize.isAccessibilitySize
+        return OptionCard(
+            payload.items[index],
+            marker: "\((drag?.shownPosition(of: position) ?? position) + 1)",
+            status: isDragged ? .selected : status(at: position),
+            style: style,
+            trailingImage: hasGrip ? "line.3.horizontal" : nil,
+            accessibilityLabel: Text("Step \(position + 1): \(payload.items[index])")
+        ) {
+            remove(at: position)
+        }
+        .accessibilityHint(result == nil ? Text("Double tap to send it back.") : Text(verbatim: ""))
+        .accessibilityActions {
+            if result == nil, position > 0 {
+                Button(String(localized: "Move up", comment: "VoiceOver action: move a step one place earlier.")) {
+                    move(from: position, to: position - 1)
                 }
             }
-            // At accessibility text sizes the words need the width. Tapping still reorders.
-            if result == nil, !dynamicTypeSize.isAccessibilitySize {
+            if result == nil, position < order.count - 1 {
+                Button(String(localized: "Move down", comment: "VoiceOver action: move a step one place later.")) {
+                    move(from: position, to: position + 1)
+                }
+            }
+        }
+        .overlay(alignment: .trailing) {
+            if result == nil, hasGrip {
                 OrderDragHandle(
                     onDrag: { follow($0, from: position) },
-                    onDrop: drop,
-                    onCancel: { drag = nil }
+                    onDrop: { drop(from: position) },
+                    onCancel: { if drag?.from == position { drag = nil } }
                 )
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[index] = $0 }
         .offset(y: drag?.offset(of: position) ?? 0)
         .animation(reduceMotion || isDragged ? nil : .spring(duration: Motion.quick), value: drag?.target)
-        .zIndex(isDragged ? 1 : 0)
+        .zIndex(lifted == index ? 1 : 0)
     }
 
     /// Steps not placed yet, in the stored (shuffled) order.
@@ -144,8 +148,9 @@ struct OrderStepsExerciseView: ExerciseView {
 
     /// The finger moved. The row heights are read once, when the drag starts.
     private func follow(_ translation: CGFloat, from position: Int) {
-        guard result == nil else { return }
+        guard result == nil, order.indices.contains(position) else { return }
         if drag == nil {
+            lifted = order[position]
             drag = OrderDrag(
                 from: position, translation: translation,
                 heights: order.map { heights[$0] ?? 0 }, spacing: Spacing.xs
@@ -155,8 +160,9 @@ struct OrderStepsExerciseView: ExerciseView {
         }
     }
 
-    private func drop() {
-        guard let drag else { return }
+    /// Another finger letting go of its own grip changes nothing.
+    private func drop(from position: Int) {
+        guard let drag, drag.from == position else { return }
         self.drag = nil
         if drag.target != drag.from { move(from: drag.from, to: drag.target) }
     }

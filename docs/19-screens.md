@@ -397,7 +397,7 @@ XP and hearts follow `14-gamification.md` unless a section says otherwise: only 
 ### S19. Order the Steps
 - **View:** `OrderStepsView`.
 - **Layout:** prompt, ordered answer list (numbered slots) on top, shuffled pool below. Items are plain steps ("Ask for sources", "Open each link") or, in AI for Coding, code lines (monospaced).
-- **Behavior:** tap a pool item to append it to the answer; tap an answer item to return it. Each answer item has a grip at its end: drag it to reorder, while the other items make room (no grip at accessibility text sizes, where the text needs the width). Check enabled when all items are placed.
+- **Behavior:** tap a pool item to append it to the answer; tap an answer item to return it. Each answer item has a grip at its end: drag it to reorder, while the other items make room and the item stays within the list (no grip at accessibility text sizes, where the text needs the width). Check enabled when all items are placed.
 - **A11y:** tap-to-place is the accessible path (drag is optional). Answer items read "Step 2: Open each link". Accessibility actions "Move up", "Move down" on answer items.
 
 ### S20. Multiple Choice

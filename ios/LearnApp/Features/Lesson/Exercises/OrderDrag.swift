@@ -35,17 +35,21 @@ nonisolated struct OrderDrag: Hashable, Sendable {
         return position
     }
 
-    /// How far to move the row at `position`: the dragged one follows the finger, the ones it
-    /// passed make room.
+    /// How far to move the row at `position`: the dragged one follows the finger as far as the
+    /// list goes, the ones it passed make room.
     func offset(of position: Int) -> CGFloat {
-        if position == from { return translation }
         guard heights.indices.contains(from) else { return 0 }
+        if position == from {
+            let above = heights[..<from].reduce(0) { $0 + $1 + spacing }
+            let below = heights[(from + 1)...].reduce(0) { $0 + $1 + spacing }
+            return min(max(translation, -above), below)
+        }
         return CGFloat(shownPosition(of: position) - position) * (heights[from] + spacing)
     }
 }
 
-/// The grip beside a placed step. Dragging it moves the step. VoiceOver uses the step's
-/// "Move up" and "Move down" actions instead.
+/// The touch area over the grip at the end of a placed step. Dragging it moves the step.
+/// VoiceOver uses the step's "Move up" and "Move down" actions instead.
 struct OrderDragHandle: View {
     /// The finger moved this far from where it started.
     let onDrag: (CGFloat) -> Void
@@ -56,11 +60,8 @@ struct OrderDragHandle: View {
     @GestureState private var isTouching = false
 
     var body: some View {
-        Image(systemName: "line.3.horizontal")
-            .font(LearnFont.headline)
-            .foregroundStyle(LearnColor.textSecondary)
+        Color.clear
             .frame(width: Size.minTouchTarget)
-            .frame(minHeight: Size.minTouchTarget, maxHeight: .infinity)
             .contentShape(Rectangle())
             // Global, because the handle itself moves with the finger.
             .gesture(
