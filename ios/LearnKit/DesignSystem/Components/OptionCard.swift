@@ -28,6 +28,7 @@ public struct OptionCard: View {
     private let marker: String?
     private let status: Status
     private let style: Style
+    private let trailingImage: String?
     private let accessibilityLabel: Text?
     private let action: () -> Void
 
@@ -38,12 +39,14 @@ public struct OptionCard: View {
     ///   - marker: A short leading marker, such as "A".
     ///   - status: Display state.
     ///   - style: `.code` for code or output.
+    ///   - trailingImage: A symbol at the end, where the result icon goes after checking.
     ///   - accessibilityLabel: Spoken label. Defaults to the text.
     public init(
         _ text: String,
         marker: String? = nil,
         status: Status = .idle,
         style: Style = .text,
+        trailingImage: String? = nil,
         accessibilityLabel: Text? = nil,
         action: @escaping () -> Void
     ) {
@@ -51,6 +54,7 @@ public struct OptionCard: View {
         self.marker = marker
         self.status = status
         self.style = style
+        self.trailingImage = trailingImage
         self.accessibilityLabel = accessibilityLabel
         self.action = action
     }
@@ -71,7 +75,7 @@ public struct OptionCard: View {
                 if let systemImage {
                     Image(systemName: systemImage)
                         .font(LearnFont.headline)
-                        .foregroundStyle(status.tint)
+                        .foregroundStyle(iconColor)
                 }
             }
             .padding(Spacing.card)
@@ -88,9 +92,17 @@ public struct OptionCard: View {
 
     private var systemImage: String? {
         switch status {
-        case .idle, .selected: nil
+        case .idle, .selected: trailingImage
         case .correct: "checkmark.circle.fill"
         case .incorrect: "xmark.circle.fill"
+        }
+    }
+
+    private var iconColor: Color {
+        switch status {
+        case .idle: LearnColor.textSecondary
+        case .selected: LearnColor.textOnAccent
+        case .correct, .incorrect: status.tint
         }
     }
 
