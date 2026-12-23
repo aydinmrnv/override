@@ -88,8 +88,6 @@ struct SystemDiagram: View {
             .accessibilityHidden(true)
         }
         .animation(reduceMotion ? nil : .spring(duration: Motion.quick * 2), value: requestAt)
-        .padding(Spacing.sm)
-        .cardSurface()
     }
 
     private var isStacked: Bool { dynamicTypeSize.isAccessibilitySize }
@@ -103,7 +101,7 @@ struct SystemDiagram: View {
                 .padding(Spacing.xs)
                 .overlay {
                     RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                        .strokeBorder(LearnColor.border, lineWidth: OptionCardMetrics.emphasisBorderWidth)
+                        .strokeBorder(LearnColor.stageLine, lineWidth: OptionCardMetrics.emphasisBorderWidth)
                 }
         } else {
             HStack(spacing: Spacing.md) { boxes(row) }

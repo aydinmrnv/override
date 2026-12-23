@@ -190,9 +190,12 @@ enum HandsOnPreviewData {
         )
     }
 
-    /// `exercise(named:)`, or "teach" for a worked example card.
+    /// `exercise(named:)`, "teach" for a worked example card, or any item by its content id.
     static func item(named name: String) -> LessonItem? {
-        name == "teach" ? .teachCard(TeachCardPreviewData.workedExample) : exercise(named: name).map(LessonItem.exercise)
+        if name == "teach" { return .teachCard(TeachCardPreviewData.workedExample) }
+        if let exercise = exercise(named: name) { return .exercise(exercise) }
+        let content = ContentLibrary.bundled()
+        return content.exercises[name].map(LessonItem.exercise) ?? content.teachCards[name].map(LessonItem.teachCard)
     }
 
     /// Items the UI tests open on their own with `-UITestExercise <name>`.

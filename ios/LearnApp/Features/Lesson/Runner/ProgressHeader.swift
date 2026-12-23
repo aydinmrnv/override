@@ -1,7 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// Lesson header (docs/19-screens.md, S13): close button, progress bar, and hearts.
+/// Lesson header on the dark stage (docs/19-screens.md, S13): close button, a bar with one part
+/// for each step, and hearts.
 /// Hearts are hidden when `hearts` is `nil` (paid, replay, review).
 struct ProgressHeader: View {
     let completedSteps: Int
@@ -26,12 +27,13 @@ struct ProgressHeader: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Quit lesson"))
 
-            ProgressView(value: fraction)
-                .tint(LearnColor.accent)
-                .animation(reduceMotion ? nil : .easeOut(duration: Motion.quick), value: fraction)
+            bar
+                .animation(reduceMotion ? nil : .easeOut(duration: Motion.quick), value: completedSteps)
                 // The bar is a thin line. VoiceOver gets a full size target to land on.
                 .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
                 .contentShape(.accessibility, Rectangle())
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.updatesFrequently)
                 .accessibilityLabel(Text("Lesson progress"))
                 .accessibilityValue(Text("Step \(currentStep) of \(totalSteps)"))
 
@@ -39,12 +41,28 @@ struct ProgressHeader: View {
                 StatPill(.hearts, value: hearts, accessibilityLabel: Text("\(hearts) hearts left"))
             }
         }
-        .padding(.horizontal, Spacing.xs)
+        .padding(.leading, Spacing.xs)
+        .padding(.trailing, Spacing.screen)
         .padding(.vertical, Spacing.xxs)
+        .statPillOnHero()
+        .onStage()
+        .background { LearnColor.stage.ignoresSafeArea(edges: .top) }
     }
 
-    private var fraction: Double {
-        totalSteps > 0 ? min(1, Double(completedSteps) / Double(totalSteps)) : 0
+    /// One part for each step: full when done, half lit for the one on screen.
+    private var bar: some View {
+        HStack(spacing: Spacing.xxs) {
+            ForEach(0..<max(totalSteps, 1), id: \.self) { step in
+                Capsule()
+                    .fill(LearnColor.textPrimary.opacity(opacity(of: step)))
+                    .frame(height: Size.progressBar)
+            }
+        }
+    }
+
+    private func opacity(of step: Int) -> Double {
+        if step < completedSteps { return 1 }
+        return step == currentStep - 1 ? Opacity.current : Opacity.track
     }
 }
 

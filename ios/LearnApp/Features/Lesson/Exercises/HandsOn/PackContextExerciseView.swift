@@ -63,7 +63,6 @@ struct PackContextExerciseView: ExerciseView {
                 .accessibilityHidden(true)
             if isOver { overage }
         }
-        .learnCard()
         .animation(.easeOut(duration: Motion.quick), value: included)
     }
 

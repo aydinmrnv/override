@@ -29,7 +29,6 @@ struct TeachChartView: View {
             }
             basis
         }
-        .learnCard()
     }
 
     // MARK: Bars and parts

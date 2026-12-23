@@ -97,7 +97,7 @@ struct CodeReviewExerciseView: ExerciseView {
         }
         .padding(Spacing.card)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LearnColor.surface, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+        .background(LearnColor.stagePanel, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
                 .strokeBorder(LearnColor.textTertiary, style: StrokeStyle(lineWidth: Size.borderWidth, dash: [Spacing.xxs, Spacing.xxs]))

@@ -75,15 +75,14 @@ struct SystemDesignExerciseView: ExerciseView {
     @ViewBuilder private var footer: some View {
         if graded == nil {
             controls
-        } else if result != nil {
+        } else if result != nil, !run.isEmpty {
             RunLog(stops: run, payload: payload, placements: placements)
         }
     }
 
-    /// During the run the diagram follows the request. After it, the last stop comes on screen.
+    /// During the run the diagram follows the request. After it, the page ends at the last stop.
     private var scrollTarget: AnyHashable? {
-        if isRunning { return currentStop.map { AnyHashable($0.nodeId) } }
-        return result != nil && !run.isEmpty ? AnyHashable(RunLog.lastStopId) : nil
+        isRunning ? currentStop.map { AnyHashable($0.nodeId) } : nil
     }
 
     /// The current stop, right above Skip, so it is readable wherever the diagram is scrolled.
@@ -121,25 +120,13 @@ struct SystemDesignExerciseView: ExerciseView {
     @ViewBuilder private var controls: some View {
         switch payload.mode {
         case .build:
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Group {
-                    if placements.isEmpty {
-                        Text("Tap a part to place it, or drag it in.")
-                    } else {
-                        Text("Tap a placed part to take it out.")
+            FlowLayout {
+                ForEach(payload.components ?? []) { component in
+                    TokenChip(component.label, isUsed: placements.values.contains(component.id)) {
+                        tappedComponent(component.id)
                     }
-                }
-                .font(LearnFont.callout)
-                .foregroundStyle(LearnColor.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                FlowLayout {
-                    ForEach(payload.components ?? []) { component in
-                        TokenChip(component.label, isUsed: placements.values.contains(component.id)) {
-                            tappedComponent(component.id)
-                        }
-                        .draggable(component.id)
-                        .accessibilityFocused($focusedComponent, equals: component.id)
-                    }
+                    .draggable(component.id)
+                    .accessibilityFocused($focusedComponent, equals: component.id)
                 }
             }
         case .trace:

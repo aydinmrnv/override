@@ -2,7 +2,8 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// The picture of a teach card step (docs/05-exercise-types.md, "Pictures").
+/// The picture of a teach card step (docs/05-exercise-types.md, "Pictures"), drawn on the
+/// lesson's dark stage.
 struct TeachVisualView: View {
     let visual: TeachStep.Visual
     var language: CodeLanguage = .plainText
@@ -20,7 +21,6 @@ struct TeachVisualView: View {
             // In a list at accessibility text sizes, where a ring has no room for the words.
             if flow.loop == true, !dynamicTypeSize.isAccessibilitySize {
                 TeachRingView(items: flow.items, active: flow.active)
-                    .stageCard()
             } else {
                 TeachFlowView(flow: flow)
             }
@@ -34,10 +34,8 @@ struct TeachVisualView: View {
             TeachChartView(chart: chart, highlighted: Set(highlighted))
         case .scene(let scene):
             TeachSceneView(scene: scene)
-                .stageCard()
         case .map(let map):
             TeachMapView(map: map)
-                .stageCard()
         }
     }
 }
@@ -99,11 +97,8 @@ private struct TeachFlowView: View {
             .padding(.vertical, Spacing.xs)
             .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
             .padding(.horizontal, Spacing.sm)
-            .background(LearnColor.surface, in: shape)
-            .overlay(shape.strokeBorder(
-                isActive ? LearnColor.accent : LearnColor.border,
-                lineWidth: isActive ? OptionCardMetrics.emphasisBorderWidth : Size.borderWidth
-            ))
+            .background(LearnColor.stagePanel, in: shape)
+            .overlay { if isActive { shape.strokeBorder(LearnColor.accent, lineWidth: OptionCardMetrics.emphasisBorderWidth) } }
             .accessibilityLabel(isActive ? Text("Highlighted: \(flow.items[index])") : Text(verbatim: flow.items[index]))
     }
 }

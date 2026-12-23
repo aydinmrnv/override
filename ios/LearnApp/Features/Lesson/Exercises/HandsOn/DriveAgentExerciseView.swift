@@ -18,6 +18,8 @@ struct DriveAgentExerciseView: ExerciseView {
 
     @State private var stepIndex = 0
     @State private var log: [Entry]
+    /// How much of the log has played out. The rest already has its place, so nothing jumps.
+    @State private var played: Int
     @State private var selection: Int?
     /// Moves already tried at this step.
     @State private var tried: Set<Int> = []
@@ -33,13 +35,20 @@ struct DriveAgentExerciseView: ExerciseView {
     init(item: DriveAgent, onAnswer: @escaping (AnswerResult) -> Void) {
         self.item = item
         self.onAnswer = onAnswer
-        _log = State(initialValue: item.payload.steps.first?.agent.map(Entry.event) ?? [])
+        let start = item.payload.steps.first?.agent.map(Entry.event) ?? []
+        _log = State(initialValue: start)
+        _played = State(initialValue: min(1, start.count))
     }
 
     private var payload: DriveAgentPayload { item.payload }
     private var step: DriveAgentPayload.Step? {
         payload.steps.indices.contains(stepIndex) ? payload.steps[stepIndex] : nil
     }
+
+    /// Reduce Motion and VoiceOver get everything the agent did at once.
+    private var playsOut: Bool { !reduceMotion && !voiceOverEnabled }
+    /// The agent is still working: its next events and the choices are not visible yet.
+    private var isPlaying: Bool { playsOut && played < log.count }
 
     var body: some View {
         ExerciseScaffold(
@@ -53,19 +62,31 @@ struct DriveAgentExerciseView: ExerciseView {
             scrollAnchor: .top
         ) {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("Practice session, move \(min(stepIndex + 1, payload.steps.count)) of \(payload.steps.count)")
-                    .font(LearnFont.footnote)
-                    .foregroundStyle(LearnColor.textSecondary)
+                HStack(spacing: Spacing.xs) {
+                    AIBadge()
+                    Text("Practice session, move \(min(stepIndex + 1, payload.steps.count)) of \(payload.steps.count)")
+                        .font(LearnFont.footnote)
+                        .foregroundStyle(LearnColor.textSecondary)
+                }
+                .accessibilityElement(children: .combine)
                 ForEach(Array(log.enumerated()), id: \.offset) { index, entry in
                     view(for: entry)
+                        .modifier(PlayedOut(isShown: !isPlaying || index < played, isNext: isPlaying && index == played))
                         .accessibilityFocused($focusedEntry, equals: index)
                         .id(entryId(index))
                         .transition(.opacity)
                 }
             }
+            .contentShape(Rectangle())
+            // Impatient learners tap to see the rest at once.
+            .simultaneousGesture(TapGesture().onEnded { showAll() }, isEnabled: isPlaying)
         } answer: {
-            if result == nil, let step { choices(step) }
+            if result == nil, let step {
+                choices(step)
+                    .modifier(PlayedOut(isShown: !isPlaying, isNext: false))
+            }
         }
+        .task(id: log.count) { await playOut() }
         .task(id: latestOutcome) { await moveVoiceOverToOutcome() }
         .task(id: result) { await report() }
         .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: log)
@@ -83,8 +104,6 @@ struct DriveAgentExerciseView: ExerciseView {
                     Text("Rewind. Try another move.")
                 } else if let question = step.question {
                     Text(verbatim: question)
-                } else {
-                    Text("What do you do?")
                 }
             }
             .font(LearnFont.headline)
@@ -106,12 +125,14 @@ struct DriveAgentExerciseView: ExerciseView {
     }
 
     private func send() {
-        guard result == nil, let step, let pick = selection, step.choices.indices.contains(pick) else { return }
+        guard result == nil, !isPlaying, let step, let pick = selection, step.choices.indices.contains(pick) else { return }
         if tried.isEmpty { firstPicks.append(pick) }
         let isBest = pick == step.answerIndex
         log.append(.you(step.choices[pick].text))
         log.append(.outcome(step.choices[pick].reply, isBest: isBest))
         latestOutcome = log.count - 1
+        // The learner's own move and what it led to show right away.
+        played = log.count
         selection = nil
         guard isBest else {
             tried.insert(pick)
@@ -124,6 +145,19 @@ struct DriveAgentExerciseView: ExerciseView {
         } else {
             result = grade(item, firstPicks: firstPicks)
         }
+    }
+
+    /// Shows what the agent did one thing at a time, like watching it work.
+    private func playOut() async {
+        while isPlaying {
+            try? await Task.sleep(for: .seconds(RunPace.agentStep))
+            guard !Task.isCancelled, isPlaying else { return }
+            withAnimation(.spring(duration: Motion.quick * 2)) { played += 1 }
+        }
+    }
+
+    private func showAll() {
+        withAnimation(.easeOut(duration: Motion.quick)) { played = log.count }
     }
 
     /// VoiceOver reads the outcome, and the next swipe reaches the new events in order.
@@ -156,11 +190,14 @@ struct DriveAgentExerciseView: ExerciseView {
         case .you(let text):
             Text(verbatim: text)
                 .font(LearnFont.body)
-                .foregroundStyle(LearnColor.textOnAccent)
+                .foregroundStyle(LearnColor.textOnHero)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Spacing.card)
                 .padding(.vertical, Spacing.xs)
-                .background(LearnColor.accent, in: RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
+                .background(LearnColor.hero, in: UnevenRoundedRectangle(
+                    topLeadingRadius: Radius.large, bottomLeadingRadius: Radius.large,
+                    bottomTrailingRadius: Radius.small / 2, topTrailingRadius: Radius.large, style: .continuous
+                ))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.leading, Spacing.lg)
                 .accessibilityLabel(Text("You: \(text)"))
@@ -177,46 +214,6 @@ struct DriveAgentExerciseView: ExerciseView {
             .foregroundStyle(LearnColor.textPrimary)
             .accessibilityElement(children: .combine)
         }
-    }
-}
-
-/// One thing the agent did: a message, a command, an edit, or output.
-private struct SessionEventView: View {
-    let event: DriveAgentPayload.Event
-
-    var body: some View {
-        switch event.kind {
-        case .says:
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                AIBadge()
-                Text(verbatim: event.text)
-                    .font(LearnFont.body)
-                    .foregroundStyle(LearnColor.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .accessibilityElement(children: .combine)
-        case .runs: terminal(systemImage: "terminal", label: Text("Command"))
-        case .edits: terminal(systemImage: "pencil", label: Text("Edit"))
-        case .output: terminal(systemImage: nil, label: Text("Output"))
-        }
-    }
-
-    private func terminal(systemImage: String?, label: Text) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-            if let systemImage {
-                Image(systemName: systemImage)
-                    .foregroundStyle(LearnColor.textSecondary)
-            }
-            Text(verbatim: event.text)
-                .foregroundStyle(systemImage == nil ? LearnColor.textSecondary : LearnColor.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .font(LearnFont.codeLineNumber)
-        .padding(Spacing.xs)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LearnColor.codeBackground, in: RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(label): \(event.text)"))
     }
 }
 

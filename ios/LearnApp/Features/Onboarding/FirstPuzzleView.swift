@@ -94,7 +94,7 @@ struct FirstPuzzleView: View {
                 .disabled(!session.isAnswering)
                 .id(claim.id)
             }
-            AllSupportedButton(isSelected: session.selection == .allSupported) {
+            AllSupportedChoice(status: session.selection == .allSupported ? .selected : .idle) {
                 session.toggleAllSupported()
             }
             .disabled(!session.isAnswering)
@@ -124,27 +124,6 @@ struct FirstPuzzleView: View {
         let title = String(localized: FirstPuzzleResultPanel.title(isCorrect: result.isCorrect))
         AccessibilityNotification.Announcement("\(title) \(result.explanation)").post()
         resultFocused = true
-    }
-}
-
-/// "All supported": the answer when nothing is made up. Present on every item, even though
-/// the onboarding item always has one made-up claim.
-private struct AllSupportedButton: View {
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Label {
-                Text("All supported", comment: "First puzzle: answer that every claim is in the source.")
-            } icon: {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-            }
-            .font(LearnFont.button)
-            .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
-        }
-        .foregroundStyle(LearnColor.accent)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

@@ -35,13 +35,6 @@ struct OrderStepsExerciseView: ExerciseView {
             onCheck: check
         ) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                sectionHeader(Text("Your order"))
-                if order.isEmpty {
-                    Text("Tap the steps below in order.")
-                        .font(LearnFont.callout)
-                        .foregroundStyle(LearnColor.textSecondary)
-                        .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget, alignment: .leading)
-                }
                 ForEach(Array(order.enumerated()), id: \.element) { position, index in
                     OptionCard(
                         payload.items[index],
@@ -71,7 +64,6 @@ struct OrderStepsExerciseView: ExerciseView {
         } answer: {
             if !pool.isEmpty {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    sectionHeader(Text("Steps"))
                     ForEach(pool, id: \.self) { index in
                         OptionCard(
                             payload.items[index],
@@ -94,13 +86,6 @@ struct OrderStepsExerciseView: ExerciseView {
     /// Steps not placed yet, in the stored (shuffled) order.
     private var pool: [Int] {
         payload.items.indices.filter { !order.contains($0) }
-    }
-
-    private func sectionHeader(_ title: Text) -> some View {
-        title
-            .font(LearnFont.footnote.weight(.semibold))
-            .foregroundStyle(LearnColor.textSecondary)
-            .accessibilityAddTraits(.isHeader)
     }
 
     private func status(at position: Int) -> OptionCard.Status {

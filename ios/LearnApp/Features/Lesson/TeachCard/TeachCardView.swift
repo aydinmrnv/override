@@ -7,6 +7,7 @@ import SwiftUI
 /// optional "Based on" link, and one primary action. Never graded: no hearts, no XP.
 /// A card with `steps` is a worked example: Next moves the picture and its text along, Back
 /// goes back, and "Got it" comes at the end.
+/// The picture fills the dark stage, and the words sit in the light area below it.
 /// Teacher mode (docs/02-brand.md): the app is talking, so there is no AI badge.
 ///
 /// VoiceOver reads the title (a header, focused on appear), then the body, then each code
@@ -20,47 +21,81 @@ struct TeachCardView: View {
     @AccessibilityFocusState private var titleFocused: Bool
     @AccessibilityFocusState private var textFocused: Bool
     @State private var position = ScrollPosition(idType: Never.self)
+    /// Height of the part of the page that shows between the bars.
+    @State private var visibleHeight: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.md) {
-                Text(verbatim: card.payload.title)
-                    .font(LearnFont.prompt)
-                    .foregroundStyle(LearnColor.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused($titleFocused)
-                Text(shownText)
-                    .font(LearnFont.body)
-                    .foregroundStyle(LearnColor.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityFocused($textFocused)
-                    // Focus lands here on Next and Back, so this is where the position is read.
-                    .accessibilityValue(isWorkedExample ? stepPosition : Text(verbatim: ""))
-                    .id(step)
-                    .transition(.opacity)
-                if let visual = card.payload.visual(at: step) {
-                    TeachVisualView(visual: visual, language: codeLanguage)
-                }
-                if isLastStep, let source = card.basedOn.first {
-                    SourceLink(source)
-                }
+            VStack(spacing: 0) {
+                stage
+                if visual != nil, !pinsWords { words.padding(.vertical, Spacing.sm) }
             }
-            .padding(.horizontal, Spacing.screen)
-            .padding(.vertical, Spacing.sm)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: visibleHeight)
         }
+        .onScrollGeometryChange(for: CGFloat.self) {
+            $0.containerSize.height
+        } action: { visibleHeight = max(0, $1) }
+        .scrollBounceBehavior(.basedOnSize)
         .scrollPosition($position)
         .background(LearnColor.background)
         // VoiceOver focus moves to the title on each new step (docs/19-screens.md, S13).
         .onAppear { titleFocused = true }
-        .safeAreaInset(edge: .bottom) {
-            controls
-                .padding(.horizontal, Spacing.screen)
-                .padding(.vertical, Spacing.xs)
-                .softEdgeBar(.bottom)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: Spacing.sm) {
+                if pinsWords { words }
+                controls.padding(.horizontal, Spacing.screen)
+            }
+            .padding(.top, pinsWords ? Spacing.md : Spacing.sm)
+            .padding(.bottom, Spacing.sm)
+            .background { LearnColor.background.ignoresSafeArea(edges: .bottom) }
         }
+    }
+
+    private var visual: TeachStep.Visual? { card.payload.visual(at: step) }
+
+    /// The words stay in view under a picture that scrolls. At accessibility text sizes they are
+    /// too tall for that and scroll with it. Until the first picture they are the stage.
+    private var pinsWords: Bool { visual != nil && !dynamicTypeSize.isAccessibilitySize }
+
+    private var stage: some View {
+        Group {
+            if let visual {
+                TeachVisualView(visual: visual, language: codeLanguage)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Spacing.screen)
+            } else {
+                words
+            }
+        }
+        .padding(.vertical, Spacing.sm)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .stageArea()
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: visual == nil ? Spacing.sm : Spacing.xs) {
+            Text(verbatim: card.payload.title)
+                .font(visual == nil ? LearnFont.display : LearnFont.title)
+                .foregroundStyle(LearnColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($titleFocused)
+            Text(shownText)
+                .font(LearnFont.body)
+                .foregroundStyle(LearnColor.textPrimary)
+                .accessibilityFocused($textFocused)
+                // Focus lands here on Next and Back, so this is where the position is read.
+                .accessibilityValue(isWorkedExample ? stepPosition : Text(verbatim: ""))
+                .id(step)
+                .transition(.opacity)
+            if isLastStep, let source = card.basedOn.first {
+                SourceLink(source)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Spacing.screen)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var codeLanguage: CodeLanguage {

@@ -28,7 +28,7 @@ struct DiagramBoxLabel: View {
         .padding(Spacing.xs)
         .frame(maxWidth: .infinity, minHeight: Size.pathNode, maxHeight: .infinity)
         .background(fill, in: shape)
-        .background(LearnColor.surfaceElevated, in: shape)
+        .background(LearnColor.stagePanel, in: shape)
         .overlay {
             shape.strokeBorder(border, style: StrokeStyle(
                 lineWidth: state.status == .idle && !state.isRemovable ? Size.borderWidth : OptionCardMetrics.emphasisBorderWidth,
@@ -71,7 +71,7 @@ struct DiagramBoxLabel: View {
 
     private var border: Color {
         switch state.status {
-        case .idle: state.isRemovable ? LearnColor.accent : LearnColor.border
+        case .idle: state.isRemovable ? LearnColor.accent : .clear
         case .empty: LearnColor.textTertiary
         case .selected, .visited: LearnColor.accent
         case .correct: LearnColor.success

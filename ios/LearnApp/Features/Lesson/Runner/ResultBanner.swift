@@ -38,14 +38,14 @@ struct ResultBanner: View {
                     links
                 }
                 .padding(.horizontal, Spacing.screen)
-                .padding(.top, Spacing.card)
+                .padding(.top, Spacing.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicatorsFlash(onAppear: true)
             PrimaryButton("Continue", action: onContinue)
                 .padding(.horizontal, Spacing.screen)
-                .padding(.vertical, Spacing.xs)
+                .padding(.vertical, Spacing.sm)
         }
         .resultBannerSurface(tint: tint)
         .onAppear(perform: announce)
@@ -58,11 +58,11 @@ struct ResultBanner: View {
                     .foregroundStyle(tint)
                     .accessibilityHidden(true)
                 Text(ResultBannerCopy.title(isCorrect: result.isCorrect, variant: variant))
-                    .font(LearnFont.headline)
                     .foregroundStyle(LearnColor.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($titleFocused)
             }
+            .font(LearnFont.title)
             if !result.isCorrect {
                 Text(ResultBannerCopy.correctAnswer(result.correctAnswer))
                     .font(LearnFont.callout)
@@ -71,7 +71,7 @@ struct ResultBanner: View {
             }
             Text(verbatim: shownExplanation)
                 .font(LearnFont.body)
-                .foregroundStyle(LearnColor.textSecondary)
+                .foregroundStyle(LearnColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .id(showsAlternate)
                 .transition(.opacity)

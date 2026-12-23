@@ -13,9 +13,9 @@ const root = process.argv[2] ?? "ios/LearnKit/DesignSystem/Resources/Colors.xcas
 
 const TEXT = 4.5;
 const GRAPHIC = 3;
-const SURFACES = ["background", "surface", "surfaceElevated", "codeBackground"];
+const SURFACES = ["background", "surface", "surfaceElevated", "codeBackground", "choice"];
 
-// [foreground tokens, background tokens, minimum ratio]
+// [foreground tokens, background tokens, minimum ratio, modes (both unless given)]
 const RULES = [
   [["textPrimary", "textSecondary", "textTertiary", "accent", "success", "error", "warning"], SURFACES, TEXT],
   // Filled buttons: primary and destructive.
@@ -28,6 +28,7 @@ const RULES = [
   [["heroMark"], ["hero"], GRAPHIC],
   // Pictures on the dark stage. They use the dark values of the text tokens in both modes
   // (`onStage()`), and the stage tokens are the same in both.
+  [["textPrimary", "textSecondary", "textTertiary", "accent", "success", "error"], ["stage", "stagePanel"], TEXT, ["dark"]],
   [["stage"], ["stageMark"], TEXT],
   [["stageMark"], ["stage", "stagePanel"], GRAPHIC],
   [["celebration"], ["background", "surface", "surfaceElevated"], GRAPHIC],
@@ -70,10 +71,10 @@ function ratio(a, b) {
 const tokens = loadTokens(root);
 let failures = 0;
 let checks = 0;
-for (const [fgs, bgs, min] of RULES) {
+for (const [fgs, bgs, min, modes = ["light", "dark"]] of RULES) {
   for (const fg of fgs) {
     for (const bg of bgs) {
-      for (const mode of ["light", "dark"]) {
+      for (const mode of modes) {
         if (!tokens[fg] || !tokens[bg]) {
           console.error(`Missing token: ${!tokens[fg] ? fg : bg}`);
           failures++;

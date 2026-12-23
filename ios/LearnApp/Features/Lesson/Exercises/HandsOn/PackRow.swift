@@ -34,9 +34,7 @@ struct PackRow: View {
             .padding(.horizontal, Spacing.card)
             .padding(.vertical, Spacing.xs)
             .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget, alignment: .leading)
-            .background(isIncluded || isGraded ? tint.opacity(OptionCardMetrics.tintOpacity) : LearnColor.surface, in: shape)
-            .overlay { shape.strokeBorder(isIncluded || isGraded ? tint : LearnColor.border, lineWidth: Size.borderWidth) }
-            .contentShape(shape)
+            .choiceSurface(status)
     }
 
     /// The name gets the full width at accessibility sizes, with the icon and the cost above it.
@@ -70,7 +68,7 @@ struct PackRow: View {
             Text(verbatim: shownTitle)
                 .font(unit == .lines ? LearnFont.codeLineNumber : LearnFont.body)
                 .strikethrough(unit == .lines && !isIncluded)
-                .foregroundStyle(isIncluded || unit == .tokens ? LearnColor.textPrimary : LearnColor.textSecondary)
+                .foregroundStyle(isIncluded || unit == .tokens ? primary : secondary)
             if isGraded {
                 outcomeLabel
                     .font(LearnFont.footnote.weight(.semibold))
@@ -81,7 +79,7 @@ struct PackRow: View {
             } else if let detail = item.detail {
                 Text(verbatim: detail)
                     .font(LearnFont.footnote)
-                    .foregroundStyle(LearnColor.textSecondary)
+                    .foregroundStyle(secondary)
             }
         }
         .multilineTextAlignment(.leading)
@@ -93,7 +91,7 @@ struct PackRow: View {
         Text(verbatim: item.cost.formatted())
             .font(LearnFont.footnote)
             .monospacedDigit()
-            .foregroundStyle(LearnColor.textSecondary)
+            .foregroundStyle(secondary)
             .lineLimit(1)
             .fixedSize()
     }
@@ -107,10 +105,6 @@ struct PackRow: View {
         dynamicTypeSize.isAccessibilitySize ? SoftBreaks.adding(to: item.title) : item.title
     }
 
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-    }
-
     // MARK: State
 
     private var outcome: PackOutcome { PackOutcome(item.keep, isIncluded: isIncluded) }
@@ -122,8 +116,16 @@ struct PackRow: View {
 
     private var tint: Color {
         if isGraded { return outcome.isRight ? LearnColor.success : LearnColor.error }
-        return isIncluded ? LearnColor.accent : LearnColor.textTertiary
+        return isIncluded ? LearnColor.textOnAccent : LearnColor.textTertiary
     }
+
+    private var status: OptionCard.Status {
+        if isGraded { return outcome.isRight ? .correct : .incorrect }
+        return isIncluded ? .selected : .idle
+    }
+
+    private var primary: Color { status == .selected ? LearnColor.textOnAccent : LearnColor.textPrimary }
+    private var secondary: Color { status == .selected ? LearnColor.textOnAccent : LearnColor.textSecondary }
 
     private var outcomeLabel: Text {
         let isContext = unit == .tokens

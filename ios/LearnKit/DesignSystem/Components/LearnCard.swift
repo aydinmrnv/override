@@ -15,10 +15,20 @@ public extension View {
     }
 
     /// Only the fill and border of `learnCard`, for cards with their own padding or width.
-    func cardSurface(_ fill: Color = LearnColor.surface) -> some View {
+    /// On the dark stage it is a plain `stagePanel` without a border.
+    func cardSurface(_ fill: Color = LearnColor.surface) -> some View { modifier(CardSurface(fill: fill)) }
+}
+
+private struct CardSurface: ViewModifier {
+    let fill: Color
+    @Environment(\.isOnStage) private var isOnStage
+
+    func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-        return background(fill, in: shape)
-            .overlay { shape.strokeBorder(LearnColor.border, lineWidth: Size.borderWidth).allowsHitTesting(false) }
+        content.background(isOnStage ? LearnColor.stagePanel : fill, in: shape)
+            .overlay {
+                if !isOnStage { shape.strokeBorder(LearnColor.border, lineWidth: Size.borderWidth).allowsHitTesting(false) }
+            }
     }
 }
 

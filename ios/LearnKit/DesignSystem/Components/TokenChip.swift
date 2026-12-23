@@ -43,8 +43,8 @@ public struct TokenChip: View {
                 .padding(.horizontal, Spacing.sm)
                 .padding(.vertical, Spacing.xs)
                 .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget)
-                .background(isUsed ? Color.clear : LearnColor.surfaceElevated, in: shape)
-                .overlay { shape.strokeBorder(LearnColor.border, style: StrokeStyle(lineWidth: Size.borderWidth, dash: isUsed ? Self.dash : [])) }
+                .background(isUsed ? Color.clear : LearnColor.choice, in: shape)
+                .overlay { if isUsed { shape.strokeBorder(LearnColor.border, style: StrokeStyle(lineWidth: Size.borderWidth, dash: Self.dash)) } }
                 .contentShape(shape)
         }
         .buttonStyle(.plain)

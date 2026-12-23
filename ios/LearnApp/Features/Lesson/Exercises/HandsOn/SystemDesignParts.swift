@@ -14,6 +14,9 @@ enum RunPace {
         return 1.1
     }
 
+    /// Between one thing the agent does and the next (Drive the Agent).
+    static let agentStep = 0.6
+
     /// Long enough for VoiceOver to finish the stop before the next one.
     static func voiceOver(for text: String) -> Double {
         max(3, Double(text.count) / 12)
@@ -103,17 +106,10 @@ struct RunLog: View {
     let payload: SystemDesignPayload
     var placements: [String: String] = [:]
 
-    /// Scroll id of the last stop: where a failed run broke.
-    static let lastStopId = "run-log-last-stop"
-
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            ForEach(Array(stops.enumerated()), id: \.offset) { index, stop in
-                if index == stops.count - 1 {
-                    RunStopRow(stop: stop, payload: payload, placements: placements).id(Self.lastStopId)
-                } else {
-                    RunStopRow(stop: stop, payload: payload, placements: placements)
-                }
+            ForEach(Array(stops.enumerated()), id: \.offset) { _, stop in
+                RunStopRow(stop: stop, payload: payload, placements: placements)
             }
         }
     }

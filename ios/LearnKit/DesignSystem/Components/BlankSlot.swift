@@ -22,6 +22,8 @@ public struct BlankSlot: View {
     private let status: Status
     private let onTap: (() -> Void)?
 
+    @Environment(\.isOnStage) private var isOnStage
+
     /// - Parameters:
     ///   - token: The placed token, or nil while empty.
     ///   - style: `.code` sits in a line of code, `.text` in a sentence.
@@ -97,7 +99,7 @@ public struct BlankSlot: View {
 
     private var background: Color {
         switch status {
-        case .idle, .next: LearnColor.surfaceElevated
+        case .idle, .next: isOnStage ? LearnColor.stage : LearnColor.surfaceElevated
         case .correct: LearnColor.success.opacity(OptionCardMetrics.tintOpacity)
         case .incorrect: LearnColor.error.opacity(OptionCardMetrics.tintOpacity)
         }

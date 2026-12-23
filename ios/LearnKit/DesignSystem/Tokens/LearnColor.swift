@@ -11,6 +11,8 @@ public enum LearnColor {
     public static let surface = token("surface")
     public static let surfaceElevated = token("surfaceElevated")
     public static let border = token("border")
+    /// An answer the learner can pick. Has no outline until it is graded.
+    public static let choice = token("choice")
 
     // Text (each meets 4.5:1 on background, surface, and surfaceElevated)
     public static let textPrimary = token("textPrimary")

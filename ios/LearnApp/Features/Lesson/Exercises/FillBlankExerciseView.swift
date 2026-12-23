@@ -44,28 +44,22 @@ struct FillBlankExerciseView: ExerciseView {
                 )
             }
         } answer: {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Word bank")
-                    .font(LearnFont.footnote.weight(.semibold))
-                    .foregroundStyle(LearnColor.textSecondary)
-                    .accessibilityAddTraits(.isHeader)
-                FlowLayout {
-                    ForEach(Array(payload.wordBank.enumerated()), id: \.offset) { index, token in
-                        TokenChip(
-                            token,
-                            style: payload.code == nil ? .text : .code,
-                            isUsed: placed.values.contains(index),
-                            accessibilityLabel: Text("Insert \(token)")
-                        ) {
-                            insert(bankIndex: index)
-                        }
-                        .accessibilityFocused($focusedChip, equals: index)
+            FlowLayout {
+                ForEach(Array(payload.wordBank.enumerated()), id: \.offset) { index, token in
+                    TokenChip(
+                        token,
+                        style: payload.code == nil ? .text : .code,
+                        isUsed: placed.values.contains(index),
+                        accessibilityLabel: Text("Insert \(token)")
+                    ) {
+                        insert(bankIndex: index)
                     }
+                    .accessibilityFocused($focusedChip, equals: index)
                 }
-                // Not `disabled`, which would fade the used chips below readable contrast.
-                .allowsHitTesting(result == nil)
-                .accessibilityHidden(result != nil)
             }
+            // Not `disabled`, which would fade the used chips below readable contrast.
+            .allowsHitTesting(result == nil)
+            .accessibilityHidden(result != nil)
         }
         .haptic(.selection, trigger: placed)
         .haptic(.success, trigger: result?.isCorrect == true)
