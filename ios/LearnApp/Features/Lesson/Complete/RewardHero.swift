@@ -32,6 +32,17 @@ struct RewardHero<Mark: View, Detail: View>: View {
             // Reaches above the screen, so pulling the page down shows no gap.
             LearnColor.hero.padding(.top, -Size.heroOverscroll)
         }
+    }
+}
+
+extension View {
+    /// Keeps the clock white on blue, also when the page below the `RewardHero` scrolls under it.
+    func heroStatusBar() -> some View {
+        safeAreaInset(edge: .top, spacing: 0) {
+            Color.clear
+                .frame(height: 0)
+                .background(LearnColor.hero, ignoresSafeAreaEdges: .top)
+        }
         .background { LightStatusBar() }
     }
 }

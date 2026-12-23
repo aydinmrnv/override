@@ -39,17 +39,15 @@ struct CheckpointResultView: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+        .heroStatusBar()
         .safeAreaInset(edge: .bottom) { buttons }
         .contentShape(Rectangle())
         .onTapGesture { skipCelebration() }
         .background(LearnColor.background)
         .haptic(result.passed ? Haptics.Event.success : .impact, trigger: hasAppeared)
         .onAppear(perform: appear)
-        .task(id: hasAppeared) {
-            guard hasAppeared else { return }
-            try? await Task.sleep(for: .seconds(CelebrationTiming.total))
-            isCelebrating = false
-        }
+        // No `id`: a change of it cancels the task, and its waits then end at once.
+        .task { await celebrate() }
     }
 
     private var hero: some View {
@@ -108,11 +106,17 @@ struct CheckpointResultView: View {
         guard !hasAppeared else { return }
         hasAppeared = true
         AccessibilityNotification.Announcement(announcement).post()
+    }
+
+    private func celebrate() async {
         guard result.passed else { return }
+        if !reduceMotion { try? await Task.sleep(for: .seconds(CelebrationTiming.arrival)) }
         isCelebrating = true
         withAnimation(reduceMotion ? nil : .easeOut(duration: CelebrationTiming.xpCount)) {
             displayedXP = Double(result.xp)
         }
+        try? await Task.sleep(for: .seconds(CelebrationTiming.total))
+        isCelebrating = false
     }
 
     /// Jumps to the final numbers and hides the sparkles. Later taps do nothing.

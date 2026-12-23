@@ -39,13 +39,15 @@ struct LessonCompleteView: View {
                         streakRow(streak)
                             .id(isSkipped)
                     }
-                    reactionLine
+                    // On a replay, "Replay: half XP" above already says what the rough line would.
+                    if !(summary.isReplay && summary.reaction == .rough) { reactionLine }
                 }
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.md)
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+        .heroStatusBar()
         .safeAreaInset(edge: .bottom) {
             PrimaryButton("Continue", action: onContinue)
                 .padding(.horizontal, Spacing.screen)
@@ -56,12 +58,9 @@ struct LessonCompleteView: View {
         .onTapGesture { skipCelebration() }
         .background(LearnColor.background)
         .haptic(.success, trigger: hasAppeared)
-        .onAppear(perform: celebrate)
-        .task(id: hasAppeared) {
-            guard hasAppeared else { return }
-            try? await Task.sleep(for: .seconds(CelebrationTiming.total))
-            isCelebrating = false
-        }
+        .onAppear(perform: appear)
+        // No `id`: a change of it cancels the task, and its waits then end at once.
+        .task { await celebrate() }
     }
 
     // MARK: - Sections
@@ -139,11 +138,16 @@ struct LessonCompleteView: View {
 
     // MARK: - Celebration
 
-    private func celebrate() {
+    private func appear() {
         guard !hasAppeared else { return }
         hasAppeared = true
         displayedStreak = Double(summary.streak?.countsFrom ?? 0)
         ringDone = summary.goalDoneBefore
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+
+    private func celebrate() async {
+        if !reduceMotion { try? await Task.sleep(for: .seconds(CelebrationTiming.arrival)) }
         let finalXP = Double(summary.xp.total)
         let finalStreak = Double(summary.streak?.to ?? 0)
         let finalRing = summary.goal?.done ?? 1
@@ -154,6 +158,7 @@ struct LessonCompleteView: View {
             displayedStreak = finalStreak
             ringDone = finalRing
             isTodayFilled = true
+            try? await Task.sleep(for: .seconds(CelebrationTiming.total))
         } else {
             withAnimation(.easeOut(duration: CelebrationTiming.xpCount)) {
                 displayedXP = finalXP
@@ -161,11 +166,11 @@ struct LessonCompleteView: View {
                 ringDone = finalRing
             }
             // Lands with the end of the count.
-            withAnimation(.spring(duration: Motion.quick * 2, bounce: 0.4).delay(CelebrationTiming.todayDelay)) {
-                isTodayFilled = true
-            }
+            try? await Task.sleep(for: .seconds(CelebrationTiming.todayDelay))
+            withAnimation(.spring(duration: Motion.quick * 2, bounce: 0.4)) { isTodayFilled = true }
+            try? await Task.sleep(for: .seconds(CelebrationTiming.total - CelebrationTiming.todayDelay))
         }
-        AccessibilityNotification.Announcement(announcement).post()
+        isCelebrating = false
     }
 
     /// Jumps to the final numbers and hides the sparkles. Taps after the celebration do nothing.

@@ -547,7 +547,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
   2. Stats: XP earned across the full width (ticks up, includes bonuses with labels "+10 lesson", "+10 perfect" on one line), then accuracy ("92%"), time ("4:12"), and hearts left (when tracked) side by side, without cards. At accessibility text sizes each is a compact row.
   3. Streak row (only if this lesson met today's goal for the first time): flame animates from {old} to {new}, "Streak: {streak} days". Under it the last 7 days as dots (as in S10), where today fills in at the end of the count.
   4. Unit complete only: "+10 {Sparks}" chip. *(not built: the server does not grant `unit_complete` Sparks yet, see `decisions/open/2026-12-22-unit-complete.md`)*
-  5. AI reaction line with `AIBadge`: perfect "I couldn't sneak a single thing past you."; good "You caught most of my mistakes. I'll try harder."; rough "Tough one. Replays are half XP and free of hearts."
+  5. AI reaction line with `AIBadge`: perfect "I couldn't sneak a single thing past you."; good "You caught most of my mistakes. I'll try harder."; rough "Tough one. Replays are half XP and free of hearts." (left out on a replay)
   6. `PrimaryButton` "Continue".
 - **Replay variant:** tag "Replay: half XP"; no perfect bonus; streak and goal still count.
 - **After Continue (in order, each only if it applies):** `StreakMilestoneView` (S46), then `SignInPromptView` (S44, guests, after the 3rd completed lesson, once), then the cover closes and the path scrolls to the next node, which pulses once.
@@ -822,7 +822,7 @@ Folder `Features/Paywall/`. Purchases go through RevenueCat (decided 2026-12-03)
 - **View:** `StreakMilestoneView` (inside the lesson cover, after `LessonCompleteView`). Milestones: 7, 30, 100 days.
 - **Layout:**
   1. `RewardHero` with `CelebrationBurst` (fade under Reduce Motion), a big flame with "{streak}" and "day streak", the largest things on screen. The flame bounces once (not under Reduce Motion), with the success haptic.
-  2. Title: 7 "A full week.", 30 "30 days. That's a habit.", 100 "100 days. Seriously impressive."
+  2. Title: 7 "A full week.", 30 "That's a habit.", 100 "Seriously impressive." The number is right above it.
   3. Rewards: "+{20|50|150} {Sparks}"; free at 7 and 30: "+1 streak freeze". Shown as stat tiles, like lesson complete.
   4. `PrimaryButton` "Share" (share sheet with `StreakShareCard`), pinned to the bottom.
   5. `SecondaryButton` "Continue", under it.

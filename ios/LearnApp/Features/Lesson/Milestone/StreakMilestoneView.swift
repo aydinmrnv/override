@@ -32,6 +32,7 @@ struct StreakMilestoneView: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+        .heroStatusBar()
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: Spacing.xs) {
                 share
@@ -43,8 +44,9 @@ struct StreakMilestoneView: View {
         }
         .background(LearnColor.background)
         .haptic(.success, trigger: celebrate)
-        .onAppear {
+        .task {
             guard !celebrate else { return }
+            if !reduceMotion { try? await Task.sleep(for: .seconds(CelebrationTiming.arrival)) }
             celebrate = true
             AccessibilityNotification.Announcement(announcement).post()
         }
@@ -102,8 +104,8 @@ struct StreakMilestoneView: View {
     private var title: Text {
         switch days {
         case 7: Text("A full week.")
-        case 30: Text("30 days. That's a habit.")
-        case 100: Text("100 days. Seriously impressive.")
+        case 30: Text("That's a habit.")
+        case 100: Text("Seriously impressive.")
         default: Text("\(days) day streak")
         }
     }
