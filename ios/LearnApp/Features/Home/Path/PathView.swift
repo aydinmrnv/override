@@ -22,7 +22,6 @@ struct PathView: View {
         VStack(spacing: 0) {
             if model.currentUnit != nil || model.isEverythingComplete {
                 PathHero(unit: model.currentUnit, current: model.currentNode, onStart: start)
-                    .id(Self.topId)
             }
             rows
                 .padding(.horizontal, Spacing.screen)
@@ -43,7 +42,7 @@ struct PathView: View {
         }
     }
 
-    /// The header's id, to scroll back to the top.
+    /// The id of the whole page, to scroll back to its top.
     static let topId = "path-top"
 
     private var rows: some View {

@@ -40,6 +40,7 @@ struct HomeView: View {
                             }
                         }, onEarlyAccess: { showsEarlyAccessPaywall = true })
                     }
+                    .id(PathView.topId)
                 }
                 // Path text would show, half readable, behind the tab bar.
                 .scrollEdgeEffectStyle(.hard, for: .bottom)
