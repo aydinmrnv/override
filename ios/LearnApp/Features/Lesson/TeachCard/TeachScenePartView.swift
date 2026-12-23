@@ -43,7 +43,7 @@ struct TeachScenePartView: View {
     /// What the visitor sees, so it is a light page in dark mode too.
     private func window(_ address: String) -> some View {
         VStack(spacing: 0) {
-            Text(verbatim: SoftBreaks.adding(to: address))
+            Text(verbatim: SceneWords.breakable(address))
                 .font(LearnFont.footnote)
                 .foregroundStyle(LearnColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -81,7 +81,7 @@ struct TeachScenePartView: View {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xxs) {
                 Image(systemName: Optional(part.kind).systemImage)
                     .foregroundStyle(LearnColor.textSecondary)
-                Text(verbatim: SoftBreaks.adding(to: part.label))
+                Text(verbatim: SceneWords.breakable(part.label))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .font(LearnFont.footnote.weight(.semibold))
@@ -109,7 +109,7 @@ struct TeachScenePartView: View {
             }
         }
         if let detail = part.detail {
-            Text(verbatim: SoftBreaks.adding(to: detail))
+            Text(verbatim: SceneWords.breakable(detail))
                 .font(LearnFont.caption)
                 .fontDesign(.monospaced)
                 .foregroundStyle(LearnColor.textSecondary)
@@ -120,10 +120,10 @@ struct TeachScenePartView: View {
     /// The name and its value on one line where they fit, below each other where they don't.
     private func item(_ item: TeachScene.Item, isMarked: Bool) -> some View {
         SceneItemLayout {
-            Text(verbatim: SoftBreaks.adding(to: item.label))
+            Text(verbatim: SceneWords.breakable(item.label))
                 .fixedSize(horizontal: false, vertical: true)
             if let value = item.value {
-                Text(verbatim: SoftBreaks.adding(to: value))
+                Text(verbatim: SceneWords.breakable(value))
                     .font(LearnFont.caption)
                     .fontDesign(.monospaced)
                     .foregroundStyle(isMarked ? LearnColor.stage : LearnColor.textSecondary)

@@ -164,6 +164,15 @@ struct TeachSceneView: View {
     }
 }
 
+/// Names in a scene are short, and only longer ones may break inside a word.
+enum SceneWords {
+    private static let longestWhole = 12
+
+    static func breakable(_ text: String) -> String {
+        SoftBreaks.adding(to: text, inWordsLongerThan: longestWhole)
+    }
+}
+
 /// What is said, on the one color that means "this moves". A held message is only an outline
 /// with a pause sign.
 private struct SceneMessageChip: View {
@@ -177,7 +186,7 @@ private struct SceneMessageChip: View {
                 Image(systemName: "pause.fill")
                     .font(LearnFont.caption)
             }
-            Text(verbatim: SoftBreaks.adding(to: message.text ?? ""))
+            Text(verbatim: SceneWords.breakable(message.text ?? ""))
                 .font(LearnFont.footnote.weight(.semibold))
                 .fontDesign(message.code == true ? .monospaced : .default)
                 .fixedSize(horizontal: false, vertical: true)
