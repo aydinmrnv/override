@@ -2,8 +2,8 @@ import DesignSystem
 import SwiftUI
 
 /// The blue field on top of a reward screen (docs/11-design.md, The look): a mark with the
-/// sparkles behind it, the title, and one short line when there is something to add. Lesson
-/// complete, the checkpoint result, and the streak milestone use it.
+/// sparkles behind it, the title, and a short line when there is something to add. Lesson
+/// complete, the checkpoint result, the streak milestone, and the daily puzzle use it.
 struct RewardHero<Mark: View, Detail: View>: View {
     let title: Text
     let isCelebrating: Bool
@@ -24,19 +24,16 @@ struct RewardHero<Mark: View, Detail: View>: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         .multilineTextAlignment(.center)
-        .foregroundStyle(LearnColor.textOnHero)
         .padding(.horizontal, Spacing.screen)
         .padding(.vertical, Spacing.lg)
         .frame(maxWidth: .infinity)
-        .background {
-            // Reaches above the screen, so pulling the page down shows no gap.
-            LearnColor.hero.padding(.top, -Size.heroOverscroll)
-        }
+        .heroArea()
     }
 }
 
 extension View {
     /// Keeps the clock white on blue, also when the page below the `RewardHero` scrolls under it.
+    /// For a screen without a navigation bar.
     func heroStatusBar() -> some View {
         safeAreaInset(edge: .top, spacing: 0) {
             Color.clear

@@ -10,14 +10,14 @@ enum UITestScreens {
         case "daily-play": AnyView(DailyBugPlayView(slot: dailySlot, puzzle: .hallucination(PromptingPreviewData.spotHallucination)))
         // The App Store has no products in CI, so the store shows sample packs.
         case "spark-store": AnyView(SparkStoreView(seller: SparkStorePreviewSeller()))
-        case "daily-solved": AnyView(DailyBugTodayCard(
+        case "daily-solved": AnyView(ScrollView { DailyBugTodayHero(
             slot: dailySlot,
             result: DailyCatchResult(day: dailySlot.day, number: 18, kind: .hallucination, solved: true, timeMs: 84_000, topPercent: 12),
-            isOffline: false, nextPuzzle: .now.addingTimeInterval(30_150)) {})
-        case "daily-missed": AnyView(DailyBugTodayCard(
+            isOffline: false, nextPuzzle: .now.addingTimeInterval(30_150)) {} })
+        case "daily-missed": AnyView(ScrollView { DailyBugTodayHero(
             slot: dailySlot,
             result: DailyCatchResult(day: dailySlot.day, number: 18, kind: .hallucination, solved: false, timeMs: nil),
-            isOffline: false, nextPuzzle: .now.addingTimeInterval(1_350)) {})
+            isOffline: false, nextPuzzle: .now.addingTimeInterval(1_350)) {} })
         case "daily-archive": AnyView(NavigationStack { DailyBugArchiveView { _ in } })
         case "out-of-hearts": AnyView(Color.clear.sheet(isPresented: .constant(true)) {
             OutOfHeartsSheet(context: .path, nextRefill: .now.addingTimeInterval(11_000), canPractice: true,

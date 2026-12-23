@@ -114,7 +114,8 @@ Aydin picked this direction from pictures, after finding that every element was 
 - `StatPill` (streak, Sparks, hearts; white and without a capsule inside `.statPillOnHero()`)
 - `ProgressHeader` (on the stage: close, a bar with one part per step, hearts)
 - `.stageArea()`: the stage across the whole width. `LightStatusBar` keeps the clock white over it
-- `RewardHero`: the blue field of lesson complete, the checkpoint result and the streak milestone, with `RewardRing` (the ring with a symbol in it) as its mark
+- `.heroArea()`: the blue field across the whole width. `HeroButtonStyle` is its button: white for the one thing to do, an outline for a second one. `.fieldNavigationBar(_:)` continues a field or the stage up to the top edge
+- `RewardHero`: the blue field of lesson complete, the checkpoint result, the streak milestone and the daily puzzle's result, with `RewardRing` (the ring with a symbol in it) as its mark
 - `softEdgeBar` (solid bottom button bar of live exercises; content fades out in the last 16pt before it, and never shows behind the controls)
 
 ## Motion and feedback

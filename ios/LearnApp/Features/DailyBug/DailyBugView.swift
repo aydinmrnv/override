@@ -17,26 +17,30 @@ struct DailyBugView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.md) {
-                    if store?.isOffline == true, store?.api != nil {
-                        OfflineNote()
-                    }
+                VStack(alignment: .leading, spacing: 0) {
                     today
-                    if showStreakNote {
-                        Text("The \(Brand.dailyPuzzleName) doesn't count toward your streak. Lessons do.")
-                            .font(LearnFont.footnote)
-                            .foregroundStyle(LearnColor.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: Spacing.md) {
+                        if store?.isOffline == true, store?.api != nil {
+                            OfflineNote()
+                        }
+                        if showStreakNote {
+                            Text("The \(Brand.dailyPuzzleName) doesn't count toward your streak. Lessons do.")
+                                .font(LearnFont.footnote)
+                                .foregroundStyle(LearnColor.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        DailyBugPastSection(isPaid: purchases?.isPaid ?? false, onLocked: { showPaywall = true }) { slot in
+                            run = DailyCatchRun(slot: slot, mode: .archive)
+                        }
                     }
-                    DailyBugPastSection(isPaid: purchases?.isPaid ?? false, onLocked: { showPaywall = true }) { slot in
-                        run = DailyCatchRun(slot: slot, mode: .archive)
-                    }
+                    .padding(.horizontal, Spacing.screen)
+                    .padding(.vertical, Spacing.md)
                 }
-                .padding(.horizontal, Spacing.screen)
-                .padding(.vertical, Spacing.sm)
             }
             .background(LearnColor.background)
-            .navigationTitle("Daily")
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .fieldNavigationBar(LearnColor.hero)
             .refreshable { await store?.refresh() }
             .navigationDestination(for: DailyBugArchiveRoute.self) { _ in
                 DailyBugArchiveView { slot in run = DailyCatchRun(slot: slot, mode: .archive) }
@@ -65,9 +69,15 @@ struct DailyBugView: View {
         }
     }
 
+    /// "Daily Catch #18". The tab bar already says "Daily".
+    private var title: Text {
+        guard let slot = store?.today else { return Text(verbatim: Brand.dailyPuzzleName) }
+        return Text(verbatim: "\(Brand.dailyPuzzleName) #\(slot.number)")
+    }
+
     @ViewBuilder private var today: some View {
         if let store, let slot = store.today, DailyCatchPuzzle(slot: slot) != nil {
-            DailyBugTodayCard(
+            DailyBugTodayHero(
                 slot: slot,
                 result: store.result(for: slot.day),
                 isOffline: store.isOffline,
@@ -79,10 +89,7 @@ struct DailyBugView: View {
                 run = DailyCatchRun(slot: slot, mode: .review)
             }
         } else {
-            ErrorStateCard(
-                title: Text("Today's puzzle didn't load."),
-                message: Text("Check your connection and try again.")
-            ) {
+            DailyBugMissingHero {
                 Task { await store?.refresh() }
             }
         }
@@ -98,32 +105,6 @@ private struct OfflineNote: View {
         Label("You're offline. Lessons still work.", systemImage: "wifi.slash")
             .font(LearnFont.footnote)
             .foregroundStyle(LearnColor.textSecondary)
-    }
-}
-
-/// A full-area failure with a retry (S52).
-struct ErrorStateCard: View {
-    let title: Text
-    let message: Text
-    let retry: () -> Void
-
-    var body: some View {
-        VStack(spacing: Spacing.sm) {
-            Image(systemName: "exclamationmark.triangle")
-                .font(LearnFont.largeTitle)
-                .foregroundStyle(LearnColor.textTertiary)
-                .accessibilityHidden(true)
-            title
-                .font(LearnFont.headline)
-                .foregroundStyle(LearnColor.textPrimary)
-            message
-                .font(LearnFont.body)
-                .foregroundStyle(LearnColor.textSecondary)
-            SecondaryButton("Try again", action: retry)
-        }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .learnCard()
     }
 }
 
