@@ -659,15 +659,14 @@ Folder `Features/Profile/`.
 ### S38. Profile
 - **View:** `ProfileView` (existing tab root).
 - **Layout:**
-  1. Header: display name, or "Guest" with `SecondaryButton` "Save your progress" (opens `SignInPromptView`). Toolbar gear button "Settings" (push `SettingsView`).
-  2. Stats grid (2x2 `StatTile`s): current streak, longest streak, total XP, lessons completed. One column at accessibility text sizes.
-  3. Streak calendar: current month grid, done days (at least one lesson finished) filled, frozen days with a snowflake glyph, today outlined. Arrows for previous months (6 months back). At the largest text sizes the weeks scroll sideways, starting where today shows.
+  1. On the blue field: "{n} day streak" in display type, then longest streak, total XP, and lessons completed in one row (one below the other at accessibility text sizes). Guests: white button "Save your progress" (opens `SignInPromptView`).
+  2. Streak calendar: current month grid, done days (at least one lesson finished) filled, frozen days with a snowflake glyph, today outlined. Arrows for previous months (6 months back). At the largest text sizes the weeks scroll sideways, starting where today shows.
+  3. Under the calendar: "{n} streak freezes ready."
   4. {Sparks} card: balance; free: "Free {Sparks} refill to 10 every day."; paid: "{monthly} {Sparks} every month. Next grant {date}." Button "Get more" (opens `SparkStoreView`).
-  5. Streak freezes: "{n} streak freezes ready."
-  6. Plan card: free: "{appName} Pro: unlimited hearts, more {Sparks}, boss levels." `PrimaryButton` "See plans" (paywall, trigger `profile` *(new trigger value)*); trial: "Free trial ends {date}" + "Manage"; paid: plan name, "Renews {date}" ("Ends {date}" once cancelled) or "Lifetime", "Manage subscription" (system `manageSubscriptionsSheet`; hidden for lifetime).
+  5. Plan card: free: "{appName} Pro: unlimited hearts, more {Sparks}, boss levels." `PrimaryButton` "See plans" (paywall, trigger `profile` *(new trigger value)*); trial: "Free trial ends {date}" + "Manage"; paid: plan name, "Renews {date}" ("Ends {date}" once cancelled) or "Lifetime", "Manage subscription" (system `manageSubscriptionsSheet`; hidden for lifetime).
 - **States:** loading: local values render immediately; server values (Sparks, plan) show last cached and refresh silently. Offline: same, with `OfflineBanner`.
 - **Analytics:** none on view.
-- **A11y:** stat tiles read "Current streak, 12 days". Calendar days read "December 3, done". Gear is "Settings".
+- **A11y:** stats read "Current streak, 12 days". Calendar days read "December 3, done". Gear is "Settings".
 
 ### S39b. Plan editor
 - **View:** `PlanEditorView`, `PlanUnitEditor`, `PlanAddUnitsView` (push, `List`). From "Your plan" in Profile.

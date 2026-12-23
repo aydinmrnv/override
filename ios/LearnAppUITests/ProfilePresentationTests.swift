@@ -32,12 +32,18 @@ final class ProfilePresentationTests: XCTestCase {
         return app
     }
 
-    /// Scrolls until the button is above the tab bar, then taps it.
+    /// Scrolls until the button is between the navigation bar and the tab bar, then taps it. Drags a
+    /// fixed distance and holds, because a swipe keeps rolling and can jump past the row.
     private func tapRow(_ label: String, in app: XCUIApplication) {
         let row = app.buttons[label].firstMatch
-        let tabBarTop = app.tabBars.firstMatch.frame.minY
-        for _ in 0..<20 where !(row.exists && row.isHittable && row.frame.maxY < tabBarTop) {
-            app.swipeUp(velocity: .slow)
+        let top = app.navigationBars.firstMatch.frame.maxY
+        let bottom = app.tabBars.firstMatch.frame.minY
+        for _ in 0..<30 where !(row.exists && row.isHittable && row.frame.minY > top && row.frame.maxY < bottom) {
+            let isAbove = row.exists && row.frame.minY <= top
+            // The edge of the list, clear of the buttons and switches.
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: isAbove ? 0.4 : 0.7))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: isAbove ? 0.7 : 0.4))
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.1)
         }
         XCTAssertTrue(row.exists, "No \(label) row on Profile")
         row.tap()

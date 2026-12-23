@@ -2,7 +2,7 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// The streak calendar on Profile (docs/19-screens.md, S38 item 3): practice days filled, frozen
+/// The streak calendar on Profile (docs/19-screens.md, S38 item 2): practice days filled, frozen
 /// days with a snowflake, today outlined. Arrows go back up to 6 months.
 struct StreakCalendar: View {
     let today: LocalDay
