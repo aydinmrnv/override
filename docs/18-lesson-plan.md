@@ -40,15 +40,15 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 
 | Id | Step | Title | Sequence |
 |---|---|---|---|
-| s05-l01 | L | One click, many stops | TC, sd×3, drv |
-| s05-l02 | C | Read the status | TC, sd, fb, drv, ttp, drv, sth |
-| s05-l03 | L | Who are you? | TC, drv, sd, ttp, sd, ctx |
-| s05-l04 | L | Closer is faster | TC, sd, fb, sd, drv |
-| s05-l05 | C | Two sites, one browser | TC, drv, sd×2, mc |
+| s05-l01 | L | What happens when you open a website | TC, sd×3, drv, sd |
+| s05-l02 | C | What a status code tells you | TC, fb, sd, drv×2, sth |
+| s05-l03 | L | How a site keeps you logged in | TC, drv, sd, TC, ttp, sd, ctx |
+| s05-l04 | L | How a CDN makes a site faster | TC, sd, fb, sd, drv |
+| s05-l05 | C | How one site gets data from another | TC, sd, drv, sd, mc |
 
 **Checkpoint s05-cp:** 14 items from this unit's lessons. Pass at 80%.
 
-**Boss s05-boss: Why is it slow in Sydney?.** 4 steps: TC, sd×2, drv. The first graded step is the free preview.
+**Boss s05-boss: Find out why a shop is slow.** 4 steps: TC, sd×2, drv. The first graded step is the free preview.
 
 ## s06: APIs and data
 

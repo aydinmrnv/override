@@ -16,33 +16,41 @@
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
     }
   ],
-  "explanation": "Status codes are for programs. A 200 with an error inside fools them.",
+  "explanation": "Your page looks at the status code first, and 200 says that everything went well.",
   "payload": {
-    "task": "The agent built an API for your app.",
+    "task": "Your agent built the page where customers look up an order.",
     "steps": [
       {
         "agent": [
           {
             "kind": "runs",
-            "text": "curl -i https://app.com/api/orders/99999"
+            "text": "look up order 99999"
           },
           {
             "kind": "output",
-            "text": "HTTP/1.1 200 OK\n{\"error\":\"no such order\"}"
-          }
-        ],
-        "question": "The order does not exist, but the API answered 200. What do you say?",
-        "choices": [
-          {
-            "text": "It says 200 for an order that does not exist. Return 404.",
-            "reply": "Now every client can tell without reading the text."
+            "text": "200 OK\n\"error\": \"no such order\""
           },
           {
-            "text": "No, it returns an error message.",
-            "reply": "Your app trusts the 200 and shows an empty order."
+            "kind": "says",
+            "text": "That order doesn't exist, and the server says so. All good?"
           }
         ],
-        "answerIndex": 0
+        "question": "What do you answer?",
+        "choices": [
+          {
+            "text": "Yes, the text explains clearly what's wrong.",
+            "reply": "Your page sees 200, thinks it got an order, and shows the customer an empty one."
+          },
+          {
+            "text": "Almost. Make the error text longer and friendlier.",
+            "reply": "The text is lovely. Your page still sees 200 and never shows it."
+          },
+          {
+            "text": "No. The order wasn't found, so the code should be 404.",
+            "reply": "Now your page sees the 404 and tells the customer that there's no such order."
+          }
+        ],
+        "answerIndex": 2
       }
     ]
   }

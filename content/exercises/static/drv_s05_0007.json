@@ -18,11 +18,15 @@
     {
       "label": "MDN: HTTP caching",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+    },
+    {
+      "label": "MDN: HTTP response status codes",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
     }
   ],
-  "explanation": "Find the slow stop, fix that one, measure again.",
+  "explanation": "You found the slow part, changed only that, and measured again. That works for any slow page.",
   "payload": {
-    "task": "The agent sets it up.",
+    "task": "Your friend asks their AI agent to set up the CDN.",
     "steps": [
       {
         "agent": [
@@ -32,45 +36,81 @@
           },
           {
             "kind": "says",
-            "text": "Photos cached for a year. Prices cached for a year too, for speed."
+            "text": "The CDN keeps the photos for a year. I did the same with the prices, so they're fast too."
           }
         ],
+        "question": "What do you tell the agent?",
         "choices": [
           {
-            "text": "Photos yes. Prices no: ask the server each time.",
-            "reply": "Fast photos, right prices."
+            "text": "Good. The faster everything loads, the better.",
+            "reply": "In March, customers in Auckland still see the prices from the January sale."
           },
           {
-            "text": "Faster is better. Keep it.",
-            "reply": "In March, Sydney still sees the January sale."
+            "text": "Keep the photos, but get the prices from the server every time.",
+            "reply": "The photos load fast, and the prices are right."
+          },
+          {
+            "text": "Keep the prices for just one hour, so they're never very old.",
+            "reply": "A price goes up, and for up to an hour, people in Auckland still see the old one."
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "GET /photos/moon.png  404"
+          },
+          {
+            "kind": "says",
+            "text": "The prices are right now, but one photo is missing. Should I restart the server?"
+          }
+        ],
+        "question": "What do you answer?",
+        "choices": [
+          {
+            "text": "No. The code says that the file isn't there, so check its name.",
+            "reply": "The file is called Moon.png, with a capital M. The agent corrects the link, and the photo shows up."
+          },
+          {
+            "text": "Yes. If a photo is missing, the server has a problem.",
+            "reply": "It restarts, and the photo is still missing. If the server had failed, the code would start with 5."
+          },
+          {
+            "text": "No. Auckland is far away, so just give it more time.",
+            "reply": "Waiting doesn't help. The server already answered that it has no such file."
+          }
+        ],
+        "answerIndex": 0
       },
       {
         "agent": [
           {
             "kind": "edits",
-            "text": "cdn.config  +2 -1"
+            "text": "posters.html  +1 -1"
           },
           {
             "kind": "says",
-            "text": "Changed. Sydney should be fast now."
+            "text": "The link is fixed, and the CDN is running. The shop should be fast in Auckland now."
           }
         ],
-        "question": "The agent says it \"should be\" fast now. What do you ask for?",
+        "question": "What do you do before you write to the customer?",
         "choices": [
           {
-            "text": "Tell the customer it is fixed and close the ticket.",
-            "reply": "It might be."
+            "text": "Nothing. The agent changed what we asked for.",
+            "reply": "It might be fast now, but you don't know that."
           },
           {
-            "text": "Measure it from Sydney, before and after.",
-            "reply": "6.1 s before, 0.9 s after. Now you can tell the customer."
+            "text": "Open the shop in Paris and see how fast it is.",
+            "reply": "It's fast, but in Paris it always was. That says nothing about Auckland."
+          },
+          {
+            "text": "Measure it from Auckland again.",
+            "reply": "It was 6.1 seconds, and now it's 1.4. That's good news for the customer."
           }
         ],
-        "answerIndex": 1
+        "answerIndex": 2
       }
     ]
   }

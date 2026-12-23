@@ -16,65 +16,69 @@
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
     }
   ],
-  "explanation": "The number tells you which side to look at. Read it before you change code.",
+  "explanation": "The page showed nothing, but the status code said what was wrong.",
   "payload": {
-    "task": "Users report \"saving does nothing\".",
+    "task": "Customers tap Save on their address, and nothing happens. Your AI agent tries it with a test account.",
     "steps": [
       {
         "agent": [
           {
             "kind": "runs",
-            "text": "curl -i -X POST https://app.com/api/notes"
+            "text": "log in, add a new address, tap Save"
           },
           {
             "kind": "output",
-            "text": "HTTP/1.1 401 Unauthorized"
+            "text": "401 Unauthorized"
           }
         ],
-        "question": "What does the 401 tell you?",
+        "question": "What does this answer tell you?",
         "choices": [
           {
-            "text": "The server got it but does not know who is asking. Check how the login is sent.",
-            "reply": "The login cookie is missing on that one call."
+            "text": "The server crashed. Restart it and try again.",
+            "reply": "It restarts and answers 401 again. After a crash, the code would start with 5."
           },
           {
-            "text": "The server crashed. Restart it.",
-            "reply": "It restarts. Still 401. It never crashed."
+            "text": "The server doesn't know who is asking. Check if the button tells it who is logged in.",
+            "reply": "It doesn't. All the other buttons do, so the agent adds the missing line."
           },
           {
-            "text": "The address is wrong. Rename the page.",
-            "reply": "A wrong address would be a 404."
+            "text": "The button sends its request to a page that doesn't exist. Correct the link.",
+            "reply": "The link was right. With a wrong one, you would probably see a 404."
           }
         ],
-        "answerIndex": 0
+        "answerIndex": 1
       },
       {
         "agent": [
           {
             "kind": "edits",
-            "text": "api.js  +1 -0"
-          },
-          {
-            "kind": "runs",
-            "text": "curl -i -X POST https://app.com/api/notes -b session.txt"
+            "text": "save-button.js  +1 -0"
           },
           {
             "kind": "output",
-            "text": "HTTP/1.1 201 Created"
-          }
-        ],
-        "choices": [
-          {
-            "text": "Good. Now show users a message when saving fails.",
-            "reply": "Next time they see \"Please log in again\" instead of nothing."
+            "text": "201 Created"
           },
           {
-            "text": "It returns 201 now, so the bug is fixed. Close the ticket.",
-            "reply": "The next failure is just as silent."
+            "kind": "says",
+            "text": "Saving works again. Is there anything else?"
           }
         ],
-        "answerIndex": 0,
-        "question": "What do you do next?"
+        "question": "What do you answer?",
+        "choices": [
+          {
+            "text": "Yes. If saving fails again one day, show the customer a message.",
+            "reply": "Next time, customers read \"Please log in again\" and know what to do."
+          },
+          {
+            "text": "No, that was the problem. We can stop here.",
+            "reply": "A month later, saving fails for another reason. Customers see nothing again, and nobody tells you."
+          },
+          {
+            "text": "Yes. If saving fails again, reload the page.",
+            "reply": "The page reloads, and the address they typed is gone. They still don't know why."
+          }
+        ],
+        "answerIndex": 0
       }
     ]
   }

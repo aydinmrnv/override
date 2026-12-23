@@ -24,59 +24,59 @@
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
     }
   ],
-  "explanation": "Security needs rules you can check, one by one.",
+  "explanation": "You can check afterwards if the agent followed each of these rules. Nobody can check \"super secure\".",
   "payload": {
-    "prompt": "You ask the agent to add login. Pick the rules it must follow.",
+    "prompt": "Your agent builds a page where only admins can change prices. Pick the rules it has to follow.",
     "unit": "lines",
     "budget": 9,
     "items": [
       {
         "id": "i1",
-        "title": "Use the login library we already have",
-        "detail": "session.js",
+        "title": "Use the login code we already have",
+        "detail": "It's in session.js",
         "cost": 2,
         "keep": "must",
-        "why": "Rolling your own login is how leaks happen."
+        "why": "It's easy to make a mistake in a new login, and this one already works."
       },
       {
         "id": "i3",
-        "title": "Check the role on the server",
-        "detail": "Never trust the browser",
+        "title": "Check on the server who is an admin",
+        "detail": "Don't trust what the browser says",
         "cost": 2,
         "keep": "must",
-        "why": "The rule that gets forgotten most."
+        "why": "Without this, anyone can claim to run the shop."
       },
       {
         "id": "i5",
         "title": "Make it super secure",
-        "detail": "A wish",
+        "detail": "No details",
         "cost": 1,
         "keep": "cut",
-        "why": "Sounds right, says nothing."
+        "why": "The agent can't tell what you mean, so it has to guess."
       },
       {
         "id": "i2",
-        "title": "Cookies: HttpOnly, Secure, SameSite",
-        "detail": "The safe settings",
+        "title": "Use HttpOnly, Secure, and SameSite",
+        "detail": "Settings that protect the cookie",
         "cost": 2,
         "keep": "must",
-        "why": "It can check each one."
+        "why": "These are exact settings, so the agent knows what to do."
       },
       {
         "id": "i6",
-        "title": "The history of passwords",
-        "detail": "Background",
-        "cost": 9,
+        "title": "Never log anyone out",
+        "detail": "So nobody has to type a password twice",
+        "cost": 2,
         "keep": "cut",
-        "why": "Interesting, and no help here."
+        "why": "It's convenient, but then a stolen cookie works forever."
       },
       {
         "id": "i4",
-        "title": "Log out must delete the session",
+        "title": "Delete the session when someone logs out",
         "detail": "On the server too",
         "cost": 1,
         "keep": "must",
-        "why": "Otherwise a stolen cookie still works after log out."
+        "why": "If the session stays, a stolen cookie still works after someone logs out."
       }
     ]
   }

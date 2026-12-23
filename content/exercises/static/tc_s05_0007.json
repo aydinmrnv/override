@@ -1,0 +1,46 @@
+{
+  "id": "tc_s05_0007",
+  "type": "teachCard",
+  "unitId": "s05",
+  "concepts": [
+    "sessions"
+  ],
+  "basedOn": [
+    {
+      "label": "MDN: Using HTTP cookies",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+    },
+    {
+      "label": "OWASP: Authorization",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    }
+  ],
+  "payload": {
+    "title": "How to protect the login cookie",
+    "body": "The login cookie works like a key to your customer's account. So you have to think about who else could use it.",
+    "steps": [
+      {
+        "text": "A harmful script on your page could read the cookie and send it to a stranger. HttpOnly prevents that, because it hides the cookie from scripts.",
+        "code": [
+          "Set-Cookie: id=a3fWa; HttpOnly"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "text": "Secure means that the cookie only travels over an encrypted connection, so nobody on the way can read it. SameSite limits when it's sent with requests that start on other sites, so it's harder for them to act in your customer's name.",
+        "code": [
+          "Set-Cookie: id=a3fWa;",
+          "  HttpOnly; Secure; SameSite=Lax"
+        ],
+        "highlight": [
+          1
+        ]
+      },
+      {
+        "text": "People can change anything their own browser sends, and even add a line like admin=true. So the server has to look up itself what each person is allowed to do."
+      }
+    ]
+  }
+}

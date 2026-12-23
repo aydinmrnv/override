@@ -13,21 +13,28 @@
     {
       "label": "MDN: Overview of HTTP",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    },
+    {
+      "label": "MDN: Same-origin policy",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy"
     }
   ],
   "payload": {
-    "title": "Why the browser blocks some calls",
-    "body": "Your page is at app.com and it wants data from api.com. By default the browser does not let a page read answers from another site.",
+    "title": "How one site gets data from another",
+    "body": "Your shop at shop.com gets its delivery dates from a second server of yours, at api.com. But the page shows no dates, only an error: \"Blocked by CORS policy\".",
     "steps": [
       {
-        "text": "The other site can allow it. It adds a line to its answer that names the site that may read it. This is called CORS.",
+        "text": "Your browser did that to protect you. Imagine you're logged in to your email and open a harmful site in another tab. Without this protection, that site could read your emails."
+      },
+      {
+        "text": "So a page can only read an answer from another site if that site allows it. It does that with an extra line in its answer, called a header. This way of giving permission is called CORS.",
         "code": [
           "Access-Control-Allow-Origin:",
-          "  https://app.com"
+          "  https://shop.com"
         ]
       },
       {
-        "text": "A star means every site. Name only the sites you really use.",
+        "text": "A star means that pages on every site may read the answer. That's fine for something public, like the weather. For everything else, name the site that you trust.",
         "code": [
           "Access-Control-Allow-Origin: *"
         ],
@@ -36,7 +43,7 @@
         ]
       },
       {
-        "text": "Before a risky call, such as a delete, the browser first asks the other site for permission. That question is called a preflight.",
+        "text": "With a delete, checking the answer would be too late, because the order would already be gone. So the browser asks for permission first, and that question is called a preflight.",
         "sequence": {
           "actors": [
             "Page",
@@ -47,30 +54,27 @@
             {
               "from": 0,
               "to": 1,
-              "text": "delete note 5"
+              "text": "delete order 5"
             },
             {
               "from": 1,
               "to": 2,
-              "text": "may app.com delete?"
+              "text": "may shop.com delete?"
             },
             {
               "from": 2,
               "to": 1,
-              "text": "yes, allowed",
+              "text": "yes, it may",
               "dashed": true
             },
             {
               "from": 1,
               "to": 2,
-              "text": "delete note 5"
+              "text": "delete order 5"
             }
           ],
           "active": 1
         }
-      },
-      {
-        "text": "Only browsers follow this rule. A terminal or another server ignores it, so the API still needs a login check."
       }
     ]
   }

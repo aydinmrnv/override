@@ -20,35 +20,35 @@
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
     }
   ],
-  "explanation": "Photos are the same for everyone, so copies work. Prices change, so they come from the server.",
+  "explanation": "The photos are the same for everyone, so a CDN can keep copies near Auckland. The prices change every hour, so they still come from Paris.",
   "payload": {
     "mode": "build",
-    "prompt": "Make the shop fast in Sydney. The server stays in Paris. Add the missing part.",
+    "prompt": "Make the shop fast in Auckland. The server has to stay in Paris. Add the missing part.",
     "facts": [
-      "40 photos per page, same for everyone",
+      "40 photos per page, the same for everyone",
       "Prices change every hour"
     ],
     "nodes": [
       {
         "id": "b",
         "kind": "client",
-        "label": "Sydney visitor"
+        "label": "Auckland visitor"
       },
       {
         "id": "s1",
-        "label": "Serves the photos",
+        "label": "Sends the photos",
         "accepted": [
           "cdn"
         ],
-        "ifWrong": "The photos still come from far away.",
+        "ifWrong": "All 40 photos still come from Paris.",
         "ifWrongBy": [
           {
             "component": "queue",
-            "note": "Nobody wants their photos \"later\"."
+            "note": "A queue is for jobs that can wait. The visitor wants to see the posters now."
           },
           {
             "component": "loadBalancer",
-            "note": "Two servers in Paris are both still in Paris."
+            "note": "A load balancer shares visitors between several servers. They would all still be in Paris."
           }
         ]
       },
@@ -110,23 +110,27 @@
     "path": [
       {
         "node": "b",
-        "note": "Opens the shop"
-      },
-      {
-        "node": "s1",
-        "note": "40 photos from Sydney"
-      },
-      {
-        "node": "b",
-        "note": "Asks for prices"
+        "note": "Asks for the page"
       },
       {
         "node": "s",
-        "note": "One trip to Paris"
+        "note": "Needs today's prices"
       },
       {
         "node": "db",
-        "note": "Reads the prices"
+        "note": "Looks up the prices"
+      },
+      {
+        "node": "s",
+        "note": "Sends the page with the prices"
+      },
+      {
+        "node": "b",
+        "note": "Sees that the page needs 40 photos"
+      },
+      {
+        "node": "s1",
+        "note": "Sends the photos from nearby"
       }
     ]
   }

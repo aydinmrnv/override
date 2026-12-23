@@ -16,28 +16,26 @@
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
     }
   ],
-  "explanation": "It serves its copy until the time is up. New name for a new version: banner-v2.png.",
+  "explanation": "The CDN may use its copy for a year, and it doesn't know that you changed the banner. With a new name, such as banner-v2.png, there's no old copy.",
   "payload": {
     "mode": "find",
-    "prompt": "You changed the banner image on your server. Visitors in Sydney still see the old one. Tap the box that still has the old copy.",
+    "prompt": "You replaced the banner on your server, but a new visitor in Sydney still sees the old one. Tap the part that still has the old copy.",
     "nodes": [
       {
         "id": "b",
         "kind": "client",
         "label": "Sydney visitor",
-        "detail": "first visit, no copies yet"
+        "detail": "first visit"
       },
       {
         "id": "c",
         "kind": "cdn",
-        "label": "CDN",
-        "detail": "keeps copies for 1 year"
+        "label": "CDN"
       },
       {
         "id": "s",
         "kind": "server",
-        "label": "Paris server",
-        "detail": "new banner"
+        "label": "Paris server"
       }
     ],
     "rows": [
@@ -64,6 +62,9 @@
     ],
     "answerNodeIds": [
       "c"
+    ],
+    "facts": [
+      "The banner was sent with max-age=31536000"
     ]
   }
 }

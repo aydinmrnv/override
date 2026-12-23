@@ -119,6 +119,8 @@ jobs:
         run: node .github/scripts/check-contrast.mjs ios/LearnKit/DesignSystem/Resources/Colors.xcassets
       # LearnApp embeds LearnWidgets, so building the app scheme builds both targets.
       # Simulator builds need no signing and no secrets (Secrets.*.xcconfig are optional includes).
+      # A stuck test fails after 7 minutes and is named in the log (the longest one takes about 3).
+      # Without this limit it blocks the job until GitHub stops it, and then there is no log at all.
       - name: Build and test (LearnApp, LearnWidgets, and this job's tests)
         working-directory: ios
         env:
@@ -133,6 +135,9 @@ jobs:
             -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
             -skipPackagePluginValidation \
             -skipMacroValidation \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 420 \
+            -maximum-test-execution-time-allowance 420 \
             $TESTS \
             CODE_SIGNING_ALLOWED=NO \
             | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E '(error|warning: .*deprecated|Test run|Test [Cc]ase .*(passed|failed)|✔|✘|A11Y-AUDIT|\*\* (BUILD|TEST))' || true
@@ -156,7 +161,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Upload xcodebuild log
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: xcodebuild-log-${{ matrix.name }}
@@ -190,6 +195,14 @@ jobs:
         run: |
           pnpm schemas
           git diff --exit-code -- ../schemas
+      # Source links that answered in the last 7 days are not asked again (pipeline/src/checks/links.ts).
+      # Links that failed are never stored, so a new run asks those again.
+      - name: Restore checked links
+        uses: actions/cache/restore@v4
+        with:
+          path: pipeline/.cache/links.json
+          key: checked-links-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: checked-links-
       - name: Verify changed content
         env:
           CONTENT_FILES: ${{ needs.changes.outputs.content_files }}
@@ -206,6 +219,12 @@ jobs:
             echo "::endgroup::"
           done
           exit $status
+      - name: Keep checked links
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: pipeline/.cache/links.json
+          key: checked-links-${{ github.run_id }}-${{ github.run_attempt }}
 
   backend:
     name: backend

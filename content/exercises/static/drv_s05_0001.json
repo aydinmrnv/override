@@ -14,31 +14,71 @@
     {
       "label": "MDN: What is a domain name?",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
+    },
+    {
+      "label": "IONOS: DNS_PROBE_FINISHED_NXDOMAIN",
+      "url": "https://www.ionos.com/digitalguide/websites/web-development/dns-probe-finished-nxdomain/"
     }
   ],
-  "explanation": "Walk the path stop by stop. The first stop that fails is where to look.",
+  "explanation": "The agent offered two big changes, but the name just had to be renewed. Find out why something broke before you let anyone fix it.",
   "payload": {
-    "task": "Your site is down and you ask the agent for help.",
+    "task": "Customers see \"server IP address could not be found\" when they open your shop. You ask your AI agent for help.",
     "steps": [
       {
         "agent": [
           {
-            "kind": "says",
-            "text": "I can rewrite the server start-up code."
-          }
-        ],
-        "question": "You do not know what is broken yet. What do you tell the agent?",
-        "choices": [
-          {
-            "text": "Yes, do that. The server is what shows the page, so the problem has to be somewhere in its start-up code.",
-            "reply": "The server was fine. Now there are two problems."
+            "kind": "output",
+            "text": "shop.com: no address found"
           },
           {
-            "text": "First check each stop: does the name resolve, does the server answer, does the database answer?",
-            "reply": "The name does not resolve. The domain expired yesterday."
+            "kind": "says",
+            "text": "DNS has no address for your shop. I could move the shop to a new server. Should I?"
+          }
+        ],
+        "question": "What do you tell the agent?",
+        "choices": [
+          {
+            "text": "Yes. A new server gets a new address, so that solves it.",
+            "reply": "The new server runs, but DNS doesn't have its address either. Your shop is still down."
+          },
+          {
+            "text": "No. Find out first why there's no address for the name.",
+            "reply": "The agent checks who owns the name shop.com, and until when."
+          },
+          {
+            "text": "No. Restart the old server, maybe that brings it back.",
+            "reply": "It restarts without a problem, because it was never broken. Your shop is still down."
           }
         ],
         "answerIndex": 1
+      },
+      {
+        "agent": [
+          {
+            "kind": "output",
+            "text": "shop.com: expired yesterday"
+          },
+          {
+            "kind": "says",
+            "text": "You forgot to renew the name, so DNS stopped giving out its address. Should I rewrite the server code too, just to be safe?"
+          }
+        ],
+        "question": "What do you answer?",
+        "choices": [
+          {
+            "text": "No. I'll renew the name, and you keep checking until the shop opens.",
+            "reply": "You renew it, and a few hours later the page loads."
+          },
+          {
+            "text": "No. I'll renew the name and write to the customer that it's fixed.",
+            "reply": "It still doesn't open for them. After you renew a name, it can take a while until everyone gets the address again."
+          },
+          {
+            "text": "Yes, do both. If the server code has a problem too, we fix it now.",
+            "reply": "Now you have new code to test, and nobody had found anything wrong with the old code."
+          }
+        ],
+        "answerIndex": 0
       }
     ]
   }
