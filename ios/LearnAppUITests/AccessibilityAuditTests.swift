@@ -279,6 +279,7 @@ final class AccessibilityAuditTests: XCTestCase {
             // Other boxes name this one in their label ("connects to Server 1").
             let box = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", choice)).firstMatch
             XCTAssertTrue(box.waitForExistence(timeout: 10))
+            scroll(app, until: box, isAbove: app.buttons["Check"])
             box.tap()
             let checkFrame = app.buttons["Check"].frame
             app.buttons["Check"].tap()
@@ -517,6 +518,7 @@ final class AccessibilityAuditTests: XCTestCase {
         let guides = app.buttons["Guides for unit 1"]
         XCTAssertTrue(guides.waitForExistence(timeout: 5))
         for _ in 0..<3 where !guides.isHittable { app.swipeDown() }
+        scroll(app, until: guides, isAbove: app.tabBars.firstMatch)
         guides.tap()
         XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "path-guides-\(suffix)")
@@ -637,12 +639,23 @@ final class AccessibilityAuditTests: XCTestCase {
                 }
                 step = min(max((middle - screen.midY) / screen.height, -0.35), 0.35)
             }
-            // The drag ends with a hold, so the path doesn't glide past the node, and it runs
-            // along the edge, beside the nodes.
-            let edge = { (y: CGFloat) in app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: y)) }
-            edge(0.5 + step / 2).press(forDuration: 0.05, thenDragTo: edge(0.5 - step / 2), withVelocity: .slow, thenHoldForDuration: 0.2)
+            drag(app, by: step)
         }
         return false
+    }
+
+    /// Scrolls the content until the middle of the element, where a tap lands, is above the bar at the
+    /// bottom. An element behind a bar can count as hittable, but the tap lands on the bar.
+    private func scroll(_ app: XCUIApplication, until element: XCUIElement, isAbove bar: XCUIElement) {
+        for _ in 0..<10 where element.frame.midY >= bar.frame.minY { drag(app, by: 0.35) }
+        XCTAssertLessThan(element.frame.midY, bar.frame.minY, "\(element.label) does not scroll out from behind the bottom bar")
+    }
+
+    /// Scrolls by a part of the screen height, down the content if positive. The drag ends with a
+    /// hold, so the content doesn't glide on, and it runs along the edge, beside the buttons.
+    private func drag(_ app: XCUIApplication, by step: CGFloat) {
+        let edge = { (y: CGFloat) in app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: y)) }
+        edge(0.5 + step / 2).press(forDuration: 0.05, thenDragTo: edge(0.5 - step / 2), withVelocity: .slow, thenHoldForDuration: 0.2)
     }
 
     private func keepScreenshot(_ app: XCUIApplication, name: String) {
