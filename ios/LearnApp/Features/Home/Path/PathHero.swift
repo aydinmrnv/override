@@ -31,15 +31,11 @@ struct PathHero: View {
             }
             if let current { startButton(current) }
         }
-        .foregroundStyle(LearnColor.textOnHero)
         .padding(.horizontal, Spacing.screen)
         .padding(.top, Spacing.xs)
         .padding(.bottom, Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            // Reaches above the screen, so pulling the path down shows no gap under the stats.
-            LearnColor.hero.padding(.top, -Size.heroOverscroll)
-        }
+        .heroArea()
         .sheet(isPresented: $showsGuides) {
             if let unit { UnitGuidesView(title: unit.title, guides: unit.guides) }
         }
@@ -97,22 +93,7 @@ struct PathHero: View {
         Button {
             onStart(node)
         } label: {
-            HStack(spacing: Spacing.sm) {
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    startTitle(node)
-                        .font(LearnFont.headline)
-                    startDetail(node)
-                        .font(LearnFont.callout)
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "play.fill")
-                    .font(LearnFont.title)
-                    .accessibilityHidden(true)
-            }
-            .foregroundStyle(LearnColor.hero)
-            .padding(Spacing.card)
+            HeroButtonLabel(title: startTitle(node), detail: startDetail(node))
         }
         .buttonStyle(HeroButtonStyle())
     }
@@ -139,19 +120,6 @@ struct PathHero: View {
                 .font(LearnFont.body)
         }
         .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-/// The white button on the blue header.
-private struct HeroButtonStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(LearnColor.textOnHero, in: RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
-            .opacity(configuration.isPressed ? Opacity.pressed : 1)
-            .scaleEffect(configuration.isPressed && !reduceMotion ? Motion.pressedScale : 1)
-            .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: configuration.isPressed)
     }
 }
 

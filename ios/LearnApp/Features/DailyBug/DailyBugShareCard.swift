@@ -20,7 +20,7 @@ enum DailyCatchShare {
 }
 
 /// Shares a caught Daily Catch: the card image plus the text, or the text alone if the image
-/// cannot be drawn. Used by the result screen and the today card.
+/// cannot be drawn. Used by the result screen and the Daily tab.
 struct DailyCatchShareButton<Style: ButtonStyle>: View {
     let number: Int
     let timeMs: Int

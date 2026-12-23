@@ -11,7 +11,8 @@ enum DailyBugOutcome: Hashable {
     case gotAway
 }
 
-/// The Daily Catch result (docs/19-screens.md, S36), inside the play cover. Its buttons are
+/// The Daily Catch result (docs/19-screens.md, S36), inside the play cover: the time on the blue
+/// field, then the answer. Its buttons are
 /// `DailyBugResultButtons`, pinned under the scroll view. An archive run shows the reveal only:
 /// no time, no percentile, no XP, no share.
 struct DailyBugResultView: View {
@@ -19,57 +20,41 @@ struct DailyBugResultView: View {
     let outcome: DailyBugOutcome
     let isOffline: Bool
     let xpEarned: Int
+    /// False when an earlier result is opened again.
+    var isCelebrating = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Spacing.sm) { headlineAndXP }
-                VStack(alignment: .leading, spacing: Spacing.xs) { headlineAndXP }
+        VStack(spacing: 0) {
+            RewardHero(title: headline, isCelebrating: isCelebrating && isCaught) {
+                RewardRing(done: isCaught ? 1 : 0, total: 1, systemImage: isCaught ? "checkmark" : "xmark")
+            } detail: {
+                if case .caught(_, let topPercent) = outcome { rank(topPercent) }
+                if xpEarned > 0 {
+                    Text("+\(xpEarned) XP")
+                        .fontWeight(.semibold)
+                }
             }
-            if case .caught(_, let topPercent) = outcome { percentile(topPercent) }
-            reveal
+            VStack(alignment: .leading, spacing: Spacing.md) { reveal }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Spacing.screen)
+                .padding(.vertical, Spacing.md)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear(perform: announce)
     }
 
-    @ViewBuilder private var headlineAndXP: some View {
-        Group {
-            switch outcome {
-            case .caught(let timeMs, _): Text("Caught in \(DailyCatchFormat.time(ms: timeMs))")
-            case .caughtUntimed: Text("Caught it.")
-            case .gotAway: Text("Got away this time.")
-            }
-        }
-        .font(LearnFont.largeTitle)
-        .foregroundStyle(LearnColor.textPrimary)
-        .accessibilityAddTraits(.isHeader)
-        if xpEarned > 0 {
-            Text("+\(xpEarned) XP")
-                .font(LearnFont.headline)
-                .foregroundStyle(LearnColor.textPrimary)
-                .padding(.horizontal, Spacing.sm)
-                .padding(.vertical, Spacing.xs)
-                .background(LearnColor.surface, in: Capsule())
-                .overlay(Capsule().strokeBorder(LearnColor.celebration, lineWidth: Size.borderWidth))
+    private var isCaught: Bool { outcome != .gotAway }
+
+    private var headline: Text {
+        switch outcome {
+        case .caught(let timeMs, _): Text("Caught in \(DailyCatchFormat.time(ms: timeMs))")
+        case .caughtUntimed: Text("Caught it.")
+        case .gotAway: Text("Got away this time.")
         }
     }
 
-    @ViewBuilder private func percentile(_ topPercent: Int?) -> some View {
-        if let topPercent {
-            Text("Top \(topPercent)%")
-                .font(LearnFont.title)
-                .foregroundStyle(LearnColor.textPrimary)
-        } else if isOffline {
-            Text("We'll rank you when you're back online.")
-                .font(LearnFont.callout)
-                .foregroundStyle(LearnColor.textSecondary)
-        } else {
-            Text("Calculating...")
-                .font(LearnFont.callout)
-                .foregroundStyle(LearnColor.textSecondary)
-                .redacted(reason: .placeholder)
-        }
+    private func rank(_ topPercent: Int?) -> Text {
+        if let topPercent { return Text("Top \(topPercent)%") }
+        return isOffline ? Text("We'll rank you when you're back online.") : Text("Calculating...")
     }
 
     @ViewBuilder private var reveal: some View {
@@ -78,7 +63,7 @@ struct DailyBugResultView: View {
             let ids = Set(item.payload.hallucinationSpanIds)
             let claim = item.payload.answer.filter { ids.contains($0.id) }.map(\.text).joined()
             TextPanel(kind: .ai, text: claim.trimmingCharacters(in: .whitespaces), title: Text("Made up"))
-            TextPanel(kind: .source, text: item.payload.source.joinedText)
+            TextPanel(kind: .source, text: DailyCatchPuzzle.sourceText(item.payload.source))
         case .prompt(let item):
             let p = item.payload
             if p.options.indices.contains(p.answerIndex) {
@@ -141,9 +126,8 @@ private struct ResultPreview: View {
         ScrollView {
             DailyBugResultView(
                 puzzle: .hallucination(PromptingPreviewData.spotHallucination),
-                outcome: outcome, isOffline: true, xpEarned: xpEarned
+                outcome: outcome, isOffline: true, xpEarned: xpEarned, isCelebrating: true
             )
-            .padding(Spacing.screen)
         }
         .safeAreaInset(edge: .bottom) { DailyBugResultButtons(number: 18, outcome: outcome) {} }
         .background(LearnColor.background)

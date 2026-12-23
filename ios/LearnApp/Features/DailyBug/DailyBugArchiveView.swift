@@ -25,8 +25,11 @@ struct DailyBugPastSection: View {
                         .font(LearnFont.callout)
                         .foregroundStyle(LearnColor.textSecondary)
                 } else {
-                    ForEach(slots, id: \.day) { slot in
-                        DailyBugArchiveRow(slot: slot, result: store?.result(for: slot.day)) { onPlay(slot) }
+                    VStack(spacing: 0) {
+                        ForEach(slots, id: \.day) { slot in
+                            DailyBugArchiveRow(slot: slot, result: store?.result(for: slot.day)) { onPlay(slot) }
+                            Divider()
+                        }
                     }
                     NavigationLink(value: DailyBugArchiveRoute()) {
                         Text("See all")
@@ -35,12 +38,18 @@ struct DailyBugPastSection: View {
                 }
             } else {
                 Button(action: onLocked) {
-                    Label("The archive is part of \(Brand.appName) \(Brand.paidPlanName).", systemImage: "lock.fill")
-                        .font(LearnFont.body)
-                        .foregroundStyle(LearnColor.textPrimary)
-                        .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget, alignment: .leading)
-                        .padding(.horizontal, Spacing.card)
-                        .cardSurface()
+                    HStack(spacing: Spacing.sm) {
+                        Text("The archive is part of \(Brand.appName) \(Brand.paidPlanName).")
+                            .foregroundStyle(LearnColor.textPrimary)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "chevron.forward")
+                            .foregroundStyle(LearnColor.textTertiary)
+                            .accessibilityHidden(true)
+                    }
+                    .font(LearnFont.body)
+                    .frame(minHeight: Size.minTouchTarget)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -78,9 +87,8 @@ struct DailyBugArchiveRow: View {
                     .foregroundStyle(LearnColor.textSecondary)
             }
             .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
-            .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.xs : 0)
-            .padding(.horizontal, Spacing.card)
-            .cardSurface()
+            .padding(.vertical, Spacing.xs)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -115,9 +123,8 @@ struct DailyBugArchiveView: View {
                 Section {
                     ForEach(month.slots, id: \.day) { slot in
                         DailyBugArchiveRow(slot: slot, result: store?.result(for: slot.day)) { onPlay(slot) }
-                            .listRowInsets(EdgeInsets(top: Spacing.xxs, leading: Spacing.screen, bottom: Spacing.xxs, trailing: Spacing.screen))
+                            .listRowInsets(EdgeInsets(top: 0, leading: Spacing.screen, bottom: 0, trailing: Spacing.screen))
                             .listRowBackground(Color.clear)
-                            .listRowSeparator(.hidden)
                     }
                 } header: {
                     Text(month.title, format: .dateTime.month(.wide).year())

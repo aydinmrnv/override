@@ -37,15 +37,11 @@ struct DailyBugPlayView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.md) {
-                    if isOver {
-                        result
-                    } else {
-                        DailyCatchBoard(puzzle: puzzle, round: round, onTap: tap)
-                    }
+                if isOver {
+                    result
+                } else {
+                    DailyCatchBoard(puzzle: puzzle, round: round, onTap: tap)
                 }
-                .padding(.horizontal, Spacing.screen)
-                .padding(.vertical, Spacing.sm)
             }
             // A new scroll view for the result, so it opens at its top.
             .id(isOver)
@@ -53,11 +49,16 @@ struct DailyBugPlayView: View {
                 if isOver { resultButtons }
             }
             .background(LearnColor.background)
-            .overlay(alignment: .top) {
-                if mode == .timed { DailyCatchPenalty(wrongTaps: round.wrongTaps.count) }
+            // Beside the timer, not under it: the question is there.
+            .overlay(alignment: .topTrailing) {
+                if mode == .timed {
+                    DailyCatchPenalty(wrongTaps: round.wrongTaps.count)
+                        .padding(.trailing, Spacing.screen)
+                }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
+            .fieldNavigationBar(isOver ? LearnColor.hero : LearnColor.stage)
         }
         .interactiveDismissDisabled()
         .onAppear(perform: start)
@@ -81,7 +82,9 @@ struct DailyBugPlayView: View {
         ToolbarItem(placement: .principal) {
             // The result's headline gives the time, so the clock leaves with the puzzle.
             if mode != .timed {
-                Text("#\(slot.number)").font(LearnFont.headline)
+                Text("#\(slot.number)")
+                    .font(LearnFont.headline)
+                    .foregroundStyle(LearnColor.textOnHero)
             } else if !isOver {
                 timer
             }
@@ -99,7 +102,7 @@ struct DailyBugPlayView: View {
             }
             .fixedSize()
             .font(LearnFont.headline)
-            .foregroundStyle(LearnColor.textPrimary)
+            .foregroundStyle(LearnColor.textOnHero)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Timer"))
             .accessibilityValue(Text(verbatim: DailyCatchFormat.time(ms: ms)))
@@ -111,7 +114,8 @@ struct DailyBugPlayView: View {
             puzzle: puzzle,
             outcome: outcome,
             isOffline: store?.isOffline ?? true,
-            xpEarned: xpEarned
+            xpEarned: xpEarned,
+            isCelebrating: mode != .review && round.outcome != .missed
         )
     }
 

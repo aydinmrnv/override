@@ -169,7 +169,12 @@ final class AccessibilityAuditTests: XCTestCase {
         // a tap on the Learn tab right after the Profile audit had no effect.
         app.launch()
         let current = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "current")).firstMatch
-        guard current.waitForExistence(timeout: 10) else { return XCTFail("The current lesson is not a button") }
+        // On a small phone the largest text fills the screen with the header, and the path below it
+        // loads as it scrolls into view.
+        if !current.waitForExistence(timeout: 10) {
+            for _ in 0..<4 where !current.exists { app.swipeUp(velocity: .slow) }
+        }
+        guard current.exists else { return XCTFail("The current lesson is not a button") }
         current.tap()
         let start = app.buttons["Start"]
         guard start.waitForExistence(timeout: 5) else { return XCTFail("The start card did not open") }

@@ -603,30 +603,30 @@ The {dailyName} rotates by day: Spot the Hallucination (Find mode) and Pick the 
 ### S34. Daily tab home
 - **View:** `DailyBugView`.
 - **Layout:**
-  1. Navigation title "Daily".
-  2. `OfflineBanner` when offline.
-  3. Today card:
-     - Unsolved: "{dailyName} #{number}", date, the day's kind ("Spot what the AI made up" or "Pick the prompt that wins"), "Everyone gets the same one. How fast can you catch it?", `PrimaryButton` "Start" (timer note: "The clock starts when the puzzle appears."). Started and left: the button says "Keep playing" and the note "Your time keeps running."
-     - Solved: "Caught in {time}", "Top {pct}%" (or "Calculating..." until the backend replies), `SecondaryButton` "Share" (the S47 card and text, same as the result screen), `SecondaryButton` "See the answer", "Next one in 8h 22m" countdown ("22m" under an hour).
-     - Not solved (revealed): "Today's one got away.", `SecondaryButton` "See the answer", the same countdown, Share hidden.
+  1. Navigation title "{dailyName} #{number}", on the blue of the field below it.
+  2. `DailyBugTodayHero`, the blue field:
+     - Unsolved: the day's kind as the title ("Spot what the AI made up" or "Pick the prompt that wins") and one white button "Start", "Against the clock". Started and left: "Keep playing", "Your time keeps running."
+     - Solved: "Caught in {time}", "Top {pct}%" (or "Calculating..." until the backend replies), white button "Share" (the S47 card and text, same as the result screen), outlined button "See the answer", "Next one in 8h 22m" countdown ("22m" under an hour).
+     - Not solved (revealed): "Today's one got away.", white button "See the answer", the same countdown, Share hidden.
      - "See the answer" opens the result (S36) with the saved outcome: no timer, no XP, nothing changes.
+  3. The offline note when offline, on the page under the field.
   4. Streak line: "The {dailyName} doesn't count toward your streak. Lessons do." (first visit only, small). *(decision)*
   5. Archive section header "Past puzzles":
-     - Paid: last 7 as rows (number, date, your time or "Not played"), "See all" pushes `DailyBugArchiveView`.
-     - Free: one locked row "The archive is part of {appName} Pro." Tap: `PaywallView` (trigger `archive`).
+     - Paid: last 7 as plain rows with a line between them (number, date, your time or "Not played"), "See all" pushes `DailyBugArchiveView`.
+     - Free: one row "The archive is part of {appName} Pro." Tap: `PaywallView` (trigger `archive`).
 - **States:**
   - Loading: skeleton today card (no spinner).
   - Offline with today's puzzle cached (prefetched at midnight by the widget timeline or app launch): Start works; result posts later; percentile shows "We'll rank you when you're back online."
   - Offline, nothing cached: `PlaceholderContent` "Connect to get today's puzzle."
-  - Error: `ErrorStateView` "Today's puzzle didn't load." Retry.
+  - Error: "Today's puzzle didn't load." on the blue field, with "Try again".
 - **Analytics:** none on view.
-- **A11y:** today card is a container; Start is its primary action. Countdown updates are not announced (static label refreshed each minute).
+- **A11y:** the field is a container; Start is its primary action. Countdown updates are not announced (static label refreshed each minute).
 
 ### S35. {dailyName} play
 - **View:** `DailyBugPlayView` (fullScreenCover). Entry: Start, `learn://daily/play` (widget and notification).
-- **Rules (Spot the Hallucination days):** Find mode only, with the source card shown. Timer starts when the claims render. Wrong tap: "+5s" penalty floats from the timer (it only fades under Reduce Motion), the tapped claim shakes (no shake under Reduce Motion), no hearts lost. The claims sit in the same dashed "AI said this" card as in lessons, with "{n} tries left" above it from the start. Three wrong taps: the claim is revealed, result is "not solved". "All supported" is not offered (the {dailyName} always has a made-up claim). *(decision)*
+- **Rules (Spot the Hallucination days):** Find mode only, with the source card shown. Timer starts when the claims render. Wrong tap: a "+5s" penalty floats beside the timer, clear of the question (it only fades under Reduce Motion), the tapped claim shakes (no shake under Reduce Motion), no hearts lost. The claims sit in the same dashed "AI said this" card as in lessons, with "{n} tries left" above it from the start. Three wrong taps: the claim is revealed, result is "not solved". "All supported" is not offered (the {dailyName} always has a made-up claim). *(decision)*
 - **Rules (Pick the Better Prompt days):** pick mode, 3 prompts. Tapping a prompt submits. A wrong pick ends the round as "not solved" with the reveal (one try, since there are only 3 options). *(decision)*
-- **Layout:** `ProgressHeader` timer variant (close button, timer "0:14", monospaced digits), then the exercise content (S22 Find, or S21 pick). No Check button: tapping submits (selection haptic, then result). *(decision: speed matters)*
+- **Layout:** `ProgressHeader` timer variant (close button, timer "0:14", monospaced digits), then the exercise content (S22 Find, or S21 pick): the question, what the learner asked, and the source or the goal on the dark stage, and "{n} tries left" with the claims or prompts in the light area below. No Check button: tapping submits (selection haptic, then result). *(decision: speed matters)*
 - **Close:** alert "Leave the {dailyName}?" "Your time keeps running." with "Keep playing" and "Leave". *(the timer runs from first view; leaving or quitting the app resets neither the clock nor the wrong taps; the clock stops at 60:00, the longest time the backend takes)*
 - **End:** content transitions to `DailyBugResultView`.
 - **Analytics:** `daily_bug_complete` fires on the result (S36). (Event name kept; it carries `kind`: `hallucination` or `prompt` *(new property)*.)
@@ -635,8 +635,8 @@ The {dailyName} rotates by day: Spot the Hallucination (Find mode) and Pick the 
 ### S36. {dailyName} result
 - **View:** `DailyBugResultView` (inside the play cover).
 - **Layout:**
-  1. Solved: "Caught in {time}", with "+20 XP" next to it when this run earned it. Not solved: "Got away this time." Archive: "Caught it.", no time.
-  2. Percentile: "Top {pct}%" (from `POST /daily-bug/result`), skeleton line while waiting; offline: "We'll rank you when you're back online."
+  1. `RewardHero`: a check mark in the full ring with one `CelebrationBurst` when this run solved it, "Caught in {time}", the percentile, and "+20 XP" when this run earned it. Not solved: an X in an empty ring and "Got away this time." Archive: "Caught it.", no time.
+  2. Percentile, in the same field: "Top {pct}%" (from `POST /daily-bug/result`), skeleton line while waiting; offline: "We'll rank you when you're back online."
   3. The answer revealed (the made-up claim next to the source, or the recorded outputs of each prompt) + explanation (2 sentences), "Based on" link.
   4. Pinned to the bottom, always on screen: `PrimaryButton` "Share" (solved) opens the share sheet with the share card (S47). Not solved: no share.
      Below it, `SecondaryButton` "Done".

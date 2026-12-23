@@ -109,6 +109,8 @@ struct WidgetDataTests {
             TextSpan(id: "s3", text: " Third line", role: .source),
         ]
         #expect(DailyCatchPuzzle.teaser(source: source) == "First line\nSecond line\nThird line")
+        // In a run the text stays as written, only without blank lines.
+        #expect(DailyCatchPuzzle.sourceText(source) == "First line\nSecond line  Third line")
         #expect(DailyCatchPuzzle.hallucination(item).teaser == DailyCatchPuzzle.teaser(source: payload.source))
 
         // Every item in the pool: as many lines as the source has.

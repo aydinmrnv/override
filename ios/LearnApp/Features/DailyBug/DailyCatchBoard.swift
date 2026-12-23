@@ -3,19 +3,35 @@ import Models
 import SwiftUI
 
 /// The puzzle content of a Daily Catch run (docs/19-screens.md, S35): the claims to tap
-/// (Spot the Hallucination, Find mode) or the three prompts (Pick the Better Prompt). Tapping
-/// submits; there is no Check button.
+/// (Spot the Hallucination, Find mode) or the three prompts (Pick the Better Prompt). What they
+/// are judged by is on the dark stage above them. Tapping submits; there is no Check button.
 struct DailyCatchBoard: View {
     let puzzle: DailyCatchPuzzle
     let round: DailyCatchRound
     let onTap: (String) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            switch puzzle {
-            case .hallucination(let item): hallucination(item.payload)
-            case .prompt(let item): prompt(item.payload)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                switch puzzle {
+                case .hallucination(let item): hallucinationStage(item.payload)
+                case .prompt(let item): promptStage(item.payload)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.screen)
+            .padding(.top, Spacing.xs)
+            .padding(.bottom, Spacing.md)
+            .stageArea()
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                triesLeft
+                switch puzzle {
+                case .hallucination(let item): claims(item.payload)
+                case .prompt(let item): prompts(item.payload)
+                }
+            }
+            .padding(.horizontal, Spacing.screen)
+            .padding(.vertical, Spacing.sm)
         }
     }
 
@@ -24,16 +40,18 @@ struct DailyCatchBoard: View {
     private var isOver: Bool { round.outcome != .playing }
 
     @ViewBuilder
-    private func hallucination(_ payload: SpotHallucinationPayload) -> some View {
+    private func hallucinationStage(_ payload: SpotHallucinationPayload) -> some View {
         Text("Tap what the AI made up.")
             .font(LearnFont.prompt)
             .foregroundStyle(LearnColor.textPrimary)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
         TextPanel(kind: .prompt, text: payload.task, title: Text("You asked"))
-        TextPanel(kind: .source, text: payload.source.joinedText)
-        triesLeft
-        // The same badge and dashed outline as in lessons: all the claims came from the AI.
+        TextPanel(kind: .source, text: DailyCatchPuzzle.sourceText(payload.source))
+    }
+
+    /// The same badge and dashed outline as in lessons: all the claims came from the AI.
+    private func claims(_ payload: SpotHallucinationPayload) -> some View {
         AIOutputCard(.text) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 ForEach(payload.answer) { claim in
@@ -45,7 +63,7 @@ struct DailyCatchBoard: View {
     }
 
     @ViewBuilder
-    private func prompt(_ payload: PickBetterPromptPayload) -> some View {
+    private func promptStage(_ payload: PickBetterPromptPayload) -> some View {
         Text("Pick the prompt that wins.")
             .font(LearnFont.prompt)
             .foregroundStyle(LearnColor.textPrimary)
@@ -61,7 +79,9 @@ struct DailyCatchBoard: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
-        triesLeft
+    }
+
+    private func prompts(_ payload: PickBetterPromptPayload) -> some View {
         ForEach(Array(payload.options.enumerated()), id: \.offset) { index, option in
             OptionCard(option, marker: Self.markers.indices.contains(index) ? Self.markers[index] : nil, status: status(of: String(index))) {
                 onTap(String(index))
@@ -92,7 +112,6 @@ struct DailyCatchBoard: View {
             puzzle: .hallucination(PromptingPreviewData.spotHallucination),
             round: DailyCatchRound(kind: .hallucination, answers: Set(PromptingPreviewData.spotHallucination.payload.hallucinationSpanIds))
         ) { _ in }
-        .padding(Spacing.screen)
     }
     .background(LearnColor.background)
 }
@@ -103,7 +122,6 @@ struct DailyCatchBoard: View {
             puzzle: .prompt(PromptingPreviewData.pickBetterPrompt),
             round: DailyCatchRound(kind: .prompt, answers: ["0"])
         ) { _ in }
-        .padding(Spacing.screen)
     }
     .background(LearnColor.background)
     .preferredColorScheme(.dark)
