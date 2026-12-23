@@ -45,26 +45,6 @@ struct FactList: View {
     }
 }
 
-/// Trace mode: how many stops are tapped, and a way to take the last one back.
-struct TraceBar: View {
-    let count: Int
-    let total: Int
-    let onUndo: () -> Void
-
-    var body: some View {
-        HStack {
-            Text("Stop \(count) of \(total)")
-                .font(LearnFont.callout)
-                .foregroundStyle(LearnColor.textSecondary)
-                .monospacedDigit()
-            Spacer()
-            Button("Undo", action: onUndo)
-                .buttonStyle(.learnText(alignment: .trailing))
-                .disabled(count == 0)
-        }
-    }
-}
-
 extension SystemDesignPayload {
     /// What stands at a stop: the part the learner put there, or the box itself. An empty place
     /// is named after its job, which reads badly as the one who answers.

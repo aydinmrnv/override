@@ -179,6 +179,14 @@ final class AccessibilityAuditTests: XCTestCase {
         audit(app, screen: "Lesson first step, \(size)")
     }
 
+    private func box(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    }
+
+    private func text(_ part: String, in app: XCUIApplication) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+    }
+
     /// Audits the hands-on exercises, plays the System Design run, and keeps a screenshot of
     /// each screen in the test results (CI uploads them, so a change can be looked at).
     private func runHandsOn(largestText: Bool) {
@@ -214,19 +222,16 @@ final class AccessibilityAuditTests: XCTestCase {
                 keepScreenshot(app, name: "build-failed-run")
             }
             if name == "trace", !largestText {
-                // Issue #278: the whole 44pt area of a text button takes taps, not just its words.
-                app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Browser")).firstMatch.tap()
-                let undo = app.buttons["Undo"]
-                XCTAssertTrue(undo.isEnabled)
-                // The frame comes back with a rounding error, such as 43.99999999999994.
-                XCTAssertGreaterThanOrEqual(undo.frame.height, 44 - 0.001)
-                undo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
-                XCTAssertTrue(undo.wait(for: \.isEnabled, toEqual: false, timeout: 5), "A tap at the edge of Undo did nothing")
-                for box in ["Browser", "Database", "API"] {
-                    app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", box)).firstMatch.tap()
-                }
-                app.buttons["Check"].tap()
-                XCTAssertTrue(app.buttons["Skip"].waitForNonExistence(timeout: 15))
+                // The browser is where the request starts. The database has no arrow to it.
+                box("Database", in: app).tap()
+                XCTAssertTrue(app.staticTexts["There is no arrow between Browser and Database."].waitForExistence(timeout: 5))
+                keepScreenshot(app, name: "trace-miss")
+                box("API", in: app).tap()
+                XCTAssertTrue(text("Checks the user and the price", in: app).waitForExistence(timeout: 5))
+                keepScreenshot(app, name: "trace-stop-2")
+                box("Database", in: app).tap()
+                XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 10))
+                sleep(2)
                 keepScreenshot(app, name: "trace-wrong")
             }
             if name == "pack" {

@@ -13,7 +13,8 @@ public func grade(_ item: SystemDesign, placements: [String: String]) -> AnswerR
     return AnswerResult(item, isCorrect: isCorrect, correctAnswer: .text(systemDesignAnswer(p)))
 }
 
-/// System Design, trace mode: the boxes tapped in exactly the order the request visits them.
+/// System Design, trace mode: the first pick at every stop is where the request really goes.
+/// - Parameter trace: the given first stop, then the first pick at each later one.
 public func grade(_ item: SystemDesign, trace: [String]) -> AnswerResult {
     let p = item.payload
     let answer = (p.path ?? []).map(\.node)

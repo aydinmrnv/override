@@ -140,6 +140,7 @@ struct SystemDiagram: View {
     private func boxView(_ node: SystemDesignPayload.Node) -> some View {
         let state = box(node)
         let label = DiagramBoxLabel(state: state)
+            .shake(whenWrong: state.status == .incorrect)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: spoken(node, state)))
             .accessibilityAddTraits(state.status == .selected ? .isSelected : [])

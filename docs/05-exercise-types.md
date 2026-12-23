@@ -92,9 +92,9 @@ Added 2026-12-21 at Aydin's request: lessons should be played, not read. Each on
 ### System Design
 One architecture diagram (3 to 9 boxes joined by arrows) with three ways to play it:
 - **Build:** drag or tap parts (cache, queue, load balancer) into the empty slots, then tap "Run it". A request travels through the design stop by stop. With a wrong part, it stops there and says what goes wrong ("A queue is for work that can wait. The shopper is waiting now.").
-- **Trace:** tap the boxes in the order a request visits them. The real path plays back either way.
+- **Trace:** follow a request. It stands at the first box, and the learner taps where it goes next, one stop at a time. A right tap moves it there and shows what happens. A wrong tap shakes and says why, and they try again. There is no Check button.
 - **Find:** tap the box that answers the question: the bottleneck, the single point of failure, the box that leaks a secret.
-- **Grading:** every slot holds an accepted part (build), exact order (trace), exact boxes (find). Each part exists once, and at least one is left over.
+- **Grading:** every slot holds an accepted part (build), the right first pick at every stop (trace), exact boxes (find). Each part exists once, and at least one is left over.
 - **Accessibility:** everything works by tapping, dragging is optional. VoiceOver reads each box with what it connects to, and each stop of the run is announced. Rows stack at accessibility text sizes. With Reduce Motion the request jumps between boxes instead of gliding.
 
 ### Pack the Context
