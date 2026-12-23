@@ -45,6 +45,18 @@ describe("LinkChecker", () => {
     expect(missing.calls).toHaveLength(1);
   });
 
+  it("tries again when a site says too many requests, and fails if it keeps saying so", async () => {
+    let tries = 0;
+    const busy = fakeFetch(() => (++tries < 3 ? 429 : 200));
+    expect((await new LinkChecker({ fetchImpl: busy.impl, retryDelayMs: 0 }).check(["https://busy.test"])).status).toBe("pass");
+    expect(busy.calls).toHaveLength(3);
+
+    const always = fakeFetch(() => 429);
+    const r = await new LinkChecker({ fetchImpl: always.impl, retryDelayMs: 0 }).check(["https://busy.test"]);
+    expect(r).toMatchObject({ status: "fail", message: "https://busy.test returned HTTP 429" });
+    expect(always.calls).toHaveLength(3);
+  });
+
   it("treats other 2xx codes as failures (must be exactly 200)", async () => {
     const { impl } = fakeFetch(() => 204);
     expect((await new LinkChecker({ fetchImpl: impl }).check(["https://a.test"])).status).toBe("fail");

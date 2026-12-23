@@ -26,6 +26,10 @@ const RULES = [
   // The blue header of Learn: white text on it, and its color as text on the white button.
   [["textOnHero"], ["hero"], TEXT],
   [["heroMark"], ["hero"], GRAPHIC],
+  // Pictures on the dark stage. They use the dark values of the text tokens in both modes
+  // (`onStage()`), and the stage tokens are the same in both.
+  [["stage"], ["stageMark"], TEXT],
+  [["stageMark"], ["stage", "stagePanel"], GRAPHIC],
   [["celebration"], ["background", "surface", "surfaceElevated"], GRAPHIC],
 ];
 

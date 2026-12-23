@@ -36,4 +36,14 @@ public enum SoftBreaks {
         }
         return result
     }
+
+    /// The same, but only inside words longer than `length`. A short name such as "shop.com" fits
+    /// on a line at every text size, so it stays whole and plain.
+    public static func adding(to text: String, inWordsLongerThan length: Int) -> String {
+        text.split(omittingEmptySubsequences: false, whereSeparator: \.isWhitespace).reduce(into: "") { result, word in
+            result += word.count > length ? adding(to: String(word)) : String(word)
+            // The space or line break that ended the word.
+            if word.endIndex < text.endIndex { result.append(text[word.endIndex]) }
+        }
+    }
 }

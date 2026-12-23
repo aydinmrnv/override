@@ -7,6 +7,8 @@ struct TeachVisualView: View {
     let visual: TeachStep.Visual
     var language: CodeLanguage = .plainText
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         switch visual {
         case .code(let lines, let highlighted):
@@ -15,7 +17,13 @@ struct TeachVisualView: View {
             // A table without a name compares things in words, so it isn't set in code type.
             DataTableView(table: table, highlighted: Set(highlighted), isCode: table.name != nil)
         case .flow(let flow):
-            TeachFlowView(flow: flow)
+            // In a list at accessibility text sizes, where a ring has no room for the words.
+            if flow.loop == true, !dynamicTypeSize.isAccessibilitySize {
+                TeachRingView(items: flow.items, active: flow.active)
+                    .stageCard()
+            } else {
+                TeachFlowView(flow: flow)
+            }
         case .note(let note):
             TextPanel(kind: .prompt, text: note.text, title: Text(verbatim: note.label))
         case .diagram(let diagram):
@@ -24,6 +32,12 @@ struct TeachVisualView: View {
             TeachSequenceView(sequence: sequence)
         case .chart(let chart, let highlighted):
             TeachChartView(chart: chart, highlighted: Set(highlighted))
+        case .scene(let scene):
+            TeachSceneView(scene: scene)
+                .stageCard()
+        case .map(let map):
+            TeachMapView(map: map)
+                .stageCard()
         }
     }
 }
