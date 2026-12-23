@@ -338,8 +338,9 @@ final class AccessibilityAuditTests: XCTestCase {
         app.terminate()
     }
 
-    /// Quitting after an answer asks first, with both choices on screen.
-    private func runQuitAlert(largestText: Bool) {
+    /// Quitting after an answer asks first, with both choices on screen. Swiping the question away
+    /// keeps the lesson, like "Keep going".
+    private func runQuitQuestion(largestText: Bool) {
         let app = launch(["-UITestExercise", "find"], largestText: largestText)
         let box = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Database")).firstMatch
         XCTAssertTrue(box.waitForExistence(timeout: 10))
@@ -347,11 +348,27 @@ final class AccessibilityAuditTests: XCTestCase {
         app.buttons["Check"].tap()
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
         app.buttons["Quit lesson"].tap()
-        XCTAssertTrue(app.alerts.buttons["Keep going"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.alerts.buttons["Quit"].exists)
-        keepScreenshot(app, name: "quit-alert-\(largestText ? "largest" : "default")")
-        app.alerts.buttons["Keep going"].tap()
-        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        let keepGoing = app.buttons["Keep going"]
+        let quit = app.buttons["Quit"]
+        XCTAssertTrue(keepGoing.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertTrue(keepGoing.isHittable && quit.isHittable)
+        let size = largestText ? "largest" : "default"
+        keepScreenshot(app, name: "quit-question-\(size)")
+        // At default text the sheet is as tall as its content. iOS draws that at 96% of its size,
+        // which the audit reports as clipped text, and this sheet cannot be pulled up.
+        if largestText { audit(app, screen: "Quit question, \(size) text") }
+        keepGoing.tap()
+        XCTAssertTrue(quit.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Continue"].isHittable)
+
+        app.buttons["Quit lesson"].tap()
+        XCTAssertTrue(quit.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        let title = app.staticTexts["Quit this lesson?"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        title.press(forDuration: 0.05, thenDragTo: title.withOffset(CGVector(dx: 0, dy: 400)))
+        XCTAssertTrue(quit.waitForNonExistence(timeout: 5), "Swiping the question down did not close it")
+        XCTAssertTrue(app.buttons["Continue"].isHittable)
         app.terminate()
     }
 
@@ -472,12 +489,12 @@ final class AccessibilityAuditTests: XCTestCase {
         runTeachCard(largestText: true)
     }
 
-    func testQuitAlertDefaultTextSize() {
-        runQuitAlert(largestText: false)
+    func testQuitQuestionDefaultTextSize() {
+        runQuitQuestion(largestText: false)
     }
 
-    func testQuitAlertLargestTextSize() {
-        runQuitAlert(largestText: true)
+    func testQuitQuestionLargestTextSize() {
+        runQuitQuestion(largestText: true)
     }
 
     func testResultBannerDefaultTextSize() {
