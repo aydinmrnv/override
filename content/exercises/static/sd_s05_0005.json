@@ -16,19 +16,16 @@
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
     }
   ],
-  "explanation": "The browser only keeps the id. The server has to look up on every click who it belongs to.",
+  "explanation": "The id is random, so it says nothing about the customer. The server has to look it up in the sessions.",
   "payload": {
-    "mode": "trace",
-    "prompt": "A customer logs in and then opens their orders. Tap the boxes in order, starting with the browser, until the server knows again who is asking.",
-    "facts": [
-      "The server saves the session before it answers",
-      "The next click goes through the same boxes"
-    ],
+    "mode": "find",
+    "prompt": "A logged-in customer opens their orders. Their browser sends only the id a3fWa. Tap the part that knows whose id that is.",
     "nodes": [
       {
         "id": "b",
         "kind": "client",
-        "label": "Browser"
+        "label": "Browser",
+        "detail": "id=a3fWa"
       },
       {
         "id": "s",
@@ -62,35 +59,8 @@
         "to": "db"
       }
     ],
-    "path": [
-      {
-        "node": "b",
-        "note": "Sends the email and password"
-      },
-      {
-        "node": "s",
-        "note": "Checks if the password is right"
-      },
-      {
-        "node": "db",
-        "note": "Saves the session with the id a3fWa"
-      },
-      {
-        "node": "s",
-        "note": "Sends back a cookie with the id a3fWa"
-      },
-      {
-        "node": "b",
-        "note": "Asks for the orders and sends the cookie"
-      },
-      {
-        "node": "s",
-        "note": "Reads the id in the cookie"
-      },
-      {
-        "node": "db",
-        "note": "Finds the session and who it belongs to"
-      }
+    "answerNodeIds": [
+      "db"
     ]
   }
 }
