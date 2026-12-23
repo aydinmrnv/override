@@ -10,6 +10,12 @@ import SwiftUI
 struct OnboardingScaffold<Content: View, Footer: View, Secondary: View>: View {
     /// Nil hides the progress bar (the plan page in Profile).
     let progress: Double?
+    /// Space between the content's parts.
+    var spacing: CGFloat = Spacing.md
+    /// Makes the footer look like a result banner, in this color.
+    var footerTint: Color?
+    /// Scrolled into view when it is set, and again when the footer grows.
+    var scrollTarget: OnboardingScrollTarget?
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
     @ViewBuilder let secondary: Secondary
@@ -17,9 +23,29 @@ struct OnboardingScaffold<Content: View, Footer: View, Secondary: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.onboardingProgressStart) private var progressStart
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
+        ScrollViewReader { proxy in
+            scaffold
+                .onChange(of: scrollTarget) { reveal(proxy) }
+                // The footer takes space from the bottom, so what was in view may be under it now.
+                .onScrollGeometryChange(for: CGFloat.self) { $0.contentInsets.bottom } action: { old, new in
+                    if new > old { reveal(proxy) }
+                }
+        }
+    }
+
+    private func reveal(_ proxy: ScrollViewProxy) {
+        guard let scrollTarget else { return }
+        withAnimation(reduceMotion ? nil : .spring(duration: Motion.quick)) {
+            proxy.scrollTo(scrollTarget.id, anchor: scrollTarget.anchor)
+        }
+    }
+
+    private var scaffold: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.md) {
+            VStack(alignment: .leading, spacing: spacing) {
                 content
                 if dynamicTypeSize.isAccessibilitySize { secondary }
             }
@@ -51,15 +77,31 @@ struct OnboardingScaffold<Content: View, Footer: View, Secondary: View>: View {
             }
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.sm)
-                .background(LearnColor.background)
+                .resultBannerSurface(tint: footerTint)
         }
     }
 }
 
 extension OnboardingScaffold where Secondary == EmptyView {
-    init(progress: Double?, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
-        self.init(progress: progress, content: content, footer: footer, secondary: { EmptyView() })
+    init(
+        progress: Double?,
+        spacing: CGFloat = Spacing.md,
+        footerTint: Color? = nil,
+        scrollTarget: OnboardingScrollTarget? = nil,
+        @ViewBuilder content: () -> Content,
+        @ViewBuilder footer: () -> Footer
+    ) {
+        self.init(
+            progress: progress, spacing: spacing, footerTint: footerTint, scrollTarget: scrollTarget,
+            content: content, footer: footer, secondary: { EmptyView() }
+        )
     }
+}
+
+/// A part of an onboarding step to scroll to. Without an anchor it scrolls only as far as needed.
+struct OnboardingScrollTarget: Equatable {
+    let id: String
+    var anchor: UnitPoint?
 }
 
 /// The thin bar at the top of each onboarding step, on the back button's row. It opens at the

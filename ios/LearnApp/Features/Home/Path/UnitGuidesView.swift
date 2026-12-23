@@ -26,7 +26,9 @@ struct UnitGuidesView: View {
                 } footer: {
                     Text("This unit is built on these guides. Read them any time to go deeper.")
                 }
+                .listRowBackground(LearnColor.surface)
             }
+            .scrollContentBackground(.hidden)
             .navigationTitle(Text("Guides"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
