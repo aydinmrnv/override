@@ -51,7 +51,7 @@ final class OnboardingUITests: XCTestCase {
         // Let the result finish sliding in.
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot(app, name: "onboarding-puzzle-wrong-\(suffix)")
-        XCTAssertTrue(wrongTitle.isHittable, "The result is not in view")
+        XCTAssertTrue(isInReach(app, wrongTitle), "The result is not in view")
         if !largestText {
             XCTAssertLessThanOrEqual(madeUp.frame.maxY, wrongTitle.frame.minY, "The result covers the made-up claim")
             XCTAssertGreaterThan(madeUp.frame.minY, app.navigationBars.firstMatch.frame.maxY)
@@ -63,7 +63,11 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(scrollAndTap(app, madeUp))
         app.buttons["Check"].tap()
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        let rightTitle = app.staticTexts["Nice. You caught it."]
+        XCTAssertTrue(rightTitle.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
         keepScreenshot(app, name: "onboarding-puzzle-correct-\(suffix)")
+        XCTAssertTrue(isInReach(app, rightTitle), "The result is not in view")
         app.swipeUp()
         keepScreenshot(app, name: "onboarding-puzzle-correct-scrolled-\(suffix)")
         app.buttons["Continue"].tap()
@@ -90,7 +94,7 @@ final class OnboardingUITests: XCTestCase {
     /// footer, so the middle of the element must also be above the footer's button.
     private func isInReach(_ app: XCUIApplication, _ element: XCUIElement) -> Bool {
         guard element.isHittable else { return false }
-        let footer = app.buttons.matching(NSPredicate(format: "label IN {'Check', 'Continue'}")).firstMatch
+        let footer = app.buttons.matching(NSPredicate(format: "label IN {'Check', 'Try again', 'Continue'}")).firstMatch
         return !footer.exists || element.frame.midY < footer.frame.minY
     }
 
@@ -113,29 +117,13 @@ final class OnboardingUITests: XCTestCase {
         runOnboarding(largestText: true)
     }
 
-    /// Waits (5 seconds at most) until `element` has the same place twice in a row.
-    private func waitUntilStill(_ element: XCUIElement) {
-        var last = element.frame
-        for _ in 0..<10 {
-            Thread.sleep(forTimeInterval: 0.5)
-            let frame = element.frame
-            if frame == last { return }
-            last = frame
-        }
-    }
-
-    /// The first lesson's card opens on its own when onboarding ends, and only once (S7).
-    func testFirstLessonCardOpensAfterOnboarding() {
+    /// After onboarding, one tap on the header starts the first lesson (S7).
+    func testFirstLessonStartsWithOneTapAfterOnboarding() {
         let app = launch(["-UITestFinishOnboarding"], largestText: false)
-        let start = app.buttons["Start"]
+        let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start lesson 1'")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 10))
-        // The card counts as there while it still opens, and a tap beside it is then ignored.
-        waitUntilStill(start)
         keepScreenshot(app, name: "path-after-onboarding")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
-        XCTAssertTrue(start.waitForNonExistence(timeout: 5))
-        app.tabBars.buttons["Daily"].tap()
-        app.tabBars.buttons["Learn"].tap()
-        XCTAssertFalse(start.waitForExistence(timeout: 3))
+        start.tap()
+        XCTAssertTrue(app.buttons["Quit lesson"].waitForExistence(timeout: 5))
     }
 }

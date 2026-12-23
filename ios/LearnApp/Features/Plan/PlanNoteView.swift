@@ -93,6 +93,8 @@ struct PlanChangeList: View {
 /// One line per change, with unit and lesson titles.
 struct PlanChangeLines: View {
     let changes: PlanChanges
+    /// False for a proposal the learner has not applied: the lines then say what would change.
+    var isDone = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -110,6 +112,13 @@ struct PlanChangeLines: View {
         let library = AppContent.library
         func units(_ ids: [String]) -> [String] { ids.compactMap { library.units[$0]?.title } }
         func lessons(_ ids: [String]) -> [String] { ids.compactMap { library.lessons[$0]?.title } }
+        guard isDone else {
+            return units(changes.addUnitIds).map { Text("Add: \($0)") }
+                + units(changes.removeUnitIds).map { Text("Take out: \($0)") }
+                + units(changes.firstUnitIds).map { Text("Move up: \($0)") }
+                + lessons(changes.optionalLessonIds).map { Text("Make optional: \($0)") }
+                + lessons(changes.requiredLessonIds).map { Text("Make required: \($0)") }
+        }
         return units(changes.addUnitIds).map { Text("Added: \($0)") }
             + units(changes.removeUnitIds).map { Text("Taken out: \($0)") }
             + units(changes.firstUnitIds).map { Text("Moved up: \($0)") }

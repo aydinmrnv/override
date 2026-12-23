@@ -229,7 +229,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - Skip this step for users who are already paid (restored via sign in).
 
 ### S7. Land on the path
-- `RootView` switches to tabs, Learn selected, the first lesson node is `current` and its `LessonStartCard` opens automatically once.
+- `RootView` switches to tabs, Learn selected, with "Start lesson 1" in the header. No card opens on its own: the button is already there.
 - **Analytics:** `onboarding_complete` (duration_s).
 
 ---
@@ -237,18 +237,20 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 ## Learn tab
 
 ### S8. Path (home)
-- **View:** `HomeView` (existing, Learn tab root). Subviews: `PathUnitHeader`, `PathNode`, `StreakStatusCard`, `PathStatsBar`. Folder `Features/Home/`.
+- **View:** `HomeView` (existing, Learn tab root). Subviews: `PathHero`, `PathUnitHeader`, `PathNodeView`, `StreakStatusCard`, `PathStatsBar`. Folder `Features/Home/`.
 - **Purpose:** show where you are and the next thing to do.
 - **Entry:** Learn tab, end of onboarding, closing any lesson, `learn://path`.
 - **Layout:**
   1. Stats bar (streak, {Sparks}, hearts), see 1.2.
   2. `OfflineBanner` (when offline).
   3. `StreakStatusCard` (only when relevant, dismissible): streak lost or freeze used (copy below).
-  4. Daily goal strip: "Today: 1 of 2 lessons" with a small progress ring. Done: "Goal done. Streak safe."
-  5. Scrolling path. For each unit:
-     - `PathUnitHeader`: "Unit {n}", unit title, one-line description, progress ("4 of 8 lessons" and a thin bar, with a check mark when done), and a "Guides" button that opens `UnitGuidesView`: a sheet listing the unit's `basedOn` guides, each opening in Safari.
-     - Lesson nodes in a gentle zigzag, then the checkpoint node, then the boss node.
-  6. Early access units at the end (see states).
+  4. The daily goal is the navigation bar's title: "Today: 1 of 2 lessons", then "Goal done. Streak safe." (At accessibility text sizes it is also written out at the top of the page.)
+  5. `PathHero`, the blue header: "Unit {n}", the unit's title in the wide display type, a "Guides" button that opens `UnitGuidesView` (a sheet listing the unit's `basedOn` guides, each opening in Safari), and `ProgressRing` with one part per lesson. The ring is left out at accessibility text sizes, and when the title's longest word would break beside it. Below it one white button starts the next lesson at once: "Start lesson 2" over the lesson's title. When a checkpoint is next, the button opens its card (S30).
+  6. The list, under the header:
+     - The current unit's lessons, then its checkpoint and boss level, joined by a line. The unit has no header of its own, because `PathHero` is it.
+     - Each unit after it: `PathUnitHeader` ("Unit {n}", title, a small ring or a check mark, "Guides"), then its nodes.
+     - "Earlier units": the plan's units before the current one, folded, each with "Show lessons". So the next lesson is always at the top and the path never has to scroll to it.
+  7. Early access units at the end (see states).
 - **With a plan** (`04-curriculum.md`, Tailored plans), the plan's units come first, in plan order. Everything else follows under the heading "More to learn", grouped by topic:
   - `PathUnitHeader` has a "Show lessons" button there, and the unit's nodes show only after a tap. So a pool of hundreds of lessons stays short to scroll.
   - Each of these units is open: its first unfinished lesson can start at any time.
@@ -257,29 +259,27 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 
 | State | Look | Tap |
 |---|---|---|
-| Locked | Muted, lock glyph | Small popover "Finish the lesson before this one." |
-| Current | Accent, larger, pulsing ring (static under Reduce Motion) | `LessonStartCard` with Start |
-| Complete | Check glyph | `LessonStartCard` with Replay (half XP) |
-| Optional (a lesson the plan lets the learner skip) | Play glyph in the normal size, "Optional" under the title. Never current, never holds up the next lesson, and counts in the unit's progress only when done | `LessonStartCard` with "Optional. Your plan works without it." and Start |
-| Checkpoint | Flag glyph. Tappable even when locked (test out) | `CheckpointIntroView` |
-| Boss | Distinct shape, crown-free (use a "flag.checkered" style glyph), lock for free | `BossIntroView` |
+| Locked | Empty gray ring | Small popover "Finish the lesson before this one." |
+| Current | The ring with a dot from the app icon, breathing (static under Reduce Motion) | `LessonStartCard` with Start |
+| Complete | Blue circle with a check mark | `LessonStartCard` with Replay (half XP) |
+| Optional (a lesson the plan lets the learner skip) | Empty blue ring, "Optional". Never current, never holds up the next lesson, and counts in the unit's progress only when done | `LessonStartCard` with "Optional. Your plan works without it." and Start |
+| Checkpoint | Tile with a flag. Tappable even when locked: "Test out" | `CheckpointIntroView` |
+| Boss | Tile with a checkered flag, "Optional" | `BossIntroView` |
 | Early access (paid) | Normal states + "Early access" tag on the unit header | As normal |
 | Early access (free) | Locked with "Free on {date}" on the unit header | `PaywallView` (trigger `early_access`) |
 | Not downloaded | Cloud glyph on the unit header | Tap a node: download with progress on the node, then open |
 
 - **States:**
-  - First time: auto-scroll to the current node; `LessonStartCard` opens once (S7).
-  - Returning: scroll to the current node on appear, not on every tab switch. The first two nodes of the path scroll only as far as needed.
   - Offline + unit not downloaded: tapping shows "Connect to download this unit." on the node popover.
   - Pack download failed: unit header shows "Couldn't download. Tap to retry."
   - 0 hearts (free): nodes stay tappable; Start opens `OutOfHeartsSheet` instead of the lesson. Replay is always allowed.
   - Everything complete: last node is followed by "You've finished every unit. New ones land soon." (`PlaceholderContent`).
-- **After a lesson:** the path stays as the learner left it until the lesson has closed. Then the finished node fills in with a check mark and one ring spreads from it, the unit's count and bar move up, the next node opens, and the path scrolls to it. Under Reduce Motion it all changes at once. Quitting a lesson changes nothing.
+- **After a lesson:** the path stays as the learner left it until the lesson has closed. Then the finished node fills in with a check mark and one ring spreads from it, the unit's ring moves on, the next node opens, and the path goes back to the top, where the next lesson starts. Under Reduce Motion it all changes at once. Quitting a lesson changes nothing.
 - **`StreakStatusCard` copy:**
   - Freeze used: "A streak freeze saved your {streak} day streak."
   - Streak lost: "Your streak reset. Start a new one today." Button "Start a lesson" (opens current node).
 - **Analytics:** `streak_lost` (when the lost card first shows), `streak_freeze_used` (when the freeze card first shows). Node taps are not tracked.
-- **A11y:** each node is a button: "Lesson 3, Reading a diff, complete. Replay." / "Lesson 4, Undo, current." / "Checkpoint, Unit 6, locked. Double tap to test out." Unit headers are headers (rotor navigation by unit). The zigzag is visual only; reading order is top to bottom.
+- **A11y:** each node is a button: "Lesson 3, Reading a diff, complete. Replay." / "Lesson 4, Undo, current." / "Checkpoint, Unit 6, locked. Double tap to test out." Unit headers are headers (rotor navigation by unit).
 
 ### S9. Lesson start card
 - **View:** `LessonStartCard` (popover from a node, below it for a unit's first node so the unit header stays readable, after scrolling the node up when there is no room; a sheet at accessibility text sizes).
@@ -546,7 +546,7 @@ Every live exercise has a pre-generated, verified **fallback** that ships in the
   1. Title: "Lesson complete" (boss: "Boss level beaten"; unit: "Unit {n} complete"). `CelebrationBurst` plays behind the seal, the seal and the streak flame bounce once, and the stats come in one after another (none of it moves under Reduce Motion).
   2. Stats: XP earned across the full width (ticks up, includes bonuses with labels "+10 lesson", "+10 perfect" on one line), then accuracy ("92%"), time ("4:12"), and hearts left (when tracked) as tiles of equal height in one row. At accessibility text sizes each is a compact row.
   3. Streak row (only if this lesson met today's goal for the first time): flame animates from {old} to {new}, "Streak: {streak} days".
-  4. Daily goal strip, the same as Home (S8): "Today: 1 of 2 lessons", or a check mark and "Goal done. Streak safe." The ring fills from the old count to the new one (no motion under Reduce Motion).
+  4. Daily goal strip, with the same words as Learn (S8): "Today: 1 of 2 lessons", or a check mark and "Goal done. Streak safe." The ring fills from the old count to the new one (no motion under Reduce Motion).
   5. Unit complete only: "+10 {Sparks}" chip. *(not built: the server does not grant `unit_complete` Sparks yet, see `decisions/open/2026-12-22-unit-complete.md`)*
   6. AI reaction line with `AIBadge`: perfect "I couldn't sneak a single thing past you."; good "You caught most of my mistakes. I'll try harder."; rough "Tough one. Replays are half XP and free of hearts."
   7. `PrimaryButton` "Continue".
@@ -678,7 +678,7 @@ Folder `Features/Profile/`.
 
 ### S39c. Plan chat
 - **View:** `PlanChatView` (push). From "Your plan" in Profile.
-- **Layout:** one line that says nothing changes before Apply, the messages, a text field (300 characters) and "Send". An answer is an `AIOutputCard` with the AI's sentence or two, then the changes in the app's own words, then "Apply". Applied: "Applied to your plan". Only the newest proposal can be applied.
+- **Layout:** one line that says nothing changes before Apply, the messages, a text field (300 characters) and "Send". An answer is an `AIOutputCard` with the AI's sentence or two, then the changes in the app's own words ("Add: ...", "Move up: ..."), then "Apply". Applied: the lines say "Added: ...", with "Applied to your plan". Only the newest proposal can be applied; an older one says "Not applied". The lines come from the change lists, never from the AI's sentence, which can name a wrong unit or sound as if the change was made.
 - **States:** waiting: progress row, field locked. Daily limit: "That's all the AI answers for now. You can still edit the plan yourself." Failed or offline: "The AI didn't answer. Your plan is unchanged, and you can try again.", and the message stays in the field.
 - **Data:** `POST /ai/plan` in `chat` mode with up to 6 earlier messages. Leaving the screen clears the chat, and nothing of it is stored or logged.
 

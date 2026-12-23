@@ -34,11 +34,19 @@ public enum Size {
     /// The system Sign in with Apple button at the default text size, and the tallest it grows.
     public static let appleButtonHeight: CGFloat = 50
     public static let appleButtonMaxHeight: CGFloat = 100
-    /// A lesson node on the path, and the larger current node.
-    public static let pathNode: CGFloat = 64
-    public static let pathNodeCurrent: CGFloat = 80
-    /// The largest either grows to at large text sizes.
-    public static let pathNodeMax: CGFloat = 96
+    /// The mark of a lesson on the path, and the largest it grows to at large text sizes.
+    public static let pathNode: CGFloat = 34
+    public static let pathNodeMax: CGFloat = 60
+    /// Thickness of a path mark's ring, and of the line between two marks.
+    public static let pathRing: CGFloat = 4
+    public static let pathLine: CGFloat = 3
+    /// The unit's progress ring on Learn, and a small one in a unit's header.
+    public static let unitRing: CGFloat = 116
+    public static let unitRingLine: CGFloat = 13
+    public static let smallRing: CGFloat = 36
+    public static let smallRingLine: CGFloat = 5
+    /// How far the blue header of Learn reaches above the screen, for pulling down.
+    public static let heroOverscroll: CGFloat = 1000
     /// Width of a popover card, such as the lesson start card. Fits the smallest iPhone.
     public static let popoverWidth: CGFloat = 280
     /// The space a popover on the path needs below its node, at the default text size.
@@ -50,6 +58,10 @@ public enum Size {
 /// Opacity tokens.
 public enum Opacity {
     public static let disabled: Double = 0.4
+    /// The unfinished part of a progress ring.
+    public static let track: Double = 0.3
+    /// A quiet tile behind a symbol.
+    public static let tint: Double = 0.15
     public static let pressed: Double = 0.85
 }
 

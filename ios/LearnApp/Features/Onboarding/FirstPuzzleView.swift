@@ -49,7 +49,7 @@ struct FirstPuzzleView: View {
         } footer: {
             footer
         }
-        .animation(reduceMotion ? .easeInOut(duration: Motion.quick) : .spring(duration: Motion.quick * 2), value: session.result)
+        .animation(resultAnimation, value: session.result)
         .haptic(.selection, trigger: session.selection)
         .haptic(session.solved ? .success : .error, trigger: session.checks)
         .onChange(of: session.checks) { announceResult() }
@@ -57,6 +57,13 @@ struct FirstPuzzleView: View {
 
     /// At accessibility text sizes the result is too tall to pin, so it scrolls with the claims.
     private var resultScrolls: Bool { dynamicTypeSize.isAccessibilitySize }
+
+    /// None where the result scrolls: the claims above it change height, and the scroll to it would
+    /// aim at where it is while they still move, which leaves it out of view.
+    private var resultAnimation: Animation? {
+        if resultScrolls { return nil }
+        return reduceMotion ? .easeInOut(duration: Motion.quick) : .spring(duration: Motion.quick * 2)
+    }
 
     private var resultTint: Color? {
         session.result.map { FirstPuzzleResultPanel.tint(isCorrect: $0.isCorrect) }

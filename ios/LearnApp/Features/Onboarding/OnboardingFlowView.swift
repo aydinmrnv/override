@@ -142,7 +142,7 @@ struct OnboardingFlowView: View {
         }
         if flow.advance(from: step) {
             analytics.track(.onboardingComplete(durationSeconds: Int(Date.now.timeIntervalSince(startedAt))))
-            store.complete(opensFirstLesson: true)
+            store.complete()
         }
     }
 

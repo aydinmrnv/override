@@ -1,8 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// The scrolling path (docs/19-screens.md, S8 item 5): each unit's header, then its nodes in
-/// a gentle zigzag. Tapping a node opens its `PathNodeCard`, in a popover or a sheet. `onOpen`
+/// The path (docs/19-screens.md, S8): the blue header with the current unit, then a list of
+/// lessons, unit by unit. Tapping a node opens its `PathNodeCard`, in a popover or a sheet. `onOpen`
 /// starts (or replays) the lesson.
 struct PathView: View {
     let model: PathModel
@@ -11,9 +11,6 @@ struct PathView: View {
     let onOpen: (PathModel.Node) -> Void
     /// A free learner tapped a node in an early access unit: open the paywall.
     var onEarlyAccess: () -> Void = {}
-    /// Opens the current node's card on its own, once: the end of onboarding (S7).
-    var opensCurrentCard = false
-    var onOpenedCurrentCard: () -> Void = {}
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -27,13 +24,15 @@ struct PathView: View {
     @State private var crampedNodeIds: Set<String> = []
 
     var body: some View {
-        // Lazy, so changing the text size only lays out the rows near the screen. The rows must be
-        // built by `PathRowView.init` itself, not by a closure here (see its comment, issue #361).
-        LazyVStack(spacing: Spacing.md) {
-            ForEach(PathRow.rows(for: model, expandedUnitIds: expandedUnitIds), content: PathRowView.init(row:))
+        VStack(spacing: 0) {
+            if model.currentUnit != nil || model.isEverythingComplete {
+                PathHero(unit: model.currentUnit, current: model.currentNode, onStart: start)
+            }
+            rows
+                .padding(.horizontal, Spacing.screen)
+                .padding(.vertical, Spacing.sm)
         }
         .environment(PathActions(popoverNodeId: $popoverNodeId, onSelect: select, onOpen: onOpen, onToggleUnit: toggle, onRoomChange: noteRoom))
-        .task { await openCurrentCard() }
         .sheet(item: $sheetNode, onDismiss: openPendingNode) { node in
             ScrollingSheetContent {
                 PathNodeCard(
@@ -46,6 +45,22 @@ struct PathView: View {
                 )
             }
         }
+    }
+
+    /// The id of the whole page, to scroll back to its top.
+    static let topId = "path-top"
+
+    private var rows: some View {
+        // Lazy, so changing the text size only lays out the rows near the screen. The rows must be
+        // built by `PathRowView.init` itself, not by a closure here (see its comment, issue #361).
+        LazyVStack(spacing: 0) {
+            ForEach(PathRow.rows(for: model, expandedUnitIds: expandedUnitIds), content: PathRowView.init(row:))
+        }
+    }
+
+    /// The header's button. A lesson starts at once; the checkpoint's card explains its rules first.
+    private func start(_ node: PathModel.Node) {
+        if case .lesson = node.kind { onOpen(node) } else { sheetNode = node }
     }
 
     private func select(_ node: PathModel.Node) {
@@ -76,19 +91,6 @@ struct PathView: View {
 
     private func toggle(_ unitId: String) {
         if expandedUnitIds.remove(unitId) == nil { expandedUnitIds.insert(unitId) }
-    }
-
-    /// Waits for the switch from onboarding and the scroll to the current node to finish, so the
-    /// card points at the node where it ends up.
-    private func openCurrentCard() async {
-        guard opensCurrentCard else { return }
-        try? await Task.sleep(for: .seconds(Motion.settle))
-        guard !Task.isCancelled else { return }
-        onOpenedCurrentCard()
-        guard popoverNodeId == nil, sheetNode == nil,
-              let current = model.units.flatMap(\.nodes).first(where: { $0.id == model.currentLessonId })
-        else { return }
-        select(current)
     }
 
     private func openPendingNode() {

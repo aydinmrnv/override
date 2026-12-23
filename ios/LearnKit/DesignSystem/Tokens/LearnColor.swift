@@ -21,6 +21,12 @@ public enum LearnColor {
     public static let accent = token("accent")
     public static let textOnAccent = token("textOnAccent")
 
+    // The blue header of Learn. The same in light and dark, except that dark is a little deeper.
+    public static let hero = token("hero")
+    public static let textOnHero = token("textOnHero")
+    /// The dot that marks where the learner is, and the flame, on `hero`. Never text.
+    public static let heroMark = token("heroMark")
+
     /// Warm highlight for streak flame and celebrations. Not for UI controls.
     public static let celebration = token("celebration")
 
