@@ -51,7 +51,7 @@ final class OnboardingUITests: XCTestCase {
         // Let the result finish sliding in.
         Thread.sleep(forTimeInterval: 1)
         keepScreenshot(app, name: "onboarding-puzzle-wrong-\(suffix)")
-        XCTAssertTrue(wrongTitle.isHittable, "The result is not in view")
+        XCTAssertTrue(isInReach(app, wrongTitle), "The result is not in view")
         if !largestText {
             XCTAssertLessThanOrEqual(madeUp.frame.maxY, wrongTitle.frame.minY, "The result covers the made-up claim")
             XCTAssertGreaterThan(madeUp.frame.minY, app.navigationBars.firstMatch.frame.maxY)
@@ -63,7 +63,11 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(scrollAndTap(app, madeUp))
         app.buttons["Check"].tap()
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        let rightTitle = app.staticTexts["Nice. You caught it."]
+        XCTAssertTrue(rightTitle.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
         keepScreenshot(app, name: "onboarding-puzzle-correct-\(suffix)")
+        XCTAssertTrue(isInReach(app, rightTitle), "The result is not in view")
         app.swipeUp()
         keepScreenshot(app, name: "onboarding-puzzle-correct-scrolled-\(suffix)")
         app.buttons["Continue"].tap()
@@ -90,7 +94,7 @@ final class OnboardingUITests: XCTestCase {
     /// footer, so the middle of the element must also be above the footer's button.
     private func isInReach(_ app: XCUIApplication, _ element: XCUIElement) -> Bool {
         guard element.isHittable else { return false }
-        let footer = app.buttons.matching(NSPredicate(format: "label IN {'Check', 'Continue'}")).firstMatch
+        let footer = app.buttons.matching(NSPredicate(format: "label IN {'Check', 'Try again', 'Continue'}")).firstMatch
         return !footer.exists || element.frame.midY < footer.frame.minY
     }
 
