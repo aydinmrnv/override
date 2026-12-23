@@ -8,6 +8,8 @@ struct ScrollingSheetContent<Content: View>: View {
     /// Full height at accessibility text sizes. iOS draws a sheet that is not full height at 96%
     /// of its size, text included, so the accessibility audit only passes at full height.
     var opensAtHalfHeight = false
+    /// Opens as tall as its content, for a short question. Full height at accessibility text sizes.
+    var fitsContent = false
     @ViewBuilder let content: Content
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -16,9 +18,12 @@ struct ScrollingSheetContent<Content: View>: View {
     /// it is open. The accessibility audit changes it, and measured the text at 96% before.
     @State private var staysAtFullHeight = false
 
+    @State private var contentHeight: CGFloat = 0
+
     private var detents: Set<PresentationDetent> {
-        let isFullHeight = !opensAtHalfHeight || dynamicTypeSize.isAccessibilitySize || staysAtFullHeight
-        return isFullHeight ? [.large] : [.medium, .large]
+        let isFullHeight = !(opensAtHalfHeight || fitsContent) || dynamicTypeSize.isAccessibilitySize || staysAtFullHeight
+        if isFullHeight { return [.large] }
+        return fitsContent && contentHeight > 0 ? [.height(contentHeight)] : [.medium, .large]
     }
 
     var body: some View {
@@ -28,6 +33,7 @@ struct ScrollingSheetContent<Content: View>: View {
                 .padding(.horizontal, Spacing.screen)
                 .padding(.top, Spacing.lg)
                 .padding(.bottom, Spacing.sm)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
         .presentationDetents(detents)

@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// A text-only button for quiet actions ("Explain differently", "Undo"). The 44pt minimum is
-/// on the label, so the whole area takes taps, not just the words.
+/// A text-only button for quiet actions ("Explain differently", "Undo"), in the error color for
+/// `Button(role: .destructive)`. The 44pt minimum is on the label, so the whole area takes taps,
+/// not just the words.
 public struct TextButtonStyle: ButtonStyle {
     private let alignment: Alignment
 
@@ -27,11 +28,16 @@ private struct TextButtonBody: View {
 
     @Environment(\.isEnabled) private var isEnabled
 
+    private var color: Color {
+        guard isEnabled else { return LearnColor.textTertiary }
+        return configuration.role == .destructive ? LearnColor.error : LearnColor.accent
+    }
+
     var body: some View {
         configuration.label
             .font(LearnFont.callout)
             .multilineTextAlignment(alignment.horizontal == .leading ? .leading : .center)
-            .foregroundStyle(isEnabled ? LearnColor.accent : LearnColor.textTertiary)
+            .foregroundStyle(color)
             .frame(minWidth: Size.minTouchTarget, minHeight: Size.minTouchTarget, alignment: alignment)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? Opacity.pressed : 1)

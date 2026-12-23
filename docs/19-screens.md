@@ -33,6 +33,7 @@ LearnApp
         │   ├── LessonRunnerView ..................... fullScreenCover (lessons, replays, checkpoints, boss levels)
         │   │   ├── LessonCompleteView / CheckpointResultView ... inside the same cover
         │   │   ├── StreakMilestoneView ............... inside the same cover
+        │   │   ├── QuitLessonSheet ................... sheet (as tall as its content)
         │   │   ├── OutOfHeartsSheet .................. sheet (medium)
         │   │   ├── OutOfSparksSheet .................. sheet (medium)
         │   │   ├── PaywallView ....................... fullScreenCover (nested)
@@ -56,9 +57,9 @@ Global: SignInPromptView (sheet, medium), share sheet (system ShareLink), Offlin
 |---|---|---|
 | Push (`NavigationLink`) | Drill-down inside a tab: Settings, Delete account, {dailyName} archive | Back button, swipe back |
 | `fullScreenCover` | Anything that takes over: lessons, {dailyName} play, paywall, onboarding | Has its own close button. Never stack two covers except paywall over a lesson. |
-| Sheet (detents) | Short decisions and info: out of hearts or Sparks, sign in prompt, glossary, streak and hearts info, Spark store, checkpoint and boss intros | Drag indicator visible, swipe to dismiss allowed |
+| Sheet (detents) | Short decisions and info: quit lesson, out of hearts or Sparks, sign in prompt, glossary, streak and hearts info, Spark store, checkpoint and boss intros | Drag indicator visible, swipe to dismiss allowed |
 | Popover | `LessonStartCard` and the locked note on a path node | `.presentationCompactAdaptation(.popover)`. A sheet at accessibility text sizes, so nothing is cut off. |
-| `confirmationDialog` / `alert` | Quit lesson, sign out, purchase errors | System styling |
+| `confirmationDialog` / `alert` | Leave the {dailyName}, sign out, purchase errors | System styling |
 
 - Never show a sheet on top of a sheet. If a sheet needs to open another flow (for example `OutOfSparksSheet` to `SparkStoreView`), dismiss the first, then present the next.
 - Deep links (widget, notifications) use the neutral URL scheme `learn://` (never the product name): `learn://path`, `learn://lesson/{lessonId}`, `learn://daily`, `learn://daily/play`, `learn://paywall`. A deep link that arrives during a lesson waits until the lesson cover closes.
@@ -331,7 +332,7 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
   - Hearts (free, `.lesson` mode): a wrong tier A answer (fixed key) removes one heart after the banner shows. When hearts reach 0, Continue on that banner opens `OutOfHeartsSheet`. Leaving from there ends the lesson without saving it.
   - Steps that are never graded (teach card, the Prompt Duel "Did you get what you wanted?" question) and tier B and C results (Prompt Duel checks and score, Teach It Back, Explain) never cost hearts.
   - Progress is saved only when the lesson completes. Attempts (`exercise_attempts`) are queued as they happen.
-- **Close button:** `alert` (a `confirmationDialog` drops its cancel button on iOS 26 and later): title "Quit this lesson?", message "You'll lose your progress in this lesson.", buttons "Keep going" (cancel role, default), "Quit" (destructive). Skip the dialog on the first step if nothing was answered.
+- **Close button:** `QuitLessonSheet`, as tall as its content (large at accessibility text sizes): title "Quit this lesson?", message "You'll lose your progress in this lesson.", `PrimaryButton` "Keep going", and "Quit" (destructive text button) below it. Swiping it down keeps going. Not an alert: over the dark stage the system's glass turns gray and its buttons are hard to read. Skip the question on the first step if nothing was answered.
 - **States:**
   - Loading: none (content is local). If the pack is missing (deleted cache), show `ErrorStateView` "This lesson needs a quick download." with Download (online) or "Connect to download this lesson." (offline).
   - Paywall over the lesson (from out of hearts or {Sparks}): on purchase success, dismiss paywall and resume on the same step with hearts refilled (unlimited).

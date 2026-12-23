@@ -99,7 +99,7 @@ Aydin picked this direction from pictures, after finding that every element was 
 ## Key components (design system)
 
 - `PrimaryButton` (Check / Continue), `SecondaryButton`. Disabled: `surfaceElevated` fill, `border` hairline, `textTertiary` label (never faded with opacity). `Button(role: .destructive)` with the primary style: `error` fill, for actions that can't be undone.
-- `.learnText` button style: text-only actions with a real 44pt tap area
+- `.learnText` button style: text-only actions with a real 44pt tap area. `error` text with `Button(role: .destructive)`
 - `.learnCard()`: every standard content card (surface, 1pt `border`, `Radius.medium`, 16pt padding). `.cardSurface()` is only its fill and border. On the dark stage both are a plain `stagePanel` without an outline
 - `.choiceSurface()`: the fill of everything the learner picks, shared by `OptionCard` and the rows and slots of other exercises
 - `CloseButton`: the system X, neutral, in the toolbar of sheets and covers. The lesson header's X has the same color
