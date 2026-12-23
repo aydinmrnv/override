@@ -15,12 +15,19 @@ struct PathHero: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             if let unit {
-                HStack(alignment: .center, spacing: Spacing.sm) {
-                    unitTitle(unit)
+                // Without the ring when the title's longest word would break beside it.
+                ViewThatFits(in: .horizontal) {
                     if !dynamicTypeSize.isAccessibilitySize {
-                        ProgressRing(done: unit.completed, total: unit.total,
-                                     color: LearnColor.textOnHero, dotColor: LearnColor.heroMark)
+                        HStack(alignment: .center, spacing: Spacing.sm) {
+                            ZStack(alignment: .leading) {
+                                longestWord(of: unit.title)
+                                unitTitle(unit).frame(idealWidth: 0)
+                            }
+                            ProgressRing(done: unit.completed, total: unit.total,
+                                         color: LearnColor.textOnHero, dotColor: LearnColor.heroMark)
+                        }
                     }
+                    unitTitle(unit)
                 }
             } else {
                 allDone
@@ -60,6 +67,14 @@ struct PathHero: View {
             if !unit.guides.isEmpty { guidesButton(unit) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Only its width counts, for `ViewThatFits`.
+    private func longestWord(of title: String) -> some View {
+        Text(verbatim: title.split(separator: " ").map(String.init).max { $0.count < $1.count } ?? "")
+            .font(LearnFont.display)
+            .fixedSize()
+            .hidden()
     }
 
     private func guidesButton(_ unit: PathModel.UnitSection) -> some View {

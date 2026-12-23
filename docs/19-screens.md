@@ -244,7 +244,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   2. `OfflineBanner` (when offline).
   3. `StreakStatusCard` (only when relevant, dismissible): streak lost or freeze used (copy below).
   4. The daily goal is the navigation bar's title: "Today: 1 of 2 lessons", then "Goal done. Streak safe." (At accessibility text sizes it is also written out at the top of the page.)
-  5. `PathHero`, the blue header: "Unit {n}", the unit's title in the wide display type, a "Guides" button that opens `UnitGuidesView` (a sheet listing the unit's `basedOn` guides, each opening in Safari), and `ProgressRing` with one part per lesson. Below it one white button starts the next lesson at once: "Start lesson 2" over the lesson's title. When a checkpoint is next, the button opens its card (S30).
+  5. `PathHero`, the blue header: "Unit {n}", the unit's title in the wide display type, a "Guides" button that opens `UnitGuidesView` (a sheet listing the unit's `basedOn` guides, each opening in Safari), and `ProgressRing` with one part per lesson. The ring is left out at accessibility text sizes, and when the title's longest word would break beside it. Below it one white button starts the next lesson at once: "Start lesson 2" over the lesson's title. When a checkpoint is next, the button opens its card (S30).
   6. The list, under the header:
      - The current unit's lessons, then its checkpoint and boss level, joined by a line. The unit has no header of its own, because `PathHero` is it.
      - Each unit after it: `PathUnitHeader` ("Unit {n}", title, a small ring or a check mark, "Guides"), then its nodes.
