@@ -3,7 +3,7 @@ import Brand
 import DesignSystem
 import SwiftUI
 
-/// S1. One line of promise, then straight to a puzzle (docs/19-screens.md).
+/// S1. One line of promise on a blue screen, then straight to a puzzle (docs/19-screens.md).
 /// "I already have an account" signs in with Apple. An account with progress goes straight to
 /// the path; one without continues onboarding.
 struct WelcomeView: View {
@@ -42,23 +42,29 @@ struct WelcomeView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             Color.clear
                 .frame(height: Spacing.xxs)
-                .background(LearnColor.background, ignoresSafeAreaEdges: .top)
+                .background(LearnColor.hero, ignoresSafeAreaEdges: .top)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: Spacing.xs) {
-                PrimaryButton("Start") {
+                Button {
                     onboarding?.accountWasDeleted = false
                     onStart()
+                } label: {
+                    Text("Start")
+                        .frame(maxWidth: .infinity)
                 }
+                .buttonStyle(HeroButtonStyle())
                 .disabled(isSigningIn)
                 // At accessibility sizes this scrolls with the text, so only Start is pinned.
                 if !dynamicTypeSize.isAccessibilitySize { accountButton }
             }
             .padding(.horizontal, Spacing.screen)
             .padding(.vertical, Spacing.sm)
-            .background(LearnColor.background)
+            .background(LearnColor.hero)
         }
-        .background(LearnColor.background)
+        .foregroundStyle(LearnColor.textOnHero)
+        .background(LearnColor.hero)
+        .background { LightStatusBar() }
         .toolbarVisibility(.hidden, for: .navigationBar)
     }
 
@@ -67,7 +73,6 @@ struct WelcomeView: View {
         if onboarding?.accountWasDeleted == true {
             Text("Your account was deleted.", comment: "Shown once on Welcome after account deletion.")
                 .font(LearnFont.callout)
-                .foregroundStyle(LearnColor.textPrimary)
                 .onAppear {
                     AccessibilityNotification.Announcement(
                         String(localized: "Your account was deleted.")
@@ -76,26 +81,22 @@ struct WelcomeView: View {
         }
         if !dynamicTypeSize.isAccessibilitySize { AppMark() }
         Text(verbatim: Brand.appName)
-            .font(LearnFont.largeTitle)
-            .foregroundStyle(LearnColor.textPrimary)
+            .font(LearnFont.headline)
             .accessibilityAddTraits(.isHeader)
         Text("AI writes the code. You engineer it.", comment: "Onboarding welcome headline.")
-            .font(LearnFont.title)
-            .foregroundStyle(LearnColor.textPrimary)
-        Text(verbatim: Brand.tagline)
-            .font(LearnFont.callout)
-            .foregroundStyle(LearnColor.textSecondary)
+            .font(LearnFont.display)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
     private var accountButton: some View {
         if auth?.isAvailable == true {
             if showsConnectNote, network?.isOnline == false {
-                ConnectToSignInNote()
+                Text("Connect to sign in.", comment: "Sign in is not possible while offline.")
+                    .font(LearnFont.callout)
             } else if signInFailed {
                 Text("That didn't work. Try again.", comment: "Sign in error.")
                     .font(LearnFont.callout)
-                    .foregroundStyle(LearnColor.error)
             }
             Button {
                 // Set here, not in the task, so a second tap can't start another sign in.
@@ -105,6 +106,7 @@ struct WelcomeView: View {
                 Group {
                     if isSigningIn {
                         ProgressView()
+                            .tint(LearnColor.textOnHero)
                             .accessibilityLabel(Text("Signing in", comment: "Progress while Sign in with Apple finishes."))
                     } else {
                         Text("I already have an account", comment: "Welcome: signs in with Apple.")
@@ -113,7 +115,6 @@ struct WelcomeView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget)
             }
-            .foregroundStyle(LearnColor.accent)
             .disabled(isSigningIn)
         }
     }

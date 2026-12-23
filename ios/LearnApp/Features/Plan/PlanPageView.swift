@@ -13,20 +13,22 @@ struct PlanPageView<Footer: View>: View {
 
     @Environment(PlanStore.self) private var planStore: PlanStore?
 
+    private var summary: PlanSummary? {
+        planStore?.plan.map { PlanSummary(plan: $0, units: AppContent.library.units, lessonsPerDay: lessonsPerDay) }
+    }
+
     var body: some View {
         OnboardingScaffold(progress: progress) {
-            if let plan = planStore?.plan {
-                let summary = PlanSummary(plan: plan, units: AppContent.library.units, lessonsPerDay: lessonsPerDay)
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("Your plan")
-                        .font(LearnFont.largeTitle)
-                        .foregroundStyle(LearnColor.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                OnboardingTitle(title: Text("Your plan"))
+                if let summary {
                     Text("\(summary.requiredLessons) lessons in \(summary.units.count) units. At your daily goal, that takes about \(summary.days) days.")
                         .font(LearnFont.body)
-                        .foregroundStyle(LearnColor.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .fixedSize(horizontal: false, vertical: true)
+            }
+        } content: {
+            if let plan = planStore?.plan, let summary {
                 PlanReasons(answers: plan.answers, optionalLessons: summary.optionalLessons)
                 if let tools {
                     VStack(spacing: Spacing.xs) {
@@ -70,7 +72,7 @@ struct PlanReasons: View {
                 row("tray", Text("Harder units are left out for now. Find them under \"More to learn\", after your plan."))
             }
         }
-        .learnCard()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func row(_ symbol: String, _ text: Text) -> some View {

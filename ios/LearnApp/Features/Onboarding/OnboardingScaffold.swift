@@ -1,21 +1,24 @@
 import DesignSystem
 import SwiftUI
 
-/// Shared layout of an onboarding step: a thin progress bar (no step numbers), scrolling
-/// content, and a footer pinned to the bottom so the main button stays reachable at every
-/// text size.
+/// Shared layout of an onboarding step: a thin progress bar (no step numbers) and the header on a
+/// colored field, scrolling content below it, and a footer pinned to the bottom so the main button
+/// stays reachable at every text size.
 ///
 /// `secondary` is the text button under the main one. At accessibility text sizes it scrolls with
 /// the content instead, so the pinned footer never takes half the screen.
-struct OnboardingScaffold<Content: View, Footer: View, Secondary: View>: View {
+struct OnboardingScaffold<Header: View, Content: View, Footer: View, Secondary: View>: View {
     /// Nil hides the progress bar (the plan page in Profile).
     let progress: Double?
+    /// The field the header is on.
+    var field = OnboardingField.hero
     /// Space between the content's parts.
     var spacing: CGFloat = Spacing.md
     /// Makes the footer look like a result banner, in this color.
     var footerTint: Color?
     /// Scrolled into view when it is set, and again when the footer grows.
     var scrollTarget: OnboardingScrollTarget?
+    @ViewBuilder let header: Header
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
     @ViewBuilder let secondary: Secondary
@@ -45,22 +48,26 @@ struct OnboardingScaffold<Content: View, Footer: View, Secondary: View>: View {
 
     private var scaffold: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: spacing) {
-                content
-                if dynamicTypeSize.isAccessibilitySize { secondary }
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: spacing) { header }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Spacing.screen)
+                    .padding(.top, Spacing.xs)
+                    .padding(.bottom, Spacing.md)
+                    .modifier(OnboardingFieldArea(field: field))
+                VStack(alignment: .leading, spacing: spacing) {
+                    content
+                    if dynamicTypeSize.isAccessibilitySize { secondary }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Spacing.screen)
+                .padding(.vertical, Spacing.sm)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Spacing.screen)
-            .padding(.vertical, Spacing.sm)
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(LearnColor.background)
-        // Covers the status bar and the back button's row, so scrolled content never shows there.
-        .safeAreaInset(edge: .top, spacing: 0) {
-            Color.clear
-                .frame(height: Spacing.xxs)
-                .background(LearnColor.background, ignoresSafeAreaEdges: .top)
-        }
+        // Also covers scrolled content behind the clock and the back button's row.
+        .fieldNavigationBar(field.color)
         .toolbar {
             if let progress {
                 ToolbarItem(placement: .principal) {
@@ -85,16 +92,65 @@ struct OnboardingScaffold<Content: View, Footer: View, Secondary: View>: View {
 extension OnboardingScaffold where Secondary == EmptyView {
     init(
         progress: Double?,
+        field: OnboardingField = .hero,
         spacing: CGFloat = Spacing.md,
         footerTint: Color? = nil,
         scrollTarget: OnboardingScrollTarget? = nil,
+        @ViewBuilder header: () -> Header,
         @ViewBuilder content: () -> Content,
         @ViewBuilder footer: () -> Footer
     ) {
         self.init(
-            progress: progress, spacing: spacing, footerTint: footerTint, scrollTarget: scrollTarget,
-            content: content, footer: footer, secondary: { EmptyView() }
+            progress: progress, field: field, spacing: spacing, footerTint: footerTint, scrollTarget: scrollTarget,
+            header: header, content: content, footer: footer, secondary: { EmptyView() }
         )
+    }
+}
+
+/// What the top of an onboarding step stands on: the blue field for a question to the learner, the
+/// lesson's dark stage for a puzzle.
+enum OnboardingField {
+    case hero, stage
+
+    var color: Color {
+        switch self {
+        case .hero: LearnColor.hero
+        case .stage: LearnColor.stage
+        }
+    }
+}
+
+private struct OnboardingFieldArea: ViewModifier {
+    let field: OnboardingField
+
+    func body(content: Content) -> some View {
+        switch field {
+        case .hero: content.heroArea()
+        case .stage: content.stageArea()
+        }
+    }
+}
+
+/// The big title of a step, on the blue field, with a symbol above it when the step has one.
+struct OnboardingTitle: View {
+    let title: Text
+    var systemImage: String?
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        if let systemImage, !dynamicTypeSize.isAccessibilitySize {
+            Image(systemName: systemImage)
+                .resizable()
+                .scaledToFit()
+                .frame(height: WelcomeMetrics.iconSize)
+                .foregroundStyle(LearnColor.textOnHero)
+                .accessibilityHidden(true)
+        }
+        title
+            .font(LearnFont.display)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -115,7 +171,7 @@ struct OnboardingProgressBar: View {
 
     var body: some View {
         ProgressView(value: shown ?? start)
-            .tint(LearnColor.accent)
+            .tint(LearnColor.textOnHero)
             .frame(width: OnboardingMetrics.progressBarWidth)
             .accessibilityLabel(Text("Setup progress", comment: "VoiceOver label of the onboarding progress bar."))
             .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))

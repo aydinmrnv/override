@@ -19,10 +19,8 @@ struct OnboardingQuestionView<Value: Hashable>: View {
 
     var body: some View {
         OnboardingScaffold(progress: progress) {
-            Text(question)
-                .font(LearnFont.prompt)
-                .foregroundStyle(LearnColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
+            OnboardingTitle(title: Text(question))
+        } content: {
             VStack(spacing: Spacing.xs) {
                 ForEach(options) { option in
                     OptionCard(option.label, status: selection == option.value ? .selected : .idle) {

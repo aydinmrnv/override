@@ -152,10 +152,10 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **Purpose:** one line of promise, then straight to a puzzle.
 - **Entry:** first launch; after sign out; after guest "Reset progress".
 - **Layout:**
-  1. App icon art (88pt, hidden at accessibility text sizes), `{appName}` in `.largeTitle`.
-  2. Headline: "AI writes the code. You engineer it." (the tagline from `Brand.tagline` sits under it in `.subheadline`)
+  1. The whole screen is the blue field. App icon art (88pt, hidden at accessibility text sizes), `{appName}` in `.headline`.
+  2. Headline in display type: "AI writes the code. You engineer it."
   3. The block is centered in the free space above the buttons.
-  4. `PrimaryButton` "Start".
+  4. White button "Start".
   5. Text button "I already have an account".
 - **States:**
   - Default.
@@ -170,7 +170,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **Purpose:** win in under 60 seconds.
 - **Entry:** S1 Start.
 - **Layout:**
-  1. Progress bar.
+  1. Progress bar. Items 2 to 4 are on the dark stage, like in a lesson.
   2. Source card: a short source (3 to 4 sentences, a summary of a small code change).
   3. `AIOutputHeader(.text)` "AI said this" + line: "Here's your summary. Trust me, it's all in there."
   4. Prompt: "One of these 4 claims isn't in the source. Tap it." The count shows there are more claims below on a small iPhone.
@@ -189,12 +189,12 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 ### S3. Plan questions and daily goal
 - **View:** `PlanQuestionView` (four pages, one question each), then the daily goal page.
 - **Purpose:** find out what the learner has built, how they use AI, what they want, and what they already know. The answers decide the plan (`04-curriculum.md`, Tailored plans). Profile uses the same pages.
-- **Layout (each page):** progress bar, question in `.title3` semibold, 3 to 6 `OptionCard`s, `PrimaryButton` "Continue" (disabled until a choice). Tapping a card selects it; no auto-advance (avoids accidental taps).
+- **Layout (each page):** progress bar and the question in display type on the blue field, then 3 to 6 `OptionCard`s, `PrimaryButton` "Continue" (disabled until a choice). Tapping a card selects it; no auto-advance (avoids accidental taps).
 - **Questions:**
   1. "What have you built so far?" "Nothing yet" / "Something small, for myself or a course" / "An app or site that other people use" / "Building software is my job".
   2. "How do you use AI to write code?" "I don't yet" / "I copy code from a chat, like ChatGPT or Claude" / "An agent works in my project, like Claude Code or Cursor".
   3. "What do you want most?" "Build and launch my own app" / "Get more out of coding agents" / "Design systems that hold up" / "Understand how software works".
-  4. "Which of these could you explain to a friend?" with "Pick all that fit. Lessons you know become optional." Any number: "What happens when a browser loads a page" (web) / "Why a busy site needs a cache or a load balancer" (system design) / "How to get data out of a database with SQL" (data) / "Why some code gets slow with a lot of data" (computer science) / "What a commit, a branch, and a pull request are" (Git). "None of these yet" clears the others.
+  4. "Which of these could you explain to a friend?" with "Pick all that fit." Any number: "What happens when a browser loads a page" (web) / "Why a busy site needs a cache or a load balancer" (system design) / "How to get data out of a database with SQL" (data) / "Why some code gets slow with a lot of data" (computer science) / "What a commit, a branch, and a pull request are" (Git). "None of these yet" clears the others.
   5. "Pick a daily goal." "1 lesson a day (about 5 min)" / "2 lessons a day (about 10 min)" / "3 lessons a day (about 15 min)". Default selected: 1 lesson.
 - **Analytics:** `onboarding_step` (step: `built_so_far` / `ai_coding` / `plan_goal` / `known_topics` / `daily_goal`, answer: option key, comma separated for `known_topics`).
 - **A11y:** cards are buttons with `.isSelected` trait; the question is a header.
@@ -203,8 +203,8 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 - **View:** `PlanPageView`. After the daily goal in onboarding, and in Profile (S39, "Lesson plan").
 - **Purpose:** show that the answers changed something, and let the learner correct it.
 - **Layout:**
-  1. "Your plan", then "{n} lessons in {m} units. At your daily goal, that takes about {d} days."
-  2. A card with the reasons: the goal, the start from zero, how many lessons are optional and why, and that harder units are left out for now. Only the lines that apply.
+  1. On the blue field: "Your plan", then "{n} lessons in {m} units. At your daily goal, that takes about {d} days."
+  2. The reasons, without a card: the goal, the start from zero, how many lessons are optional and why, and that harder units are left out for now. Only the lines that apply.
   3. "Anything else we should know?": an optional note (300 characters), then "Adjust my plan". The AI proposes small changes (`06-ai-system.md`, Plan AI), the app checks and applies them, and lists what changed in its own words with an `AIBadge`.
   4. The units in order, with their lessons and how many are optional.
   5. `PrimaryButton` "Continue" (Profile: "Done"). In Profile, three `SecondaryButton`s take the place of the note: "Ask the AI for changes" (S39c), "Edit it myself" (S39b) and "Answer the questions again" (S3).
@@ -214,14 +214,14 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 ### S4. Notification primer
 - **View:** `NotificationPrimerView`.
 - **Purpose:** explain before the system prompt.
-- **Layout:** bell symbol, title "Want a nudge?", body "We'll remind you once a day if your streak is at risk, and when a new {dailyName} drops.", `PrimaryButton` "Turn on reminders" (triggers system prompt), text button "Not now".
+- **Layout:** on the blue field: bell symbol, title "Want a nudge?", body "We'll remind you once a day if your streak is at risk, and when a new {dailyName} drops.", `PrimaryButton` "Turn on reminders" (triggers system prompt), text button "Not now".
 - **States:** permission already decided (reinstall): skip this step.
 - **Actions:** either button goes to S5. "Turn on" requests `.alert, .sound, .badge`. If granted, streak reminder is on (7pm until learned) and the {dailyName} notification is on.
 - **Analytics:** `onboarding_step` (step: `notifications`, answer: `granted`/`denied`/`skipped`).
 
 ### S5. Save progress
 - **View:** `OnboardingSignInView` (uses the same content as `SignInPromptView`, S44, laid out full screen).
-- **Layout:** title "Save your progress", body "Sign in with Apple to keep your streak and progress on every device.", `SignInWithAppleButton` (system, follows color scheme), text button "Continue as guest".
+- **Layout:** on the blue field: title "Save your progress", body "Keep your streak and progress on every device.", `SignInWithAppleButton` (system, follows color scheme), text button "Continue as guest".
 - **States:** offline: Apple button disabled with "Connect to sign in."; guest continues. Error: inline "That didn't work. Try again or continue as guest."
 - **Analytics:** `onboarding_step` (step: `sign_in`, answer: `apple`/`guest`), `sign_in` on success.
 
