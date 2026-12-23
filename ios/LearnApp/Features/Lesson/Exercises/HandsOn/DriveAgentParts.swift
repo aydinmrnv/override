@@ -51,13 +51,13 @@ struct SessionEventView: View {
             Text(verbatim: mark ?? "$")
                 .foregroundStyle(LearnColor.celebration)
                 .opacity(mark == nil ? 0 : 1)
+                .accessibilityHidden(true)
             Text(verbatim: event.text)
                 .foregroundStyle(mark == nil ? LearnColor.textSecondary : LearnColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(Text("\(label): \(event.text)"))
         }
         .font(LearnFont.codeLineNumber)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(label): \(event.text)"))
     }
 }
