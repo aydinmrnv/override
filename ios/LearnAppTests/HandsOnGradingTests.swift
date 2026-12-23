@@ -111,6 +111,8 @@ struct PackContextGradingTests {
         #expect(SoftBreaks.adding(to: "\"reset/\"") == "\"reset/\"")
         #expect(SoftBreaks.adding(to: "find(\"Dune\")") == "find(\u{200B}\"Dune\")")
         #expect(SoftBreaks.adding(to: "At 10:30: go") == "At 10:30: go")
+        #expect(SoftBreaks.adding(to: "May shop.com delete\norders?", inWordsLongerThan: 12) == "May shop.com delete\norders?")
+        #expect(SoftBreaks.adding(to: "GET shop.com/orders ", inWordsLongerThan: 12) == "GET shop.\u{200B}com/\u{200B}orders ")
     }
 }
 

@@ -23,6 +23,10 @@ const RULES = [
   // Disabled buttons (ButtonStyles.swift).
   [["textTertiary"], ["surfaceElevated"], TEXT],
   [["codeKeyword", "codeString", "codeNumber", "codeComment", "codeFunction", "codePunctuation"], ["codeBackground"], TEXT],
+  // Pictures on the dark stage. They use the dark values of the text tokens in both modes
+  // (`onStage()`), and the stage tokens are the same in both.
+  [["stage"], ["stageMark"], TEXT],
+  [["stageMark"], ["stage", "stagePanel"], GRAPHIC],
   [["celebration"], ["background", "surface", "surfaceElevated"], GRAPHIC],
 ];
 
