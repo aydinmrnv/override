@@ -58,6 +58,7 @@ struct RunStopRow: View {
     let stop: SystemRunStop
     let payload: SystemDesignPayload
     var placements: [String: String] = [:]
+    var font = LearnFont.callout
 
     var body: some View {
         Label {
@@ -68,7 +69,7 @@ struct RunStopRow: View {
                 .foregroundStyle(stop.failed ? LearnColor.error : LearnColor.success)
                 .accessibilityLabel(stop.failed ? Text("Failed") : Text("Passed"))
         }
-        .font(LearnFont.callout)
+        .font(font)
         .foregroundStyle(LearnColor.textPrimary)
         .frame(maxWidth: .infinity, alignment: .leading)
     }

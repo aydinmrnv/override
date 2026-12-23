@@ -7,6 +7,11 @@ extension View {
     public func shake(whenWrong isWrong: Bool) -> some View {
         modifier(WrongAnswerShake(isWrong: isWrong))
     }
+
+    /// Shakes every time the count goes up, for something that can be tried again.
+    public func shake(times: Int) -> some View {
+        modifier(RepeatedShake(times: times))
+    }
 }
 
 private struct WrongAnswerShake: ViewModifier {
@@ -23,8 +28,20 @@ private struct WrongAnswerShake: ViewModifier {
     }
 }
 
+private struct RepeatedShake: ViewModifier {
+    let times: Int
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .modifier(ShakeEffect(progress: reduceMotion ? 0 : CGFloat(times)))
+            .animation(reduceMotion ? nil : .linear(duration: Motion.shake), value: times)
+    }
+}
+
 nonisolated private struct ShakeEffect: GeometryEffect {
-    /// 0 to 1 is two full shakes, back at rest at both ends.
+    /// 0 to 1 is two full shakes, back at rest at every whole number.
     var progress: CGFloat
 
     var animatableData: CGFloat {

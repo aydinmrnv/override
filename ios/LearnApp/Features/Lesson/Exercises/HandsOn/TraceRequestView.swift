@@ -5,8 +5,8 @@ import SwiftUI
 
 /// System Design, trace mode (docs/05-exercise-types.md): the request stands at the first box, and
 /// the learner taps where it goes next, one stop at a time. A right tap moves it there and says
-/// what happens. A wrong one shakes and says why, and they try again. The first pick at every stop
-/// is what gets graded.
+/// what happens. A wrong one shakes and says why, and they try again. A tap on the box where the
+/// request already is makes the request bounce. The first pick at every stop is what gets graded.
 struct TraceRequestView: View {
     let item: SystemDesign
     let onAnswer: (AnswerResult) -> Void
@@ -16,6 +16,10 @@ struct TraceRequestView: View {
     /// The first pick at every stop. The first stop is given.
     @State private var picks: [String]
     @State private var miss: Miss?
+    /// Wrong taps by box, so the same wrong box shakes every time.
+    @State private var shakes: [String: Int] = [:]
+    /// Taps on the box where the request already is.
+    @State private var nudges = 0
     @State private var result: AnswerResult?
 
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
@@ -24,8 +28,6 @@ struct TraceRequestView: View {
     private struct Miss: Hashable {
         let nodeId: String
         let reason: String
-        /// Counts up, so the same wrong box is felt again.
-        let attempt: Int
     }
 
     init(item: SystemDesign, onAnswer: @escaping (AnswerResult) -> Void) {
@@ -46,8 +48,10 @@ struct TraceRequestView: View {
             isAnswered: result != nil,
             onCheck: {},
             showsCheck: false,
-            scrollTarget: isPinned && !isDone && reached > 1 ? current.map { AnyHashable($0.nodeId) } : nil,
-            caption: isPinned ? AnyView(status) : nil
+            scrollTarget: !isDone && reached > 1 ? current.map { AnyHashable($0.nodeId) } : nil,
+            // At large text only a box or two fit, so the request goes to the middle, with its neighbors.
+            scrollAnchor: isLargeText ? .center : nil,
+            caption: AnyView(status)
         ) {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 if let facts = payload.facts { FactList(facts: facts) }
@@ -55,55 +59,86 @@ struct TraceRequestView: View {
                     payload: payload,
                     box: { box($0) },
                     requestAt: current?.nodeId,
+                    requestNudges: nudges,
                     onTap: isDone ? nil : { tapped($0) }
                 )
             }
         } answer: {
             if result != nil {
                 RunLog(stops: stops, payload: payload)
-            } else if !isPinned {
-                status
+            } else if isLargeText {
+                question
             }
         }
         .task(id: isDone) { await report() }
         .haptic(.selection, trigger: reached)
-        .haptic(.error, trigger: miss) { _, new in new != nil }
+        .haptic(.selection, trigger: nudges)
+        .haptic(.error, trigger: shakes)
         .haptic(.success, trigger: result?.isCorrect == true)
     }
 
-    /// In the bottom bar, so it shows wherever the diagram is scrolled. At accessibility text sizes
-    /// it would leave no room for the diagram, so it goes under it.
-    private var isPinned: Bool { !dynamicTypeSize.isAccessibilitySize }
-
-    /// What happens where the request is now, or why the last tap was wrong, and the question.
+    /// What happens where the request is now, or why the last tap was wrong. In the bottom bar, so
+    /// it shows wherever the diagram is scrolled. At accessibility text sizes the diagram needs the
+    /// room, so the text is a size smaller and the question goes under the diagram.
     private var status: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            if let miss {
-                Label {
-                    Text(verbatim: miss.reason)
-                } icon: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(LearnColor.error)
-                        .accessibilityHidden(true)
+            ZStack(alignment: .topLeading) {
+                if !isLargeText {
+                    // As tall as the longest line it will show, so the page never jumps between stops.
+                    ForEach(Array(stops.enumerated()), id: \.offset) { RunStopRow(stop: $1, payload: payload) }
+                        .hidden()
+                    missRow(longestReason).hidden()
                 }
-                .font(LearnFont.body)
-            } else if let current {
-                RunStopRow(stop: current, payload: payload)
+                if let miss {
+                    missRow(miss.reason)
+                } else if let current {
+                    RunStopRow(stop: current, payload: payload, font: statusFont)
+                }
             }
-            if !isDone {
-                Text("Where does it go next?")
-                    .font(LearnFont.headline)
-            }
+            if !isLargeText { question }
         }
-        .foregroundStyle(LearnColor.textPrimary)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var question: some View {
+        Text("Where does it go next?")
+            .font(LearnFont.headline)
+            .foregroundStyle(LearnColor.textPrimary)
+            .opacity(isDone ? 0 : 1)
+            .accessibilityHidden(isDone)
+    }
+
+    private var isLargeText: Bool { dynamicTypeSize.isAccessibilitySize }
+    private var statusFont: Font { isLargeText ? LearnFont.footnote : LearnFont.callout }
+
+    private func missRow(_ reason: String) -> some View {
+        Label {
+            Text(verbatim: reason)
+        } icon: {
+            Image(systemName: "xmark.circle.fill")
+                .foregroundStyle(LearnColor.error)
+                .accessibilityHidden(true)
+        }
+        .font(statusFont)
+        .foregroundStyle(LearnColor.textPrimary)
+    }
+
+    private var longestReason: String {
+        let ids = payload.rows.flatMap(\.self)
+        return Set(stops.map(\.nodeId)).flatMap { stop in ids.filter { $0 != stop }.map { reason(from: stop, to: $0) } }
+            .max { $0.count < $1.count } ?? ""
     }
 
     // MARK: Moves
 
     private func tapped(_ id: String) {
-        guard !isDone, let current, id != current.nodeId else { return }
+        guard !isDone, let current else { return }
+        guard id != current.nodeId else {
+            nudges += 1
+            Placement.announce(RunStopRow.spoken(current, in: payload))
+            return
+        }
         if picks.count == reached { picks.append(id) }
         if id == stops[reached].nodeId {
             miss = nil
@@ -111,7 +146,8 @@ struct TraceRequestView: View {
             Placement.announce(RunStopRow.spoken(stops[reached - 1], in: payload))
         } else {
             let reason = reason(from: current.nodeId, to: id)
-            miss = Miss(nodeId: id, reason: reason, attempt: (miss?.attempt ?? 0) + 1)
+            miss = Miss(nodeId: id, reason: reason)
+            shakes[id, default: 0] += 1
             Placement.announce(reason)
         }
     }
@@ -140,10 +176,9 @@ struct TraceRequestView: View {
     private func box(_ node: SystemDesignPayload.Node) -> DiagramBox {
         var state = DiagramBox(kind: node.kind, title: node.label, detail: node.detail, status: .idle)
         let visits = stops.indices.prefix(reached).filter { stops[$0].nodeId == node.id }.map { String($0 + 1) }
-        if !visits.isEmpty {
-            state.badge = visits.joined(separator: ", ")
-            state.status = .visited
-        }
+        // Only the box where the request is now lights up. The numbers show where it has been.
+        if !visits.isEmpty { state.badge = visits.joined(separator: ", ") }
+        state.shakes = shakes[node.id] ?? 0
         if result != nil {
             if let isRight = traceMark(payload, trace: picks, nodeId: node.id) { state.status = isRight ? .correct : .incorrect }
         } else if let miss, miss.nodeId == node.id {

@@ -211,6 +211,7 @@ final class AccessibilityAuditTests: XCTestCase {
                 keepScreenshot(app, name: "\(name)-largest-diagram-end")
             }
             if name == "build", !largestText {
+                scroll(app, until: app.buttons["Load balancer"].firstMatch, isAbove: app.buttons["Run it"])
                 app.buttons["Load balancer"].firstMatch.tap()
                 app.buttons["Queue"].firstMatch.tap()
                 keepScreenshot(app, name: "build-filled")
@@ -221,18 +222,27 @@ final class AccessibilityAuditTests: XCTestCase {
                 XCTAssertTrue(app.buttons["Skip"].waitForNonExistence(timeout: 30))
                 keepScreenshot(app, name: "build-failed-run")
             }
-            if name == "trace", !largestText {
+            if name == "trace" {
+                let size = largestText ? "largest" : "default"
                 // The browser is where the request starts. The database has no arrow to it.
+                let start = text("Sends POST /orders", in: app)
+                scroll(app, until: box("Database", in: app), isAbove: start)
                 box("Database", in: app).tap()
-                XCTAssertTrue(app.staticTexts["There is no arrow between Browser and Database."].waitForExistence(timeout: 5))
-                keepScreenshot(app, name: "trace-miss")
+                let miss = app.staticTexts["There is no arrow between Browser and Database."]
+                XCTAssertTrue(miss.waitForExistence(timeout: 5))
+                XCTAssertTrue(miss.isHittable, "The reason for a wrong tap is off screen")
+                keepScreenshot(app, name: "trace-miss-\(size)")
                 box("API", in: app).tap()
-                XCTAssertTrue(text("Checks the user and the price", in: app).waitForExistence(timeout: 5))
-                keepScreenshot(app, name: "trace-stop-2")
+                let stop = text("Checks the user and the price", in: app)
+                XCTAssertTrue(stop.waitForExistence(timeout: 5))
+                XCTAssertTrue(stop.isHittable, "What happens at a stop is off screen")
+                sleep(1)
+                keepScreenshot(app, name: "trace-stop-2-\(size)")
+                scroll(app, until: box("Database", in: app), isAbove: stop)
                 box("Database", in: app).tap()
                 XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 10))
                 sleep(2)
-                keepScreenshot(app, name: "trace-wrong")
+                keepScreenshot(app, name: "trace-wrong-\(size)")
             }
             if name == "pack" {
                 app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "login.test.ts")).firstMatch.tap()
