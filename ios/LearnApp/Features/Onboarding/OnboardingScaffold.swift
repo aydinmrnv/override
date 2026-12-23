@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Shared layout of an onboarding step: a thin progress bar (no step numbers) and the header on a
 /// colored field, scrolling content below it, and a footer pinned to the bottom so the main button
-/// stays reachable at every text size.
+/// stays reachable at every text size. A step without content fills the page with its field.
 ///
 /// `secondary` is the text button under the main one. At accessibility text sizes it scrolls with
 /// the content instead, so the pinned footer never takes half the screen.
@@ -25,8 +25,12 @@ struct OnboardingScaffold<Header: View, Content: View, Footer: View, Secondary: 
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.onboardingProgressStart) private var progressStart
-
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Height between the bar and the footer.
+    @State private var freeHeight: CGFloat = 0
+
+    /// At accessibility sizes the secondary button is below the header, so the field ends above it.
+    private var headerFills: Bool { Content.self == EmptyView.self && !dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -53,18 +57,22 @@ struct OnboardingScaffold<Header: View, Content: View, Footer: View, Secondary: 
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Spacing.screen)
                     .padding(.top, Spacing.xs)
-                    .padding(.bottom, Spacing.md)
+                    .padding(.bottom, field == .stage ? Spacing.sm : Spacing.md)
+                    .frame(minHeight: headerFills ? freeHeight : nil)
                     .modifier(OnboardingFieldArea(field: field))
-                VStack(alignment: .leading, spacing: spacing) {
-                    content
-                    if dynamicTypeSize.isAccessibilitySize { secondary }
+                if !headerFills {
+                    VStack(alignment: .leading, spacing: spacing) {
+                        content
+                        if dynamicTypeSize.isAccessibilitySize { secondary }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Spacing.screen)
+                    .padding(.vertical, Spacing.sm)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Spacing.screen)
-                .padding(.vertical, Spacing.sm)
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { freeHeight = $0 }
         .background(LearnColor.background)
         // Also covers scrolled content behind the clock and the back button's row.
         .fieldNavigationBar(field.color)
@@ -145,6 +153,7 @@ struct OnboardingTitle: View {
                 .scaledToFit()
                 .frame(height: WelcomeMetrics.iconSize)
                 .foregroundStyle(LearnColor.textOnHero)
+                .padding(.bottom, Spacing.xs)
                 .accessibilityHidden(true)
         }
         title

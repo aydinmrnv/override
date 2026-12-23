@@ -155,7 +155,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   1. The whole screen is the blue field. App icon art (88pt, hidden at accessibility text sizes), `{appName}` in `.headline`.
   2. Headline in display type: "AI writes the code. You engineer it."
   3. The block is centered in the free space above the buttons.
-  4. White button "Start".
+  4. White button "Start", dimmed while signing in.
   5. Text button "I already have an account".
 - **States:**
   - Default.
@@ -173,7 +173,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   1. Progress bar. Items 2 to 4 are on the dark stage, like in a lesson.
   2. Source card: a short source (3 to 4 sentences, a summary of a small code change).
   3. `AIOutputHeader(.text)` "AI said this" + line: "Here's your summary. Trust me, it's all in there."
-  4. Prompt: "One of these 4 claims isn't in the source. Tap it." The count shows there are more claims below on a small iPhone.
+  4. Prompt: "One of these 4 claims isn't in the source. Tap it." The count shows there are more claims below on a small iPhone, where the first three show without scrolling at the default text size.
   5. `TextBlock` (tappable claims, 3 to 4).
   6. Button "All supported" (present but the item has one made-up claim).
   7. `PrimaryButton` "Check" (disabled until a claim is selected).
@@ -214,15 +214,15 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
 ### S4. Notification primer
 - **View:** `NotificationPrimerView`.
 - **Purpose:** explain before the system prompt.
-- **Layout:** on the blue field: bell symbol, title "Want a nudge?", body "We'll remind you once a day if your streak is at risk, and when a new {dailyName} drops.", `PrimaryButton` "Turn on reminders" (triggers system prompt), text button "Not now".
+- **Layout:** on the blue field, which fills the page above the buttons: bell symbol, title "Want a nudge?", body "We'll remind you once a day if your streak is at risk, and when a new {dailyName} drops.", `PrimaryButton` "Turn on reminders" (triggers system prompt), text button "Not now".
 - **States:** permission already decided (reinstall): skip this step.
 - **Actions:** either button goes to S5. "Turn on" requests `.alert, .sound, .badge`. If granted, streak reminder is on (7pm until learned) and the {dailyName} notification is on.
 - **Analytics:** `onboarding_step` (step: `notifications`, answer: `granted`/`denied`/`skipped`).
 
 ### S5. Save progress
 - **View:** `OnboardingSignInView` (uses the same content as `SignInPromptView`, S44, laid out full screen).
-- **Layout:** on the blue field: title "Save your progress", body "Keep your streak and progress on every device.", `SignInWithAppleButton` (system, follows color scheme), text button "Continue as guest".
-- **States:** offline: Apple button disabled with "Connect to sign in."; guest continues. Error: inline "That didn't work. Try again or continue as guest."
+- **Layout:** on the blue field, which fills the page above the buttons: cloud symbol, title "Save your progress", body "Keep your streak and progress on every device.", `SignInWithAppleButton` (system, follows color scheme), text button "Continue as guest".
+- **States:** offline: Apple button disabled with "Connect to sign in."; guest continues. Error: "That didn't work. Try again or continue as guest." between the two buttons.
 - **Analytics:** `onboarding_step` (step: `sign_in`, answer: `apple`/`guest`), `sign_in` on success.
 
 ### S6. Onboarding paywall

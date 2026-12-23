@@ -11,19 +11,25 @@ struct OnboardingSignInView: View {
 
     var body: some View {
         OnboardingScaffold(progress: progress) {
-            OnboardingTitle(title: Text("Save your progress", comment: "Sign in prompt title."), systemImage: "icloud.and.arrow.up.fill")
-            Text("Keep your streak and progress on every device.", comment: "Onboarding sign in body (S5).")
-                .font(LearnFont.body)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                OnboardingTitle(title: Text("Save your progress", comment: "Sign in prompt title."), systemImage: "icloud.and.arrow.up.fill")
+                Text("Keep your streak and progress on every device.", comment: "Onboarding sign in body (S5).")
+                    .font(LearnFont.body)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         } content: {
+            EmptyView()
+        } footer: {
+            AppleSignInButton(model: model)
+        } secondary: {
             if model.phase == .failed {
                 Text("That didn't work. Try again or continue as guest.", comment: "Onboarding sign in error (S5).")
                     .font(LearnFont.callout)
                     .foregroundStyle(LearnColor.error)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
             }
-        } footer: {
-            AppleSignInButton(model: model)
-        } secondary: {
             Button(action: onContinue) {
                 Text("Continue as guest", comment: "Skips Sign in with Apple in onboarding.")
                     .font(LearnFont.button)

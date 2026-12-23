@@ -64,7 +64,6 @@ struct WelcomeView: View {
         }
         .foregroundStyle(LearnColor.textOnHero)
         .background(LearnColor.hero)
-        .background { LightStatusBar() }
         .toolbarVisibility(.hidden, for: .navigationBar)
     }
 

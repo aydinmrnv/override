@@ -25,7 +25,7 @@ struct FirstPuzzleView: View {
         OnboardingScaffold(
             progress: progress,
             field: .stage,
-            // Tight, so all the claims fit on the smallest iPhone.
+            // Tight, so the made-up claim shows without scrolling on the smallest iPhone.
             spacing: Spacing.sm,
             footerTint: resultScrolls ? nil : resultTint,
             scrollTarget: scrollTarget

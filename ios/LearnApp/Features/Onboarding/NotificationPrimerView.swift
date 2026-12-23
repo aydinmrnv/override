@@ -11,13 +11,15 @@ struct NotificationPrimerView: View {
 
     var body: some View {
         OnboardingScaffold(progress: progress) {
-            OnboardingTitle(title: Text("Want a nudge?", comment: "Notification primer title."), systemImage: "bell.badge.fill")
-            Text(
-                "We'll remind you once a day if your streak is at risk, and when a new \(Brand.dailyPuzzleName) drops.",
-                comment: "Notification primer body. The argument is Brand.dailyPuzzleName."
-            )
-            .font(LearnFont.body)
-            .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                OnboardingTitle(title: Text("Want a nudge?", comment: "Notification primer title."), systemImage: "bell.badge.fill")
+                Text(
+                    "We'll remind you once a day if your streak is at risk, and when a new \(Brand.dailyPuzzleName) drops.",
+                    comment: "Notification primer body. The argument is Brand.dailyPuzzleName."
+                )
+                .font(LearnFont.body)
+                .fixedSize(horizontal: false, vertical: true)
+            }
         } content: {
             EmptyView()
         } footer: {

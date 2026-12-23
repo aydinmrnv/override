@@ -36,7 +36,8 @@ private struct SourceSentenceRow: View {
                 .foregroundStyle(LearnColor.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, Spacing.xxs)
+        // Only the highlight has room around it, so more claims fit on the smallest iPhone.
+        .padding(.vertical, isHighlighted ? Spacing.xxs : 0)
         .padding(.horizontal, isHighlighted ? Spacing.xs : 0)
         .background(
             isHighlighted ? LearnColor.warning.opacity(OptionCardMetrics.tintOpacity) : .clear,
