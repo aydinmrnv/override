@@ -106,6 +106,7 @@ One architecture diagram (3 to 9 boxes joined by arrows) with three ways to play
 ### Drive the Agent
 - A scripted coding session of 1 to 4 moves. The agent writes, edits, and runs commands; the learner picks what to say or do next.
 - Every choice plays out. A bad move shows what it costs, then rewinds so the learner can try another.
+- The agent's messages, commands and edits come in one after another (0.6 seconds apart), then the choices. A tap shows the rest at once. With Reduce Motion or VoiceOver it is all there from the start.
 - It is labeled "Practice session", because the agent's lines are written by us, not recorded from a model.
 - **Grading:** the best move at every step on the first try.
 - **Verified by:** cited fact. The best move must follow from the cited guide, and claims about models stay out of the script.

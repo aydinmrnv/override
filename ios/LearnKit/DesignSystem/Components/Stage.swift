@@ -6,7 +6,16 @@ public extension View {
         environment(\.colorScheme, .dark)
     }
 
-    /// The dark stage as a card, for a picture on a screen that isn't dark itself.
+    /// The dark stage across the whole width. It reaches above the top of the screen, so pulling
+    /// the page down shows no gap under the lesson's header.
+    func stageArea() -> some View {
+        onStage()
+            .frame(maxWidth: .infinity)
+            .background { LearnColor.stage.padding(.top, -Size.heroOverscroll) }
+    }
+
+    /// The dark stage as a card, for a picture on a page that isn't dark itself (previews of lesson
+    /// pictures). A lesson draws its pictures straight on `stageArea()`.
     func stageCard() -> some View {
         onStage()
             .padding(Spacing.card)

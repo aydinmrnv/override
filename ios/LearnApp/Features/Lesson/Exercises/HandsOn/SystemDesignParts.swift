@@ -14,6 +14,9 @@ enum RunPace {
         return 1.1
     }
 
+    /// Between one thing the agent does and the next (Drive the Agent).
+    static let agentStep = 0.6
+
     /// Long enough for VoiceOver to finish the stop before the next one.
     static func voiceOver(for text: String) -> Double {
         max(3, Double(text.count) / 12)

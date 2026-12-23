@@ -189,6 +189,11 @@ final class AccessibilityAuditTests: XCTestCase {
             let pace = name == "build" ? ["-UITestRunPace", "4"] : []
             let app = launch(["-UITestExercise", name] + pace, largestText: largestText)
             XCTAssertTrue(app.scrollViews.firstMatch.waitForExistence(timeout: 10))
+            if name == "drive" {
+                // The agent's work plays out first, then the choices show.
+                XCTAssertTrue(app.buttons["Great, merge it."].waitForExistence(timeout: 10))
+                sleep(1)
+            }
             audit(app, screen: "Exercise \(name), \(size)")
             keepScreenshot(app, name: "\(name)-\(largestText ? "largest" : "default")")
             if largestText, ["build", "trace", "find"].contains(name) {

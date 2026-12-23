@@ -10,8 +10,9 @@ protocol ExerciseView: View {
     init(item: Item, onAnswer: @escaping (AnswerResult) -> Void)
 }
 
-/// Shared layout for exercise screens (docs/19-screens.md, Exercise screens): prompt,
-/// content (code is the hero), answer area, and a Check button until the answer is graded.
+/// Shared layout for exercise screens (docs/19-screens.md, Exercise screens). The dark stage on
+/// top holds the prompt and what it is about. The light area below is the learner's turn: the
+/// answers, and a Check button until the answer is graded.
 struct ExerciseScaffold<Content: View, Answer: View>: View {
     let prompt: Text
     let canCheck: Bool
@@ -34,6 +35,8 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
     @State private var position = ScrollPosition(idType: Never.self)
     /// The answer was scrolled above the result banner once.
     @State private var revealedAnswer = false
+    /// Height of the part of the page that shows between the bars.
+    @State private var visibleHeight: CGFloat = 0
 
     var body: some View {
         ScrollViewReader { reader in
@@ -56,19 +59,24 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
 
     private func scroll(_ reader: ScrollViewProxy) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.md) {
-                prompt
-                    .font(LearnFont.prompt)
-                    .foregroundStyle(LearnColor.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused($promptFocused)
-                content
-                answer
+            VStack(spacing: 0) {
+                stage
+                // No light area without answers in it.
+                Group(subviews: answer) { answers in
+                    if !answers.isEmpty {
+                        VStack(alignment: .leading, spacing: Spacing.md) { answers }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, Spacing.screen)
+                            .padding(.vertical, Spacing.sm)
+                    }
+                }
             }
-            .padding(.horizontal, Spacing.screen)
-            .padding(.vertical, Spacing.sm)
+            // A short stage fills the page, so the answers stay near the thumb.
+            .frame(minHeight: visibleHeight)
         }
+        .onScrollGeometryChange(for: CGFloat.self) {
+            $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom
+        } action: { visibleHeight = max(0, $1) }
         .scrollPosition($position)
         // The result banner takes space from the bottom. Scroll up by as much, so the answer it
         // judges is right above it. After that the learner's own scrolling wins.
@@ -91,10 +99,27 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
                         .disabled(!canCheck)
                 }
                 .padding(.horizontal, Spacing.screen)
-                .padding(.vertical, Spacing.xs)
-                .softEdgeBar(.bottom)
+                .padding(.vertical, Spacing.sm)
+                .background(LearnColor.background)
             }
         }
+    }
+
+    private var stage: some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            prompt
+                .font(LearnFont.title)
+                .foregroundStyle(LearnColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($promptFocused)
+            content
+        }
+        .padding(.horizontal, Spacing.screen)
+        .padding(.top, Spacing.sm)
+        .padding(.bottom, Spacing.md)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .stageArea()
     }
 }
 

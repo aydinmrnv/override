@@ -45,8 +45,10 @@ public enum Size {
     public static let unitRingLine: CGFloat = 13
     public static let smallRing: CGFloat = 36
     public static let smallRingLine: CGFloat = 5
-    /// How far the blue header of Learn reaches above the screen, for pulling down.
+    /// How far the blue header of Learn and the lesson's dark stage reach above the screen, for pulling down.
     public static let heroOverscroll: CGFloat = 1000
+    /// The lesson's progress bar.
+    public static let progressBar: CGFloat = 7
     /// Width of a popover card, such as the lesson start card. Fits the smallest iPhone.
     public static let popoverWidth: CGFloat = 280
     /// The space a popover on the path needs below its node, at the default text size.
@@ -60,6 +62,8 @@ public enum Opacity {
     public static let disabled: Double = 0.4
     /// The unfinished part of a progress ring.
     public static let track: Double = 0.3
+    /// The step on screen in a lesson's progress bar.
+    public static let current: Double = 0.65
     /// A quiet tile behind a symbol.
     public static let tint: Double = 0.15
     public static let pressed: Double = 0.85

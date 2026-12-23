@@ -9,7 +9,7 @@ public struct OptionCard: View {
     public enum Status: Hashable, Sendable {
         /// Not chosen.
         case idle
-        /// Chosen, not checked yet (accent outline).
+        /// Chosen, not checked yet (accent fill).
         case selected
         /// The correct answer, after checking (success tint and checkmark).
         case correct
@@ -61,11 +61,11 @@ public struct OptionCard: View {
                 if let marker {
                     Text(verbatim: marker)
                         .font(LearnFont.headline)
-                        .foregroundStyle(LearnColor.textSecondary)
+                        .foregroundStyle(status == .selected ? LearnColor.textOnAccent : LearnColor.textSecondary)
                 }
                 Text(verbatim: text)
                     .font(style == .code ? LearnFont.code : LearnFont.body)
-                    .foregroundStyle(LearnColor.textPrimary)
+                    .foregroundStyle(status == .selected ? LearnColor.textOnAccent : LearnColor.textPrimary)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let systemImage {
@@ -77,7 +77,7 @@ public struct OptionCard: View {
             .padding(Spacing.card)
             .frame(maxWidth: .infinity, minHeight: Size.minTouchTarget, alignment: .leading)
             .background(background, in: shape)
-            .overlay { shape.strokeBorder(borderColor, lineWidth: borderWidth) }
+            .overlay { if isGraded { shape.strokeBorder(tint, lineWidth: OptionCardMetrics.emphasisBorderWidth) } }
             .contentShape(shape)
         }
         .buttonStyle(OptionCardButtonStyle(reduceMotion: reduceMotion))
@@ -89,12 +89,12 @@ public struct OptionCard: View {
     }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
+        RoundedRectangle(cornerRadius: Radius.large, style: .continuous)
     }
 
     private var tint: Color {
         switch status {
-        case .idle: LearnColor.border
+        case .idle: LearnColor.choice
         case .selected: LearnColor.accent
         case .correct: LearnColor.success
         case .incorrect: LearnColor.error
@@ -109,15 +109,9 @@ public struct OptionCard: View {
         }
     }
 
-    private var background: Color {
-        status == .idle ? LearnColor.surface : tint.opacity(OptionCardMetrics.tintOpacity)
-    }
+    private var isGraded: Bool { status == .correct || status == .incorrect }
 
-    private var borderColor: Color { tint }
-
-    private var borderWidth: CGFloat {
-        status == .idle ? Size.borderWidth : OptionCardMetrics.emphasisBorderWidth
-    }
+    private var background: Color { isGraded ? tint.opacity(OptionCardMetrics.tintOpacity) : tint }
 
     private var accessibilityValue: String {
         switch status {
@@ -132,9 +126,9 @@ public struct OptionCard: View {
 
 /// Layout tokens for `OptionCard`.
 public enum OptionCardMetrics {
-    /// Fill opacity for selected and result states.
+    /// Fill opacity for result states.
     public static let tintOpacity: Double = 0.14
-    /// Outline width for selected and result states.
+    /// Outline width for result states.
     public static let emphasisBorderWidth: CGFloat = 2
 }
 

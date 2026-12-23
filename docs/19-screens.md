@@ -320,7 +320,7 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 - **Purpose:** run a sequence of teach cards and exercises, one per screen.
 - **Entry:** `LessonStartCard`, `StreakStatusCard`, `OutOfHeartsSheet` ("Practice without hearts"), `CheckpointIntroView`, `BossIntroView`, `learn://lesson/{id}`.
 - **Layout:**
-  1. `ProgressHeader`: close button (leading, "xmark"), progress bar (teach cards and exercises both count as steps), hearts (free, mode `.lesson` only; hidden for paid, replay, checkpoint).
+  1. `ProgressHeader`: close button (leading, "xmark"), a progress bar with one part per step (teach cards and exercises both count), hearts (free, mode `.lesson` only; hidden for paid, replay, checkpoint).
   2. Mode tag under the header when not a normal lesson: "Replay: half XP", "Practice: no hearts", "Question {k} of {total}, no hearts" (checkpoint).
   3. Current step view (teach card or exercise view) inside `ExerciseScaffold`.
   4. Bottom: `PrimaryButton` (Check, then Continue in the `ResultBanner`).
@@ -343,7 +343,7 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 ### S14. Teach card
 - **View:** `TeachCardView`.
 - **Purpose:** introduce one idea in under 20 seconds.
-- **Layout:** no badge (teacher mode; an example that is real AI output gets `AIOutputHeader(.text)`), title (`.title3` semibold), body (max 3 short sentences, glossary terms underlined), optional example: a short prompt or response in a `TextBlock`, or code in a `CodeBlock` (read-only, max 6 lines, optional highlighted part), optional "Based on {source}" link, `PrimaryButton` "Got it". With a worked example (`steps`), "Next" swaps the text and picture (`TeachVisualView`) in place, "Back" returns, "Step {n} of {total}" shows above the button, and the link and "Got it" appear on the last step. Pictures (`05-exercise-types.md`, Pictures): at accessibility text sizes a `sequence` becomes a list of "Browser to Server" lines, the parts of a `scene` stand in one column with the same lines between them, a ring becomes a list, the words of a `map` stand below it, and a `line` chart becomes a list of values. Code and tables wrap, so nothing sits past the edge of the screen.
+- **Layout:** the picture on the dark stage, and title, text and button in the light area below, where they stay in view while a tall picture scrolls (at accessibility text sizes everything scrolls together). A card without a picture puts its words on the stage. No badge (teacher mode; an example that is real AI output gets `AIOutputHeader(.text)`), title (`LearnFont.title`), body (max 3 short sentences, glossary terms underlined), optional example: a short prompt or response in a `TextBlock`, or code in a `CodeBlock` (read-only, max 6 lines, optional highlighted part), optional "Based on {source}" link, `PrimaryButton` "Got it". With a worked example (`steps`), "Next" swaps the text and picture (`TeachVisualView`) in place, "Back" returns, "Step {n} of {total}" shows above the button, and the link and "Got it" appear on the last step. Pictures (`05-exercise-types.md`, Pictures): at accessibility text sizes a `sequence` becomes a list of "Browser to Server" lines, the parts of a `scene` stand in one column with the same lines between them, a ring becomes a list, the words of a `map` stand below it, and a `line` chart becomes a list of values. Code and tables wrap, so nothing sits past the edge of the screen.
 - **States:** none beyond default. No hearts, no XP.
 - **Analytics:** `teach_card_view` (lesson_id, card_id).
 - **A11y:** title is a header. A highlighted part reads "Highlighted: ...". A message reads "Browser to Server: GET /notes/5", a bar reads its label and value.
@@ -351,7 +351,7 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 ### S15. Result banner (state of every graded exercise)
 - **View:** `ResultBanner` (component), slides up from the bottom and pushes the exercise up (a safe area inset, never an overlay), so everything being judged can be scrolled above it. It takes at most 70% of the step area (55% at accessibility text sizes): longer text scrolls inside the banner, and Continue stays fixed below it, in the same place as Check.
 - **Layout:**
-  1. Icon (checkmark or xmark) + title.
+  1. Icon (checkmark or xmark) + title (`LearnFont.title`), on a panel tinted green or red.
   2. Explanation (max 2 short sentences). Wrong answers also highlight the relevant part (claim, span, slot, or line) in the exercise above.
   3. Row of text buttons: "Explain differently" (always; on-device model if available, else `altExplanation`) and "Review the idea" (if a teach card came before). They stack at large text sizes. Below them, "Based on {source}" in `.footnote` (if `basedOn` exists; opens in Safari).
   4. AI reaction line with `AIBadge` on AI exercise types ("Ok fine. I made that up.").
@@ -366,10 +366,9 @@ Folder `Features/Lesson/`. Exercise views in `Features/Lesson/Exercises/`, `Code
 
 All exercise views take `(item, onAnswer)` per `10-ios-app.md` and call pure grading in `LearnKit/Grading`. Views never decide correctness. Shared layout via `ExerciseScaffold`:
 
-1. Prompt (`.title3` semibold, max 2 lines at default size).
-2. Content: the prompt, AI answer, source, or code being judged (it takes the most space). `TextBlock` for text, `CodeBlock` for code.
-3. Answer area (options, chips, slots, groups).
-4. `PrimaryButton` "Check", disabled until an answer exists.
+1. The dark stage: the prompt (`LearnFont.title`), then the prompt, AI answer, source, or code being judged. `TextBlock` for text, `CodeBlock` for code. It fills the page when it is short, so the answers stay near the thumb.
+2. The light area: options, chips, slots, groups. Left out when the answer is tapped on the stage itself.
+3. `PrimaryButton` "Check", disabled until an answer exists.
 
 XP and hearts follow `14-gamification.md` unless a section says otherwise: only a wrong tier A answer (fixed key) costs a heart. Every exercise fires `exercise_answer` (type, lesson_id, correct, duration_ms, is_fallback).
 
@@ -480,7 +479,7 @@ Added 2026-12-21. They replace Sort It, which is removed. Behavior and grading a
 - **Views:** `SystemDesignExerciseView`, `PackContextExerciseView`, `DriveAgentExerciseView`, `RunQueryExerciseView`.
 - **System Design:** prompt, the diagram in rows with arrows, then a tray of parts (build) or a hint (trace, find). Check reads "Run it" in build mode. The request travels stop by stop before the result banner.
 - **Pack the Context:** task card, budget meter, and a list of items with their size. Over budget disables Check and says by how much.
-- **Drive the Agent:** a session transcript labeled "Practice session", then 2 or 3 choices. Each choice plays out; a miss offers "Rewind".
+- **Drive the Agent:** a session transcript labeled "Practice session", then 2 or 3 choices. The agent's work plays out one event at a time before the choices show (see `05-exercise-types.md`). Each choice plays out; a miss offers "Rewind".
 - **Run the Query:** the tables, the query with a menu for each part, and the rows it returns, updated on every choice. Check turns on once every part has a choice.
 
 ---

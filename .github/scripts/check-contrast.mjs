@@ -13,7 +13,7 @@ const root = process.argv[2] ?? "ios/LearnKit/DesignSystem/Resources/Colors.xcas
 
 const TEXT = 4.5;
 const GRAPHIC = 3;
-const SURFACES = ["background", "surface", "surfaceElevated", "codeBackground"];
+const SURFACES = ["background", "surface", "surfaceElevated", "codeBackground", "choice"];
 
 // [foreground tokens, background tokens, minimum ratio]
 const RULES = [

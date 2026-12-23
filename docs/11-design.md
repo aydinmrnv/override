@@ -28,6 +28,7 @@ Final palette (issue #52, 2026-12-17). Values live in `ios/LearnKit/DesignSystem
 | `textTertiary` | `#62666D` | `#8E929A` | Line numbers, captions, AI card outline |
 | `accent` ("cobalt") | `#2B4BDB` | `#7F9BFF` | Primary buttons, current path node, links. One accent only. |
 | `textOnAccent` | `#FFFFFF` | `#0E0F11` | Text and icons on `accent` |
+| `choice` | `#EAEDF6` | `#262932` | An answer to pick (`OptionCard`). No outline until it is graded |
 | `hero` | `#2B4BDB` | `#2340B8` | The blue header of Learn |
 | `textOnHero` | `#FFFFFF` | `#FFFFFF` | Text on `hero`, and the fill of the button on it |
 | `heroMark` | `#FFB020` | `#FFB020` | The dot in the ring and the flame on `hero`. Never text |
@@ -79,7 +80,7 @@ Changing a color value means the check must still pass. Adding a token that carr
 ## Charts and diagrams
 
 - One accent: the marked bar, line, box, or message is `accent`, everything else is `textTertiary` or `border`. No rainbow palettes. Two lines also differ by dash, with a legend.
-- A `scene`, a `map`, and the ring of a `loop` are drawn on the dark `stage` in both modes, with the dark values of the text tokens (`.stageCard()`). `stageMark` is only for what moves or matters now: messages, the marked row, the outline of the active part. The ring's own arrows are `textSecondary`. Parts with nothing to do in a step lose their fill. A browser window stays a light page, because that is what the visitor sees.
+- Pictures are drawn on the lesson's dark `stage` in both modes, with the dark values of the other tokens (`.stageArea()`). `stageMark` is only for what moves or matters now: messages, the marked row, the outline of the active part. The ring's own arrows are `textSecondary`. Parts with nothing to do in a step lose their fill. A browser window stays a light page, because that is what the visitor sees.
 - Values are written next to the bars, so color and length are never the only label.
 - One scale per chart, starting at zero. Bars are thin with a rounded end. Shares (`%`, or a unit such as `of 50`) are drawn on a track that stands for the whole, so 45% never fills the width.
 - An arrow that skips a row of a diagram runs down the side, never behind a box.
@@ -90,6 +91,7 @@ Changing a color value means the check must still pass. Adding a token that carr
 Aydin picked this direction from pictures, after finding that every element was the same white card and nothing led the eye.
 
 - **One area leads.** Each main screen has one full-width field of color with the thing to do in it. Lists below it sit on the page itself, without a card around each part.
+- **A lesson has two areas.** The dark `stage` on top holds the situation, the picture, and everything the AI does. The light area below is the learner's turn. A picked answer turns solid blue, and in Drive the Agent it becomes the learner's message on the stage. The result is a full-width tinted panel.
 - **The ring is ours.** The ring with a dot from the app icon marks progress everywhere: `ProgressRing` has one part per lesson and the dot where the learner is. No padlocks.
 - **No text the screen already shows** (Aydin, 2026-12-22). No helper lines, hints or subtitles that repeat a symbol, a title or a button. VoiceOver still gets the full words.
 - **Size shows importance.** One display title, readable row titles, quiet details.
@@ -109,8 +111,9 @@ Aydin picked this direction from pictures, after finding that every element was 
 - `ProgressRing` (large on Learn, small in unit headers, and the current lesson's mark)
 - `PathNodeView` (locked, available, current, complete, checkpoint)
 - `StatPill` (streak, Sparks, hearts; white and without a capsule inside `.statPillOnHero()`)
-- `ProgressHeader` (lesson progress bar + close + hearts)
-- `softEdgeBar` (solid lesson header and bottom button bar; content fades out in the last 16pt before it, and never shows behind the controls)
+- `ProgressHeader` (on the stage: close, a bar with one part per step, hearts)
+- `.stageArea()`: the stage across the whole width. `LightStatusBar` keeps the clock white over it
+- `softEdgeBar` (solid bottom button bar of live exercises; content fades out in the last 16pt before it, and never shows behind the controls)
 
 ## Motion and feedback
 

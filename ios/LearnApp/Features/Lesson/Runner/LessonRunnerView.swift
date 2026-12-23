@@ -111,7 +111,7 @@ struct LessonRunnerView: View {
     private func runner(_ session: LessonSession) -> some View {
         VStack(spacing: 0) {
             header(session)
-                // In front, so its soft edge covers the content below.
+                // In front of the stage below, which reaches up behind it.
                 .zIndex(1)
             stepContent(session)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -168,10 +168,13 @@ struct LessonRunnerView: View {
                         .multilineTextAlignment(.center)
                         .monospacedDigit()
                         .padding(.horizontal, Spacing.screen)
-                        .padding(.bottom, Spacing.xxs)
+                        .padding(.bottom, Spacing.xs)
+                        .frame(maxWidth: .infinity)
+                        .onStage()
+                        .background(LearnColor.stage)
                 }
             }
-            .softEdgeBar(.top)
+            .background(LightStatusBar())
         }
     }
 

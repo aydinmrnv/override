@@ -96,7 +96,7 @@ struct FirstPuzzleResultPanel: View {
                     .symbolEffect(.bounce, value: bounces)
                     .accessibilityHidden(true)
                 Text(Self.title(isCorrect: isCorrect))
-                    .font(LearnFont.headline)
+                    .font(LearnFont.title)
                     .foregroundStyle(LearnColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)

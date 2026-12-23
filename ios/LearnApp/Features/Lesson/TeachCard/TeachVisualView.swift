@@ -2,7 +2,8 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// The picture of a teach card step (docs/05-exercise-types.md, "Pictures").
+/// The picture of a teach card step (docs/05-exercise-types.md, "Pictures"), drawn on the
+/// lesson's dark stage.
 struct TeachVisualView: View {
     let visual: TeachStep.Visual
     var language: CodeLanguage = .plainText
@@ -20,7 +21,6 @@ struct TeachVisualView: View {
             // In a list at accessibility text sizes, where a ring has no room for the words.
             if flow.loop == true, !dynamicTypeSize.isAccessibilitySize {
                 TeachRingView(items: flow.items, active: flow.active)
-                    .stageCard()
             } else {
                 TeachFlowView(flow: flow)
             }
@@ -34,10 +34,8 @@ struct TeachVisualView: View {
             TeachChartView(chart: chart, highlighted: Set(highlighted))
         case .scene(let scene):
             TeachSceneView(scene: scene)
-                .stageCard()
         case .map(let map):
             TeachMapView(map: map)
-                .stageCard()
         }
     }
 }

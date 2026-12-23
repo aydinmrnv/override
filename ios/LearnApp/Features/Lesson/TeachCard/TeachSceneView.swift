@@ -2,9 +2,9 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// The parts of a story and what moves between them, drawn for the dark stage. The view around
-/// it draws the stage (`.stageCard()`). Steps that show the same parts keep them in place, so
-/// only what changed moves.
+/// The parts of a story and what moves between them, drawn for the dark stage, which the lesson
+/// draws behind it (`.stageArea()`). Steps that show the same parts keep them in place, so only
+/// what changed moves.
 /// At accessibility text sizes the parts stand in one column, and each message says between
 /// which parts it goes instead of pointing. VoiceOver always hears it that way.
 struct TeachSceneView: View {
