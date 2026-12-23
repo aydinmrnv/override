@@ -42,8 +42,10 @@ struct PathNodeMark: View {
             // The dot breathes; under Reduce Motion it stays still.
             ProgressRing(done: 0, total: 1, size: diameter, lineWidth: Size.pathRing, trackOpacity: 1)
                 .rotationEffect(.degrees(45))
-                .scaleEffect(pulses ? Motion.pulseScale : 1)
-                .animation(pulses ? .easeInOut(duration: Motion.pulse).repeatForever(autoreverses: true) : nil, value: pulses)
+                // Only the scale: a layout change caught in an endless animation leaves the ring out of line.
+                .animation(pulses ? .easeInOut(duration: Motion.pulse).repeatForever(autoreverses: true) : nil) {
+                    $0.scaleEffect(pulses ? Motion.pulseScale : 1)
+                }
         case .available:
             ring(LearnColor.accent)
         case .locked:

@@ -11,24 +11,21 @@ struct PathHero: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showsGuides = false
+    @State private var rowWidth = CGFloat.infinity
+    @State private var longestWordWidth: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             if let unit {
-                // Without the ring when the title's longest word would break beside it.
-                ViewThatFits(in: .horizontal) {
-                    if !dynamicTypeSize.isAccessibilitySize {
-                        HStack(alignment: .center, spacing: Spacing.sm) {
-                            ZStack(alignment: .leading) {
-                                longestWord(of: unit.title)
-                                unitTitle(unit).frame(idealWidth: 0)
-                            }
-                            ProgressRing(done: unit.completed, total: unit.total,
-                                         color: LearnColor.textOnHero, dotColor: LearnColor.heroMark)
-                        }
-                    }
+                HStack(alignment: .center, spacing: Spacing.sm) {
                     unitTitle(unit)
+                    if showsRing {
+                        ProgressRing(done: unit.completed, total: unit.total,
+                                     color: LearnColor.textOnHero, dotColor: LearnColor.heroMark)
+                    }
                 }
+                .onGeometryChange(for: CGFloat.self, of: \.size.width) { rowWidth = $0 }
+                .background { longestWord(of: unit.title) }
             } else {
                 allDone
             }
@@ -69,11 +66,17 @@ struct PathHero: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Only its width counts, for `ViewThatFits`.
+    /// Not when the title's longest word would break beside it.
+    private var showsRing: Bool {
+        !dynamicTypeSize.isAccessibilitySize && longestWordWidth + Spacing.sm + Size.unitRing <= rowWidth
+    }
+
+    /// Never seen: only its width counts.
     private func longestWord(of title: String) -> some View {
         Text(verbatim: title.split(separator: " ").map(String.init).max { $0.count < $1.count } ?? "")
             .font(LearnFont.display)
             .fixedSize()
+            .onGeometryChange(for: CGFloat.self, of: \.size.width) { longestWordWidth = $0 }
             .hidden()
     }
 

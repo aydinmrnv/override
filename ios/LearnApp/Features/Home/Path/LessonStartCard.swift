@@ -21,6 +21,7 @@ struct LessonStartCard: View {
                     Text("Lesson \(number) of \(node.lessonsInUnit)")
                         .font(LearnFont.footnote)
                         .foregroundStyle(LearnColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if node.isOptional, node.state != .complete {
                     Text("Optional. Your plan works without it.")
@@ -32,6 +33,7 @@ struct LessonStartCard: View {
                     Text("About \(minutes) min")
                         .font(LearnFont.footnote)
                         .foregroundStyle(LearnColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if node.state == .complete {
