@@ -186,3 +186,24 @@ struct NotificationsServiceTests {
         #expect(second.settings == ReminderSettings(streakEnabled: true, customStreakMinutes: 600, dailyCatchEnabled: false))
     }
 }
+
+struct NotificationDelegateTests {
+    /// iOS crashes the app when its handler is called off the main thread.
+    @Test(arguments: ["learn://daily/play", nil])
+    @MainActor func aTapFinishesOnTheMainThread(link: String?) async {
+        let opened = OpenedLinks()
+        let finishedOnMain = await withCheckedContinuation { continuation in
+            DispatchQueue.global().async {
+                NotificationDelegate.handleTap(link: link, open: { opened.urls.append($0) }) {
+                    continuation.resume(returning: Thread.isMainThread)
+                }
+            }
+        }
+        #expect(finishedOnMain)
+        #expect(opened.urls.map(\.absoluteString) == [link].compactMap(\.self))
+    }
+}
+
+@MainActor private final class OpenedLinks {
+    var urls: [URL] = []
+}

@@ -121,24 +121,40 @@ final class Notifications {
 
 /// Opens a tapped reminder's `learn://` link, which the tabs handle like a widget tap, and
 /// shows reminders while the app is open.
+///
+/// Uses the completion handler methods on purpose. With the `async` ones, Swift calls iOS's
+/// handler on a background thread, and UIKit crashes the app because it needs the main thread.
 nonisolated final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
     static let shared = NotificationDelegate()
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
-        guard let link = response.notification.request.content.userInfo[Notifications.linkKey] as? String,
-              let url = URL(string: link)
-        else { return }
-        // Opened on the main actor, where UIApplication lives (the options dictionary is not Sendable).
-        await MainActor.run { UIApplication.shared.open(url, options: [:], completionHandler: nil) }
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+    ) {
+        let link = response.notification.request.content.userInfo[Notifications.linkKey] as? String
+        Self.handleTap(link: link, completion: completionHandler)
     }
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void
+    ) {
+        Task { @MainActor in completionHandler([.banner, .sound]) }
+    }
+
+    /// Opens the link, if there is one, then calls `completion`, both on the main thread.
+    static func handleTap(
+        link: String?,
+        open: @escaping @MainActor @Sendable (URL) -> Void = {
+            UIApplication.shared.open($0, options: [:], completionHandler: nil)
+        },
+        completion: @escaping @Sendable () -> Void
+    ) {
+        Task { @MainActor in
+            if let url = link.flatMap({ URL(string: $0) }) { open(url) }
+            completion()
+        }
     }
 }
