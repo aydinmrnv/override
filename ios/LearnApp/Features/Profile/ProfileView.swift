@@ -58,6 +58,7 @@ struct ProfileView: View {
                 TesterToolsSection()
                 #endif
             }
+            .headerProminence(.increased)
             .scrollContentBackground(.hidden)
             // The blue field starts right under the navigation bar.
             .contentMargins(.top, 0, for: .scrollContent)

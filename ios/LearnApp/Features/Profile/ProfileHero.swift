@@ -24,6 +24,7 @@ struct ProfileHero: View {
             if let onSaveProgress {
                 Button(action: onSaveProgress) {
                     Text("Save your progress")
+                        .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(HeroButtonStyle())
