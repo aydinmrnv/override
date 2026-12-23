@@ -42,6 +42,7 @@ struct HeroButtonStyle: ButtonStyle {
     var isFilled = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: Radius.large, style: .continuous)
@@ -52,7 +53,7 @@ struct HeroButtonStyle: ButtonStyle {
             .background(isFilled ? LearnColor.textOnHero : .clear, in: shape)
             .overlay { if !isFilled { shape.strokeBorder(LearnColor.textOnHero, lineWidth: Size.borderWidth) } }
             .contentShape(shape)
-            .opacity(configuration.isPressed ? Opacity.pressed : 1)
+            .opacity(isEnabled ? (configuration.isPressed ? Opacity.pressed : 1) : Opacity.disabled)
             .scaleEffect(configuration.isPressed && !reduceMotion ? Motion.pressedScale : 1)
             .animation(reduceMotion ? nil : .spring(duration: Motion.quick), value: configuration.isPressed)
     }

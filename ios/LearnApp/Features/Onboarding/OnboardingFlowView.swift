@@ -40,6 +40,11 @@ struct OnboardingFlowView: View {
                         .navigationBarBackButtonHidden(OnboardingFlow.hidesBackButton(on: step))
                 }
         }
+        // Outside the stack: with a navigation bar on screen the system doesn't ask the pages, and
+        // its own guess can stay black after a push. Only the paywall has a light top.
+        .overlay {
+            if flow.currentStep != .paywall { LightStatusBar().allowsHitTesting(false) }
+        }
         .task {
             // Skip S4 when the system prompt was already answered (a reinstall).
             flow.includesNotifications = await permission.isUndetermined()

@@ -130,8 +130,8 @@ struct LessonCompleteView: View {
 
     private var reactionText: LocalizedStringKey {
         switch summary.reaction {
-        case .perfect: "I couldn't sneak a single bug past you."
-        case .good: "You caught most of my bugs. I'll try harder."
+        case .perfect: "I couldn't sneak a single thing past you."
+        case .good: "You caught most of my mistakes. I'll try harder."
         case .rough: "Tough one. Replays are half XP and free of hearts."
         }
     }

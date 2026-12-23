@@ -24,7 +24,8 @@ struct FirstPuzzleView: View {
     var body: some View {
         OnboardingScaffold(
             progress: progress,
-            // Tight, so all the claims fit on the smallest iPhone.
+            field: .stage,
+            // Tight, so the made-up claim shows without scrolling on the smallest iPhone.
             spacing: Spacing.sm,
             footerTint: resultScrolls ? nil : resultTint,
             scrollTarget: scrollTarget
@@ -36,6 +37,7 @@ struct FirstPuzzleView: View {
                 .font(LearnFont.prompt)
                 .foregroundStyle(LearnColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
+        } content: {
             claims
             if resultScrolls, let result = session.result {
                 resultPanel(result)

@@ -44,15 +44,11 @@ private struct KnownTopicsView: View {
     var body: some View {
         OnboardingScaffold(progress: progress) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Which of these could you explain to a friend?")
-                    .font(LearnFont.prompt)
-                    .foregroundStyle(LearnColor.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Text("Pick all that fit. Lessons you know become optional.")
+                OnboardingTitle(title: Text("Which of these could you explain to a friend?"))
+                Text("Pick all that fit.")
                     .font(LearnFont.callout)
-                    .foregroundStyle(LearnColor.textSecondary)
             }
-            .fixedSize(horizontal: false, vertical: true)
+        } content: {
             VStack(spacing: Spacing.xs) {
                 ForEach(PlanTopic.askedAbout, id: \.self) { topic in
                     OptionCard(PlanAnswerLabels.label(for: topic), status: known?.contains(topic) == true ? .selected : .idle) {

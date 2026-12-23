@@ -42,6 +42,7 @@ final class OnboardingUITests: XCTestCase {
 
         // A wrong answer first: the made-up claim is in view above the result, without scrolling.
         let madeUp = app.buttons["The sign up page is protected too."]
+        if !largestText { XCTAssertTrue(isInReach(app, madeUp), "The made-up claim needs scrolling") }
         XCTAssertTrue(scrollAndTap(app, app.buttons["Login pauses after 5 wrong passwords."]))
         app.buttons["Check"].tap()
         let retry = app.buttons["Try again"]
