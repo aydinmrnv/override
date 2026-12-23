@@ -678,7 +678,7 @@ Folder `Features/Profile/`.
 
 ### S39c. Plan chat
 - **View:** `PlanChatView` (push). From "Your plan" in Profile.
-- **Layout:** one line that says nothing changes before Apply, the messages, a text field (300 characters) and "Send". An answer is an `AIOutputCard` with the AI's sentence or two, then the changes in the app's own words, then "Apply". Applied: "Applied to your plan". Only the newest proposal can be applied.
+- **Layout:** one line that says nothing changes before Apply, the messages, a text field (300 characters) and "Send". An answer is an `AIOutputCard` with the AI's sentence or two, then the changes in the app's own words ("Add: ...", "Move up: ..."), then "Apply". Applied: the lines say "Added: ...", with "Applied to your plan". Only the newest proposal can be applied; an older one says "Not applied". The lines come from the change lists, never from the AI's sentence, which can name a wrong unit or sound as if the change was made.
 - **States:** waiting: progress row, field locked. Daily limit: "That's all the AI answers for now. You can still edit the plan yourself." Failed or offline: "The AI didn't answer. Your plan is unchanged, and you can try again.", and the message stays in the field.
 - **Data:** `POST /ai/plan` in `chat` mode with up to 6 earlier messages. Leaving the screen clears the chat, and nothing of it is stored or logged.
 
