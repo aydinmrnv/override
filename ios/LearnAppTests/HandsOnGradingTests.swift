@@ -118,6 +118,14 @@ struct PackContextGradingTests {
 
 @MainActor
 struct TraceMarkTests {
+    @Test func aMissMarksTheBoxThatWasMissed() {
+        let payload = HandsOnPreviewData.trace.payload
+        // The database was tapped too early, then found right after the API.
+        let picks = ["phone", "db", "db"]
+        #expect(traceMark(payload, trace: picks, nodeId: "api") == false)
+        #expect(traceMark(payload, trace: picks, nodeId: "db") == true)
+    }
+
     @Test func marksEveryTappedStopRightOrWrong() {
         let payload = HandsOnPreviewData.trace.payload
         let trace = ["phone", "db", "api"]

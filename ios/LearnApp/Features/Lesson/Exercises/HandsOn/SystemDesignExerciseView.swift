@@ -4,7 +4,7 @@ import Models
 import SwiftUI
 
 /// System Design (docs/05-exercise-types.md): build an architecture and watch a request run
-/// through it, trace a request, or find the box that breaks. Tap a slot, then a component, or
+/// through it, trace a request (`TraceRequestView`), or find the box that breaks. Tap a slot, then a component, or
 /// drag the component in. A wrong build shows where the request fails and why.
 struct SystemDesignExerciseView: ExerciseView {
     private let item: SystemDesign
@@ -13,8 +13,6 @@ struct SystemDesignExerciseView: ExerciseView {
     /// Build: slot id to component id.
     @State private var placements: [String: String] = [:]
     @State private var selectedSlot: String?
-    /// Trace: boxes in the order tapped.
-    @State private var trace: [String] = []
     /// Find: the picked boxes.
     @State private var found: Set<String> = []
 
@@ -36,6 +34,14 @@ struct SystemDesignExerciseView: ExerciseView {
     private var isRunning: Bool { graded != nil && result == nil }
 
     var body: some View {
+        if payload.mode == .trace {
+            TraceRequestView(item: item, onAnswer: onAnswer)
+        } else {
+            exercise
+        }
+    }
+
+    private var exercise: some View {
         ExerciseScaffold(
             prompt: Text(verbatim: payload.prompt),
             canCheck: isRunning || canCommit,
@@ -51,7 +57,6 @@ struct SystemDesignExerciseView: ExerciseView {
         }
         .task(id: run) { await play() }
         .haptic(.selection, trigger: placements)
-        .haptic(.selection, trigger: trace)
         .haptic(.selection, trigger: found)
         .haptic(.selection, trigger: shownStops)
         .haptic(.success, trigger: result?.isCorrect == true)
@@ -130,7 +135,7 @@ struct SystemDesignExerciseView: ExerciseView {
                 }
             }
         case .trace:
-            TraceBar(count: trace.count, total: payload.path?.count ?? 0) { trace.removeLast() }
+            EmptyView()
         case .find:
             if (payload.answerNodeIds?.count ?? 0) > 1 {
                 Text("Tap every part that applies.")
@@ -148,7 +153,7 @@ struct SystemDesignExerciseView: ExerciseView {
     private var canCommit: Bool {
         switch payload.mode {
         case .build: payload.slots.allSatisfy { placements[$0.id] != nil }
-        case .trace: trace.count == payload.path?.count
+        case .trace: false
         case .find: !found.isEmpty
         }
     }
@@ -163,7 +168,7 @@ struct SystemDesignExerciseView: ExerciseView {
             }
             selectedSlot = id
         case .trace:
-            if trace.last != id, trace.count < payload.path?.count ?? 0 { trace.append(id) }
+            break
         case .find:
             if found.contains(id) {
                 found.remove(id)
@@ -209,9 +214,7 @@ struct SystemDesignExerciseView: ExerciseView {
             graded = grade(item, placements: placements)
             run = simulatedRun(payload, placements: placements)
         case .trace:
-            graded = grade(item, trace: trace)
-            // The real path plays either way, so a wrong guess still shows how it works.
-            run = simulatedRun(payload, placements: [:])
+            return
         case .find:
             graded = grade(item, foundNodeIds: found)
         }
@@ -256,14 +259,6 @@ struct SystemDesignExerciseView: ExerciseView {
                 state.isEmptySlot = true
             }
         }
-        if payload.mode == .trace {
-            // The learner's order stays on the boxes, to compare with the real run.
-            let stops = trace.indices.filter { trace[$0] == node.id }.map { String($0 + 1) }
-            if !stops.isEmpty {
-                state.badge = stops.joined(separator: ", ")
-                if graded == nil { state.status = .selected }
-            }
-        }
         if payload.mode == .find {
             if result != nil {
                 if payload.answerNodeIds?.contains(node.id) == true {
@@ -278,20 +273,12 @@ struct SystemDesignExerciseView: ExerciseView {
         if let last = seen.last {
             state.status = last.failed ? .incorrect : (node.isSlot ? .correct : .visited)
         }
-        if payload.mode == .trace, result != nil, let isRight = traceMark(payload, trace: trace, nodeId: node.id) {
-            state.status = isRight ? .correct : .incorrect
-        }
         return state
     }
 }
 
 #Preview("Build") {
     SystemDesignExerciseView(item: HandsOnPreviewData.build) { _ in }
-}
-
-#Preview("Trace, dark") {
-    SystemDesignExerciseView(item: HandsOnPreviewData.trace) { _ in }
-        .preferredColorScheme(.dark)
 }
 
 #Preview("Find, largest type") {

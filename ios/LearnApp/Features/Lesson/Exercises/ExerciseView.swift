@@ -20,6 +20,8 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
     let onCheck: () -> Void
     /// The bottom button. "Check" unless the exercise does something livelier, like "Run it".
     var checkTitle: LocalizedStringKey = "Check"
+    /// False when every tap is an answer already, so there is nothing to check.
+    var showsCheck = true
     /// Id of a view inside the content to bring on screen when it changes. The result banner
     /// brings it back, instead of the end of the content.
     var scrollTarget: AnyHashable?
@@ -95,11 +97,13 @@ struct ExerciseScaffold<Content: View, Answer: View>: View {
         // VoiceOver focus moves to the prompt on each new step (docs/19-screens.md, S13).
         .onAppear { promptFocused = true }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !isAnswered {
+            if !isAnswered, showsCheck || caption != nil {
                 VStack(spacing: Spacing.xs) {
                     if let caption { caption }
-                    PrimaryButton(checkTitle, action: onCheck)
-                        .disabled(!canCheck)
+                    if showsCheck {
+                        PrimaryButton(checkTitle, action: onCheck)
+                            .disabled(!canCheck)
+                    }
                 }
                 .padding(.horizontal, Spacing.screen)
                 .padding(.vertical, Spacing.sm)

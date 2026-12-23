@@ -58,7 +58,7 @@ enum HandsOnPreviewData {
         "The browser never talks to the database. The API sits between them and checks who is asking.",
         SystemDesignPayload(
             mode: .trace,
-            prompt: "Someone taps Buy. Tap the stops in the order the request visits them.",
+            prompt: "Someone taps Buy. Follow the request.",
             nodes: [
                 .init(id: "phone", kind: NodeKind(rawValue: "client"), label: "Browser"),
                 .init(id: "api", kind: NodeKind(rawValue: "server"), label: "API"),

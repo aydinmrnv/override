@@ -27,6 +27,8 @@ struct DiagramBox: Hashable {
     var isEmptySlot = false
     /// A slot whose part a tap takes back.
     var isRemovable = false
+    /// Counts up with every wrong tap on this box. Each one shakes it.
+    var shakes = 0
 }
 
 /// An architecture diagram: rows of boxes joined by arrows, with an optional request traveling
@@ -41,6 +43,8 @@ struct SystemDiagram: View {
     /// The box the request is at during a run.
     var requestAt: String?
     var requestFailed = false
+    /// Counts up to make the request bounce where it is.
+    var requestNudges = 0
     /// `nil` when boxes can't be tapped.
     var onTap: ((String) -> Void)?
     /// Drops a dragged component id on a slot. Returns whether it was taken.
@@ -140,6 +144,7 @@ struct SystemDiagram: View {
     private func boxView(_ node: SystemDesignPayload.Node) -> some View {
         let state = box(node)
         let label = DiagramBoxLabel(state: state)
+            .shake(times: state.shakes)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: spoken(node, state)))
             .accessibilityAddTraits(state.status == .selected ? .isSelected : [])
@@ -184,6 +189,7 @@ struct SystemDiagram: View {
         Image(systemName: requestFailed ? "xmark.circle.fill" : "envelope.circle.fill")
             .font(LearnFont.title)
             .symbolRenderingMode(.palette)
+            .symbolEffect(.bounce, options: .speed(1.5), value: reduceMotion ? 0 : requestNudges)
             .foregroundStyle(LearnColor.background, requestFailed ? LearnColor.error : LearnColor.accent)
     }
 }

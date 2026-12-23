@@ -13,7 +13,8 @@ public func grade(_ item: SystemDesign, placements: [String: String]) -> AnswerR
     return AnswerResult(item, isCorrect: isCorrect, correctAnswer: .text(systemDesignAnswer(p)))
 }
 
-/// System Design, trace mode: the boxes tapped in exactly the order the request visits them.
+/// System Design, trace mode: the first pick at every stop is where the request really goes.
+/// - Parameter trace: the given first stop, then the first pick at each later one.
 public func grade(_ item: SystemDesign, trace: [String]) -> AnswerResult {
     let p = item.payload
     let answer = (p.path ?? []).map(\.node)
@@ -24,13 +25,12 @@ public func grade(_ item: SystemDesign, trace: [String]) -> AnswerResult {
     )
 }
 
-/// Whether every stop the learner put on this box is where the request really goes at that point.
-/// `nil` when they never tapped it.
+/// Whether the first pick was right every time the request goes to this box. `nil` when it never does.
 public func traceMark(_ p: SystemDesignPayload, trace: [String], nodeId: String) -> Bool? {
-    let stops = trace.indices.filter { trace[$0] == nodeId }
-    guard !stops.isEmpty else { return nil }
     let path = p.path ?? []
-    return stops.allSatisfy { path.indices.contains($0) && path[$0].node == nodeId }
+    let stops = path.indices.filter { path[$0].node == nodeId }
+    guard !stops.isEmpty else { return nil }
+    return stops.allSatisfy { trace.indices.contains($0) && trace[$0] == nodeId }
 }
 
 /// System Design, find mode: exactly the answer boxes are picked.
