@@ -21,54 +21,78 @@
     "steps": [
       {
         "text": "Computers on the internet are reached by a number, called an IP address. So the browser first has to look up the number for shop.com, and the service it asks is called DNS.",
-        "diagram": {
-          "nodes": [
+        "scene": {
+          "parts": [
             {
-              "id": "b",
+              "id": "browser",
               "kind": "client",
-              "label": "Browser"
+              "label": "Browser",
+              "address": "shop.com"
             },
             {
               "id": "dns",
               "kind": "dns",
               "label": "DNS",
-              "detail": "name to address"
+              "items": [
+                {
+                  "label": "news.com",
+                  "value": "198.51.100.20"
+                },
+                {
+                  "label": "shop.com",
+                  "value": "203.0.113.7"
+                },
+                {
+                  "label": "taxi.com",
+                  "value": "192.0.2.44"
+                }
+              ],
+              "marked": 1
             },
             {
-              "id": "web",
+              "id": "server",
               "kind": "server",
-              "label": "Web server"
+              "label": "Web server",
+              "detail": "203.0.113.7"
             },
             {
               "id": "db",
               "kind": "database",
-              "label": "Database"
+              "label": "Database",
+              "items": [
+                {
+                  "label": "Blue mug",
+                  "value": "$12"
+                },
+                {
+                  "label": "Green mug",
+                  "value": "$14"
+                },
+                {
+                  "label": "Red mug",
+                  "value": "$15"
+                }
+              ]
             }
           ],
           "rows": [
             [
-              "b"
+              "browser",
+              "dns"
             ],
             [
-              "dns",
-              "web"
-            ],
-            [
+              "server",
               "db"
             ]
           ],
-          "links": [
+          "messages": [
             {
-              "from": "b",
+              "from": "browser",
               "to": "dns"
             },
             {
-              "from": "b",
-              "to": "web"
-            },
-            {
-              "from": "web",
-              "to": "db"
+              "from": "dns",
+              "to": "browser"
             }
           ],
           "active": [
@@ -78,111 +102,154 @@
       },
       {
         "text": "Now the browser knows where to go. It asks your web server, the computer your shop runs on, for the page. That message is called a request.",
-        "diagram": {
-          "nodes": [
+        "scene": {
+          "parts": [
             {
-              "id": "b",
+              "id": "browser",
               "kind": "client",
-              "label": "Browser"
+              "label": "Browser",
+              "address": "shop.com"
             },
             {
               "id": "dns",
               "kind": "dns",
               "label": "DNS",
-              "detail": "name to address"
+              "items": [
+                {
+                  "label": "news.com",
+                  "value": "198.51.100.20"
+                },
+                {
+                  "label": "shop.com",
+                  "value": "203.0.113.7"
+                },
+                {
+                  "label": "taxi.com",
+                  "value": "192.0.2.44"
+                }
+              ]
             },
             {
-              "id": "web",
+              "id": "server",
               "kind": "server",
-              "label": "Web server"
+              "label": "Web server",
+              "detail": "203.0.113.7"
             },
             {
               "id": "db",
               "kind": "database",
-              "label": "Database"
+              "label": "Database",
+              "items": [
+                {
+                  "label": "Blue mug",
+                  "value": "$12"
+                },
+                {
+                  "label": "Green mug",
+                  "value": "$14"
+                },
+                {
+                  "label": "Red mug",
+                  "value": "$15"
+                }
+              ]
             }
           ],
           "rows": [
             [
-              "b"
+              "browser",
+              "dns"
             ],
             [
-              "dns",
-              "web"
-            ],
-            [
+              "server",
               "db"
             ]
           ],
-          "links": [
+          "messages": [
             {
-              "from": "b",
-              "to": "dns"
-            },
-            {
-              "from": "b",
-              "to": "web"
-            },
-            {
-              "from": "web",
-              "to": "db"
+              "from": "browser",
+              "to": "server",
+              "text": "Can I have the page?"
             }
           ],
           "active": [
-            "web"
+            "server"
           ]
         }
       },
       {
         "text": "Your mugs and their prices change all the time, so they're kept in a database instead of in the page. The server asks the database for them.",
-        "diagram": {
-          "nodes": [
+        "scene": {
+          "parts": [
             {
-              "id": "b",
+              "id": "browser",
               "kind": "client",
-              "label": "Browser"
+              "label": "Browser",
+              "address": "shop.com"
             },
             {
               "id": "dns",
               "kind": "dns",
               "label": "DNS",
-              "detail": "name to address"
+              "items": [
+                {
+                  "label": "news.com",
+                  "value": "198.51.100.20"
+                },
+                {
+                  "label": "shop.com",
+                  "value": "203.0.113.7"
+                },
+                {
+                  "label": "taxi.com",
+                  "value": "192.0.2.44"
+                }
+              ]
             },
             {
-              "id": "web",
+              "id": "server",
               "kind": "server",
-              "label": "Web server"
+              "label": "Web server",
+              "detail": "203.0.113.7"
             },
             {
               "id": "db",
               "kind": "database",
-              "label": "Database"
+              "label": "Database",
+              "items": [
+                {
+                  "label": "Blue mug",
+                  "value": "$12"
+                },
+                {
+                  "label": "Green mug",
+                  "value": "$14"
+                },
+                {
+                  "label": "Red mug",
+                  "value": "$15"
+                }
+              ]
             }
           ],
           "rows": [
             [
-              "b"
+              "browser",
+              "dns"
             ],
             [
-              "dns",
-              "web"
-            ],
-            [
+              "server",
               "db"
             ]
           ],
-          "links": [
+          "messages": [
             {
-              "from": "b",
-              "to": "dns"
-            },
-            {
-              "from": "b",
-              "to": "web"
-            },
-            {
-              "from": "web",
+              "from": "server",
               "to": "db"
+            },
+            {
+              "from": "db",
+              "to": "server"
             }
           ],
           "active": [
@@ -192,37 +259,93 @@
       },
       {
         "text": "The server puts the mugs into the page and sends it back. That answer is called the response. If any of these parts fails, your customer sees an error or a broken page.",
-        "sequence": {
-          "actors": [
-            "Browser",
-            "Web server",
-            "Database"
+        "scene": {
+          "parts": [
+            {
+              "id": "browser",
+              "kind": "client",
+              "label": "Browser",
+              "address": "shop.com",
+              "items": [
+                {
+                  "label": "Blue mug",
+                  "value": "$12"
+                },
+                {
+                  "label": "Green mug",
+                  "value": "$14"
+                },
+                {
+                  "label": "Red mug",
+                  "value": "$15"
+                }
+              ]
+            },
+            {
+              "id": "dns",
+              "kind": "dns",
+              "label": "DNS",
+              "items": [
+                {
+                  "label": "news.com",
+                  "value": "198.51.100.20"
+                },
+                {
+                  "label": "shop.com",
+                  "value": "203.0.113.7"
+                },
+                {
+                  "label": "taxi.com",
+                  "value": "192.0.2.44"
+                }
+              ]
+            },
+            {
+              "id": "server",
+              "kind": "server",
+              "label": "Web server",
+              "detail": "203.0.113.7"
+            },
+            {
+              "id": "db",
+              "kind": "database",
+              "label": "Database",
+              "items": [
+                {
+                  "label": "Blue mug",
+                  "value": "$12"
+                },
+                {
+                  "label": "Green mug",
+                  "value": "$14"
+                },
+                {
+                  "label": "Red mug",
+                  "value": "$15"
+                }
+              ]
+            }
+          ],
+          "rows": [
+            [
+              "browser",
+              "dns"
+            ],
+            [
+              "server",
+              "db"
+            ]
           ],
           "messages": [
             {
-              "from": 0,
-              "to": 1,
-              "text": "can I have the page?"
-            },
-            {
-              "from": 1,
-              "to": 2,
-              "text": "which mugs do we sell?"
-            },
-            {
-              "from": 2,
-              "to": 1,
-              "text": "20 mugs with prices",
-              "dashed": true
-            },
-            {
-              "from": 1,
-              "to": 0,
-              "text": "here is the page",
-              "dashed": true
+              "from": "server",
+              "to": "browser",
+              "text": "Here is the page"
             }
           ],
-          "active": 3
+          "active": [
+            "browser"
+          ]
         }
       }
     ]
