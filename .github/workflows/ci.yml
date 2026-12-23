@@ -195,6 +195,14 @@ jobs:
         run: |
           pnpm schemas
           git diff --exit-code -- ../schemas
+      # Source links that answered in the last 7 days are not asked again (pipeline/src/checks/links.ts).
+      # Links that failed are never stored, so a new run asks those again.
+      - name: Restore checked links
+        uses: actions/cache/restore@v4
+        with:
+          path: pipeline/.cache/links.json
+          key: checked-links-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: checked-links-
       - name: Verify changed content
         env:
           CONTENT_FILES: ${{ needs.changes.outputs.content_files }}
@@ -211,6 +219,12 @@ jobs:
             echo "::endgroup::"
           done
           exit $status
+      - name: Keep checked links
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: pipeline/.cache/links.json
+          key: checked-links-${{ github.run_id }}-${{ github.run_attempt }}
 
   backend:
     name: backend
