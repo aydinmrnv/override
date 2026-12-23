@@ -96,11 +96,23 @@ describe("verifyItem (no Docker)", () => {
     const diagram = { nodes: [{ id: "a", kind: "client", label: "Phone" }, { id: "b", kind: "server", label: "Server" }], rows: [["a"], ["b"]], links: [{ from: "a", to: "b" }], active: ["b"] };
     const sequence = { actors: ["Browser", "Server"], messages: [{ from: 0, to: 1, text: "GET /notes" }, { from: 1, to: 0, text: "200 OK", dashed: true, lost: true }], active: 1 };
     const chart = { kind: "bar", title: "Rows read", labels: ["No index", "Index"], series: [{ values: [2000000, 1] }], basis: "example" };
+    const scene = {
+      parts: [
+        { id: "browser", kind: "client", label: "Browser", address: "shop.com", button: "Buy" },
+        { id: "dns", kind: "dns", label: "DNS", items: [{ label: "shop.com", value: "203.0.113.7" }], marked: 0 },
+        { id: "server", kind: "server", label: "Web server", detail: "203.0.113.7" },
+        { id: "db", kind: "database", label: "Database" },
+      ],
+      rows: [["browser", "dns"], ["server", "db"]],
+      messages: [{ from: "browser", to: "dns" }, { from: "browser", to: "server", text: "GET /mugs", code: true, held: true }],
+      active: ["dns"],
+    };
+    const map = { places: [{ name: "Paris", latitude: 48.86, longitude: 2.35 }, { name: "Sydney", latitude: -33.87, longitude: 151.21 }], trip: { from: 0, to: 1 }, active: 1 };
     const withStep = (step: object) => verifyItem({ ...card(), payload: { ...card().payload, steps: [{ text: "A.", ...step }] } }, fakeDeps);
 
-    it("accepts diagrams, sequences, charts, and loops", async () => {
+    it("accepts diagrams, sequences, charts, scenes, maps, and loops", async () => {
       const line = { kind: "line", title: "Steps", xLabel: "Items", labels: ["10", "20"], series: [{ name: "Loop", values: [10, 20] }, { name: "Nested", values: [100, 400] }], basis: "calculated", note: "n and n times n" };
-      const steps = [{ diagram }, { sequence }, { chart, highlight: [1] }, { chart: line, highlight: [1] }, { flow: { items: ["a", "b"], loop: true } }];
+      const steps = [{ diagram }, { sequence }, { chart, highlight: [1] }, { chart: line, highlight: [1] }, { scene }, { map }, { flow: { items: ["a", "b"], loop: true } }];
       for (const step of steps) expect((await withStep(step)).filter((r) => r.status === "fail")).toEqual([]);
     });
 
@@ -115,6 +127,16 @@ describe("verifyItem (no Docker)", () => {
       ["a highlight past the last bar", { chart, highlight: [2] }],
       ["a line chart without xLabel", { chart: { ...chart, kind: "line" } }],
       ["two pictures", { chart, sequence }],
+      ["a trip to nowhere", { map: { ...map, trip: { from: 0, to: 2 } } }],
+      ["an active place that does not exist", { map: { ...map, active: 2 } }],
+      ["a scene and a chart", { chart, scene }],
+      ["a scene part without a place", { scene: { ...scene, rows: [["browser", "dns"], ["server"]] } }],
+      ["a message between parts that are not neighbors", { scene: { ...scene, messages: [{ from: "browser", to: "db", text: "Hi" }] } }],
+      ["words on an arrow between parts side by side", { scene: { ...scene, messages: [{ from: "browser", to: "dns", text: "Hi" }] } }],
+      ["a message between rows that says nothing", { scene: { ...scene, messages: [{ from: "browser", to: "server" }] } }],
+      ["an unknown active part", { scene: { ...scene, active: ["cache"] } }],
+      ["a mark past the last item", { scene: { ...scene, parts: scene.parts.map((p) => (p.id === "dns" ? { ...p, marked: 1 } : p)) } }],
+      ["a button outside a browser window", { scene: { ...scene, parts: scene.parts.map((p) => (p.id === "db" ? { ...p, button: "Buy" } : p)) } }],
     ])("rejects a picture with %s", async (_, step) => {
       expect((await withStep(step))[0]).toMatchObject({ id: "schema", status: "fail" });
     });

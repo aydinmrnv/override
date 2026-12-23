@@ -24,6 +24,16 @@ public enum LearnColor {
     /// Warm highlight for streak flame and celebrations. Not for UI controls.
     public static let celebration = token("celebration")
 
+    // The dark stage pictures are drawn on. The same in light and dark mode. Content on it uses
+    // the dark values of the other tokens (`.onStage()` sets that).
+    public static let stage = token("stage")
+    /// A box on the stage.
+    public static let stagePanel = token("stagePanel")
+    /// Its outline when nothing is said about it. Decoration only.
+    public static let stageLine = token("stageLine")
+    /// The one thing that moves or matters. A fill or a line, never text. Text on it is `stage`.
+    public static let stageMark = token("stageMark")
+
     // Feedback. Always pair with an icon and text, never color alone.
     public static let success = token("success")
     public static let error = token("error")
