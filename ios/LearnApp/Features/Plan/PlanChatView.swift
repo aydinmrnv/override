@@ -96,13 +96,18 @@ struct PlanChatRow: View {
                         .foregroundStyle(LearnColor.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     if let proposal = message.proposal {
-                        PlanChangeLines(changes: proposal)
+                        PlanChangeLines(changes: proposal, isDone: message.isApplied)
                         if message.isApplied {
                             Label("Applied to your plan", systemImage: "checkmark.circle.fill")
                                 .font(LearnFont.callout.weight(.semibold))
                                 .foregroundStyle(LearnColor.success)
                         } else if canApply {
                             PrimaryButton("Apply", action: onApply)
+                        } else {
+                            // The AI's own sentence may sound as if it was done.
+                            Text("Not applied")
+                                .font(LearnFont.callout.weight(.semibold))
+                                .foregroundStyle(LearnColor.textSecondary)
                         }
                     }
                 }
@@ -119,7 +124,11 @@ struct PlanChatPreview: View {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 PlanChatRow(message: .init(id: 0, sender: .learner, text: "I want to get to agents sooner."), canApply: false) {}
                 PlanChatRow(message: .init(
-                    id: 1, sender: .ai, text: "Then start with driving an agent, and do databases after it.",
+                    id: 1, sender: .ai, text: "I can add the unit on what a model does.",
+                    proposal: PlanChanges(addUnitIds: ["s57"])
+                ), canApply: false) {}
+                PlanChatRow(message: .init(
+                    id: 2, sender: .ai, text: "Then start with driving an agent, and do databases after it.",
                     proposal: PlanChanges(firstUnitIds: ["s01", "s02"])
                 ), canApply: true) {}
             }
