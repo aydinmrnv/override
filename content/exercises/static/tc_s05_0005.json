@@ -44,36 +44,51 @@
       },
       {
         "text": "With a delete, checking the answer would be too late, because the order would already be gone. So the browser asks for permission first, and that question is called a preflight.",
-        "sequence": {
-          "actors": [
-            "Page",
-            "Browser",
-            "api.com"
+        "scene": {
+          "parts": [
+            {
+              "id": "browser",
+              "kind": "client",
+              "label": "Browser",
+              "address": "shop.com",
+              "button": "Delete order 5"
+            },
+            {
+              "id": "server",
+              "kind": "server",
+              "label": "api.com"
+            }
+          ],
+          "rows": [
+            [
+              "browser"
+            ],
+            [
+              "server"
+            ]
           ],
           "messages": [
             {
-              "from": 0,
-              "to": 1,
-              "text": "delete order 5"
+              "from": "browser",
+              "to": "server",
+              "text": "DELETE /orders/5",
+              "code": true,
+              "held": true
             },
             {
-              "from": 1,
-              "to": 2,
-              "text": "may shop.com delete?"
+              "from": "browser",
+              "to": "server",
+              "text": "May shop.com delete orders?"
             },
             {
-              "from": 2,
-              "to": 1,
-              "text": "yes, it may",
-              "dashed": true
-            },
-            {
-              "from": 1,
-              "to": 2,
-              "text": "delete order 5"
+              "from": "server",
+              "to": "browser",
+              "text": "Yes"
             }
           ],
-          "active": 1
+          "active": [
+            "browser"
+          ]
         }
       }
     ]

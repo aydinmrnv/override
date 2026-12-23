@@ -17,59 +17,167 @@
     "steps": [
       {
         "text": "So when someone logs in, the server writes down who they are and gives that note a random id, such as a3fWa. The note is called a session.",
-        "table": {
-          "name": "sessions",
-          "columns": [
-            "id",
-            "user"
+        "scene": {
+          "parts": [
+            {
+              "id": "browser",
+              "kind": "client",
+              "label": "Browser",
+              "address": "shop.com"
+            },
+            {
+              "id": "server",
+              "kind": "server",
+              "label": "Web server",
+              "text": "Sessions",
+              "items": [
+                {
+                  "label": "k9Qz2",
+                  "value": "customer 87"
+                },
+                {
+                  "label": "a3fWa",
+                  "value": "customer 214"
+                },
+                {
+                  "label": "x71Lp",
+                  "value": "customer 350"
+                }
+              ],
+              "marked": 1
+            }
           ],
           "rows": [
             [
-              "a3fWa",
-              "customer 214"
+              "browser"
+            ],
+            [
+              "server"
             ]
-          ]
-        },
-        "highlight": [
-          0
-        ]
-      },
-      {
-        "text": "Then the server sends the id to the browser in a cookie, a small piece of text that the browser stores for one site."
-      },
-      {
-        "text": "From now on, the browser sends that cookie with every request. The server looks up a3fWa, sees that it's customer 214, and shows the right orders.",
-        "sequence": {
-          "actors": [
-            "Browser",
-            "Server",
-            "Sessions"
           ],
           "messages": [
             {
-              "from": 0,
-              "to": 1,
-              "text": "Cookie: id=a3fWa"
-            },
-            {
-              "from": 1,
-              "to": 2,
-              "text": "who is a3fWa?"
-            },
-            {
-              "from": 2,
-              "to": 1,
-              "text": "customer 214",
-              "dashed": true
-            },
-            {
-              "from": 1,
-              "to": 0,
-              "text": "your orders",
-              "dashed": true
+              "from": "browser",
+              "to": "server",
+              "text": "Log in"
             }
           ],
-          "active": 1
+          "active": [
+            "server"
+          ]
+        }
+      },
+      {
+        "text": "Then the server sends the id to the browser in a cookie, a small piece of text that the browser stores for one site.",
+        "scene": {
+          "parts": [
+            {
+              "id": "browser",
+              "kind": "client",
+              "label": "Browser",
+              "address": "shop.com",
+              "detail": "id=a3fWa"
+            },
+            {
+              "id": "server",
+              "kind": "server",
+              "label": "Web server",
+              "text": "Sessions",
+              "items": [
+                {
+                  "label": "k9Qz2",
+                  "value": "customer 87"
+                },
+                {
+                  "label": "a3fWa",
+                  "value": "customer 214"
+                },
+                {
+                  "label": "x71Lp",
+                  "value": "customer 350"
+                }
+              ]
+            }
+          ],
+          "rows": [
+            [
+              "browser"
+            ],
+            [
+              "server"
+            ]
+          ],
+          "messages": [
+            {
+              "from": "server",
+              "to": "browser",
+              "text": "Set-Cookie: id=a3fWa",
+              "code": true
+            }
+          ],
+          "active": [
+            "browser"
+          ]
+        }
+      },
+      {
+        "text": "From now on, the browser sends that cookie with every request. The server looks up a3fWa, sees that it's customer 214, and shows the right orders.",
+        "scene": {
+          "parts": [
+            {
+              "id": "browser",
+              "kind": "client",
+              "label": "Browser",
+              "address": "shop.com",
+              "text": "Your orders",
+              "detail": "id=a3fWa"
+            },
+            {
+              "id": "server",
+              "kind": "server",
+              "label": "Web server",
+              "text": "Sessions",
+              "items": [
+                {
+                  "label": "k9Qz2",
+                  "value": "customer 87"
+                },
+                {
+                  "label": "a3fWa",
+                  "value": "customer 214"
+                },
+                {
+                  "label": "x71Lp",
+                  "value": "customer 350"
+                }
+              ],
+              "marked": 1
+            }
+          ],
+          "rows": [
+            [
+              "browser"
+            ],
+            [
+              "server"
+            ]
+          ],
+          "messages": [
+            {
+              "from": "browser",
+              "to": "server",
+              "text": "GET /orders\nCookie: id=a3fWa",
+              "code": true
+            },
+            {
+              "from": "server",
+              "to": "browser",
+              "text": "The orders page"
+            }
+          ],
+          "active": [
+            "server"
+          ]
         }
       }
     ]
