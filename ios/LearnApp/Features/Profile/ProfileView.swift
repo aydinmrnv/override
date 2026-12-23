@@ -15,24 +15,20 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             List {
+                ProgressOverviewSection { account.signIn = true }
                 OfflineBanner(message: Text("You're offline. Signing in, restoring, and buying need a connection."))
                     // The list rounds the row more than the card, so keep the card's corners inside.
                     .listRowInsets(EdgeInsets(top: Spacing.xs, leading: 0, bottom: Spacing.xs, trailing: 0))
                     .listRowBackground(Color.clear)
-                ProgressOverviewSection { account.signIn = true }
+                StreakSection()
                 SparksSection { showsSparkStore = true }
                 PlanSection(presented: $plan)
                 LearningSection(showsPlan: $showsLessonPlan)
                 Section {
                     Toggle(isOn: $hapticsEnabled) {
-                        VStack(alignment: .leading, spacing: Spacing.xxs) {
-                            Text("Haptics")
-                                .font(LearnFont.body)
-                                .foregroundStyle(LearnColor.textPrimary)
-                            Text("Vibrations for answers and taps.")
-                                .font(LearnFont.footnote)
-                                .foregroundStyle(LearnColor.textSecondary)
-                        }
+                        Text("Haptics")
+                            .font(LearnFont.body)
+                            .foregroundStyle(LearnColor.textPrimary)
                     }
                     .haptic(.selection, trigger: hapticsEnabled)
                 } header: {
@@ -63,9 +59,13 @@ struct ProfileView: View {
                 #endif
             }
             .scrollContentBackground(.hidden)
+            // The blue field starts right under the navigation bar.
+            .contentMargins(.top, 0, for: .scrollContent)
             .background(LearnColor.background)
             .announcesOffline("You're offline. Signing in, restoring, and buying need a connection.")
             .navigationTitle("Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .fieldNavigationBar(LearnColor.hero)
             .sheet(isPresented: $showsSparkStore) { SparkStoreView() }
             .sheet(isPresented: $showsLessonPlan) {
                 PlanSetupView(lessonsPerDay: onboarding?.answers.dailyGoal.lessons ?? DailyGoal.default.lessons)
