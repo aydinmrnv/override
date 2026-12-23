@@ -141,7 +141,8 @@ struct NotificationsServiceTests {
     @Test func withoutPermissionNothingIsAdded() async {
         let center = StubCenter()
         center.authorized = false
-        let service = Notifications(center: center, defaults: defaults())
+        let permission = StubPermission(center: center, undetermined: false)
+        let service = Notifications(center: center, permission: permission, defaults: defaults())
         await service.reschedule(state: ReminderState(streak: 2, goalMetToday: false, dailyCatchPlayedToday: false))
         #expect(center.added.isEmpty)
         #expect(!service.isAuthorized)
