@@ -624,7 +624,7 @@ The {dailyName} rotates by day: Spot the Hallucination (Find mode) and Pick the 
 
 ### S35. {dailyName} play
 - **View:** `DailyBugPlayView` (fullScreenCover). Entry: Start, `learn://daily/play` (widget and notification).
-- **Rules (Spot the Hallucination days):** Find mode only, with the source card shown. Timer starts when the claims render. Wrong tap: "+5s" penalty floats from the timer (it only fades under Reduce Motion), the tapped claim shakes (no shake under Reduce Motion), no hearts lost. The claims sit in the same dashed "AI said this" card as in lessons, with "{n} tries left" above it from the start. Three wrong taps: the claim is revealed, result is "not solved". "All supported" is not offered (the {dailyName} always has a made-up claim). *(decision)*
+- **Rules (Spot the Hallucination days):** Find mode only, with the source card shown. Timer starts when the claims render. Wrong tap: a "+5s" penalty floats beside the timer, clear of the question (it only fades under Reduce Motion), the tapped claim shakes (no shake under Reduce Motion), no hearts lost. The claims sit in the same dashed "AI said this" card as in lessons, with "{n} tries left" above it from the start. Three wrong taps: the claim is revealed, result is "not solved". "All supported" is not offered (the {dailyName} always has a made-up claim). *(decision)*
 - **Rules (Pick the Better Prompt days):** pick mode, 3 prompts. Tapping a prompt submits. A wrong pick ends the round as "not solved" with the reveal (one try, since there are only 3 options). *(decision)*
 - **Layout:** `ProgressHeader` timer variant (close button, timer "0:14", monospaced digits), then the exercise content (S22 Find, or S21 pick): the question, what the learner asked, and the source or the goal on the dark stage, and "{n} tries left" with the claims or prompts in the light area below. No Check button: tapping submits (selection haptic, then result). *(decision: speed matters)*
 - **Close:** alert "Leave the {dailyName}?" "Your time keeps running." with "Keep playing" and "Leave". *(the timer runs from first view; leaving or quitting the app resets neither the clock nor the wrong taps; the clock stops at 60:00, the longest time the backend takes)*
@@ -635,7 +635,7 @@ The {dailyName} rotates by day: Spot the Hallucination (Find mode) and Pick the 
 ### S36. {dailyName} result
 - **View:** `DailyBugResultView` (inside the play cover).
 - **Layout:**
-  1. `RewardHero`: a check mark in the full ring with one `CelebrationBurst` when this run solved it, "Caught in {time}", the percentile, and "+20 XP" when this run earned it. Not solved: an empty ring and "Got away this time." Archive: "Caught it.", no time.
+  1. `RewardHero`: a check mark in the full ring with one `CelebrationBurst` when this run solved it, "Caught in {time}", the percentile, and "+20 XP" when this run earned it. Not solved: an X in an empty ring and "Got away this time." Archive: "Caught it.", no time.
   2. Percentile, in the same field: "Top {pct}%" (from `POST /daily-bug/result`), skeleton line while waiting; offline: "We'll rank you when you're back online."
   3. The answer revealed (the made-up claim next to the source, or the recorded outputs of each prompt) + explanation (2 sentences), "Based on" link.
   4. Pinned to the bottom, always on screen: `PrimaryButton` "Share" (solved) opens the share sheet with the share card (S47). Not solved: no share.

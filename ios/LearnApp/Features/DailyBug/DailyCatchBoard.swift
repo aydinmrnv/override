@@ -47,7 +47,7 @@ struct DailyCatchBoard: View {
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
         TextPanel(kind: .prompt, text: payload.task, title: Text("You asked"))
-        TextPanel(kind: .source, text: payload.source.joinedText)
+        TextPanel(kind: .source, text: DailyCatchPuzzle.sourceText(payload.source))
     }
 
     /// The same badge and dashed outline as in lessons: all the claims came from the AI.

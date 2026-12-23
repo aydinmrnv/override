@@ -49,8 +49,12 @@ struct DailyBugPlayView: View {
                 if isOver { resultButtons }
             }
             .background(LearnColor.background)
-            .overlay(alignment: .top) {
-                if mode == .timed { DailyCatchPenalty(wrongTaps: round.wrongTaps.count) }
+            // Beside the timer, not under it: the question is there.
+            .overlay(alignment: .topTrailing) {
+                if mode == .timed {
+                    DailyCatchPenalty(wrongTaps: round.wrongTaps.count)
+                        .padding(.trailing, Spacing.screen)
+                }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }

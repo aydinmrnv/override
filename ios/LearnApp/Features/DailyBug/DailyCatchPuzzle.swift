@@ -51,6 +51,12 @@ enum DailyCatchPuzzle {
         }
     }
 
+    /// The source as shown in a run. Its paragraphs are short lines (a log, a list), so they need
+    /// no blank lines between them, and the claims stay on screen on a small phone.
+    static func sourceText(_ source: [TextSpan]) -> String {
+        source.joinedText.replacing("\n\n", with: "\n")
+    }
+
     /// The source (or goal), with no answer in it, for the widget teaser. One source line per
     /// text line, without the blank lines of `joinedText`: the widget has room for 3 lines.
     var teaser: String {

@@ -26,7 +26,7 @@ struct DailyBugResultView: View {
     var body: some View {
         VStack(spacing: 0) {
             RewardHero(title: headline, isCelebrating: isCelebrating && isCaught) {
-                RewardRing(done: isCaught ? 1 : 0, total: 1, systemImage: isCaught ? "checkmark" : "hare.fill")
+                RewardRing(done: isCaught ? 1 : 0, total: 1, systemImage: isCaught ? "checkmark" : "xmark")
             } detail: {
                 if case .caught(_, let topPercent) = outcome { rank(topPercent) }
                 if xpEarned > 0 {
@@ -63,7 +63,7 @@ struct DailyBugResultView: View {
             let ids = Set(item.payload.hallucinationSpanIds)
             let claim = item.payload.answer.filter { ids.contains($0.id) }.map(\.text).joined()
             TextPanel(kind: .ai, text: claim.trimmingCharacters(in: .whitespaces), title: Text("Made up"))
-            TextPanel(kind: .source, text: item.payload.source.joinedText)
+            TextPanel(kind: .source, text: DailyCatchPuzzle.sourceText(item.payload.source))
         case .prompt(let item):
             let p = item.payload
             if p.options.indices.contains(p.answerIndex) {
