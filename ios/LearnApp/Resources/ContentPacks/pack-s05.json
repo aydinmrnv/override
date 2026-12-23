@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s05",
-  "version": 22,
+  "version": 23,
   "tracks": [],
   "units": [
     {
@@ -520,7 +520,7 @@
       ],
       "explanation": "The agent offered two big changes, but the name just had to be renewed. Find out why something broke before you let anyone fix it.",
       "payload": {
-        "task": "Customers see \"server IP address could not be found\" when they open your shop. You ask your AI agent for help.",
+        "task": "Customers see \"server IP address could not be found\" when they open your online shop. You ask your AI agent for help.",
         "steps": [
           {
             "agent": [
@@ -743,7 +743,7 @@
       ],
       "explanation": "A customer number is easy to fake, but nobody can guess a long random id.",
       "payload": {
-        "task": "A customer logs in to your shop. When they open their orders, they're logged out again.",
+        "task": "A customer logs in to your online shop. When they open their orders, they're logged out again.",
         "steps": [
           {
             "agent": [
@@ -756,7 +756,7 @@
             "choices": [
               {
                 "text": "Ask for the password again on every page.",
-                "reply": "That works. The customer buys their next mug somewhere else."
+                "reply": "That works. But next time, the customer buys somewhere else."
               },
               {
                 "text": "Save the customer number in a cookie, so the server can read it on every click.",
@@ -792,7 +792,7 @@
       ],
       "explanation": "A CDN gives its copy to anyone who asks for that page. So only let it keep things that everyone may see.",
       "payload": {
-        "task": "You asked your agent to speed up the shop with a CDN.",
+        "task": "You asked your agent to speed up your online shop with a CDN.",
         "steps": [
           {
             "agent": [
@@ -1044,7 +1044,7 @@
       "explanation": "A 3 at the start sends the browser somewhere else, and a 4 means something is wrong with the request. With a 5, the server failed.",
       "payload": {
         "prompt": "What does your server answer in each case? Fill in the codes.",
-        "text": "The mugs page moved to a new address: {{0}}. A visitor isn't logged in: {{1}}. The page doesn't exist: {{2}}. The server's code crashed: {{3}}.",
+        "text": "You moved a page to a new address: {{0}}. A visitor isn't logged in: {{1}}. The page doesn't exist: {{2}}. The server's code crashed: {{3}}.",
         "blanks": [
           {
             "accepted": [
@@ -1166,14 +1166,10 @@
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
         }
       ],
-      "explanation": "The browser can't send a request without an address, so DNS comes first. And only the server talks to the database, so the page comes back through the server.",
+      "explanation": "The browser can't ask for the page without an address, so DNS comes first. The database comes last, because only the server talks to it.",
       "payload": {
         "mode": "trace",
-        "prompt": "Someone opens shop.com. Tap the boxes in order, starting with the browser, until the page is on their screen.",
-        "facts": [
-          "The browser can't ask for the page until it has an address",
-          "Only the server talks to the database"
-        ],
+        "prompt": "Someone opens shop.com. Follow the request until the server has the products for the page.",
         "nodes": [
           {
             "id": "b",
@@ -1226,31 +1222,23 @@
         "path": [
           {
             "node": "b",
-            "note": "Has the name shop.com, but needs a number"
+            "note": "Needs the address of shop.com first"
           },
           {
             "node": "d",
-            "note": "Finds the number: 203.0.113.7"
+            "note": "Sends back the address: 203.0.113.7"
           },
           {
             "node": "b",
-            "note": "Now it knows which computer to ask"
+            "note": "Knows the address, so it can ask for the page"
           },
           {
             "node": "s",
-            "note": "Gets the request for the page"
+            "note": "Gets the request, but needs the products for the page"
           },
           {
             "node": "db",
-            "note": "Gives the server 20 mugs with prices"
-          },
-          {
-            "node": "s",
-            "note": "Puts the mugs into the page"
-          },
-          {
-            "node": "b",
-            "note": "Shows the finished page"
+            "note": "Gives the server the products and their prices"
           }
         ]
       }
@@ -1497,7 +1485,7 @@
       "explanation": "The code starts with 5, so the server failed, and its log says why.",
       "payload": {
         "mode": "find",
-        "prompt": "A customer tries to order a mug and gets the code 500. Tap the part whose log you would open first.",
+        "prompt": "A customer tries to order something in your online shop and gets the code 500. Tap the part whose log you would open first.",
         "nodes": [
           {
             "id": "b",
@@ -1559,19 +1547,16 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
         }
       ],
-      "explanation": "The browser only keeps the id. The server has to look up on every click who it belongs to.",
+      "explanation": "The id is random, so it says nothing about the customer. The server has to look it up in the sessions.",
       "payload": {
-        "mode": "trace",
-        "prompt": "A customer logs in and then opens their orders. Tap the boxes in order, starting with the browser, until the server knows again who is asking.",
-        "facts": [
-          "The server saves the session before it answers",
-          "The next click goes through the same boxes"
-        ],
+        "mode": "find",
+        "prompt": "A logged-in customer opens their orders. Their browser sends only the id a3fWa. Tap the part that knows whose id that is.",
         "nodes": [
           {
             "id": "b",
             "kind": "client",
-            "label": "Browser"
+            "label": "Browser",
+            "detail": "id=a3fWa"
           },
           {
             "id": "s",
@@ -1605,35 +1590,8 @@
             "to": "db"
           }
         ],
-        "path": [
-          {
-            "node": "b",
-            "note": "Sends the email and password"
-          },
-          {
-            "node": "s",
-            "note": "Checks if the password is right"
-          },
-          {
-            "node": "db",
-            "note": "Saves the session with the id a3fWa"
-          },
-          {
-            "node": "s",
-            "note": "Sends back a cookie with the id a3fWa"
-          },
-          {
-            "node": "b",
-            "note": "Asks for the orders and sends the cookie"
-          },
-          {
-            "node": "s",
-            "note": "Reads the id in the cookie"
-          },
-          {
-            "node": "db",
-            "note": "Finds the session and who it belongs to"
-          }
+        "answerNodeIds": [
+          "db"
         ]
       }
     },
@@ -1721,7 +1679,7 @@
       "explanation": "Now the photos come from Sydney. The server in Paris only has to help when the CDN has no copy yet.",
       "payload": {
         "mode": "build",
-        "prompt": "Your server is in Paris, and your photos load slowly in Sydney. Add the part that makes them faster.",
+        "prompt": "Your online shop runs on a server in Paris, and its photos load slowly in Sydney. Add the part that makes them faster.",
         "facts": [
           "The photos rarely change",
           "Everyone sees the same photos"
@@ -1798,7 +1756,7 @@
         "path": [
           {
             "node": "b",
-            "note": "Asks for a photo of a mug"
+            "note": "Asks for a photo"
           },
           {
             "node": "s1",
@@ -1832,7 +1790,7 @@
       "explanation": "The CDN may use its copy for a year, and it doesn't know that you changed the banner. With a new name, such as banner-v2.png, there's no old copy.",
       "payload": {
         "mode": "find",
-        "prompt": "You replaced the banner on your server, but a new visitor in Sydney still sees the old one. Tap the part that still has the old copy.",
+        "prompt": "You replaced the banner of your online shop, but a new visitor in Sydney still sees the old one. Tap the part that still has the old copy.",
         "nodes": [
           {
             "id": "b",
@@ -1902,7 +1860,7 @@
       "explanation": "api.com answered both times, but only browsers check who may read an answer.",
       "payload": {
         "mode": "find",
-        "prompt": "You get the dates when you ask api.com in a terminal, where you type commands. Your page gets none, but api.com's log says 200 both times. Tap the part that held them back.",
+        "prompt": "In a terminal, where you type commands, api.com sends you the delivery dates. Your page gets none, but api.com's log says 200 both times. Tap the part that held them back.",
         "nodes": [
           {
             "id": "t",
@@ -1965,10 +1923,7 @@
       "explanation": "The browser went to api.com twice, first to ask and then to delete. If api.com had said no, nothing would have been deleted.",
       "payload": {
         "mode": "trace",
-        "prompt": "A customer cancels order 5, so your page has to delete it on api.com. Tap the boxes in order, starting with the page.",
-        "facts": [
-          "The browser needs permission before it deletes"
-        ],
+        "prompt": "A customer cancels order 5, so your page has to delete it on api.com. Follow the request.",
         "nodes": [
           {
             "id": "p",
@@ -2010,31 +1965,23 @@
         "path": [
           {
             "node": "p",
-            "note": "Tells the browser to delete order 5"
+            "note": "Asks the browser to delete order 5"
           },
           {
             "node": "b",
-            "note": "Waits, and asks for permission first"
+            "note": "Needs permission before it can delete anything"
           },
           {
             "node": "a",
-            "note": "Answers that shop.com may delete"
+            "note": "Answers that shop.com may delete orders"
           },
           {
             "node": "b",
-            "note": "Now sends the real request"
+            "note": "Has permission, so it can send the real request"
           },
           {
             "node": "a",
             "note": "Deletes order 5"
-          },
-          {
-            "node": "b",
-            "note": "Gets the answer"
-          },
-          {
-            "node": "p",
-            "note": "Shows \"Your order is canceled\""
           }
         ]
       }
@@ -2170,7 +2117,7 @@
             "ifWrongBy": [
               {
                 "component": "queue",
-                "note": "A queue is for jobs that can wait. The visitor wants to see the posters now."
+                "note": "A queue is for jobs that can wait. The visitor wants to see the photos now."
               },
               {
                 "component": "loadBalancer",
@@ -2279,10 +2226,10 @@
           "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
         }
       ],
-      "explanation": "The page opened, so DNS and the server work. The server gets the mugs from the database, and that's the part that stayed silent.",
+      "explanation": "The page opened, so DNS and the server work. The server gets the products from the database, and that's the part that stayed silent.",
       "payload": {
         "mode": "find",
-        "prompt": "The shop opens, but instead of mugs it says: \"The server asked for the products but got no answer.\" Tap the part that didn't answer.",
+        "prompt": "The shop opens, but instead of products it says: \"The server asked for the products but got no answer.\" Tap the part that didn't answer.",
         "nodes": [
           {
             "id": "b",
@@ -2352,7 +2299,7 @@
       ],
       "explanation": "The log doesn't say where anyone was, so the AI made that up. It sounds just as sure as the rest, so check each sentence.",
       "payload": {
-        "task": "Your cart had problems last night. You give the AI the log and ask what happened.",
+        "task": "The cart in your online shop had problems last night. You give the AI the log and ask what happened.",
         "source": [
           {
             "id": "src1",
@@ -2727,10 +2674,10 @@
       ],
       "payload": {
         "title": "What happens when you open a website",
-        "body": "You sell mugs online at shop.com. This morning a customer writes that your site won't open. To find out why, let's follow what happens after someone types your address.",
+        "body": "Imagine you have an online shop that sells mugs. One morning, a customer writes that shop.com won't open. To find out why, you need to know what happens after someone types that address.",
         "steps": [
           {
-            "text": "Computers on the internet are reached by a number, called an IP address. So the browser first has to look up the number for shop.com, and the service it asks is called DNS.",
+            "text": "The browser knows the name shop.com, but to reach a computer on the internet it needs a number, the IP address. So it asks DNS, a service that looks up the number for a name.",
             "scene": {
               "parts": [
                 {
@@ -2888,7 +2835,7 @@
             }
           },
           {
-            "text": "Your mugs and their prices change all the time, so they're kept in a database instead of in the page. The server asks the database for them.",
+            "text": "The mugs and their prices change often, so they aren't written into the page. They're kept in a database, and the server gets them from there.",
             "scene": {
               "parts": [
                 {
@@ -2968,7 +2915,7 @@
             }
           },
           {
-            "text": "The server puts the mugs into the page and sends it back. That answer is called the response. If any of these parts fails, your customer sees an error or a broken page.",
+            "text": "The server puts the mugs into the page and sends it back to the browser. That answer is called the response. If one of these steps fails, the customer sees an error or a broken page.",
             "scene": {
               "parts": [
                 {
@@ -3080,7 +3027,7 @@
       ],
       "payload": {
         "title": "What a status code tells you",
-        "body": "Customers write that the Save button for their address does nothing. The page shows no error, but your server did send an answer.",
+        "body": "In your online shop, customers can change their address. Some of them write that the Save button does nothing. The page shows no error, but your server did send an answer.",
         "steps": [
           {
             "text": "Every response comes with a three-digit number, the status code, which tells the browser how the request went. 200 means that it worked, and 201 means that something new was saved.",
@@ -3123,7 +3070,7 @@
           {
             "text": "If the code starts with 5, the server itself failed. The reason is in its log, the list where it writes down what happens. There, GET means that someone asked for something, and POST means that they sent something in.",
             "code": [
-              "09:14 GET  /mugs   200",
+              "09:14 GET  /shop   200",
               "09:15 POST /orders 500",
               "      error: price is missing"
             ],
@@ -3133,11 +3080,11 @@
             ]
           },
           {
-            "text": "A code that starts with 3 usually sends the browser somewhere else. If you move your mugs to a new page, your server can answer 301 with the new address, so old links still work.",
+            "text": "A code that starts with 3 usually sends the browser somewhere else. If you move a page, your server can answer 301 with the new address, so old links still work.",
             "code": [
-              "GET /cups",
+              "GET /store",
               "301 Moved Permanently",
-              "new address: /mugs"
+              "new address: /shop"
             ]
           }
         ]
@@ -3158,7 +3105,7 @@
       ],
       "payload": {
         "title": "How a site keeps you logged in",
-        "body": "A customer logs in to your shop and opens their orders, and the shop asks them to log in again. That happens because a server treats every request as if it came from someone new.",
+        "body": "A customer logs in to your online shop and opens their orders. The shop asks them to log in again, because a server doesn't remember who sent the last request.",
         "steps": [
           {
             "text": "So when someone logs in, the server writes down who they are and gives that note a random id, such as a3fWa. The note is called a session.",
@@ -3347,7 +3294,7 @@
       ],
       "payload": {
         "title": "How a CDN makes a site faster",
-        "body": "People in Sydney say that the photos in your shop load slowly. Your server is in Paris, and there's nothing wrong with it. The photos just have a very long way to go.",
+        "body": "Your online shop runs on a server in Paris. Customers in Sydney say that the photos load slowly. Nothing is broken, the photos just have a very long way to go.",
         "steps": [
           {
             "text": "From Sydney to Paris and back, data needs at least 170 milliseconds, even at full speed. A page with many photos can need many of these trips.",
@@ -3457,7 +3404,7 @@
       ],
       "payload": {
         "title": "How one site gets data from another",
-        "body": "Your shop at shop.com gets its delivery dates from a second server of yours, at api.com. But the page shows no dates, only an error: \"Blocked by CORS policy\".",
+        "body": "Your online shop at shop.com gets its delivery dates from a second server of yours, api.com. But the page shows no dates, only an error: \"Blocked by CORS policy\".",
         "steps": [
           {
             "text": "Your browser did that to protect you. Imagine you're logged in to your email and open a harmful site in another tab. Without this protection, that site could read your emails."

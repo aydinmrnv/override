@@ -42,6 +42,8 @@ Answer these four questions in one line each:
 
 One situation carries the whole lesson. Each exercise is the next thing that happens in it. Checkpoints reuse exercises, so each one must also make sense on its own.
 
+The first sentence of every lesson says what the situation is: "Imagine you have an online shop that sells mugs." Don't mention it in passing, and don't count on an earlier lesson for it. Exercises say "your online shop" and "products". They never need a detail that only the card mentioned. (Aydin, 2026-12-23: the mugs came out of nowhere)
+
 ### 2. Write the teach card
 
 - The card's body sets up the problem in 2 or 3 sentences.
@@ -59,6 +61,7 @@ A title says what the lesson or the card explains, in words that make sense to s
 
 ### 4. Write the exercises
 
+- When the learner follows a request, keep it to 5 stops or fewer. Each note leads to the next stop. (Aydin, 2026-12-23: the order step with 7 stops felt broken)
 - They get harder: first follow it, then build it, then use clues to work out what's wrong.
 - The learner has to think. The clue is in the situation, such as an error message, and never in the label of the right box.
 - Use pairs that look alike but have different answers. Two broken shops with two different causes teach more than one.

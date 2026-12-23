@@ -16,14 +16,10 @@
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
     }
   ],
-  "explanation": "The browser can't send a request without an address, so DNS comes first. And only the server talks to the database, so the page comes back through the server.",
+  "explanation": "The browser can't ask for the page without an address, so DNS comes first. The database comes last, because only the server talks to it.",
   "payload": {
     "mode": "trace",
-    "prompt": "Someone opens shop.com. Tap the boxes in order, starting with the browser, until the page is on their screen.",
-    "facts": [
-      "The browser can't ask for the page until it has an address",
-      "Only the server talks to the database"
-    ],
+    "prompt": "Someone opens shop.com. Follow the request until the server has the products for the page.",
     "nodes": [
       {
         "id": "b",
@@ -76,31 +72,23 @@
     "path": [
       {
         "node": "b",
-        "note": "Has the name shop.com, but needs a number"
+        "note": "Needs the address of shop.com first"
       },
       {
         "node": "d",
-        "note": "Finds the number: 203.0.113.7"
+        "note": "Sends back the address: 203.0.113.7"
       },
       {
         "node": "b",
-        "note": "Now it knows which computer to ask"
+        "note": "Knows the address, so it can ask for the page"
       },
       {
         "node": "s",
-        "note": "Gets the request for the page"
+        "note": "Gets the request, but needs the products for the page"
       },
       {
         "node": "db",
-        "note": "Gives the server 20 mugs with prices"
-      },
-      {
-        "node": "s",
-        "note": "Puts the mugs into the page"
-      },
-      {
-        "node": "b",
-        "note": "Shows the finished page"
+        "note": "Gives the server the products and their prices"
       }
     ]
   }
