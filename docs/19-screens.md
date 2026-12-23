@@ -172,7 +172,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   1. Progress bar.
   2. Source card: a short source (3 to 4 sentences, a summary of a small code change).
   3. `AIOutputHeader(.text)` "AI said this" + line: "Here's your summary. Trust me, it's all in there."
-  4. Prompt: "Tap the claim that isn't in the source."
+  4. Prompt: "One of these 4 claims isn't in the source. Tap it." The count shows there are more claims below on a small iPhone.
   5. `TextBlock` (tappable claims, 3 to 4).
   6. Text button "All supported" (present but the item has one made-up claim).
   7. `PrimaryButton` "Check" (disabled until a claim is selected).
@@ -180,6 +180,7 @@ Goal: a real puzzle within 60 seconds. `OnboardingFlowView` owns the steps in a 
   - Correct: `ResultBanner` success, the source sentence the AI ignored is highlighted, AI line "Ok fine. I made that up.", Continue.
   - Wrong: banner explains, highlights the right claim, button "Try again" (no heart lost). Second wrong: reveal, Continue.
 - **Actions:** Continue goes to S3.
+  - After a check the page scrolls just enough to keep the made-up claim above the banner. At accessibility text sizes the result follows the claims and scrolls with them, and only the button stays pinned.
 - **Copy:** correct title "Nice. You caught it."; wrong title "Not quite. Check it against the source."
 - **Analytics:** `onboarding_step` (step: `first_puzzle`, answer: `correct`/`wrong`), `exercise_answer` (lesson_id: `onboarding`).
 - **A11y:** same as `SpotHallucinationView` (S22).

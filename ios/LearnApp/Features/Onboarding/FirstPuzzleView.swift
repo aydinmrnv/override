@@ -12,6 +12,8 @@ struct FirstPuzzleView: View {
     let onFinish: (_ solved: Bool) -> Void
 
     @AccessibilityFocusState private var resultFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(puzzle: FirstPuzzle, progress: Double, onFinish: @escaping (_ solved: Bool) -> Void) {
         _session = State(initialValue: FirstPuzzleSession(puzzle: puzzle))
@@ -20,20 +22,60 @@ struct FirstPuzzleView: View {
     }
 
     var body: some View {
-        OnboardingScaffold(progress: progress) {
+        OnboardingScaffold(
+            progress: progress,
+            // Tight, so all the claims fit on the smallest iPhone.
+            spacing: Spacing.sm,
+            footerTint: resultScrolls ? nil : resultTint,
+            scrollTarget: scrollTarget
+        ) {
             FirstPuzzleSourceCard(session: session)
             FirstPuzzleAIHeader(claim: session.puzzle.ai.claim)
-            Text("Tap the claim that isn't in the source.", comment: "First puzzle instruction.")
+            // Says how many claims there are, because the last ones are below the fold on small iPhones.
+            Text("One of these \(session.puzzle.answer.count) claims isn't in the source. Tap it.", comment: "First puzzle instruction. The argument is the number of claims, 3 or 4.")
                 .font(LearnFont.prompt)
                 .foregroundStyle(LearnColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             claims
+            if resultScrolls, let result = session.result {
+                resultPanel(result)
+                    .padding(.horizontal, Spacing.screen)
+                    .padding(.vertical, Spacing.card)
+                    .resultBannerSurface(tint: resultTint)
+                    // Full width, past the page's margins.
+                    .padding(.horizontal, -Spacing.screen)
+                    .id(FirstPuzzleResultPanel.scrollId)
+            }
         } footer: {
             footer
         }
+        .animation(reduceMotion ? .easeInOut(duration: Motion.quick) : .spring(duration: Motion.quick * 2), value: session.result)
         .haptic(.selection, trigger: session.selection)
         .haptic(session.solved ? .success : .error, trigger: session.checks)
         .onChange(of: session.checks) { announceResult() }
+    }
+
+    /// At accessibility text sizes the result is too tall to pin, so it scrolls with the claims.
+    private var resultScrolls: Bool { dynamicTypeSize.isAccessibilitySize }
+
+    private var resultTint: Color? {
+        session.result.map { FirstPuzzleResultPanel.tint(isCorrect: $0.isCorrect) }
+    }
+
+    /// After a check: the made-up claim, kept above the banner, or the result where it scrolls.
+    private var scrollTarget: OnboardingScrollTarget? {
+        guard let result = session.result else { return nil }
+        if resultScrolls { return OnboardingScrollTarget(id: FirstPuzzleResultPanel.scrollId, anchor: .top) }
+        return result.hallucinationIds.first.map { OnboardingScrollTarget(id: $0) }
+    }
+
+    private func resultPanel(_ result: FirstPuzzleResult) -> some View {
+        FirstPuzzleResultPanel(
+            isCorrect: result.isCorrect,
+            explanation: result.explanation,
+            caughtLine: result.isCorrect ? session.puzzle.ai.caughtLine : nil
+        )
+        .accessibilityFocused($resultFocused)
     }
 
     private var claims: some View {
@@ -43,6 +85,7 @@ struct FirstPuzzleView: View {
                     session.toggle(claimId: claim.id)
                 }
                 .disabled(!session.isAnswering)
+                .id(claim.id)
             }
             AllSupportedButton(isSelected: session.selection == .allSupported) {
                 session.toggleAllSupported()
@@ -54,12 +97,10 @@ struct FirstPuzzleView: View {
     @ViewBuilder
     private var footer: some View {
         if let result = session.result {
-            FirstPuzzleResultPanel(
-                isCorrect: result.isCorrect,
-                explanation: result.explanation,
-                caughtLine: result.isCorrect ? session.puzzle.ai.caughtLine : nil
-            )
-            .accessibilityFocused($resultFocused)
+            if !resultScrolls {
+                resultPanel(result)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+            }
             if session.canContinue {
                 PrimaryButton("Continue") { onFinish(session.solved) }
             } else {

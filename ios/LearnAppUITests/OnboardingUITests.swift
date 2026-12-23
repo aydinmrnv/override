@@ -39,7 +39,28 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "onboarding-puzzle-\(suffix)")
         let barY = bar.frame.midY
-        XCTAssertTrue(scrollAndTap(app, app.buttons["The sign up page is protected too."]))
+
+        // A wrong answer first: the made-up claim is in view above the result, without scrolling.
+        let madeUp = app.buttons["The sign up page is protected too."]
+        XCTAssertTrue(scrollAndTap(app, app.buttons["Login pauses after 5 wrong passwords."]))
+        app.buttons["Check"].tap()
+        let retry = app.buttons["Try again"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 5))
+        let wrongTitle = app.staticTexts["Not quite. Check it against the source."]
+        XCTAssertTrue(wrongTitle.waitForExistence(timeout: 5))
+        // Let the result finish sliding in.
+        Thread.sleep(forTimeInterval: 1)
+        keepScreenshot(app, name: "onboarding-puzzle-wrong-\(suffix)")
+        XCTAssertTrue(wrongTitle.isHittable, "The result is not in view")
+        if !largestText {
+            XCTAssertLessThanOrEqual(madeUp.frame.maxY, wrongTitle.frame.minY, "The result covers the made-up claim")
+            XCTAssertGreaterThan(madeUp.frame.minY, app.navigationBars.firstMatch.frame.maxY)
+        }
+        retry.tap()
+        XCTAssertTrue(app.buttons["Check"].waitForExistence(timeout: 5))
+        // At the largest size the claims are above the result that was just shown.
+        for _ in 0..<8 where !isInReach(app, madeUp) { app.swipeDown(velocity: .slow) }
+        XCTAssertTrue(scrollAndTap(app, madeUp))
         app.buttons["Check"].tap()
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "onboarding-puzzle-correct-\(suffix)")
