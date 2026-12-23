@@ -20,21 +20,17 @@ struct StreakMilestoneView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Spacing.lg) {
-                hero
-                title
-                    .font(LearnFont.title)
-                    .foregroundStyle(LearnColor.textPrimary)
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                RewardHero(title: title, isCelebrating: celebrate) {
+                    count
+                } detail: {
+                    EmptyView()
+                }
                 rewards
+                    .padding(.horizontal, Spacing.screen)
+                    .padding(.vertical, Spacing.lg)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, Spacing.screen)
-            .padding(.vertical, Spacing.lg)
         }
-        // Centered when it fits, scrolled from the top when it does not.
-        .defaultScrollAnchor(.center, for: .alignment)
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: Spacing.xs) {
@@ -54,22 +50,19 @@ struct StreakMilestoneView: View {
         }
     }
 
-    private var hero: some View {
+    private var count: some View {
         VStack(spacing: 0) {
             Image(systemName: "flame.fill")
                 .font(.system(size: heroSize))
-                .foregroundStyle(LearnColor.celebration)
+                .foregroundStyle(LearnColor.heroMark)
                 .symbolEffect(.bounce, value: celebrate && !reduceMotion)
-                .background { CelebrationBurst(isActive: celebrate) }
             Text(days, format: .number)
                 .font(.system(size: heroSize, weight: .bold))
-                .foregroundStyle(LearnColor.textPrimary)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             Text("day streak")
                 .font(LearnFont.headline)
-                .foregroundStyle(LearnColor.textSecondary)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(days) day streak"))

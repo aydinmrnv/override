@@ -2,7 +2,7 @@ import DesignSystem
 import SwiftUI
 
 /// The one celebration moment on a reward screen (docs/11-design.md, Motion): sparkles in the
-/// `celebration` color fly out from the center, hang there, then fade. Put it behind the
+/// `heroMark` color fly out from the center, hang there, then fade. Put it behind the
 /// symbol it celebrates. Under Reduce Motion the sparkles appear in place and only fade.
 /// Decorative, so VoiceOver skips it.
 ///
@@ -25,7 +25,7 @@ struct CelebrationBurst: View {
                     let isOut = hasBurst || reduceMotion
                     Image(systemName: sparkle.symbol)
                         .font(sparkle.isLarge ? LearnFont.largeTitle : LearnFont.title)
-                        .foregroundStyle(LearnColor.celebration)
+                        .foregroundStyle(LearnColor.heroMark)
                         .rotationEffect(.degrees(isOut ? sparkle.rotation : 0))
                         .scaleEffect(isOut ? 1 : CelebrationTiming.startScale)
                         .offset(isOut ? sparkle.offset : .zero)
@@ -122,12 +122,12 @@ struct StaggeredEntrance: ViewModifier {
 #Preview("Light") {
     CelebrationBurst(isActive: true)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LearnColor.background)
+        .background(LearnColor.hero)
 }
 
 #Preview("Dark") {
     CelebrationBurst(isActive: true)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LearnColor.background)
+        .background(LearnColor.hero)
         .preferredColorScheme(.dark)
 }

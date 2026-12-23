@@ -194,14 +194,14 @@ struct LessonCompleteGoalTests {
     }
 
     @Test func theRingFillsFromTheLessonBefore() {
-        #expect(summary(done: 1, target: 2).goalFractionBefore == 0)
-        #expect(summary(done: 2, target: 2).goalFractionBefore == 0.5)
+        #expect(summary(done: 1, target: 2).goalDoneBefore == 0)
+        #expect(summary(done: 2, target: 2).goalDoneBefore == 1)
         #expect(summary(done: 2, target: 2).goal?.isMet == true)
     }
 
     @Test func aGoalAlreadyMetStaysFull() {
         let extra = summary(done: 4, target: 2)
-        #expect(extra.goalFractionBefore == 1)
+        #expect(extra.goalDoneBefore == 2)
         #expect(extra.goal?.fraction == 1)
     }
 }

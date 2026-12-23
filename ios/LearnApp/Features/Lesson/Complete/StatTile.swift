@@ -18,8 +18,8 @@ struct StatTileRow<Content: View>: View {
     }
 }
 
-/// One stat: icon, big value, label, and optional detail lines, as one VoiceOver element. A
-/// tile, or a compact row (label leading, value trailing) at accessibility text sizes. Used by
+/// One stat: icon, big value, label, and optional detail lines, as one VoiceOver element. It
+/// sits on the page without a card. A tile, or a compact row (label leading, value trailing) at accessibility text sizes. Used by
 /// lesson complete, the checkpoint result, and the streak milestone.
 struct StatTile<Value: View, Detail: View>: View {
     let systemImage: String
@@ -35,8 +35,7 @@ struct StatTile<Value: View, Detail: View>: View {
         Group {
             if dynamicTypeSize.isAccessibilitySize { row } else { tile }
         }
-        .padding(Spacing.card)
-        .cardSurface()
+        .frame(minHeight: Size.minTouchTarget)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
     }

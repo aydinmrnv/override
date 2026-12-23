@@ -119,10 +119,10 @@ nonisolated struct LessonCompleteSummary: Hashable, Sendable {
         answerCount == 0 ? 100 : correctCount * 100 / answerCount
     }
 
-    /// How full the goal ring was before this lesson, 0 to 1. The ring fills from here.
-    var goalFractionBefore: Double {
-        guard let goal, goal.target > 0 else { return 0 }
-        return min(1, max(0, Double(goal.done - 1) / Double(goal.target)))
+    /// Lessons toward the daily goal before this one. The goal ring fills from here.
+    var goalDoneBefore: Int {
+        guard let goal else { return 0 }
+        return min(goal.target, max(0, goal.done - 1))
     }
 
     var reaction: Reaction {
