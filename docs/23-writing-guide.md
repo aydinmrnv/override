@@ -57,7 +57,13 @@ The first sentence of every lesson says what the situation is: "Imagine you have
 
 ### 3. Write the titles
 
-A title says what the lesson or the card explains, in words that make sense to someone who hasn't read it yet. The learner sees the lesson title in the list on Learn, and the card title above every step, so it has to fit all of them. The story belongs in the text: "What happens when you open a website", not "Your shop won't open". If a term is new, the title says what it's good for: "How a CDN makes a site faster". (Aydin, 2026-12-22)
+A title says what the lesson or the card explains, in words that make sense to someone who hasn't read it yet. The learner sees the lesson title in the list on Learn and small at the top of every teach page. The story belongs in the pages: "What happens when you open a website", not "Your shop won't open". If a term is new, the title says what it's good for: "How a CDN makes a site faster". (Aydin, 2026-12-22)
+
+Every page of a teach card also has its own title, which sums up the text right below it: the card's `title` for the first page, and a `title` on each step. (Aydin, 2026-12-29: only the small text changed from page to page)
+
+- Say what the page tells you: "A CDN keeps copies nearby", not "Copies" or "Step 2".
+- At most 40 characters, better under 30. Never the lesson's title again.
+- Reading only the page titles in order should give the short version of the lesson.
 
 ### 4. Write the exercises
 
@@ -107,7 +113,7 @@ Someone who didn't write the lesson reads it as a learner and gives each line 0,
 
 | Question | 2 points means |
 |---|---|
-| Do the titles make sense? | You know what you'll learn from the list on Learn, and the card's title fits every step |
+| Do the titles make sense? | You know what you'll learn from the list on Learn, and each page's title sums up its text |
 | Does it sound like a person talking? | No sentence sounds odd when read aloud |
 | Is there a reason to care? | The first card has a problem that the learner wants to solve |
 | Is every sentence needed? | Nothing can be taken away without making it harder to understand |

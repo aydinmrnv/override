@@ -140,7 +140,7 @@ struct LessonRunnerView: View {
         .onAppear { analytics.track(.lessonStart(lessonId: session.lesson.id, isReplay: session.mode != .lesson)) }
         .onChange(of: session.currentStep?.id, initial: true) { stepAppeared(session) }
         .sheet(item: $reviewedCard) { card in
-            TeachCardView(card: card) { reviewedCard = nil }
+            TeachCardView(card: card, lessonTitle: session.lesson.title) { reviewedCard = nil }
                 .presentationDragIndicator(.visible)
         }
     }
@@ -178,7 +178,7 @@ struct LessonRunnerView: View {
         switch session.phase {
         case .answering, .answered:
             if let card = session.currentStep?.teachCard {
-                TeachCardView(card: card) {
+                TeachCardView(card: card, lessonTitle: session.lesson.title) {
                     withAnimation(animation) { session.continuePastTeachCard() }
                     finishIfNeeded(session)
                 }

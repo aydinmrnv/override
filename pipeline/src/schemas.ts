@@ -686,8 +686,13 @@ export const TeachMapSchema = z
   .refine((m) => m.active === undefined || m.active < m.places.length, { message: "active must point at a place", path: ["active"] });
 
 /** One tap of a teach card's worked example. Matches `TeachStep` in the app. */
+/** A page title is a few words, at most two lines on a small iPhone. */
+export const TEACH_TITLE_MAX_LENGTH = 40;
+
 export const TeachStepSchema = z
   .object({
+    /** Sums up `text`, above it. Without one the card's title stays. */
+    title: nonBlank.max(TEACH_TITLE_MAX_LENGTH).optional(),
     text: nonBlank,
     code: z.array(z.string()).min(1).max(8).optional(),
     table: DataTableSchema.optional(),
@@ -725,6 +730,10 @@ export const TeachCardPayloadSchema = z
   .refine((p) => p.highlightLine === undefined || p.highlightLine < (p.code?.length ?? 0), {
     message: "highlightLine must point at a line of code",
     path: ["highlightLine"],
+  })
+  .refine((p) => new Set((p.steps ?? []).map((s) => s.title !== undefined)).size <= 1, {
+    message: "give every step a title, or none",
+    path: ["steps"],
   });
 export type TeachCardPayload = z.infer<typeof TeachCardPayloadSchema>;
 

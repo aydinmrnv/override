@@ -76,6 +76,7 @@ public struct TeachCard: Codable, Hashable, Sendable, Identifiable {
 
 /// `teachCard` payload (docs/12-data-models.md). Line indices are zero-based.
 public struct TeachCardPayload: Codable, Hashable, Sendable {
+    /// The title of the card's first page, and of every step without its own.
     public let title: String
     /// 2 to 3 short sentences.
     public let body: String

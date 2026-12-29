@@ -222,7 +222,7 @@ Event kinds: `says`, `runs`, `edits`, `output`. Every choice has a `reply`, show
 ```json
 { "title": "Strings and numbers", "body": "Text in quotes is a string, even when it looks like a number. Adding a string and a number joins them.", "code": ["\"2\" + 2  // \"22\""], "glossaryTerm": "string",
   "steps": [
-    { "text": "...", "code": ["..."], "highlight": [0] },
+    { "title": "The server saves the order", "text": "...", "code": ["..."], "highlight": [0] },
     { "text": "...", "table": { "name": "orders", "columns": ["id", "total"], "rows": [["1", "40"]] }, "highlight": [0] },
     { "text": "...", "flow": { "items": ["Browser", "Server", "Database"], "active": 1 } },
     { "text": "...", "note": { "label": "Prompt", "text": "..." } },
@@ -232,7 +232,7 @@ Event kinds: `says`, `runs`, `edits`, `output`. Every choice has a `reply`, show
     { "text": "...", "scene": { "parts": [{ "id": "browser", "kind": "client", "label": "Browser", "address": "shop.com", "text": "Loading" }, { "id": "web", "kind": "server", "label": "Web server", "items": [{ "label": "Blue mug", "value": "$12" }], "marked": 0 }], "rows": [["browser"], ["web"]], "messages": [{ "from": "browser", "to": "web", "text": "GET /mugs", "code": true }], "active": ["web"] } }
   ] }
 ```
-`steps` is optional (1 to 5). Each step has `text` and at most one of `code` (max 8 lines), `table` (max 5 columns, 8 rows), `flow` (2 to 6 items, `loop: true` when the last leads back to the first), `note`, `diagram`, `sequence`, `chart`, `scene`, or `map`. `highlight` marks zero-based code lines, table rows, or a chart's bars, parts, or lines.
+`steps` is optional (1 to 5). Each step has `text`, a `title` that sums it up (max 40 characters, on every step of a card or on none; without one the card's `title` stays), and at most one of `code` (max 8 lines), `table` (max 5 columns, 8 rows), `flow` (2 to 6 items, `loop: true` when the last leads back to the first), `note`, `diagram`, `sequence`, `chart`, `scene`, or `map`. `highlight` marks zero-based code lines, table rows, or a chart's bars, parts, or lines.
 - `diagram`: 2 to 9 `nodes` (same `kind` list as `systemDesign`), placed once each in `rows` (max 3 per row, 6 rows). `active` lists marked node ids.
 - `sequence`: 2 or 3 `actors`, 1 to 6 `messages` between actor indices. A `dashed` message is an answer. A `lost` one never arrives: its arrow stops halfway at a cross, and its text says so too. `active` is a message index.
 - `chart`: `kind` is `bar`, `line`, or `parts`. 2 to 6 `labels` (`line`: up to 8) and one `series` of values from 0 up (`line`: up to two, each with a `name`). `unit` is shown with every value. `line` needs `xLabel`. `basis` is `source` (needs `source: { label, url }`), `calculated` (needs `note`), or `example`.

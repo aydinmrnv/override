@@ -98,6 +98,25 @@ struct TeachCardDecodingTests {
     }
 }
 
+struct TeachPageTitleTests {
+    @Test func everyPageShowsItsOwnTitle() throws {
+        let payload = #"{ "title": "First", "body": "B.", "steps": [{ "title": "Second", "text": "One." }, { "title": "Third", "text": "Two." }] }"#
+        let card = try decode(TeachCard.self, teachCardJSON(payload: payload)).payload
+        #expect((0...2).map(card.title(at:)) == ["First", "Second", "Third"])
+    }
+
+    @Test func aStepWithoutATitleKeepsTheCards() throws {
+        let payload = #"{ "title": "First", "body": "B.", "steps": [{ "text": "One." }] }"#
+        let card = try decode(TeachCard.self, teachCardJSON(payload: payload)).payload
+        #expect(card.title(at: 1) == "First")
+    }
+
+    @Test func aBlankStepTitleIsRejected() {
+        let payload = #"{ "title": "First", "body": "B.", "steps": [{ "title": " ", "text": "One." }] }"#
+        #expect(throws: DecodingError.self) { try decode(TeachCard.self, teachCardJSON(payload: payload)) }
+    }
+}
+
 struct TeachStepTests {
     private let payload = #"""
     { "title": "T", "body": "B.", "code": ["a"], "steps": [

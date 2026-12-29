@@ -86,6 +86,16 @@ describe("verifyItem (no Docker)", () => {
       expect(results.filter((r) => r.status === "fail").map((r) => r.id)).toEqual(["step-2-length"]);
     });
 
+    it("wants a title on every step or on none, of 40 characters at most", async () => {
+      const failed = async (titles: (string | undefined)[]) => {
+        const steps = titles.map((title) => ({ ...(title === undefined ? {} : { title }), text: "A." }));
+        return (await verifyItem({ ...card(), payload: { ...card().payload, steps } }, fakeDeps)).filter((r) => r.status === "fail").map((r) => r.id);
+      };
+      expect(await failed(["One", "Two"])).toEqual([]);
+      expect(await failed([undefined, undefined])).toEqual([]);
+      for (const titles of [["One", undefined], [" "], ["x".repeat(41)]]) expect(await failed(titles)).toEqual(["schema"]);
+    });
+
     it("rejects a step with two pictures or a highlight outside its code", async () => {
       for (const step of [{ text: "A.", code: ["a"], flow: { items: ["a", "b"] } }, { text: "A.", code: ["a"], highlight: [1] }]) {
         const [r] = await verifyItem({ ...card(), payload: { ...card().payload, steps: [step] } }, fakeDeps);

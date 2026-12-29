@@ -60,7 +60,7 @@ Every live type ships with a pre-generated fallback (see `06-ai-system.md`). Che
 ## Teach Card
 Comes before each new idea, and opens every lesson: nothing is asked before it is taught (changed 2026-12-21 at Aydin's request). 2 to 3 short sentences, an optional tiny example (a short prompt or response, max 6 lines), an optional glossary term.
 
-A card can carry a **worked example** of 1 to 5 steps. Each tap of Next shows a sentence or two with one picture (see Pictures below). A step without a picture keeps the one before it. Back goes back a step.
+A card can carry a **worked example** of 1 to 5 steps. Each tap of Next shows a page with its own short title, a sentence or two, and one picture (see Pictures below). (Page titles: Aydin, 2026-12-29.) A step without a picture keeps the one before it. Back goes back a step.
 
 ### Pictures
 Added 2026-12-22 at Aydin's request: a drawing often explains an idea faster than a sentence, and real numbers make it easier to trust. Pictures are data in the content files and the app draws them, so they work in dark mode, at every text size, and with VoiceOver. No image files.

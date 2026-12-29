@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "unitId": "s05",
-  "version": 23,
+  "version": 24,
   "tracks": [],
   "units": [
     {
@@ -2673,10 +2673,11 @@
         }
       ],
       "payload": {
-        "title": "What happens when you open a website",
+        "title": "A customer can't open your shop",
         "body": "Imagine you have an online shop that sells mugs. One morning, a customer writes that shop.com won't open. To find out why, you need to know what happens after someone types that address.",
         "steps": [
           {
+            "title": "DNS turns the name into a number",
             "text": "The browser knows the name shop.com, but to reach a computer on the internet it needs a number, the IP address. So it asks DNS, a service that looks up the number for a name.",
             "scene": {
               "parts": [
@@ -2758,6 +2759,7 @@
             }
           },
           {
+            "title": "The browser asks for the page",
             "text": "Now the browser knows where to go. It asks your web server, the computer your shop runs on, for the page. That message is called a request.",
             "scene": {
               "parts": [
@@ -2835,6 +2837,7 @@
             }
           },
           {
+            "title": "The products come from a database",
             "text": "The mugs and their prices change often, so they aren't written into the page. They're kept in a database, and the server gets them from there.",
             "scene": {
               "parts": [
@@ -2915,6 +2918,7 @@
             }
           },
           {
+            "title": "The server sends the page back",
             "text": "The server puts the mugs into the page and sends it back to the browser. That answer is called the response. If one of these steps fails, the customer sees an error or a broken page.",
             "scene": {
               "parts": [
@@ -3026,10 +3030,11 @@
         }
       ],
       "payload": {
-        "title": "What a status code tells you",
+        "title": "The Save button does nothing",
         "body": "In your online shop, customers can change their address. Some of them write that the Save button does nothing. The page shows no error, but your server did send an answer.",
         "steps": [
           {
+            "title": "A status code says how it went",
             "text": "Every response comes with a three-digit number, the status code, which tells the browser how the request went. 200 means that it worked, and 201 means that something new was saved.",
             "table": {
               "columns": [
@@ -3049,6 +3054,7 @@
             }
           },
           {
+            "title": "400s: the request is wrong",
             "text": "If the code starts with 4, something is wrong with the request. With 401, the server doesn't know who is asking, and with 404, the thing they asked for doesn't exist.",
             "table": {
               "columns": [
@@ -3068,6 +3074,7 @@
             }
           },
           {
+            "title": "500s: the server failed",
             "text": "If the code starts with 5, the server itself failed. The reason is in its log, the list where it writes down what happens. There, GET means that someone asked for something, and POST means that they sent something in.",
             "code": [
               "09:14 GET  /shop   200",
@@ -3080,6 +3087,7 @@
             ]
           },
           {
+            "title": "300s: go somewhere else",
             "text": "A code that starts with 3 usually sends the browser somewhere else. If you move a page, your server can answer 301 with the new address, so old links still work.",
             "code": [
               "GET /store",
@@ -3104,10 +3112,11 @@
         }
       ],
       "payload": {
-        "title": "How a site keeps you logged in",
+        "title": "The server forgets who you are",
         "body": "A customer logs in to your online shop and opens their orders. The shop asks them to log in again, because a server doesn't remember who sent the last request.",
         "steps": [
           {
+            "title": "A session remembers the login",
             "text": "So when someone logs in, the server writes down who they are and gives that note a random id, such as a3fWa. The note is called a session.",
             "scene": {
               "parts": [
@@ -3160,6 +3169,7 @@
             }
           },
           {
+            "title": "A cookie stores the id",
             "text": "Then the server sends the id to the browser in a cookie, a small piece of text that the browser stores for one site.",
             "scene": {
               "parts": [
@@ -3213,6 +3223,7 @@
             }
           },
           {
+            "title": "The cookie comes with every request",
             "text": "From now on, the browser sends that cookie with every request. The server looks up a3fWa, sees that it's customer 214, and shows the right orders.",
             "scene": {
               "parts": [
@@ -3293,10 +3304,11 @@
         }
       ],
       "payload": {
-        "title": "How a CDN makes a site faster",
+        "title": "Photos load slowly in Sydney",
         "body": "Your online shop runs on a server in Paris. Customers in Sydney say that the photos load slowly. Nothing is broken, the photos just have a very long way to go.",
         "steps": [
           {
+            "title": "Distance takes time",
             "text": "From Sydney to Paris and back, data needs at least 170 milliseconds, even at full speed. A page with many photos can need many of these trips.",
             "map": {
               "places": [
@@ -3319,6 +3331,7 @@
             }
           },
           {
+            "title": "A CDN keeps copies nearby",
             "text": "So you keep copies of the photos close to your customers. A CDN does that for you, with servers in many countries. It only asks Paris when it has no copy, or when its copy is too old.",
             "map": {
               "places": [
@@ -3367,12 +3380,14 @@
             }
           },
           {
+            "title": "You decide how long copies last",
             "text": "You decide how long a copy may be used. Your server sends that along with each file, in a line called Cache-Control. The number counts seconds, and this one is a whole year.",
             "code": [
               "Cache-Control: max-age=31536000"
             ]
           },
           {
+            "title": "Some pages must not be copied",
             "text": "An account page shows a customer's address, so nobody should keep a copy of it. For a page like that, your server sends no-store.",
             "code": [
               "Cache-Control: no-store"
@@ -3403,13 +3418,15 @@
         }
       ],
       "payload": {
-        "title": "How one site gets data from another",
+        "title": "The delivery dates don't load",
         "body": "Your online shop at shop.com gets its delivery dates from a second server of yours, api.com. But the page shows no dates, only an error: \"Blocked by CORS policy\".",
         "steps": [
           {
+            "title": "The browser protects your data",
             "text": "Your browser did that to protect you. Imagine you're logged in to your email and open a harmful site in another tab. Without this protection, that site could read your emails."
           },
           {
+            "title": "The other site has to allow it",
             "text": "So a page can only read an answer from another site if that site allows it. It does that with an extra line in its answer, called a header. This way of giving permission is called CORS.",
             "code": [
               "Access-Control-Allow-Origin:",
@@ -3417,6 +3434,7 @@
             ]
           },
           {
+            "title": "A star allows every site",
             "text": "A star means that pages on every site may read the answer. That's fine for something public, like the weather. For everything else, name the site that you trust.",
             "code": [
               "Access-Control-Allow-Origin: *"
@@ -3426,6 +3444,7 @@
             ]
           },
           {
+            "title": "Some requests need permission first",
             "text": "With a delete, checking the answer would be too late, because the order would already be gone. So the browser asks for permission first, and that question is called a preflight.",
             "scene": {
               "parts": [
@@ -3499,7 +3518,7 @@
         }
       ],
       "payload": {
-        "title": "Find out why a shop is slow",
+        "title": "Slow in Auckland, fast in Paris",
         "body": "Your friend sells posters online, from a server in Paris. A customer in Auckland writes that the shop takes 6 seconds to open, but in Paris it opens right away."
       }
     },
@@ -3521,10 +3540,11 @@
         }
       ],
       "payload": {
-        "title": "How to protect the login cookie",
+        "title": "The cookie works like a key",
         "body": "The login cookie works like a key to your customer's account. So you have to think about who else could use it.",
         "steps": [
           {
+            "title": "HttpOnly hides it from scripts",
             "text": "A harmful script on your page could read the cookie and send it to a stranger. HttpOnly prevents that, because it hides the cookie from scripts.",
             "code": [
               "Set-Cookie: id=a3fWa; HttpOnly"
@@ -3534,6 +3554,7 @@
             ]
           },
           {
+            "title": "Secure and SameSite limit where it goes",
             "text": "Secure means that the cookie only travels over an encrypted connection, so nobody on the way can read it. SameSite limits when it's sent with requests that start on other sites, so it's harder for them to act in your customer's name.",
             "code": [
               "Set-Cookie: id=a3fWa;",
@@ -3544,6 +3565,7 @@
             ]
           },
           {
+            "title": "The server checks what you may do",
             "text": "People can change anything their own browser sends, and even add a line like admin=true. So the server has to look up itself what each person is allowed to do."
           }
         ]
