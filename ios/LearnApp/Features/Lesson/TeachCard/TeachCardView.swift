@@ -5,8 +5,8 @@ import SwiftUI
 /// A teach card (docs/19-screens.md, S14): one idea in under 20 seconds. Title, 2 to 3
 /// sentences, an optional tiny code example, an optional glossary term (underlined), an
 /// optional "Based on" link, and one primary action. Never graded: no hearts, no XP.
-/// A card with `steps` is a worked example: Next moves the picture and its text along, Back
-/// goes back, and "Got it" comes at the end.
+/// A card with `steps` is a worked example: Next moves the picture, its title and its text along,
+/// Back goes back, and "Got it" comes at the end. The lesson's title stays small at the top.
 /// The picture fills the dark stage, and the words sit in the light area below it.
 /// Teacher mode (docs/02-brand.md): the app is talking, so there is no AI badge.
 ///
@@ -14,6 +14,8 @@ import SwiftUI
 /// line in order.
 struct TeachCardView: View {
     let card: TeachCard
+    /// Shown small at the top, unless the page's title already says the same.
+    var lessonTitle: String?
     let onContinue: () -> Void
 
     /// 0 is the card itself, then one per worked example step.
@@ -39,6 +41,9 @@ struct TeachCardView: View {
         } action: { visibleHeight = max(0, $1) }
         .scrollBounceBehavior(.basedOnSize)
         .scrollPosition($position)
+        // On a small iPhone a tall picture goes on below the words: the bar shows that it scrolls.
+        .scrollIndicatorsFlash(trigger: step)
+        .scrollIndicatorsFlash(onAppear: true)
         .background(LearnColor.background)
         // VoiceOver focus moves to the title on each new step (docs/19-screens.md, S13).
         .onAppear { titleFocused = true }
@@ -60,14 +65,25 @@ struct TeachCardView: View {
     private var pinsWords: Bool { visual != nil && !dynamicTypeSize.isAccessibilitySize }
 
     private var stage: some View {
-        Group {
-            if let visual {
-                TeachVisualView(visual: visual, language: codeLanguage)
+        VStack(spacing: Spacing.sm) {
+            if let shownLessonTitle {
+                Text(verbatim: shownLessonTitle)
+                    .font(LearnFont.footnote)
+                    .foregroundStyle(LearnColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Spacing.screen)
-            } else {
-                words
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
+            Group {
+                if let visual {
+                    TeachVisualView(visual: visual, language: codeLanguage)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, Spacing.screen)
+                } else {
+                    words
+                }
+            }
+            .frame(maxHeight: .infinity)
         }
         .padding(.vertical, Spacing.sm)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -76,17 +92,21 @@ struct TeachCardView: View {
 
     private var words: some View {
         VStack(alignment: .leading, spacing: visual == nil ? Spacing.sm : Spacing.xs) {
-            Text(verbatim: card.payload.title)
+            Text(verbatim: pageTitle)
                 .font(visual == nil ? LearnFont.display : LearnFont.title)
                 .foregroundStyle(LearnColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($titleFocused)
+                // Read with the title, where focus lands on Next and Back.
+                .accessibilityValue(hasPageTitles ? stepPosition : Text(verbatim: ""))
+                .id(pageTitle)
+                .transition(.opacity)
             Text(shownText)
                 .font(LearnFont.body)
                 .foregroundStyle(LearnColor.textPrimary)
                 .accessibilityFocused($textFocused)
-                // Focus lands here on Next and Back, so this is where the position is read.
-                .accessibilityValue(isWorkedExample ? stepPosition : Text(verbatim: ""))
+                // Without page titles focus lands here, so this is where the position is read.
+                .accessibilityValue(isWorkedExample && !hasPageTitles ? stepPosition : Text(verbatim: ""))
                 .id(step)
                 .transition(.opacity)
             if isLastStep, let source = card.basedOn.first {
@@ -101,6 +121,12 @@ struct TeachCardView: View {
     private var codeLanguage: CodeLanguage {
         card.language?.codeLanguage ?? .plainText
     }
+
+    private var pageTitle: String { card.payload.title(at: step) }
+    private var hasPageTitles: Bool { card.payload.steps.contains { $0.title != nil } }
+
+    /// `nil` on cards whose title is the lesson's, so it never stands there twice.
+    private var shownLessonTitle: String? { lessonTitle == card.payload.title ? nil : lessonTitle }
 
     private var isWorkedExample: Bool { !card.payload.steps.isEmpty }
     private var isLastStep: Bool { step >= card.payload.steps.count }
@@ -144,8 +170,8 @@ struct TeachCardView: View {
     private func move(by offset: Int) {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: Motion.quick)) { step += offset }
         position.scrollTo(edge: .top)
-        // VoiceOver goes to the new text, not back to the title.
-        textFocused = true
+        // VoiceOver goes to what is new: the page's title, or the text under a title that stays.
+        if hasPageTitles { titleFocused = true } else { textFocused = true }
     }
 }
 
@@ -178,7 +204,7 @@ nonisolated enum TeachCardText {
 }
 
 #Preview("Worked example") {
-    TeachCardView(card: TeachCardPreviewData.workedExample) {}
+    TeachCardView(card: TeachCardPreviewData.workedExample, lessonTitle: "What happens when you tap Buy") {}
 }
 
 #Preview("Every picture") {
@@ -209,14 +235,16 @@ nonisolated enum TeachCardPreviewData {
         id: "tc_preview_0003",
         unitId: "s05",
         payload: TeachCardPayload(
-            title: "What happens when you tap Buy",
+            title: "A customer taps Buy",
             body: "Your phone does not do the work alone. It sends a request to a server.",
             steps: [
                 TeachStep(
+                    title: "The browser asks the server",
                     text: "The browser sends the request.",
                     flow: TeachStep.Flow(items: ["Browser", "Server", "Database"], active: 0)
                 ),
                 TeachStep(
+                    title: "The server saves the order",
                     text: "The server saves one new row.",
                     table: DataTable(name: "orders", columns: ["id", "item"], rows: [["1", "Mug"], ["2", "Lamp"]]),
                     highlight: [1]

@@ -78,6 +78,8 @@ public struct TeachStep: Codable, Hashable, Sendable {
 
     public static let maxCodeLines = 8
 
+    /// Sums up `text` in a few words, above it. The card's own title stays when missing.
+    public let title: String?
     public let text: String
     public let code: [String]?
     public let table: DataTable?
@@ -92,10 +94,11 @@ public struct TeachStep: Codable, Hashable, Sendable {
     public let highlight: [Int]?
 
     public init(
-        text: String, code: [String]? = nil, table: DataTable? = nil, flow: Flow? = nil,
+        title: String? = nil, text: String, code: [String]? = nil, table: DataTable? = nil, flow: Flow? = nil,
         note: Note? = nil, diagram: TeachDiagram? = nil, sequence: TeachSequence? = nil,
         chart: TeachChart? = nil, scene: TeachScene? = nil, map: TeachMap? = nil, highlight: [Int]? = nil
     ) {
+        self.title = title
         self.text = text
         self.code = code
         self.table = table
@@ -124,6 +127,7 @@ public struct TeachStep: Codable, Hashable, Sendable {
     /// What is wrong with this step, or `nil`.
     var problem: String? {
         if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "a step has no text" }
+        if let title, title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "a step title is empty" }
         let pictures = [
             code != nil, table != nil, flow != nil, note != nil, diagram != nil, sequence != nil, chart != nil, scene != nil,
             map != nil,
@@ -144,6 +148,12 @@ public struct TeachStep: Codable, Hashable, Sendable {
 }
 
 extension TeachCardPayload {
+    /// The title of the page at `step` (0 is the card itself).
+    public func title(at step: Int) -> String {
+        guard step > 0, step <= steps.count else { return title }
+        return steps[step - 1].title ?? title
+    }
+
     /// The picture on screen at `step` (0 is the card itself): the step's own, or the last one
     /// shown before it.
     public func visual(at step: Int) -> TeachStep.Visual? {

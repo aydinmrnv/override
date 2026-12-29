@@ -44,8 +44,14 @@ enum UITestScreens {
         case "unit-complete": AnyView(LessonCompleteView(summary: LessonCompletePreview.unit) {})
         case "lesson-complete-replay": AnyView(LessonCompleteView(summary: LessonCompletePreview.replay) {})
         // Any teach card by its content id, such as `tc_s15_0001`, to look at its pictures.
-        default: ContentLibrary.bundled().teachCards[name].map { AnyView(TeachCardView(card: $0) {}) }
+        default: teachCard(named: name)
         }
+    }
+
+    private static func teachCard(named id: String) -> AnyView? {
+        let library = ContentLibrary.bundled()
+        let lesson = library.lessons.values.first { $0.exercises.contains(.teachCard(id: id)) }
+        return library.teachCards[id].map { AnyView(TeachCardView(card: $0, lessonTitle: lesson?.title) {}) }
     }
 
     private static let dailySlot = DailyCatchSlot(day: LocalDay(year: 2026, month: 12, day: 18), number: 18, kind: .hallucination, itemId: "sth_preview")
