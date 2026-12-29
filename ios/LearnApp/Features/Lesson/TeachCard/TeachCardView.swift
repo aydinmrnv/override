@@ -41,6 +41,9 @@ struct TeachCardView: View {
         } action: { visibleHeight = max(0, $1) }
         .scrollBounceBehavior(.basedOnSize)
         .scrollPosition($position)
+        // On a small iPhone a tall picture goes on below the words: the bar shows that it scrolls.
+        .scrollIndicatorsFlash(trigger: step)
+        .scrollIndicatorsFlash(onAppear: true)
         .background(LearnColor.background)
         // VoiceOver focus moves to the title on each new step (docs/19-screens.md, S13).
         .onAppear { titleFocused = true }
