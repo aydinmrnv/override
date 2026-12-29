@@ -55,6 +55,16 @@ The first sentence of every lesson says what the situation is: "Imagine you have
 - One everyday comparison at most, and only if it matches how the thing works.
 - Use 3 or 4 steps. If you need more, add a second card later in the lesson.
 
+#### Real code
+
+A lesson can show real code next to the idea it belongs to, for reading and never for typing. Don't overdo it, or it gets annoying. (Aydin, 2026-12-29)
+
+- Use code only when seeing it makes the idea clearer, such as the line that sends an API key. Most lessons need none.
+- At most two pages of a lesson show code, and one exercise. Keep it as short as it can be, 7 lines at most, with the line that matters marked.
+- The text says in plain words what the marked line does. Nobody has to know the language.
+- Never ask about spelling, brackets, or quotes.
+- Lessons whose subject is code itself, such as reading a change or finding out why code is slow, may show more.
+
 ### 3. Write the titles
 
 A title says what the lesson or the card explains, in words that make sense to someone who hasn't read it yet. The learner sees the lesson title in the list on Learn and small at the top of every teach page. The story belongs in the pages: "What happens when you open a website", not "Your shop won't open". If a term is new, the title says what it's good for: "How a CDN makes a site faster". (Aydin, 2026-12-22)

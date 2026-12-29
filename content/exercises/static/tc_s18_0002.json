@@ -14,67 +14,97 @@
     {
       "label": "The Twelve-Factor App: Config",
       "url": "https://12factor.net/config"
+    },
+    {
+      "label": "Claude Docs: API overview",
+      "url": "https://platform.claude.com/docs/en/api/overview"
+    },
+    {
+      "label": "MDN: Using the Fetch API",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+    },
+    {
+      "label": "MDN: 401 Unauthorized",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401"
     }
   ],
   "payload": {
-    "title": "How to keep secrets out of your code",
-    "body": "A secret is a password or a key, such as the one for your payment service. Whoever has it can use it as if they were you.",
+    "title": "Your shop wants to send emails",
+    "body": "Your online shop should email customers when they order something. You pay an email service to send those emails. But how does it know that a request comes from you?",
     "steps": [
       {
-        "text": "This key is written in the code. Everyone who can read the project now has it.",
-        "code": [
-          "const key = \"sk_live_9aF27xQ\";"
-        ],
-        "highlight": [
-          0
-        ]
-      },
-      {
-        "text": "Keep the value outside the code, for example in an environment variable. The code knows only its name. Bigger teams use a secrets manager.",
-        "code": [
-          "const key = process.env.PAY_KEY;"
-        ],
-        "highlight": [
-          0
-        ]
-      },
-      {
-        "text": "An app on a phone cannot hide a secret, because people can take the app apart. Keep the key on your server.",
+        "title": "The key says who is asking",
+        "text": "When you sign up, the service gives you an API key, a long random text that belongs to your account. Your server sends it along with every request, so the service knows whose account it is.",
         "sequence": {
           "actors": [
-            "Phone app",
             "Your server",
-            "Paid service"
+            "Email service"
           ],
           "messages": [
             {
               "from": 0,
               "to": 1,
-              "text": "please pay order 88"
-            },
-            {
-              "from": 1,
-              "to": 2,
-              "text": "pay, with the secret key"
-            },
-            {
-              "from": 2,
-              "to": 1,
-              "text": "paid",
-              "dashed": true
+              "text": "email + your key"
             },
             {
               "from": 1,
               "to": 0,
-              "text": "done",
+              "text": "sent",
+              "dashed": true
+            }
+          ],
+          "active": 0
+        }
+      },
+      {
+        "title": "How the code sends the key",
+        "text": "fetch sends a request to the email service, and body holds the email. The marked line adds your key, because ${key} is replaced by its value. Bearer means that whoever has the key may use it.",
+        "code": [
+          "const res = await fetch(EMAIL_URL, {",
+          "  method: \"POST\",",
+          "  headers: {",
+          "    Authorization: `Bearer ${key}`",
+          "  },",
+          "  body: JSON.stringify(email)",
+          "});"
+        ],
+        "highlight": [
+          3
+        ]
+      },
+      {
+        "title": "Where the code gets the key",
+        "text": "If the key were written in the code, everyone who can read the code could send emails that you pay for. So it's stored in a setting on your server, an environment variable, and the code only asks for it by name.",
+        "code": [
+          "const key = process.env.EMAIL_KEY;"
+        ],
+        "highlight": [
+          0
+        ]
+      },
+      {
+        "title": "What happens without a key",
+        "text": "If the key is missing, the service sends no email and usually answers with 401. That means it doesn't know who is asking, so the key is the first thing to check.",
+        "sequence": {
+          "actors": [
+            "Your server",
+            "Email service"
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 1,
+              "text": "email, no key"
+            },
+            {
+              "from": 1,
+              "to": 0,
+              "text": "401",
               "dashed": true
             }
           ],
           "active": 1
         }
-      },
-      {
-        "text": "If a key leaks, cancel it first and make a new one. Deleting the line is not enough, because old versions of the code still contain it."
       }
     ]
   }
