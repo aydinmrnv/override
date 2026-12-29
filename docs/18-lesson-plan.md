@@ -228,7 +228,7 @@ The `s` prefix is new on purpose. Old progress is stored by lesson id, so reusin
 | Id | Step | Title | Sequence |
 |---|---|---|---|
 | s18-l01 | C | How to review a code change | TC, ord, drv, ttl, ttp, sd, drv |
-| s18-l02 | C | How to keep secrets out of your code | TC, ttl, sd, drv×2, fb |
+| s18-l02 | C | How an API key works | TC, drv, sd, TC, drv×2 |
 | s18-l03 | C | How hidden instructions can trick an agent | TC, drv, sd×2, ttp, drv, tib (live) |
 | s18-l04 | D | How to limit what an agent can access | TC, ttp, sd, drv×2 |
 | s18-l05 | C | How to check a package before you install it | TC, drv, ttp, drv, sd, sth |

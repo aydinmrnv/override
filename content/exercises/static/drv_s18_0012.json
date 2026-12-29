@@ -1,0 +1,85 @@
+{
+  "id": "drv_s18_0012",
+  "type": "driveAgent",
+  "unitId": "s18",
+  "concepts": [
+    "secrets"
+  ],
+  "difficulty": 2,
+  "basedOn": [
+    {
+      "label": "OWASP: Secrets Management",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    },
+    {
+      "label": "The Twelve-Factor App: Config",
+      "url": "https://12factor.net/config"
+    },
+    {
+      "label": "MDN: 401 Unauthorized",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401"
+    }
+  ],
+  "explanation": "The key belongs in an environment variable, and every computer that runs the code needs its own.",
+  "payload": {
+    "task": "Your agent connects your online shop to an email service.",
+    "steps": [
+      {
+        "agent": [
+          {
+            "kind": "edits",
+            "text": "email.js\nconst key = \"sk_9aF27xQ\";"
+          },
+          {
+            "kind": "says",
+            "text": "Done. The test email arrived."
+          }
+        ],
+        "question": "Look at the code. What do you answer?",
+        "choices": [
+          {
+            "text": "Great, the test worked. Publish it.",
+            "reply": "The key is now in the code. Everyone who can read the code can send emails that you pay for."
+          },
+          {
+            "text": "Move the key to its own file, keys.js, so the code is tidier.",
+            "reply": "The key is still in the project, only in another file. Everyone who can read the code can open that file too."
+          },
+          {
+            "text": "Read the key from an environment variable.",
+            "reply": "The line now says process.env.EMAIL_KEY, and the key itself is no longer in the code."
+          }
+        ],
+        "answerIndex": 2
+      },
+      {
+        "agent": [
+          {
+            "kind": "says",
+            "text": "I published the new code. On your computer the emails work, but on the server they fail."
+          },
+          {
+            "kind": "output",
+            "text": "Email service answered: 401"
+          }
+        ],
+        "question": "What do you do next?",
+        "choices": [
+          {
+            "text": "Set EMAIL_KEY on the server.",
+            "reply": "It was only set on your computer. Now the server has it too, and the next email goes out."
+          },
+          {
+            "text": "Ask the email service if it's down.",
+            "reply": "It's running. It did answer, and 401 means that it doesn't know who is asking."
+          },
+          {
+            "text": "Let the code send each email again until it works.",
+            "reply": "Every try gets the same answer, because the key is still missing."
+          }
+        ],
+        "answerIndex": 0
+      }
+    ]
+  }
+}

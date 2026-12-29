@@ -16,13 +16,13 @@
       "url": "https://12factor.net/config"
     }
   ],
-  "explanation": "Secrets live on a server you control. The app only talks to that server.",
+  "explanation": "Only you can open your server. The app talks to the server and never sees the key.",
   "payload": {
     "mode": "build",
-    "prompt": "Your phone app uses an AI service that needs a secret key. Add the part that should hold the key.",
+    "prompt": "Your online shop has a phone app that uses an AI service. The service needs a secret key. Add the part that should hold the key.",
     "facts": [
-      "Anything inside an app can be dug out",
-      "The key can spend your money"
+      "Anyone can take an app apart and look inside",
+      "Whoever has the key can spend your money"
     ],
     "nodes": [
       {
@@ -36,15 +36,15 @@
         "accepted": [
           "srv"
         ],
-        "ifWrong": "The key has nowhere safe to live.",
+        "ifWrong": "The key needs a place that only you can open.",
         "ifWrongBy": [
           {
             "component": "code",
-            "note": "Someone opens the app file and copies the key. The bill arrives on Monday."
+            "note": "Someone takes the app apart, copies the key, and uses the AI service on your bill."
           },
           {
             "component": "cdn",
-            "note": "A CDN hands out files to anybody. That includes your key."
+            "note": "A CDN gives its files to anyone who asks, so it would hand out your key too."
           }
         ]
       },
@@ -95,15 +95,15 @@
     "path": [
       {
         "node": "a",
-        "note": "\"Explain this\", no key inside"
+        "note": "Asks a question, without a key"
       },
       {
         "node": "s1",
-        "note": "Adds the key, checks the limits"
+        "note": "Adds the key and passes it on"
       },
       {
         "node": "ai",
-        "note": "Answers"
+        "note": "Sends the answer back"
       }
     ]
   }
